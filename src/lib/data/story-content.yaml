@@ -36,6 +36,18 @@ chapters:
           type: anyStatLevel
           level: 1
 
+      - id: ch1-breakthrough
+        text: "I stare at the same page I've read a dozen times, and this time it simply makes sense. I should have felt more surprised. Perhaps I've done this before."
+        trigger:
+          type: upgradeOwned
+          upgradeId: breakthrough
+
+      - id: ch1-settled-mind
+        text: 'Ideas sink in when I stop pushing them. I leave my books open, take a walk, and come back to find the hard parts have sorted themselves out.'
+        trigger:
+          type: upgradeOwned
+          upgradeId: settled-mind
+
       - id: ch1-level4
         text: 'I keep seeing the progress in myself. A world of adventure is out there waiting for me, as soon as I am ready. I need to focus and keep studying.'
         trigger:
