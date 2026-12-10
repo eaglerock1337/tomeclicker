@@ -416,7 +416,8 @@ describe('Config', () => {
 				'tomeclicker_config',
 				JSON.stringify({
 					theme: 'alizarin-crimson',
-					displayMode: 'dark'
+					displayMode: 'dark',
+					tapToBuy: false
 				})
 			);
 		});
@@ -439,7 +440,8 @@ describe('Config', () => {
 					'tomeclicker_config',
 					JSON.stringify({
 						theme,
-						displayMode: 'light'
+						displayMode: 'light',
+						tapToBuy: false
 					})
 				);
 			});
@@ -456,7 +458,8 @@ describe('Config', () => {
 					'tomeclicker_config',
 					JSON.stringify({
 						theme: 'prussian-blue',
-						displayMode: mode
+						displayMode: mode,
+						tapToBuy: false
 					})
 				);
 			});
@@ -722,6 +725,50 @@ describe('Config', () => {
 
 			expect(loaded2.theme).toBe('sap-green');
 			expect(loaded2.displayMode).toBe('light');
+		});
+	});
+
+	describe('tapToBuy', () => {
+		it('defaults to false', () => {
+			expect(new Config().tapToBuy).toBe(false);
+		});
+
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.tapToBuy = true;
+			config.saveToLocalStorage();
+
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.tapToBuy).toBe(true);
+		});
+
+		it('keeps the default when loading a config stored before the field existed', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'alizarin-crimson',
+				displayMode: 'dark'
+			});
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.tapToBuy).toBe(false);
+			expect(loaded.theme).toBe('alizarin-crimson');
+		});
+
+		it('ignores a non-boolean stored value', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				tapToBuy: 'yes'
+			});
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.tapToBuy).toBe(false);
+		});
+
+		it('is not written to the game save key', () => {
+			const config = new Config();
+			config.tapToBuy = true;
+			config.saveToLocalStorage();
+			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
 		});
 	});
 

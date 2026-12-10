@@ -5,6 +5,8 @@ export type DisplayMode = 'light' | 'dark' | 'system';
 export class Config {
 	public displayMode: DisplayMode;
 	public theme: ThemeName;
+	/** Upgrades page: tap an affordable card to buy it at once. UI preference, not game state. */
+	public tapToBuy: boolean = false;
 
 	constructor(theme: string = 'prussian-blue', displayMode: DisplayMode = 'system') {
 		this.displayMode = displayMode;
@@ -95,7 +97,8 @@ export class Config {
 		try {
 			const configData = {
 				theme: this.theme,
-				displayMode: this.displayMode
+				displayMode: this.displayMode,
+				tapToBuy: this.tapToBuy
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
 		} catch (error) {
@@ -118,6 +121,10 @@ export class Config {
 				}
 				if (configData.displayMode) {
 					this.displayMode = configData.displayMode;
+				}
+				// Configs stored before this field existed keep the default
+				if (typeof configData.tapToBuy === 'boolean') {
+					this.tapToBuy = configData.tapToBuy;
 				}
 				return true;
 			}

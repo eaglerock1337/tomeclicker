@@ -228,6 +228,20 @@
 					{/each}
 				</select>
 
+				<h2 style="margin-top: 1.5rem;">upgrade taps</h2>
+				<button
+					class="tap-switch"
+					role="switch"
+					aria-checked={config.tapToBuy}
+					onclick={() => {
+						config.tapToBuy = !config.tapToBuy;
+						config = config; // Force Svelte reactivity
+					}}
+				>
+					<span class="switch-track" class:on={config.tapToBuy}><span class="switch-thumb"></span></span>
+					<span class="switch-label">Tap an upgrade to buy it</span>
+				</button>
+
 				<h2 style="margin-top: 1.5rem;">display mode</h2>
 				<div class="mode-selector">
 					<button
@@ -499,6 +513,52 @@
 	.message.error {
 		background-color: var(--red);
 		color: var(--bg);
+	}
+
+	/* Tap-to-buy switch */
+	.tap-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 44px;
+		padding: 0;
+		background: transparent;
+		border: none;
+		color: var(--text);
+		font-family: inherit;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.switch-track {
+		position: relative;
+		width: 40px;
+		height: 22px;
+		border: 2px solid var(--text);
+		border-radius: 999px;
+		transition: background-color 0.2s ease;
+	}
+
+	.switch-track.on {
+		background-color: var(--green);
+		border-color: var(--green);
+	}
+
+	.switch-thumb {
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background-color: var(--text);
+		transition: transform 0.2s ease;
+	}
+
+	.switch-track.on .switch-thumb {
+		background-color: var(--alt-bg);
+		transform: translateX(18px);
 	}
 
 	/* Theme Selector */

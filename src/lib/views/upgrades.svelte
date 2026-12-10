@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+    import { onDestroy, onMount } from 'svelte';
     import type { Game, Upgrade } from '$lib/game';
     import type { Config } from '$lib/config';
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatCompact } from '$lib/utils/format';
+    import { getLevelLabel, getPerLevelLabel, getTotalLabel } from '$lib/utils/upgrade-display';
 
     export let game: Game;
     export let config: Config;
@@ -35,6 +36,96 @@
             // Save progress
             game.autoSave();
         }
+    }
+
+    // Id of the card that was just bought via tap-to-buy (drives the brief flash)
+    let flashId: string | null = null;
+    let flashTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function flash(id: string) {
+        flashId = id;
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => (flashId = null), 450);
+    }
+    onDestroy(() => clearTimeout(flashTimer));
+
+    function toggleTapToBuy() {
+        config.tapToBuy = !config.tapToBuy;
+        config = config; // Force Svelte reactivity (page persists it)
+    }
+
+    // Everything a card needs to render, so Level Up and upgrades share one template
+    interface CardModel {
+        id: string;
+        name: string;
+        level: string;
+        effect: string;
+        total: string | null;
+        cost: string;
+        affordable: boolean;
+        maxed: boolean;
+        label: string;
+        onSelect: () => void;
+        onBuy: () => void;
+    }
+
+    function upgradeCard(upgrade: Upgrade): CardModel {
+        const cost = formatCost(game.getUpgradeCost(upgrade.id));
+        const maxed = upgrade.currentLevel >= upgrade.maxLevel;
+        return {
+            id: upgrade.id,
+            name: upgrade.name,
+            level: getLevelLabel(upgrade),
+            effect: getPerLevelLabel(upgrade),
+            total: getTotalLabel(upgrade),
+            cost,
+            affordable: !maxed && game.canAffordUpgrade(upgrade.id),
+            maxed,
+            label: `${upgrade.name}. ${getLevelLabel(upgrade)}. ${maxed ? 'Maxed' : `Cost: ${cost} EXP`}`,
+            onSelect: () => selectUpgrade(upgrade),
+            // Buys without opening the details sheet
+            onBuy: () => {
+                if (game.purchaseUpgrade(upgrade.id)) {
+                    if (selectedUpgrade?.id === upgrade.id) selectedUpgrade = game.upgrades[upgrade.id];
+                    game = game; // Force reactive update across all components
+                    game.autoSave();
+                    flash(upgrade.id);
+                }
+            }
+        };
+    }
+
+    function levelUpCard(): CardModel {
+        const cost = formatCost(game.getLevelUpCost());
+        return {
+            id: 'level-up',
+            name: 'Level Up',
+            level: `Lv ${game.level}→${game.level + 1}`,
+            effect: '×8 all EXP',
+            total: null,
+            cost,
+            affordable: game.canLevelUp(),
+            maxed: false,
+            label: `Level Up. Level ${game.level} to ${game.level + 1}. Cost: ${cost} EXP`,
+            onSelect: selectLevelUp,
+            onBuy: () => {
+                if (game.levelUp()) {
+                    game = game; // Force reactive update across all components
+                    game.autoSave();
+                    flash('level-up');
+                }
+            }
+        };
+    }
+
+    // Tap-to-buy: affordable cards buy at once; unaffordable/maxed cards open details
+    function handleCardTap(card: CardModel) {
+        if (config.tapToBuy && card.affordable) card.onBuy();
+        else card.onSelect();
+    }
+
+    function isSelected(id: string): boolean {
+        return id === 'level-up' ? isLevelUpSelected : selectedUpgrade?.id === id;
     }
 
     function formatCost(cost: number): string {
@@ -104,43 +195,53 @@
         }
     }
 
-    // Silence unused variable warning
-    config;
 </script>
 
-<ViewLayout title="upgrades" maxWidth="1200px">
-    <div class="upgrades-layout">
-        <div class="upgrade-grid">
-        <!-- Level Up Button -->
-        <button
-            class="upgrade-btn special-btn"
-            class:selected={isLevelUpSelected}
-            class:affordable={game.canLevelUp()}
-            on:click={selectLevelUp}
-            aria-label="Select Level Up. Level {game.level} → {game.level + 1}. Cost: {formatCost(game.getLevelUpCost())} EXP"
-        >
-            <div class="upgrade-name">Level Up</div>
-            <div class="upgrade-level">Level {game.level} → {game.level + 1}</div>
-            <div class="upgrade-cost">{formatCost(game.getLevelUpCost())} EXP</div>
+{#snippet card(c: CardModel)}
+    <div
+        class="card"
+        class:selected={isSelected(c.id)}
+        class:affordable={c.affordable}
+        class:maxed={c.maxed}
+        class:unaffordable={!c.affordable && !c.maxed}
+        class:flash={flashId === c.id}
+        class:has-info={config.tapToBuy}
+    >
+        <button class="upgrade-btn" on:click={() => handleCardTap(c)}
+            aria-label="{config.tapToBuy && c.affordable ? 'Buy' : 'Details for'} {c.label}. {c.effect}">
+            <span class="upgrade-name">{c.name}</span>
+            <span class="upgrade-level">{c.level}</span>
+            <span class="upgrade-benefit">
+                {c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
+            </span>
+            {#if c.maxed}
+                <span class="upgrade-cost max-badge">MAX</span>
+            {:else}
+                <span class="upgrade-cost">{c.cost} EXP</span>
+            {/if}
         </button>
+        {#if config.tapToBuy}
+            <button class="info-btn" on:click={c.onSelect} aria-label="Details for {c.name}">i</button>
+        {/if}
+    </div>
+{/snippet}
 
-        <!-- Discipline Button -->
+<ViewLayout title="upgrades" maxWidth="1200px">
+    <div class="tap-mode-row">
         <button
-            class="upgrade-btn special-btn"
-            class:selected={selectedUpgrade?.id === discipline.id}
-            class:affordable={game.canAffordUpgrade(discipline.id)}
-            class:maxed={discipline.currentLevel >= discipline.maxLevel}
-            disabled={discipline.currentLevel >= discipline.maxLevel}
-            on:click={() => selectUpgrade(discipline)}
-            aria-label="Select {discipline.name} upgrade. Level {discipline.currentLevel} of {discipline.maxLevel}. Cost: {formatCost(game.getUpgradeCost(discipline.id))} EXP"
+            class="tap-switch"
+            role="switch"
+            aria-checked={config.tapToBuy}
+            on:click={toggleTapToBuy}
         >
-            <div class="upgrade-name">{discipline.name}</div>
-            <div class="upgrade-level">Level {discipline.currentLevel}/{discipline.maxLevel}</div>
-            <div class="upgrade-cost">{formatCost(game.getUpgradeCost(discipline.id))} EXP</div>
-            <div class="upgrade-benefit">
-                {discipline.effectValue}x all EXP gain per level
-            </div>
+            <span class="switch-track" class:on={config.tapToBuy}><span class="switch-thumb"></span></span>
+            <span class="switch-label">Tap to buy</span>
         </button>
+    </div>
+    <div class="upgrades-layout">
+        <div class="upgrade-grid" class:tap-mode={config.tapToBuy}>
+        {@render card(levelUpCard())}
+        {@render card(upgradeCard(discipline))}
 
         <!-- Categorized Upgrades -->
         {#each visibleCategories.filter(cat => cat !== 'special') as category (category)}
@@ -162,54 +263,9 @@
                     </button>
 
                     {#if expandedCategories.has(category)}
-                        <div class="category-upgrades">
+                        <div class="category-upgrades" class:tap-mode={config.tapToBuy}>
                             {#each categoryUpgrades as upgrade (upgrade.id)}
-                                <button
-                                    class="upgrade-btn category-upgrade"
-                                    class:selected={selectedUpgrade?.id === upgrade.id}
-                                    class:affordable={game.canAffordUpgrade(upgrade.id)}
-                                    class:maxed={upgrade.currentLevel >= upgrade.maxLevel}
-                                    on:click={() => selectUpgrade(upgrade)}
-                                    disabled={upgrade.currentLevel >= upgrade.maxLevel}
-                                    aria-label="Select {upgrade.name} upgrade. Level {upgrade.currentLevel} of {upgrade.maxLevel}. Cost: {formatCost(game.getUpgradeCost(upgrade.id))} EXP"
-                                >
-                                    <div class="upgrade-name">{upgrade.name}</div>
-                                    <div class="upgrade-level">Level {upgrade.currentLevel}/{upgrade.maxLevel}</div>
-                                    <div class="upgrade-cost">{formatCost(game.getUpgradeCost(upgrade.id))} EXP</div>
-                                    <div class="upgrade-benefit">
-                                        {#if upgrade.effectType === 'clickMultiplier'}
-                                            +{upgrade.effectValue} EXP per click per level
-                                        {:else if upgrade.effectType === 'clickMultiplierPercent'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% click EXP per level
-                                        {:else if upgrade.effectType === 'clickCrit'}
-                                            +{(upgrade.effectValue * 100).toFixed(1)}% crit chance per level
-                                        {:else if upgrade.effectType === 'clickCritDamage'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% crit damage per level
-                                        {:else if upgrade.effectType === 'researchMultiplierPercent'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% ruminate EXP per level
-                                        {:else if upgrade.effectType === 'researchSpeed'}
-                                            -{upgrade.effectValue}s per thought per level
-                                        {:else if upgrade.effectType === 'researchCrit'}
-                                            +{(upgrade.effectValue * 100).toFixed(1)}% ruminate crit per level
-                                        {:else if upgrade.effectType === 'researchCritDamage'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% ruminate crit damage per level
-                                        {:else if upgrade.effectType === 'statGainPercent'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% stat EXP per level
-                                        {:else if upgrade.effectType === 'studyingSpeed'}
-                                            -{upgrade.effectValue}s per training per level
-                                        {:else if upgrade.effectType === 'studyingCrit'}
-                                            +{(upgrade.effectValue * 100).toFixed(1)}% training crit per level
-                                        {:else if upgrade.effectType === 'studyingCritDamage'}
-                                            +{(upgrade.effectValue * 100).toFixed(0)}% training crit damage per level
-                                        {:else if upgrade.effectType === 'studyingEfficiency'}
-                                            -{(upgrade.effectValue * 100).toFixed(0)}% training cost per level
-                                        {:else if upgrade.effectType === 'discipline'}
-                                            {upgrade.effectValue}x all EXP per level
-                                        {:else}
-                                            {upgrade.effect}
-                                        {/if}
-                                    </div>
-                                </button>
+                                {@render card(upgradeCard(upgrade))}
                             {/each}
                         </div>
                     {/if}
@@ -258,7 +314,7 @@
                         <p class="description">{selectedUpgrade.description}</p>
                         <p class="effect"><strong>Effect:</strong> {selectedUpgrade.effect}</p>
                         <p class="cost"><strong>Cost:</strong> {formatCost(game.getUpgradeCost(selectedUpgrade.id))} EXP</p>
-                        <p class="level"><strong>Level:</strong> {selectedUpgrade.currentLevel}/{selectedUpgrade.maxLevel}</p>
+                        <p class="level"><strong>{selectedUpgrade.maxLevel === 1 ? 'Status' : 'Level'}:</strong> {selectedUpgrade.maxLevel === 1 ? getLevelLabel(selectedUpgrade) : `${selectedUpgrade.currentLevel}/${selectedUpgrade.maxLevel}`}</p>
                     </div>
 
                     <div class="details-actions">
@@ -268,7 +324,7 @@
                             on:click={purchaseSelected}
                         >
                             {#if selectedUpgrade.currentLevel >= selectedUpgrade.maxLevel}
-                                MAX LEVEL
+                                {selectedUpgrade.maxLevel === 1 ? 'OWNED' : 'MAX LEVEL'}
                             {:else if !game.canAffordUpgrade(selectedUpgrade.id)}
                                 CANNOT AFFORD
                             {:else}
@@ -332,108 +388,223 @@
         }
     }
 
-    .upgrade-btn {
+    /* Tap-to-buy switch */
+    .tap-mode-row {
+        display: flex;
+        justify-content: flex-end;
+        max-width: 1200px;
+        margin: 0 auto 0.75rem;
+    }
+
+    .tap-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 44px;
+        padding: 0 0.25rem;
+        background: transparent;
+        border: none;
         color: var(--text);
-        background-color: var(--alt-bg);
         font-family: JetBrains Mono, monospace;
-        font-weight: 300;
-        padding: 1rem;
-        text-align: center;
+        font-size: 0.85rem;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .switch-track {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border: 2px solid var(--text);
+        border-radius: 999px;
+        transition: background-color 0.2s ease;
+    }
+
+    .switch-track.on {
+        background-color: var(--green);
+        border-color: var(--green);
+    }
+
+    .switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background-color: var(--text);
+        transition: transform 0.2s ease;
+    }
+
+    .switch-track.on .switch-thumb {
+        background-color: var(--alt-bg);
+        transform: translateX(18px);
+    }
+
+    /* Compact card: wrapper owns border/state, the main button fills it */
+    .card {
+        display: flex;
+        min-height: 72px;
+        background-color: var(--alt-bg);
         border: 2px solid var(--text);
         border-radius: 10px;
+        overflow: hidden;
+        transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .upgrade-btn {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'name level'
+            'benefit cost';
+        align-items: start;
+        gap: 0.25rem 0.35rem;
+        padding: 0.5rem 0.55rem;
+        text-align: left;
+        color: inherit;
+        background: transparent;
+        border: none;
+        font-family: JetBrains Mono, monospace;
+        font-weight: 300;
         cursor: pointer;
-        transition: all 0.3s ease;
-        min-height: 120px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        /* Ensure touch targets are large enough (44px minimum) */
-        min-height: 100px;
         touch-action: manipulation;
-    }
-
-    @media (max-width: 768px) {
-        .upgrade-btn {
-            min-height: 110px;
-            padding: 1rem 0.75rem;
-        }
-    }
-
-    .upgrade-btn:hover {
-        background-color: var(--text);
-        color: var(--bg);
-    }
-
-    /* Special buttons (Level Up, Transcendent Focus) styling */
-    .upgrade-btn.special-btn {
-        font-weight: 500;
-    }
-
-    .upgrade-btn.special-btn.affordable {
-        background-color: var(--green);
-        border-color: var(--green);
-        color: var(--alt-bg);
-    }
-
-    .upgrade-btn.special-btn:hover:not(:disabled):not(.maxed) {
-        background-color: var(--green);
-        border-color: var(--green);
-        color: var(--alt-bg);
-    }
-
-    .upgrade-btn.special-btn:disabled,
-    .upgrade-btn.special-btn.maxed {
-        opacity: 0.5;
-        cursor: not-allowed;
-        background-color: var(--alt-bg);
-        border-color: var(--text);
-        color: var(--text);
-    }
-
-    .upgrade-btn.special-btn.selected {
-        background-color: var(--blue);
-        color: var(--alt-bg);
-        border-color: var(--blue);
-    }
-
-    .upgrade-btn.selected {
-        background-color: var(--blue);
-        color: var(--alt-bg);
-        border-color: var(--blue);
-    }
-
-    .upgrade-btn.affordable {
-        border-color: var(--green);
-    }
-
-    .upgrade-btn.maxed {
-        opacity: 0.6;
-        border-color: var(--yellow);
+        -webkit-tap-highlight-color: transparent;
     }
 
     .upgrade-name {
-        font-size: 1.1em;
+        grid-area: name;
+        font-size: 0.8em;
         font-weight: 400;
-        margin-bottom: 0.5rem;
+        overflow-wrap: break-word;
+        line-height: 1.2;
     }
 
     .upgrade-level {
-        font-size: 0.9em;
+        grid-area: level;
+        justify-self: end;
+        font-size: 0.75em;
         opacity: 0.8;
-        margin-bottom: 0.5rem;
-    }
-
-    .upgrade-cost {
-        font-size: 1em;
-        font-weight: 400;
+        white-space: nowrap;
     }
 
     .upgrade-benefit {
-        font-size: 0.8em;
-        opacity: 0.7;
+        grid-area: benefit;
+        align-self: end;
+        font-size: 0.75em;
         color: var(--green);
+        line-height: 1.25;
+    }
+
+    .upgrade-total {
+        display: block;
+        opacity: 0.75;
+    }
+
+    .upgrade-cost {
+        grid-area: cost;
+        justify-self: end;
+        align-self: end;
+        font-size: 0.8em;
         font-weight: 400;
-        margin-top: 0.25rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .info-btn {
+        flex: 0 0 44px;
+        min-height: 44px;
+        padding: 0;
+        color: var(--text);
+        background: transparent;
+        border: none;
+        border-left: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
+        font-family: Lato, sans-serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* States */
+    .card.affordable {
+        border-color: var(--green);
+    }
+
+    .card.affordable .upgrade-cost {
+        background-color: var(--green);
+        color: var(--alt-bg);
+    }
+
+    .card.unaffordable {
+        opacity: 0.6;
+    }
+
+    .card.unaffordable .upgrade-cost {
+        color: var(--text);
+        opacity: 0.7;
+    }
+
+    .card.maxed {
+        border-color: var(--yellow);
+    }
+
+    .max-badge {
+        background-color: transparent;
+        color: var(--text);
+        border: 1px solid var(--yellow);
+        letter-spacing: 0.05em;
+    }
+
+    .card.selected {
+        background-color: var(--blue);
+        border-color: var(--blue);
+        color: var(--alt-bg);
+        opacity: 1;
+    }
+
+    .card.selected .upgrade-benefit,
+    .card.selected .info-btn {
+        color: var(--alt-bg);
+    }
+
+    @media (hover: hover) {
+        .card:not(.selected):hover {
+            background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
+        }
+
+        .upgrade-btn:hover,
+        .info-btn:hover {
+            filter: brightness(1.1);
+        }
+    }
+
+    /* Brief feedback for tap-to-buy */
+    .card.flash {
+        animation: buy-flash 0.45s ease-out;
+    }
+
+    @keyframes buy-flash {
+        0% {
+            box-shadow: 0 0 0 0 var(--green);
+            transform: scale(0.96);
+        }
+        100% {
+            box-shadow: 0 0 0 10px transparent;
+            transform: scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .card.flash {
+            animation: none;
+            outline: 3px solid var(--green);
+        }
     }
 
     .upgrade-details {
@@ -526,9 +697,11 @@
             transition: background-color 0.2s ease;
         }
 
-        .close-btn:hover {
-            background-color: var(--text);
-            color: var(--bg);
+        @media (hover: hover) {
+            .close-btn:hover {
+                background-color: var(--text);
+                color: var(--bg);
+            }
         }
 
         .close-btn:active {
@@ -636,10 +809,16 @@
         }
     }
 
-    /* Very narrow screens - single column for upgrades */
+    /* Tap mode adds a 44px info column to each card, so give cards more room */
+    .upgrade-grid.tap-mode,
+    .category-upgrades.tap-mode {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    }
+
+    /* Very narrow screens: as many 150px+ columns as fit (2 at 320px if room, else 1) */
     @media (max-width: 380px) {
         .upgrade-grid {
-            grid-template-columns: 1fr !important; /* Single column only on very small screens */
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
         }
     }
 
@@ -671,7 +850,7 @@
         cursor: pointer;
         width: 100%;
         margin-top: 1rem;
-        transition: all 0.3s ease;
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .purchase-btn:disabled {
@@ -682,10 +861,12 @@
         cursor: not-allowed;
     }
 
-    .purchase-btn:not(:disabled):hover {
-        background-color: var(--text);
-        color: var(--bg);
-        border-color: var(--text);
+    @media (hover: hover) {
+        .purchase-btn:not(:disabled):hover {
+            background-color: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
     }
 
     /* Category Accordion Styles */
@@ -709,10 +890,14 @@
         align-items: center;
         transition: background-color 0.3s ease;
         font-family: inherit;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .category-header:hover {
-        background-color: rgba(255, 255, 255, 0.1);
+    @media (hover: hover) {
+        .category-header:not(.expanded):hover {
+            background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
+        }
     }
 
     .category-header.expanded {
@@ -771,11 +956,6 @@
         gap: 0.5rem;
     }
 
-    .category-upgrade {
-        margin: 0;
-        border-radius: 6px;
-    }
-
     /* Responsive breakpoints for category upgrades (match main grid) */
     @media (min-width: 768px) {
         .category-upgrades {
@@ -789,18 +969,18 @@
         }
     }
 
-    /* Mobile optimizations for categories */
-    @media (max-width: 768px) {
+    /* Mobile optimizations for categories: shorter headers, no description line */
+    @media (max-width: 767px) {
+        .category-description {
+            display: none;
+        }
+
         .category-header {
             padding: 0.75rem;
         }
 
         .category-name {
             font-size: 1rem;
-        }
-
-        .category-description {
-            font-size: 0.8rem;
         }
 
         .category-toggle {
@@ -810,7 +990,7 @@
 
     @media (max-width: 380px) {
         .category-upgrades {
-            grid-template-columns: 1fr !important; /* Single column on very small screens */
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
         }
     }
 </style>
