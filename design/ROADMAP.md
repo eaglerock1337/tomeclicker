@@ -41,6 +41,12 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
 - Prod deploy on the new HLC cluster (happy-little-cloud; credentials refreshed there).
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.
+- Late-game "amnesia" prestige (operator idea, 2026-12-10). You cast an
+  incantation that wipes your memory again and scatters the Tomes across
+  the world for you to rediscover. Your "wizard cave" keeps the first set
+  of Tomes. It is the payoff of the opening amnesia; the previous
+  adventurer was you. Needs a design doc. The lore is pending the
+  operator's update to STORY.md.
 
 ## Parked branches
 

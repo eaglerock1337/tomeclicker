@@ -42,6 +42,50 @@ archived 0.1.5 session give way to.
   within minutes; a previewable milestone list sets expectations.
 - Grimoire: _operator to supply examples_.
 
+## Brainstorm (2026-12-10)
+
+### Findings
+
+These come from gamey-boi's optimal-play simulator, which uses the 0.3.0
+formulas and leaves stats out. The numbers are estimates.
+
+| Player                | L2      | L3       | L4           |
+| --------------------- | ------- | -------- | ------------ |
+| 5 clicks/s + research | 1.8 min | 9.5 min  | **40.5 min** |
+| 2 clicks/s + research | 4.6 min | 19.9 min | **77 min**   |
+
+- **The wall is L3→L4, about 75% of the time to L4.** The level cost rises
+  1000× per level against an 8× level multiplier, and Discipline gives 2×
+  for 10× its cost. Both work out to an EXP rate of about spend^0.3. By L3
+  the flat upgrades are used up, and nothing new arrives.
+- **Stat training is a pure sink in Act I.** It costs EXP, takes the only
+  idle slot away from Research, and feeds nothing back.
+- **Bugs**, confirmed in the code:
+  - Research completion pays `10^(L−1)` (`idle-action-manager.ts:504`),
+    while the displayed rate uses `8^(L−1)` (`game.ts:468`).
+  - The Research speed calc assumes a 10 s base (`calculations.ts:214`),
+    but `RUMINATE_BASE_DURATION` is 15 s.
+
+### Operator direction
+
+1. **Level cost growth**: keep 1000× for now. gamey-boi may propose a
+   change after the rebalance.
+2. **Adventure gate**: unchanged for now.
+3. **Stats**: they boost **combat** EXP (adventure), not Act I EXP.
+4. **L3/L4 depth**: a mini-reset is welcome. The preferred first move is
+   more upgrades around L3/L4 to shape the curve, or a plain rebalance.
+5. **Playstyle forks**: from adventure mode onward, not in Act I.
+
+### Ideas kept for later acts
+
+- **Second idle slot** (Grimoire Magic loadout). It becomes the
+  meditation and spell slot; the tomes have about 110 leveled techniques.
+- **Playstyle fork** (Grimoire Society), from adventure onward (direction 5).
+- **Feats** (Grimoire Legacies, AD challenges): restricted runs that reward
+  UI or automation, feeding the achievements page.
+- **Level milestone preview** (AD; OUTLINE asks for it).
+- **Training momentum**: consecutive sessions on one stat stack.
+
 ## Decision
 
 _Pending: gamey-boi proposes 2–3 coherent options with pacing tables; the
