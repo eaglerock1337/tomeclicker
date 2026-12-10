@@ -1,0 +1,17 @@
+{
+	"agent": "staffy-boi",
+	"permissions": {
+		"allow": [
+			"Bash(git diff*)",
+			"Bash(git log*)",
+			"Bash(git status*)",
+			"Bash(npm run build)",
+			"Bash(npm run check)",
+			"Bash(npm run format)",
+			"Bash(npm run lint)",
+			"Bash(npm run test:coverage)",
+			"Bash(npm run test:run*)",
+			"Bash(npm run validate)"
+		]
+	}
+}

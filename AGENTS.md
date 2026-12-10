@@ -1,0 +1,125 @@
+# AGENTS.md — tomeclicker
+
+Canonical context for any AI agent (Claude Code, Codex, …) working in this repo.
+Status and goals: [design/ROADMAP.md](design/ROADMAP.md). Game vision:
+[design/OUTLINE.md](design/OUTLINE.md). Story: [design/STORY.md](design/STORY.md).
+
+## What this is
+
+TomeClicker is an open-source incremental RPG for the web by Peter Marks
+(EagleRock). It starts as a plain clicker and slowly turns into an RPG
+(stats, adventure, equipment), then a prestige loop (retreats, knowledge),
+and finally a magic system built on the 50 Tomes of Magic. Each system
+teaches the player something, then gets superseded by the next one
+("mechanical obsolescence").
+
+The operator is a career sysadmin/SRE and the game's designer. Use precise
+technical vocabulary. The **tomes, tiers and story are his creative work**:
+agents propose, he decides.
+
+## Stack
+
+- SvelteKit 2 + Svelte 5 (mostly still Svelte 4 patterns; runes migration is a
+  pending decision), TypeScript, Vite, `@sveltejs/adapter-static`.
+- Game data in YAML (`src/lib/config/upgrades.yaml`, `src/lib/data/story-content.yaml`),
+  validated with zod in `src/lib/config/config-loader.ts`.
+- Vitest + happy-dom. Husky pre-commit, commitlint (Conventional Commits),
+  semantic-release (versions and `CHANGELOG.md`, don't hand-edit them).
+
+## Layout
+
+```
+src/lib/game.ts            # Game: top-level state, unlock conditions
+src/lib/managers/          # idle-action, save, stats, story, upgrade managers
+src/lib/config/            # upgrades.yaml + zod loader
+src/lib/constants/game.ts  # balance/progression constants (moving to YAML)
+src/lib/data/              # story content + loader
+src/lib/views/             # one Svelte view per game page
+src/lib/components/        # ViewLayout, StoryModal, UnlockHint
+tests/unit/, tests/helpers/  # Vitest; GameBuilder fixtures in helpers/
+design/                    # OUTLINE, STORY, ROADMAP, decisions/, reference/, archive/
+design/tomes*.yaml, tiers*.yaml  # operator's tome/tier data. Don't move or reformat.
+docs/                      # GitHub Pages build output (CNAME). Never hand-edit.
+```
+
+## Commands
+
+- `npm run dev`: dev server. `npm run build` / `npm run preview`: static build.
+- `npm run validate`: `check` + `lint` + `test:run` + `build`. **This is the done-gate.**
+- `npm run format`: Prettier write. `npm run test:coverage`: coverage.
+
+## Hard rules
+
+1. **`npm run validate` passes before anything is reported done.** Report
+   failures verbatim and never skip or weaken a test to get green. _Why:
+   CI runs the same checks, and the pre-commit hook will block the commit anyway._
+2. **Saves are a contract.** Any change to persisted state ships with a
+   versioned migration in `save-manager.ts` and a test that loads an old save.
+   _Why: players lose progress otherwise, and that's the one unforgivable bug
+   in an idle game._
+3. **Balance numbers live in data, not code.** Costs, rates, curves and unlock
+   thresholds go in YAML/config and get a design-doc or ROADMAP reference.
+   _Why: balance is tuned constantly, and magic numbers scattered through
+   managers caused the 0.1.5 churn._
+4. **The operator owns story, tomes and tiers.** Agents may draft text or
+   numbers for review, but never commit them as final without approval, and
+   never edit `design/tomes*.yaml`, `design/tiers*.yaml` or `design/STORY.md`
+   unless asked.
+5. **Operator data is authoritative.** If his playtest report contradicts
+   your model of the code, say so and ask for a disambiguating data point.
+6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.**
+
+Also: the Husky pre-commit hook runs `git add .`, so it stages _everything_ in
+the tree. Keep scratch files out of the repo or in the scratchpad, and check
+`git status` before committing.
+
+## Conventions
+
+- Tabs + Prettier config as committed; run `npm run format` rather than hand-formatting.
+- Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:` …): they drive releases.
+- One concern per manager; views stay thin and call into `Game`/managers.
+- Comments explain _why_. No speculative abstractions.
+- Prior art lives in `design/reference/`. Cite it when borrowing a mechanic
+  ("AD-style milestone preview"), and borrow ideas, not assets.
+
+## Workflow
+
+- **Small change**: do it, `npm run validate`, report.
+- **Multi-file feature**: plan first, then implement.
+- **New mechanic, new tech, or an architectural change**: design doc in
+  `design/decisions/` ([README](design/decisions/README.md)) before code.
+  For balance work, the doc states the target pacing (time to each milestone).
+- **State lives in docs, not agent definitions**: ROADMAP and design docs.
+- The pre-2026 design sprawl (0.1.5 sessions, PROPOSAL, MVP, old agents and
+  commands) is in `design/archive/`, as historical reference only.
+
+## Team
+
+Claude Code definitions are in `.claude/agents/`. In Codex, just say "act as <role>".
+
+| Role              | Model   | Responsibility                                                                                                     |
+| ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| staffy-boi (lead) | inherit | Talks with the operator, owns design docs and architecture, decomposes, dispatches, integrates, runs the done-gate |
+| gamey-boi         | opus    | Game design and balance math: curves, pacing, consistency with OUTLINE and prior art                               |
+| story-boi         | sonnet  | Drafts journal/story text in the operator's voice for his approval                                                 |
+| fronty-boi        | sonnet  | Svelte views, components, themes, mobile layout                                                                    |
+| buildy-boi        | sonnet  | TypeScript game logic, managers, saves, YAML loaders, with tests                                                   |
+| reviewy-boi       | sonnet  | Read-only review of a diff against these rules                                                                     |
+| docy-boi          | haiku   | ROADMAP, design-doc index, README upkeep                                                                           |
+| learny-boi        | haiku   | Tutor: explains concepts with sources                                                                              |
+
+Shared workflow skills live in `.agents/skills/` (symlinked into
+`.claude/skills/`): `huddle`, `design-doc`, `second-opinion`, `debrief`.
+
+## Hosting
+
+- **Preview**: GitHub Pages, deployed by `test-and-deploy-preview.yml` for PRs
+  labelled `preview`. This is the testing target for now.
+- **Production**: `tomeclicker.marks.dev`, Docker image → ArgoCD on the old
+  marks.dev cluster. **Paused**: its deploy credentials have expired and it
+  moves to the new HLC cluster. Don't try to fix prod deploys from this repo.
+
+## Related repos
+
+- `happy-little-cloud`: HLC GitOps (ArgoCD app-of-apps, Helm charts, including tomeclicker's).
+- `nix-config`: NixOS for workstations and the Pi cluster nodes.
