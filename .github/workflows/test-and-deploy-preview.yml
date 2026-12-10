@@ -49,7 +49,9 @@ jobs:
     name: Decide Pages deploy
     runs-on: ubuntu-latest
     needs: test # Wait for tests to pass
-    if: always() # Always run so it doesn't block PRs
+    # Run even when tests were skipped (close/unlabel) or failed
+    # (crash-override); without a status function GitHub adds success().
+    if: ${{ !cancelled() }}
     outputs:
       deploy: ${{ steps.should_deploy.outputs.deploy }}
       ref: ${{ steps.should_deploy.outputs.ref }}
@@ -117,7 +119,9 @@ jobs:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     needs: gate
-    if: always() && needs.gate.outputs.deploy == 'true'
+    # !cancelled(): the implicit success() would also skip this job whenever
+    # `test` was skipped or failed upstream.
+    if: ${{ !cancelled() && needs.gate.outputs.deploy == 'true' }}
     # Serialize deploys so main and a preview can't race. Only real deploys
     # enter this group, so a skipped run can't displace a pending preview.
     concurrency:
