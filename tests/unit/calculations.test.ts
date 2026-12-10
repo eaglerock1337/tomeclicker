@@ -422,8 +422,8 @@ describe('Upgrade Effect Calculations', () => {
 				} as Upgrade
 			};
 
-			// Base 10s - 0.1s = 9.9s, so multiplier = 10/9.9 = 1.0101...
-			expect(calculateRuminateSpeedMultiplier(upgrades)).toBeCloseTo(1.0101, 4);
+			// Base is RUMINATE_BASE_DURATION (15s): 15s - 0.1s = 14.9s, so multiplier = 15/14.9 = 1.00671...
+			expect(calculateRuminateSpeedMultiplier(upgrades)).toBeCloseTo(1.00671, 4);
 		});
 
 		it('should calculate multiplier for multiple upgrade levels', () => {
@@ -437,8 +437,8 @@ describe('Upgrade Effect Calculations', () => {
 				} as Upgrade
 			};
 
-			// Base 10s - 1.0s = 9.0s, so multiplier = 10/9 = 1.1111...
-			expect(calculateRuminateSpeedMultiplier(upgrades)).toBeCloseTo(1.1111, 4);
+			// 15s - 1.0s = 14s, so multiplier = 15/14 = 1.07143...
+			expect(calculateRuminateSpeedMultiplier(upgrades)).toBeCloseTo(1.07143, 4);
 		});
 
 		it('should handle near-zero duration with safety limit', () => {
@@ -447,13 +447,13 @@ describe('Upgrade Effect Calculations', () => {
 					id: 'ruminate-speed',
 					effectType: 'researchSpeed',
 					effectValue: 0.1,
-					currentLevel: 100, // Would be -0.1s without limit
+					currentLevel: 200, // Would be below 0s without limit
 					category: 'research'
 				} as Upgrade
 			};
 
-			// Max reduction, should cap at 0.1s minimum: 10/0.1 = 100x speed
-			expect(calculateRuminateSpeedMultiplier(upgrades)).toBe(100);
+			// Max reduction, should cap at 0.1s minimum: 15/0.1 = 150x speed
+			expect(calculateRuminateSpeedMultiplier(upgrades)).toBeCloseTo(150, 6);
 		});
 	});
 });

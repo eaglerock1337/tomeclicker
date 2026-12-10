@@ -46,6 +46,7 @@ export interface Upgrade {
 		| 'critDamage'
 		| 'globalIdleSpeed'
 		| 'idleExp'
+		| 'idleFocus'
 		| 'studyingCost';
 	/** Numeric value of the effect per level */
 	effectValue: number;

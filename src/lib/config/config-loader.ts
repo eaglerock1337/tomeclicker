@@ -38,6 +38,7 @@ const UpgradeConfigSchema = z.object({
 		'critDamage',
 		'globalIdleSpeed',
 		'idleExp',
+		'idleFocus',
 		'studyingCost'
 	]),
 	effectValue: z.number(),

@@ -4,6 +4,7 @@ import {
 	STUDYING_REWARD,
 	STUDYING_CRIT_MULTIPLIER,
 	RUMINATE_BASE_REWARD,
+	LEVEL_POWER_MULTIPLIER,
 	RUMINATE_BASE_DURATION,
 	STUDYING_BASE_DURATION,
 	MEDITATION_FUTURE_DURATION,
@@ -62,6 +63,8 @@ export interface ActionCompletionResult {
 	expCost?: number;
 	/** Whether the action should continue running */
 	shouldContinue: boolean;
+	/** True for a Research (ruminate) completion */
+	isResearch?: boolean;
 	/** Special unlock effects */
 	unlocks?: {
 		adventureMode?: boolean;
@@ -366,7 +369,7 @@ export class IdleActionManager {
 			// Stat studying gets studying speed and global idle speed
 			const trainingSpeed = this.deps.getStudyingSpeedMultiplier();
 			const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
-			action.duration = Math.floor((action.baseDuration * trainingSpeed) / globalSpeed);
+			action.duration = Math.floor(action.baseDuration / (trainingSpeed * globalSpeed));
 		} else {
 			// Other idle actions just get global speed
 			const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
@@ -491,7 +494,7 @@ export class IdleActionManager {
 			const critChance = this.deps.getRuminateCritChance();
 			const critDamage = this.deps.getRuminateCritDamage();
 
-			// Apply formula: (base + bonus) × percentage_mult × 10^(level-1) × 5^(discipline_level)
+			// Formula: (base + bonus) × percentage_mult × crit × LEVEL_POWER_MULTIPLIER^(level-1) × discipline mult
 			let baseReward = RUMINATE_BASE_REWARD + bonus;
 			baseReward *= percentMult; // Apply percentage multiplier
 
@@ -501,7 +504,7 @@ export class IdleActionManager {
 				baseReward *= 1 + critDamage; // Apply crit damage (e.g., 1.5x = 1 + 0.5)
 			}
 
-			const levelMult = level > 1 ? Math.pow(10, level - 1) : 1;
+			const levelMult = level > 1 ? Math.pow(LEVEL_POWER_MULTIPLIER, level - 1) : 1;
 			const expGained = baseReward * levelMult * disciplineMult;
 
 			// Ruminate always restarts
@@ -510,7 +513,8 @@ export class IdleActionManager {
 
 			return {
 				expGained,
-				shouldContinue: true
+				shouldContinue: true,
+				isResearch: true
 			};
 		}
 
@@ -523,7 +527,7 @@ export class IdleActionManager {
 			const critDamage = this.deps.getStudyingCritDamage();
 
 			// Calculate stat EXP gained: (base + bonus) × percentage_mult × crit_mult
-			let statExpGained = 10 + statGainBonus; // Base 10 + flat bonus
+			let statExpGained = STUDYING_REWARD + statGainBonus;
 			statExpGained *= statGainPercent; // Apply percentage multiplier
 
 			// Check for crit

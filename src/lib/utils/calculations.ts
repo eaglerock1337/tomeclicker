@@ -8,7 +8,9 @@ import {
 	BASE_LEVEL_COST,
 	LEVEL_COST_MULTIPLIER,
 	STAT_BASE_COST,
-	STAT_COST_MULTIPLIER
+	STAT_COST_MULTIPLIER,
+	STUDYING_BASE_DURATION,
+	RUMINATE_BASE_DURATION
 } from '$lib/constants/game';
 
 /**
@@ -90,10 +92,10 @@ export function calculateStudyingSpeedMultiplier(upgrades: { [key: string]: Upgr
 
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'studyingSpeed') {
-			// v0.1.5+: -0.1s per level from 15s base
-			// Convert seconds reduction to multiplier: 15 / (15 - (0.1 * level))
+			// -0.1s per level from the studying base duration
+			// Convert seconds reduction to multiplier: base / (base - (0.1 * level))
 			const secondsReduced = upgrade.effectValue * upgrade.currentLevel; // 0.1s * level
-			const baseDuration = 15; // 15 second base studying time
+			const baseDuration = STUDYING_BASE_DURATION / 1000;
 			const newDuration = Math.max(1, baseDuration - secondsReduced); // Min 1 second
 			multiplier *= baseDuration / newDuration;
 		}
@@ -208,10 +210,10 @@ export function calculateRuminateSpeedMultiplier(upgrades: { [key: string]: Upgr
 
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'researchSpeed') {
-			// v0.1.5+: -0.1s per level from 10s base
+			// -0.1s per level from the Research base duration
 			// Convert seconds reduction to speed multiplier
 			const secondsReduced = upgrade.effectValue * upgrade.currentLevel; // 0.1s * level
-			const baseDuration = 10; // 10 second base ruminate time
+			const baseDuration = RUMINATE_BASE_DURATION / 1000;
 			const newDuration = Math.max(0.1, baseDuration - secondsReduced); // Min 0.1 second
 			multiplier *= baseDuration / newDuration; // Speed multiplier (higher = faster)
 		}

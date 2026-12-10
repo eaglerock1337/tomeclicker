@@ -48,7 +48,8 @@ import {
 	BASE_CRIT_DAMAGE,
 	HEADER_UNLOCK_THRESHOLD,
 	MENU_UNLOCK_THRESHOLD,
-	UPGRADES_UNLOCK_THRESHOLD
+	UPGRADES_UNLOCK_THRESHOLD,
+	LEVEL_POWER_MULTIPLIER
 } from './constants/game';
 
 /**
@@ -108,6 +109,12 @@ export class Game {
 	private saveManager: SaveManager;
 	private statsManager: StatsManager;
 	private storyManager: StoryManager;
+
+	// Settled Mind (idleFocus) bookkeeping. Transient on purpose: never in
+	// GameState, so no save migration. Worst case after a reload is one cycle
+	// of top-up the player would otherwise have lost to clicking.
+	private clickExpSinceResearch = 0;
+	private lastResearchCycleClean = false;
 
 	// Story modal queue (entries waiting to be shown)
 	private pendingStoryModals: StoryEntry[] = [];
@@ -348,8 +355,8 @@ export class Game {
 	 * Hybrid system:
 	 * 1. Flat bonuses: Click Power (+1 per level)
 	 * 2. Percentage bonuses: Click Mastery (+5% per level)
-	 * 3. Level multipliers: 10^(level-1)
-	 * 4. Discipline multiplier: 5^(discipline_level)
+	 * 3. Level multipliers: LEVEL_POWER_MULTIPLIER^(level-1)
+	 * 4. Discipline-type multipliers: product of effectValue^level
 	 */
 	recalculateClickMultiplier(): void {
 		// Start with base 1.0
@@ -366,16 +373,13 @@ export class Game {
 		const percentMultiplier = calculateClickMultiplierPercent(this.upgrades);
 		this.clickMultiplier *= percentMultiplier;
 
-		// Apply level multipliers (8x per level after 1)
+		// Apply level multipliers
 		if (this.level > 1) {
-			this.clickMultiplier *= Math.pow(8, this.level - 1);
+			this.clickMultiplier *= Math.pow(LEVEL_POWER_MULTIPLIER, this.level - 1);
 		}
 
-		// Apply Discipline multiplier (2x per level)
-		const discipline = this.upgrades['discipline'];
-		if (discipline && discipline.currentLevel > 0) {
-			this.clickMultiplier *= Math.pow(2, discipline.currentLevel);
-		}
+		// Apply all-EXP multipliers (Discipline, Breakthrough, ...)
+		this.clickMultiplier *= this.getDisciplineMultiplier();
 
 		// Recalculate idle EXP rate
 		this.recalculateIdleExpRate();
@@ -394,16 +398,13 @@ export class Game {
 		const percentMultiplier = calculateRuminateMultiplierPercent(this.upgrades);
 		this.idleExpRate = baseReward * percentMultiplier;
 
-		// Apply level multipliers (8x per level after 1)
+		// Apply level multipliers
 		if (this.level > 1) {
-			this.idleExpRate *= Math.pow(8, this.level - 1);
+			this.idleExpRate *= Math.pow(LEVEL_POWER_MULTIPLIER, this.level - 1);
 		}
 
-		// Apply Discipline multiplier (2x per level)
-		const discipline = this.upgrades['discipline'];
-		if (discipline && discipline.currentLevel > 0) {
-			this.idleExpRate *= Math.pow(2, discipline.currentLevel);
-		}
+		// Apply all-EXP multipliers (Discipline, Breakthrough, ...)
+		this.idleExpRate *= this.getDisciplineMultiplier();
 
 		// Recalculate crit stats
 		this.recalculateCritStats();
@@ -438,15 +439,19 @@ export class Game {
 	}
 
 	/**
-	 * Gets the Discipline multiplier for all EXP gains
-	 * @returns Discipline multiplier (2^level)
+	 * Gets the all-EXP multiplier: the product over every upgrade with
+	 * effectType 'discipline' (Discipline, Breakthrough, ...) of
+	 * effectValue^currentLevel
+	 * @returns Multiplier applied to all EXP gains (1 when none owned)
 	 */
 	getDisciplineMultiplier(): number {
-		const discipline = this.upgrades['discipline'];
-		if (!discipline || discipline.currentLevel === 0) {
-			return 1.0;
+		let multiplier = 1.0;
+		for (const upgrade of Object.values(this.upgrades)) {
+			if (upgrade.effectType === 'discipline' && upgrade.currentLevel > 0) {
+				multiplier *= Math.pow(upgrade.effectValue, upgrade.currentLevel);
+			}
 		}
-		return Math.pow(2, discipline.currentLevel);
+		return multiplier;
 	}
 
 	/**
@@ -459,13 +464,13 @@ export class Game {
 
 	/**
 	 * Gets the full Ruminate reward with all multipliers applied
-	 * Formula: (base + bonus) × 8^(level-1) × 2^(discipline_level)
+	 * Formula: (base + bonus) × LEVEL_POWER_MULTIPLIER^(level-1) × discipline multiplier
 	 * @returns Total EXP that will be gained from completing Ruminate
 	 */
 	getRuminateReward(): number {
 		const baseReward = 10; // RUMINATE_BASE_REWARD
 		const bonus = this.getRuminateExpBonus();
-		const levelMult = this.level > 1 ? Math.pow(8, this.level - 1) : 1;
+		const levelMult = this.level > 1 ? Math.pow(LEVEL_POWER_MULTIPLIER, this.level - 1) : 1;
 		const disciplineMult = this.getDisciplineMultiplier();
 
 		return Math.floor((baseReward + bonus) * levelMult * disciplineMult);
@@ -811,6 +816,10 @@ export class Game {
 				this.addExp(result.expGained);
 			}
 
+			if (result.isResearch) {
+				this.applyIdleFocusTopUp(result.expGained);
+			}
+
 			// Deduct character EXP cost for training restart (v0.1.5+)
 			if (result.expCost !== undefined && result.expCost > 0) {
 				this.exp -= result.expCost;
@@ -910,6 +919,52 @@ export class Game {
 		this.storyManager.checkForNewUnlocks();
 
 		return true;
+	}
+
+	/**
+	 * Adds EXP earned from a manual click (crits included) and records it for
+	 * the Settled Mind top-up. Views should call this instead of addExp for clicks.
+	 * @param amount - Final click EXP, after crit
+	 */
+	addClickExp(amount: number): void {
+		this.clickExpSinceResearch += amount;
+		this.addExp(amount);
+	}
+
+	/**
+	 * Settled Mind: each Research completion pays at least effectValue x the
+	 * Research reward. Click EXP earned during the cycle counts toward that
+	 * floor, so clicking is never a net loss. The accumulator resets on every
+	 * completion, owned or not.
+	 */
+	private applyIdleFocusTopUp(researchReward: number): void {
+		const clicked = this.clickExpSinceResearch;
+		this.clickExpSinceResearch = 0;
+		this.lastResearchCycleClean = clicked === 0;
+
+		const focus = this.getIdleFocusUpgrade();
+		if (!focus) return;
+		const bonus = Math.max(0, (focus.effectValue - 1) * researchReward - clicked);
+		if (bonus > 0) this.addExp(bonus);
+	}
+
+	/** The owned idleFocus upgrade (Settled Mind), if any */
+	private getIdleFocusUpgrade(): UpgradeType | undefined {
+		return Object.values(this.upgrades).find(
+			(u) => u.effectType === 'idleFocus' && u.currentLevel > 0
+		);
+	}
+
+	/**
+	 * True while Settled Mind is owned, the last full Research cycle had no
+	 * click EXP, and none has been earned since. For UI feedback only.
+	 */
+	isFocused(): boolean {
+		return (
+			this.getIdleFocusUpgrade() !== undefined &&
+			this.lastResearchCycleClean &&
+			this.clickExpSinceResearch === 0
+		);
 	}
 
 	/**

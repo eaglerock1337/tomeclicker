@@ -229,3 +229,29 @@ discipline:
   effectType: discipline
   effectValue: 2.0
   minLevel: 1
+
+breakthrough:
+  id: breakthrough
+  name: Breakthrough
+  description: Everything falls into place at once.
+  effect: 3x all EXP gain
+  baseCost: 30000000
+  costMultiplier: 10
+  maxLevel: 1
+  category: special
+  effectType: discipline
+  effectValue: 3
+  minLevel: 3
+
+settled-mind:
+  id: settled-mind
+  name: Settled Mind
+  description: Ideas sink in when I stop pushing them.
+  effect: Research pays at least 2x per cycle
+  baseCost: 100000000
+  costMultiplier: 10
+  maxLevel: 1
+  category: special
+  effectType: idleFocus
+  effectValue: 2
+  minLevel: 3
