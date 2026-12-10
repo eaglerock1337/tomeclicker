@@ -35,7 +35,7 @@
             setTimeout(() => showCritAmount = false, 1500);
         }
 
-        game.addExp(clickValue);
+        game.addClickExp(clickValue);
         game = game;
     }
 

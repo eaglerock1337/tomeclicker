@@ -4,7 +4,14 @@
     import type { Config } from '$lib/config';
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatCompact } from '$lib/utils/format';
-    import { getLevelLabel, getPerLevelLabel, getTotalLabel } from '$lib/utils/upgrade-display';
+    import Switch from '$lib/components/Switch.svelte';
+    import { LEVEL_POWER_MULTIPLIER } from '$lib/constants/game';
+    import {
+        getLevelLabel,
+        getPerLevelLabel,
+        getTotalLabel,
+        isHiddenAsOwned
+    } from '$lib/utils/upgrade-display';
 
     export let game: Game;
     export let config: Config;
@@ -49,9 +56,19 @@
     }
     onDestroy(() => clearTimeout(flashTimer));
 
-    function toggleTapToBuy() {
-        config.tapToBuy = !config.tapToBuy;
+    function setTapToBuy(value: boolean) {
+        config.tapToBuy = value;
         config = config; // Force Svelte reactivity (page persists it)
+    }
+
+    function setShowOwned(value: boolean) {
+        config.showOwned = value;
+        config = config; // Force Svelte reactivity (page persists it)
+    }
+
+    // Close the details panel when the selected upgrade drops out of the list (e.g. just bought)
+    $: if (selectedUpgrade && isHiddenAsOwned(game.upgrades[selectedUpgrade.id], config.showOwned)) {
+        selectedUpgrade = null;
     }
 
     // Everything a card needs to render, so Level Up and upgrades share one template
@@ -75,7 +92,8 @@
         return {
             id: upgrade.id,
             name: upgrade.name,
-            level: getLevelLabel(upgrade),
+            // One-time cards carry no badge: they vanish once bought (MAX shows if "Show owned" is on)
+            level: upgrade.maxLevel === 1 ? '' : getLevelLabel(upgrade),
             effect: getPerLevelLabel(upgrade),
             total: getTotalLabel(upgrade),
             cost,
@@ -101,7 +119,7 @@
             id: 'level-up',
             name: 'Level Up',
             level: `Lv ${game.level}→${game.level + 1}`,
-            effect: '×8 all EXP',
+            effect: `×${LEVEL_POWER_MULTIPLIER} all EXP`,
             total: null,
             cost,
             affordable: game.canLevelUp(),
@@ -134,6 +152,11 @@
 
     $: visibleCategories = game.getVisibleUpgradeCategories();
     $: discipline = game.upgrades['discipline'];
+    // Other special upgrades (Breakthrough, Settled Mind, ...) sit beside Level Up and Discipline
+    $: topRowSpecials = game
+        .getUpgradesByCategory('special')
+        .filter(u => u.id !== 'discipline' && (!u.minLevel || u.minLevel <= game.level))
+        .filter(u => !isHiddenAsOwned(u, config.showOwned));
 
     // Track which categories are expanded (with localStorage persistence)
     let expandedCategories: Set<string> = new Set(['click']); // Default: click category expanded
@@ -209,8 +232,8 @@
     >
         <button class="upgrade-btn" on:click={() => handleCardTap(c)}
             aria-label="{config.tapToBuy && c.affordable ? 'Buy' : 'Details for'} {c.label}. {c.effect}">
-            <span class="upgrade-name">{c.name}</span>
-            <span class="upgrade-level">{c.level}</span>
+            <span class="upgrade-name" class:wide={!c.level}>{c.name}</span>
+            {#if c.level}<span class="upgrade-level">{c.level}</span>{/if}
             <span class="upgrade-benefit">
                 {c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
             </span>
@@ -228,24 +251,23 @@
 
 <ViewLayout title="upgrades" maxWidth="1200px">
     <div class="tap-mode-row">
-        <button
-            class="tap-switch"
-            role="switch"
-            aria-checked={config.tapToBuy}
-            on:click={toggleTapToBuy}
-        >
-            <span class="switch-track" class:on={config.tapToBuy}><span class="switch-thumb"></span></span>
-            <span class="switch-label">Tap to buy</span>
-        </button>
+        <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
+        <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
     </div>
     <div class="upgrades-layout">
         <div class="upgrade-grid" class:tap-mode={config.tapToBuy}>
         {@render card(levelUpCard())}
-        {@render card(upgradeCard(discipline))}
+        {#if !isHiddenAsOwned(discipline, config.showOwned)}
+            {@render card(upgradeCard(discipline))}
+        {/if}
+        {#each topRowSpecials as upgrade (upgrade.id)}
+            {@render card(upgradeCard(upgrade))}
+        {/each}
 
         <!-- Categorized Upgrades -->
         {#each visibleCategories.filter(cat => cat !== 'special') as category (category)}
             {@const categoryUpgrades = game.getUpgradesByCategory(category).filter(u => !u.minLevel || u.minLevel <= game.level)}
+            {@const shownUpgrades = categoryUpgrades.filter(u => !isHiddenAsOwned(u, config.showOwned))}
             {#if categoryUpgrades.length > 0 && (category !== 'studying' || game.areAllStatsUnlocked())}
                 <div class="category-section">
                     <button
@@ -264,8 +286,10 @@
 
                     {#if expandedCategories.has(category)}
                         <div class="category-upgrades" class:tap-mode={config.tapToBuy}>
-                            {#each categoryUpgrades as upgrade (upgrade.id)}
+                            {#each shownUpgrades as upgrade (upgrade.id)}
                                 {@render card(upgradeCard(upgrade))}
+                            {:else}
+                                <p class="all-owned">All owned</p>
                             {/each}
                         </div>
                     {/if}
@@ -284,7 +308,7 @@
                 <div class="details-body">
                     <div class="details-content">
                         <p class="description">Advance to the next level and unlock greater power</p>
-                        <p class="effect"><strong>Effect:</strong> 8x multiplier to all EXP gains</p>
+                        <p class="effect"><strong>Effect:</strong> {LEVEL_POWER_MULTIPLIER}x multiplier to all EXP gains</p>
                         <p class="cost"><strong>Cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
                         <p class="level"><strong>Current Level:</strong> {game.level}</p>
                     </div>
@@ -390,56 +414,21 @@
 
     /* Tap-to-buy switch */
     .tap-mode-row {
+        font-family: JetBrains Mono, monospace;
         display: flex;
         justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
         max-width: 1200px;
         margin: 0 auto 0.75rem;
     }
 
-    .tap-switch {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        min-height: 44px;
-        padding: 0 0.25rem;
-        background: transparent;
-        border: none;
-        color: var(--text);
-        font-family: JetBrains Mono, monospace;
+    .all-owned {
+        grid-column: 1 / -1;
+        margin: 0.5rem;
+        text-align: center;
         font-size: 0.85rem;
-        cursor: pointer;
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .switch-track {
-        position: relative;
-        width: 40px;
-        height: 22px;
-        border: 2px solid var(--text);
-        border-radius: 999px;
-        transition: background-color 0.2s ease;
-    }
-
-    .switch-track.on {
-        background-color: var(--green);
-        border-color: var(--green);
-    }
-
-    .switch-thumb {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background-color: var(--text);
-        transition: transform 0.2s ease;
-    }
-
-    .switch-track.on .switch-thumb {
-        background-color: var(--alt-bg);
-        transform: translateX(18px);
+        opacity: 0.6;
     }
 
     /* Compact card: wrapper owns border/state, the main button fills it */
@@ -457,7 +446,8 @@
         flex: 1;
         min-width: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        /* min-content: names wrap between words, never mid-word ("Disciplin/e") */
+        grid-template-columns: minmax(min-content, 1fr) auto;
         grid-template-areas:
             'name level'
             'benefit cost';
@@ -479,8 +469,11 @@
         grid-area: name;
         font-size: 0.8em;
         font-weight: 400;
-        overflow-wrap: break-word;
         line-height: 1.2;
+    }
+
+    .upgrade-name.wide {
+        grid-column: 1 / -1;
     }
 
     .upgrade-level {

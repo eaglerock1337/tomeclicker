@@ -7,6 +7,8 @@ export class Config {
 	public theme: ThemeName;
 	/** Upgrades page: tap an affordable card to buy it at once. UI preference, not game state. */
 	public tapToBuy: boolean = false;
+	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
+	public showOwned: boolean = false;
 
 	constructor(theme: string = 'prussian-blue', displayMode: DisplayMode = 'system') {
 		this.displayMode = displayMode;
@@ -98,7 +100,8 @@ export class Config {
 			const configData = {
 				theme: this.theme,
 				displayMode: this.displayMode,
-				tapToBuy: this.tapToBuy
+				tapToBuy: this.tapToBuy,
+				showOwned: this.showOwned
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
 		} catch (error) {
@@ -125,6 +128,9 @@ export class Config {
 				// Configs stored before this field existed keep the default
 				if (typeof configData.tapToBuy === 'boolean') {
 					this.tapToBuy = configData.tapToBuy;
+				}
+				if (typeof configData.showOwned === 'boolean') {
+					this.showOwned = configData.showOwned;
 				}
 				return true;
 			}

@@ -101,3 +101,14 @@ export function getLevelLabel(
 	if (upgrade.maxLevel === 1) return upgrade.currentLevel >= 1 ? 'Owned' : 'One-time';
 	return `Lv ${upgrade.currentLevel}/${upgrade.maxLevel}`;
 }
+
+/**
+ * True when the card should be left out of the list: the upgrade is owned
+ * (one-time) or maxed (repeatable) and the player hasn't asked to see those.
+ */
+export function isHiddenAsOwned(
+	upgrade: Pick<UpgradeDisplayInput, 'maxLevel' | 'currentLevel'>,
+	showOwned: boolean
+): boolean {
+	return !showOwned && upgrade.currentLevel >= upgrade.maxLevel;
+}
