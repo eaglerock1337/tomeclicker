@@ -7,7 +7,7 @@ TomeClicker is deployed using a GitOps workflow with ArgoCD managing Kubernetes 
 ## Architecture
 
 - **Production**: `tomeclicker.marks.dev` - Kubernetes cluster via ArgoCD
-- **Staging**: GitHub Pages at `/tomeclicker` - Static site deployment
+- **Staging**: GitHub Pages at `tomeclicker-dev.marks.dev` - Static site deployment
 - **Development**: Local development server
 
 ## Deployment Environments
@@ -32,9 +32,20 @@ TomeClicker is deployed using a GitOps workflow with ArgoCD managing Kubernetes 
 
 **Infrastructure:**
 
-- GitHub Pages static hosting
-- Path: `/tomeclicker`
-- Automatic deployment from `main` branch
+- GitHub Pages static hosting at `tomeclicker-dev.marks.dev` (CNAME written
+  by the workflow; also reachable as `eaglerock1337.github.io/tomeclicker`)
+- Workflow: `.github/workflows/test-and-deploy-preview.yml`
+
+**Who owns the site:** main and PR previews share one Pages site.
+
+- A push to `main` deploys, unless an open PR has the `preview` label.
+- While any open PR has `preview`, the preview owns the site. Pushes to
+  `main` are skipped, and the run shows a notice naming the PR.
+- When the last `preview` PR is closed without merging, or loses the label,
+  the workflow redeploys `main`. A merged preview PR is redeployed by the
+  push to `main` it creates.
+- If several PRs have `preview`, the last one to deploy wins.
+- A `crash-override` label deploys a preview even if its tests fail.
 
 ## Setup Instructions
 
@@ -142,6 +153,20 @@ kubectl get certificates -n tomeclicker
 - Check service endpoints
 - Confirm nginx-ingress is running
 
+## Versioning
+
+semantic-release (`.releaserc.json`) sets versions from Conventional Commits
+on `main`:
+
+- `feat` bumps the minor version.
+- `fix`, `perf`, `refactor` and `improvement` bump the patch.
+- `docs`, `chore`, `style`, `test` and `ci` don't release.
+
+Before 1.0, minor versions keep counting past 0.9 (0.10, 0.11, …). 1.0
+marks the first shippable game. Don't use a `BREAKING CHANGE` footer
+before 1.0: it would likely bump straight to 1.0.0. Check with
+`npx semantic-release --dry-run` first.
+
 ## Configuration
 
 ### Environment Variables
@@ -153,9 +178,9 @@ kubectl get certificates -n tomeclicker
 
 **Staging (GitHub Pages):**
 
-- `GITHUB_PAGES=true` (set in workflow)
+- `GITHUB_PAGES=true` (set in workflow; only changes the output dir to `docs/`)
 - `NODE_ENV=production`
-- Base path: `/tomeclicker`
+- No base path (`paths.base` is `''` in `svelte.config.js`)
 
 ### Resource Limits
 
