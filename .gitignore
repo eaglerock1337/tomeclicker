@@ -16,3 +16,5 @@ node_modules
 
 # GitHub Pages build output (deployed via CI/CD)
 /docs
+# Agent worktrees (Claude Code isolation)
+.claude/worktrees/

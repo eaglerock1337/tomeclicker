@@ -6,17 +6,21 @@ on:
       - main
   pull_request:
     branches: ['**']
-    types: [opened, synchronize, reopened, labeled]
+    # closed/unlabeled: when the last `preview` PR goes away, restore main.
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  pull-requests: read # list open PRs labelled `preview`
 
 jobs:
   test:
     name: Test & Validate
     runs-on: ubuntu-latest
+    # Closing or unlabelling a PR only decides whether to redeploy main.
+    if: github.event.action != 'closed' && github.event.action != 'unlabeled'
 
     steps:
       - name: Check out repository code
@@ -41,69 +45,120 @@ jobs:
         run: npm run test:coverage
         continue-on-error: true # Don't fail build on coverage threshold (yet)
 
-  deploy:
-    name: Deploy Preview to GitHub Pages
+  gate:
+    name: Decide Pages deploy
     runs-on: ubuntu-latest
     needs: test # Wait for tests to pass
     if: always() # Always run so it doesn't block PRs
+    outputs:
+      deploy: ${{ steps.should_deploy.outputs.deploy }}
+      ref: ${{ steps.should_deploy.outputs.ref }}
 
     steps:
+      # One Pages site serves both main and PR previews, so an open PR
+      # labelled `preview` owns the site until it is merged, closed or
+      # unlabelled. Only then does main get deployed again.
       - name: Check if deployment should proceed
         id: should_deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          REF: ${{ github.ref }}
+          TEST_RESULT: ${{ needs.test.result }}
+          HAS_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
+          HAS_OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'crash-override') }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          REMOVED_LABEL: ${{ github.event.label.name }}
         run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]] && \
-             [[ "${{ contains(github.event.pull_request.labels.*.name, 'preview') }}" == "true" ]] && \
-             ( [[ "${{ needs.test.result }}" == "success" ]] || \
-               [[ "${{ contains(github.event.pull_request.labels.*.name, 'crash-override') }}" == "true" ]] ); then
-            echo "deploy=true" >> $GITHUB_OUTPUT
+          deploy=false
+          ref=""
+          open_previews() {
+            gh pr list --repo "$GITHUB_REPOSITORY" --state open --label preview \
+              --json number --jq '[.[].number | "#\(.)"] | join(" ")'
+          }
+
+          if [[ "$EVENT" == "push" && "$REF" == "refs/heads/main" ]]; then
+            previews="$(open_previews)"
+            if [[ "$TEST_RESULT" != "success" ]]; then
+              echo "Skipping: tests did not pass on main"
+            elif [[ -n "$previews" ]]; then
+              echo "::notice::Skipping main deploy: preview active on PR(s) $previews"
+            else
+              deploy=true
+              ref="$GITHUB_SHA"
+            fi
+          elif [[ "$EVENT" == "pull_request" ]] && \
+               { [[ "$ACTION" == "closed" && "$MERGED" != "true" && "$HAS_PREVIEW" == "true" ]] || \
+                 [[ "$ACTION" == "unlabeled" && "$REMOVED_LABEL" == "preview" ]]; }; then
+            # A merged preview PR is redeployed by the resulting push to main.
+            previews="$(open_previews)"
+            if [[ -n "$previews" ]]; then
+              echo "::notice::Not restoring main: preview still active on PR(s) $previews"
+            else
+              echo "Preview ended; restoring main"
+              deploy=true
+              ref="main"
+            fi
+          elif [[ "$EVENT" == "pull_request" && "$ACTION" != "closed" && "$ACTION" != "unlabeled" && "$HAS_PREVIEW" == "true" ]] && \
+               [[ "$TEST_RESULT" == "success" || "$HAS_OVERRIDE" == "true" ]]; then
+            deploy=true
           else
-            echo "deploy=false" >> $GITHUB_OUTPUT
             echo "Skipping deployment - conditions not met"
           fi
 
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: gate
+    if: always() && needs.gate.outputs.deploy == 'true'
+    # Serialize deploys so main and a preview can't race. Only real deploys
+    # enter this group, so a skipped run can't displace a pending preview.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
       - name: Checkout code
-        if: steps.should_deploy.outputs.deploy == 'true'
         uses: actions/checkout@v4
+        with:
+          # Empty means the event's default (the PR merge ref).
+          ref: ${{ needs.gate.outputs.ref }}
 
       - name: Setup Node.js
-        if: steps.should_deploy.outputs.deploy == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: Install dependencies
-        if: steps.should_deploy.outputs.deploy == 'true'
         run: npm ci
 
       - name: Set version to git SHA
-        if: steps.should_deploy.outputs.deploy == 'true'
         id: version
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Build for GitHub Pages
-        if: steps.should_deploy.outputs.deploy == 'true'
         env:
           GITHUB_PAGES: 'true'
           APP_VERSION: ${{ steps.version.outputs.sha_short }}
         run: npm run build
 
       - name: Verify build output
-        if: steps.should_deploy.outputs.deploy == 'true'
         run: |
           ls -la docs/
           echo "Build completed, docs/ directory exists"
 
       - name: Add CNAME for custom domain
-        if: steps.should_deploy.outputs.deploy == 'true'
         run: echo "tomeclicker-dev.marks.dev" > docs/CNAME
 
       - name: Upload artifact for GitHub Pages
-        if: steps.should_deploy.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
 
       - name: Deploy to GitHub Pages
-        if: steps.should_deploy.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
