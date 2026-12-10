@@ -12,6 +12,15 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
 - Prod (`tomeclicker.marks.dev`) is on the old marks.dev cluster with expired
   deploy credentials, and is **paused** until the move to the new HLC cluster.
 - The agent workflow was reset per [0001](decisions/0001-agent-workflow.md).
+- Pages (`tomeclicker-dev.marks.dev`) now deploys `main` unless an open PR
+  has the `preview` label (see DEPLOYMENT.md). This takes effect once the
+  workflow change reaches `main`.
+- 0.4.0 round in progress on `claude/nice-hypatia-mysp9t`, per
+  [0002](decisions/0002-act-1-progression.md):
+  - Research fixes
+  - Breakthrough and Settled Mind
+  - 20 stat EXP per session
+  - the upgrades page style pass with tap-to-buy
 
 ## Next
 
@@ -31,13 +40,14 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
 
 ## Later
 
-- Hosting interim: deploy `main` to GitHub Pages too, while PRs labelled
-  `preview` keep deploying their own builds (shape TBD). Only needed if the new
-  cluster slips.
 - Tomes and tiers as game data: the operator's YAML on
   `chore/redo-tomes-and-tiers` becomes the starting point for runtime config
   (zod schema + loader, like `upgrades.yaml`) once Act III work begins.
 
+- Offline/background catch-up for idle actions. Today each tick completes at
+  most one cycle and discards leftover progress (`idle-action-manager.ts`,
+  `updateIdleActions` and the Research completion). The operator deferred it;
+  it needs a cap decision.
 - Prod deploy on the new HLC cluster (happy-little-cloud; credentials refreshed there).
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.

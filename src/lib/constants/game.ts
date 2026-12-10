@@ -69,7 +69,13 @@ export const STUDYING_BASE_COST = 10;
  * EXP reward for completing a stat studying session
  * Modified by crit chance for +50% bonus
  */
-export const STUDYING_REWARD = 10;
+export const STUDYING_REWARD = 20;
+
+/**
+ * EXP multiplier applied per character level above 1 (click, idle and
+ * Research reward). One value so the displayed rate matches what is paid.
+ */
+export const LEVEL_POWER_MULTIPLIER = 8;
 
 /**
  * Base EXP gained per ruminate cycle completion

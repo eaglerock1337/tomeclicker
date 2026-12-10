@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { Game } from '$lib/game';
 import {
 	createTestGame,
@@ -8,6 +8,7 @@ import {
 	getExpectedUpgradeCost,
 	getExpectedLevelUpCost
 } from '../helpers/gameFactory';
+import { LEVEL_POWER_MULTIPLIER } from '$lib/constants/game';
 
 describe('Game', () => {
 	describe('Constructor', () => {
@@ -1064,6 +1065,135 @@ describe('Game', () => {
 			const result = game.purchaseUpgrade('discipline');
 			expect(result).toBe(true);
 			expect(game.upgrades['discipline'].currentLevel).toBe(1);
+		});
+	});
+	describe('Discipline-type multipliers', () => {
+		it('multiplies Discipline and Breakthrough across click, idle and Research reward', () => {
+			const game = new GameBuilder()
+				.withUpgrade('discipline', 2)
+				.withUpgrade('breakthrough', 1)
+				.build();
+			const plain = new GameBuilder().build();
+
+			expect(game.getDisciplineMultiplier()).toBe(12); // 2^2 * 3
+			expect(game.clickMultiplier).toBeCloseTo(plain.clickMultiplier * 12);
+			expect(game.idleExpRate).toBeCloseTo(plain.idleExpRate * 12);
+			expect(game.getRuminateReward()).toBe(plain.getRuminateReward() * 12);
+		});
+
+		it('applies LEVEL_POWER_MULTIPLIER to the displayed Research reward', () => {
+			const game = new GameBuilder().withLevel(3).build();
+			expect(game.getRuminateReward()).toBe(10 * Math.pow(LEVEL_POWER_MULTIPLIER, 2));
+		});
+
+		it('keeps Discipline at 2x per level', () => {
+			expect(new GameBuilder().withUpgrade('discipline', 3).build().getDisciplineMultiplier()).toBe(
+				8
+			);
+		});
+	});
+
+	describe('Special upgrades listing', () => {
+		it('lists Breakthrough and Settled Mind at level 0 in the special category', () => {
+			const ids = new GameBuilder()
+				.build()
+				.getUpgradesByCategory('special')
+				.map((u) => u.id);
+			expect(ids).toEqual(expect.arrayContaining(['discipline', 'breakthrough', 'settled-mind']));
+		});
+	});
+
+	describe('Old saves and new special upgrades', () => {
+		it('loads a save without breakthrough or settled-mind with both at level 0', () => {
+			// Build a real save, then strip the new ids to mimic a pre-change save
+			const source = new GameBuilder().withUpgrade('discipline', 2).build();
+			const save = JSON.parse(source.exportSave());
+			delete save.gameState.upgrades['breakthrough'];
+			delete save.gameState.upgrades['settled-mind'];
+
+			const game = createTestGame();
+			const result = game.importSave(JSON.stringify(save));
+
+			expect(result.success).toBe(true);
+			expect(game.upgrades['breakthrough'].currentLevel).toBe(0);
+			expect(game.upgrades['settled-mind'].currentLevel).toBe(0);
+			expect(game.upgrades['discipline'].currentLevel).toBe(2);
+		});
+	});
+
+	describe('Settled Mind (idleFocus top-up)', () => {
+		beforeEach(() => vi.useFakeTimers());
+		afterEach(() => vi.useRealTimers());
+
+		/** Completes one Research cycle and returns the EXP gained during the update */
+		function completeResearch(game: Game): number {
+			const action = game.studyingActions['study-research'];
+			vi.advanceTimersByTime(action.duration + 100);
+			const before = game.exp;
+			game.updateIdleActions();
+			return game.exp - before;
+		}
+
+		function focusedGame(owned = true): Game {
+			const game = new GameBuilder().withUpgrade('settled-mind', owned ? 1 : 0).build();
+			game.startIdleAction('studying', 'study-research');
+			return game;
+		}
+
+		it('pays 2x the reward with no clicks', () => {
+			const game = focusedGame();
+			const reward = game.getRuminateReward();
+			expect(completeResearch(game)).toBe(reward * 2);
+		});
+
+		it('keeps the total at 2x when clicks are below the top-up', () => {
+			const game = focusedGame();
+			const reward = game.getRuminateReward();
+			game.addClickExp(reward * 0.4);
+			const gained = completeResearch(game);
+			expect(gained + reward * 0.4).toBeCloseTo(reward * 2);
+		});
+
+		it('pays no bonus when clicks exceed the top-up', () => {
+			const game = focusedGame();
+			const reward = game.getRuminateReward();
+			game.addClickExp(reward * 5);
+			expect(completeResearch(game)).toBe(reward);
+		});
+
+		it('resets the accumulator after a completion', () => {
+			const game = focusedGame();
+			const reward = game.getRuminateReward();
+			game.addClickExp(reward * 5);
+			completeResearch(game);
+			expect(completeResearch(game)).toBe(reward * 2);
+		});
+
+		it('does nothing when the upgrade is not owned', () => {
+			const game = focusedGame(false);
+			const reward = game.getRuminateReward();
+			expect(completeResearch(game)).toBe(reward);
+		});
+
+		it('does not persist the accumulator', () => {
+			const game = focusedGame();
+			game.addClickExp(123);
+			expect(game.exportSave()).not.toContain('clickExpSinceResearch');
+		});
+
+		it('reports isFocused only after a click-free cycle with no clicks since', () => {
+			const game = focusedGame();
+			expect(game.isFocused()).toBe(false); // no full cycle yet
+			completeResearch(game);
+			expect(game.isFocused()).toBe(true);
+			game.addClickExp(1);
+			expect(game.isFocused()).toBe(false);
+		});
+
+		it('never reports isFocused when not owned', () => {
+			const game = focusedGame(false);
+			completeResearch(game);
+			expect(game.isFocused()).toBe(false);
 		});
 	});
 });

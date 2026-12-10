@@ -5,6 +5,7 @@ import {
 	type IdleAction
 } from '../../src/lib/managers/idle-action-manager';
 import type { Stats } from '../../src/lib/game';
+import { STUDYING_REWARD, LEVEL_POWER_MULTIPLIER } from '../../src/lib/constants/game';
 import { ParametricIdleActionBuilder } from '../helpers/parametric-idle-action-builder';
 
 /**
@@ -67,6 +68,16 @@ class IdleActionManagerBuilder {
 
 	withStudyingCritChance(chance: number): this {
 		this.deps.getStudyingCritChance = () => chance;
+		return this;
+	}
+
+	withAddStatExp(fn: IdleActionDependencies['addStatExp']): this {
+		this.deps.addStatExp = fn;
+		return this;
+	}
+
+	withLevel(level: number): this {
+		this.deps.getCurrentLevel = () => level;
 		return this;
 	}
 
@@ -175,13 +186,13 @@ describe('IdleActionManager', () => {
 		});
 
 		it('should apply training speed multiplier', () => {
-			const manager = new IdleActionManagerBuilder().withStudyingSpeed(0.5).build();
+			const manager = new IdleActionManagerBuilder().withStudyingSpeed(2).build();
 
 			manager.startIdleAction('studying', 'study-athletics');
 
 			const action = manager.getStudyingAction('study-athletics');
-			// Base duration is 15000ms, training speed 0.5 means 50% faster (duration * 0.5)
-			expect(action?.duration).toBe(15000 * 0.5);
+			// Studying speed is a speed multiplier (above 1 = faster): 15000 / 2
+			expect(action?.duration).toBe(15000 / 2);
 		});
 
 		it('should apply global idle speed multiplier', () => {
@@ -196,14 +207,14 @@ describe('IdleActionManager', () => {
 
 		it('should apply combined training and global speed multipliers', () => {
 			const manager = new IdleActionManagerBuilder()
-				.withStudyingSpeed(0.8) // 20% faster (multiply)
+				.withStudyingSpeed(1.25) // 25% faster
 				.withGlobalIdleSpeed(2.0) // 2x faster (divide)
 				.build();
 
 			manager.startIdleAction('studying', 'study-athletics');
 
 			const action = manager.getStudyingAction('study-athletics');
-			// (15000 * 0.8) / 2.0 = 12000 / 2.0 = 6000
+			// 15000 / (1.25 * 2.0) = 6000
 			expect(action?.duration).toBe(6000);
 		});
 
@@ -285,6 +296,50 @@ describe('IdleActionManager', () => {
 		});
 	});
 
+	describe('Studying speed (Speed Reading)', () => {
+		it('shortens studying duration when the speed multiplier is above 1', () => {
+			const base = new IdleActionManagerBuilder().build();
+			const fast = new IdleActionManagerBuilder().withStudyingSpeed(2).build();
+
+			base.startIdleAction('studying', 'study-athletics');
+			fast.startIdleAction('studying', 'study-athletics');
+
+			const baseDuration = base.getStudyingAction('study-athletics')!.duration;
+			const fastDuration = fast.getStudyingAction('study-athletics')!.duration;
+			expect(fastDuration).toBeLessThan(baseDuration);
+			expect(fastDuration).toBe(Math.floor(baseDuration / 2));
+		});
+	});
+
+	describe('Studying reward', () => {
+		it('grants STUDYING_REWARD stat EXP per completion before bonuses', () => {
+			vi.useFakeTimers();
+			const addStatExp = vi.fn(() => ({ success: true, leveledUp: false, newLevel: 1 }));
+			const m = new IdleActionManagerBuilder().withAddStatExp(addStatExp).build();
+
+			m.startIdleAction('studying', 'study-athletics');
+			vi.advanceTimersByTime(m.getStudyingAction('study-athletics')!.duration + 100);
+			m.updateIdleActions();
+
+			expect(addStatExp).toHaveBeenCalledWith('strength', STUDYING_REWARD);
+			vi.useRealTimers();
+		});
+	});
+
+	describe('Research level multiplier', () => {
+		it('uses LEVEL_POWER_MULTIPLIER per level above 1', () => {
+			vi.useFakeTimers();
+			const m = new IdleActionManagerBuilder().withLevel(3).build();
+
+			m.startIdleAction('studying', 'study-research');
+			vi.advanceTimersByTime(m.getStudyingAction('study-research')!.duration + 100);
+			const results = m.updateIdleActions();
+
+			expect(results[0].expGained).toBe(10 * Math.pow(LEVEL_POWER_MULTIPLIER, 2));
+			vi.useRealTimers();
+		});
+	});
+
 	describe('Ruminate Completion', () => {
 		it('should award base EXP on ruminate completion', () => {
 			vi.useFakeTimers();
@@ -342,8 +397,8 @@ describe('IdleActionManager', () => {
 			vi.useFakeTimers();
 
 			const manager = new ParametricIdleActionBuilder()
-				.withStudyingRewardOf(10) // 10 stat EXP per training
-				.withStatLevelCostOf(1, 50) // Need 50 EXP to level 1→2
+				.withStudyingRewardOf(STUDYING_REWARD)
+				.withStatLevelCostOf(1, 5 * STUDYING_REWARD) // 5 trainings to level 1→2
 				.withCurrentExp(500) // Sufficient character EXP for training costs
 				.build();
 
@@ -377,12 +432,12 @@ describe('IdleActionManager', () => {
 			vi.useFakeTimers();
 
 			const manager = new ParametricIdleActionBuilder()
-				.withStudyingRewardOf(10) // 10 stat EXP per training
-				.withStatLevelCostOf(1, 100) // Need 100 EXP to level (won't reach it)
+				.withStudyingRewardOf(STUDYING_REWARD)
+				.withStatLevelCostOf(1, 10 * STUDYING_REWARD) // 10 trainings to level (won't reach it)
 				.withCurrentExp(500)
 				.build();
 
-			// Complete 5 trainings (50 stat EXP - not enough to level up)
+			// Complete 5 trainings (half the cost - not enough to level up)
 			for (let i = 0; i < 5; i++) {
 				manager.startIdleAction('studying', 'study-athletics');
 				const action = manager.getStudyingAction('study-athletics');
@@ -410,15 +465,14 @@ describe('IdleActionManager', () => {
 			Math.random = () => 0.01; // Always less than crit chance
 
 			const manager = new ParametricIdleActionBuilder()
-				.withStudyingRewardOf(10) // 10 base stat EXP
+				.withStudyingRewardOf(STUDYING_REWARD)
 				.withStudyingCritDamage(1.0) // +100% damage = 2x total on crit
-				.withStatLevelCostOf(1, 60) // Need 60 EXP to level
+				.withStatLevelCostOf(1, 6 * STUDYING_REWARD) // 6 plain trainings, 3 with crits
 				.withStudyingCritChance(1.0) // 100% training crit chance
 				.withCurrentExp(500)
 				.build();
 
-			// With crits (10 * 2.0 = 20 EXP each), need only 3 trainings (60 EXP)
-			// Without crits (10 EXP each), would need 6 trainings
+			// With crits (2x each) only 3 trainings are needed; without, 6
 			for (let i = 0; i < 3; i++) {
 				manager.startIdleAction('studying', 'study-athletics');
 				const action = manager.getStudyingAction('study-athletics');
@@ -440,8 +494,8 @@ describe('IdleActionManager', () => {
 			vi.useFakeTimers();
 
 			const manager = new ParametricIdleActionBuilder()
-				.withStudyingRewardOf(10)
-				.withStatLevelCostOf(1, 50) // Each stat needs 50 EXP to level
+				.withStudyingRewardOf(STUDYING_REWARD)
+				.withStatLevelCostOf(1, 5 * STUDYING_REWARD) // Each stat needs 5 trainings
 				.withCurrentExp(500)
 				.build();
 

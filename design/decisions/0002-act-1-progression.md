@@ -11,16 +11,16 @@ is what players actually get. This doc picks one canon, moves its numbers
 into data (hard rule 3), and becomes the reference that OUTLINE.md and the
 archived 0.1.5 session give way to.
 
-| Topic                       | OUTLINE.md               | 0.1.5 session (archived)       | MVP.md (archived)               | Code (0.3.0)                                                 |
-| --------------------------- | ------------------------ | ------------------------------ | ------------------------------- | ------------------------------------------------------------ |
-| Level-up cost               | L2 ≈ 1k, then ~10×/level | 100 → 10k → 1M (100×)          | —                               | 1k × 1000^(L−1): 1k, 1M, 1B (`constants/game.ts:38-44`)      |
-| Per-level power multiplier  | —                        | —                              | —                               | 8^(L−1) on click and idle, hardcoded (`game.ts:371,399,468`) |
-| Discipline                  | —                        | 5× all EXP                     | "satisfying mid-level upgrade"  | 2^level (`game.ts:377,405,449`)                              |
-| Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                               |
-| Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)           |
-| Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | via the "Meditate on the Future" result (`game.ts:828`)      |
-| First-run level cap         | 5                        | 4                              | —                               | _to verify_                                                  |
-| Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                       |
+| Topic                       | OUTLINE.md               | 0.1.5 session (archived)       | MVP.md (archived)               | Code (0.3.0)                                                                                                                       |
+| --------------------------- | ------------------------ | ------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Level-up cost               | L2 ≈ 1k, then ~10×/level | 100 → 10k → 1M (100×)          | —                               | 1k × 1000^(L−1): 1k, 1M, 1B (`constants/game.ts:38-44`)                                                                            |
+| Per-level power multiplier  | —                        | —                              | —                               | 8^(L−1) on click and idle, hardcoded (`game.ts:371,399,468`)                                                                       |
+| Discipline                  | —                        | 5× all EXP                     | "satisfying mid-level upgrade"  | 2^level (`game.ts:377,405,449`)                                                                                                    |
+| Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                                                                                                     |
+| Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)                                                                                 |
+| Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | L4 to see the page (`game.ts:887`), STR/AGI/WIL/END ≥ 5 (`game.ts:896`), and a name set in `adventure.svelte`. No meditation step. |
+| First-run level cap         | 5                        | 4                              | —                               | _to verify_                                                                                                                        |
+| Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                                                                                             |
 
 ## Goals / Non-goals
 
@@ -90,6 +90,45 @@ formulas and leaves stats out. The numbers are estimates.
 
 _Pending: gamey-boi proposes 2–3 coherent options with pacing tables; the
 operator picks one._
+
+### Decision (round 1, 2026-12-10)
+
+Approved by the operator:
+
+- **One level multiplier**: `LEVEL_POWER_MULTIPLIER = 8` in
+  `constants/game.ts`, used by click, idle, the displayed Research rate and
+  the Research completion reward (which paid 10^(L−1) before).
+- **Research speed base** reads `RUMINATE_BASE_DURATION` (15 s) instead of a
+  hardcoded 10 s; the studying speed base reads `STUDYING_BASE_DURATION`.
+- **Speed Reading bug fixed**: studying duration is
+  `baseDuration / (studyingSpeed × globalSpeed)`. It was multiplied, so
+  buying the upgrade made studying slower.
+- **Stat EXP per session**: `STUDYING_REWARD` is 20 and is what completion pays.
+- **Discipline generalised**: the EXP multiplier is the product over all
+  upgrades with effectType `discipline` of effectValue^level.
+- **Breakthrough** (new, special, L3): 3× all EXP, cost 30M, one level.
+- **Settled Mind** (new, special, L3): cost 100M, one level. Each Research
+  completion pays a bonus of `max(0, (2 − 1) × researchReward − clickExpSinceResearch)`,
+  so every cycle pays at least 2× the Research reward and clicking is never a
+  net loss. The accumulator is transient (not saved) and resets on every
+  Research completion. Research only, not stat studying.
+
+Pacing (gamey-boi sim, estimates, foreground tab):
+
+| Profile                                   | L4       | Adventure unlock | Longest dead air |
+| ----------------------------------------- | -------- | ---------------- | ---------------- |
+| Optimal (5 clicks/s, smart idle)          | ~36 min  | ~46 min          | ~6 min           |
+| Casual (2 clicks/s for 30 min, then idle) | ~105 min | ~124 min         | ~23 min          |
+| Mostly idle                               | ~144 min | ~163 min         | ~30 min          |
+
+Without Settled Mind: casual ~142 min with 47 min dead air; idle ~180 min.
+
+### Name bank
+
+For future one-off upgrades: Sudden Clarity, Muscle Memory, Old Habits,
+Second Wind, Steady Rhythm, Deliberate Practice, Margin Notes (may collide
+with the Ch4 notebook), Quiet Hours, Slow Reading, Let It Simmer, Fresh Eyes,
+Studious Solitude, Patient Study.
 
 ## Alternatives considered
 
