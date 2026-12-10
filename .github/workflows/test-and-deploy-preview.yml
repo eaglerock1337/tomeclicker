@@ -70,12 +70,15 @@ jobs:
           HAS_OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'crash-override') }}
           MERGED: ${{ github.event.pull_request.merged }}
           REMOVED_LABEL: ${{ github.event.label.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           deploy=false
           ref=""
+          # Excludes the triggering PR: right after it closes or is unlabelled,
+          # the API can still list it for a moment.
           open_previews() {
             gh pr list --repo "$GITHUB_REPOSITORY" --state open --label preview \
-              --json number --jq '[.[].number | "#\(.)"] | join(" ")'
+              --json number --jq "[.[].number | select(. != ${PR_NUMBER:-0}) | \"#\\(.)\"] | join(\" \")"
           }
 
           if [[ "$EVENT" == "push" && "$REF" == "refs/heads/main" ]]; then
@@ -122,43 +125,77 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      # The gate decided before this job waited in the `pages` queue. A
+      # preview may have been labelled since, so main deploys check again.
+      - name: Re-check for active previews
+        id: recheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.gate.outputs.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          proceed=true
+          if [[ -n "$REF" ]]; then
+            previews="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --label preview \
+              --json number --jq "[.[].number | select(. != ${PR_NUMBER:-0}) | \"#\\(.)\"] | join(\" \")")"
+            if [[ -n "$previews" ]]; then
+              echo "::notice::Skipping main deploy: preview became active on PR(s) $previews"
+              proceed=false
+            fi
+          fi
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
+
       - name: Checkout code
+        if: steps.recheck.outputs.proceed == 'true'
         uses: actions/checkout@v4
         with:
           # Empty means the event's default (the PR merge ref).
           ref: ${{ needs.gate.outputs.ref }}
 
       - name: Setup Node.js
+        if: steps.recheck.outputs.proceed == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: Install dependencies
+        if: steps.recheck.outputs.proceed == 'true'
         run: npm ci
 
+      # Restores run on pull_request events, where the test job is skipped.
+      - name: Test main before restoring it
+        if: steps.recheck.outputs.proceed == 'true' && needs.gate.outputs.ref == 'main'
+        run: npm run check && npm run test:run
+
       - name: Set version to git SHA
+        if: steps.recheck.outputs.proceed == 'true'
         id: version
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Build for GitHub Pages
+        if: steps.recheck.outputs.proceed == 'true'
         env:
           GITHUB_PAGES: 'true'
           APP_VERSION: ${{ steps.version.outputs.sha_short }}
         run: npm run build
 
       - name: Verify build output
+        if: steps.recheck.outputs.proceed == 'true'
         run: |
           ls -la docs/
           echo "Build completed, docs/ directory exists"
 
       - name: Add CNAME for custom domain
+        if: steps.recheck.outputs.proceed == 'true'
         run: echo "tomeclicker-dev.marks.dev" > docs/CNAME
 
       - name: Upload artifact for GitHub Pages
+        if: steps.recheck.outputs.proceed == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
 
       - name: Deploy to GitHub Pages
+        if: steps.recheck.outputs.proceed == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
