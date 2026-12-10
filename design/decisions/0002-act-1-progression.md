@@ -27,6 +27,12 @@ archived 0.1.5 session give way to.
 - Goal: one table of Act I numbers, all in YAML/config, with a pacing target.
 - Goal: pacing target from MVP.md, to be confirmed: **~30 min of active play +
   1–2 h of idle play** from a fresh save to the end-of-demo (adventure unlock).
+- Operator input (2026-12-10):
+  - The pacing target above still stands.
+  - 0.3.0 starts to feel grindy around L3, before L4.
+  - Stat training should start slow but compound, as in Antimatter Dimensions.
+  - Act I must have enough depth (new decisions, not just longer waits) to
+    stay interesting before the adventure unlock.
 - Non-goal: adventure, equipment, or retreat numbers (later docs). This doc
   only fixes the hand-off point and the first-run cap they build on.
 
