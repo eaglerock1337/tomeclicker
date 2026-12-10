@@ -29,13 +29,28 @@ screen: Grimoire, Creations, Research, Magic, Society.
 - **Observed**: the header is fixed. The main currency (Runes, cyan) is top
   left, the second currency (Followers, orange) is top right, and
   Comprehension is large and centred under them.
-- **Inferred**: Comprehension is the meta/prestige stat. Magic and Society
-  effects scale with it.
+- **Inferred**: Comprehension is a meta stat that Magic and Society effects
+  scale with. It is not the retire currency; that's Notes (batch 2). What
+  raises it is unconfirmed.
 - **Observed**: the nav is fixed at the bottom. Thirteen square, keycap-style
   buttons with one glyph each, in two rows: `G C R M S N` and
   `S # L ? O $ &`. The current screen's key is outlined in cyan, and the
   screen's name sits above the keys. Everything is within thumb reach. Only
   the content area between header and nav scrolls, with a visible scrollbar.
+- **Observed** (batches 1–2), what each key opens:
+
+  | Key     | Screen    | Key             | Screen       |
+  | ------- | --------- | --------------- | ------------ |
+  | `G`     | Grimoire  | 2nd `S`         | Story        |
+  | `C`     | Creations | `#`             | Statistics   |
+  | `R`     | Research  | `L`             | Legacies     |
+  | `M`     | Magic     | `?` `O` `$` `&` | not yet seen |
+  | 1st `S` | Society   |                 |              |
+  | `N`     | Notes     |                 |              |
+
+  The first row is the economy loop. The second row is meta: story, stats
+  and permanent unlocks.
+
 - **Observed**: the style is a monospace font on a near-black background,
   with grey rounded boxes, one accent colour (cyan) for selected or active
   states, and a second colour (orange) only for the second currency.
@@ -135,6 +150,77 @@ screen: Grimoire, Creations, Research, Magic, Society.
     rather than designing separate desktop screens.
   - TomeClicker reveals pages progressively, so the nav should grow as
     pages unlock.
-- **Avoid**: glyph-only nav keys. Several of Grimoire's second-row glyphs
-  (`#`, `?`, `&`) don't say what they open. Use a glyph plus a short label,
-  or a label on long-press.
+- **Avoid**: glyph-only nav keys. Most glyphs are mnemonic once you know
+  them, but `S` is used twice (Society, Story) and `#`, `?`, `&` aren't
+  self-explanatory. Use a glyph plus a short label, or a label on long-press.
+
+## Batch 2: prestige, story, statistics, legacies (2026-12-10)
+
+Four screenshots from the same save: Notes, Story, Statistics, Legacies.
+
+### Notes (N): the retire (prestige) screen
+
+- **Observed**: one paragraph of flavour text frames the prestige in the
+  fiction: abandon the quest, record your findings, "another soul may one
+  day take up the mantle". Under it is a **before/after preview**:
+  - the Grimoire's current notes and the transcription multiplier they give
+  - how many notes retiring now would add, and the new multiplier
+
+  Then a single `Retire` button.
+
+- **Observed**: the multiplier is exactly notes ÷ 10 in both lines
+  (568.73e33 notes → ×56.87e33, and 843.70e33 → ×84.37e33). It's a linear
+  prestige bonus that is easy to read.
+- **TomeClicker**: maps to retreat/knowledge (Act II). Adopt: the
+  before/after preview with live numbers, so the player decides _when_ to
+  prestige with real data. AD and Cookie Clicker do the same.
+
+### Story (S): the journal
+
+- **Observed**: a scrolling column of short, centred prose vignettes,
+  separated by horizontal rules, added one by one as the game progresses.
+  The opening one sets up the book and a previous owner whose notes you
+  inherit, which is the same idea as the retire screen's "another soul".
+- **Inferred**: the story explains the prestige mechanic in the fiction
+  (notes left for the next reader), so the reset doesn't feel arbitrary.
+- **TomeClicker**: maps to journal. The pattern (in-fiction reasons for
+  mechanics) is noted for the operator. The story itself is his.
+
+### Statistics (#)
+
+- **Observed**: a table with three columns, `Lifetime`, `Total` and `All`,
+  and rows for Taps, Real Taps, Runes, Followers, Creations, Time, Real Time,
+  Legacies, Retires, and more below (`Illustrate Rewrites`, a cut-off
+  `Summaries…`).
+- **Inferred**:
+  - The three columns are three reset layers: since the last retire, since a
+    larger reset, and all time. Retires is 26 under Total and 214 under All.
+  - `Taps` vs `Real Taps` (53.14M vs 1.48M all time) and `Time` vs
+    `Real Time` (740y vs 4y) separate effective from real values, so
+    something multiplies taps and speeds up game time.
+  - Runes reach `10.58e222` all time, far past what plain JS numbers can
+    hold exactly. That's relevant to the ROADMAP item on big numbers.
+- **TomeClicker**: maps to stats. Adopt: one column per prestige layer once
+  Act II exists.
+
+### Legacies (L): permanent, challenge-gated unlocks
+
+- **Observed**: a list where each entry has a name, a condition, and a
+  reward. Some examples:
+
+  | Legacy     | Condition                                            | Reward                 |
+  | ---------- | ---------------------------------------------------- | ---------------------- |
+  | Voracious  | transcribe the Grimoire without buying Flow upgrades | double tap rune gain   |
+  | Meditative | transcribe the Grimoire with no more than 10 taps    | +1 Flow                |
+  | Impetuous  | transcribe the Grimoire in under 10 seconds          | unlock Max Buy buttons |
+  | Skilled    | reach Proficiency level 150                          | display runes per tap  |
+  | Observant  | reach Flow level 150                                 | _(cut off)_            |
+
+- **Observed**: the conditions are restricted runs (no idle, no tapping,
+  a speedrun), like AD's challenges. Some rewards are **UI and
+  quality-of-life features**: Max Buy, or showing runes per tap.
+- **TomeClicker**: a strong fit for "mechanical obsolescence". The game can
+  hold back automation or information until the player has shown mastery,
+  so the reward teaches the next system. A candidate for achievements in
+  Acts II–III. A small version (for example, earn "show EXP/sec" by doing
+  something) could add Act I depth.
