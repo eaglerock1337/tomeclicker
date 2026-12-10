@@ -13,11 +13,13 @@ Screenshots are not committed (the repo is public). Each batch is recorded
 in prose below. **Observed** means it is visible in a screenshot. **Inferred**
 means it's our reading of what we saw, which the operator should confirm.
 
-Still to record as more batches arrive:
+Not covered by the screenshots (all from one late-game save), to fill in
+from operator play notes:
 
 - Interaction: tap feedback, long-press or hold actions, modals vs inline
   expansion, how unlocks and new items are signalled.
 - Pacing: when each screen unlocks, and how growth starts slow and then compounds.
+- What the `Candle` help topic covers.
 
 ## Batch 1: late-game interface tour (2026-12-10)
 
@@ -29,27 +31,29 @@ screen: Grimoire, Creations, Research, Magic, Society.
 - **Observed**: the header is fixed. The main currency (Runes, cyan) is top
   left, the second currency (Followers, orange) is top right, and
   Comprehension is large and centred under them.
-- **Inferred**: Comprehension is a meta stat that Magic and Society effects
-  scale with. It is not the retire currency; that's Notes (batch 2). What
-  raises it is unconfirmed.
+- **Observed** (Help screen, batch 3): Comprehension rises mainly as you
+  transcribe runes, and is **not spent** when you buy upgrades. It doesn't
+  change the rune rate directly. It sets how strong magic is, and high values
+  compound. It is not the retire currency; that's Notes (batch 2).
 - **Observed**: the nav is fixed at the bottom. Thirteen square, keycap-style
   buttons with one glyph each, in two rows: `G C R M S N` and
   `S # L ? O $ &`. The current screen's key is outlined in cyan, and the
   screen's name sits above the keys. Everything is within thumb reach. Only
   the content area between header and nav scrolls, with a visible scrollbar.
-- **Observed** (batches 1–2), what each key opens:
+- **Observed**, what each key opens:
 
-  | Key     | Screen    | Key             | Screen       |
-  | ------- | --------- | --------------- | ------------ |
-  | `G`     | Grimoire  | 2nd `S`         | Story        |
-  | `C`     | Creations | `#`             | Statistics   |
-  | `R`     | Research  | `L`             | Legacies     |
-  | `M`     | Magic     | `?` `O` `$` `&` | not yet seen |
-  | 1st `S` | Society   |                 |              |
-  | `N`     | Notes     |                 |              |
+  | Key     | Screen    | Key     | Screen                        |
+  | ------- | --------- | ------- | ----------------------------- |
+  | `G`     | Grimoire  | 2nd `S` | Story                         |
+  | `C`     | Creations | `#`     | Statistics                    |
+  | `R`     | Research  | `L`     | Legacies                      |
+  | `M`     | Magic     | `?`     | Help                          |
+  | 1st `S` | Society   | `O`     | Options                       |
+  | `N`     | Notes     | `$`     | Purchases (not screenshotted) |
+  |         |           | `&`     | About                         |
 
-  The first row is the economy loop. The second row is meta: story, stats
-  and permanent unlocks.
+  The first row is the economy loop. The second row is meta: story, stats,
+  permanent unlocks, help and settings.
 
 - **Observed**: the style is a monospace font on a near-black background,
   with grey rounded boxes, one accent colour (cyan) for selected or active
@@ -150,9 +154,10 @@ screen: Grimoire, Creations, Research, Magic, Society.
     rather than designing separate desktop screens.
   - TomeClicker reveals pages progressively, so the nav should grow as
     pages unlock.
-- **Avoid**: glyph-only nav keys. Most glyphs are mnemonic once you know
-  them, but `S` is used twice (Society, Story) and `#`, `?`, `&` aren't
-  self-explanatory. Use a glyph plus a short label, or a label on long-press.
+- **Nav (operator decision, 2026-12-10)**: one glyph or icon per key, with
+  the active page's name shown above the keys, is clear enough.
+  TomeClicker's icon nav (Lucide icons in `navbar.svelte`) follows this
+  style, so keep it. Make sure the active page's name is shown.
 
 ## Batch 2: prestige, story, statistics, legacies (2026-12-10)
 
@@ -224,3 +229,38 @@ Four screenshots from the same save: Notes, Story, Statistics, Legacies.
   so the reward teaches the next system. A candidate for achievements in
   Acts II–III. A small version (for example, earn "show EXP/sec" by doing
   something) could add Act I depth.
+
+## Batch 3: help, options, about (2026-12-10)
+
+Four screenshots: the Help index, the Help page for Comprehension, Options,
+and About. Purchases (`$`) wasn't captured.
+
+### Help (?)
+
+- **Observed**: a list of topic buttons: Runes, Tapping, Idling,
+  Comprehension, Candle, Research, Multipliers, Story, Retiring, Legacies,
+  Followers, and more below. Tapping one opens a page of plain explanation
+  with the topic as its header.
+- **Operator**: the list only covers the parts of the game you have unlocked.
+- **TomeClicker**: maps to the existing help view. Adopt: help topics unlock
+  along with the system they explain, so the reference never spoils what's
+  ahead. It fits the "each system teaches the player something" goal.
+
+### Options (O)
+
+- **Observed**:
+  - a large-number notation picker: Short / Engineering / Scientific
+  - `Tap Lock`, "to prevent accidental tapping for challenges", which
+    supports the restricted-run Legacies such as ≤10 taps
+  - `Restore in-app purchases`
+  - `Hard Reset`
+- **TomeClicker**: maps to settings. Adopt the notation picker when the
+  big-number work lands. A tap lock is only needed if we add challenges.
+
+### About (&)
+
+- **Observed**: the version number (1.0.30), the developer's credit, buttons
+  for Changelog, More Games and Discord, a credit for the rune font, and a
+  privacy policy link.
+- **TomeClicker**: maps to about. A Changelog link is cheap, because
+  semantic-release already writes `CHANGELOG.md`.
