@@ -18,7 +18,7 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
 1. **Health pass** (no design doc needed):
    - update dependencies and check CI is green
    - make the prod workflows manual-only while credentials are expired
-   - clean up stale branches
+   - delete 7 stale branches (operator-approved 2026-12-10; must be run by the operator)
    - drop `@anthropic-ai/claude-code` from runtime `dependencies`
 2. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
@@ -30,6 +30,13 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
    AD's break_infinity.js in [reference](reference/antimatter-dimensions.md)).
 
 ## Later
+
+- Hosting interim: deploy `main` to GitHub Pages too, while PRs labelled
+  `preview` keep deploying their own builds (shape TBD). Only needed if the new
+  cluster slips.
+- Tomes and tiers as game data: the operator's YAML on
+  `chore/redo-tomes-and-tiers` becomes the starting point for runtime config
+  (zod schema + loader, like `upgrades.yaml`) once Act III work begins.
 
 - Prod deploy on the new HLC cluster (happy-little-cloud; credentials refreshed there).
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).

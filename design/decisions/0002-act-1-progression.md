@@ -56,4 +56,7 @@ operator picks one._
 ## Open questions
 
 - Should OUTLINE.md be updated to point here, or keep its original wording as the vision?
-- First-run level cap: 4 or 5?
+- First-run level cap. 0.3.0 has no hard cap, but its content stops at L4,
+  and L5 costs 1T EXP at 1000× per level. Operator (2026-12-10): keep what
+  0.3.0 effectively does, i.e. **4**, unless gamey-boi's rebalance argues
+  otherwise. Retreat would then raise the cap from there.
