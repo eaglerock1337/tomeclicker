@@ -1,0 +1,22 @@
+# Design docs
+
+Write a design doc **before** adding or reworking a game system, bringing in
+new technology, or making an architectural decision. Examples: a new page or
+mechanic, a prestige layer, a balance overhaul, a big-number library, the
+Svelte 5 runes migration, cloud saves. Routine fixes and tuning within an
+accepted doc don't need one.
+
+- File name: `NNNN-short-slug.md`. Copy [TEMPLATE.md](TEMPLATE.md), or run `/design-doc <slug>`.
+- Status lifecycle: `Draft` → `Accepted` → `Implemented`, or `Rejected`, or `Superseded by NNNN`.
+- Keep it short. It records a decision and its reasons. Tasks belong in the
+  plan or PR, not here.
+- Mechanics state their **pacing target** (time to each milestone under
+  explicit player models). Cite prior art from [../reference/](../reference/).
+- Get a second opinion on high-stakes docs with `/second-opinion <path>`.
+
+## Index
+
+| #                                 | Title                             | Status   |
+| --------------------------------- | --------------------------------- | -------- |
+| [0001](0001-agent-workflow.md)    | Agent workflow and docs layout    | Accepted |
+| [0002](0002-act-1-progression.md) | Act I canonical progression curve | Draft    |

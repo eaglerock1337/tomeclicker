@@ -4,7 +4,7 @@
  * Manages story progression, entry unlocking, and journal state.
  * Follows manager pattern with dependency injection used throughout codebase.
  *
- * @see design/sessions/story-journal-system.md for complete design documentation
+ * @see design/archive/sessions/story-journal-system.md for complete design documentation
  */
 
 import type { Stats } from '$lib/game';
