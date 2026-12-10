@@ -246,12 +246,12 @@ breakthrough:
 settled-mind:
   id: settled-mind
   name: Settled Mind
-  description: Ideas sink in when I stop pushing them.
-  effect: Research pays at least 2x per cycle
+  description: Ideas sink in when I stop pushing them. Each Research cycle pays 2x; EXP you click during the cycle counts toward the bonus.
+  effect: 2x Research while idle
   baseCost: 100000000
   costMultiplier: 10
   maxLevel: 1
   category: special
   effectType: idleFocus
-  effectValue: 2
+  effectValue: 2 # the "2x" in description/effect above must match
   minLevel: 3

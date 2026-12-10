@@ -417,7 +417,8 @@ describe('Config', () => {
 				JSON.stringify({
 					theme: 'alizarin-crimson',
 					displayMode: 'dark',
-					tapToBuy: false
+					tapToBuy: false,
+					showOwned: false
 				})
 			);
 		});
@@ -441,7 +442,8 @@ describe('Config', () => {
 					JSON.stringify({
 						theme,
 						displayMode: 'light',
-						tapToBuy: false
+						tapToBuy: false,
+						showOwned: false
 					})
 				);
 			});
@@ -459,7 +461,8 @@ describe('Config', () => {
 					JSON.stringify({
 						theme: 'prussian-blue',
 						displayMode: mode,
-						tapToBuy: false
+						tapToBuy: false,
+						showOwned: false
 					})
 				);
 			});
@@ -767,6 +770,51 @@ describe('Config', () => {
 		it('is not written to the game save key', () => {
 			const config = new Config();
 			config.tapToBuy = true;
+			config.saveToLocalStorage();
+			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
+		});
+	});
+
+	describe('showOwned', () => {
+		it('defaults to false', () => {
+			expect(new Config().showOwned).toBe(false);
+		});
+
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.showOwned = true;
+			config.saveToLocalStorage();
+
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.showOwned).toBe(true);
+		});
+
+		it('keeps the default when loading a config stored before the field existed', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'alizarin-crimson',
+				displayMode: 'dark',
+				tapToBuy: true
+			});
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.showOwned).toBe(false);
+			expect(loaded.tapToBuy).toBe(true);
+		});
+
+		it('ignores a non-boolean stored value', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				showOwned: 'yes'
+			});
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.showOwned).toBe(false);
+		});
+
+		it('is not written to the game save key', () => {
+			const config = new Config();
+			config.showOwned = true;
 			config.saveToLocalStorage();
 			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
 		});

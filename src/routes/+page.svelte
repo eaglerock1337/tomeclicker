@@ -199,6 +199,7 @@
 		config.theme;
 		config.displayMode;
 		config.tapToBuy;
+		config.showOwned;
 		config.saveToLocalStorage();
 	}
 </script>

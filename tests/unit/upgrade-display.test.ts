@@ -3,7 +3,8 @@ import {
 	getLevelLabel,
 	getPerLevelLabel,
 	getTotalEffectValue,
-	getTotalLabel
+	getTotalLabel,
+	isHiddenAsOwned
 } from '$lib/utils/upgrade-display';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -53,5 +54,17 @@ describe('upgrade-display', () => {
 		expect(getLevelLabel({ maxLevel: 1, currentLevel: 0 })).toBe('One-time');
 		expect(getLevelLabel({ maxLevel: 1, currentLevel: 1 })).toBe('Owned');
 		expect(getLevelLabel({ maxLevel: 10, currentLevel: 3 })).toBe('Lv 3/10');
+	});
+
+	it('hides owned and maxed upgrades unless showOwned is on', () => {
+		expect(isHiddenAsOwned({ maxLevel: 1, currentLevel: 1 }, false)).toBe(true);
+		expect(isHiddenAsOwned({ maxLevel: 10, currentLevel: 10 }, false)).toBe(true);
+		expect(isHiddenAsOwned({ maxLevel: 1, currentLevel: 1 }, true)).toBe(false);
+		expect(isHiddenAsOwned({ maxLevel: 10, currentLevel: 10 }, true)).toBe(false);
+	});
+
+	it('never hides upgrades that can still be bought', () => {
+		expect(isHiddenAsOwned({ maxLevel: 1, currentLevel: 0 }, false)).toBe(false);
+		expect(isHiddenAsOwned({ maxLevel: 10, currentLevel: 9 }, false)).toBe(false);
 	});
 });

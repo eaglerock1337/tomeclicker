@@ -47,7 +47,12 @@
                 disabled={isActive || !canAfford || atCap}
             >
                 <div class="action-header">
-                    <div class="action-name">{action.name}</div>
+                    <div class="action-name">
+                        {action.name}
+                        {#if action.id === 'study-research' && game.isFocused()}
+                            <span class="focused-badge" title="Research pays {game.getIdleFocusUpgrade()?.effectValue ?? 2}× while you're not practising">Focused</span>
+                        {/if}
+                    </div>
                     {#if action.trainsStat && !game.isStatLocked(action.trainsStat)}
                         <div class="stat-info">
                             <div class="stat-name">
@@ -146,6 +151,20 @@
 </ViewLayout>
 
 <style>
+    .focused-badge {
+        display: inline-block;
+        margin-left: 0.4rem;
+        padding: 0 0.4rem;
+        font-size: 0.65em;
+        font-weight: 400;
+        vertical-align: middle;
+        /* currentColor: the active card is filled, so a fixed green would lose contrast */
+        color: inherit;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        cursor: help;
+    }
+
     .actions-grid {
         display: grid;
         grid-template-columns: 1fr;

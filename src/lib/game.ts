@@ -949,7 +949,7 @@ export class Game {
 	}
 
 	/** The owned idleFocus upgrade (Settled Mind), if any */
-	private getIdleFocusUpgrade(): UpgradeType | undefined {
+	getIdleFocusUpgrade(): UpgradeType | undefined {
 		return Object.values(this.upgrades).find(
 			(u) => u.effectType === 'idleFocus' && u.currentLevel > 0
 		);
