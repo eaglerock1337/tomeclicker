@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import {
+	getLevelLabel,
+	getPerLevelLabel,
+	getTotalEffectValue,
+	getTotalLabel
+} from '$lib/utils/upgrade-display';
+
+const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
+
+describe('upgrade-display', () => {
+	it('adds per-level effect linearly', () => {
+		expect(getTotalEffectValue(base, 3)).toBe(6);
+	});
+
+	it('compounds discipline as effectValue^level', () => {
+		expect(getTotalEffectValue({ effectType: 'discipline', effectValue: 2 }, 3)).toBe(8);
+	});
+
+	it('shows no total at level 0', () => {
+		expect(getTotalLabel(base)).toBeNull();
+	});
+
+	it('formats totals per effect type', () => {
+		expect(getTotalLabel({ ...base, currentLevel: 3 })).toBe('+6 total');
+		expect(
+			getTotalLabel({
+				...base,
+				currentLevel: 4,
+				effectType: 'clickMultiplierPercent',
+				effectValue: 0.05
+			})
+		).toBe('+20% total');
+		expect(
+			getTotalLabel({ ...base, currentLevel: 3, effectType: 'clickCrit', effectValue: 0.005 })
+		).toBe('+1.5% total');
+		expect(
+			getTotalLabel({ ...base, currentLevel: 3, effectType: 'discipline', effectValue: 2 })
+		).toBe('×8 total');
+		expect(
+			getTotalLabel({ ...base, currentLevel: 2, effectType: 'researchSpeed', effectValue: 0.1 })
+		).toBe('-0.2s total');
+	});
+
+	it('formats the per-level line', () => {
+		expect(getPerLevelLabel({ ...base, effectType: 'discipline' })).toBe('×2 all EXP');
+		expect(getPerLevelLabel({ ...base, effectType: 'studyingEfficiency', effectValue: 0.05 })).toBe(
+			'-5% training cost'
+		);
+	});
+
+	it('labels one-time upgrades', () => {
+		expect(getLevelLabel({ maxLevel: 1, currentLevel: 0 })).toBe('One-time');
+		expect(getLevelLabel({ maxLevel: 1, currentLevel: 1 })).toBe('Owned');
+		expect(getLevelLabel({ maxLevel: 10, currentLevel: 3 })).toBe('Lv 3/10');
+	});
+});

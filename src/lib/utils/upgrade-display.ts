@@ -1,0 +1,103 @@
+/**
+ * Pure display helpers for upgrade cards. No game state is read or changed here.
+ */
+
+export interface UpgradeDisplayInput {
+	maxLevel: number;
+	currentLevel: number;
+	effectType: string;
+	effectValue: number;
+	effect?: string;
+}
+
+/** Trim trailing zeros: 2.50 -> "2.5", 3.00 -> "3". */
+function num(value: number, digits = 2): string {
+	return String(Number(value.toFixed(digits)));
+}
+
+/**
+ * Total effect after `level` purchases. `discipline` compounds
+ * (effectValue ^ level); every other type is additive (level * effectValue).
+ */
+export function getTotalEffectValue(
+	upgrade: Pick<UpgradeDisplayInput, 'effectType' | 'effectValue'>,
+	level: number
+): number {
+	if (upgrade.effectType === 'discipline') return Math.pow(upgrade.effectValue, level);
+	return upgrade.effectValue * level;
+}
+
+/** Short per-level effect line, e.g. "+5% click EXP". */
+export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
+	const v = upgrade.effectValue;
+	switch (upgrade.effectType) {
+		case 'clickMultiplier':
+			return `+${num(v)} EXP per click`;
+		case 'clickMultiplierPercent':
+			return `+${num(v * 100, 0)}% click EXP`;
+		case 'clickCrit':
+			return `+${num(v * 100, 1)}% crit chance`;
+		case 'clickCritDamage':
+			return `+${num(v * 100, 0)}% crit damage`;
+		case 'researchMultiplierPercent':
+			return `+${num(v * 100, 0)}% ruminate EXP`;
+		case 'researchSpeed':
+			return `-${num(v)}s per thought`;
+		case 'researchCrit':
+			return `+${num(v * 100, 1)}% ruminate crit`;
+		case 'researchCritDamage':
+			return `+${num(v * 100, 0)}% ruminate crit dmg`;
+		case 'statGainPercent':
+			return `+${num(v * 100, 0)}% stat EXP`;
+		case 'studyingSpeed':
+			return `-${num(v)}s per training`;
+		case 'studyingCrit':
+			return `+${num(v * 100, 1)}% training crit`;
+		case 'studyingCritDamage':
+			return `+${num(v * 100, 0)}% training crit dmg`;
+		case 'studyingEfficiency':
+			return `-${num(v * 100, 0)}% training cost`;
+		case 'discipline':
+			return `×${num(v)} all EXP`;
+		default:
+			return upgrade.effect ?? '';
+	}
+}
+
+/** Live total next to the per-level line, e.g. "×8 total". Null at level 0 or for unknown types. */
+export function getTotalLabel(upgrade: UpgradeDisplayInput): string | null {
+	if (upgrade.currentLevel <= 0) return null;
+	const total = getTotalEffectValue(upgrade, upgrade.currentLevel);
+	switch (upgrade.effectType) {
+		case 'clickMultiplier':
+			return `+${num(total)} total`;
+		case 'clickMultiplierPercent':
+		case 'researchMultiplierPercent':
+		case 'statGainPercent':
+		case 'clickCritDamage':
+		case 'researchCritDamage':
+		case 'studyingCritDamage':
+			return `+${num(total * 100, 0)}% total`;
+		case 'clickCrit':
+		case 'researchCrit':
+		case 'studyingCrit':
+			return `+${num(total * 100, 1)}% total`;
+		case 'researchSpeed':
+		case 'studyingSpeed':
+			return `-${num(total)}s total`;
+		case 'studyingEfficiency':
+			return `-${num(total * 100, 0)}% total`;
+		case 'discipline':
+			return `×${num(total)} total`;
+		default:
+			return null;
+	}
+}
+
+/** Level badge text. One-time upgrades (maxLevel 1) read "One-time" / "Owned". */
+export function getLevelLabel(
+	upgrade: Pick<UpgradeDisplayInput, 'maxLevel' | 'currentLevel'>
+): string {
+	if (upgrade.maxLevel === 1) return upgrade.currentLevel >= 1 ? 'Owned' : 'One-time';
+	return `Lv ${upgrade.currentLevel}/${upgrade.maxLevel}`;
+}

@@ -198,6 +198,7 @@
 		// Reference the properties to make this reactive to their changes
 		config.theme;
 		config.displayMode;
+		config.tapToBuy;
 		config.saveToLocalStorage();
 	}
 </script>
