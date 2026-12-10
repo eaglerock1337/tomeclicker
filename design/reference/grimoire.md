@@ -157,7 +157,9 @@ screen: Grimoire, Creations, Research, Magic, Society.
 - **Nav (operator decision, 2026-12-10)**: one glyph or icon per key, with
   the active page's name shown above the keys, is clear enough.
   TomeClicker's icon nav (Lucide icons in `navbar.svelte`) follows this
-  style, so keep it. Make sure the active page's name is shown.
+  style, so keep it. Operator's 0.3.0 phone screenshot confirms it already
+  shows the active page's name ("practice") above the icons. It also shows
+  an unread badge on the journal icon.
 
 ## Batch 2: prestige, story, statistics, legacies (2026-12-10)
 
