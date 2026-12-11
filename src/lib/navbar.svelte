@@ -24,6 +24,7 @@
     } from 'lucide-svelte';
 
     import type { Game } from '$lib/game';
+    import type { MenuView } from '$lib/types';
     import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
 
     export let game: Game;
@@ -68,9 +69,18 @@
         game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
         !game.adventureModeUnlocked;
 
-    // Adventure just appeared and hasn't been opened yet this session (green, like Study's nudge)
-    $: adventureNew = game && game.exp >= 0 && game.showAdventure() &&
-        !game.adventureModeUnlocked && !game.adventureViewed;
+    // Next-goal cue (design 0003): one page the game wants you to head for.
+    $: nextGoal = game && game.exp >= 0 ? game.nextGoal() : null;
+
+    // The ring pulses (3 cycles) on load and when a goal first appears, then settles to
+    // the steady .cue-ring. Visiting the target ends the pulse for that goal.
+    let lastGoal: MenuView | null | undefined = undefined;
+    let pulsingGoal: MenuView | null = null;
+    $: if (nextGoal !== lastGoal) {
+        lastGoal = nextGoal;
+        pulsingGoal = nextGoal;
+    }
+    $: if (game && game.menu === pulsingGoal) pulsingGoal = null;
 </script>
 
 <div class="navbar">
@@ -123,9 +133,12 @@
             <button
             class:current="{game.menu === 'adventure'}"
             aria-current="{game.menu === 'adventure' ? 'page' : undefined}"
-            on:click="{() => { game.menu = 'adventure'; game.adventureViewed = true; }}">
+            class:goal="{nextGoal === 'adventure' && game.menu !== 'adventure'}"
+            class:cue-ring="{nextGoal === 'adventure' && game.menu !== 'adventure'}"
+            class:pulse="{pulsingGoal === 'adventure'}"
+            on:click="{() => game.menu = 'adventure'}">
                 <p
-                    class:green="{game.menu !== 'adventure' && (isAdventureReadyToProgress || adventureNew)}"
+                    class:green="{game.menu !== 'adventure' && isAdventureReadyToProgress}"
                 >
                     <Compass size={24}/>
                 </p>
@@ -259,6 +272,11 @@
         height: 3px;
         border-radius: 2px;
         background-color: var(--text);
+    }
+
+    /* Next goal: accent ring (.pulse / .cue-ring come from app.css) */
+    .menu button.goal {
+        --pulse-color: var(--accent);
     }
 
     .green {

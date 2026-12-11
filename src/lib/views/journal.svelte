@@ -38,6 +38,15 @@
 	// Track entries that are fading out
 	let fadingEntries = $state<Record<string, boolean>>({});
 
+	// Entries already unread when this page mounted stay steady (no pulse): pulses are
+	// edge-triggered, and only entries that unlock while you're here should pulse.
+	const unreadAtMount = new Set<string>();
+	for (const chapter of game.getUnlockedStoryChapters()) {
+		for (const e of game.getStoryChapterEntries(chapter)) {
+			if (isNew(e.unlocked, e.acknowledged)) unreadAtMount.add(e.id);
+		}
+	}
+
 	/**
 	 * Handle clicking on an unread entry to acknowledge it
 	 */
@@ -118,7 +127,7 @@
 							<div
 								class="entry-card"
 								class:new={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id]}
-								class:pulse={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id]}
+								class:pulse={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id] && !unreadAtMount.has(entry.id)}
 								class:fading={fadingEntries[entry.id]}
 								role="button"
 								tabindex={entry.acknowledged ? -1 : 0}

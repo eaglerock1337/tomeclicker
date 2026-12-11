@@ -323,11 +323,11 @@
 		font-weight: 300;
 	}
 
-	/* Red and Green Color text */
+	/* Emphasis is neutral: cue colours mean something, so they aren't decoration */
 
 	:global(em) {
-		color: var(--green);
-		font-style: normal;
+		color: var(--text);
+		font-style: italic;
 		font-weight: 400;
 		transition: color 1s cubic-bezier(0, 0.5, 0, 1);
 	}

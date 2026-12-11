@@ -1,3 +1,11 @@
+<script module lang="ts">
+    // Level baseline for the hold tip's "next level-up" rule. Module scope so it
+    // survives remounts: level-ups happen on the Upgrades page while Practice is
+    // unmounted. It is set on the first real tap or hold, never at mount, so the
+    // save loading after Practice mounts doesn't look like a level-up.
+    let tipLevelBaseline: number | null = null;
+</script>
+
 <script lang="ts">
     import { MousePointer } from 'lucide-svelte';
     import { onMount } from 'svelte';
@@ -5,6 +13,12 @@
     import type { Config } from '$lib/config';
     import { HOLD_CLICK_INTERVAL_MS } from '$lib/constants/game';
     import type { Game } from '$lib/game';
+    import {
+        createHoldTipState,
+        holdTipStep,
+        type HoldTipEvent,
+        type HoldTipState
+    } from '$lib/hints/hold-tip';
     import { createHoldClicker, type HoldState } from '$lib/utils/hold-clicker';
 
     interface Props {
@@ -24,8 +38,54 @@
     let critTimer: ReturnType<typeof setTimeout> | null = null;
     let holdState = $state<HoldState>('idle');
 
+    // Hold tip (design 0003). Runtime state is lazy so it resumes from hints loaded after mount.
+    let tipState: HoldTipState | null = null;
+    let tipVisible = $state(false);
+    let holdStartedAt: number | null = null;
+
+    function sendTip(event: HoldTipEvent) {
+        if (!game || !config) return;
+        tipState ??= createHoldTipState(config.hints);
+        if (tipLevelBaseline === null && event.type !== 'tick' && event.type !== 'levelUp') {
+            tipLevelBaseline = game.level;
+        }
+        const result = holdTipStep(tipState, config.hints, event, {
+            studyingUnlocked: game.areAllStatsUnlocked()
+        });
+        tipState = result.state;
+        tipVisible = result.visible;
+        if (result.hintsChanged) {
+            config.hints = result.hints;
+            // The +page auto-save doesn't watch hints, so save here.
+            config.saveToLocalStorage();
+        }
+    }
+
+    function onHoldStateChange(s: HoldState) {
+        const prev = holdState;
+        holdState = s;
+        if (prev === 'idle' && s === 'charging') {
+            holdStartedAt = Date.now();
+        } else if (s === 'idle' && holdStartedAt !== null) {
+            const now = Date.now();
+            sendTip({ type: 'hold', at: now, durationMs: now - holdStartedAt });
+            holdStartedAt = null;
+        }
+    }
+
+    $effect(() => {
+        const level = game ? game.level : 0;
+        if (tipLevelBaseline !== null && level > tipLevelBaseline) {
+            tipLevelBaseline = level;
+            sendTip({ type: 'levelUp', at: Date.now() });
+        }
+    });
+
     function clickMe() {
         if (!game) return;
+
+        // Auto-clicks fire while the hold is 'active'; everything else is a real tap.
+        if (holdState !== 'active') sendTip({ type: 'tap', at: Date.now() });
 
         let clickValue = game.getClickValue();
 
@@ -52,10 +112,11 @@
 
     const hold = createHoldClicker({
         onClick: clickMe,
-        onStateChange: (s) => (holdState = s)
+        onStateChange: onHoldStateChange
     });
 
     function onPointerDown(e: PointerEvent) {
+        if (e.button !== 0) return; // primary button / touch / pen only
         // Keep pointerup/cancel coming to the button even if the finger drifts.
         try {
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -74,7 +135,10 @@
             if (document.visibilityState === 'hidden') hold.stop();
         };
         document.addEventListener('visibilitychange', onVisibility);
+        // Lets an ignored tip expire even when the player does nothing.
+        const tipTick = setInterval(() => sendTip({ type: 'tick', at: Date.now() }), 1000);
         return () => {
+            clearInterval(tipTick);
             document.removeEventListener('visibilitychange', onVisibility);
             hold.stop();
             if (critTimer !== null) clearTimeout(critTimer);
@@ -115,6 +179,8 @@
                             level up available
                         {:else if game.getAffordableSpecialUpgrade()}
                             check upgrades
+                        {:else if tipVisible}
+                            hold for steady practice
                         {:else}
                             {clickText}
                         {/if}

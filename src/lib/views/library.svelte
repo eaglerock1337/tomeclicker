@@ -26,6 +26,22 @@
         return false;
     });
 
+    // Pulse only on an in-session off->on edge of "blocked", not for cards already blocked at mount.
+    // Plain (non-reactive) map: it's read and updated during render, which is idempotent per state.
+    const wasBlocked: Record<string, boolean> = {};
+    const pulseCard: Record<string, boolean> = {};
+    let firstEval = true;
+    $: {
+        for (const a of availableActions) {
+            const blocked = a.isActive && a.progress >= 0.99 &&
+                (a.id === 'study-research' ? false : (a.trainsStat ? (game.exp < game.getStatStudyingCost(a.trainsStat) || game.stats[a.trainsStat] >= game.getMaxStatLevel(a.trainsStat)) : false));
+            if (!blocked) pulseCard[a.id] = false;
+            else if (!wasBlocked[a.id] && !firstEval) pulseCard[a.id] = true;
+            wasBlocked[a.id] = blocked;
+        }
+        firstEval = false;
+    }
+
     // Get dynamic stat EXP gain with bonuses - reactive to upgrade changes
     $: statExpGain = game.getStatExpGainPerStudying();
 </script>
@@ -51,7 +67,7 @@
                 class="action-card"
                 class:active={isActive && !isBlocked}
                 class:blocked-active={isBlocked}
-                class:pulse={isBlocked}
+                class:pulse={isBlocked && pulseCard[action.id]}
                 class:blocked={(!canAfford || atCap) && !isActive}
                 on:click={() => startAction(action.id)}
                 disabled={isActive || !canAfford || atCap}
