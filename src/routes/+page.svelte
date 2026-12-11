@@ -333,9 +333,9 @@
 	}
 
 	:global(strong) {
-		color: var(--red);
+		color: var(--text);
 		font-style: normal;
-		font-weight: 500;
+		font-weight: 700;
 		transition: color 1s cubic-bezier(0, 0.5, 0, 1);
 	}
 

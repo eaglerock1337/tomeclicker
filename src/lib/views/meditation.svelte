@@ -172,7 +172,7 @@
     }
 
     .action-info h3 {
-        color: var(--blue);
+        color: var(--text);
         font-family: Lato, sans-serif;
         font-weight: 400;
         margin-bottom: 0.5rem;
@@ -189,7 +189,8 @@
     }
 
     .cannot-afford {
-        color: var(--red);
+        color: var(--text);
+        opacity: 0.7;
         font-weight: 400;
     }
 
@@ -215,7 +216,7 @@
         top: 0;
         left: 0;
         height: 100%;
-        background: var(--blue);
+        background: color-mix(in srgb, var(--text) 25%, transparent);
         transition: width 0.1s linear;
     }
 
@@ -253,7 +254,7 @@
     }
 
     .start-button {
-        background: var(--blue);
+        background: var(--text);
         color: var(--bg);
     }
 
@@ -270,8 +271,8 @@
     }
 
     .stop-button {
-        background: var(--red);
-        color: var(--bg);
+        background: var(--alt-bg);
+        color: var(--text);
     }
 
     .stop-button:hover {

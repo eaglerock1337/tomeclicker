@@ -34,7 +34,7 @@
             maxLevel: game.getMaxStatLevel('strength'),
             trainingCost: game.getStatStudyingCost('strength'),
             effect: game.isStatLocked('strength') ? '???' : 'Attack',
-            color: 'var(--red)',
+            color: 'var(--text)',
             available: game.level >= 3,
             atCap: game.stats.strength >= game.getMaxStatLevel('strength'),
             isLocked: game.isStatLocked('strength')
@@ -64,7 +64,7 @@
             maxLevel: game.getMaxStatLevel('willpower'),
             trainingCost: game.getStatStudyingCost('willpower'),
             effect: game.isStatLocked('willpower') ? '???' : 'Defense',
-            color: 'var(--blue)',
+            color: 'var(--text)',
             available: game.level >= 3,
             atCap: game.stats.willpower >= game.getMaxStatLevel('willpower'),
             isLocked: game.isStatLocked('willpower')
@@ -224,7 +224,7 @@
 <style>
     /* Section Headers */
     .section-header {
-        color: var(--blue);
+        color: var(--text);
         font-family: Lato, sans-serif;
         font-weight: 400;
         font-size: 1.1rem;
@@ -375,7 +375,7 @@
     }
 
     .progress-text.locked-text {
-        color: var(--red);
+        color: var(--text);
         opacity: 0.8;
     }
 
@@ -386,7 +386,7 @@
     }
 
     .progress-cost {
-        color: var(--blue);
+        color: var(--text);
         opacity: 0.8;
     }
 
@@ -451,7 +451,7 @@
     }
 
     .upgrade-level {
-        color: var(--blue);
+        color: var(--text);
         font-size: 0.85rem;
         font-weight: 700;
     }

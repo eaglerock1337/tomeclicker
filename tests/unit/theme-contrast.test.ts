@@ -39,6 +39,28 @@ function luminance(hex: string): number {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+// CIE76 colour difference. --red leans orange and --yellow is amber, so they sit close in hue;
+// dE >= 20 is well past "just noticeable" (~2.3) and reads as two different colours at a glance,
+// which is what the cue vocabulary needs (red = error, yellow = needs attention).
+const MIN_RED_YELLOW_DELTA_E = 20;
+
+function lab(hex: string): [number, number, number] {
+	const [r, g, b] = [1, 3, 5].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+	const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+	const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+	return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+function deltaE(a: string, b: string): number {
+	const [p, q] = [lab(a), lab(b)];
+	return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
 function contrast(a: string, b: string): number {
 	const [x, y] = [luminance(a), luminance(b)];
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -65,6 +87,10 @@ describe('theme cue contrast', () => {
 					expect(contrast(vars[cue], vars['bg'])).toBeGreaterThanOrEqual(floor);
 				});
 			}
+
+			it('--red is clearly distinct from --yellow', () => {
+				expect(deltaE(vars['red'], vars['yellow'])).toBeGreaterThanOrEqual(MIN_RED_YELLOW_DELTA_E);
+			});
 
 			it('--blue is distinct from --text', () => {
 				expect(vars['blue'].toLowerCase()).not.toBe(vars['text'].toLowerCase());

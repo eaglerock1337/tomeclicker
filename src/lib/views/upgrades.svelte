@@ -598,8 +598,8 @@
     }
 
     .card.selected {
-        background-color: var(--blue);
-        border-color: var(--blue);
+        background-color: var(--text);
+        border-color: var(--text);
         color: var(--alt-bg);
         opacity: 1;
     }
@@ -945,7 +945,7 @@
     }
 
     .category-header.expanded {
-        background-color: var(--blue);
+        background-color: var(--text);
         color: var(--bg);
     }
 

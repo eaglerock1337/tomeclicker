@@ -192,7 +192,7 @@
     }
 
     h3 {
-        color: var(--blue);
+        color: var(--text);
         font-family: Lato, sans-serif;
         font-weight: 400;
         margin-bottom: 0.75rem;
@@ -238,7 +238,7 @@
         justify-content: space-between;
         padding: 0.5rem;
         background: var(--bg);
-        border: 2px solid var(--red);
+        border: 2px solid var(--text);
         border-radius: 4px;
         transition: border-color 0.3s;
         font-size: 0.9rem;
@@ -267,7 +267,7 @@
     .unlock-ready,
     .training-hint {
         background: var(--bg);
-        border: 1px solid var(--blue);
+        border: 1px solid var(--text);
         border-radius: 4px;
         padding: 0.75rem;
         margin-top: 0.75rem;
@@ -280,7 +280,7 @@
 
     .unlock-ready p,
     .training-hint p {
-        color: var(--blue);
+        color: var(--text);
         font-family: Lato, sans-serif;
         margin: 0 0 0.75rem 0;
         font-size: 0.9rem;
@@ -304,7 +304,7 @@
     }
 
     .unlock-button:hover {
-        background: var(--blue);
+        background: var(--text);
         transform: scale(1.05);
     }
 
@@ -361,9 +361,9 @@
     }
 
     .thank-you a {
-        color: var(--blue);
+        color: var(--text);
         text-decoration: none;
-        border-bottom: 1px solid var(--blue);
+        border-bottom: 1px solid var(--text);
     }
 
     .thank-you a:hover {

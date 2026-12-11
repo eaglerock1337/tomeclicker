@@ -4,6 +4,8 @@
  *
  * Cue colours (design/decisions/0003-ui-cue-vocabulary.md): green = act here, blue = new to read,
  * yellow = needs attention, red = error/destructive only, accent = next goal.
+ * --red is Gruvbox orange (bright #fe8019 / faded #af3a03), darkened or lightened per theme where
+ * contrast requires; tests also require it to stay distinct from the amber --yellow (CIE76 dE >= 20).
  * Gruvbox-style muted tones; tests/unit/theme-contrast.test.ts enforces contrast
  * (>= 3:1 vs --bg and --alt-bg; >= 4.5:1 vs --bg since cues are also used as text,
  * except the two mid-tone light themes where --bg itself caps the ratio).
@@ -16,7 +18,7 @@
 	--text: #57adefff;
 	--blue: #aa90f9;
 	--green: #33cc80;
-	--red: #f77e66;
+	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #e87dc1;
 }
@@ -27,7 +29,7 @@
 	--text: #0c4f83ff;
 	--blue: #2e32b8;
 	--green: #0c5732;
-	--red: #8d2419;
+	--red: #802a00;
 	--yellow: #60470b;
 	--accent: #852163;
 }
@@ -39,7 +41,7 @@
 	--text: #4a1212;
 	--blue: #2f65a2;
 	--green: #446d20;
-	--red: #b83021;
+	--red: #af3a03;
 	--yellow: #7e5d0e;
 	--accent: #7a45a1;
 }
@@ -50,7 +52,7 @@
 	--text: #e8c5c5;
 	--blue: #5b91c8;
 	--green: #7bc639;
-	--red: #e2685a;
+	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #ac77d2;
 }
@@ -62,7 +64,7 @@
 	--text: #1e3d1e;
 	--blue: #2e6b8a;
 	--green: #2c741d;
-	--red: #bf3122;
+	--red: #af3a03;
 	--yellow: #83600f;
 	--accent: #8d3fa6;
 }
@@ -73,7 +75,7 @@
 	--text: #d5e8d5;
 	--blue: #67a6c5;
 	--green: #66cc33;
-	--red: #e78276;
+	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #c18bd3;
 }
@@ -85,7 +87,7 @@
 	--text: #212529;
 	--blue: #3178aa;
 	--green: #4f7e25;
-	--red: #c33222;
+	--red: #af3a03;
 	--yellow: #936c10;
 	--accent: #8d3fa6;
 }
@@ -96,7 +98,7 @@
 	--text: #f8f9fa;
 	--blue: #73add6;
 	--green: #7bc639;
-	--red: #e98e83;
+	--red: #ff8b3d;
 	--yellow: #e6a819;
 	--accent: #c796d7;
 }
@@ -108,7 +110,7 @@
 	--text: #3d2817;
 	--blue: #326883;
 	--green: #446d20;
-	--red: #b83021;
+	--red: #af3a03;
 	--yellow: #7e5d0e;
 	--accent: #8d3fa6;
 }
@@ -119,7 +121,7 @@
 	--text: #e8ddd0;
 	--blue: #5e9cba;
 	--green: #7bc639;
-	--red: #e47265;
+	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #b97ccd;
 }
@@ -131,7 +133,7 @@
 	--text: #0a0e14;
 	--blue: #204e6f;
 	--green: #345318;
-	--red: #8d2419;
+	--red: #802a00;
 	--yellow: #60470b;
 	--accent: #6d3181;
 }
@@ -142,7 +144,7 @@
 	--text: #e0e6ed;
 	--blue: #398bc6;
 	--green: #7bc639;
-	--red: #db4433;
+	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #a85cc1;
 }
