@@ -117,7 +117,17 @@
 					</a> and the joy of happy little accidents.
 				</p>
 				<p class="credits-text">
-					Open source and built using SvelteKit and the Boi Squad.
+					Open source and built using <a
+						href="https://svelte.dev/docs/kit"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-link"
+					>SvelteKit</a> and the <a
+						href="https://github.com/eaglerock1337/tomeclicker/tree/main/.claude/agents"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-link"
+					>Boi Squad</a>.
 				</p>
 			</div>
 		</section>
