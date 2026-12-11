@@ -60,14 +60,3 @@ Each entry gives:
   that's harmless, because none of these fields is legitimately 0.
 - **Migration fix**: with versioned saves the fields are always present.
   Drop the defaults, or switch to `??`.
-
-### 4. Adventure "new" highlight is per session
-
-- **Where**: `src/lib/game.ts` (`adventureViewed`) and `src/lib/navbar.svelte`
-  (`adventureNew`).
-- **Workaround**: the Adventure nav icon stays green from the moment it
-  appears (level 4) until the player opens it. The flag isn't saved, so after
-  a reload the icon turns green again until it's opened, or until adventure
-  is unlocked.
-- **Migration fix**: save `adventureViewed`, or better, a general
-  `seenPages: string[]` that later nav nudges can share.

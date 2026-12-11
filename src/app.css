@@ -19,11 +19,11 @@
 	--green: #6b9e88ff;
 }
 
-/* Red and Green Color text */
+/* Emphasis is neutral: cue colours mean something, so they aren't decoration */
 .stat em,
 .item em {
-	color: var(--green);
-	font-style: normal;
+	color: var(--text);
+	font-style: italic;
 	font-weight: 400;
 }
 

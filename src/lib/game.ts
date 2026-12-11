@@ -125,9 +125,6 @@ export class Game {
 	 * navbar badge. Transient on purpose: never in GameState, so no migration.
 	 */
 	public trainingPause: { stat: TrainableStat; reason: TrainingPauseReason } | null = null;
-	// Not saved: highlights the Adventure nav icon until it's opened this session.
-	// Save-format workaround, see design/SAVE-MIGRATIONS.md
-	public adventureViewed = false;
 
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
@@ -1309,7 +1306,6 @@ export class Game {
 		this.nameChangeUnlocked = state.nameChangeUnlocked || false;
 		this.nameChanged = state.nameChanged || false;
 		this.trainingPause = null;
-		this.adventureViewed = false;
 
 		// Load story state if present (optional for backward compatibility)
 		if (state.story) {
@@ -1435,7 +1431,6 @@ export class Game {
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
 		this.trainingPause = null;
-		this.adventureViewed = false;
 
 		// Reinitialize managers
 		this.statsManager = new StatsManager(undefined, {

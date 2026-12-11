@@ -49,7 +49,7 @@
             maxLevel: game.getMaxStatLevel('agility'),
             trainingCost: game.getStatStudyingCost('agility'),
             effect: game.isStatLocked('agility') ? '???' : 'Attack Speed',
-            color: 'var(--green)',
+            color: 'var(--text)',
             available: game.level >= 3,
             atCap: game.stats.agility >= game.getMaxStatLevel('agility'),
             isLocked: game.isStatLocked('agility')
@@ -79,7 +79,7 @@
             maxLevel: game.getMaxStatLevel('endurance'),
             trainingCost: game.getStatStudyingCost('endurance'),
             effect: game.isStatLocked('endurance') ? '???' : 'HP',
-            color: 'var(--yellow)',
+            color: 'var(--text)',
             available: game.level >= 3,
             atCap: game.stats.endurance >= game.getMaxStatLevel('endurance'),
             isLocked: game.isStatLocked('endurance')
