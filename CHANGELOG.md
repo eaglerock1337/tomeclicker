@@ -1,3 +1,20 @@
+# [0.4.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+### Bug Fixes
+
+- **ui:** only nudge toward the Library once stat training is visible ([184efd7](https://github.com/eaglerock1337/tomeclicker/commit/184efd7343c2f91baa7584bbb73971bf0253a0f5))
+- **upgrades:** centred switch thumb and a details strip for tap-to-buy ([889971e](https://github.com/eaglerock1337/tomeclicker/commit/889971ecbc4f8bd1a1cb5a1a44372afc7d8d635b))
+- **upgrades:** refresh the level-up card after buying a level ([abb6826](https://github.com/eaglerock1337/tomeclicker/commit/abb6826004f0106d6d2a5df9fe039e82a3c5d941))
+
+### Features
+
+- **balance:** 10x levels, faster study, auto-Research fallback, nav cues ([883595a](https://github.com/eaglerock1337/tomeclicker/commit/883595afecff51512e42d5b1a47185afb0b9f089))
+- **balance:** bridge the L3-L4 gap with Breakthrough and Settled Mind ([2fc17b1](https://github.com/eaglerock1337/tomeclicker/commit/2fc17b132062e7af68b0d6e8160e0f05d1830033))
+- **story:** journal entries for Breakthrough and Settled Mind ([f4fee35](https://github.com/eaglerock1337/tomeclicker/commit/f4fee3595703eb62851a8f8c03f6ca7073a30477))
+- **ui:** header progress bar tracks the cheapest special upgrade ([cbd247e](https://github.com/eaglerock1337/tomeclicker/commit/cbd247e24a1a75963f6bff94f1c7a0943f59042e))
+- **upgrades:** compact cards, live totals and optional tap-to-buy ([008aac2](https://github.com/eaglerock1337/tomeclicker/commit/008aac2feec134e6225c0bf7699ceb374b1f3b4f))
+- **upgrades:** special top row, hide owned upgrades, Focused badge ([e78001b](https://github.com/eaglerock1337/tomeclicker/commit/e78001bdc709624d51f96bbdc809662ba16ad466))
+
 # [0.3.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.2.7...v0.3.0) (2025-11-10)
 
 ### Bug Fixes
