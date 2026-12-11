@@ -1246,3 +1246,19 @@ describe('hasAvailableUpgrades (navbar badge)', () => {
 		expect(unlocked.hasAvailableUpgrades()).toBe(true);
 	});
 });
+
+describe('adventureViewed (Adventure nav highlight, not saved)', () => {
+	it('starts false and is not part of the save', () => {
+		const game = createTestGame();
+		expect(game.adventureViewed).toBe(false);
+		game.adventureViewed = true;
+		expect(game.exportSave()).not.toContain('adventureViewed');
+	});
+
+	it('resets on hard reset', () => {
+		const game = createTestGame();
+		game.adventureViewed = true;
+		game.hardReset();
+		expect(game.adventureViewed).toBe(false);
+	});
+});

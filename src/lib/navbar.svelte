@@ -69,7 +69,6 @@
         !game.adventureModeUnlocked;
 
     // Adventure just appeared and hasn't been opened yet this session (green, like Study's nudge)
-    $: if (game.menu === 'adventure') game.adventureViewed = true;
     $: adventureNew = game && game.exp >= 0 && game.showAdventure() &&
         !game.adventureModeUnlocked && !game.adventureViewed;
 </script>
@@ -111,7 +110,7 @@
             </button>
         {/if}
         {#if game.showAdventure()}
-            <button on:click="{() => game.menu = 'adventure'}">
+            <button on:click="{() => { game.menu = 'adventure'; game.adventureViewed = true; }}">
                 <p
                     class:red="{game.menu === 'adventure'}"
                     class:green="{game.menu !== 'adventure' && (isAdventureReadyToProgress || adventureNew)}"

@@ -812,7 +812,12 @@ export class Game {
 				anyStatLeveledUp = true;
 			}
 
-			if (result.trainingPause) {
+			// A real stop ('cap'/'unaffordable') outranks a goal notice in the single slot
+			const goalOverStop =
+				result.trainingPause?.reason === 'goal' &&
+				this.trainingPause !== null &&
+				this.trainingPause.reason !== 'goal';
+			if (result.trainingPause && !goalOverStop) {
 				this.trainingPause = result.trainingPause;
 			}
 
@@ -1251,6 +1256,7 @@ export class Game {
 		this.nameChangeUnlocked = state.nameChangeUnlocked || false;
 		this.nameChanged = state.nameChanged || false;
 		this.trainingPause = null;
+		this.adventureViewed = false;
 
 		// Load story state if present (optional for backward compatibility)
 		if (state.story) {
@@ -1376,6 +1382,7 @@ export class Game {
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
 		this.trainingPause = null;
+		this.adventureViewed = false;
 
 		// Reinitialize managers
 		this.statsManager = new StatsManager(undefined, {
