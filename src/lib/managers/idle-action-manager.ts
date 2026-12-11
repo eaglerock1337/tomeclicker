@@ -13,7 +13,11 @@ import { researchRewardBeforeCrit, statExpBeforeCrit } from '../utils/calculatio
 
 export type TrainableStat = keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>;
 
-/** Why stat training handed over to Research */
+/**
+ * Why the Library wants attention: training handed over to Research
+ * ('unaffordable', 'cap'), or a stat just reached the adventure goal ('goal',
+ * training keeps going)
+ */
 export type TrainingPauseReason = 'unaffordable' | 'cap' | 'goal';
 
 /**
@@ -568,9 +572,7 @@ export class IdleActionManager {
 			const levelAfter = this.deps.getCurrentStatLevel(stat);
 			const statGained = statResult.leveledUp ? { stat, amount: 1 } : undefined;
 
-			if (this.shouldStopAtGoal(levelBefore, levelAfter, adventureLockedBefore)) {
-				return this.fallBackToResearch(action, stat, 'goal', statGained);
-			}
+			const goalReached = this.crossedGoal(levelBefore, levelAfter, adventureLockedBefore);
 
 			// Check if player can afford AND stat not at cap to RESTART training
 			const cost = this.deps.getStatStudyingCost(stat);
@@ -587,7 +589,9 @@ export class IdleActionManager {
 					expGained: 0,
 					statGained,
 					expCost: cost, // Signal to game.ts to deduct this cost for restart
-					shouldContinue: true
+					shouldContinue: true,
+					// Training continues past the goal; this only flags it in the nav
+					trainingPause: goalReached ? { stat, reason: 'goal' } : undefined
 				};
 			}
 
@@ -598,12 +602,12 @@ export class IdleActionManager {
 	}
 
 	/**
-	 * Goal stop rule (the one place to change it): crossing the adventure stat
-	 * requirement while adventure was locked hands control back to Research.
-	 * Stateless: only the crossing triggers it, so a player who restarts
-	 * training past the goal is not interrupted again.
+	 * Goal notice rule: crossing the adventure stat requirement while adventure
+	 * was locked. Training keeps going (operator, 2026-12-11: players may train
+	 * past 5 before adventure); the notice only flags the Library in the nav.
+	 * Stateless: only the crossing triggers it, so it fires once per stat.
 	 */
-	private shouldStopAtGoal(
+	private crossedGoal(
 		levelBefore: number,
 		levelAfter: number,
 		adventureLockedBefore: boolean

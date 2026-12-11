@@ -20,14 +20,16 @@
     let selectedUpgrade: Upgrade | null = null;
     let isLevelUpSelected = false;
 
+    // Selecting the already-selected card deselects it: on desktop the details
+    // panel has no close button, so this is the only way to clear it
     function selectUpgrade(upgrade: Upgrade) {
-        selectedUpgrade = upgrade;
+        selectedUpgrade = selectedUpgrade?.id === upgrade.id ? null : upgrade;
         isLevelUpSelected = false;
     }
 
     function selectLevelUp() {
         selectedUpgrade = null;
-        isLevelUpSelected = true;
+        isLevelUpSelected = !isLevelUpSelected;
     }
 
     function purchaseSelected() {

@@ -56,7 +56,9 @@ docs/                      # GitHub Pages build output (CNAME). Never hand-edit.
 2. **Saves are a contract.** Any change to persisted state ships with a
    versioned migration in `save-manager.ts` and a test that loads an old save.
    _Why: players lose progress otherwise, and that's the one unforgivable bug
-   in an idle game._
+   in an idle game._ Until a migration is needed, prefer a code workaround and
+   log it in [design/SAVE-MIGRATIONS.md](design/SAVE-MIGRATIONS.md), so the
+   workarounds get resolved together in one batched migration.
 3. **Balance numbers live in data, not code.** Costs, rates, curves and unlock
    thresholds go in YAML/config and get a design-doc or ROADMAP reference.
    _Why: balance is tuned constantly, and magic numbers scattered through

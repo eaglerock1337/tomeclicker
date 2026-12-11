@@ -84,8 +84,8 @@ export const LEVEL_POWER_MULTIPLIER = 10;
 export const RUMINATE_BASE_REWARD = 10;
 
 /**
- * Stat level every physical stat needs for the adventure unlock. Auto-training
- * also uses it as the goal at which it hands control back to Research.
+ * Stat level every physical stat needs for the adventure unlock. The Library
+ * marks a stat "goal reached" here; training keeps going past it.
  */
 export const ADVENTURE_STAT_REQUIREMENT = 5;
 

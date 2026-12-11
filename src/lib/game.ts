@@ -124,6 +124,9 @@ export class Game {
 	 * navbar badge. Transient on purpose: never in GameState, so no migration.
 	 */
 	public trainingPause: { stat: TrainableStat; reason: TrainingPauseReason } | null = null;
+	// Not saved: highlights the Adventure nav icon until it's opened this session.
+	// Save-format workaround, see design/SAVE-MIGRATIONS.md
+	public adventureViewed = false;
 
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
@@ -686,9 +689,10 @@ export class Game {
 	}
 
 	/**
-	 * Whether stat training recently handed over to Research (see trainingPause)
+	 * Whether the Library has an unacknowledged notice (see trainingPause):
+	 * training handed over to Research, or a stat reached the adventure goal
 	 * Used for navbar notification
-	 * @returns True while a training pause is unacknowledged
+	 * @returns True while a notice is unacknowledged
 	 */
 	hasBlockedStudying(): boolean {
 		return this.trainingPause !== null;
@@ -875,6 +879,22 @@ export class Game {
 					(u.minLevel ?? 0) <= this.level &&
 					this.canPurchaseUpgrade(u.id)
 			) ?? null
+		);
+	}
+
+	/**
+	 * Whether the Upgrades page has anything to buy right now (drives the navbar badge).
+	 * Mirrors the page's visibility rules: level gate, and the Studying category stays
+	 * hidden until all stats are unlocked. Maxed upgrades never count.
+	 */
+	hasAvailableUpgrades(): boolean {
+		if (this.canLevelUp()) return true;
+		const studyingVisible = this.areAllStatsUnlocked();
+		return Object.values(this.upgrades).some(
+			(u) =>
+				(u.minLevel ?? 0) <= this.level &&
+				(u.category !== 'studying' || studyingVisible) &&
+				this.canPurchaseUpgrade(u.id)
 		);
 	}
 
