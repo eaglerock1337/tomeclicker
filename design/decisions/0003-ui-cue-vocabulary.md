@@ -177,7 +177,9 @@ never cancels the earlier ones, so the line flickers.
 
 - Crits leave the status line. The line only shows standing information.
 - Each crit spawns a floating "+N" (Cookie Clicker style) that drifts up from
-  the icon and fades in about 0.8 s. The existing "CRIT!" pop stays.
+  the icon and fades in about 0.8 s, larger than the status text. It is the
+  only crit feedback: the old "CRIT!" pop is removed (one element, less
+  motion while holding).
 - Colour: bold `--text`. Motion carries it, so no cue colour means "crit".
 - At most a few floating numbers at once; the oldest is dropped.
 - Under `prefers-reduced-motion`, the number fades in place without drifting.
