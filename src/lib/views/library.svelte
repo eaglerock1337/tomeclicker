@@ -19,7 +19,7 @@
     // Filter actions by level - reactive to game.level changes
     $: availableActions = Object.values(game.studyingActions).filter(action => {
         if (action.id === 'study-research') return game.level >= 2;
-        if (action.trainsStat) return game.level >= 3;
+        if (action.trainsStat) return game.showStatTraining();
         return false;
     });
 

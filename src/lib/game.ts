@@ -849,6 +849,9 @@ export class Game {
 	 * Drives the one-off hint toward the Library.
 	 */
 	shouldNudgeStatTraining(): boolean {
+		// Stat training isn't listed in the Library before this, so don't point there
+		if (!this.showStatTraining()) return false;
+
 		const stats = this.stats;
 		const physical = ['strength', 'agility', 'willpower', 'endurance'] as const;
 		if (physical.some((stat) => stats[stat] !== 0 || stats[`${stat}Exp`] !== 0)) return false;
@@ -890,6 +893,14 @@ export class Game {
 	 * @returns True if player is Level 3+
 	 */
 	showStats(): boolean {
+		return this.level >= 3;
+	}
+
+	/**
+	 * Determines if stat-training actions are listed in the Library
+	 * @returns True if player is Level 3+
+	 */
+	showStatTraining(): boolean {
 		return this.level >= 3;
 	}
 
