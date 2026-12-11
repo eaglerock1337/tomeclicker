@@ -9,8 +9,9 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
   practice, upgrades, study (ruminate/training), meditation, the adventure
   gate, journal/story, stats, and about.
 - The repo was idle for ~13 months. Dependencies and CI are unverified since then.
-- Prod (`tomeclicker.marks.dev`) is on the old marks.dev cluster with expired
-  deploy credentials, and is **paused** until the move to the new HLC cluster.
+- Prod (`tomeclicker.marks.dev`) runs on HLC mk2. The `HLC_GITHUB_TOKEN`
+  was regenerated on 2026-12-11; the next release is the first end-to-end
+  test of the prod deploy.
 - The agent workflow was reset per [0001](decisions/0001-agent-workflow.md).
 - Pages (`tomeclicker-dev.marks.dev`) now deploys `main` unless an open PR
   has the `preview` label (see DEPLOYMENT.md). This takes effect once the
@@ -26,7 +27,6 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
 
 1. **Health pass** (no design doc needed):
    - update dependencies and check CI is green
-   - make the prod workflows manual-only while credentials are expired
    - delete 7 stale branches (operator-approved 2026-12-10; must be run by the operator)
    - drop `@anthropic-ai/claude-code` from runtime `dependencies`
 2. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
@@ -65,7 +65,9 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
   "start slow, then compound" feel (0002 round 2).
 - The first-run level cap needs a decision: at 10×, an empty L5 arrives
   about 17–24 min after adventure (0002 round 2).
-- Prod deploy on the new HLC cluster (happy-little-cloud; credentials refreshed there).
+- HLC mk3: a GitHub App for the cross-repo commits (the tag bump in
+  `happy-little-cloud`), replacing the expiring `HLC_GITHUB_TOKEN` PAT. Set up
+  once mk3 is in place. Pulls stay credential-free, as on mk2.
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.
 - Late-game "amnesia" prestige (operator idea, 2026-12-10). You cast an
