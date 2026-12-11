@@ -1,3 +1,20 @@
+## [0.4.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.1...v0.4.2) (2026-12-11)
+
+### Bug Fixes
+
+- **practice:** crit number starts clear of the icon ([ac1ec9b](https://github.com/eaglerock1337/tomeclicker/commit/ac1ec9b5b645f060b8b11ea93fb9b70f9b378f87))
+- **practice:** floating number is the only crit feedback ([3ac2e14](https://github.com/eaglerock1337/tomeclicker/commit/3ac2e14993ddb497da137dd11042d3749531e6b1))
+- **practice:** hardened hold input, hold ring, floating crit numbers, tip logic ([b4e21d1](https://github.com/eaglerock1337/tomeclicker/commit/b4e21d11046c0aaef4b64b857955ecfab4ba09ef))
+- **practice:** hold cue is an icon tick per auto-click, not a ring ([4d1c97e](https://github.com/eaglerock1337/tomeclicker/commit/4d1c97ebef259604411de47235724f65639d2477))
+- **practice:** press feedback for a press anywhere on the button ([9b31cf3](https://github.com/eaglerock1337/tomeclicker/commit/9b31cf3b6f3a2f344a9b4696273ce1d9d1d0eb1b))
+- **stats:** emphasis by weight and size instead of cue colours ([f914707](https://github.com/eaglerock1337/tomeclicker/commit/f914707d2c039e000a282bfa97b253eb1b3d97a1))
+- **stats:** muted per-stat identity colours ([6373c91](https://github.com/eaglerock1337/tomeclicker/commit/6373c914f0fb2b3caa5577bc4fd710907f1d6199))
+- **themes:** readable cue palette and a neutral current-page marker ([44aab76](https://github.com/eaglerock1337/tomeclicker/commit/44aab766923247b0b6926214e246be67015d8c11))
+- **themes:** sap green light's green no longer blends into its background ([3fc4653](https://github.com/eaglerock1337/tomeclicker/commit/3fc46535d014f7495bf4732f05dc9597b7649c36)), closes [#067028](https://github.com/eaglerock1337/tomeclicker/issues/067028)
+- **ui:** edge-triggered pulse primitive, orange-leaning red, neutral decoration ([3665c8e](https://github.com/eaglerock1337/tomeclicker/commit/3665c8e8c1ac636cc63149dd44c197963f8680fc))
+- **ui:** next-goal cue, hold tip wiring, and load-safe pulses ([5e20f50](https://github.com/eaglerock1337/tomeclicker/commit/5e20f50da8d1ea1d5f8619a481489d497db3c3c2))
+- **upgrades:** affordable counts on collapsed headers and a bottom scroll fade ([9b22a2a](https://github.com/eaglerock1337/tomeclicker/commit/9b22a2a5cd1ee53e9465b575a7fad980dba903b6))
+
 ## [0.4.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.0...v0.4.1) (2026-12-11)
 
 ### Bug Fixes
