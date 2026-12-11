@@ -288,8 +288,9 @@
                     <div class="category-header">
                         <div class="category-info">
                             <div class="category-name">{getCategoryDisplayName(category)}</div>
-                            <div class="category-description">
-                                Train all four stats to unlock ({game.getUnlockedStatCount()}/4)
+                            <!-- Not .category-description: that line is hidden on mobile -->
+                            <div class="lock-reason">
+                                Reach one level in each stat to unlock ({game.getUnlockedStatCount()}/4)
                             </div>
                         </div>
                         <div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
@@ -921,6 +922,14 @@
         .category-header:not(.expanded):hover {
             background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
         }
+    }
+
+    .lock-reason {
+        color: var(--text);
+        font-family: Lato, sans-serif;
+        font-size: 0.85rem;
+        opacity: 0.8;
+        text-align: left;
     }
 
     .locked .category-header {
