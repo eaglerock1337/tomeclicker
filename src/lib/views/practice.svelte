@@ -304,7 +304,8 @@
 
     .crit-float {
         position: absolute;
-        top: 0;
+        /* Starts fully above the icon wrap (16px clear of the arrow), then drifts up. */
+        bottom: 100%;
         left: 50%;
         transform: translateX(-50%);
         /* The only crit feedback, so it reads larger than the status line. */
