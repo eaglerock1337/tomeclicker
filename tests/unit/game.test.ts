@@ -1247,6 +1247,40 @@ describe('hasAvailableUpgrades (navbar badge)', () => {
 	});
 });
 
+describe('getAffordableCountByCategory (accordion header counts)', () => {
+	const allStats = { strength: 1, agility: 1, willpower: 1, endurance: 1 };
+	const noStats = { strength: 0, agility: 0, willpower: 0, endurance: 0 };
+
+	it('is empty when nothing is affordable', () => {
+		const game = new GameBuilder().withLevel(99).withExp(0).withStats(allStats).build();
+		expect(game.getAffordableCountByCategory()).toEqual({});
+	});
+
+	it('counts affordable upgrades per category and skips maxed ones', () => {
+		const game = new GameBuilder().withLevel(99).withExp(1e30).withStats(allStats).build();
+		const expected = (cat: string) =>
+			Object.values(game.upgrades).filter((u) => u.category === cat).length;
+		const counts = game.getAffordableCountByCategory();
+		expect(counts.click).toBe(expected('click'));
+		expect(counts.research).toBe(expected('research'));
+
+		for (const u of Object.values(game.upgrades)) {
+			if (u.category === 'click') u.currentLevel = u.maxLevel;
+		}
+		const after = game.getAffordableCountByCategory();
+		expect(after.click).toBeUndefined();
+		expect(after.research).toBe(expected('research'));
+	});
+
+	it('ignores Studying until all stats are unlocked', () => {
+		const locked = new GameBuilder().withLevel(99).withExp(1e30).withStats(noStats).build();
+		expect(locked.getAffordableCountByCategory().studying).toBeUndefined();
+
+		const unlocked = new GameBuilder().withLevel(99).withExp(1e30).withStats(allStats).build();
+		expect(unlocked.getAffordableCountByCategory().studying).toBeGreaterThan(0);
+	});
+});
+
 describe('adventureViewed (Adventure nav highlight, not saved)', () => {
 	it('starts false and is not part of the save', () => {
 		const game = createTestGame();

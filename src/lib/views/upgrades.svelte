@@ -157,6 +157,8 @@
     }
 
     $: visibleCategories = game.getVisibleUpgradeCategories();
+    // Reactive statement, so it re-runs whenever game is reassigned (EXP ticks, purchases)
+    $: affordableCounts = game.getAffordableCountByCategory();
     $: discipline = game.upgrades['discipline'];
     // Other special upgrades (Breakthrough, Settled Mind, ...) sit beside Level Up and Discipline
     $: topRowSpecials = game
@@ -263,7 +265,7 @@
     </div>
 {/snippet}
 
-<ViewLayout title="upgrades" maxWidth="1200px">
+<ViewLayout title="upgrades" maxWidth="1200px" bottomFade>
     <div class="tap-mode-row">
         <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
         <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
@@ -304,7 +306,11 @@
                         on:click={() => toggleCategory(category)}
                     >
                         <div class="category-info">
-                            <div class="category-name">{getCategoryDisplayName(category)}</div>
+                            <div class="category-name">
+                                {getCategoryDisplayName(category)}{#if !expandedCategories.has(category) && affordableCounts[category]}<span
+                                        class="category-count"
+                                        aria-label="{affordableCounts[category]} affordable"> · {affordableCounts[category]}</span>{/if}
+                            </div>
                             <div class="category-description">{getCategoryDescription(category)}</div>
                         </div>
                         <div class="category-toggle">
@@ -959,6 +965,11 @@
 
     .category-header.expanded .category-name {
         color: var(--bg);
+    }
+
+    .category-count {
+        color: var(--green);
+        font-weight: 700;
     }
 
     .category-description {
