@@ -31,10 +31,8 @@
     const MAX_CRIT_FLOATS = 4;
 
     let clickText = $derived(game ? game.updateClickText() : 'Loading...');
-    let showCrit = $state(false);
     let critFloats = $state<{ id: number; text: string }[]>([]);
     let nextFloatId = 0;
-    let critTimer: ReturnType<typeof setTimeout> | null = null;
     let holdState = $state<HoldState>('idle');
     // Bumped per auto-click; re-keys the icon so its one-shot tick restarts each time.
     let autoClickCount = $state(0);
@@ -95,13 +93,6 @@
         const isCrit = Math.random() < game.critChance;
         if (isCrit) {
             clickValue *= (1 + game.critDamage);
-            showCrit = true;
-            // One timer handle, replaced on each crit, so timers never pile up.
-            if (critTimer !== null) clearTimeout(critTimer);
-            critTimer = setTimeout(() => {
-                showCrit = false;
-                critTimer = null;
-            }, 300);
             critFloats = [
                 ...critFloats,
                 { id: nextFloatId++, text: `+${Math.floor(clickValue).toLocaleString()}` }
@@ -143,7 +134,6 @@
             clearInterval(tipTick);
             document.removeEventListener('visibilitychange', onVisibility);
             hold.stop();
-            if (critTimer !== null) clearTimeout(critTimer);
         };
     });
 </script>
@@ -163,9 +153,6 @@
             aria-label="Practice to gain experience points"
         >
             <div class="icon-container">
-                {#if showCrit}
-                    <div class="crit-text">CRIT!</div>
-                {/if}
                 <div class="item">
                     <div class="icon-wrap">
                         {#key autoClickCount}
@@ -305,34 +292,6 @@
         font-weight: 700;
     }
 
-    .crit-text {
-        position: absolute;
-        top: -60px; /* Fixed offset above icon */
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 2em;
-        font-weight: 700;
-        color: var(--yellow);
-        text-shadow: 0 0 10px var(--yellow);
-        animation: critPulse 0.3s ease-out;
-        pointer-events: none;
-        white-space: nowrap;
-    }
-
-    @keyframes critPulse {
-        0% {
-            transform: translateX(-50%) scale(0.5);
-            opacity: 0;
-        }
-        50% {
-            transform: translateX(-50%) scale(1.2);
-            opacity: 1;
-        }
-        100% {
-            transform: translateX(-50%) scale(1);
-            opacity: 0;
-        }
-    }
 
     .icon-wrap {
         position: relative;
@@ -348,6 +307,8 @@
         top: 0;
         left: 50%;
         transform: translateX(-50%);
+        /* The only crit feedback, so it reads larger than the status line. */
+        font-size: 1.5em;
         font-weight: 700;
         color: var(--text);
         pointer-events: none;
