@@ -2,8 +2,14 @@
     import type { Game } from '$lib/game';
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatNumber, formatDuration, formatCompact } from '$lib/utils/format';
+    import { onDestroy } from 'svelte';
 
     export let game: Game;
+
+    // The nav badge flags an auto-paused stat until the player has been here to see why
+    onDestroy(() => game.clearTrainingPause());
+
+    const pauseText = { unaffordable: "paused: can't afford", cap: 'paused: at cap', goal: 'goal reached' };
 
     function startAction(actionId: string) {
         game.startIdleAction('studying', actionId);
@@ -51,6 +57,9 @@
                         {action.name}
                         {#if action.id === 'study-research' && game.isFocused()}
                             <span class="focused-badge" title="Research pays {game.getIdleFocusUpgrade()?.effectValue ?? 2}× while you're not practising">Focused</span>
+                        {/if}
+                        {#if action.trainsStat && game.trainingPause?.stat === action.trainsStat}
+                            <span class="focused-badge pause-badge">{pauseText[game.trainingPause.reason]}</span>
                         {/if}
                     </div>
                     {#if action.trainsStat && !game.isStatLocked(action.trainsStat)}
@@ -116,7 +125,7 @@
                                 </span>
                             {:else if action.trainsStat && !game.isStatLocked(action.trainsStat)}
                                 <span class="detail-value reward-value">
-                                    +{statExpGain} {action.trainsStat.toUpperCase().slice(0, 3)} EXP
+                                    +{formatCompact(statExpGain, 1)} {action.trainsStat.toUpperCase().slice(0, 3)} EXP
                                 </span>
                             {:else if action.trainsStat}
                                 <span class="detail-value reward-value mystery">
@@ -151,6 +160,11 @@
 </ViewLayout>
 
 <style>
+    .focused-badge.pause-badge {
+        color: var(--yellow);
+        cursor: default;
+    }
+
     .focused-badge {
         display: inline-block;
         margin-left: 0.4rem;

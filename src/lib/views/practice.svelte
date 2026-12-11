@@ -78,9 +78,11 @@
                 {/if}
                 <div class="item" class:auto-clicking={isAutoClicking} style="--click-counter: {clickCounter}">
                     <MousePointer size={48}/>
-                    <div class="click-text" class:crit-active={showCritAmount && !game.canLevelUp()} class:level-up-available={game.canLevelUp()}>
+                    <div class="click-text" class:crit-active={showCritAmount && !game.canLevelUp() && !game.getAffordableSpecialUpgrade()} class:level-up-available={game.canLevelUp() || game.getAffordableSpecialUpgrade()}>
                         {#if game.canLevelUp()}
                             level up available
+                        {:else if game.getAffordableSpecialUpgrade()}
+                            check upgrades
                         {:else if showCritAmount}
                             +{Math.floor(critAmount).toLocaleString()} EXP
                         {:else}

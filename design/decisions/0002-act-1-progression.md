@@ -113,7 +113,7 @@ Approved by the operator:
   net loss. The accumulator is transient (not saved) and resets on every
   Research completion. Research only, not stat studying.
 
-Pacing (gamey-boi sim, estimates, foreground tab):
+Pacing (gamey-boi sim, estimates, foreground tab; superseded by round 2):
 
 | Profile                                   | L4       | Adventure unlock | Longest dead air |
 | ----------------------------------------- | -------- | ---------------- | ---------------- |
@@ -122,6 +122,52 @@ Pacing (gamey-boi sim, estimates, foreground tab):
 | Mostly idle                               | ~144 min | ~163 min         | ~30 min          |
 
 Without Settled Mind: casual ~142 min with 47 min dead air; idle ~180 min.
+
+### Decision (round 2, 2026-12-11; supersedes round 1's numbers)
+
+The operator's playtest of round 1 still felt slow. gamey-boi's sim
+(`sim3.py`, kept outside the repo) showed that at 8× more than half of an
+active run is the stat segment (L4 → all four stats at 5). Neither 8× nor 10×
+affects that segment, because stat training has no level term.
+
+The operator picked "variant D, but keep the study bump to 25":
+
+- `LEVEL_POWER_MULTIPLIER = 10` (was 8).
+- `STUDYING_REWARD = 25` (was 20).
+- Breakthrough cost 100M (was 30M). Settled Mind stays at 100M.
+- **Bug fix**: idle-action speed is reapplied on every restart, on load and
+  after any upgrade purchase. Before this, Research Speed and Speed Reading
+  never reached an action that was already running.
+- **Bug fix**: the displayed Research and stat rewards use the same helpers
+  as the amounts actually paid. The Library had shown a stat base of 10.
+- **Auto-Research fallback**: if stat training can't restart (unaffordable
+  or at the stat cap), Research starts instead of the action freezing.
+- **Stop at goal**: when a stat crosses `ADVENTURE_STAT_REQUIREMENT` (5) and
+  adventure is still locked, training stops and Research starts. The
+  operator chose this over moving on to the next stat, to keep the choice
+  manual. Both rules leave a transient "paused" marker; nothing new is
+  saved.
+
+Pacing (gamey-boi sim, minutes, foreground tab):
+
+| Profile                  | L4  | Adventure | L5  | Stat segment | Longest dead air before adventure |
+| ------------------------ | --- | --------- | --- | ------------ | --------------------------------- |
+| Active (5 clicks/s)      | 21  | 36        | 53  | 16           | 6 (L3→L4)                         |
+| Casual, watching         | 55  | 81        | 105 | 26           | 16 (L3→L4)                        |
+| Idle, watching           | 96  | 122       | 145 | 26           | 24 (L2→L3)                        |
+| Casual, 10-min check-ins | 70  | 126       | 160 | 46           | = check-in gap                    |
+| Idle, 30-min check-ins   | 210 | 337       | 390 | 97           | = check-in gap                    |
+
+For comparison, the round-1 branch reached adventure at 47 / 112 / 157 min
+(active / casual / idle, watching).
+
+Breakthrough comes 5.5 / 11.5 / 30 min after L3, at 3.7 / 7.8 / 21 min of
+income. A 5 clicks/s player never buys Settled Mind, because clicking out-earns
+its top-up. It is the idle player's upgrade, as intended.
+
+The first stat level takes about 27 s for an active player, and a full stat
+to 5 about 4.5 min. Reward values alone can't produce "start slow, then
+compound"; that needs a mechanic. See ROADMAP: training momentum.
 
 ### Name bank
 
@@ -149,3 +195,5 @@ Studious Solitude, Patient Study.
   and L5 costs 1T EXP at 1000× per level. Operator (2026-12-10): keep what
   0.3.0 effectively does, i.e. **4**, unless gamey-boi's rebalance argues
   otherwise. Retreat would then raise the cap from there.
+  Round 2 (10×) puts an empty L5 about 17–24 min after adventure, so this
+  needs a decision before more content lands.

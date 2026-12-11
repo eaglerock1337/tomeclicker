@@ -2,6 +2,7 @@
     import type { Game } from '$lib/game';
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatCompact } from '$lib/utils/format';
+    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
 
     interface Props {
         game: Game;
@@ -12,10 +13,10 @@
     // Derived reactive states
     let isUnlocked = $derived(game.adventureModeUnlocked);
     let meetsStatRequirements = $derived(
-        game.stats.strength >= 5 &&
-        game.stats.agility >= 5 &&
-        game.stats.willpower >= 5 &&
-        game.stats.endurance >= 5
+        game.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT
     );
 
     // Show identity requirement after first click, until adventure is unlocked
@@ -71,32 +72,32 @@
             <div class="requirements-section">
                 <h3>Requirements</h3>
                 <div class="requirements-grid">
-                    <div class="requirement-item" class:met={game.stats.strength >= 5}>
+                    <div class="requirement-item" class:met={game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}>
                         <span class="requirement-label">Strength:</span>
                         <span class="requirement-value">
-                            {game.stats.strength} / 5
-                            {#if game.stats.strength >= 5}✓{/if}
+                            {game.stats.strength} / {ADVENTURE_STAT_REQUIREMENT}
+                            {#if game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
                         </span>
                     </div>
-                    <div class="requirement-item" class:met={game.stats.agility >= 5}>
+                    <div class="requirement-item" class:met={game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}>
                         <span class="requirement-label">Agility:</span>
                         <span class="requirement-value">
-                            {game.stats.agility} / 5
-                            {#if game.stats.agility >= 5}✓{/if}
+                            {game.stats.agility} / {ADVENTURE_STAT_REQUIREMENT}
+                            {#if game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
                         </span>
                     </div>
-                    <div class="requirement-item" class:met={game.stats.willpower >= 5}>
+                    <div class="requirement-item" class:met={game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}>
                         <span class="requirement-label">Willpower:</span>
                         <span class="requirement-value">
-                            {game.stats.willpower} / 5
-                            {#if game.stats.willpower >= 5}✓{/if}
+                            {game.stats.willpower} / {ADVENTURE_STAT_REQUIREMENT}
+                            {#if game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
                         </span>
                     </div>
-                    <div class="requirement-item" class:met={game.stats.endurance >= 5}>
+                    <div class="requirement-item" class:met={game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}>
                         <span class="requirement-label">Endurance:</span>
                         <span class="requirement-value">
-                            {game.stats.endurance} / 5
-                            {#if game.stats.endurance >= 5}✓{/if}
+                            {game.stats.endurance} / {ADVENTURE_STAT_REQUIREMENT}
+                            {#if game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
                         </span>
                     </div>
                     {#if showIdentityRequirement}

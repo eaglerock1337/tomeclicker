@@ -33,7 +33,8 @@ class IdleActionManagerBuilder {
 		getStudyingCritChance: () => 0.0,
 		getStudyingCritDamage: () => 0.5,
 		getMaxStatLevel: () => 10,
-		getCurrentStatLevel: () => 1
+		getCurrentStatLevel: () => 1,
+		isAdventureUnlocked: () => false
 	};
 
 	withStudyingSpeed(multiplier: number): this {

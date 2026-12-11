@@ -56,7 +56,8 @@ export class ParametricIdleActionBuilder {
 			const currentLevel = (this.statLevels[stat as keyof Stats] as number) || 1;
 			return Math.max(10, currentLevel + 10);
 		},
-		getCurrentStatLevel: (stat) => (this.statLevels[stat as keyof Stats] as number) || 1
+		getCurrentStatLevel: (stat) => (this.statLevels[stat as keyof Stats] as number) || 1,
+		isAdventureUnlocked: () => false
 	};
 
 	// Training rewards (base stat EXP per training completion)
@@ -353,7 +354,8 @@ export class IdleActionManagerBuilder {
 		getStudyingCritChance: () => 0.0,
 		getStudyingCritDamage: () => 0.5,
 		getMaxStatLevel: () => 10,
-		getCurrentStatLevel: () => 1
+		getCurrentStatLevel: () => 1,
+		isAdventureUnlocked: () => false
 	};
 
 	withStudyingSpeed(multiplier: number): this {

@@ -18,11 +18,15 @@ import {
 	calculateStatGainBonus,
 	calculateStatGainMultiplierPercent,
 	calculateStudyingCritChance,
-	calculateStudyingCritDamage
+	calculateStudyingCritDamage,
+	researchRewardBeforeCrit,
+	statExpBeforeCrit
 } from './utils/calculations';
 import {
 	IdleActionManager,
 	type IdleAction,
+	type TrainableStat,
+	type TrainingPauseReason,
 	type ActionCompletionResult
 } from './managers/idle-action-manager';
 import { UpgradeManager, type Upgrade as UpgradeType } from './managers/upgrade-manager';
@@ -49,7 +53,9 @@ import {
 	HEADER_UNLOCK_THRESHOLD,
 	MENU_UNLOCK_THRESHOLD,
 	UPGRADES_UNLOCK_THRESHOLD,
-	LEVEL_POWER_MULTIPLIER
+	LEVEL_POWER_MULTIPLIER,
+	RUMINATE_BASE_REWARD,
+	ADVENTURE_STAT_REQUIREMENT
 } from './constants/game';
 
 /**
@@ -113,6 +119,12 @@ export class Game {
 	// Settled Mind (idleFocus) bookkeeping. Transient on purpose: never in
 	// GameState, so no save migration. Worst case after a reload is one cycle
 	// of top-up the player would otherwise have lost to clicking.
+	/**
+	 * Why stat training last handed over to Research, for the Library hint and
+	 * navbar badge. Transient on purpose: never in GameState, so no migration.
+	 */
+	public trainingPause: { stat: TrainableStat; reason: TrainingPauseReason } | null = null;
+
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
 
@@ -164,7 +176,7 @@ export class Game {
 			getGlobalIdleSpeedMultiplier: () => this.getGlobalIdleSpeedMultiplier(),
 			getRuminateSpeedMultiplier: () => this.getRuminateSpeedMultiplier(),
 			getStatLevelCost: (stat) => this.getStatLevelCost(stat),
-			getStatStudyingCost: (stat) => this.statsManager.getStatStudyingCost(stat),
+			getStatStudyingCost: (stat) => this.getStatStudyingCost(stat), // includes cost-reduction upgrades, same as the UI
 			addStatExp: (stat, amount) => this.statsManager.addStatExp(stat, amount),
 			getCritChance: () => this.critChance,
 			getCurrentExp: () => this.exp,
@@ -176,7 +188,8 @@ export class Game {
 			getStudyingCritChance: () => this.getStudyingCritChance(),
 			getStudyingCritDamage: () => this.getStudyingCritDamage(),
 			getMaxStatLevel: (stat) => this.getMaxStatLevel(stat),
-			getCurrentStatLevel: (stat) => this.stats[stat]
+			getCurrentStatLevel: (stat) => this.stats[stat],
+			isAdventureUnlocked: () => this.adventureModeUnlocked
 		});
 
 		// Initialize save manager with dependencies
@@ -388,11 +401,10 @@ export class Game {
 	/**
 	 * Recalculates the idle EXP rate based on current upgrades (v0.1.5+)
 	 * Pure multiplicative system:
-	 * Base 10 EXP/tick × percentage bonuses × level mult × discipline mult
+	 * Base RUMINATE_BASE_REWARD EXP/tick × percentage bonuses × level mult × discipline mult
 	 */
 	recalculateIdleExpRate(): void {
-		// Start with base ruminate reward (10 EXP per tick)
-		const baseReward = 10; // RUMINATE_BASE_REWARD
+		const baseReward = RUMINATE_BASE_REWARD;
 
 		// Apply percentage multiplier from Ruminate Power + Ruminate Mastery
 		const percentMultiplier = calculateRuminateMultiplierPercent(this.upgrades);
@@ -464,16 +476,17 @@ export class Game {
 
 	/**
 	 * Gets the full Ruminate reward with all multipliers applied
-	 * Formula: (base + bonus) × LEVEL_POWER_MULTIPLIER^(level-1) × discipline multiplier
+	 * Formula: (base + bonus) × percent × LEVEL_POWER_MULTIPLIER^(level-1) × discipline,
+	 * the same helper completion uses, so the shown value is the paid value (before crit)
 	 * @returns Total EXP that will be gained from completing Ruminate
 	 */
 	getRuminateReward(): number {
-		const baseReward = 10; // RUMINATE_BASE_REWARD
-		const bonus = this.getRuminateExpBonus();
-		const levelMult = this.level > 1 ? Math.pow(LEVEL_POWER_MULTIPLIER, this.level - 1) : 1;
-		const disciplineMult = this.getDisciplineMultiplier();
-
-		return Math.floor((baseReward + bonus) * levelMult * disciplineMult);
+		return researchRewardBeforeCrit(
+			this.getRuminateExpBonus(),
+			this.getRuminateMultiplierPercent(),
+			this.level,
+			this.getDisciplineMultiplier()
+		);
 	}
 
 	/**
@@ -554,10 +567,7 @@ export class Game {
 	 * @returns Stat EXP gained per studying (before crit)
 	 */
 	getStatExpGainPerStudying(): number {
-		const baseReward = 10; // TRAINING_REWARD constant
-		const flatBonus = this.getStatGainBonus(); // Flat bonuses from upgrades
-		const percentMultiplier = this.getStatGainMultiplierPercent(); // Percentage multipliers
-		return Math.floor((baseReward + flatBonus) * percentMultiplier);
+		return statExpBeforeCrit(this.getStatGainBonus(), this.getStatGainMultiplierPercent());
 	}
 
 	/**
@@ -570,21 +580,7 @@ export class Game {
 		const action = this.studyingActions[actionId];
 		if (!action) return 0;
 
-		// Calculate bonused duration (same logic as startIdleAction)
-		if (actionId === 'study-research') {
-			const ruminateSpeed = this.getRuminateSpeedMultiplier();
-			const globalSpeed = this.getGlobalIdleSpeedMultiplier();
-			const combinedSpeed = ruminateSpeed * globalSpeed;
-			return Math.floor(action.baseDuration / combinedSpeed);
-		} else if (action.trainsStat) {
-			const trainingSpeed = this.getStudyingSpeedMultiplier();
-			const globalSpeed = this.getGlobalIdleSpeedMultiplier();
-			const combinedSpeed = trainingSpeed * globalSpeed;
-			return Math.floor(action.baseDuration / combinedSpeed);
-		} else {
-			const globalSpeed = this.getGlobalIdleSpeedMultiplier();
-			return Math.floor(action.baseDuration / globalSpeed);
-		}
+		return this.idleActionManager.getSpeedAdjustedDuration(actionId);
 	}
 
 	/**
@@ -690,34 +686,12 @@ export class Game {
 	}
 
 	/**
-	 * Checks if any active stat training is blocked (stuck at 100% progress)
+	 * Whether stat training recently handed over to Research (see trainingPause)
 	 * Used for navbar notification
-	 * @returns True if training is stuck/blocked
+	 * @returns True while a training pause is unacknowledged
 	 */
 	hasBlockedStudying(): boolean {
-		// Find any active stat training
-		const activeTraining = Object.values(this.studyingActions).find(
-			(action) => action.isActive && action.trainsStat
-		);
-
-		if (!activeTraining || !activeTraining.trainsStat) {
-			return false; // No active stat training
-		}
-
-		// Only show warning if stuck at completion (progress >= 99%)
-		if (activeTraining.progress < 0.99) {
-			return false; // Still actively running
-		}
-
-		const stat = activeTraining.trainsStat;
-		const statLevel = this.stats[stat];
-		const maxLevel = this.getMaxStatLevel(stat);
-		const atCap = statLevel >= maxLevel;
-		const cost = this.getStatStudyingCost(stat);
-		const canAfford = this.exp >= cost;
-
-		// Blocked if at cap OR can't afford to restart
-		return atCap || !canAfford;
+		return this.trainingPause !== null;
 	}
 
 	/**
@@ -790,6 +764,7 @@ export class Game {
 				if (started) {
 					// Deduct the character EXP cost
 					this.exp -= trainingCost;
+					this.trainingPause = null;
 					return true;
 				}
 				return false;
@@ -833,6 +808,10 @@ export class Game {
 				anyStatLeveledUp = true;
 			}
 
+			if (result.trainingPause) {
+				this.trainingPause = result.trainingPause;
+			}
+
 			// Apply unlocks
 			if (result.unlocks?.adventureMode) {
 				this.adventureModeUnlocked = true;
@@ -855,6 +834,45 @@ export class Game {
 	 */
 	stopIdleAction(actionMap: 'studying' | 'meditation', actionId: string): void {
 		this.idleActionManager.stopIdleAction(actionMap, actionId);
+	}
+
+	/**
+	 * Clears the training pause marker (the Library calls this when it opens)
+	 */
+	clearTrainingPause(): void {
+		this.trainingPause = null;
+	}
+
+	/**
+	 * True only until the player first trains a stat: every physical stat at
+	 * level 0 with no stat EXP, nothing training, and a session affordable.
+	 * Drives the one-off hint toward the Library.
+	 */
+	shouldNudgeStatTraining(): boolean {
+		const stats = this.stats;
+		const physical = ['strength', 'agility', 'willpower', 'endurance'] as const;
+		if (physical.some((stat) => stats[stat] !== 0 || stats[`${stat}Exp`] !== 0)) return false;
+
+		const statActions = Object.values(this.studyingActions).filter((a) => a.trainsStat);
+		if (statActions.some((a) => a.isActive)) return false;
+
+		return statActions.some((a) => this.canStartStudying(a.id));
+	}
+
+	/**
+	 * First special upgrade the player can buy right now: category 'special',
+	 * unlocked at the current level, affordable and not maxed
+	 * @returns The upgrade, or null if none
+	 */
+	getAffordableSpecialUpgrade(): UpgradeType | null {
+		return (
+			Object.values(this.upgrades).find(
+				(u) =>
+					u.category === 'special' &&
+					(u.minLevel ?? 0) <= this.level &&
+					this.canPurchaseUpgrade(u.id)
+			) ?? null
+		);
 	}
 
 	/** Progression Unlock Conditions */
@@ -905,10 +923,10 @@ export class Game {
 	unlockAdventureMode(): boolean {
 		// Check if all stats are level 5 or higher
 		const meetsRequirements =
-			this.stats.strength >= 5 &&
-			this.stats.agility >= 5 &&
-			this.stats.willpower >= 5 &&
-			this.stats.endurance >= 5;
+			this.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.endurance >= ADVENTURE_STAT_REQUIREMENT;
 
 		if (!meetsRequirements) return false;
 
@@ -1058,6 +1076,9 @@ export class Game {
 			// Recalculate click multiplier after purchase
 			this.recalculateClickMultiplier();
 
+			// Speed upgrades reach the cycle already running
+			this.idleActionManager.refreshActiveDurations();
+
 			// Check for story entries that may have unlocked (e.g., discipline)
 			this.storyManager.checkForNewUnlocks();
 
@@ -1198,6 +1219,7 @@ export class Game {
 		// Load name change state
 		this.nameChangeUnlocked = state.nameChangeUnlocked || false;
 		this.nameChanged = state.nameChanged || false;
+		this.trainingPause = null;
 
 		// Load story state if present (optional for backward compatibility)
 		if (state.story) {
@@ -1322,6 +1344,7 @@ export class Game {
 		this.meditationUnlocked = false;
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
+		this.trainingPause = null;
 
 		// Reinitialize managers
 		this.statsManager = new StatsManager(undefined, {
@@ -1341,7 +1364,7 @@ export class Game {
 			getGlobalIdleSpeedMultiplier: () => this.getGlobalIdleSpeedMultiplier(),
 			getRuminateSpeedMultiplier: () => this.getRuminateSpeedMultiplier(),
 			getStatLevelCost: (stat) => this.getStatLevelCost(stat),
-			getStatStudyingCost: (stat) => this.statsManager.getStatStudyingCost(stat),
+			getStatStudyingCost: (stat) => this.getStatStudyingCost(stat), // includes cost-reduction upgrades, same as the UI
 			addStatExp: (stat, amount) => this.statsManager.addStatExp(stat, amount),
 			getCritChance: () => this.critChance,
 			getCurrentExp: () => this.exp,
@@ -1353,7 +1376,8 @@ export class Game {
 			getStudyingCritChance: () => this.getStudyingCritChance(),
 			getStudyingCritDamage: () => this.getStudyingCritDamage(),
 			getMaxStatLevel: (stat) => this.getMaxStatLevel(stat),
-			getCurrentStatLevel: (stat) => this.stats[stat]
+			getCurrentStatLevel: (stat) => this.stats[stat],
+			isAdventureUnlocked: () => this.adventureModeUnlocked
 		});
 
 		this.saveManager = new SaveManager({

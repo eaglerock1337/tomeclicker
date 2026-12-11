@@ -10,7 +10,10 @@ import {
 	STAT_BASE_COST,
 	STAT_COST_MULTIPLIER,
 	STUDYING_BASE_DURATION,
-	RUMINATE_BASE_DURATION
+	RUMINATE_BASE_DURATION,
+	RUMINATE_BASE_REWARD,
+	STUDYING_REWARD,
+	LEVEL_POWER_MULTIPLIER
 } from '$lib/constants/game';
 
 /**
@@ -585,4 +588,48 @@ export function calculateStatGainMultiplierPercent(upgrades: { [key: string]: Up
 	}
 
 	return multiplier;
+}
+
+/**
+ * EXP multiplier from character level: LEVEL_POWER_MULTIPLIER^(level-1)
+ *
+ * @param level - Character level
+ * @returns 1 at level 1 or below
+ */
+export function calculateLevelPowerMultiplier(level: number): number {
+	return level > 1 ? Math.pow(LEVEL_POWER_MULTIPLIER, level - 1) : 1;
+}
+
+/**
+ * Research (ruminate) reward before the crit roll. Shared by the completion
+ * code and the display getter so the shown value is the paid value.
+ *
+ * @param flatBonus - Flat Research bonus from upgrades
+ * @param percentMult - Research percentage multiplier from upgrades
+ * @param level - Character level
+ * @param disciplineMult - All-EXP (discipline) multiplier
+ */
+export function researchRewardBeforeCrit(
+	flatBonus: number,
+	percentMult: number,
+	level: number,
+	disciplineMult: number
+): number {
+	return (
+		(RUMINATE_BASE_REWARD + flatBonus) *
+		percentMult *
+		calculateLevelPowerMultiplier(level) *
+		disciplineMult
+	);
+}
+
+/**
+ * Stat EXP granted by one stat-training completion, before the crit roll.
+ * Shared by the completion code and the display getter.
+ *
+ * @param flatBonus - Flat stat gain bonus from upgrades
+ * @param percentMult - Stat gain percentage multiplier from upgrades
+ */
+export function statExpBeforeCrit(flatBonus: number, percentMult: number): number {
+	return (STUDYING_REWARD + flatBonus) * percentMult;
 }

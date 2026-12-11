@@ -235,7 +235,7 @@ breakthrough:
   name: Breakthrough
   description: Everything falls into place at once.
   effect: 3x all EXP gain
-  baseCost: 30000000
+  baseCost: 100000000
   costMultiplier: 10
   maxLevel: 1
   category: special
