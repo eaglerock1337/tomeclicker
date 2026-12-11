@@ -120,6 +120,13 @@ Rules:
   the amber `--yellow`, and the test checks that too. The variable keeps its
   name.
 
+- **Stat identity colours** are not cues. Each theme defines `--stat-str`,
+  `--stat-agi`, `--stat-wil` and `--stat-end`: muted tints with a consistent
+  hue per stat across themes. They are used only on the Stats page, on a
+  stat's abbreviation, level and progress bar, so its parts stand out. They
+  follow the same contrast rules as cues, and the test keeps them visibly
+  apart from every cue colour and from each other.
+
 ### Shared pulse primitive
 
 Use one global `.pulse` class and one `@keyframes` in `src/app.css`, driven

@@ -34,7 +34,7 @@
             maxLevel: game.getMaxStatLevel('strength'),
             trainingCost: game.getStatStudyingCost('strength'),
             effect: game.isStatLocked('strength') ? '???' : 'Attack',
-            color: 'var(--text)',
+            color: 'var(--stat-str)',
             available: game.level >= 3,
             atCap: game.stats.strength >= game.getMaxStatLevel('strength'),
             isLocked: game.isStatLocked('strength')
@@ -49,7 +49,7 @@
             maxLevel: game.getMaxStatLevel('agility'),
             trainingCost: game.getStatStudyingCost('agility'),
             effect: game.isStatLocked('agility') ? '???' : 'Attack Speed',
-            color: 'var(--text)',
+            color: 'var(--stat-agi)',
             available: game.level >= 3,
             atCap: game.stats.agility >= game.getMaxStatLevel('agility'),
             isLocked: game.isStatLocked('agility')
@@ -64,7 +64,7 @@
             maxLevel: game.getMaxStatLevel('willpower'),
             trainingCost: game.getStatStudyingCost('willpower'),
             effect: game.isStatLocked('willpower') ? '???' : 'Defense',
-            color: 'var(--text)',
+            color: 'var(--stat-wil)',
             available: game.level >= 3,
             atCap: game.stats.willpower >= game.getMaxStatLevel('willpower'),
             isLocked: game.isStatLocked('willpower')
@@ -79,7 +79,7 @@
             maxLevel: game.getMaxStatLevel('endurance'),
             trainingCost: game.getStatStudyingCost('endurance'),
             effect: game.isStatLocked('endurance') ? '???' : 'HP',
-            color: 'var(--text)',
+            color: 'var(--stat-end)',
             available: game.level >= 3,
             atCap: game.stats.endurance >= game.getMaxStatLevel('endurance'),
             isLocked: game.isStatLocked('endurance')
