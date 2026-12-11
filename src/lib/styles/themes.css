@@ -1,6 +1,12 @@
 /**
  * TomeClicker Theme Definitions
  * Bob Ross inspired color palettes
+ *
+ * Cue colours (design/decisions/0003-ui-cue-vocabulary.md): green = act here, blue = new to read,
+ * yellow = needs attention, red = error/destructive only, accent = next goal.
+ * Gruvbox-style muted tones; tests/unit/theme-contrast.test.ts enforces contrast
+ * (>= 3:1 vs --bg and --alt-bg; >= 4.5:1 vs --bg since cues are also used as text,
+ * except the two mid-tone light themes where --bg itself caps the ratio).
  */
 
 /* Prussian Blue - Nautical, professional aesthetic */
@@ -8,20 +14,22 @@
 	--bg: #2d384eff;
 	--alt-bg: #1e2534ff;
 	--text: #57adefff;
-	--blue: #57adefff;
-	--green: #00ff9f;
-	--red: #ff8c3a;
-	--yellow: #ffea00;
+	--blue: #aa90f9;
+	--green: #33cc80;
+	--red: #f77e66;
+	--yellow: #e6a819;
+	--accent: #e87dc1;
 }
 
 .prussian-blue-light {
 	--bg: #97a6c3ff;
 	--alt-bg: #a4b1cbff;
 	--text: #0c4f83ff;
-	--blue: #0c4f83ff;
-	--green: #047a5d;
-	--red: #d94e00;
-	--yellow: #d4a000;
+	--blue: #2e32b8;
+	--green: #0c5732;
+	--red: #8d2419;
+	--yellow: #60470b;
+	--accent: #852163;
 }
 
 /* Alizarin Crimson - Warm, passionate aesthetic */
@@ -29,20 +37,22 @@
 	--bg: #f4d9d9;
 	--alt-bg: #e8b8b8;
 	--text: #4a1212;
-	--blue: #6b4266;
-	--green: #2d7a2d;
-	--red: #d92f2e;
-	--yellow: #e6b500;
+	--blue: #2f65a2;
+	--green: #446d20;
+	--red: #b83021;
+	--yellow: #7e5d0e;
+	--accent: #7a45a1;
 }
 
 .alizarin-crimson-dark {
 	--bg: #3d1e1e;
 	--alt-bg: #2a1414;
 	--text: #e8c5c5;
-	--blue: #9d7a98;
-	--green: #5dd85d;
-	--red: #ff6b6b;
-	--yellow: #ffd93d;
+	--blue: #5b91c8;
+	--green: #7bc639;
+	--red: #e2685a;
+	--yellow: #e6a819;
+	--accent: #ac77d2;
 }
 
 /* Sap Green - Natural, earthy aesthetic */
@@ -50,20 +60,22 @@
 	--bg: #dde8d5;
 	--alt-bg: #c5d9b8;
 	--text: #1e3d1e;
-	--blue: #4d7c8a;
-	--green: #3d8a3d;
-	--red: #c74a2e;
-	--yellow: #d4a800;
+	--blue: #2e6b8a;
+	--green: #2c741d;
+	--red: #bf3122;
+	--yellow: #83600f;
+	--accent: #8d3fa6;
 }
 
 .sap-green-dark {
 	--bg: #1e3d1e;
 	--alt-bg: #142814;
 	--text: #d5e8d5;
-	--blue: #7db3c4;
-	--green: #5cff5c;
-	--red: #ff7556;
-	--yellow: #ffe03d;
+	--blue: #67a6c5;
+	--green: #66cc33;
+	--red: #e78276;
+	--yellow: #e6a819;
+	--accent: #c18bd3;
 }
 
 /* Titanium White - Clean, minimal aesthetic */
@@ -71,20 +83,22 @@
 	--bg: #f8f9fa;
 	--alt-bg: #e9ecef;
 	--text: #212529;
-	--blue: #2b7fd6;
-	--green: #27b300;
-	--red: #e6222d;
-	--yellow: #f09900;
+	--blue: #3178aa;
+	--green: #4f7e25;
+	--red: #c33222;
+	--yellow: #936c10;
+	--accent: #8d3fa6;
 }
 
 .titanium-white-dark {
 	--bg: #3a3d41;
 	--alt-bg: #4a4f54;
 	--text: #f8f9fa;
-	--blue: #5ca3ff;
-	--green: #3dff3d;
-	--red: #ff4757;
-	--yellow: #ffd43d;
+	--blue: #73add6;
+	--green: #7bc639;
+	--red: #e98e83;
+	--yellow: #e6a819;
+	--accent: #c796d7;
 }
 
 /* Van Dyke Brown - Rich, sophisticated aesthetic */
@@ -92,20 +106,22 @@
 	--bg: #e8ddd0;
 	--alt-bg: #d4c4b0;
 	--text: #3d2817;
-	--blue: #6d5d4f;
-	--green: #4d7a3d;
-	--red: #c74a2e;
-	--yellow: #d4a800;
+	--blue: #326883;
+	--green: #446d20;
+	--red: #b83021;
+	--yellow: #7e5d0e;
+	--accent: #8d3fa6;
 }
 
 .van-dyke-brown-dark {
 	--bg: #3d2817;
 	--alt-bg: #2a1a0f;
 	--text: #e8ddd0;
-	--blue: #9d8d7f;
-	--green: #7dd85d;
-	--red: #ff8c5c;
-	--yellow: #ffe03d;
+	--blue: #5e9cba;
+	--green: #7bc639;
+	--red: #e47265;
+	--yellow: #e6a819;
+	--accent: #b97ccd;
 }
 
 /* Midnight Black - Bold, high-contrast aesthetic */
@@ -113,18 +129,20 @@
 	--bg: #9ca5b3;
 	--alt-bg: #c5cbd5;
 	--text: #0a0e14;
-	--blue: #2d6b8f;
-	--green: #2d9b2d;
-	--red: #d93d3d;
-	--yellow: #d99800;
+	--blue: #204e6f;
+	--green: #345318;
+	--red: #8d2419;
+	--yellow: #60470b;
+	--accent: #6d3181;
 }
 
 .midnight-black-dark {
 	--bg: #0a0e14;
 	--alt-bg: #000000;
 	--text: #e0e6ed;
-	--blue: #5ca3ff;
-	--green: #3dff3d;
-	--red: #ff4757;
-	--yellow: #ffd43d;
+	--blue: #398bc6;
+	--green: #7bc639;
+	--red: #db4433;
+	--yellow: #e6a819;
+	--accent: #a85cc1;
 }
