@@ -48,6 +48,11 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
   most one cycle and discards leftover progress (`idle-action-manager.ts`,
   `updateIdleActions` and the Research completion). The operator deferred it;
   it needs a cap decision.
+- Training momentum (0002 idea): stat training that starts slow and
+  compounds while it keeps running. Tuning numbers alone can't produce the
+  "start slow, then compound" feel (0002 round 2).
+- The first-run level cap needs a decision: at 10×, an empty L5 arrives
+  about 17–24 min after adventure (0002 round 2).
 - Prod deploy on the new HLC cluster (happy-little-cloud; credentials refreshed there).
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.

@@ -24,6 +24,7 @@
     } from 'lucide-svelte';
 
     import type { Game } from '$lib/game';
+    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
 
     export let game: Game;
 
@@ -40,6 +41,9 @@
     // Check if active studying is blocked (at cap or can't afford)
     // Force re-evaluation by accessing game properties directly
     $: hasBlockedStudying = game && game.exp >= 0 && game.hasBlockedStudying();
+
+    // First stat training is available but never started: point the player at the Library
+    $: nudgeStatTraining = game && game.exp >= 0 && game.shouldNudgeStatTraining();
 
     // Check if there are unread journal entries
     // Force re-evaluation by accessing game properties directly
@@ -64,10 +68,10 @@
     // Ready when stats are met but adventure is not yet unlocked
     // Force re-evaluation by accessing game properties directly
     $: isAdventureReadyToProgress = game && game.exp >= 0 &&
-        game.stats.strength >= 5 &&
-        game.stats.agility >= 5 &&
-        game.stats.willpower >= 5 &&
-        game.stats.endurance >= 5 &&
+        game.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
+        game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
         !game.adventureModeUnlocked;
 </script>
 
@@ -91,7 +95,10 @@
         {/if}
         {#if game.showTraining()}
             <button on:click="{() => game.menu = 'library'}">
-                <p class:red="{game.menu === 'library'}">
+                <p
+                    class:red="{game.menu === 'library'}"
+                    class:green="{game.menu !== 'library' && nudgeStatTraining}"
+                >
                     <Library size={24}/>
                     {#if hasBlockedStudying}
                         <span class="notification-badge">!</span>

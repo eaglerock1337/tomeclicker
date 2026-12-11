@@ -69,19 +69,25 @@ export const STUDYING_BASE_COST = 10;
  * EXP reward for completing a stat studying session
  * Modified by crit chance for +50% bonus
  */
-export const STUDYING_REWARD = 20;
+export const STUDYING_REWARD = 25;
 
 /**
  * EXP multiplier applied per character level above 1 (click, idle and
  * Research reward). One value so the displayed rate matches what is paid.
  */
-export const LEVEL_POWER_MULTIPLIER = 8;
+export const LEVEL_POWER_MULTIPLIER = 10;
 
 /**
  * Base EXP gained per ruminate cycle completion
  * Modified by ruminate upgrade bonuses
  */
 export const RUMINATE_BASE_REWARD = 10;
+
+/**
+ * Stat level every physical stat needs for the adventure unlock. Auto-training
+ * also uses it as the goal at which it hands control back to Research.
+ */
+export const ADVENTURE_STAT_REQUIREMENT = 5;
 
 // ============================================================================
 // COMBAT & CRITICAL HITS

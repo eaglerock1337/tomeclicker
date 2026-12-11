@@ -1,10 +1,7 @@
 import type { Stats } from '../game';
 import {
 	STUDYING_BASE_COST,
-	STUDYING_REWARD,
-	STUDYING_CRIT_MULTIPLIER,
-	RUMINATE_BASE_REWARD,
-	LEVEL_POWER_MULTIPLIER,
+	ADVENTURE_STAT_REQUIREMENT,
 	RUMINATE_BASE_DURATION,
 	STUDYING_BASE_DURATION,
 	MEDITATION_FUTURE_DURATION,
@@ -12,14 +9,12 @@ import {
 	MEDITATION_DISASSOCIATE_DURATION,
 	MEDITATION_DISASSOCIATE_COST
 } from '../constants/game';
-import {
-	calculateRuminateMultiplierPercent,
-	calculateRuminateCritChance,
-	calculateRuminateCritDamage,
-	calculateStatGainBonus,
-	calculateStatGainMultiplierPercent,
-	calculateStudyingCritDamage
-} from '../utils/calculations';
+import { researchRewardBeforeCrit, statExpBeforeCrit } from '../utils/calculations';
+
+export type TrainableStat = keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>;
+
+/** Why stat training handed over to Research */
+export type TrainingPauseReason = 'unaffordable' | 'cap' | 'goal';
 
 /**
  * Represents a studying or meditation action
@@ -63,6 +58,8 @@ export interface ActionCompletionResult {
 	expCost?: number;
 	/** Whether the action should continue running */
 	shouldContinue: boolean;
+	/** Set when stat training stopped and Research took over (why, and for which stat) */
+	trainingPause?: { stat: TrainableStat; reason: TrainingPauseReason };
 	/** True for a Research (ruminate) completion */
 	isResearch?: boolean;
 	/** Special unlock effects */
@@ -118,6 +115,8 @@ export interface IdleActionDependencies {
 	getStudyingCritChance: () => number;
 	/** Get studying crit damage multiplier from upgrades */
 	getStudyingCritDamage: () => number;
+	/** Whether Adventure mode is already unlocked */
+	isAdventureUnlocked: () => boolean;
 	/** Get max level for a specific stat */
 	getMaxStatLevel: (
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -291,6 +290,9 @@ export class IdleActionManager {
 			}
 		}
 
+		// Rebuilt actions start at base duration; bring them in line with upgrades
+		for (const action of Object.values(freshActions)) this.applySpeed(action);
+
 		this.studyingActions = freshActions;
 	}
 
@@ -313,7 +315,60 @@ export class IdleActionManager {
 			}
 		}
 
+		for (const action of Object.values(freshActions)) this.applySpeed(action);
+
 		this.meditationActions = freshActions;
+	}
+
+	/**
+	 * Duration of an action with current speed upgrades applied
+	 */
+	private speedAdjustedDuration(action: IdleAction): number {
+		const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
+		if (action.id === 'study-research') {
+			// Research gets both Research-specific and global idle speed
+			return Math.floor(
+				action.baseDuration / (this.deps.getRuminateSpeedMultiplier() * globalSpeed)
+			);
+		}
+		if (action.trainsStat) {
+			// Stat studying gets studying speed and global idle speed
+			return Math.floor(
+				action.baseDuration / (this.deps.getStudyingSpeedMultiplier() * globalSpeed)
+			);
+		}
+		// Other idle actions just get global speed
+		return Math.floor(action.baseDuration / globalSpeed);
+	}
+
+	/**
+	 * Sets action.duration from current upgrades. The one place durations are
+	 * computed: call on start, on auto-restart and on load. Progress is a 0-1
+	 * fraction, so it carries over to the new duration unchanged.
+	 */
+	private applySpeed(action: IdleAction): void {
+		action.duration = this.speedAdjustedDuration(action);
+	}
+
+	/**
+	 * The duration an action would have if started now (for display)
+	 */
+	getSpeedAdjustedDuration(actionId: string): number {
+		const action = this.studyingActions[actionId] ?? this.meditationActions[actionId];
+		return action ? this.speedAdjustedDuration(action) : 0;
+	}
+
+	/**
+	 * Re-applies speed to every running action, so a speed upgrade bought
+	 * mid-cycle reaches the cycle in progress
+	 */
+	refreshActiveDurations(): void {
+		for (const action of [
+			...Object.values(this.studyingActions),
+			...Object.values(this.meditationActions)
+		]) {
+			if (action.isActive) this.applySpeed(action);
+		}
 	}
 
 	/**
@@ -358,23 +413,7 @@ export class IdleActionManager {
 		action.progress = 0;
 		action.lastUpdate = Date.now();
 
-		// Apply speed multipliers based on action type
-		if (actionId === 'study-research') {
-			// Ruminate gets both ruminate-specific and global idle speed bonuses
-			const ruminateSpeed = this.deps.getRuminateSpeedMultiplier();
-			const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
-			const combinedSpeed = ruminateSpeed * globalSpeed;
-			action.duration = Math.floor(action.baseDuration / combinedSpeed);
-		} else if (action.trainsStat) {
-			// Stat studying gets studying speed and global idle speed
-			const trainingSpeed = this.deps.getStudyingSpeedMultiplier();
-			const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
-			action.duration = Math.floor(action.baseDuration / (trainingSpeed * globalSpeed));
-		} else {
-			// Other idle actions just get global speed
-			const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
-			action.duration = Math.floor(action.baseDuration / globalSpeed);
-		}
+		this.applySpeed(action);
 
 		return true;
 	}
@@ -405,19 +444,12 @@ export class IdleActionManager {
 		// Update studying actions
 		for (const action of Object.values(this.studyingActions)) {
 			if (action.isActive) {
-				// For stat studying at completion, check if blocked before updating progress
-				// This freezes progress when player can't afford restart or stat is at cap
+				// A stat action already at 1.0 on entry is a leftover from before
+				// training could hand over to Research (an old stuck save). Resolve
+				// it now: restart if possible, otherwise fall back to Research.
 				if (action.trainsStat && action.progress >= 1.0) {
-					const cost = this.deps.getStatStudyingCost(action.trainsStat);
-					const currentStatLevel = this.deps.getCurrentStatLevel(action.trainsStat);
-					const maxStatLevel = this.deps.getMaxStatLevel(action.trainsStat);
-					const canAfford = this.deps.getCurrentExp() >= cost;
-					const atCap = currentStatLevel >= maxStatLevel;
-
-					if (!canAfford || atCap) {
-						// Blocked - freeze progress at 1.0, don't update
-						continue;
-					}
+					results.push(this.resolveFinishedStatAction(action));
+					continue;
 				}
 
 				const elapsed = now - action.lastUpdate;
@@ -487,29 +519,24 @@ export class IdleActionManager {
 
 		// Handle ruminate completion
 		if (actionId === 'study-research') {
-			const bonus = this.deps.getRuminateExpBonus();
-			const level = this.deps.getCurrentLevel();
-			const disciplineMult = this.deps.getDisciplineMultiplier();
-			const percentMult = this.deps.getRuminateMultiplierPercent();
 			const critChance = this.deps.getRuminateCritChance();
 			const critDamage = this.deps.getRuminateCritDamage();
 
-			// Formula: (base + bonus) × percentage_mult × crit × LEVEL_POWER_MULTIPLIER^(level-1) × discipline mult
-			let baseReward = RUMINATE_BASE_REWARD + bonus;
-			baseReward *= percentMult; // Apply percentage multiplier
+			let expGained = researchRewardBeforeCrit(
+				this.deps.getRuminateExpBonus(),
+				this.deps.getRuminateMultiplierPercent(),
+				this.deps.getCurrentLevel(),
+				this.deps.getDisciplineMultiplier()
+			);
 
-			// Check for crit
-			const isCrit = Math.random() < critChance;
-			if (isCrit) {
-				baseReward *= 1 + critDamage; // Apply crit damage (e.g., 1.5x = 1 + 0.5)
+			if (Math.random() < critChance) {
+				expGained *= 1 + critDamage; // e.g. 0.5 crit damage = 1.5x
 			}
 
-			const levelMult = level > 1 ? Math.pow(LEVEL_POWER_MULTIPLIER, level - 1) : 1;
-			const expGained = baseReward * levelMult * disciplineMult;
-
-			// Ruminate always restarts
+			// Research always restarts
 			action.progress = 0;
 			action.lastUpdate = Date.now();
+			this.applySpeed(action);
 
 			return {
 				expGained,
@@ -521,55 +548,118 @@ export class IdleActionManager {
 		// Handle stat training completion (v0.1.5+ stat EXP system)
 		if (action.trainsStat) {
 			const stat = action.trainsStat;
-			const statGainBonus = this.deps.getStatGainBonus();
-			const statGainPercent = this.deps.getStatGainMultiplierPercent();
 			const critChance = this.deps.getStudyingCritChance();
 			const critDamage = this.deps.getStudyingCritDamage();
 
-			// Calculate stat EXP gained: (base + bonus) × percentage_mult × crit_mult
-			let statExpGained = STUDYING_REWARD + statGainBonus;
-			statExpGained *= statGainPercent; // Apply percentage multiplier
+			let statExpGained = statExpBeforeCrit(
+				this.deps.getStatGainBonus(),
+				this.deps.getStatGainMultiplierPercent()
+			);
 
-			// Check for crit
-			const isCrit = Math.random() < critChance;
-			if (isCrit) {
-				statExpGained *= 1 + critDamage; // Apply crit damage (e.g., 1.5x = 1 + 0.5)
+			if (Math.random() < critChance) {
+				statExpGained *= 1 + critDamage; // e.g. 0.5 crit damage = 1.5x
 			}
 
 			// Add the stat EXP and check for level up
+			// Read before addStatExp: the final crossing can itself unlock adventure
+			const adventureLockedBefore = !this.deps.isAdventureUnlocked();
+			const levelBefore = this.deps.getCurrentStatLevel(stat);
 			const statResult = this.deps.addStatExp(stat, statExpGained);
+			const levelAfter = this.deps.getCurrentStatLevel(stat);
+			const statGained = statResult.leveledUp ? { stat, amount: 1 } : undefined;
+
+			if (this.shouldStopAtGoal(levelBefore, levelAfter, adventureLockedBefore)) {
+				return this.fallBackToResearch(action, stat, 'goal', statGained);
+			}
 
 			// Check if player can afford AND stat not at cap to RESTART training
 			const cost = this.deps.getStatStudyingCost(stat);
-			const currentExp = this.deps.getCurrentExp();
-			const currentStatLevel = this.deps.getCurrentStatLevel(stat);
-			const maxStatLevel = this.deps.getMaxStatLevel(stat);
-			const canAfford = currentExp >= cost;
-			const atCap = currentStatLevel >= maxStatLevel;
+			const atCap = levelAfter >= this.deps.getMaxStatLevel(stat);
+			const canAfford = this.deps.getCurrentExp() >= cost;
 
 			if (canAfford && !atCap) {
 				// Can restart - reset progress and signal to deduct cost
 				action.progress = 0;
 				action.lastUpdate = Date.now();
+				this.applySpeed(action);
 
 				return {
 					expGained: 0,
-					statGained: statResult.leveledUp ? { stat, amount: 1 } : undefined,
+					statGained,
 					expCost: cost, // Signal to game.ts to deduct this cost for restart
 					shouldContinue: true
 				};
-			} else {
-				// Can't restart (blocked) - don't reset progress
-				// Progress will stay at 1.0+ and get frozen in update loop
-				return {
-					expGained: 0,
-					statGained: statResult.leveledUp ? { stat, amount: 1 } : undefined,
-					shouldContinue: false
-				};
 			}
+
+			return this.fallBackToResearch(action, stat, atCap ? 'cap' : 'unaffordable', statGained);
 		}
 
 		return null;
+	}
+
+	/**
+	 * Goal stop rule (the one place to change it): crossing the adventure stat
+	 * requirement while adventure was locked hands control back to Research.
+	 * Stateless: only the crossing triggers it, so a player who restarts
+	 * training past the goal is not interrupted again.
+	 */
+	private shouldStopAtGoal(
+		levelBefore: number,
+		levelAfter: number,
+		adventureLockedBefore: boolean
+	): boolean {
+		return (
+			adventureLockedBefore &&
+			levelBefore < ADVENTURE_STAT_REQUIREMENT &&
+			levelAfter >= ADVENTURE_STAT_REQUIREMENT
+		);
+	}
+
+	/**
+	 * Resolves a stat action found at progress >= 1.0 at the start of a tick
+	 * (old stuck saves): restart it if possible, else fall back to Research
+	 */
+	private resolveFinishedStatAction(action: IdleAction): ActionCompletionResult {
+		const stat = action.trainsStat as TrainableStat;
+		const cost = this.deps.getStatStudyingCost(stat);
+		const atCap = this.deps.getCurrentStatLevel(stat) >= this.deps.getMaxStatLevel(stat);
+		const canAfford = this.deps.getCurrentExp() >= cost;
+
+		if (canAfford && !atCap) {
+			action.progress = 0;
+			action.lastUpdate = Date.now();
+			this.applySpeed(action);
+			return { expGained: 0, expCost: cost, shouldContinue: true };
+		}
+		return this.fallBackToResearch(action, stat, atCap ? 'cap' : 'unaffordable');
+	}
+
+	/**
+	 * Stops a stat action and starts Research in its place, so the idle slot
+	 * never freezes at 100%. Research is free, so this always succeeds.
+	 */
+	private fallBackToResearch(
+		action: IdleAction,
+		stat: TrainableStat,
+		reason: TrainingPauseReason,
+		statGained?: { stat: TrainableStat; amount: number }
+	): ActionCompletionResult {
+		action.isActive = false;
+		action.progress = 0;
+		action.lastUpdate = Date.now();
+
+		const research = this.studyingActions['study-research'];
+		research.isActive = true;
+		research.progress = 0;
+		research.lastUpdate = Date.now();
+		this.applySpeed(research);
+
+		return {
+			expGained: 0,
+			statGained,
+			shouldContinue: false,
+			trainingPause: { stat, reason }
+		};
 	}
 
 	/**
