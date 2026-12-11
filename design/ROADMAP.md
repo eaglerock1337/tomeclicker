@@ -1,27 +1,8 @@
 # Roadmap
 
-Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
-[decisions/](decisions/README.md).
-
-## Current state (2026-12-10)
-
-- v0.3.0 (2025-11-10) is live on the Pages preview. Act I runs through level ~3–4:
-  practice, upgrades, study (ruminate/training), meditation, the adventure
-  gate, journal/story, stats, and about.
-- The repo was idle for ~13 months. Dependencies and CI are unverified since then.
-- Prod (`tomeclicker.marks.dev`) runs on HLC mk2. The `HLC_GITHUB_TOKEN`
-  was regenerated on 2026-12-11; the next release is the first end-to-end
-  test of the prod deploy.
-- The agent workflow was reset per [0001](decisions/0001-agent-workflow.md).
-- Pages (`tomeclicker-dev.marks.dev`) now deploys `main` unless an open PR
-  has the `preview` label (see DEPLOYMENT.md). This takes effect once the
-  workflow change reaches `main`.
-- 0.4.0 round in progress on `claude/nice-hypatia-mysp9t`, per
-  [0002](decisions/0002-act-1-progression.md):
-  - Research fixes
-  - Breakthrough and Settled Mind
-  - 20 stat EXP per session
-  - the upgrades page style pass with tap-to-buy
+What's next and what's later. Released versions are in
+[CHANGELOG.md](../CHANGELOG.md) (semantic-release). Vision: [OUTLINE.md](OUTLINE.md).
+Decisions: [decisions/](decisions/README.md).
 
 ## Next
 
