@@ -1313,3 +1313,34 @@ describe('getUnlockedStatCount (Studying upgrades teaser)', () => {
 		expect(game.areAllStatsUnlocked()).toBe(true);
 	});
 });
+
+describe('Game.nextGoal', () => {
+	const stats5 = { strength: 5, agility: 5, willpower: 5, endurance: 5 };
+
+	it('is null before Adventure appears', () => {
+		expect(new GameBuilder().withLevel(3).build().nextGoal()).toBeNull();
+	});
+
+	it("is 'adventure' once Adventure appears and the stats are short", () => {
+		expect(new GameBuilder().withLevel(4).build().nextGoal()).toBe('adventure');
+	});
+
+	it('stays adventure while any one stat is below the requirement', () => {
+		const game = new GameBuilder()
+			.withLevel(6)
+			.withStats({ ...stats5, endurance: 4 })
+			.build();
+		expect(game.nextGoal()).toBe('adventure');
+	});
+
+	it('is null once all four stats meet the requirement (Adventure is actionable)', () => {
+		const game = new GameBuilder().withLevel(6).withStats(stats5).build();
+		expect(game.nextGoal()).toBeNull();
+	});
+
+	it('is null once Adventure Mode is unlocked, even with low stats', () => {
+		const game = new GameBuilder().withLevel(6).build();
+		game.adventureModeUnlocked = true;
+		expect(game.nextGoal()).toBeNull();
+	});
+});

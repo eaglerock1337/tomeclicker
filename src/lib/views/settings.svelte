@@ -137,6 +137,11 @@
 			// Use the Game class's hard reset method
 			game.hardReset(false); // Don't preserve name
 
+			// A fresh game re-teaches: tips are config, not save, so reset them here
+			config.resetHints();
+			config.saveToLocalStorage();
+			config = config; // Force Svelte reactivity
+
 			// Force Svelte reactivity
 			game = game;
 
@@ -145,6 +150,13 @@
 		} catch (error) {
 			showMessageFor('Failed to reset game', 'error');
 		}
+	}
+
+	function showTipsAgain() {
+		config.resetHints();
+		config.saveToLocalStorage();
+		config = config; // Force Svelte reactivity
+		showMessageFor('Tips will show again', 'success');
 	}
 
 	function handleNameChange() {
@@ -246,6 +258,9 @@
 						config = config; // Force Svelte reactivity
 					}}
 				/>
+
+				<h2 style="margin-top: 1.5rem;">tips</h2>
+				<button class="name-save-btn" onclick={showTipsAgain}>Show tips again</button>
 
 				<h2 style="margin-top: 1.5rem;">display mode</h2>
 				<div class="mode-selector">

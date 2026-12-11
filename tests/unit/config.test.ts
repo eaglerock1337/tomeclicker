@@ -418,7 +418,8 @@ describe('Config', () => {
 					theme: 'alizarin-crimson',
 					displayMode: 'dark',
 					tapToBuy: false,
-					showOwned: false
+					showOwned: false,
+					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
 		});
@@ -443,7 +444,8 @@ describe('Config', () => {
 						theme,
 						displayMode: 'light',
 						tapToBuy: false,
-						showOwned: false
+						showOwned: false,
+						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
 			});
@@ -462,7 +464,8 @@ describe('Config', () => {
 						theme: 'prussian-blue',
 						displayMode: mode,
 						tapToBuy: false,
-						showOwned: false
+						showOwned: false,
+						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
 			});
@@ -857,5 +860,93 @@ describe('Config', () => {
 			expect(config.theme).toBe('titanium-white');
 			expect(config.displayMode).toBe('light');
 		});
+	});
+});
+
+describe('Config hints', () => {
+	let store: Record<string, string>;
+
+	beforeEach(() => {
+		store = {};
+		global.localStorage = {
+			getItem: vi.fn((k: string) => store[k] ?? null),
+			setItem: vi.fn((k: string, v: string) => {
+				store[k] = v;
+			}),
+			removeItem: vi.fn(),
+			clear: vi.fn(),
+			key: vi.fn(),
+			length: 0
+		} as unknown as Storage;
+	});
+
+	function load(json: object): Config {
+		store['tomeclicker_config'] = JSON.stringify(json);
+		const config = new Config();
+		expect(config.loadFromLocalStorage()).toBe(true);
+		return config;
+	}
+
+	it('defaults to no tips seen', () => {
+		expect(new Config().hints).toEqual({ holdTipShows: 0, holdLearned: false });
+	});
+
+	it('loads an old config saved before hints existed', () => {
+		const config = load({ theme: 'sap-green', displayMode: 'dark', tapToBuy: true });
+		expect(config.theme).toBe('sap-green');
+		expect(config.tapToBuy).toBe(true);
+		expect(config.hints).toEqual({ holdTipShows: 0, holdLearned: false });
+	});
+
+	it('round-trips hints through localStorage', () => {
+		const config = new Config();
+		config.hints = { holdTipShows: 2, holdLearned: true };
+		config.saveToLocalStorage();
+		expect(JSON.parse(store['tomeclicker_config']).hints).toEqual({
+			holdTipShows: 2,
+			holdLearned: true
+		});
+		const loaded = new Config();
+		loaded.loadFromLocalStorage();
+		expect(loaded.hints).toEqual({ holdTipShows: 2, holdLearned: true });
+	});
+
+	it('falls back per field for partial hints', () => {
+		expect(load({ hints: { holdTipShows: 1 } }).hints).toEqual({
+			holdTipShows: 1,
+			holdLearned: false
+		});
+		expect(load({ hints: { holdLearned: true } }).hints).toEqual({
+			holdTipShows: 0,
+			holdLearned: true
+		});
+	});
+
+	it('falls back per field for wrongly typed values', () => {
+		expect(load({ hints: { holdTipShows: 'lots', holdLearned: 'yes' } }).hints).toEqual({
+			holdTipShows: 0,
+			holdLearned: false
+		});
+		expect(load({ hints: { holdTipShows: 1, holdLearned: 'yes' } }).hints).toEqual({
+			holdTipShows: 1,
+			holdLearned: false
+		});
+	});
+
+	it.each([null, 5, 'x', [], true])('falls back to defaults when hints is %j', (hints) => {
+		expect(load({ hints }).hints).toEqual({ holdTipShows: 0, holdLearned: false });
+	});
+
+	it('clamps out-of-range and rejects fractional holdTipShows', () => {
+		expect(load({ hints: { holdTipShows: 99 } }).hints.holdTipShows).toBe(2);
+		expect(load({ hints: { holdTipShows: -3 } }).hints.holdTipShows).toBe(0);
+		expect(load({ hints: { holdTipShows: 1.5 } }).hints.holdTipShows).toBe(0);
+	});
+
+	it('resetHints restores defaults', () => {
+		const config = new Config();
+		config.hints = { holdTipShows: 2, holdLearned: true };
+		config.resetHints();
+		expect(config.hints).toEqual({ holdTipShows: 0, holdLearned: false });
 	});
 });

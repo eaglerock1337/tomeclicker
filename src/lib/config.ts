@@ -2,6 +2,34 @@ import { THEMES, type ThemeName, isValidTheme } from './constants/themes';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
 
+/**
+ * Tips the player has seen. UI state, kept in the config (not the game save)
+ * so no save migration is needed. New hints add fields here with a default.
+ */
+export interface HintsState {
+	/** Times the press-and-hold tip has been shown (0-2). */
+	holdTipShows: number;
+	/** The player has held long enough to know the trick; the tip never shows again. */
+	holdLearned: boolean;
+}
+
+export const DEFAULT_HINTS: HintsState = { holdTipShows: 0, holdLearned: false };
+
+/** Reads hints from untrusted JSON, falling back to defaults per field. */
+function parseHints(raw: unknown): HintsState {
+	const hints = { ...DEFAULT_HINTS };
+	if (raw && typeof raw === 'object') {
+		const r = raw as Record<string, unknown>;
+		if (typeof r.holdTipShows === 'number' && Number.isInteger(r.holdTipShows)) {
+			hints.holdTipShows = Math.min(2, Math.max(0, r.holdTipShows));
+		}
+		if (typeof r.holdLearned === 'boolean') {
+			hints.holdLearned = r.holdLearned;
+		}
+	}
+	return hints;
+}
+
 export class Config {
 	public displayMode: DisplayMode;
 	public theme: ThemeName;
@@ -10,9 +38,17 @@ export class Config {
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
 
+	/** Seen-flags for UI tips. Reset by hard reset and "Show tips again". */
+	public hints: HintsState = { ...DEFAULT_HINTS };
+
 	constructor(theme: string = 'prussian-blue', displayMode: DisplayMode = 'system') {
 		this.displayMode = displayMode;
 		this.theme = isValidTheme(theme) ? theme : 'prussian-blue';
+	}
+
+	/** Makes every tip eligible to show again. */
+	resetHints(): void {
+		this.hints = { ...DEFAULT_HINTS };
 	}
 
 	/**
@@ -101,7 +137,8 @@ export class Config {
 				theme: this.theme,
 				displayMode: this.displayMode,
 				tapToBuy: this.tapToBuy,
-				showOwned: this.showOwned
+				showOwned: this.showOwned,
+				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
 		} catch (error) {
@@ -132,6 +169,8 @@ export class Config {
 				if (typeof configData.showOwned === 'boolean') {
 					this.showOwned = configData.showOwned;
 				}
+				// Missing, partial or mistyped hints fall back to defaults per field
+				this.hints = parseHints(configData.hints);
 				return true;
 			}
 			return false;

@@ -1,8 +1,11 @@
 <script lang="ts">
     import { MousePointer } from 'lucide-svelte';
+    import { onMount } from 'svelte';
 
     import type { Config } from '$lib/config';
+    import { HOLD_CLICK_INTERVAL_MS } from '$lib/constants/game';
     import type { Game } from '$lib/game';
+    import { createHoldClicker, type HoldState } from '$lib/utils/hold-clicker';
 
     interface Props {
         game: Game;
@@ -11,13 +14,15 @@
 
     let { game = $bindable(), config = $bindable() }: Props = $props();
 
+    // At most this many floating crit numbers at once; the oldest is dropped.
+    const MAX_CRIT_FLOATS = 4;
+
     let clickText = $derived(game ? game.updateClickText() : 'Loading...');
     let showCrit = $state(false);
-    let critAmount = $state(0);
-    let showCritAmount = $state(false);
-    let autoClickInterval = $state<number | null>(null);
-    let clickCounter = $state(0);
-    let isAutoClicking = $state(false);
+    let critFloats = $state<{ id: number; text: string }[]>([]);
+    let nextFloatId = 0;
+    let critTimer: ReturnType<typeof setTimeout> | null = null;
+    let holdState = $state<HoldState>('idle');
 
     function clickMe() {
         if (!game) return;
@@ -28,63 +33,88 @@
         const isCrit = Math.random() < game.critChance;
         if (isCrit) {
             clickValue *= (1 + game.critDamage);
-            critAmount = clickValue; // Store full value with decimal
             showCrit = true;
-            showCritAmount = true;
-            setTimeout(() => showCrit = false, 300);
-            setTimeout(() => showCritAmount = false, 1500);
+            // One timer handle, replaced on each crit, so timers never pile up.
+            if (critTimer !== null) clearTimeout(critTimer);
+            critTimer = setTimeout(() => {
+                showCrit = false;
+                critTimer = null;
+            }, 300);
+            critFloats = [
+                ...critFloats,
+                { id: nextFloatId++, text: `+${Math.floor(clickValue).toLocaleString()}` }
+            ].slice(-MAX_CRIT_FLOATS);
         }
 
         game.addClickExp(clickValue);
         game = game;
     }
 
-    function startAutoClick() {
-        // Clear any existing interval
-        if (autoClickInterval !== null) {
-            clearInterval(autoClickInterval);
-        }
+    const hold = createHoldClicker({
+        onClick: clickMe,
+        onStateChange: (s) => (holdState = s)
+    });
 
-        isAutoClicking = true;
-        // Start auto-clicking at 5 times per second (200ms)
-        autoClickInterval = setInterval(() => {
-            clickMe();
-            // Increment counter to trigger animation restart
-            clickCounter++;
-        }, 200) as unknown as number;
+    function onPointerDown(e: PointerEvent) {
+        // Keep pointerup/cancel coming to the button even if the finger drifts.
+        try {
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        } catch {
+            // Unsupported or already released; hold still works without capture.
+        }
+        hold.start();
     }
 
-    function stopAutoClick() {
-        if (autoClickInterval !== null) {
-            clearInterval(autoClickInterval);
-            autoClickInterval = null;
-        }
-        isAutoClicking = false;
+    function removeFloat(id: number) {
+        critFloats = critFloats.filter((f) => f.id !== id);
     }
+
+    onMount(() => {
+        const onVisibility = () => {
+            if (document.visibilityState === 'hidden') hold.stop();
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            hold.stop();
+            if (critTimer !== null) clearTimeout(critTimer);
+        };
+    });
 </script>
 
 <div class="practice-container">
     <div class="thebutton">
         <button
-            onclick={clickMe}
-            onpointerdown={startAutoClick}
-            onpointerup={stopAutoClick}
-            onpointerleave={stopAutoClick}
+            onclick={hold.click}
+            onpointerdown={onPointerDown}
+            onpointerup={hold.stop}
+            onpointerleave={hold.stop}
+            onpointercancel={hold.stop}
+            onkeydown={hold.keyDown}
+            onkeyup={hold.keyUp}
+            onblur={hold.stop}
+            oncontextmenu={(e) => e.preventDefault()}
             aria-label="Practice to gain experience points"
         >
             <div class="icon-container">
                 {#if showCrit}
                     <div class="crit-text">CRIT!</div>
                 {/if}
-                <div class="item" class:auto-clicking={isAutoClicking} style="--click-counter: {clickCounter}">
-                    <MousePointer size={48}/>
-                    <div class="click-text" class:crit-active={showCritAmount && !game.canLevelUp() && !game.getAffordableSpecialUpgrade()} class:level-up-available={game.canLevelUp() || game.getAffordableSpecialUpgrade()}>
+                <div class="item">
+                    <div class="icon-wrap">
+                        <svg class="hold-ring" class:charging={holdState === 'charging'} class:active={holdState === 'active'} style="--hold-ms: {HOLD_CLICK_INTERVAL_MS}ms" viewBox="0 0 80 80" aria-hidden="true">
+                            <circle cx="40" cy="40" r="36" pathLength="100" />
+                        </svg>
+                        <MousePointer size={48}/>
+                        {#each critFloats as f (f.id)}
+                            <div class="crit-float" onanimationend={() => removeFloat(f.id)}>{f.text}</div>
+                        {/each}
+                    </div>
+                    <div class="click-text" class:level-up-available={game.canLevelUp() || game.getAffordableSpecialUpgrade()}>
                         {#if game.canLevelUp()}
                             level up available
                         {:else if game.getAffordableSpecialUpgrade()}
                             check upgrades
-                        {:else if showCritAmount}
-                            +{Math.floor(critAmount).toLocaleString()} EXP
                         {:else}
                             {clickText}
                         {/if}
@@ -172,31 +202,12 @@
         scale: 0.95;
     }
 
-    .item.auto-clicking {
-        animation: autoClickPulse 0.2s ease-in-out infinite;
-    }
-
-    @keyframes autoClickPulse {
-        0%, 100% {
-            scale: 1;
-        }
-        50% {
-            scale: 0.95;
-        }
-    }
-
     .click-text {
         font-family: JetBrains Mono, monospace;
         font-weight: 400;
         font-size: 1em;
         color: var(--text);
         transition: color 0.3s ease;
-    }
-
-    .click-text.crit-active {
-        color: var(--red);
-        font-weight: 700;
-        animation: critTextPulse 1.5s ease-out;
     }
 
     .click-text.level-up-available {
@@ -233,13 +244,87 @@
         }
     }
 
-    @keyframes critTextPulse {
-        0%, 100% {
-            color: var(--red);
+    .icon-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 80px;
+        height: 80px;
+    }
+
+    /* Hold ring: neutral var(--text) because green means "you can act here"
+       and this is feedback, not a cue. Fills while charging, solid once auto-clicking. */
+    .hold-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    .hold-ring circle {
+        fill: none;
+        stroke: var(--text);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+    }
+
+    .hold-ring.charging {
+        opacity: 1;
+    }
+
+    .hold-ring.charging circle {
+        animation: holdFill var(--hold-ms) linear forwards;
+    }
+
+    .hold-ring.active {
+        opacity: 1;
+    }
+
+    .hold-ring.active circle {
+        stroke-dashoffset: 0;
+    }
+
+    @keyframes holdFill {
+        from { stroke-dashoffset: 100; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    .crit-float {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 700;
+        color: var(--text);
+        pointer-events: none;
+        white-space: nowrap;
+        animation: critFloat 0.8s ease-out forwards;
+    }
+
+    @keyframes critFloat {
+        from { transform: translate(-50%, 0); opacity: 1; }
+        to { transform: translate(-50%, -48px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hold-ring.charging circle {
+            animation: none;
+            stroke-dashoffset: 0;
         }
-        50% {
-            color: var(--red);
-            text-shadow: 0 0 8px var(--red);
+
+        .crit-float {
+            animation-name: critFade;
+        }
+
+        @keyframes critFade {
+            from { opacity: 1; }
+            to { opacity: 0; }
         }
     }
 </style>
