@@ -114,7 +114,8 @@
         };
     }
 
-    function levelUpCard(): CardModel {
+    // Takes game explicitly: in legacy mode a template call only re-runs when an argument changes
+    function levelUpCard(_game: Game): CardModel {
         const cost = formatCost(game.getLevelUpCost());
         return {
             id: 'level-up',
@@ -266,7 +267,7 @@
     </div>
     <div class="upgrades-layout">
         <div class="upgrade-grid">
-        {@render card(levelUpCard())}
+        {@render card(levelUpCard(game))}
         {#if !isHiddenAsOwned(discipline, config.showOwned)}
             {@render card(upgradeCard(discipline))}
         {/if}
