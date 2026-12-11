@@ -9,6 +9,11 @@ import { describe, it, expect } from 'vitest';
 const css = readFileSync(resolve(__dirname, '../../src/lib/styles/themes.css'), 'utf8');
 
 const CUES = ['green', 'red', 'blue', 'yellow', 'accent'] as const;
+// Per-stat identity colours (Stats page). Not cues, but held to the same contrast rules and kept
+// visually apart from the cue colours so they are never mistaken for a cue.
+const STATS = ['stat-str', 'stat-agi', 'stat-wil', 'stat-end'] as const;
+const MIN_STAT_CUE_DELTA_E = 15;
+const MIN_STAT_STAT_DELTA_E = 20;
 
 // These two mid-tone light themes have a --bg whose own --text only reaches 3.48:1 (prussian)
 // or is too mid-grey for 4.5:1 cues to stay distinguishable (midnight); 3.5:1 is the floor there.
@@ -68,14 +73,14 @@ function contrast(a: string, b: string): number {
 
 const themes = parseThemes(css);
 
-describe('theme cue contrast', () => {
+describe('theme cue and stat colour contrast', () => {
 	it('finds all 12 theme modes', () => {
 		expect(Object.keys(themes)).toHaveLength(12);
 	});
 
 	for (const [name, vars] of Object.entries(themes)) {
 		describe(name, () => {
-			for (const cue of CUES) {
+			for (const cue of [...CUES, ...STATS]) {
 				it(`--${cue} is >= 3:1 on --bg and --alt-bg`, () => {
 					expect(vars[cue], `--${cue} missing`).toBeDefined();
 					expect(contrast(vars[cue], vars['bg'])).toBeGreaterThanOrEqual(3);
@@ -90,6 +95,27 @@ describe('theme cue contrast', () => {
 
 			it('--red is clearly distinct from --yellow', () => {
 				expect(deltaE(vars['red'], vars['yellow'])).toBeGreaterThanOrEqual(MIN_RED_YELLOW_DELTA_E);
+			});
+
+			it('stat colours are distinct from every cue colour', () => {
+				for (const stat of STATS) {
+					for (const cue of CUES) {
+						expect(deltaE(vars[stat], vars[cue]), `--${stat} vs --${cue}`).toBeGreaterThanOrEqual(
+							MIN_STAT_CUE_DELTA_E
+						);
+					}
+				}
+			});
+
+			it('stat colours are distinct from each other', () => {
+				for (let i = 0; i < STATS.length; i++) {
+					for (let j = i + 1; j < STATS.length; j++) {
+						expect(
+							deltaE(vars[STATS[i]], vars[STATS[j]]),
+							`--${STATS[i]} vs --${STATS[j]}`
+						).toBeGreaterThanOrEqual(MIN_STAT_STAT_DELTA_E);
+					}
+				}
 			});
 
 			it('--blue is distinct from --text', () => {

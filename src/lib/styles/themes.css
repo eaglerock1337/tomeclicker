@@ -6,6 +6,9 @@
  * yellow = needs attention, red = error/destructive only, accent = next goal.
  * --red is Gruvbox orange (bright #fe8019 / faded #af3a03), darkened or lightened per theme where
  * contrast requires; tests also require it to stay distinct from the amber --yellow (CIE76 dE >= 20).
+ * Stat identity colours (--stat-str/agi/wil/end, Stats page) are NOT cues: STR brick/rose, AGI teal,
+ * WIL periwinkle/indigo, END olive/ochre, same hue family in every theme. Tests require the same contrast
+ * as cues plus CIE76 dE >= 15 from every cue colour and >= 20 between the four stat colours.
  * Gruvbox-style muted tones; tests/unit/theme-contrast.test.ts enforces contrast
  * (>= 3:1 vs --bg and --alt-bg; >= 4.5:1 vs --bg since cues are also used as text,
  * except the two mid-tone light themes where --bg itself caps the ratio).
@@ -21,6 +24,10 @@
 	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #e87dc1;
+	--stat-str: #da9183;
+	--stat-agi: #54b0ba;
+	--stat-wil: #a59fc3;
+	--stat-end: #a2a682;
 }
 
 .prussian-blue-light {
@@ -32,6 +39,10 @@
 	--red: #802a00;
 	--yellow: #60470b;
 	--accent: #852163;
+	--stat-str: #683d41;
+	--stat-agi: #0b5157;
+	--stat-wil: #0f4c7b;
+	--stat-end: #454c2d;
 }
 
 /* Alizarin Crimson - Warm, passionate aesthetic */
@@ -44,6 +55,10 @@
 	--red: #af3a03;
 	--yellow: #7e5d0e;
 	--accent: #7a45a1;
+	--stat-str: #924c50;
+	--stat-agi: #106c69;
+	--stat-wil: #615d7e;
+	--stat-end: #67623a;
 }
 
 .alizarin-crimson-dark {
@@ -55,6 +70,10 @@
 	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #ac77d2;
+	--stat-str: #c77d78;
+	--stat-agi: #2da09f;
+	--stat-wil: #928cb0;
+	--stat-end: #8f9469;
 }
 
 /* Sap Green - Natural, earthy aesthetic */
@@ -67,6 +86,10 @@
 	--red: #af3a03;
 	--yellow: #83600f;
 	--accent: #8d3fa6;
+	--stat-str: #954d5d;
+	--stat-agi: #086f69;
+	--stat-wil: #625d92;
+	--stat-end: #6d6342;
 }
 
 .sap-green-dark {
@@ -78,6 +101,10 @@
 	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #c18bd3;
+	--stat-str: #d58f7d;
+	--stat-agi: #42b0af;
+	--stat-wil: #a29bc6;
+	--stat-end: #99a76c;
 }
 
 /* Titanium White - Clean, minimal aesthetic */
@@ -90,6 +117,10 @@
 	--red: #af3a03;
 	--yellow: #936c10;
 	--accent: #8d3fa6;
+	--stat-str: #a35a62;
+	--stat-agi: #117d6f;
+	--stat-wil: #706c8d;
+	--stat-end: #75704e;
 }
 
 .titanium-white-dark {
@@ -101,6 +132,10 @@
 	--red: #ff8b3d;
 	--yellow: #e6a819;
 	--accent: #c796d7;
+	--stat-str: #e3988e;
+	--stat-agi: #4fbbba;
+	--stat-wil: #aaa4c8;
+	--stat-end: #a6ad79;
 }
 
 /* Van Dyke Brown - Rich, sophisticated aesthetic */
@@ -113,6 +148,10 @@
 	--red: #af3a03;
 	--yellow: #7e5d0e;
 	--accent: #8d3fa6;
+	--stat-str: #924b5b;
+	--stat-agi: #026d60;
+	--stat-wil: #605b8f;
+	--stat-end: #6b6040;
 }
 
 .van-dyke-brown-dark {
@@ -124,6 +163,10 @@
 	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #b97ccd;
+	--stat-str: #cd827d;
+	--stat-agi: #41a599;
+	--stat-wil: #9191c9;
+	--stat-end: #9b995e;
 }
 
 /* Midnight Black - Bold, high-contrast aesthetic */
@@ -136,6 +179,10 @@
 	--red: #802a00;
 	--yellow: #60470b;
 	--accent: #6d3181;
+	--stat-str: #723644;
+	--stat-agi: #055250;
+	--stat-wil: #474375;
+	--stat-end: #494828;
 }
 
 .midnight-black-dark {
@@ -147,4 +194,8 @@
 	--red: #fe8019;
 	--yellow: #e6a819;
 	--accent: #a85cc1;
+	--stat-str: #b06864;
+	--stat-agi: #0b8b86;
+	--stat-wil: #7d789a;
+	--stat-end: #7d7f55;
 }
