@@ -268,11 +268,16 @@
         transition: scale 0.1s;
     }
 
-    .item:hover .icon {
-        scale: 1.05;
+    /* Keyed off the whole button, which fills the page, so a press anywhere in it
+       shows on the icon. Hover only where a real pointer can hover (no sticky
+       hover after a tap on touch screens). */
+    @media (hover: hover) {
+        .thebutton button:hover .icon {
+            scale: 1.05;
+        }
     }
 
-    .item:active .icon {
+    .thebutton button:active .icon {
         scale: 0.95;
     }
 
