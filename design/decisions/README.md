@@ -20,4 +20,4 @@ accepted doc don't need one.
 | --------------------------------- | --------------------------------- | -------- |
 | [0001](0001-agent-workflow.md)    | Agent workflow and docs layout    | Accepted |
 | [0002](0002-act-1-progression.md) | Act I canonical progression curve | Draft    |
-| [0003](0003-ui-cue-vocabulary.md) | UI cue vocabulary and next goal   | Draft    |
+| [0003](0003-ui-cue-vocabulary.md) | UI cue vocabulary and next goal   | Accepted |

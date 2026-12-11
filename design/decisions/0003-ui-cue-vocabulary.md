@@ -1,6 +1,6 @@
 # 0003: UI cue vocabulary, next-goal cue and press-and-hold discoverability
 
-- **Status**: Draft
+- **Status**: Accepted
 - **Date**: 2026-12-11
 - **Scope**: `src/lib/styles/themes.css`, `src/app.css`, `src/lib/navbar.svelte`, `src/lib/header.svelte`, `src/lib/views/practice.svelte`, `src/lib/views/journal.svelte`, `src/lib/views/library.svelte`, `src/lib/views/settings.svelte`, `src/lib/game.ts`, `src/lib/constants/game.ts`, `src/lib/config.ts`
 
@@ -115,6 +115,10 @@ Rules:
 - Fronty-boi picks the values, using Gruvbox's muted warm tones as
   inspiration while keeping each Bob Ross theme's identity. A unit test parses
   `themes.css` and enforces the contrast floor.
+- `--red` leans orange (toward Gruvbox's orange rather than its red), which
+  the operator prefers for its muted tone. It must stay clearly distinct from
+  the amber `--yellow`, and the test checks that too. The variable keeps its
+  name.
 
 ### Shared pulse primitive
 
@@ -128,7 +132,9 @@ compares against the previous value.
 
 It replaces journal's `pulse-border`, Library's `pulse-border` (which becomes
 yellow, since a blocked card needs attention rather than signalling an
-error), the header's `glow`, and Practice's `.auto-clicking`. When the next
+error), the header's `glow`, and Practice's `.auto-clicking`. Views that
+use `--red` or `--blue` as decoration rather than as a cue (Library's red
+border on a blue item, Meditation's red bar) move to neutral colours. When the next
 purchase is affordable, the header bar pulses once and then stays solid,
 because the button text and the green nav icon already say so.
 
@@ -141,8 +147,8 @@ because the button text and the green nav icon already say so.
   then stays solid while auto-clicking.
 - **Tip:** plain, factual text in the button's status line (where "level up
   available" and "click me" appear): **"hold for steady practice"**. Priority
-  in that line: level up available, then check upgrades, then the crit
-  amount, then the tip, then the default click text.
+  in that line: level up available, then check upgrades, then the tip, then
+  the default click text.
   - It appears after 25 taps, or 10 s of tapping faster than 2 taps/s.
   - It retires for good after the first hold of 1 s or more.
   - If ignored, it shows once more after the next level-up, then never again.
@@ -153,6 +159,20 @@ because the button text and the green nav icon already say so.
   `pointerleave`, stop when the page is hidden (`visibilitychange`), make sure
   `onclick` doesn't add an extra click after a hold, and support holding
   Space or Enter.
+
+### Crit feedback
+
+Today a crit replaces the status line with a bold red "+N EXP" for 1.5 s.
+While holding at 5/s, crits arrive faster than they fade, so the line stays
+red and reads like an active buff. Each crit also starts its own timeout that
+never cancels the earlier ones, so the line flickers.
+
+- Crits leave the status line. The line only shows standing information.
+- Each crit spawns a floating "+N" (Cookie Clicker style) that drifts up from
+  the icon and fades in about 0.8 s. The existing "CRIT!" pop stays.
+- Colour: bold `--text`. Motion carries it, so no cue colour means "crit".
+- At most a few floating numbers at once; the oldest is dropped.
+- Under `prefers-reduced-motion`, the number fades in place without drifting.
 
 ### Seen flags (settings, not the save)
 
@@ -196,8 +216,9 @@ revert.
    (`grep infinite`), and a check with reduced motion on.
 4. **Next-goal cue.** `Game.nextGoal()` with tests; remove `adventureViewed`;
    update SAVE-MIGRATIONS (ledger #4 resolved).
-5. **Hold ring and input hardening.** Verify: a test that a hold yields the
-   expected clicks and that release adds none, and a check on a phone (iOS
+5. **Hold ring, input hardening and crit feedback.** Verify: a test that a hold yields the
+   expected clicks and that release adds none, crits no longer touch the
+   status line, and a check on a phone (iOS
    Safari and Android Chrome) using the Pages preview.
 6. **Hold tip and seen flags.** Verify: tests that load a config saved
    without `hints`, that hard reset and "Show tips again" clear them, and
@@ -205,8 +226,7 @@ revert.
 
 ## Open questions
 
-- Should a journal entry allude to steady practice? Story-boi suggests a line
-  in the existing `ch1-discipline` entry, after the tip has had a chance to
-  appear. The operator decides and writes it.
+- Resolved: no journal entry teaches or alludes to press-and-hold. The
+  Practice tip and the help page cover it.
 - Help page voice and scope: a separate doc (0004), with AD and Grimoire help
   pages as prior art.
