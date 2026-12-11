@@ -282,6 +282,11 @@ describe('shouldNudgeStatTraining', () => {
 		expect(game.shouldNudgeStatTraining()).toBe(false);
 	});
 
+	it('is false before stat training is listed in the Library (L2)', () => {
+		const game = new GameBuilder().withLevel(2).withExp(1e12).build();
+		expect(game.shouldNudgeStatTraining()).toBe(false);
+	});
+
 	it('is still true while Research runs', () => {
 		const game = nudgeGame();
 		game.startIdleAction('studying', 'study-research');
