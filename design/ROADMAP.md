@@ -10,13 +10,20 @@ Decisions: [decisions/](decisions/README.md).
    - update dependencies and check CI is green
    - delete 7 stale branches (operator-approved 2026-12-10; must be run by the operator)
    - drop `@anthropic-ai/claude-code` from runtime `dependencies`
-2. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
+2. **[0003](decisions/0003-ui-cue-vocabulary.md) UI cues.** Built on
+   `claude/confident-turing-rmxkhn`. Still needs a phone check of
+   press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
+   the Pages preview.
+3. **Help page** (design doc). Plain second-person how-to pages, AD- and
+   Grimoire-style, revealed as systems unlock. It covers press-and-hold
+   (0003 keeps it out of the story).
+4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
-3. **0003 Headless balance simulator.** `npm run sim` reports time to each
+5. **Headless balance simulator** (design doc). `npm run sim` reports time to each
    milestone, so pacing targets become tests.
-4. **0004 Svelte 5 runes migration.** Decide whether it comes before or after the next big views.
-5. **0005 Adventure and combat v1 → 0006 Equipment → 0007 Retreat / Knowledge.**
-6. **Save migration machinery (with the first save migration, before 1.0).**
+6. **Svelte 5 runes migration** (design doc). Decide whether it comes before or after the next big views.
+7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
+8. **Save migration machinery (with the first save migration, before 1.0).**
    There is no versioned migration pipeline today. Workarounds are logged in
    [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
    that first migration. Scope:
@@ -28,7 +35,7 @@ Decisions: [decisions/](decisions/README.md).
    It ships in a minor release (operator, 2026-12-11), and running it pre-1.0
    proves the path on real player saves.
 
-7. **Big numbers.** Decide when plain JS numbers stop being enough (see
+9. **Big numbers.** Decide when plain JS numbers stop being enough (see
    AD's break_infinity.js in [reference](reference/antimatter-dimensions.md)).
 
 ## Later

@@ -43,7 +43,7 @@ operator answered the open questions the same day.
 - Goal: no cue fatigue. Only a few things should ever be moving.
 - Goal: every cue readable on every theme, in light and dark mode.
 - Non-goal: explicit tutorials in the story. The journal only alludes and
-  hints. Plain how-to text belongs on a **help page** (separate doc, 0004).
+  hints. Plain how-to text belongs on a **help page** (separate design doc, on the ROADMAP).
 - Non-goal: changing the hold rate's balance. It stays 5/s and becomes a
   named constant.
 - Non-goal: any change to the game save.
@@ -143,8 +143,9 @@ because the button text and the green nav icon already say so.
 - The rate becomes `HOLD_CLICK_INTERVAL_MS = 200` in `constants/game.ts`. It
   isn't an upgradeable stat for now. Hold is available from the start; a
   fixed 5/s cap keeps clicking from outscaling idle income.
-- **Visible hold:** a ring fills around the Practice icon while it is held,
-  then stays solid while auto-clicking.
+- **Visible hold:** the Practice icon ticks in size once per auto-click
+  (icon only, so the status text never shifts). No ring: the operator found
+  the tick enough. Under reduced motion, the icon holds still.
 - **Tip:** plain, factual text in the button's status line (where "level up
   available" and "click me" appear): **"hold for steady practice"**. Priority
   in that line: level up available, then check upgrades, then the tip, then
@@ -216,7 +217,7 @@ revert.
    (`grep infinite`), and a check with reduced motion on.
 4. **Next-goal cue.** `Game.nextGoal()` with tests; remove `adventureViewed`;
    update SAVE-MIGRATIONS (ledger #4 resolved).
-5. **Hold ring, input hardening and crit feedback.** Verify: a test that a hold yields the
+5. **Hold feedback, input hardening and crit feedback.** Verify: a test that a hold yields the
    expected clicks and that release adds none, crits no longer touch the
    status line, and a check on a phone (iOS
    Safari and Android Chrome) using the Pages preview.
@@ -228,5 +229,5 @@ revert.
 
 - Resolved: no journal entry teaches or alludes to press-and-hold. The
   Practice tip and the help page cover it.
-- Help page voice and scope: a separate doc (0004), with AD and Grimoire help
+- Help page voice and scope: a separate design doc on the ROADMAP, with AD and Grimoire help
   pages as prior art.
