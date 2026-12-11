@@ -39,7 +39,7 @@ src/lib/components/        # ViewLayout, StoryModal, UnlockHint
 tests/unit/, tests/helpers/  # Vitest; GameBuilder fixtures in helpers/
 design/                    # OUTLINE, STORY, ROADMAP, decisions/, reference/, archive/
 design/tomes*.yaml, tiers*.yaml  # operator's tome/tier data. Don't move or reformat.
-docs/                      # GitHub Pages build output (CNAME). Never hand-edit.
+docs/                      # Pages build output, gitignored. CI builds it and writes the CNAME. Never commit.
 ```
 
 ## Commands
