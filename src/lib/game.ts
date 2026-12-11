@@ -660,6 +660,15 @@ export class Game {
 	}
 
 	/**
+	 * How many physical stats are unlocked (level 1+): progress toward the
+	 * Studying upgrades gate shown on the Upgrades page
+	 */
+	getUnlockedStatCount(): number {
+		const physical = ['strength', 'agility', 'willpower', 'endurance'] as const;
+		return physical.filter((stat) => !this.isStatLocked(stat)).length;
+	}
+
+	/**
 	 * Gets the display name for a stat (??? if locked, stat name if unlocked)
 	 * @param stat - The stat to get display name for
 	 * @returns Display name for the stat

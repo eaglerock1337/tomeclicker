@@ -5,6 +5,7 @@
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatCompact } from '$lib/utils/format';
     import Switch from '$lib/components/Switch.svelte';
+    import { Lock } from 'lucide-svelte';
     import { LEVEL_POWER_MULTIPLIER } from '$lib/constants/game';
     import {
         getLevelLabel,
@@ -281,7 +282,20 @@
         {#each visibleCategories.filter(cat => cat !== 'special') as category (category)}
             {@const categoryUpgrades = game.getUpgradesByCategory(category).filter(u => !u.minLevel || u.minLevel <= game.level)}
             {@const shownUpgrades = categoryUpgrades.filter(u => !isHiddenAsOwned(u, config.showOwned))}
-            {#if categoryUpgrades.length > 0 && (category !== 'studying' || game.areAllStatsUnlocked())}
+            {#if categoryUpgrades.length > 0 && category === 'studying' && !game.areAllStatsUnlocked()}
+                <!-- Teaser: the gate is all four stats trained, which is easy to forget -->
+                <div class="category-section locked">
+                    <div class="category-header">
+                        <div class="category-info">
+                            <div class="category-name">{getCategoryDisplayName(category)}</div>
+                            <div class="category-description">
+                                Train all four stats to unlock ({game.getUnlockedStatCount()}/4)
+                            </div>
+                        </div>
+                        <div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
+                    </div>
+                </div>
+            {:else if categoryUpgrades.length > 0}
                 <div class="category-section">
                     <button
                         class="category-header"
@@ -907,6 +921,12 @@
         .category-header:not(.expanded):hover {
             background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
         }
+    }
+
+    .locked .category-header {
+        box-sizing: border-box; /* a div, unlike the button headers */
+        cursor: default;
+        opacity: 0.75;
     }
 
     .category-header.expanded {
