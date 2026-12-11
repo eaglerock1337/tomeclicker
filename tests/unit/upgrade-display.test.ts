@@ -4,6 +4,7 @@ import {
 	getPerLevelLabel,
 	getTotalEffectValue,
 	getTotalLabel,
+	cardTapAction,
 	isHiddenAsOwned
 } from '$lib/utils/upgrade-display';
 
@@ -66,5 +67,28 @@ describe('upgrade-display', () => {
 	it('never hides upgrades that can still be bought', () => {
 		expect(isHiddenAsOwned({ maxLevel: 1, currentLevel: 0 }, false)).toBe(false);
 		expect(isHiddenAsOwned({ maxLevel: 10, currentLevel: 9 }, false)).toBe(false);
+	});
+});
+
+describe('cardTapAction', () => {
+	it('normal mode always opens details', () => {
+		for (const affordable of [true, false]) {
+			for (const maxed of [true, false]) {
+				expect(cardTapAction(false, affordable, maxed)).toBe('details');
+			}
+		}
+	});
+
+	it('tap mode buys when affordable', () => {
+		expect(cardTapAction(true, true, false)).toBe('buy');
+	});
+
+	it('tap mode does nothing when unaffordable', () => {
+		expect(cardTapAction(true, false, false)).toBe('none');
+	});
+
+	it('tap mode does nothing when maxed', () => {
+		expect(cardTapAction(true, false, true)).toBe('none');
+		expect(cardTapAction(true, true, true)).toBe('none');
 	});
 });
