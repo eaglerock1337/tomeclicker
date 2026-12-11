@@ -118,6 +118,7 @@
 							<div
 								class="entry-card"
 								class:new={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id]}
+								class:pulse={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id]}
 								class:fading={fadingEntries[entry.id]}
 								role="button"
 								tabindex={entry.acknowledged ? -1 : 0}
@@ -297,25 +298,14 @@
 		border: 2px solid var(--blue);
 		box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent);
 		cursor: pointer;
-		animation: pulse-border 2s ease-in-out infinite;
+		/* shared .pulse (app.css) rings three times when the card appears, then this steady ring remains */
+		--pulse-color: var(--blue);
 	}
 
 	/* Fading Entry - smooth fade out animation */
 	.entry-card.fading {
 		cursor: pointer;
 		animation: fade-out-card 0.5s ease-out forwards;
-	}
-
-	@keyframes pulse-border {
-		0%,
-		100% {
-			border-color: var(--blue);
-			box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent);
-		}
-		50% {
-			border-color: color-mix(in srgb, var(--blue) 70%, white);
-			box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 20%, transparent);
-		}
 	}
 
 	@keyframes fade-out-card {

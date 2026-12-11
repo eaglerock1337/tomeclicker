@@ -51,6 +51,7 @@
                 class="action-card"
                 class:active={isActive && !isBlocked}
                 class:blocked-active={isBlocked}
+                class:pulse={isBlocked}
                 class:blocked={(!canAfford || atCap) && !isActive}
                 on:click={() => startAction(action.id)}
                 disabled={isActive || !canAfford || atCap}
@@ -240,8 +241,8 @@
     }
 
     .action-card.active {
-        background-color: var(--blue);
-        border-color: var(--blue);
+        background-color: var(--text);
+        border-color: var(--text);
         cursor: default;
     }
 
@@ -252,35 +253,25 @@
         color: var(--bg);
     }
 
+    /* Needs attention (yellow): shared .pulse (app.css) rings on the edge, then the steady ring stays */
     .action-card.blocked-active {
-        background-color: var(--blue);
-        border-color: var(--red);
+        background-color: var(--alt-bg);
+        border-color: var(--yellow);
         border-width: 3px;
         cursor: default;
-        animation: pulse-border 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse-border {
-        0%, 100% {
-            border-color: var(--red);
-            box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);
-        }
-        50% {
-            border-color: var(--red);
-            box-shadow: 0 0 0 4px rgba(255, 0, 0, 0);
-        }
+        --pulse-color: var(--yellow);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--yellow) 40%, transparent);
     }
 
     .action-card.blocked-active .action-name,
     .action-card.blocked-active .action-description,
     .action-card.blocked-active .stat-level,
     .action-card.blocked-active .stat-name {
-        color: var(--bg);
+        color: var(--text);
     }
 
     .action-card.blocked {
         opacity: 0.5;
-        border-color: var(--red);
     }
 
     .action-card:disabled {
@@ -325,7 +316,7 @@
     }
 
     .stat-level {
-        color: var(--blue);
+        color: var(--text);
         font-family: 'JetBrains Mono', monospace;
         font-weight: 700;
         font-size: 0.9rem;
@@ -380,7 +371,7 @@
 
     .stat-exp-bar {
         height: 100%;
-        background-color: var(--blue);
+        background-color: var(--text);
         transition: width 0.3s ease;
     }
 
@@ -389,7 +380,7 @@
     }
 
     .action-card.blocked-active .stat-exp-bar {
-        background-color: var(--bg);
+        background-color: var(--text);
     }
 
     .stat-exp-text {
@@ -412,7 +403,7 @@
     }
 
     .action-card.blocked-active .stat-exp-text {
-        color: var(--bg);
+        color: var(--text);
         opacity: 0.9;
     }
 
@@ -472,7 +463,7 @@
     }
 
     .action-card.blocked-active .detail-label {
-        color: var(--alt-bg);
+        color: var(--text);
         opacity: 1;
         font-weight: 500;
     }
@@ -486,7 +477,7 @@
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--red);
+        color: var(--text);
         transition: color 0.2s;
         white-space: nowrap;
         overflow: hidden;
@@ -494,7 +485,7 @@
     }
 
     .action-card.active .detail-value {
-        color: var(--green);
+        color: var(--bg);
         font-weight: 700;
     }
 
@@ -508,17 +499,17 @@
     }
 
     .cost-value.cannot-afford {
-        color: var(--red);
+        color: var(--text);
         opacity: 0.7;
     }
 
     .action-card.active .cost-value.cannot-afford {
-        color: var(--green);
+        color: var(--bg);
         opacity: 0.7;
     }
 
     .action-card.blocked-active .cost-value.cannot-afford {
-        color: var(--red);
+        color: var(--yellow);
         opacity: 1;
         font-weight: 700;
     }

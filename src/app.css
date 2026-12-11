@@ -29,9 +29,9 @@
 
 .stat strong,
 .item strong {
-	color: var(--red);
+	color: var(--text);
 	font-style: normal;
-	font-weight: 500;
+	font-weight: 700;
 }
 
 /* Header and Footer */
@@ -97,4 +97,49 @@ footer {
 
 .item {
 	margin: 0px 5px;
+}
+
+/*
+ * Shared cue primitives (design/decisions/0003-ui-cue-vocabulary.md).
+ *
+ * .pulse    "this just changed": three ring cycles, then the element returns to
+ *           whatever static styling it has (give it .cue-ring to settle into a ring).
+ * .cue-ring steady-state companion: a soft ring/glow in --pulse-color. Also the
+ *           next-goal resting state.
+ *
+ * Colour comes from --pulse-color (default currentColor); set it on the element or a parent.
+ * Only box-shadow and opacity animate, so there is no layout shift.
+ *
+ * RESTART RULE: a CSS animation does not replay when the class is re-added or toggled
+ * back on the same element. To replay, re-key the element ({#key value} in Svelte) so a
+ * fresh node is created. Pulses are edge-triggered: start them when a state turns on
+ * (compare with the previous value), never loop them.
+ */
+.pulse {
+	animation: pulse-ring 1.2s ease-in-out;
+	animation-iteration-count: 3;
+}
+
+.cue-ring {
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--pulse-color, currentColor) 40%, transparent);
+}
+
+@keyframes pulse-ring {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color, currentColor) 60%, transparent);
+		opacity: 1;
+	}
+	50% {
+		box-shadow: 0 0 0 6px color-mix(in srgb, var(--pulse-color, currentColor) 25%, transparent);
+		opacity: 0.8;
+	}
+}
+
+/* Reduced motion: no animation, a static ring marks the same state instead. */
+@media (prefers-reduced-motion: reduce) {
+	.pulse {
+		animation: none;
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse-color, currentColor) 50%, transparent);
+	}
 }

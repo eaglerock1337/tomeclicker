@@ -39,6 +39,17 @@
             target
         };
     });
+
+    // Edge-triggered: pulse when "can afford" turns on during play, never at page load
+    // (design 0003 rule 2). The bar then stays solid via .full.
+    let pulsing = $state(false);
+    let wasAffordable: boolean | null = null;
+    $effect(() => {
+        const now = progressInfo?.canAfford ?? false;
+        if (wasAffordable !== null && now && !wasAffordable) pulsing = true;
+        if (!now) pulsing = false;
+        wasAffordable = now;
+    });
 </script>
 
 <header>
@@ -52,6 +63,7 @@
                 class="progress-bar"
                 class:special={progressInfo.target === 'special'}
                 class:full={progressInfo.canAfford}
+                class:pulse={pulsing}
                 style="width: {progressInfo.progress * 100}%"
             ></div>
         </div>
@@ -112,19 +124,12 @@
         --bar-color: var(--blue);
     }
 
-    .progress-bar.full {
-        animation: glow 1.5s ease-in-out infinite;
+    /* Affordable: solid glow. The shared .pulse (app.css) fires once on the edge. */
+    .progress-bar {
+        --pulse-color: var(--bar-color);
     }
 
-    @keyframes glow {
-        0%, 100% {
-            box-shadow: 0 0 8px var(--bar-color),
-                        0 0 16px var(--bar-color);
-        }
-        50% {
-            box-shadow: 0 0 16px var(--bar-color),
-                        0 0 24px var(--bar-color),
-                        0 0 32px var(--bar-color);
-        }
+    .progress-bar.full {
+        box-shadow: 0 0 8px var(--bar-color), 0 0 16px var(--bar-color);
     }
 </style>
