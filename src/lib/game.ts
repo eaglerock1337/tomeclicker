@@ -912,6 +912,23 @@ export class Game {
 		);
 	}
 
+	/**
+	 * Affordable (purchasable, not maxed) upgrade count per category, for the collapsed
+	 * accordion headers on the Upgrades page. Same visibility rules as hasAvailableUpgrades.
+	 * Categories with nothing affordable are omitted.
+	 */
+	getAffordableCountByCategory(): Partial<Record<UpgradeType['category'], number>> {
+		const studyingVisible = this.areAllStatsUnlocked();
+		const counts: Partial<Record<UpgradeType['category'], number>> = {};
+		for (const u of Object.values(this.upgrades)) {
+			if ((u.minLevel ?? 0) > this.level) continue;
+			if (u.category === 'studying' && !studyingVisible) continue;
+			if (!this.canPurchaseUpgrade(u.id)) continue;
+			counts[u.category] = (counts[u.category] ?? 0) + 1;
+		}
+		return counts;
+	}
+
 	/** Progression Unlock Conditions */
 
 	/**
