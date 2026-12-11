@@ -8,42 +8,35 @@
     let { game }: Props = $props();
 
     /**
-     * Calculates progress toward next major upgrade (Level Up or Discipline)
-     * Only shown at Level 2+ to avoid cluttering early game
+     * Progress toward the cheapest next major purchase: Level Up or any
+     * available special upgrade (Discipline, Breakthrough, Settled Mind, ...).
+     * Only shown at Level 2+ to avoid cluttering early game.
      */
     const progressInfo = $derived.by(() => {
-        // Don't show progress bar until Level 2
         if (game.level < 2) return null;
 
         const exp = game.exp;
 
-        // Find the cheapest next major purchase (Level Up or Discipline)
-        let nextCost = Infinity;
-        let canAfford = false;
+        let nextCost = game.getLevelUpCost();
+        let target: 'level' | 'special' = 'level';
 
-        // Check level up cost
-        const levelUpCost = game.getLevelUpCost();
-        if (levelUpCost < nextCost) {
-            nextCost = levelUpCost;
-            canAfford = exp >= levelUpCost;
-        }
-
-        // Check Discipline upgrade
-        const discipline = game.upgrades['discipline'];
-        if (discipline && discipline.currentLevel < discipline.maxLevel) {
-            const disciplineCost = game.getUpgradeCost('discipline');
-            if (disciplineCost < nextCost) {
-                nextCost = disciplineCost;
-                canAfford = exp >= disciplineCost;
+        for (const [id, upgrade] of Object.entries(game.upgrades)) {
+            if (upgrade.category !== 'special') continue;
+            if ((upgrade.minLevel ?? 0) > game.level) continue;
+            if (upgrade.currentLevel >= upgrade.maxLevel) continue;
+            const cost = game.getUpgradeCost(id);
+            if (cost < nextCost) {
+                nextCost = cost;
+                target = 'special';
             }
         }
 
-        // If nothing found, hide bar
-        if (nextCost === Infinity) return null;
+        if (!Number.isFinite(nextCost) || nextCost <= 0) return null;
 
         return {
             progress: Math.min(exp / nextCost, 1),
-            canAfford
+            canAfford: exp >= nextCost,
+            target
         };
     });
 </script>
@@ -55,7 +48,12 @@
     </div>
     {#if progressInfo}
         <div class="progress-container">
-            <div class="progress-bar" class:full={progressInfo.canAfford} style="width: {progressInfo.progress * 100}%"></div>
+            <div
+                class="progress-bar"
+                class:special={progressInfo.target === 'special'}
+                class:full={progressInfo.canAfford}
+                style="width: {progressInfo.progress * 100}%"
+            ></div>
         </div>
     {/if}
 </header>
@@ -103,10 +101,15 @@
 
     .progress-bar {
         height: 100%;
-        background-color: var(--text);
+        --bar-color: var(--green);
+        background-color: var(--bar-color);
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                     box-shadow 0.3s ease;
-        box-shadow: 0 0 4px var(--text);
+        box-shadow: 0 0 4px var(--bar-color);
+    }
+
+    .progress-bar.special {
+        --bar-color: var(--blue);
     }
 
     .progress-bar.full {
@@ -115,13 +118,13 @@
 
     @keyframes glow {
         0%, 100% {
-            box-shadow: 0 0 8px var(--text),
-                        0 0 16px var(--text);
+            box-shadow: 0 0 8px var(--bar-color),
+                        0 0 16px var(--bar-color);
         }
         50% {
-            box-shadow: 0 0 16px var(--text),
-                        0 0 24px var(--text),
-                        0 0 32px var(--text);
+            box-shadow: 0 0 16px var(--bar-color),
+                        0 0 24px var(--bar-color),
+                        0 0 32px var(--bar-color);
         }
     }
 </style>
