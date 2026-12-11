@@ -10,7 +10,8 @@
         getLevelLabel,
         getPerLevelLabel,
         getTotalLabel,
-        isHiddenAsOwned
+        isHiddenAsOwned,
+        cardTapAction
     } from '$lib/utils/upgrade-display';
 
     export let game: Game;
@@ -136,10 +137,11 @@
         };
     }
 
-    // Tap-to-buy: affordable cards buy at once; unaffordable/maxed cards open details
+    // Tap-to-buy: affordable cards buy at once; unaffordable/maxed bodies do nothing (the strip opens details)
     function handleCardTap(card: CardModel) {
-        if (config.tapToBuy && card.affordable) card.onBuy();
-        else card.onSelect();
+        const action = cardTapAction(config.tapToBuy, card.affordable, card.maxed);
+        if (action === 'buy') card.onBuy();
+        else if (action === 'details') card.onSelect();
     }
 
     function isSelected(id: string): boolean {
@@ -228,10 +230,18 @@
         class:maxed={c.maxed}
         class:unaffordable={!c.affordable && !c.maxed}
         class:flash={flashId === c.id}
-        class:has-info={config.tapToBuy}
+        class:has-strip={config.tapToBuy}
     >
-        <button class="upgrade-btn" on:click={() => handleCardTap(c)}
-            aria-label="{config.tapToBuy && c.affordable ? 'Buy' : 'Details for'} {c.label}. {c.effect}">
+        <button
+            class="upgrade-btn"
+            class:inert={config.tapToBuy && !c.affordable}
+            on:click={() => handleCardTap(c)}
+            aria-disabled={config.tapToBuy && !c.affordable ? 'true' : undefined}
+            aria-label={!config.tapToBuy
+                ? `Details for ${c.label}. ${c.effect}`
+                : c.affordable
+                  ? `Buy ${c.label}. ${c.effect}`
+                  : `${c.name}, ${c.maxed ? 'maxed' : "can't afford yet"}`}>
             <span class="upgrade-name" class:wide={!c.level}>{c.name}</span>
             {#if c.level}<span class="upgrade-level">{c.level}</span>{/if}
             <span class="upgrade-benefit">
@@ -244,7 +254,7 @@
             {/if}
         </button>
         {#if config.tapToBuy}
-            <button class="info-btn" on:click={c.onSelect} aria-label="Details for {c.name}">i</button>
+            <button class="details-strip" on:click={c.onSelect} aria-label="Details for {c.name}">tap for details</button>
         {/if}
     </div>
 {/snippet}
@@ -255,7 +265,7 @@
         <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
     </div>
     <div class="upgrades-layout">
-        <div class="upgrade-grid" class:tap-mode={config.tapToBuy}>
+        <div class="upgrade-grid">
         {@render card(levelUpCard())}
         {#if !isHiddenAsOwned(discipline, config.showOwned)}
             {@render card(upgradeCard(discipline))}
@@ -285,7 +295,7 @@
                     </button>
 
                     {#if expandedCategories.has(category)}
-                        <div class="category-upgrades" class:tap-mode={config.tapToBuy}>
+                        <div class="category-upgrades">
                             {#each shownUpgrades as upgrade (upgrade.id)}
                                 {@render card(upgradeCard(upgrade))}
                             {:else}
@@ -508,17 +518,26 @@
         white-space: nowrap;
     }
 
-    .info-btn {
-        flex: 0 0 44px;
-        min-height: 44px;
-        padding: 0;
+    /* Tap mode: body on top, full-width details strip below */
+    .card.has-strip {
+        flex-direction: column;
+    }
+
+    .upgrade-btn.inert {
+        cursor: default;
+    }
+
+    .details-strip {
+        flex: 0 0 auto;
+        min-height: 32px;
+        padding: 0 0.5rem;
         color: var(--text);
         background: transparent;
         border: none;
-        border-left: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
-        font-family: Lato, sans-serif;
-        font-style: italic;
-        font-size: 1.1rem;
+        border-top: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
+        font-family: JetBrains Mono, monospace;
+        font-size: 0.7rem;
+        opacity: 0.8;
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
@@ -562,17 +581,17 @@
     }
 
     .card.selected .upgrade-benefit,
-    .card.selected .info-btn {
+    .card.selected .details-strip {
         color: var(--alt-bg);
     }
 
     @media (hover: hover) {
-        .card:not(.selected):hover {
+        .card:not(.selected):not(:has(.inert)):hover {
             background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
         }
 
-        .upgrade-btn:hover,
-        .info-btn:hover {
+        .upgrade-btn:not(.inert):hover,
+        .details-strip:hover {
             filter: brightness(1.1);
         }
     }
@@ -800,12 +819,6 @@
         .upgrade-grid {
             padding-bottom: calc(30vh + 190px);
         }
-    }
-
-    /* Tap mode adds a 44px info column to each card, so give cards more room */
-    .upgrade-grid.tap-mode,
-    .category-upgrades.tap-mode {
-        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     }
 
     /* Very narrow screens: as many 150px+ columns as fit (2 at 320px if room, else 1) */

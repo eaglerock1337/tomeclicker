@@ -112,3 +112,16 @@ export function isHiddenAsOwned(
 ): boolean {
 	return !showOwned && upgrade.currentLevel >= upgrade.maxLevel;
 }
+
+/**
+ * What tapping a card body does. Normal mode always opens details; tap-to-buy
+ * mode buys when affordable and is a no-op otherwise (the strip opens details).
+ */
+export function cardTapAction(
+	tapToBuy: boolean,
+	affordable: boolean,
+	maxed: boolean
+): 'buy' | 'details' | 'none' {
+	if (!tapToBuy) return 'details';
+	return affordable && !maxed ? 'buy' : 'none';
+}

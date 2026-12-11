@@ -27,14 +27,27 @@
         -webkit-tap-highlight-color: transparent;
     }
 
+    /* Geometry is derived from these vars so the thumb is centred by construction */
     .switch-track {
+        --track-w: 44px;
+        --track-h: 24px;
+        --border: 2px;
+        --thumb: 16px;
+        --inset: 2px;
+        --inner-w: calc(var(--track-w) - 2 * var(--border));
+        --travel: calc(var(--inner-w) - var(--thumb) - 2 * var(--inset));
+
+        box-sizing: border-box;
         position: relative;
         flex: 0 0 auto;
-        width: 40px;
-        height: 22px;
-        border: 2px solid var(--text);
+        width: var(--track-w);
+        height: var(--track-h);
+        border: var(--border) solid var(--text);
         border-radius: 999px;
-        transition: background-color 0.2s ease;
+        background-color: color-mix(in srgb, var(--text) 15%, transparent);
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease;
     }
 
     .switch-track.on {
@@ -43,18 +56,35 @@
     }
 
     .switch-thumb {
+        box-sizing: border-box;
         position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 14px;
-        height: 14px;
+        top: var(--inset);
+        left: var(--inset);
+        width: var(--thumb);
+        height: var(--thumb);
         border-radius: 50%;
         background-color: var(--text);
-        transition: transform 0.2s ease;
+        box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 40%, transparent);
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
     }
 
     .switch-track.on .switch-thumb {
         background-color: var(--alt-bg);
-        transform: translateX(18px);
+        transform: translateX(var(--travel));
+    }
+
+    .switch:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+        border-radius: 999px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .switch-track,
+        .switch-thumb {
+            transition: none;
+        }
     }
 </style>
