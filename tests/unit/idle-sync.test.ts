@@ -194,6 +194,36 @@ describe('Stat training hands over to Research', () => {
 		expect(game.trainingPause).toBeNull();
 	});
 
+	it('reports the stop, not the goal, when the crossing cycle cannot restart', () => {
+		const game = trainingGame({
+			strength: ADVENTURE_STAT_REQUIREMENT - 1,
+			strengthExp: 1e6
+		});
+		game.startIdleAction('studying', 'study-athletics');
+		game.exp = 0; // can't pay for the next session
+
+		completeCycle(game, 'study-athletics');
+
+		expect(game.stats.strength).toBeGreaterThanOrEqual(ADVENTURE_STAT_REQUIREMENT);
+		expect(game.studyingActions['study-athletics'].isActive).toBe(false);
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		expect(game.trainingPause).toEqual({ stat: 'strength', reason: 'unaffordable' });
+	});
+
+	it('does not let a goal notice overwrite an unacknowledged stop', () => {
+		const game = trainingGame({
+			strength: ADVENTURE_STAT_REQUIREMENT - 1,
+			strengthExp: 1e6
+		});
+		game.startIdleAction('studying', 'study-athletics');
+		game.trainingPause = { stat: 'agility', reason: 'cap' };
+
+		completeCycle(game, 'study-athletics');
+
+		expect(game.studyingActions['study-athletics'].isActive).toBe(true);
+		expect(game.trainingPause).toEqual({ stat: 'agility', reason: 'cap' });
+	});
+
 	it('sets the marker, and clears it via clearTrainingPause or a training start', () => {
 		const game = trainingGame({ strength: 15 });
 		expect(game.trainingPause).toBeNull();

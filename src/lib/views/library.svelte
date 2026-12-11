@@ -4,6 +4,7 @@
     import { formatNumber, formatDuration, formatCompact } from '$lib/utils/format';
     import { onDestroy } from 'svelte';
     import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
+    import type { TrainingPauseReason } from '$lib/managers/idle-action-manager';
 
     export let game: Game;
 
@@ -11,7 +12,7 @@
     onDestroy(() => game.clearTrainingPause());
 
     // 'goal' has no pause text: the persistent goal badge on the card covers it
-    const pauseText = { unaffordable: "paused: can't afford", cap: 'paused: at cap' };
+    const pauseText: Record<Exclude<TrainingPauseReason, 'goal'>, string> = { unaffordable: "paused: can't afford", cap: 'paused: at cap' };
 
     function startAction(actionId: string) {
         game.startIdleAction('studying', actionId);
