@@ -11,7 +11,6 @@
     import { onMount } from 'svelte';
 
     import type { Config } from '$lib/config';
-    import { HOLD_CLICK_INTERVAL_MS } from '$lib/constants/game';
     import type { Game } from '$lib/game';
     import {
         createHoldTipState,
@@ -37,6 +36,8 @@
     let nextFloatId = 0;
     let critTimer: ReturnType<typeof setTimeout> | null = null;
     let holdState = $state<HoldState>('idle');
+    // Bumped per auto-click; re-keys the icon so its one-shot tick restarts each time.
+    let autoClickCount = $state(0);
 
     // Hold tip (design 0003). Runtime state is lazy so it resumes from hints loaded after mount.
     let tipState: HoldTipState | null = null;
@@ -86,6 +87,7 @@
 
         // Auto-clicks fire while the hold is 'active'; everything else is a real tap.
         if (holdState !== 'active') sendTip({ type: 'tap', at: Date.now() });
+        else autoClickCount++;
 
         let clickValue = game.getClickValue();
 
@@ -166,10 +168,11 @@
                 {/if}
                 <div class="item">
                     <div class="icon-wrap">
-                        <svg class="hold-ring" class:charging={holdState === 'charging'} class:active={holdState === 'active'} style="--hold-ms: {HOLD_CLICK_INTERVAL_MS}ms" viewBox="0 0 80 80" aria-hidden="true">
-                            <circle cx="40" cy="40" r="36" pathLength="100" />
-                        </svg>
-                        <MousePointer size={48}/>
+                        {#key autoClickCount}
+                            <span class="icon" class:tick={autoClickCount > 0}>
+                                <MousePointer size={48}/>
+                            </span>
+                        {/key}
                         {#each critFloats as f (f.id)}
                             <div class="crit-float" onanimationend={() => removeFloat(f.id)}>{f.text}</div>
                         {/each}
@@ -257,15 +260,31 @@
         justify-content: center;
         text-align: center;
         gap: 0.5rem;
+    }
+
+    /* Press feel lives on the icon only, so the status text never shrinks or shifts. */
+    .icon {
+        display: flex;
         transition: scale 0.1s;
     }
 
-    .item:hover {
+    .item:hover .icon {
         scale: 1.05;
     }
 
-    .item:active {
+    .item:active .icon {
         scale: 0.95;
+    }
+
+    /* One-shot per auto-click (re-keyed), uses transform so it composes with the press scale. */
+    .icon.tick {
+        animation: iconTick 150ms ease-out;
+    }
+
+    @keyframes iconTick {
+        0% { transform: scale(1); }
+        40% { transform: scale(0.9); }
+        100% { transform: scale(1); }
     }
 
     .click-text {
@@ -319,48 +338,6 @@
         height: 80px;
     }
 
-    /* Hold ring: neutral var(--text) because green means "you can act here"
-       and this is feedback, not a cue. Fills while charging, solid once auto-clicking. */
-    .hold-ring {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        transform: rotate(-90deg);
-        pointer-events: none;
-        opacity: 0;
-    }
-
-    .hold-ring circle {
-        fill: none;
-        stroke: var(--text);
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-dasharray: 100;
-        stroke-dashoffset: 100;
-    }
-
-    .hold-ring.charging {
-        opacity: 1;
-    }
-
-    .hold-ring.charging circle {
-        animation: holdFill var(--hold-ms) linear forwards;
-    }
-
-    .hold-ring.active {
-        opacity: 1;
-    }
-
-    .hold-ring.active circle {
-        stroke-dashoffset: 0;
-    }
-
-    @keyframes holdFill {
-        from { stroke-dashoffset: 100; }
-        to { stroke-dashoffset: 0; }
-    }
-
     .crit-float {
         position: absolute;
         top: 0;
@@ -379,9 +356,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .hold-ring.charging circle {
+        .icon.tick {
             animation: none;
-            stroke-dashoffset: 0;
         }
 
         .crit-float {
