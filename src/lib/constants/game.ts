@@ -5,6 +5,12 @@
  * Centralizing these values makes game balance tuning easier and documents intent.
  */
 
+/**
+ * Interval between auto-clicks while Practice is held (200ms = 5 clicks/s).
+ * A fixed cap so holding can't outscale idle income; see design/decisions/0003.
+ */
+export const HOLD_CLICK_INTERVAL_MS = 200;
+
 // ============================================================================
 // PROGRESSION UNLOCKS
 // ============================================================================
@@ -157,3 +163,25 @@ export const MEDITATION_DISASSOCIATE_COST = 100;
 // ============================================================================
 // NOTE: All upgrade costs, multipliers, and max levels are now defined in
 // src/lib/config/upgrades.yaml for easier game balance tuning
+
+// ============================================================================
+// PRESS-AND-HOLD TIP (design/decisions/0003-ui-cue-vocabulary.md)
+// ============================================================================
+
+/** Taps on Practice before the "hold for steady practice" tip appears */
+export const HOLD_TIP_TAP_THRESHOLD = 25;
+
+/** Tapping faster than this many taps per second counts toward the sustained-rate trigger */
+export const HOLD_TIP_MIN_TAPS_PER_SECOND = 2;
+
+/** How long (ms) the player must keep tapping faster than the rate above to trigger the tip */
+export const HOLD_TIP_RATE_DURATION_MS = 10000;
+
+/** A single hold at least this long (ms) retires the tip for good */
+export const HOLD_LEARNED_MIN_MS = 1000;
+
+/** The tip is "ignored" if it stays visible this long (ms) without a qualifying hold */
+export const HOLD_TIP_IGNORE_MS = 30000;
+
+/** Maximum times the tip is ever shown (first trigger, then once after the next level-up) */
+export const HOLD_TIP_MAX_SHOWS = 2;

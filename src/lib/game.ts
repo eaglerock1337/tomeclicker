@@ -47,6 +47,7 @@ import { loadStoryEntries } from './data/story-loader';
 
 // Re-export Upgrade type for external use
 export type { Upgrade } from './managers/upgrade-manager';
+import type { MenuView } from './types';
 import {
 	GAME_TICK_RATE,
 	BASE_CRIT_DAMAGE,
@@ -975,6 +976,32 @@ export class Game {
 	 */
 	showAdventure(): boolean {
 		return this.level >= 4;
+	}
+
+	/**
+	 * Whether all four physical stats meet the adventure requirement
+	 */
+	private adventureStatsMet(): boolean {
+		return (
+			this.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
+			this.stats.endurance >= ADVENTURE_STAT_REQUIREMENT
+		);
+	}
+
+	/**
+	 * The one page the UI should nudge toward ("next goal" cue, design 0003).
+	 * Derived purely from game state, so nothing extra is saved.
+	 * Adventure is the goal from when it appears until the stat requirement is
+	 * met (then it is actionable/green) or Adventure Mode is unlocked.
+	 * @returns A menu id, or null when there is no goal
+	 */
+	nextGoal(): MenuView | null {
+		if (this.showAdventure() && !this.adventureModeUnlocked && !this.adventureStatsMet()) {
+			return 'adventure';
+		}
+		return null;
 	}
 
 	/**
