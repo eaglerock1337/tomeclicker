@@ -43,7 +43,7 @@
     // Force re-evaluation by accessing game properties directly
     $: hasUnreadJournalEntries = game && game.exp >= 0 && game.getUnreadStoryCount() > 0;
 
-    // Check if name change is blocking progression (red badge)
+    // Check if name change is blocking progression (yellow badge: needs attention)
     // When adventure is unlocked but name hasn't been set, it's blocking story progression
     // Force re-evaluation by accessing game properties directly
     $: isNameChangeBlocking = game && game.exp >= 0 &&
@@ -51,7 +51,7 @@
         game.nameChangeUnlocked &&
         !game.nameChanged;
 
-    // Check if name change is available but not blocking (blue badge)
+    // Check if name change is available but not blocking (blue badge: new to read)
     // Force re-evaluation by accessing game properties directly
     $: hasNameChangeOpportunity = game && game.exp >= 0 &&
         game.nameChangeUnlocked &&
@@ -78,13 +78,18 @@
         <span>{game.menu}</span>
     </div>
     <div class="menu">
-        <button on:click="{() => game.menu = 'practice'}">
-            <p class:red="{game.menu === 'practice'}"><MousePointer size={24}/></p>
+        <button
+            class:current="{game.menu === 'practice'}"
+            aria-current="{game.menu === 'practice' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'practice'}">
+            <p><MousePointer size={24}/></p>
         </button>
         {#if game.showUpgrades()}
-            <button on:click="{() => game.menu = 'upgrades'}">
+            <button
+            class:current="{game.menu === 'upgrades'}"
+            aria-current="{game.menu === 'upgrades' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'upgrades'}">
                 <p
-                    class:red="{game.menu === 'upgrades'}"
                     class:green="{game.menu !== 'upgrades' && hasAvailableUpgrades}"
                 >
                     <TrendingUp size={24}/>
@@ -92,9 +97,11 @@
             </button>
         {/if}
         {#if game.showTraining()}
-            <button on:click="{() => game.menu = 'library'}">
+            <button
+            class:current="{game.menu === 'library'}"
+            aria-current="{game.menu === 'library' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'library'}">
                 <p
-                    class:red="{game.menu === 'library'}"
                     class:green="{game.menu !== 'library' && nudgeStatTraining}"
                 >
                     <Library size={24}/>
@@ -105,22 +112,30 @@
             </button>
         {/if}
         {#if game.showMeditation()}
-            <button on:click="{() => game.menu = 'meditation'}">
-                <p class:red="{game.menu === 'meditation'}"><Brain size={24}/></p>
+            <button
+            class:current="{game.menu === 'meditation'}"
+            aria-current="{game.menu === 'meditation' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'meditation'}">
+                <p><Brain size={24}/></p>
             </button>
         {/if}
         {#if game.showAdventure()}
-            <button on:click="{() => { game.menu = 'adventure'; game.adventureViewed = true; }}">
+            <button
+            class:current="{game.menu === 'adventure'}"
+            aria-current="{game.menu === 'adventure' ? 'page' : undefined}"
+            on:click="{() => { game.menu = 'adventure'; game.adventureViewed = true; }}">
                 <p
-                    class:red="{game.menu === 'adventure'}"
                     class:green="{game.menu !== 'adventure' && (isAdventureReadyToProgress || adventureNew)}"
                 >
                     <Compass size={24}/>
                 </p>
             </button>
         {/if}
-        <button on:click="{() => game.menu = 'journal'}">
-            <p class:red="{game.menu === 'journal'}">
+        <button
+            class:current="{game.menu === 'journal'}"
+            aria-current="{game.menu === 'journal' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'journal'}">
+            <p>
                 <Book size={24}/>
                 {#if hasUnreadJournalEntries}
                     <span class="notification-badge journal-badge">{game.getUnreadStoryCount()}</span>
@@ -128,27 +143,39 @@
             </p>
         </button>
         <!-- Temporarily hidden until fleshed out
-        <button on:click="{() => game.menu = 'help'}">
-            <p class:red="{game.menu === 'help'}"><HelpCircle size={24}/></p>
+        <button
+            class:current="{game.menu === 'help'}"
+            aria-current="{game.menu === 'help' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'help'}">
+            <p><HelpCircle size={24}/></p>
         </button>
         -->
         {#if game.showStats()}
-            <button on:click="{() => game.menu = 'stats'}">
-                <p class:red="{game.menu === 'stats'}"><BarChart3 size={24}/></p>
+            <button
+            class:current="{game.menu === 'stats'}"
+            aria-current="{game.menu === 'stats' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'stats'}">
+                <p><BarChart3 size={24}/></p>
             </button>
         {/if}
-        <button on:click="{() => game.menu = 'settings'}">
-            <p class:red="{game.menu === 'settings'}">
+        <button
+            class:current="{game.menu === 'settings'}"
+            aria-current="{game.menu === 'settings' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'settings'}">
+            <p>
                 <Settings size={24}/>
                 {#if isNameChangeBlocking}
                     <span class="notification-badge">!</span>
                 {:else if hasNameChangeOpportunity}
-                    <span class="notification-badge">!</span>
+                    <span class="notification-badge new-badge">!</span>
                 {/if}
             </p>
         </button>
-        <button on:click="{() => game.menu = 'about'}">
-            <p class:red="{game.menu === 'about'}"><Info size={24}/></p>
+        <button
+            class:current="{game.menu === 'about'}"
+            aria-current="{game.menu === 'about' ? 'page' : undefined}"
+            on:click="{() => game.menu = 'about'}">
+            <p><Info size={24}/></p>
         </button>
     </div>
 </div>
@@ -217,10 +244,21 @@
         position: relative;
     }
 
-    .red {
-        color: var(--red);
-        font-weight: 700;
-        transition: color 1s cubic-bezier(0,.5,0,1), background-color 1s cubic-bezier(0,.5,0,1);
+    /* Neutral "you are here" marker: bar + aria-current, no cue colour. Instant, not the 1s theme fade. */
+    .menu button.current {
+        position: relative;
+        transition: none;
+    }
+
+    .menu button.current::after {
+        content: '';
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        bottom: 1px;
+        height: 3px;
+        border-radius: 2px;
+        background-color: var(--text);
     }
 
     .green {
@@ -246,9 +284,11 @@
         border: 2px solid var(--bg);
     }
 
-    .journal-badge {
+    /* Blue = something new to read (journal entries, name-change opportunity) */
+    .journal-badge,
+    .new-badge {
         background-color: var(--blue);
-        color: white;
+        color: var(--bg);
     }
 
 </style>
