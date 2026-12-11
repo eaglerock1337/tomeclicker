@@ -1,3 +1,13 @@
+## [0.4.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.0...v0.4.1) (2026-12-11)
+
+### Bug Fixes
+
+- **about:** link SvelteKit and the Boi Squad in the credits ([0b853cc](https://github.com/eaglerock1337/tomeclicker/commit/0b853ccd132d9fa10de7a0fafdd3cc5409a136a0))
+- keep training past the adventure goal, plus nav and upgrade fixes ([381df73](https://github.com/eaglerock1337/tomeclicker/commit/381df738397e731b3cce048a79c8bc3dcc494b9b))
+- **library:** stop reasons outrank the goal notice; reset adventure highlight ([c3cec5a](https://github.com/eaglerock1337/tomeclicker/commit/c3cec5a9b92ffeb205dac244b9683ed56f19b441))
+- **upgrades:** show the locked Studying category and its unlock condition ([4201b9b](https://github.com/eaglerock1337/tomeclicker/commit/4201b9b220b626f01c72c50e14068c23643be5cb))
+- **upgrades:** show the Studying unlock condition on mobile too ([6243535](https://github.com/eaglerock1337/tomeclicker/commit/62435351f81cba3fa79fabaad63febe3e1cb91a9))
+
 # [0.4.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.3.0...v0.4.0) (2026-12-11)
 
 ### Bug Fixes
