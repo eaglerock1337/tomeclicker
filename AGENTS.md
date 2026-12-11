@@ -117,9 +117,12 @@ Shared workflow skills live in `.agents/skills/` (symlinked into
 
 - **Preview**: GitHub Pages, deployed by `test-and-deploy-preview.yml` for PRs
   labelled `preview`. This is the testing target for now.
-- **Production**: `tomeclicker.marks.dev`, Docker image → ArgoCD on the old
-  marks.dev cluster. **Paused**: its deploy credentials have expired and it
-  moves to the new HLC cluster. Don't try to fix prod deploys from this repo.
+- **Production**: `tomeclicker.marks.dev` on HLC mk2. `build-and-deploy-prod.yml`
+  pushes the Docker image and commits the new tag to `happy-little-cloud`.
+  ArgoCD then pulls both without credentials, since the image and repos are
+  public. The only secrets are the push side: `DOCKER_TOKEN` and
+  `HLC_GITHUB_TOKEN` (regenerated 2026-12-11, not yet tested end to end).
+  HLC mk3 is expected to pull the same way.
 
 ## Related repos
 
