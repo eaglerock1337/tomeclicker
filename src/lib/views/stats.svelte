@@ -158,7 +158,7 @@
                             {:else if stat.available && !stat.atCap}
                                 <div class="progress-bar" style="width: {Math.min(100, (stat.currentExp / stat.requiredExp) * 100)}%; background-color: {stat.color}"></div>
                             {:else if stat.atCap}
-                                <div class="progress-bar" style="width: 100%; background-color: var(--yellow)"></div>
+                                <div class="progress-bar" style="width: 100%; background-color: {stat.color}; opacity: 0.55;"></div>
                             {:else}
                                 <div class="progress-bar" style="width: 0%; background-color: var(--text)"></div>
                             {/if}
@@ -273,8 +273,9 @@
     }
 
     .info-value.level {
-        color: var(--yellow);
-        font-size: 1rem;
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 800;
     }
 
     /* RPG Stats Section - Dense single column */
@@ -358,7 +359,7 @@
 
     .progress-bar {
         height: 100%;
-        background: var(--green);
+        background: var(--text);
         transition: width 0.3s ease;
     }
 
@@ -380,9 +381,9 @@
     }
 
     .progress-text.capped-text {
-        color: var(--yellow);
+        color: var(--text);
         opacity: 0.9;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .progress-cost {
@@ -417,9 +418,9 @@
     }
 
     .rate-value {
-        color: var(--green);
-        font-size: 0.9rem;
-        font-weight: 700;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 800;
     }
 
     /* Upgrades Section - Compact list */
