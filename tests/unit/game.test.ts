@@ -1262,3 +1262,20 @@ describe('adventureViewed (Adventure nav highlight, not saved)', () => {
 		expect(game.adventureViewed).toBe(false);
 	});
 });
+
+describe('getUnlockedStatCount (Studying upgrades teaser)', () => {
+	it('counts physical stats at level 1+', () => {
+		expect(new GameBuilder().build().getUnlockedStatCount()).toBe(0);
+		const game = new GameBuilder().withStats({ strength: 3, agility: 1 }).build();
+		expect(game.getUnlockedStatCount()).toBe(2);
+		expect(game.areAllStatsUnlocked()).toBe(false);
+	});
+
+	it('reaches 4 exactly when all stats are unlocked', () => {
+		const game = new GameBuilder()
+			.withStats({ strength: 1, agility: 1, willpower: 1, endurance: 1 })
+			.build();
+		expect(game.getUnlockedStatCount()).toBe(4);
+		expect(game.areAllStatsUnlocked()).toBe(true);
+	});
+});
