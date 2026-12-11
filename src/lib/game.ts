@@ -696,6 +696,34 @@ export class Game {
 	}
 
 	/**
+	 * Whether a study action cannot be started right now: the character EXP
+	 * cost is unaffordable or the trained stat is at its cap. Research is free.
+	 * @param actionId - ID of the study action
+	 * @returns True if starting it is not possible
+	 */
+	isStudyUnstartable(actionId: string): boolean {
+		const action = this.studyingActions[actionId];
+		if (!action?.trainsStat) return false;
+		const stat = action.trainsStat;
+		return (
+			this.exp < this.getStatStudyingCost(stat) || this.stats[stat] >= this.getMaxStatLevel(stat)
+		);
+	}
+
+	/**
+	 * Whether a study action is running but stalled at the end of its bar
+	 * because it cannot be paid for or is capped (Library "blocked-active" card).
+	 * @param actionId - ID of the study action
+	 * @returns True if active, (nearly) full, and unstartable
+	 */
+	isStudyBlocked(actionId: string): boolean {
+		const action = this.studyingActions[actionId];
+		return (
+			!!action && action.isActive && action.progress >= 0.99 && this.isStudyUnstartable(actionId)
+		);
+	}
+
+	/**
 	 * Whether the Library has an unacknowledged notice (see trainingPause):
 	 * training handed over to Research, or a stat reached the adventure goal
 	 * Used for navbar notification

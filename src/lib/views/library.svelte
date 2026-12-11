@@ -33,8 +33,7 @@
     let firstEval = true;
     $: {
         for (const a of availableActions) {
-            const blocked = a.isActive && a.progress >= 0.99 &&
-                (a.id === 'study-research' ? false : (a.trainsStat ? (game.exp < game.getStatStudyingCost(a.trainsStat) || game.stats[a.trainsStat] >= game.getMaxStatLevel(a.trainsStat)) : false));
+            const blocked = game.isStudyBlocked(a.id);
             if (!blocked) pulseCard[a.id] = false;
             else if (!wasBlocked[a.id] && !firstEval) pulseCard[a.id] = true;
             wasBlocked[a.id] = blocked;
@@ -61,16 +60,17 @@
             {@const statLevel = action.trainsStat ? game.stats[action.trainsStat] : 0}
             {@const maxStatLevel = action.trainsStat ? game.getMaxStatLevel(action.trainsStat) : 0}
             {@const atCap = action.trainsStat ? statLevel >= maxStatLevel : false}
-            {@const isBlocked = isActive && progress >= 0.99 && (!canAfford || atCap)}
+            {@const isBlocked = game.isStudyBlocked(action.id)}
+            {@const unstartable = game.isStudyUnstartable(action.id)}
 
             <button
                 class="action-card"
                 class:active={isActive && !isBlocked}
                 class:blocked-active={isBlocked}
                 class:pulse={isBlocked && pulseCard[action.id]}
-                class:blocked={(!canAfford || atCap) && !isActive}
+                class:blocked={unstartable && !isActive}
                 on:click={() => startAction(action.id)}
-                disabled={isActive || !canAfford || atCap}
+                disabled={isActive || unstartable}
             >
                 <div class="action-header">
                     <div class="action-name">

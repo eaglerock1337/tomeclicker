@@ -1328,3 +1328,56 @@ describe('Game.nextGoal', () => {
 		expect(game.nextGoal()).toBeNull();
 	});
 });
+
+describe('study blocked state', () => {
+	const cost = (g: Game) => g.getStatStudyingCost('strength');
+
+	it('research is never unstartable or blocked', () => {
+		const game = new GameBuilder().withExp(0).build();
+		const research = game.studyingActions['study-research'];
+		research.isActive = true;
+		research.progress = 1;
+		expect(game.isStudyUnstartable('study-research')).toBe(false);
+		expect(game.isStudyBlocked('study-research')).toBe(false);
+	});
+
+	it('unknown action is not blocked', () => {
+		const game = createTestGame();
+		expect(game.isStudyUnstartable('nope')).toBe(false);
+		expect(game.isStudyBlocked('nope')).toBe(false);
+	});
+
+	it('is unstartable when EXP is below the stat cost, but not blocked while idle', () => {
+		const game = new GameBuilder().withLevel(5).withExp(0).build();
+		expect(game.isStudyUnstartable('study-athletics')).toBe(true);
+		expect(game.isStudyBlocked('study-athletics')).toBe(false);
+	});
+
+	it('is startable when EXP covers the cost', () => {
+		const game = new GameBuilder().withLevel(5).build();
+		game.exp = cost(game);
+		expect(game.isStudyUnstartable('study-athletics')).toBe(false);
+	});
+
+	it('is blocked only when active, full and unaffordable', () => {
+		const game = new GameBuilder().withLevel(5).withExp(0).build();
+		const action = game.studyingActions['study-athletics'];
+		action.isActive = true;
+		action.progress = 0.5;
+		expect(game.isStudyBlocked('study-athletics')).toBe(false);
+		action.progress = 0.99;
+		expect(game.isStudyBlocked('study-athletics')).toBe(true);
+		game.exp = cost(game);
+		expect(game.isStudyBlocked('study-athletics')).toBe(false);
+	});
+
+	it('is unstartable and blocked at the stat cap even with plentiful EXP', () => {
+		const game = new GameBuilder().withLevel(5).withRichState().build();
+		game.setStats({ ...game.stats, strength: game.getMaxStatLevel('strength') });
+		const action = game.studyingActions['study-athletics'];
+		action.isActive = true;
+		action.progress = 1;
+		expect(game.isStudyUnstartable('study-athletics')).toBe(true);
+		expect(game.isStudyBlocked('study-athletics')).toBe(true);
+	});
+});
