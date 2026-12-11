@@ -1197,3 +1197,52 @@ describe('Game', () => {
 		});
 	});
 });
+
+describe('hasAvailableUpgrades (navbar badge)', () => {
+	// Isolate upgrade purchasability from level-up affordability
+	function richGame(stats: {
+		strength: number;
+		agility: number;
+		willpower: number;
+		endurance: number;
+	}) {
+		const game = new GameBuilder().withLevel(99).withExp(1e30).withStats(stats).build();
+		vi.spyOn(game, 'canLevelUp').mockReturnValue(false);
+		return game;
+	}
+	const noStats = { strength: 0, agility: 0, willpower: 0, endurance: 0 };
+	const allStats = { strength: 1, agility: 1, willpower: 1, endurance: 1 };
+
+	it('is true when level up is affordable', () => {
+		const game = richGame(noStats);
+		vi.mocked(game.canLevelUp).mockReturnValue(true);
+		for (const u of Object.values(game.upgrades)) u.currentLevel = u.maxLevel;
+		expect(game.hasAvailableUpgrades()).toBe(true);
+	});
+
+	it('is false when every affordable upgrade is maxed', () => {
+		const game = richGame(allStats);
+		for (const u of Object.values(game.upgrades)) u.currentLevel = u.maxLevel;
+		expect(game.hasAvailableUpgrades()).toBe(false);
+	});
+
+	it('is false when nothing is affordable', () => {
+		const game = richGame(allStats);
+		game.exp = 0;
+		expect(game.hasAvailableUpgrades()).toBe(false);
+	});
+
+	it('ignores Studying upgrades until all stats are unlocked', () => {
+		const game = richGame(noStats);
+		for (const u of Object.values(game.upgrades)) {
+			if (u.category !== 'studying') u.currentLevel = u.maxLevel;
+		}
+		expect(game.hasAvailableUpgrades()).toBe(false);
+
+		const unlocked = richGame(allStats);
+		for (const u of Object.values(unlocked.upgrades)) {
+			if (u.category !== 'studying') u.currentLevel = u.maxLevel;
+		}
+		expect(unlocked.hasAvailableUpgrades()).toBe(true);
+	});
+});

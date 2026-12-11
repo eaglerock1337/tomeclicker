@@ -3,13 +3,15 @@
     import ViewLayout from '$lib/components/ViewLayout.svelte';
     import { formatNumber, formatDuration, formatCompact } from '$lib/utils/format';
     import { onDestroy } from 'svelte';
+    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
 
     export let game: Game;
 
     // The nav badge flags an auto-paused stat until the player has been here to see why
     onDestroy(() => game.clearTrainingPause());
 
-    const pauseText = { unaffordable: "paused: can't afford", cap: 'paused: at cap', goal: 'goal reached' };
+    // 'goal' has no pause text: the persistent goal badge on the card covers it
+    const pauseText = { unaffordable: "paused: can't afford", cap: 'paused: at cap' };
 
     function startAction(actionId: string) {
         game.startIdleAction('studying', actionId);
@@ -58,8 +60,11 @@
                         {#if action.id === 'study-research' && game.isFocused()}
                             <span class="focused-badge" title="Research pays {game.getIdleFocusUpgrade()?.effectValue ?? 2}× while you're not practising">Focused</span>
                         {/if}
-                        {#if action.trainsStat && game.trainingPause?.stat === action.trainsStat}
+                        {#if action.trainsStat && game.trainingPause?.stat === action.trainsStat && game.trainingPause.reason !== 'goal'}
                             <span class="focused-badge pause-badge">{pauseText[game.trainingPause.reason]}</span>
+                        {/if}
+                        {#if action.trainsStat && !game.adventureModeUnlocked && statLevel >= ADVENTURE_STAT_REQUIREMENT}
+                            <span class="focused-badge goal-badge" title="This stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). Training past it still helps."><span class="goal-dot" aria-hidden="true"></span>goal reached</span>
                         {/if}
                     </div>
                     {#if action.trainsStat && !game.isStatLocked(action.trainsStat)}
@@ -163,6 +168,17 @@
     .focused-badge.pause-badge {
         color: var(--yellow);
         cursor: default;
+    }
+
+    /* Pill stays currentColor for contrast on the filled active card; the dot carries the yellow */
+    .goal-dot {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.55em;
+        margin-right: 0.3em;
+        border-radius: 50%;
+        background-color: var(--yellow);
+        vertical-align: middle;
     }
 
     .focused-badge {

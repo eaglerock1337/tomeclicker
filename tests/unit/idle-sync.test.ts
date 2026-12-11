@@ -144,7 +144,7 @@ describe('Stat training hands over to Research', () => {
 		expect(game.trainingPause).toEqual({ stat: 'strength', reason: 'cap' });
 	});
 
-	it('stops at the adventure goal with adventure locked', () => {
+	it('keeps training at the adventure goal and flags it, with adventure locked', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: 1e6 // levels up on the next completion
@@ -154,9 +154,10 @@ describe('Stat training hands over to Research', () => {
 		completeCycle(game, 'study-athletics');
 
 		expect(game.stats.strength).toBeGreaterThanOrEqual(ADVENTURE_STAT_REQUIREMENT);
-		expect(game.studyingActions['study-athletics'].isActive).toBe(false);
-		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		expect(game.studyingActions['study-athletics'].isActive).toBe(true);
+		expect(game.studyingActions['study-research'].isActive).toBe(false);
 		expect(game.trainingPause).toEqual({ stat: 'strength', reason: 'goal' });
+		expect(game.hasBlockedStudying()).toBe(true);
 	});
 
 	it('keeps training past the goal when adventure is unlocked', () => {
@@ -174,7 +175,7 @@ describe('Stat training hands over to Research', () => {
 		expect(game.trainingPause).toBeNull();
 	});
 
-	it('does not stop again when the player restarts training past the goal', () => {
+	it('flags the goal only on the crossing', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: 1e6
@@ -183,8 +184,8 @@ describe('Stat training hands over to Research', () => {
 		completeCycle(game, 'study-athletics');
 		expect(game.trainingPause?.reason).toBe('goal');
 
-		// Player restarts training; the stat is already past the goal
-		game.startIdleAction('studying', 'study-athletics');
+		// Player opens the Library (clears the notice); training is still running
+		game.clearTrainingPause();
 		const levelAfterGoal = game.stats.strength;
 		completeCycle(game, 'study-athletics');
 
@@ -334,7 +335,7 @@ describe('getAffordableSpecialUpgrade', () => {
 	});
 });
 
-describe('Goal stop on the final crossing', () => {
+describe('Goal notice on the final crossing', () => {
 	beforeEach(() => vi.useFakeTimers());
 	afterEach(() => vi.useRealTimers());
 
@@ -376,7 +377,7 @@ describe('Goal stop on the final crossing', () => {
 		const [result] = manager.updateIdleActions();
 
 		expect(result.trainingPause).toEqual({ stat: 'strength', reason: 'goal' });
-		expect(manager.getStudyingAction('study-athletics')!.isActive).toBe(false);
-		expect(manager.getStudyingAction('study-research')!.isActive).toBe(true);
+		expect(manager.getStudyingAction('study-athletics')!.isActive).toBe(true);
+		expect(manager.getStudyingAction('study-research')!.isActive).toBe(false);
 	});
 });

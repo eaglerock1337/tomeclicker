@@ -35,7 +35,19 @@ Single source of project status. Vision: [OUTLINE.md](OUTLINE.md). Decisions:
    milestone, so pacing targets become tests.
 4. **0004 Svelte 5 runes migration.** Decide whether it comes before or after the next big views.
 5. **0005 Adventure and combat v1 → 0006 Equipment → 0007 Retreat / Knowledge.**
-6. **Big numbers.** Decide when plain JS numbers stop being enough (see
+6. **Save migration machinery (with the first save migration, before 1.0).**
+   There is no versioned migration pipeline today. Workarounds are logged in
+   [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
+   that first migration. Scope:
+   - a schema version
+   - ordered `vN → vN+1` steps, each with a fixture-save test
+   - a backup of the pre-migration save in localStorage, so a failed
+     migration can roll back
+
+   It ships in a minor release (operator, 2026-12-11), and running it pre-1.0
+   proves the path on real player saves.
+
+7. **Big numbers.** Decide when plain JS numbers stop being enough (see
    AD's break_infinity.js in [reference](reference/antimatter-dimensions.md)).
 
 ## Later

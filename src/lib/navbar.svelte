@@ -30,13 +30,7 @@
 
     // Check if any unlocked upgrades are affordable or level up is available
     // Force re-evaluation by accessing game properties directly
-    $: hasAvailableUpgrades = game && game.exp >= 0 && (
-        game.canLevelUp() ||
-        Object.values(game.upgrades).some(upgrade =>
-            (!upgrade.minLevel || upgrade.minLevel <= game.level) &&
-            game.canAffordUpgrade(upgrade.id)
-        )
-    );
+    $: hasAvailableUpgrades = game && game.exp >= 0 && game.hasAvailableUpgrades();
 
     // Check if active studying is blocked (at cap or can't afford)
     // Force re-evaluation by accessing game properties directly
@@ -73,6 +67,11 @@
         game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
         game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
         !game.adventureModeUnlocked;
+
+    // Adventure just appeared and hasn't been opened yet this session (green, like Study's nudge)
+    $: if (game.menu === 'adventure') game.adventureViewed = true;
+    $: adventureNew = game && game.exp >= 0 && game.showAdventure() &&
+        !game.adventureModeUnlocked && !game.adventureViewed;
 </script>
 
 <div class="navbar">
@@ -115,7 +114,7 @@
             <button on:click="{() => game.menu = 'adventure'}">
                 <p
                     class:red="{game.menu === 'adventure'}"
-                    class:green="{game.menu !== 'adventure' && isAdventureReadyToProgress}"
+                    class:green="{game.menu !== 'adventure' && (isAdventureReadyToProgress || adventureNew)}"
                 >
                     <Compass size={24}/>
                 </p>

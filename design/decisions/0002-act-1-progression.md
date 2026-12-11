@@ -147,6 +147,10 @@ The operator picked "variant D, but keep the study bump to 25":
   operator chose this over moving on to the next stat, to keep the choice
   manual. Both rules leave a transient "paused" marker; nothing new is
   saved.
+  **Superseded 2026-12-11 (operator):** players may train past 5 before
+  adventure, so crossing the goal no longer stops training. The Library card
+  shows a persistent "goal reached" badge, and the crossing raises the
+  transient Library nav notice once.
 
 Pacing (gamey-boi sim, minutes, foreground tab):
 
