@@ -162,7 +162,7 @@ studying-speed:
 
 studying-efficiency:
   id: studying-efficiency
-  name: Pneumonic Devices
+  name: Mnemonic Devices
   description: Makes studying more efficient by using less EXP
   effect: '-1% study cost per level'
   baseCost: 3000
