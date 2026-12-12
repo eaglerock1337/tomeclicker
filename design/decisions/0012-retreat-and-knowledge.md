@@ -25,10 +25,9 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
   replay it.
 - Goal: KP is a meaningful choice early (a few strong picks) and stays
   interesting as costs rise.
-- Non-goal: KP scaling by run depth. The operator deferred it to later
-  in the game; early KP is flat.
-- Non-goal: achievements (their own doc), and Tome-related KP spending
-  (Act III).
+- Goal (operator, 2026-12-12, replaces "early KP is flat"): **KP starts
+  as a precious few per retreat and scales up over time.**
+- Non-goal: achievements (their own doc). The Tomes cost no KP (§4).
 
 ## Prior art
 
@@ -463,6 +462,41 @@ gap; the fix has to change the cost growth itself.**
   so that non-goal should go.
 - The Muscle Memory node (Collector) starts re-found items at up to 50% of
   their ceiling. That softens 0006 §5's level reset.
+
+### 11. Operator responses to §10 (2026-12-12)
+
+- **Hindsight: yes in spirit, but milder.** A passive effect of KP lowers
+  the level-cost multiplier, but **not as far as ×33**. Closing the ×100
+  gap is meant to take **all the systems together**: Hindsight, the KP
+  multiplier, tree nodes, gear, jewelry, the bestiary and achievements.
+  Each one contributes part of it.
+- **KP starts as a precious few and scales up** (the Goals line above).
+- **Item EXP: the player either focuses one item, which gets most of the
+  EXP, or spreads it evenly.**
+- **Muscle Memory is dropped.** Item ceilings never go down, and item
+  mastery (drops past 100, 0006 §5) raises the starting level instead.
+- **The tree's scale is far bigger than §10:** each tree should reach
+  **thousands to tens of thousands of KP**, with costs ballooning the
+  way AD's Time Studies do.
+
+**AD Time Studies, read from the source** (`IvarK/AntimatterDimensionsSourceCode`,
+2026-12-12; details in [reference](../reference/antimatter-dimensions.md)):
+
+- Each study has a **fixed cost in Time Theorems (TT)**. The 58 priced
+  studies run from 1 TT (the first) through 2–15 TT in the early tree,
+  then 120–900 TT for the late ones. They total **12,517 TT**, but no one
+  owns them all at once: some are mutually exclusive.
+- **The ballooning is in the currency, not the study list.** TT are
+  bought with antimatter, where each costs ×1e20000 more; with Infinity
+  Points, ×1e100 more each; or with Eternity Points, ×2 more each.
+- **Exclusive choices**:
+  - a "dimension path" split (antimatter, infinity or time)
+  - 121/122/123 (active, passive or idle), mutually exclusive unless the
+    player has the later Space Theorems
+- What this suggests for TomeClicker: keep node prices as modest fixed
+  numbers, and let **KP income scale exponentially** with progress. The
+  late nodes then cost hundreds to thousands, and a full tree costs tens
+  of thousands.
 
 ## Alternatives considered
 
