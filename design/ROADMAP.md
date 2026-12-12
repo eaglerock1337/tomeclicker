@@ -24,9 +24,10 @@ doc; this page just tracks them.
 - [x] `lucide-svelte` replaced by `@lucide/svelte`; the GitHub glyph is kept locally
 - [x] CI and the Docker build on Node 22 (Node 20 is end of life)
 - [x] Unused `@anthropic-ai/claude-code` dependency removed; stale branches deleted
-- [ ] Format `.svelte` files with Prettier (the Svelte plugin was never loaded, so 18 files are unchecked). Before runes starts.
-- [ ] Lint TypeScript and Svelte files (today ESLint only checks plain JS). Before runes starts.
-- [ ] Coverage ratchet (operator, 2026-12-12): every PR keeps or raises coverage, and drops are allowed only with a stated reason (as with Vitest 5's stricter measurement: 79% of lines, was 87%). Thresholds start at today's numbers and only move up.
+- [x] `.svelte` files formatted and checked by Prettier (the Svelte plugin was never loaded)
+- [x] ESLint covers TypeScript and Svelte (typescript-eslint, eslint-plugin-svelte). Dead code it found is removed. 35 `any` warnings remain; don't add new ones.
+- [x] Coverage ratchet (operator, 2026-12-12): every PR keeps or raises coverage, and drops are allowed only with a stated reason (as with Vitest 5's stricter measurement: 79% of lines, was 87%). Floors in `vitest.config.ts` start at today's numbers and `npm run test:coverage` raises them automatically. If coverage stalls, make it the focus.
+- [ ] Make the CI coverage step blocking (it is `continue-on-error` today)
 - [ ] TypeScript 7, once SvelteKit and typescript-eslint support it
 
 ## Next

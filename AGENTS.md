@@ -49,7 +49,8 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
 
 - `npm run dev`: dev server. `npm run build` / `npm run preview`: static build.
 - `npm run validate`: `check` + `lint` + `test:run` + `build`. **This is the done-gate.**
-- `npm run format`: Prettier write. `npm run test:coverage`: coverage.
+- `npm run format`: Prettier write. `npm run test:coverage`: coverage. It also
+  raises the ratchet floors in `vitest.config.ts`; commit them. Coverage must not drop.
 
 ## Hard rules
 
@@ -124,7 +125,7 @@ Shared workflow skills live in `.agents/skills/` (symlinked into
   pushes the Docker image and commits the new tag to `happy-little-cloud`.
   ArgoCD then pulls both without credentials, since the image and repos are
   public. The only secrets are the push side: `DOCKER_TOKEN` and
-  `HLC_GITHUB_TOKEN` (regenerated 2026-12-11, not yet tested end to end).
+  `HLC_GITHUB_TOKEN` (regenerated 2026-12-11; first used end to end by the v0.7.0 deploy).
   HLC mk3 is expected to pull the same way.
 
 ## Related repos
