@@ -82,14 +82,18 @@
 		overflow-x: hidden;
 		-webkit-overflow-scrolling: touch;
 		box-sizing: border-box;
-		padding: 1.5rem 1rem;
+		/* Vars so .bottom-fade can cancel the padding it would otherwise sit inside */
+		--pad-y: 1.5rem;
+		--pad-x: 1rem;
+		padding: var(--pad-y) var(--pad-x);
 		transition:
 			color 1s cubic-bezier(0, 0.5, 0, 1),
 			background-color 1s cubic-bezier(0, 0.5, 0, 1);
 	}
 
 	.view-layout.no-padding {
-		padding: 0;
+		--pad-y: 0px;
+		--pad-x: 0px;
 	}
 
 	.view-title {
@@ -116,10 +120,12 @@
 	}
 
 	.bottom-fade {
+		/* Sticky insets are measured from the scroller's padding edge, so bottom: 0
+		   would leave a padding-high strip of content showing below the fade */
 		position: sticky;
-		bottom: 0;
+		bottom: calc(-1 * var(--pad-y));
 		height: 3rem;
-		margin-top: -3rem;
+		margin: -3rem calc(-1 * var(--pad-x)) 0;
 		background: linear-gradient(to bottom, transparent, var(--bg));
 		pointer-events: none;
 		opacity: 0;
@@ -144,7 +150,8 @@
 	/* Mobile responsive padding */
 	@media (max-width: 768px) {
 		.view-layout {
-			padding: 1rem 0.5rem;
+			--pad-y: 1rem;
+			--pad-x: 0.5rem;
 		}
 
 		h1.view-title {
