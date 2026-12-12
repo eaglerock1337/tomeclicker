@@ -31,4 +31,4 @@ accepted doc don't need one.
 | [0011](0011-svelte-5-runes.md)        | Svelte 5 runes migration, performance first | Accepted    |
 | [0012](0012-retreat-and-knowledge.md) | Retreat and knowledge                       | Draft       |
 | [0013](0013-meditation.md)            | Meditation                                  | Draft       |
-| [0014](0014-balance-simulator.md)     | Headless balance simulator                  | Draft       |
+| [0014](0014-balance-simulator.md)     | Headless balance simulator                  | Accepted    |

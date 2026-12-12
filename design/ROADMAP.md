@@ -33,9 +33,10 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
      prettier-plugin-svelte 4, js-yaml 5; semantic-release 25.
    - `npm audit`: 0 advisories in runtime dependencies. 24 remain in the
      semantic-release chain, with no upstream fix yet.
-   - Open: `lucide-svelte` is deprecated in favour of `@lucide/svelte`,
-     which dropped brand icons, so the About page's GitHub icon needs a
-     replacement (operator's call).
+   - Kept on purpose: `lucide-svelte` 0.544. It's deprecated in favour of
+     `@lucide/svelte`, which dropped brand icons. The operator wants the
+     current small GitHub glyph, not the official logo (2026-12-12).
+     Revisit if it gets a security advisory, or vendor that one SVG.
    - Open: TypeScript 7 is blocked by peer ranges (Kit 3 wants ^6,
      typescript-eslint < 6.1).
    - Follow-up: ESLint only checks plain JS today (Svelte and TS files
@@ -53,7 +54,7 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
    with extension points for adventure.
 
 3. **Gates before the parallel work:**
-   - accept 0014. Done: 0009 and 0011 (operator, 2026-12-12).
+   - Done: 0009, 0011 and 0014 accepted (operator, 2026-12-12).
    - the operator's checkpoint saves (~L2, L3 studying, L4–5 with
      adventure). They are 0011's performance fixtures and 0009's old-save
      fixtures.

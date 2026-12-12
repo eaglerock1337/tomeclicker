@@ -206,3 +206,8 @@ Studious Solitude, Patient Study.
   the 2026-12-10 answer of 4. Fifteen retreats then reach max level 20
   ([0006](0006-combat-ap-equipment.md) §1). Still open: what fills L5, so
   it isn't the empty level that round 2 found.
+  **Direction (operator, 2026-12-12), to be sized by gamey-boi's pacing:**
+  L4 → L5 is mostly training up to adventure and then its first levels.
+  Reaching L5 likely unlocks a few extra upgrades that carry the player a
+  little further before the first retreat. The stat cap at L5 is 20 or 25
+  (0006 §1 currently says 5 × level = 25); the operator is weighing which.

@@ -1,6 +1,6 @@
 # 0014: Headless balance simulator
 
-- **Status**: Draft (operator answers recorded 2026-12-12)
+- **Status**: Accepted (operator, 2026-12-12)
 - **Date**: 2026-12-12
 - **Scope**: a new `src/lib/sim/` module, `npm run sim`, `src/lib/game.ts`, `src/lib/views/practice.svelte`
   (click logic moves out), `src/lib/utils/calculations.ts`,
@@ -137,7 +137,7 @@ two (operator, 2026-12-12):
 
 | Persona                  | Input                          | Policy               | Phases |
 | ------------------------ | ------------------------------ | -------------------- | ------ |
-| Fast clicker             | taps at {fastRate}/s, watching | greedy               | act-1  |
+| Fast clicker             | taps at 8/s, watching          | greedy               | act-1  |
 | Holder                   | press-and-hold (5/s), watching | greedy               | act-1  |
 | Casual, watching         | 2/s for 30 min, then 0         | greedy               | act-1  |
 | Idle, watching           | 0, watching                    | greedy               | act-1  |
@@ -238,6 +238,6 @@ scenarios exist.
 
 ## Open questions
 
-- The fast clicker's rate ({fastRate}/s above).
+- Resolved (operator, 2026-12-12): the fast clicker taps at 8/s.
 - Deferred (operator, 2026-12-12): targets and a golden run come once the
   numbers are trusted.

@@ -53,6 +53,24 @@ only hints, while **Notes** explains how things work.
 | Unlocks | Story triggers           | When the system it explains unlocks |
 | Numbers | None                     | Live values from config (see below) |
 
+### Voice and framing (operator, 2026-12-12)
+
+- **Notes to yourself.** The amnesiac writes them to his future self, to help
+  him remember. This ties Notes to the amnesia arc, and is why they survive a
+  retreat.
+- **Dry and wry.** Enough wit to stay interesting, never full sarcasm, and
+  always clear about what's going on.
+- **Two sections, Grimoire style:**
+  - **Story**: a quick recap of the premise and what has happened so far.
+    One short paragraph per story beat (for example, the awakening),
+    paralleling the Journal without replacing it. The Journal stays the
+    full, in-the-moment story.
+  - **Mechanics**: one topic per system (the list below), explaining it
+    fully.
+- **Retired notes get a line in his voice.** Along the lines of "thank God I
+  don't have to do that anymore" or "I figured out a shortcut", naming what
+  replaced the system.
+
 ### When Notes appears
 
 The Notes nav button appears at **level 2**, together with the Library
@@ -104,9 +122,12 @@ and adds jokes freely, as long as every item on its list is still there.
    - Expands as combat v1 lands.
 9. **Your name and the Journal** (name change unlocks)
    - Why the name matters (it blocks the story once adventure unlocks).
-10. **Not losing everything** (always available, or with Settings)
+10. **Saving** (working title; the operator dislikes "Not losing
+    everything" and will name it). Unlocks with Settings (operator,
+    2026-12-12).
     - Autosave, export/import, the theme picker. Hard reset is permanent.
-    - Easy to forget, and the most valuable topic for an idle game.
+    - Easy to forget, and the most valuable topic for an idle game. A backup
+      nudge comes later ([0010](0010-profiles-and-backups.md)).
 
 Later systems (equipment, retreat/knowledge, tomes) each add a topic with
 their own design doc.
@@ -116,8 +137,9 @@ their own design doc.
 When a system is superseded (mechanical obsolescence), its topic moves to a
 separate **Retired** section at the bottom of the list instead of
 disappearing. It stays readable as a reference, and the move itself tells
-the player the game has moved on. Whether a retired topic also gets an
-updated note in the character's voice is up to the operator, per topic.
+the player the game has moved on. Each retired topic gets a short line in
+his voice saying he found a shortcut, and what it is (operator,
+2026-12-12).
 
 ### Entry shape
 
@@ -132,7 +154,8 @@ more than a sentence works against the first goal.
 
 ### Data and numbers
 
-- The text lives in `src/lib/data/notes.yaml`, with the same trigger types
+- The text lives in `src/lib/data/notes.yaml`. Each entry is in the `story`
+  or `mechanics` section, and uses the same trigger types
   as `story-content.yaml` (`level`, `lifetimeExp`, `upgradeOwned`…), so
   unlocks reuse the story trigger logic.
 - Numbers in the text are **placeholders filled from config at render
@@ -181,7 +204,8 @@ no save is touched.
 
 ## Open questions
 
-- Should "Not losing everything" be available from the start, or open with
-  Settings?
-- Should Notes have a running gag or framing device (marginalia,
-  crossed-out lines), or be plain entries? That's a voice choice for the operator.
+- Resolved (operator, 2026-12-12): the saving topic unlocks with Settings;
+  the framing is notes to yourself, in two sections (Story, Mechanics).
+- The saving topic's name (the operator's).
+- Story recap entries: unlock with each Journal chapter, or with
+  milestones? One paragraph per chapter, or per beat?
