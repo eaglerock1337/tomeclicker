@@ -8,7 +8,7 @@
 
 ## Context
 
-The repo runs Svelte 5.39.6 with components in mixed modes. In Svelte 5, a
+The repo runs Svelte 5.60 (5.39.6 when this was written) with components in mixed modes. In Svelte 5, a
 component is either in runes mode or legacy mode, and the two can coexist.
 
 | Mode                                   | Components                                                                                                          |

@@ -24,7 +24,8 @@ doc; this page just tracks them.
 - [x] `lucide-svelte` replaced by `@lucide/svelte`; the GitHub glyph is kept locally
 - [x] CI and the Docker build on Node 22 (Node 20 is end of life)
 - [x] Unused `@anthropic-ai/claude-code` dependency removed; stale branches deleted
-- [ ] Lint TypeScript and Svelte files (today ESLint only checks plain JS)
+- [ ] Format `.svelte` files with Prettier (the Svelte plugin was never loaded, so 18 files are unchecked). Before runes starts.
+- [ ] Lint TypeScript and Svelte files (today ESLint only checks plain JS). Before runes starts.
 - [ ] Decide coverage thresholds (Vitest 5 measures more strictly: 79% of lines, was 87%)
 - [ ] TypeScript 7, once SvelteKit and typescript-eslint support it
 

@@ -32,7 +32,7 @@ How the code runs today (as of 0.6.1):
   `game.addClickExp()`. A headless sim can't click without copying that code.
 - Balance numbers are split between `constants/game.ts`, `upgrades.yaml` and
   a few hardcoded factors. Moving them to YAML is 0002's rollout step 1.
-- Code imports use the `$lib` alias and load YAML through
+- Code imports use the `#lib` subpath alias (`$lib` before SvelteKit 3) and load YAML through
   `@rollup/plugin-yaml`, so plain `node` can't run them without Vite.
 
 The ROADMAP held the decisions so far (operator and gamey-boi,
@@ -205,7 +205,7 @@ milestone times before and after.
 | B. Re-implement the loop on `calculations.ts`    | Fastest runs; no changes to `Game`              | A second copy of the game logic: unlock rules, idle restarts and the Research fallback live in `Game` | It's `sim3.py` again, just in TypeScript |
 | D. Python or a spreadsheet                       | Familiar to the balance workflow                | Duplicates formulas, and drifts                                                                       | That's how we got here                   |
 
-Runner: **Vitest-hosted** (operator). It needs no new dependency, and `$lib`
+Runner: **Vitest-hosted** (operator). It needs no new dependency, and `#lib`
 and the YAML imports resolve through the existing Vite config. Rejected:
 a `vite-node` script (its future after Vitest 3 is unverified) and `tsx`
 (new dependencies, plus duplicated alias config).
