@@ -498,6 +498,81 @@ gap; the fix has to change the cost growth itself.**
   late nodes then cost hundreds to thousands, and a full tree costs tens
   of thousands.
 
+### 12. Gamey-boi round 4: AD-scale tree and the slice budget (2026-12-12, not yet approved)
+
+All numbers are unsimulated. Staffy re-checked the arithmetic: the KP
+sums, the ÷5 floor at K ≈ 624, and a slice product of ≈ ×100.
+
+**Fixed prices in YAML, as in AD Time Studies.** The prices below were
+generated from `round(b · g^(level − 1))`, but the game reads fixed
+numbers; nothing inflates at runtime.
+
+| Tier           | Nodes                | Levels | Prices                                | Node total |
+| -------------- | -------------------- | ------ | ------------------------------------- | ---------- |
+| Root           | 1                    | 10     | 1 → 15                                | 53         |
+| T2             | 2 (active / passive) | 10     | 5 → 53                                | 212 each   |
+| T3             | 2 (active / passive) | 10     | 25 → 265                              | 1,065 each |
+| T4             | 2 (active / passive) | 5      | 150 → 759                             | 1,978 each |
+| Super-upgrades | 5                    | 1      | 1,000 / 1,500 / 2,000 / 3,000 / 4,000 | 11,500     |
+| Capstone       | 1                    | 1      | 15,000                                | 15,000     |
+
+- **A tree costs about 33,000 KP**, and all six about 200,000.
+- The cheapest path to the first super-upgrade costs 1,181 KP, and to
+  the capstone about 26,900.
+- Two super-upgrades hang off each T4, and the fifth needs both T4s. So
+  the capstone needs both play styles.
+- **The Items page** is a seventh page with no capstone, about 7,000 KP:
+  - Drop Level: 5 levels at 10 / 40 / 150 / 600 / 2,500 KP, raising the
+    max drop level from 2 to 6
+  - Jewelry Drop Chance
+  - Appraisal (item EXP)
+  - Focus share, from 75% to 90%
+- **Item EXP modes:** Focus (one item takes 75%, the rest split 25%) or
+  Even. An item at its ceiling passes its share on.
+
+**KP income:** `KP(n) = floor(2 · 1.6^(n − 1))`. With overflow, it is
+multiplied by (1 + 0.5 · √r), about ×1.47 for a typical player.
+
+- Early retreats pay 2, 3, 5, 8, 13 KP.
+- **All-time KP gives +1% per KP, additive** (Cookie Clicker's rule):
+  ×4.6 at retreat 10, ×39 at retreat 15.
+- **Hindsight:** above level 5, cost growth is ×1000 ÷ min(5, (1 + K)^0.25).
+  It reaches its **÷5 floor (×200)** at about retreat 12.
+
+| Retreat | Cumulative KP (no overflow / typical) | Specialist owns                          |
+| ------- | ------------------------------------- | ---------------------------------------- |
+| 5       | 31 / 44                               | Main root L7, main T2 L1, second root L4 |
+| 10      | 359 / 529                             | Main T3 L5, second T2 maxed              |
+| 14      | 2,391 / 3,520                         | **First super-upgrade**                  |
+| 15      | 3,832 / 5,638                         | About 12% of the six trees               |
+
+Beyond retreat 15, without overflow:
+
+- all five super-upgrades in one tree at about retreat 18
+- **first capstone at about retreat 20** (Act III)
+- every tree complete at about retreat 24, unless KP growth slows for
+  Act III
+
+**Slice budget per retreat, steady state:**
+
+| System                                               | Share of the ×100 per retreat |
+| ---------------------------------------------------- | ----------------------------- |
+| Hindsight (÷5)                                       | ×5                            |
+| All-time KP multiplier                               | ×1.6                          |
+| Tree nodes                                           | ×1.5                          |
+| Gear (needs base stats to rise by zone)              | ×2                            |
+| Jewelry                                              | ×1.25                         |
+| Bestiary (0007)                                      | ×1.12                         |
+| Achievements                                         | ×1.2                          |
+| **Stats and zones** (new: deeper zones pay more EXP) | ×2.5                          |
+| **Product**                                          | **≈ ×100**                    |
+
+- In early retreats Hindsight and the KP multiplier are still small, so
+  the cheap roots and the first achievements have to carry them. Run 2's
+  frontier is estimated at about ×2 run 1's.
+- Without the stats-and-zones slice, the product is about ×40. Hindsight
+  would then need a ÷12 floor, or runs would grow about ×2.5 per retreat.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
