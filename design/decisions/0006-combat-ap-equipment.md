@@ -197,15 +197,23 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
-- **A zone starts as an adventure run** (operator, 2026-12-12): a fixed
-  number of random enemies from the zone's pool (about 12), then the boss.
-- **Completing the run unlocks focusing, one enemy at a time.** After
-  about 25 completions the player can focus the weakest enemy. More
-  completions unlock the next enemy, and so on. **The boss is the last to
-  unlock.** Thresholds are data, tuned with the sim.
-- **Losing a fight loses only that fight's EXP.** The player keeps every
-  drop and all progress so far, and goes back to **random training in the
-  previous zone**.
+- **Zones are played in short runs** (operator, 2026-12-12).
+  - **The first run is a mixed run**: about 12 random enemies from the
+    zone's pool, then the boss.
+  - **About 25 completions of the previous run unlock the next one.** The
+    next run focuses one enemy: about 12 of that enemy, then a chance at
+    an item. The unlocks go weakest enemy first, then the next, and so
+    on, with **the boss last**.
+  - The unlock counts are their own completion counts, **not bestiary
+    kills**. All thresholds are data, tuned with the sim.
+- **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
+  unlocks the first focus run in each zone, then eventually all of them.
+- **Dying loses the EXP of the current 12-enemy run**, not just the
+  current fight. The player keeps every drop and goes back to **random
+  training in the previous zone**.
+- **Open, for gamey-boi:** whether a run needs the boss beaten to count
+  as complete. The operator's idea is to split a zone into **sections**,
+  with the boss only in the harder ones.
 - **Once the boss can be focused, it respawns on a cooldown.** While it
   runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**
