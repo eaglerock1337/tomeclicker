@@ -40,18 +40,30 @@ the starting sketch:
 
 ## Decision
 
-### 1. Facts from code (gamey-boi, 2026-12-12)
+### 1. Level and stat caps
 
-- The stat cap is 5 × character level. The run-1 level cap is 4 (still
-  open in 0002), so the run-1 stat cap is 20. Each retreat adds +1 to the
-  level cap and +5 to the stat cap.
+Operator, 2026-12-12:
+
+- **Run 1 reaches character level 5.** Each retreat adds +1 to the level
+  cap, so **15 retreats reach max level 20**.
+- The stat cap is 5 × character level, so level 20 lets the four physical
+  stats reach 100 each. Once magic unlocks, Intelligence and Wisdom make it
+  six stats.
+- Base power should keep scaling steeply. Stat 70 should be far stronger
+  than stat 60, not 17% stronger.
+- **Late game (idea):** raise the level cap, and with it the stat cap,
+  again, perhaps doubling it (level 40, stat 200) during the later Tome
+  stages.
+
+Facts from code (gamey-boi, 2026-12-12):
+
+- The code has no character level cap today. The run-1 cap appears only in
+  docs: 0002 lists it as open, with 4 vs. 5. The operator's answer above is
+  5, so the run-1 stat cap is 25. Gamey-boi's earlier estimates assumed 4.
 - Stat EXP to reach level n is 200·(1.5ⁿ − 1) (`STAT_BASE_COST` 100,
   `STAT_COST_MULTIPLIER` 1.5). Going 0→20 costs about 504× going 0→5.
 - **AP must earn stat EXP at roughly 20–50× the Act I training rate**, or
   run 1 stalls. This is the most important number in this doc.
-- Max character level 20 is 16 retreats away at +1 per retreat. That is the
-  bar for zone 10 (0005 §4), and it needs a pacing decision: accept 16, or
-  change the cap step.
 
 ### 2. Gear registers
 
@@ -73,6 +85,12 @@ Mastery does two things:
 
 The player never stops getting stronger, so completionism pays. Reaching
 zone 10's boss should need most gear well into its mastery, not all of it.
+
+**Across retreats** (operator, 2026-12-12): item mastery is kept, but the
+items themselves are not. After a retreat the player has to find an item
+again before using it. Once found, it comes back at the mastery level it
+had before, so the player picks up where they left off. Prestige should
+never feel like a loss.
 
 Numbers for gamey-boi:
 
@@ -106,9 +124,8 @@ pacing targets into tests.
 
 ## Open questions
 
-- 16 retreats to max level: accept it, or change the cap step?
+- The late-game cap raise: when it comes, and how big (double?).
 - Is the slot bonus per mastered item, or for the best item?
-- Do item counts survive retreats? Probably yes, like the bestiary.
 - Big numbers: integer precision breaks past about 9e15, around L6
   (ROADMAP item 9).
 - Retreat signal: players need a before/after preview of retreating.

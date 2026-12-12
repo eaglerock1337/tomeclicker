@@ -48,7 +48,8 @@ quests. Records unlock in tiers by defeat count:
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
-- **Persistence**: records survive retreats.
+- **Persistence**: records survive retreats, like item mastery (0006 §3).
+  Prestige never costs mastery.
 - **Glimpses**: magical things glimpsed in adventure (0005 §5) can appear
   as "Unidentified" entries.
 
@@ -101,8 +102,11 @@ quests. Records unlock in tiers by defeat count:
 
 ## Open questions
 
-- Rank-scaled thresholds, or a flat 100?
-- Should the bonus be scoped to adventure or global?
+- Thresholds: the operator starts from 100 kills and is open to whatever
+  per-zone or per-rank values hit the pacing targets (2026-12-12).
+  Gamey-boi's rank scaling (§3) is one candidate; the sim decides.
+- Should the bonus be scoped to adventure or global? The operator defers to
+  the pacing analysis.
 - How do zone completion, gear mastery and achievements stack? Pick one
   combining rule for all three.
 - Do quest zones share the bestiary's bonus, or have their own?
