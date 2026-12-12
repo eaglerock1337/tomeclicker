@@ -57,7 +57,7 @@ Decisions: [decisions/](decisions/README.md).
    - Note: gamey-boi's 0002 numbers came from a throwaway script
      (`sim3.py`) that was never committed, so v1 can only be checked
      against 0002's tables.
-6. **Svelte 5 runes migration** (design doc, next). About half the components
+6. **Svelte 5 runes migration** ([0011](decisions/0011-svelte-5-runes.md), Draft). About half the components
    already use runes. **Performance is the main constraint** (operator,
    2026-12-12): an earlier attempt left the game noticeably slower.
 7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).

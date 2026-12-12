@@ -1,0 +1,220 @@
+# 0011: Svelte 5 runes migration, performance first
+
+- **Status**: Draft
+- **Date**: 2026-12-12
+- **Scope**: every `.svelte` file in `src/lib` and `src/routes`, a new
+  reactivity bridge module, a Playwright performance harness. `src/lib/game.ts`
+  and the managers are deliberately **not** in scope (§1).
+
+## Context
+
+The repo runs Svelte 5.39.6 with components in mixed modes. In Svelte 5, a
+component is either in runes mode or legacy mode, and the two can coexist.
+
+| Mode                                   | Components                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Runes (`$props`, `$state`, `$derived`) | `header`, `ViewLayout`, `UnlockHint`, views `about`, `adventure`, `journal`, `practice`, `settings`                 |
+| Legacy (`export let`, `$:`)            | `+page.svelte` (root), `view`, `navbar`, `StoryModal`, `Switch`, views `library`, `meditation`, `stats`, `upgrades` |
+
+**How state reaches the UI today.** `Game` is a plain TypeScript class.
+The root (`+page.svelte`, legacy) runs:
+
+```ts
+setInterval(() => {
+	game.updateIdleActions();
+	game = game; // force Svelte reactivity
+	checkStoryUnlocks();
+}, 100);
+```
+
+Every 100 ms, `game = game` invalidates **everything** that reads `game`,
+in every mounted component, whether or not the values it uses changed.
+For example:
+
+- `navbar` re-runs about 8 `$:` queries per tick (`hasAvailableUpgrades()`,
+  `nextGoal()`, …)
+- `upgrades` rebuilds its card models, category lists and affordable
+  counts per tick
+
+This is coarse, but it has one cost centre that is easy to reason about.
+
+**Bugs this has caused** (see the repo's tooling notes):
+
+- a stale level-up card in 0.4.0: a legacy template call with no reactive
+  argument never re-ran
+- the nav snap-back bug: a `$:` side effect fired on every tick
+
+**An earlier runes attempt made the game noticeably slower.** It isn't in
+the git history, and the operator doesn't remember what it changed, so
+the cause is unknown. This doc assumes the likeliest causes (§Prior art)
+and requires measurement (§5) so that a regression can't slip through
+unnoticed.
+
+## Goals / Non-goals
+
+- Goal: **the game is at least as fast and fluid as today**, measured, not
+  assumed. This is the operator's main constraint.
+- Goal: every component on runes, with explicit dependencies, so the
+  0.4.0 and nav bug classes go away.
+- Goal: each tick does less work than today, by updating only what
+  changed.
+- Non-goal: making `Game` or the managers reactive. They stay plain
+  TypeScript, which the simulator (ROADMAP item 5) and the tests need.
+- Non-goal: visual or behavior changes. This is a refactor.
+
+## Prior art
+
+From the Svelte docs (`documentation/docs/02-runes/*` in the Svelte repo,
+read 2026-12-12):
+
+- **`$state` on a plain object or array makes a deep proxy.** Every read
+  and write goes through proxy traps, recursively. **Class instances are
+  not proxied.** Recursion stops at a class.
+- **`$state.raw`** skips the proxy. It "can improve performance with large
+  arrays and objects that you weren't planning to mutate anyway".
+- **`$derived` is push-pull.** Dependents are notified on change, but
+  re-evaluated only when read. "If the new value of a derived is
+  referentially identical to its previous value, downstream updates will
+  be skipped."
+- **`$effect` is "an escape hatch"**, and the docs say to "avoid using it
+  to synchronise state". State updated in effects causes extra update
+  passes and possible loops.
+- **`createSubscriber`** (`svelte/reactivity`, since 5.7.0) "integrates
+  external event-based systems with Svelte's reactivity". It is the
+  official bridge for a mutable object that Svelte doesn't own, like our
+  `Game`.
+
+**Likely causes of the earlier slowdown**, which are hypotheses and can't
+be verified:
+
+1. `Game` data (upgrade maps, actions, stats) put into deep `$state`, so
+   the 100 ms loop and every manager read went through proxies.
+2. `$effect` used to copy or sync state between components, so each tick
+   triggered cascading update passes.
+3. Many fine-grained signals written every tick, which is more bookkeeping
+   than one coarse invalidation.
+4. Snapshots or clones (`$state.snapshot`, `structuredClone`) of game
+   state per tick.
+
+## Decision
+
+### 1. `Game` stays plain; one bridge signal
+
+- **No runes in `game.ts` or `managers/`.** The hot loop, the simulator and
+  the tests run without any signal overhead.
+- **One coarse "tick" signal** is the only bridge. `Game` increments an
+  internal version counter after `updateIdleActions()` and after every
+  player action (click, purchase, level-up, load). A small
+  `game-store.svelte.ts` wraps it with `createSubscriber`, or with a single
+  `$state(0)` counter. The doc's first prototype decides which, by
+  measurement.
+- Components read game data **through that signal**. For example,
+  `const exp = $derived.by(() => (tick.current, game.exp))`, or a typed
+  helper that hides the pattern. A read without the signal is a bug, so
+  the helper's API should make that hard to write.
+- This replaces `game = game` with the same coarse invalidation, made
+  explicit. **Per-tick cost starts equal to today's**, not worse.
+
+### 2. Make each tick cheaper with `$derived`
+
+- **Derive primitives** (booleans, numbers, short strings). An unchanged
+  primitive stops the update right there, so, for example, the nav's
+  green dot doesn't touch the DOM unless affordability actually flips.
+- **Expensive lists** (Upgrades cards, category lists) derive from a cheap
+  key first, such as the level, which upgrades are affordable, and
+  `showOwned`. The list rebuilds only when the key changes, not on every
+  tick.
+- **Keyed `{#each}`** everywhere a list renders, as Upgrades already does.
+
+### 3. Rules (reviewy-boi checks these)
+
+- No `$state` on `Game` or manager data. Use `$state` only for local UI
+  state (hover, open accordion, hold state).
+- **`$state.raw`** for any large view-local array or object that is
+  replaced, not mutated.
+- **No `$effect` to sync state.** Effects are for DOM work and external
+  APIs (scroll position, timers, storage), with a guard on change,
+  as the nav fix did.
+- No snapshots or clones of game state in the render path.
+- No `bind:game`. Children receive `game` read-only and call its methods.
+  `bind:` on the root's `game` exists today only so `game = game` reaches
+  the children.
+
+### 4. Order: leaves first, root last
+
+Mixed mode keeps working throughout. **The root must be migrated last**:
+legacy children with `export let game` update only when the root
+reassigns `game`. So `game = game` has to stay until no legacy child is
+left.
+
+1. **The bridge**: add the tick signal alongside `game = game`, with no
+   behavior change.
+2. **Small leaves**: `Switch`, `StoryModal`, `stats`.
+3. `library`, `meditation`.
+4. **The hot views**: `upgrades`, `navbar`. This is where §2's savings
+   live.
+5. **The existing runes views**: switch from the `bind:game` and
+   `game = game` dependency to the tick signal.
+6. `view`, then the **root**. Remove `game = game` and `bind:game`.
+
+**One component per commit, each measured (§5).**
+
+### 5. Performance harness and budget, before any migration
+
+- **`npm run perf`** builds a production build and serves it with
+  `vite preview`. A Playwright script (Chromium is preinstalled) then:
+  - loads a **fixture save**: a mid-game save with many upgrades and
+    active idle actions. A fresh save is too light to show anything. This
+    can share 0009's `tests/fixtures/saves/`
+  - with the RNG seeded, once ROADMAP item 5's seeded RNG lands, visits
+    Practice, Upgrades and Stats for 20 s each
+  - records, via the Chrome DevTools Protocol (CDP), `Performance.getMetrics`
+    (`ScriptDuration`, `LayoutDuration`, `RecalcStyleDuration`), long
+    tasks (`PerformanceObserver`, `longtask`), and a frame-time
+    distribution from `requestAnimationFrame`
+  - runs twice: unthrottled, and with **4× CPU throttling**
+    (`Emulation.setCPUThrottlingRate`) as a stand-in for a low-end phone
+- **The baseline** is recorded on `main` before any migration commit, and
+  committed as `perf/baseline.json`.
+- **The budget**: no metric worse than the baseline by more than 10%, at
+  p95. The goal is better. A component commit that breaks the budget is
+  fixed or reverted before the next one.
+- **Not a CI gate at first.** Timing on shared CI runners is noisy. It runs
+  locally or in this container. Once it proves stable, it can become a
+  CI job that comments the numbers on the PR.
+
+## Alternatives considered
+
+| Option                                                     | Pros                            | Cons                                                                              | Why not                                                                |
+| ---------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Make `Game` fields `$state` (fine-grained, the Svelte way) | Precise updates, no tick signal | Signals in the hot loop, sim and tests; likely cause #1 or #3 of the old slowdown | Couples logic to Svelte; risk of exactly the regression we're avoiding |
+| Svelte stores (`writable`) around `Game`                   | Familiar                        | Legacy API in Svelte 5; the same coarse invalidation with more ceremony           | `createSubscriber` or a counter is the runes-native bridge             |
+| Migrate everything in one PR                               | Fast                            | A regression can't be traced to a component; probably how the last attempt went   | §4 order and §5 per-commit measurement                                 |
+| Stay in mixed mode indefinitely                            | Zero work                       | Keeps the legacy bug classes; two mental models                                   | The goal is one model                                                  |
+| Throttle rendering separately from the 100 ms logic tick   | Fewer renders                   | Adds complexity; may not be needed once §2 lands                                  | Revisit only if §5's numbers say so                                    |
+
+## Rollout & verification
+
+1. **Harness and baseline** (§5) on `main`. No app changes.
+2. **The bridge** (§4 step 1). The harness should show no change.
+3. **Components in §4 order**, one per commit. Each commit passes `npm run
+validate`, passes the perf budget, and gets a quick manual check in
+   `npm run dev`.
+4. **Root last**: `game = game` and `bind:game` removed. A final perf run
+   compared with the baseline goes in the PR description.
+5. A Pages preview playtest by the operator, on desktop and a phone, for
+   "fluid and fast".
+
+Rollback: each step is one commit. Revert it.
+
+## Open questions
+
+- **The fixture save** for the harness: could the operator export his
+  current save as the first fixture?
+- **The budget**: is 10% at p95 right, or should it be "no worse at all"
+  plus a target improvement on Upgrades?
+- **`createSubscriber` or a plain `$state` counter** for the bridge?
+  Decide by prototype and measurement.
+- **The tick itself**: should story checks (`checkStoryUnlocks` every 100
+  ms) move to an event, such as level-up or purchase, as part of this work
+  or later?
