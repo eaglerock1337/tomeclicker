@@ -328,6 +328,12 @@
         transition: color 1s cubic-bezier(0,.5,0,1), background-color 1s cubic-bezier(0,.5,0,1);
     }
 
+    @media (max-height: 760px) {
+        .page-name {
+            padding: 0.25rem;
+        }
+    }
+
     .page-name span {
         font-size: 1em;
         opacity: 0.8;
