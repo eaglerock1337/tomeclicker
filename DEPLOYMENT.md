@@ -32,8 +32,9 @@ TomeClicker is deployed using a GitOps workflow with ArgoCD managing Kubernetes 
 
 **Infrastructure:**
 
-- GitHub Pages static hosting at `tomeclicker-dev.marks.dev` (CNAME written
-  by the workflow; also reachable as `eaglerock1337.github.io/tomeclicker`)
+- GitHub Pages static hosting at `tomeclicker-dev.marks.dev`, also reachable
+  as `eaglerock1337.github.io/tomeclicker`. The custom domain is set in repo
+  Settings → Pages: an Actions-deployed site ignores any `CNAME` file.
 - Workflow: `.github/workflows/test-and-deploy-preview.yml`
 
 **Who owns the site:** main and PR previews share one Pages site.
