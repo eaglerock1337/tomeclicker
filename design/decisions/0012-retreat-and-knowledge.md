@@ -769,6 +769,24 @@ This replaces §18's "what short and long runs are for".
   multiplier or an adventure currency. It's adventure-themed.
 - Meditation has its own doc: [0013](0013-meditation.md).
 
+### 20. Two KP strategies, AD-style (operator, 2026-12-12)
+
+- **Fast and slow strategies both earn KP**, like the operator's picture
+  of AD's Time Theorems: go fast and earn a lot, or play long. Each
+  strategy has **its own KP trees**. Switching strategy means a respec, and
+  so a retreat (free respec, §9).
+- **Short runs: KP for each area or zone defeated in the run.** For
+  example, clearing all 10 zones in one run pays 10 KP straight away. The
+  operator's example gives 1 KP per zone. Whether it counts per zone or
+  per area, and how it scales, is for gamey-boi.
+- **Long runs: overflow KP with diminishing returns.** A long run can
+  **double, triple or even quadruple** the run's KP, with each further
+  multiple taking much longer. This replaces §14's hard ×2 cap with a soft
+  curve.
+- The source of "how AD's Time Theorems reward fast vs long play" is the
+  operator's recollection. The reference only verifies TT purchase prices
+  (×1e20000 per TT for antimatter, ×1e100 for IP, ×2 for EP).
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

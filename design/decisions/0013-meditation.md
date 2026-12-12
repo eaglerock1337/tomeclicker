@@ -128,6 +128,18 @@ What changed in this session's design (0012 §17–18):
   reaches its floor in run 1, run 2 and run 5.
 - A pacing table: meditation level by time, active vs idle.
 
+### 7. Operator responses (2026-12-12)
+
+- **Unlock: probably the second retreat**, as OUTLINE says. The operator
+  is open to moving it.
+- **Progress Knight's level scaling feels right**: `maxXp·(L+1)·1.01^L`
+  and best ÷ 10.
+- **When the EXP reserve runs dry, the slot falls back to Practice**, an
+  EXP-earning action, so it refills the reserve instead of stalling.
+- **Disassociate stays and gets reworked** into a meditation that improves
+  **long-term effectiveness**: idle, offline or long-run play.
+- **Each meditation improves a different part of the game.**
+
 ## Alternatives considered
 
 | Option                                            | Pros                          | Cons                                             | Why not                                        |
@@ -164,10 +176,10 @@ additive, so older builds ignore them (0009 minor-version rule).
 - When meditation unlocks: the first retreat or the second?
 - The best-level multiplier constant: Progress Knight's ÷10, or something
   else?
-- Does running out of EXP pause the bar or slowly drain it backwards? I'd
-  suggest pausing.
+- The fallback to Practice: does it switch back to the meditation
+  automatically once the reserve refills?
 - The idle-slot milestone schedule, by retreat count.
-- What happens to Disassociate and the unused "Meditate on Your Future"
-  constants: repurpose them or remove them? Removing them needs operator
-  approval.
+- Disassociate's exact long-term effect (§7). The unused "Meditate on
+  Your Future" constants: repurpose them or remove them? Removing them
+  needs operator approval.
 - Do spells (Act III) share the exact same bar model, or a variant?
