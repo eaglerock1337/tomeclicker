@@ -277,6 +277,88 @@ mixed play. The replay part shrinks while the frontier stays flat.
 - **Achievements** become Grimoire Legacies–style feats (restricted runs),
   so they don't duplicate either track.
 
+### 8. Tree pages and KP formula: gamey-boi round 2 (2026-12-12, not yet approved)
+
+Supersedes §7's ~22-KP tree if accepted. Every number is unsimulated.
+
+**Layout: six play-style pages**, with the four physical stats placed
+inside the two combat pages. Intelligence and Wisdom wait for magic.
+Gamey-boi rejected one page per stat for three reasons:
+
+- retreat needs every stat at the cap, so a stat isn't a specialization
+- Intelligence and Wisdom are locked until Act III
+- a loadout changes only at retreat, so a page should describe a kind of
+  run
+
+| Page       | Theme                    | Root (level 1)  | Capstone                          |
+| ---------- | ------------------------ | --------------- | --------------------------------- |
+| Scholar    | EXP and active training  | ×10 all EXP     | Practice clicks train lowest stat |
+| Hermit     | Idle and offline         | ×5 idle EXP     | Two idle actions at once          |
+| Vanguard   | Offence (Str, Agi)       | ×3 damage       | Every attack hits two enemies     |
+| Bulwark    | Defence (Wil, End), idle | ×3 HP / defence | Losing no longer sends you back   |
+| Collector  | Drops, items, bestiary   | ×2 drop rate    | Last run's items start owned      |
+| Pathfinder | AP and retreat economy   | ×2 AP           | Auto-advance to hardest winnable  |
+
+- **The template is the same on every page.**
+
+  | Tier     | Nodes | Levels | KP per level |
+  | -------- | ----- | ------ | ------------ |
+  | Root     | 1     | 10     | 1            |
+  | T2       | 3     | 10     | 1            |
+  | T3       | 2     | 5      | 3            |
+  | T4       | 1     | 3      | 5            |
+  | Capstone | 1     | 1      | 15           |
+
+  A page costs 100 KP to fill, and its cheapest path to the capstone
+  costs 25 KP. The six pages total 600 KP.
+
+- Pathfinder holds the **AP keep** node: Supply Cache, 2% of AP kept per
+  level, up to 20%.
+- Act III adds a second row of pages, Arcanist and Mystic, plus the
+  element and alignment schools. Those could mirror tier 6's
+  one-element, one-alignment restriction.
+- **Tome gates should use all-time KP thresholds, not KP spends**, so that
+  free respec stays clean.
+
+**The KP formula:**
+
+```
+KP(run n) = floor(levelCap / 2) + floor(2.5 · sqrt(overflow / C(n)))
+C(n)      = stat EXP needed to cap every unlocked stat this run
+```
+
+- Normalizing by C(n) makes overflow reward time pushed, not run depth.
+- A square root suits overflow better than Cookie Clicker's cube root,
+  because overflow grows roughly linearly with time.
+- Expected payouts: about 2 KP for retreating at the unlock, +2 for a
+  1.5 h push, and +3 for an overnight idle.
+- A typical player has **about 116 KP by retreat 15, about 20% of the
+  tree**:
+  - all six roots by retreat 2–3
+  - the first capstone around retreat 6
+  - about four capstones by retreat 15
+  - capstones at 30 KP would cut that to about three
+- **Global multiplier: +10% per all-time KP, additive** (about ×12.6 at
+  retreat 15). It applies to EXP, stat EXP and AP, not to combat stats.
+- Cookie Clicker's +1% works only because prestige levels run into the
+  millions. Here +1% would come to about ×2.2.
+- Neither the tree nor the multiplier fixes the level-cost curve (§7).
+  That still needs the sim.
+
+**Needs new save state.** `StatsManager.addStatExp` rejects stat EXP
+once a stat is capped, so overflow has to be tracked in a new per-run
+field (0009, SAVE-MIGRATIONS.md).
+
+**Conflicts for the operator:**
+
+- The base award scales with the level cap, against the "flat early KP"
+  non-goal. A flat 2 gives about 60 KP by retreat 15.
+- The Hermit capstone breaks OUTLINE's "one idle action at a time".
+- The Bulwark nodes soften 0006 §8a's death penalty.
+- The OUTLINE lines "KP from AP" and "respec may cost" are now stale.
+- How the KP, achievement and bestiary multipliers stack. Gamey-boi
+  suggests three separate multiplied terms.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
