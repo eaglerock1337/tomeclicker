@@ -2,9 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		title?: string; // Page title (optional)
-		titleLevel?: 1 | 2; // h1 (default) or h2
-		titleAlign?: 'left' | 'center'; // Default: 'center'
+		title?: string; // Page heading for screen readers (the nav label names the page on screen)
 		maxWidth?: string; // Content max-width (default: '800px')
 		noPadding?: boolean; // Disable all padding (for special cases like practice)
 		bottomFade?: boolean; // Fade the bottom edge while more content is below (opt-in)
@@ -13,8 +11,6 @@
 
 	let {
 		title,
-		titleLevel = 1,
-		titleAlign = 'center',
 		maxWidth = '800px',
 		noPadding = false,
 		bottomFade = false,
@@ -49,15 +45,9 @@
 	onscroll={bottomFade ? updateFade : undefined}
 >
 	{#if title}
-		{#if titleLevel === 1}
-			<h1 class="view-title" class:title-left={titleAlign === 'left'} class:title-center={titleAlign === 'center'}>
-				{title}
-			</h1>
-		{:else}
-			<h2 class="view-title" class:title-left={titleAlign === 'left'} class:title-center={titleAlign === 'center'}>
-				{title}
-			</h2>
-		{/if}
+		<!-- Visually hidden (operator, 2026-12-12): the nav label already names the page,
+		     and an on-screen title cost height on every page. Kept for screen readers -->
+		<h1 class="visually-hidden">{title}</h1>
 	{/if}
 
 	<div class="view-content" style:max-width={maxWidth} bind:this={content}>
@@ -96,28 +86,10 @@
 		--pad-x: 0px;
 	}
 
-	.view-title {
-		font-family: Lato, sans-serif;
-		font-weight: 300;
-		margin: 0 0 1.5rem 0;
-		color: var(--text);
-	}
 
-	.view-title.title-center {
-		text-align: center;
-	}
 
-	.view-title.title-left {
-		text-align: left;
-	}
 
-	h1.view-title {
-		font-size: 1.75rem;
-	}
 
-	h2.view-title {
-		font-size: 1.5rem;
-	}
 
 	.bottom-fade {
 		/* Sticky insets are measured from the scroller's padding edge, so bottom: 0
@@ -142,24 +114,27 @@
 		}
 	}
 
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
 	.view-content {
 		width: 100%;
 		margin: 0 auto;
 	}
 
-	/* Short windows (landscape laptops, split screens): the title and padding cost
-	   too much of the height */
+	/* Short windows (landscape laptops, split screens): padding costs too much height */
 	@media (max-height: 760px) {
 		.view-layout {
 			--pad-y: 0.75rem;
-		}
-
-		.view-title {
-			margin-bottom: 0.75rem;
-		}
-
-		h1.view-title {
-			font-size: 1.5rem;
 		}
 	}
 
@@ -168,16 +143,6 @@
 		.view-layout {
 			--pad-y: 1rem;
 			--pad-x: 0.5rem;
-		}
-
-		h1.view-title {
-			font-size: 1.5rem;
-			margin-bottom: 1rem;
-		}
-
-		h2.view-title {
-			font-size: 1.25rem;
-			margin-bottom: 1rem;
 		}
 	}
 </style>

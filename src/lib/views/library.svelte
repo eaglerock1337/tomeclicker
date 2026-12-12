@@ -65,6 +65,7 @@
 
             <button
                 class="action-card"
+                class:research={action.id === 'study-research'}
                 class:active={isActive && !isBlocked}
                 class:blocked-active={isBlocked}
                 class:pulse={isBlocked && pulseCard[action.id]}
@@ -213,15 +214,34 @@
         cursor: help;
     }
 
+    /* Research is a different kind of action (free, no stat, no progress bar), so it
+       gets a full-width strip. The cards below flow into as many columns as fit, so
+       the grid takes new Library actions without layout changes (operator plans more).
+       The old fixed 3 columns left an empty slot and stretched Research */
     .actions-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
         gap: 1rem;
     }
 
-    @media (min-width: 1024px) {
-        .actions-grid {
-            grid-template-columns: repeat(3, 1fr);
+    .action-card.research {
+        grid-column: 1 / -1;
+        min-height: 0;
+    }
+
+    /* Wide strip: name and description on the left, cost/duration/reward on the right */
+    @media (min-width: 640px) {
+        .action-card.research:not(.active) {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            column-gap: 2rem;
+            align-items: center;
+        }
+
+        .action-card.research:not(.active) .action-details {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            min-width: 16rem;
         }
     }
 
@@ -241,6 +261,7 @@
         font-family: inherit;
         width: 100%;
         box-sizing: border-box;
+        container: action-card / inline-size;
     }
 
     .action-card:hover:not(:disabled):not(.active) {
@@ -449,6 +470,20 @@
         gap: 0.5rem;
         flex: 1 1 0%;
         min-width: 0; /* Allow flex items to shrink */
+    }
+
+    /* Narrow cards (4 across at laptop widths, or more as the Library grows): stack
+       cost and duration instead of truncating them. Sized by the card, not the window */
+    @container action-card (max-width: 20rem) {
+        .detail-row {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .detail-half,
+        .detail-half:first-child {
+            flex: 1 1 100%;
+        }
     }
 
     .detail-half:first-child {
