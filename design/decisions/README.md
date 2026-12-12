@@ -16,10 +16,10 @@ accepted doc don't need one.
 
 ## Index
 
-| #                                 | Title                                 | Status   |
-| --------------------------------- | ------------------------------------- | -------- |
-| [0001](0001-agent-workflow.md)    | Agent workflow and docs layout        | Accepted |
-| [0002](0002-act-1-progression.md) | Act I canonical progression curve     | Draft    |
-| [0003](0003-ui-cue-vocabulary.md) | UI cue vocabulary and next goal       | Accepted |
-| [0004](0004-notes-page.md)        | Notes, the in-character help page     | Accepted |
-| [0005](0005-adventure-mode.md)    | Adventure mode: zones, tone, bestiary | Draft    |
+| #                                 | Title                                            | Status   |
+| --------------------------------- | ------------------------------------------------ | -------- |
+| [0001](0001-agent-workflow.md)    | Agent workflow and docs layout                   | Accepted |
+| [0002](0002-act-1-progression.md) | Act I canonical progression curve                | Draft    |
+| [0003](0003-ui-cue-vocabulary.md) | UI cue vocabulary and next goal                  | Accepted |
+| [0004](0004-notes-page.md)        | Notes, the in-character help page                | Accepted |
+| [0005](0005-adventure-mode.md)    | Adventure and first quest: world, tone, bestiary | Draft    |
