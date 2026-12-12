@@ -24,6 +24,11 @@
 
     // Selecting the already-selected card deselects it: on desktop the details
     // panel has no close button, so this is the only way to clear it
+    // Matches the CSS breakpoint where details become a sidebar instead of a popup
+    function hasSidebar(): boolean {
+        return typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches;
+    }
+
     function selectUpgrade(upgrade: Upgrade) {
         selectedUpgrade = selectedUpgrade?.id === upgrade.id ? null : upgrade;
         isLevelUpSelected = false;
@@ -109,7 +114,12 @@
             // Buys without opening the details sheet
             onBuy: () => {
                 if (game.purchaseUpgrade(upgrade.id)) {
-                    if (selectedUpgrade?.id === upgrade.id) selectedUpgrade = game.upgrades[upgrade.id];
+                    // With a sidebar, show what was just bought (operator). On mobile it
+                    // would open the popup, so only refresh an already-open selection
+                    if (hasSidebar() || selectedUpgrade?.id === upgrade.id) {
+                        selectedUpgrade = game.upgrades[upgrade.id];
+                        isLevelUpSelected = false;
+                    }
                     game = game; // Force reactive update across all components
                     game.autoSave();
                     flash(upgrade.id);
@@ -134,6 +144,10 @@
             onSelect: selectLevelUp,
             onBuy: () => {
                 if (game.levelUp()) {
+                    if (hasSidebar()) {
+                        selectedUpgrade = null;
+                        isLevelUpSelected = true;
+                    }
                     game = game; // Force reactive update across all components
                     game.autoSave();
                     flash('level-up');
@@ -267,73 +281,14 @@
 {/snippet}
 
 <ViewLayout title="Upgrades" maxWidth="1200px" bottomFade>
-    <div class="tap-mode-row">
-        <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
-        <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
-    </div>
     <div class="upgrades-layout" class:details-open={selectedUpgrade || isLevelUpSelected}>
-        <div class="upgrade-grid">
-        {@render card(levelUpCard(game))}
-        {#if !isHiddenAsOwned(discipline, config.showOwned)}
-            {@render card(upgradeCard(discipline))}
-        {/if}
-        {#each topRowSpecials as upgrade (upgrade.id)}
-            {@render card(upgradeCard(upgrade))}
-        {/each}
-
-        <!-- Categorized Upgrades -->
-        {#each visibleCategories.filter(cat => cat !== 'special') as category (category)}
-            {@const categoryUpgrades = game.getUpgradesByCategory(category).filter(u => !u.minLevel || u.minLevel <= game.level)}
-            {@const shownUpgrades = categoryUpgrades.filter(u => !isHiddenAsOwned(u, config.showOwned))}
-            {#if categoryUpgrades.length > 0 && category === 'studying' && !game.areAllStatsUnlocked()}
-                <!-- Teaser: the gate is all four stats trained, which is easy to forget -->
-                <div class="category-section locked">
-                    <div class="category-header">
-                        <div class="category-info">
-                            <div class="category-name">{getCategoryDisplayName(category)}</div>
-                            <!-- Not .category-description: that line is hidden on mobile -->
-                            <div class="lock-reason">
-                                Reach one level in each stat to unlock ({game.getUnlockedStatCount()}/4)
-                            </div>
-                        </div>
-                        <div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
-                    </div>
-                </div>
-            {:else if categoryUpgrades.length > 0 && !isCategoryDone(categoryUpgrades, config.showOwned)}
-                <!-- A finished category drops out like a maxed card; "Show owned" brings it back -->
-                <div class="category-section">
-                    <button
-                        class="category-header"
-                        class:expanded={expandedCategories.has(category)}
-                        on:click={() => toggleCategory(category)}
-                    >
-                        <div class="category-info">
-                            <div class="category-name">
-                                {getCategoryDisplayName(category)}{#if !expandedCategories.has(category) && affordableCounts[category]}<span
-                                        class="category-count"
-                                        aria-label="{affordableCounts[category]} affordable"
-                                        ><!-- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[category]}</span
-                                    >{/if}
-                            </div>
-                            <div class="category-description">{getCategoryDescription(category)}</div>
-                        </div>
-                        <div class="category-toggle">
-                            {expandedCategories.has(category) ? '−' : '+'}
-                        </div>
-                    </button>
-
-                    {#if expandedCategories.has(category)}
-                        <div class="category-upgrades">
-                            {#each shownUpgrades as upgrade (upgrade.id)}
-                                {@render card(upgradeCard(upgrade))}
-                            {/each}
-                        </div>
-                    {/if}
-                </div>
-            {/if}
-        {/each}
+        <!-- Toggles + details share a column: above the grid on mobile (details is a
+             popup there), a sticky sidebar on desktop so the cards start at the top -->
+        <aside class="side-column">
+        <div class="tap-mode-row">
+            <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
+            <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
         </div>
-
         <div class="upgrade-details">
             {#if isLevelUpSelected}
                 <div class="details-header">
@@ -397,6 +352,70 @@
                 <p class="select-prompt">Select an upgrade to view details</p>
             {/if}
         </div>
+        </aside>
+
+        <div class="upgrade-grid">
+        {@render card(levelUpCard(game))}
+        {#if !isHiddenAsOwned(discipline, config.showOwned)}
+            {@render card(upgradeCard(discipline))}
+        {/if}
+        {#each topRowSpecials as upgrade (upgrade.id)}
+            {@render card(upgradeCard(upgrade))}
+        {/each}
+
+        <!-- Categorized Upgrades -->
+        {#each visibleCategories.filter(cat => cat !== 'special') as category (category)}
+            {@const categoryUpgrades = game.getUpgradesByCategory(category).filter(u => !u.minLevel || u.minLevel <= game.level)}
+            {@const shownUpgrades = categoryUpgrades.filter(u => !isHiddenAsOwned(u, config.showOwned))}
+            {#if categoryUpgrades.length > 0 && category === 'studying' && !game.areAllStatsUnlocked()}
+                <!-- Teaser: the gate is all four stats trained, which is easy to forget -->
+                <div class="category-section locked">
+                    <div class="category-header">
+                        <div class="category-info">
+                            <div class="category-name">{getCategoryDisplayName(category)}</div>
+                            <!-- Not .category-description: that line is hidden on mobile -->
+                            <div class="lock-reason">
+                                Reach one level in each stat to unlock ({game.getUnlockedStatCount()}/4)
+                            </div>
+                        </div>
+                        <div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
+                    </div>
+                </div>
+            {:else if categoryUpgrades.length > 0 && !isCategoryDone(categoryUpgrades, config.showOwned)}
+                <!-- A finished category drops out like a maxed card; "Show owned" brings it back -->
+                <div class="category-section">
+                    <button
+                        class="category-header"
+                        class:expanded={expandedCategories.has(category)}
+                        on:click={() => toggleCategory(category)}
+                    >
+                        <div class="category-info">
+                            <div class="category-name">
+                                {getCategoryDisplayName(category)}{#if !expandedCategories.has(category) && affordableCounts[category]}<span
+                                        class="category-count"
+                                        aria-label="{affordableCounts[category]} affordable"
+                                        ><!-- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[category]}</span
+                                    >{/if}
+                            </div>
+                            <div class="category-description">{getCategoryDescription(category)}</div>
+                        </div>
+                        <div class="category-toggle">
+                            {expandedCategories.has(category) ? '−' : '+'}
+                        </div>
+                    </button>
+
+                    {#if expandedCategories.has(category)}
+                        <div class="category-upgrades">
+                            {#each shownUpgrades as upgrade (upgrade.id)}
+                                {@render card(upgradeCard(upgrade))}
+                            {/each}
+                        </div>
+                    {/if}
+                </div>
+            {/if}
+        {/each}
+        </div>
+
     </div>
 </ViewLayout>
 
@@ -410,7 +429,6 @@
     .upgrades-layout {
         display: flex;
         flex-direction: column;
-        gap: 2rem;
         max-width: 1200px;
         margin: 0 auto;
     }
@@ -433,6 +451,7 @@
         .upgrades-layout {
             flex-direction: row;
             align-items: flex-start;
+            gap: 2rem;
         }
 
         /* As many columns as fit beside the sidebar: a fixed 4 clipped costs at 1024px */
@@ -441,11 +460,24 @@
             grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
         }
 
-        .upgrade-details {
-            flex: 0 0 300px; /* Fixed width sidebar */
+        .side-column {
+            order: 2; /* after the grid visually; first in the DOM for the mobile order */
+            flex: 0 0 330px; /* Fixed width sidebar, wide enough for both toggles on one row */
             position: sticky;
-            top: 1rem;
+            top: 0;
             margin-left: 1rem;
+        }
+
+        .side-column .tap-mode-row {
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+
+        /* Never taller than the window (minus header, nav, padding and the toggles), so
+           the buy button stays reachable on short windows; it scrolls inside instead */
+        .side-column .upgrade-details {
+            max-height: calc(100dvh - 15rem);
+            overflow-y: auto;
         }
     }
 
