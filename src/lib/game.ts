@@ -1,14 +1,10 @@
 import {
 	calculateLevelUpCost,
-	calculateStatLevelCost,
 	calculateStudyingSpeedMultiplier,
 	calculateStudyingCostMultiplier,
 	calculateRuminateExpBonus,
 	calculateGlobalIdleSpeedMultiplier,
 	calculateRuminateSpeedMultiplier,
-	calculateStatExpRequired,
-	calculateStatStudyingCost,
-	calculateMaxStatLevel,
 	calculateClickMultiplierPercent,
 	calculateClickCritChance,
 	calculateClickCritDamage,
@@ -26,16 +22,10 @@ import {
 	IdleActionManager,
 	type IdleAction,
 	type TrainableStat,
-	type TrainingPauseReason,
-	type ActionCompletionResult
+	type TrainingPauseReason
 } from './managers/idle-action-manager';
 import { UpgradeManager, type Upgrade as UpgradeType } from './managers/upgrade-manager';
-import {
-	SaveManager,
-	type GameState,
-	type SaveResult,
-	type LoadResult
-} from './managers/save-manager';
+import { SaveManager, type GameState } from './managers/save-manager';
 import { StatsManager } from './managers/stats-manager';
 import {
 	StoryManager,

@@ -4,7 +4,6 @@ import {
 	type IdleActionDependencies,
 	type IdleAction
 } from '../../src/lib/managers/idle-action-manager';
-import type { Stats } from '../../src/lib/game';
 import { STUDYING_REWARD, LEVEL_POWER_MULTIPLIER } from '../../src/lib/constants/game';
 import { ParametricIdleActionBuilder } from '../helpers/parametric-idle-action-builder';
 
@@ -236,7 +235,6 @@ describe('IdleActionManager', () => {
 	describe('Progress Calculation', () => {
 		it('should update progress based on elapsed time', () => {
 			vi.useFakeTimers();
-			const startTime = Date.now();
 
 			manager.startIdleAction('studying', 'study-research');
 			const action = manager.getStudyingAction('study-research');

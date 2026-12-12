@@ -12,7 +12,6 @@
 	 * Returns null if all tracked unlocks are already available
 	 */
 	const nextUnlock = $derived.by(() => {
-		const exp = game.exp;
 		const lifetimeExp = game.lifetimeExp;
 		const level = game.level;
 

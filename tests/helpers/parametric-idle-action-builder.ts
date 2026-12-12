@@ -13,8 +13,7 @@
 
 import {
 	IdleActionManager,
-	type IdleActionDependencies,
-	type ActionCompletionResult
+	type IdleActionDependencies
 } from '../../src/lib/managers/idle-action-manager';
 import type { Stats } from '../../src/lib/game';
 

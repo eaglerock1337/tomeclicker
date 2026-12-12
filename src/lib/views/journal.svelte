@@ -38,6 +38,8 @@
 
 	// Entries already unread when this page mounted stay steady (no pulse): pulses are
 	// edge-triggered, and only entries that unlock while you're here should pulse.
+	// A one-time snapshot, deliberately not reactive.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	const unreadAtMount = new Set<string>();
 	for (const chapter of game.getUnlockedStoryChapters()) {
 		for (const e of game.getStoryChapterEntries(chapter)) {
@@ -120,7 +122,7 @@
 
 				<!-- Story Content for Current Chapter -->
 				<div class="story-text">
-					{#each currentEntries as entry}
+					{#each currentEntries as entry (entry.id)}
 						{#if entry.unlocked}
 							<div
 								class="entry-card"

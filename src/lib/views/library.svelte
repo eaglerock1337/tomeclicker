@@ -41,6 +41,7 @@
 			else if (!wasBlocked[a.id] && !firstEval) pulseCard[a.id] = true;
 			wasBlocked[a.id] = blocked;
 		}
+		// eslint-disable-next-line no-useless-assignment -- read on the next $: run
 		firstEval = false;
 	}
 

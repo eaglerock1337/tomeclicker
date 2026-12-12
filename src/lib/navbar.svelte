@@ -3,20 +3,9 @@
 	import {
 		BarChart3,
 		Book,
-		Bookmark,
-		Copy,
 		Settings,
-		History,
-		Clock,
 		Info,
-		List,
-		MapPin,
-		Map,
 		MousePointer,
-		HelpCircle,
-		Shield,
-		Workflow,
-		Trophy,
 		TrendingUp,
 		Library,
 		Brain,
@@ -85,6 +74,7 @@
 	let lastGoal: MenuView | null | undefined = undefined;
 	let pulsingGoal: MenuView | null = null;
 	$: if (nextGoal !== lastGoal) {
+		// eslint-disable-next-line no-useless-assignment -- read on the next $: run
 		lastGoal = nextGoal;
 		pulsingGoal = nextGoal;
 	}

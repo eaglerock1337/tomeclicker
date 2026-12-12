@@ -1,5 +1,5 @@
 import { calculateUpgradeCost } from '../utils/calculations';
-import { loadUpgrades, type UpgradeConfig } from '../config/config-loader';
+import { loadUpgrades } from '../config/config-loader';
 
 /**
  * Represents an upgrade that can be purchased with EXP

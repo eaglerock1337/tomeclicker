@@ -242,7 +242,7 @@
 		Upgrades Owned ({Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total)
 	</div>
 	<div class="upgrades-section">
-		{#each Object.values(game.upgrades).filter((u) => u.currentLevel > 0) as upgrade}
+		{#each Object.values(game.upgrades).filter((u) => u.currentLevel > 0) as upgrade (upgrade.id)}
 			<div class="upgrade-row">
 				<span class="upgrade-name">{upgrade.name}</span>
 				<span class="upgrade-level">Lv.{upgrade.currentLevel}</span>

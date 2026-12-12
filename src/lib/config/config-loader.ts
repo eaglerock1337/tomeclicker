@@ -65,10 +65,11 @@ export function loadUpgradesFromData(yamlData: unknown): Record<string, UpgradeC
 	} catch (error) {
 		if (error instanceof z.ZodError) {
 			throw new Error(
-				`Invalid upgrade configuration: ${error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`
+				`Invalid upgrade configuration: ${error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+				{ cause: error }
 			);
 		}
-		throw new Error(`Failed to load upgrades: ${error}`);
+		throw new Error(`Failed to load upgrades: ${error}`, { cause: error });
 	}
 }
 
