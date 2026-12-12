@@ -277,6 +277,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 ### 9. Combat and pacing
 
+**Operator's direction (2026-12-12), to ideate later:** combat power is
+**base stats × masteries × gear**. The masteries could be boosted by AP
+purchases, which KP in turn boosts. Each of these is one multiplicative
+layer.
+
 _Pending gamey-boi:_
 
 - how combat resolves (NGU-style idle vs manual moves is the reference)
