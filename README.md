@@ -115,7 +115,7 @@ ls docs/  # Output in docs/ directory
 
 ## technology stack
 
-- **Framework**: SvelteKit 2.x with Svelte 5.x
+- **Framework**: SvelteKit 3.x with Svelte 5.x
 - **Language**: TypeScript 5.x
 - **Build Tool**: Vite 7.x
 - **Deployment**: Static adapter for GitHub Pages

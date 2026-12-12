@@ -22,23 +22,28 @@ parallel. Combat numbers come after the simulator.
 Done: [0003](decisions/0003-ui-cue-vocabulary.md) UI cues, closed by the
 operator 2026-12-12 as good enough. New cue ideas go under Later.
 
-1. **Health pass.**
-   - Done: in-range dependency updates (Svelte 5.60, Kit 2.70, Vite 7.3,
-     Vitest 3.2.7, zod 4.6) and `@anthropic-ai/claude-code` dropped from
-     runtime dependencies. The operator deleted the stale branches.
-   - Open: major upgrades. Kit 3, Vite 8, vite-plugin-svelte 7, Vitest 5,
-     happy-dom 21, ESLint 10 (flat config), TypeScript 7, semantic-release
-     25, lucide-svelte 1 and others. `npm audit` reports 60 advisories, all
-     in dev and build tooling (0 with `--omit=dev`); the fixes need these
-     majors.
-   - **Blocking CI:** the lockfile refresh pulled `content-type@3.1.1`
-     (Node >= 22, via `@semantic-release/github`), and `.npmrc` has
-     `engine-strict=true`, so `npm ci` fails on CI's Node 20. Node 20 reached
-     end of life 2026-04-30. The fix is to move the workflows and the
-     `Dockerfile` builder to a supported Node, which needs operator
-     approval as a workflow change.
-   - Finish before the runes performance baseline, so the baseline
-     measures the final toolchain.
+1. **Health pass.** Nearly done (2026-12-12):
+   - Done: in-range updates; `@anthropic-ai/claude-code` dropped; stale
+     branches deleted (operator); CI and the `Dockerfile` on Node 22 (Node
+     20 reached end of life 2026-04-30).
+   - Done, majors: Vitest 5 + happy-dom 21; SvelteKit 3 + Vite 8 +
+     vite-plugin-svelte 7 + adapter-static 4 + TypeScript 6 (via
+     `sv migrate sveltekit-3`: config in `vite.config.js`, `$lib` → `#lib`);
+     ESLint 10 flat config; commitlint 21, plugin-yaml 5,
+     prettier-plugin-svelte 4, js-yaml 5; semantic-release 25.
+   - `npm audit`: 0 advisories in runtime dependencies. 24 remain in the
+     semantic-release chain, with no upstream fix yet.
+   - Open: `lucide-svelte` is deprecated in favour of `@lucide/svelte`,
+     which dropped brand icons, so the About page's GitHub icon needs a
+     replacement (operator's call).
+   - Open: TypeScript 7 is blocked by peer ranges (Kit 3 wants ^6,
+     typescript-eslint < 6.1).
+   - Follow-up: ESLint only checks plain JS today (Svelte and TS files
+     were never linted). Turning on typescript-eslint and
+     eslint-plugin-svelte will surface new findings.
+   - Follow-up: Vitest 4+ measures V8 coverage more strictly, so reported
+     lines dropped from 87% to 79% with no test change. The CI coverage
+     step doesn't block; the thresholds need a decision.
 2. **Simulator design doc**: [0014](decisions/0014-balance-simulator.md),
    Draft, with the operator's answers recorded 2026-12-12. It runs the real
    `Game` under Vitest fake timers with a seeded RNG, and is hosted in
