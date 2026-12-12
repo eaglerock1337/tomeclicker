@@ -113,8 +113,16 @@
 		align-items: center;
 		justify-content: center;
 		z-index: 9999;
-		padding: 10% 10% 20% 10%; /* 10% top, 10% sides, 20% bottom */
+		/* Vertical padding in vh, not %: percentage padding is measured against the
+		   width, so wide windows ate the whole height and left no room for the text */
+		padding: clamp(0.5rem, 5vh, 3rem) clamp(1rem, 10vw, 3rem) clamp(1rem, 10vh, 6rem);
 		pointer-events: auto; /* Enable clicks on modal */
+	}
+
+	/* Focus moves here programmatically so keyboard users land in the dialog; the
+	   container isn't a control, so the default ring just draws a stray box */
+	.modal-container:focus {
+		outline: none;
 	}
 
 	/* Modal Card - fills container (60% of content area), capped at max size */
@@ -233,6 +241,29 @@
 		.modal-container {
 			top: 7rem; /* Desktop header height */
 			bottom: 4rem; /* Navbar height */
+		}
+
+		/* Size to the text instead of filling a tall box; scroll if it can't fit */
+		.modal-card {
+			height: auto;
+			min-height: min(100%, 18rem);
+			max-height: 100%;
+		}
+	}
+
+	/* Short windows (landscape laptops, split screens): tighter padding */
+	@media (max-height: 700px) {
+		.modal-container {
+			top: 4rem;
+			bottom: 6rem;
+		}
+
+		.modal-card {
+			padding: 1.25rem 1rem;
+		}
+
+		.button-container {
+			padding-top: 0.75rem;
 		}
 	}
 </style>

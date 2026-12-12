@@ -680,7 +680,7 @@
 		border-radius: 8px;
 		resize: vertical;
 		box-sizing: border-box;
-		margin-top: 0.5rem;
+		margin: 0.5rem 0 0.75rem;
 	}
 
 	/* Danger Zone */

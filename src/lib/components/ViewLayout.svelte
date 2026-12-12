@@ -147,6 +147,22 @@
 		margin: 0 auto;
 	}
 
+	/* Short windows (landscape laptops, split screens): the title and padding cost
+	   too much of the height */
+	@media (max-height: 760px) {
+		.view-layout {
+			--pad-y: 0.75rem;
+		}
+
+		.view-title {
+			margin-bottom: 0.75rem;
+		}
+
+		h1.view-title {
+			font-size: 1.5rem;
+		}
+	}
+
 	/* Mobile responsive padding */
 	@media (max-width: 768px) {
 		.view-layout {

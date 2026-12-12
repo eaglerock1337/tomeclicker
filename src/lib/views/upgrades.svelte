@@ -271,7 +271,7 @@
         <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
         <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
     </div>
-    <div class="upgrades-layout">
+    <div class="upgrades-layout" class:details-open={selectedUpgrade || isLevelUpSelected}>
         <div class="upgrade-grid">
         {@render card(levelUpCard(game))}
         {#if !isHiddenAsOwned(discipline, config.showOwned)}
@@ -435,9 +435,10 @@
             align-items: flex-start;
         }
 
+        /* As many columns as fit beside the sidebar: a fixed 4 clipped costs at 1024px */
         .upgrade-grid {
             flex: 1;
-            grid-template-columns: repeat(4, 1fr); /* 4 columns on desktop */
+            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
         }
 
         .upgrade-details {
@@ -774,7 +775,9 @@
             word-wrap: break-word;
         }
 
-        .upgrade-grid {
+        /* Room to scroll the last cards out from under the details panel, only while
+           it's open. Always reserving it made the page scroll far past its content */
+        .details-open .upgrade-grid {
             padding-bottom: calc(30vh + 200px); /* Space for popup + navbar + gap */
         }
 
@@ -834,7 +837,7 @@
             font-size: 0.7rem;
         }
 
-        .upgrade-grid {
+        .details-open .upgrade-grid {
             padding-bottom: calc(30vh + 190px);
         }
     }
@@ -894,9 +897,9 @@
     }
 
     /* Category Accordion Styles */
+    /* No margin: the grid gap alone spaces categories, the same as above the first one */
     .category-section {
         width: 100%;
-        margin-bottom: 1rem;
         border: 1px solid var(--text);
         border-radius: 8px;
         overflow: hidden;
@@ -1008,7 +1011,19 @@
 
     @media (min-width: 1024px) {
         .category-upgrades {
-            grid-template-columns: repeat(4, 1fr); /* 4 columns on desktop */
+            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        }
+
+        /* Wide enough for name and description on one line: halves the header height */
+        .category-header {
+            padding: 0.75rem 1rem;
+        }
+
+        .category-info {
+            flex-direction: row;
+            align-items: baseline;
+            gap: 0.75rem;
+            text-align: left;
         }
     }
 
@@ -1016,11 +1031,6 @@
     @media (max-width: 767px) {
         .category-description {
             display: none;
-        }
-
-        /* The grid gap alone spaces categories, matching the gap above the first one */
-        .category-section {
-            margin-bottom: 0;
         }
 
         .category-header {
