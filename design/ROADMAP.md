@@ -133,7 +133,7 @@ manipulation` on `html`/`body` instead. Delete the guard unless an
   **Hindsight is the first meditation** (0012 §17): it lowers the
   level-cost growth. Each meditation uses an idle slot and drains EXP
   while it runs; extra idle slots come from retreat milestones (0012 §18).
-  Needs a design doc.
+  Design doc: [0013](decisions/0013-meditation.md).
 - Achievements (operator sketch, 2026-12-12): each one grants its own small
   bonus, and some work as mini challenges (do X under constraint Y). They
   come in later, after retreats. AD's achievement rows are the obvious

@@ -754,6 +754,21 @@ exist, so §1 needs restating.
   system". Overflow (B) fits it if its payout goes to the long-run side
   (items) rather than KP. Gamey-boi to reconcile.
 
+### 19. Short runs push, long runs farm (operator, 2026-12-12)
+
+This replaces §18's "what short and long runs are for".
+
+- **Short runs push the frontier.** The player advances zone by zone to
+  their highest area, then retreats right away. **A bonus or stat keyed to
+  the farthest area ever completed** rewards this style.
+- **Long runs farm.** The player idles on one zone for gear (drops, item
+  EXP, ceilings) and for **KP**. **Overflow (B), the capped KP multiplier,
+  is how long runs earn KP.**
+- **The long-run currency is KP.** No separate currency.
+- **Open**: what the farthest-area reward is. It could be a stat, a
+  multiplier or an adventure currency. It's adventure-themed.
+- Meditation has its own doc: [0013](0013-meditation.md).
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

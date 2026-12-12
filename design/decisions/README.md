@@ -30,3 +30,4 @@ accepted doc don't need one.
 | [0010](0010-profiles-and-backups.md)  | Save profiles and backups                   | Draft    |
 | [0011](0011-svelte-5-runes.md)        | Svelte 5 runes migration, performance first | Draft    |
 | [0012](0012-retreat-and-knowledge.md) | Retreat and knowledge                       | Draft    |
+| [0013](0013-meditation.md)            | Meditation                                  | Draft    |
