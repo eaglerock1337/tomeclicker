@@ -12,9 +12,9 @@ npm run format || exit 1
 echo "🔍 Linting with ESLint (auto-fix)..."
 npx eslint . --fix || exit 1
 
-# Run tests
+# Run tests with coverage (also raises the ratchet floors; staged below)
 echo "🧪 Running tests..."
-npm run test:run || exit 1
+npm run test:coverage || exit 1
 
 # Stage changed files (including auto-fixed files)
 git add .

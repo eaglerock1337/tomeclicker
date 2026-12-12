@@ -50,7 +50,8 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
 - `npm run dev`: dev server. `npm run build` / `npm run preview`: static build.
 - `npm run validate`: `check` + `lint` + `test:run` + `build`. **This is the done-gate.**
 - `npm run format`: Prettier write. `npm run test:coverage`: coverage. It also
-  raises the ratchet floors in `vitest.config.ts`; commit them. Coverage must not drop.
+  raises the ratchet floors in `vitest.config.ts` (the pre-commit hook runs it
+  and stages them).
 
 ## Hard rules
 
@@ -74,6 +75,11 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
 5. **Operator data is authoritative.** If his playtest report contradicts
    your model of the code, say so and ask for a disambiguating data point.
 6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.**
+7. **Coverage only ratchets up.** Never lower a floor in `vitest.config.ts` or
+   delete tests to get green without operator approval. CI fails a lowered floor
+   unless he labels the PR `coverage-drop`. _Why: the operator's quality
+   ratchet. Drops are allowed only when he decides to trade coverage for
+   progress._
 
 Also: the Husky pre-commit hook runs `git add .`, so it stages _everything_ in
 the tree. Keep scratch files out of the repo or in the scratchpad, and check
@@ -125,7 +131,7 @@ Shared workflow skills live in `.agents/skills/` (symlinked into
   pushes the Docker image and commits the new tag to `happy-little-cloud`.
   ArgoCD then pulls both without credentials, since the image and repos are
   public. The only secrets are the push side: `DOCKER_TOKEN` and
-  `HLC_GITHUB_TOKEN` (regenerated 2026-12-11; first used end to end by the v0.7.0 deploy).
+  `HLC_GITHUB_TOKEN` (working as of 2026-12-12).
   HLC mk3 is expected to pull the same way.
 
 ## Related repos

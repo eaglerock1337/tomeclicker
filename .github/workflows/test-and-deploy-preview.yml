@@ -41,9 +41,19 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+      # Coverage ratchet: fails below the floors in vitest.config.ts.
       - name: Run tests with coverage
         run: npm run test:coverage
-        continue-on-error: true # Don't fail build on coverage threshold (yet)
+
+      # Lowering a floor needs operator sign-off: the `coverage-drop` label.
+      - name: Check coverage floors were not lowered
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          ALLOW_DROP: ${{ contains(github.event.pull_request.labels.*.name, 'coverage-drop') }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          node scripts/check-coverage-floors.mjs "origin/$BASE_REF"
 
   gate:
     name: Decide Pages deploy
