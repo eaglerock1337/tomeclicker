@@ -60,3 +60,12 @@ Each entry gives:
   that's harmless, because none of these fields is legitimately 0.
 - **Migration fix**: with versioned saves the fields are always present.
   Drop the defaults, or switch to `??`.
+
+### 4. Notes have no read/unread state
+
+- **Where**: the Notes view ([0004](decisions/0004-notes-page.md)), once built.
+- **Workaround**: which topics show is derived from current game state on
+  every load, so nothing about Notes is saved, and there is no "new note"
+  cue.
+- **Migration fix**: persist the ids of notes the player has seen
+  (`seenNotes`), then add a blue "new note" cue (0003) to the nav button.

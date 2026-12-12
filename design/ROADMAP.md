@@ -14,10 +14,21 @@ Decisions: [decisions/](decisions/README.md).
    `claude/confident-turing-rmxkhn`. Still needs a phone check of
    press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
    the Pages preview.
-3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Accepted; next is the skeleton. The
+3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Accepted. The
    character's own notes: snarky but useful, Grimoire-style topics revealed
-   as systems unlock. The operator writes the text. It covers press-and-hold
-   (0003 keeps it out of the story).
+   as systems unlock. It covers press-and-hold (0003 keeps it out of the
+   story). Steps:
+   - **Skeleton PR** (agents): Notes view after Journal in the nav
+     (`NotebookTabs`), `src/lib/data/notes.yaml` + zod loader reusing the
+     story trigger types, `{placeholder}` numbers filled from config, the
+     topic index and the Retired section. Placeholder text only, with tests
+     for the loader, the triggers and the interpolation.
+   - **Content** (operator): write the ten topics. An agent checks each
+     against its must-cover list and the current numbers.
+   - **Later**: a blue "new note" cue. It needs saved state, so it waits
+     for the batched migration ([ledger](SAVE-MIGRATIONS.md) #4).
+   - Still open in 0004: whether the saves topic is readable from the
+     start, and whether the notes get a framing device.
 4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
 5. **Headless balance simulator** (design doc). `npm run sim` reports time to each
@@ -41,6 +52,15 @@ Decisions: [decisions/](decisions/README.md).
 
 ## Later
 
+- Nav cues on buttons scrolled out of view (0003 follow-up). The nav now
+  scrolls sideways, so a green or yellow cue on a hidden button (Settings,
+  at the far end) can't be seen. Options: tint the edge fade with the
+  hidden cue's colour, or scroll a newly cued button into view.
+- The global double-tap-zoom guard in `src/routes/+page.svelte` cancels
+  any touch within 300 ms of the previous one. That probably drops a quick
+  second flick in scrolling views such as Upgrades. Check on iOS before
+  changing it: it may also be what stops fast tapping on Practice from
+  zooming. The nav is already exempt.
 - Tomes and tiers as game data: the operator's YAML on
   `chore/redo-tomes-and-tiers` becomes the starting point for runtime config
   (zod schema + loader, like `upgrades.yaml`) once Act III work begins.
