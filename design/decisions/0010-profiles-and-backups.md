@@ -56,12 +56,43 @@ IndexedDB.**
   page). That makes unlimited profiles realistic.
 - Writes are async, so they never stall the game loop. Loading becomes
   async too, which means a small change to startup.
-- **Eviction**: browsers may evict "best-effort" storage under pressure.
-  Call `navigator.storage.persist()` to ask for persistent storage (MDN).
-  It's also my understanding that Safari's tracking prevention can delete
-  script-written storage for sites not visited in 7 days. That needs
-  verifying, and if true, it is a strong argument for the folder backups in
-  §4.
+- Moving from `localStorage` to IndexedDB **doesn't add eviction risk**.
+  Both are "best-effort" by default, and an eviction deletes all of an
+  origin's data at once (MDN).
+
+### 1a. Persistent storage (operator, 2026-12-12)
+
+Facts from MDN ("Storage quotas and eviction criteria", and
+`StorageManager.persist()`, read from MDN's GitHub source on 2026-12-12):
+
+- **Best-effort** data survives "as long as the origin is below its
+  quota, the device has enough storage space, and the user doesn't choose
+  to delete" it.
+- **Under storage pressure**, browsers evict the least recently used
+  origins first, but they skip origins granted persistence.
+- **`navigator.storage.persist()`** asks for persistence. The browser
+  decides whether to grant it:
+  - Firefox shows the user a permission prompt.
+  - Safari and Chromium browsers approve or deny automatically, based on
+    the user's history with the site, with no prompt.
+- **Safari's proactive eviction**: with cross-site tracking prevention on,
+  if an origin has "no user interaction, such as click or tap, in the last
+  seven days of browser use", its script-created data is deleted. **MDN
+  doesn't say whether persistent storage, or a site saved to the Home
+  Screen, is exempt.** Check the WebKit blog it links before relying on
+  either.
+- Chrome's research says browser eviction is rare for regularly visited
+  sites.
+
+**Decision:**
+
+- Call `persist()` when the game creates its first profile, and again when
+  the player opts into backups.
+- Show the result in Settings → Saves: "Storage: persistent" or "Storage:
+  may be cleared by the browser". Add a short hint for the latter.
+- Use `navigator.storage.estimate()` to show usage.
+- Persistence is a request, not a guarantee. So the folder backups (§4)
+  remain the real safety net, especially on Safari.
 
 ### 2. Profiles
 
@@ -74,9 +105,18 @@ IndexedDB.**
 
 ### 3. Backup schedule and retention
 
-- **When**: once per day of play, at the first autosave after 24 h since
-  that profile's last backup. Also, as in 0009, before any migration.
-- **How many**: 10 per profile.
+- **When** (operator, 2026-12-12): **every hour of gameplay**, at the
+  first autosave after each full hour of play time since that profile's
+  last backup. Also, as in 0009, before any migration.
+- **Play time** isn't tracked today. It becomes a new additive save field,
+  `playTimeMs`: active play only, not offline time. It's useful beyond
+  backups, for example in future stats.
+- **Naming**: each backup is stamped with profile, save version, date and
+  time, such as `My Run · v2.1 · 2026-12-12 14:03:27`. As a file, that's
+  `tomeclicker_my-run_v2.1_2026-12-12_140327.json`.
+- **How many**: 10 per profile (operator, 2026-12-12). At one backup per
+  hour, that is a rolling window of the last ~10 hours of play, plus one
+  copy of every older save version (below).
 - **Which to delete** once full (operator, 2026-12-12): the oldest backup,
   unless it is the last remaining copy of its `saveVersion`. In that case,
   delete the oldest backup of a version that has more than one copy. So
@@ -115,29 +155,37 @@ Restoring an older-version backup runs it through 0009's migrations.
 
 ### 6. The in-game nudge (idea for later)
 
-If the player hasn't set up backups by some milestone, a journal entry
+If the player hasn't set up backups by their **first retreat** (operator,
+2026-12-12), a journal entry
 from the character nudges them in the game's snarky voice. The gist: "I
 just realized I have a lot of stuff I could lose. Maybe I should look into
 backing it up." It links to Settings → Saves.
 
-- The trigger is something like "adventure unlocked" or "first retreat",
-  with no backup folder chosen and no export done.
+- Trigger: the first retreat, with no backup folder chosen and no export
+  done.
 - The text is the operator's. Story-boi can draft options.
 - It uses the story system's triggers. Whether the nudge has fired is new
   saved state, an additive field (0009).
 
 ## Rollout & verification
 
-To plan once 0009 ships. Tests: the retention rule as a pure function (the
-operator's v1 → v2 walkthrough is the test case), the profile 1 layout
-move, and quota-error handling.
+To plan once 0009 ships. Tests:
+
+- the retention rule as a pure function (the operator's v1 → v2
+  walkthrough is the test case)
+- the hourly trigger driven by `playTimeMs`
+- the move of the current save into the first profile
+- `QuotaExceededError` handling
+- `persist()` granted, denied, and unsupported
 
 ## Open questions
 
-- Daily by wall-clock time, or by time played?
+- **Ten hours is a short history.** Should older backups also thin out
+  instead of being deleted outright, for example keeping the hourly ones,
+  then one per day, then one per week? AD keeps far more. The operator was
+  undecided, so this stays at 10 for now.
 - Does the File System Access permission persist across sessions in
   current Chrome? That decides whether folder backups are truly automatic.
-- Safari's 7-day storage deletion: verify, and decide how to warn Safari
-  players.
-- Retention with many profiles: 10 per profile, or a shared pool?
-- When the nudge fires, and its text.
+- Is persistent storage or a Home Screen install exempt from Safari's
+  7-day deletion? MDN doesn't say. Check the WebKit blog.
+- The nudge's text.

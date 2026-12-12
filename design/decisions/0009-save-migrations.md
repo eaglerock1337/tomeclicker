@@ -212,6 +212,7 @@ Ships in a minor app release (operator, 2026-12-11) and clears the
 | ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | #1     | This doc's machinery                                                                                   | —                                     |
 | —      | Slim upgrades and idle actions to progress only (§7)                                                   | Major (`v1ToV2`)                      |
+| #5     | Rename the pre-rebrand study action ids once, then delete the remap map                                | Major (`v1ToV2`)                      |
 | #2     | Rename the legacy stat keys once, then delete the inline aliasing                                      | Major (`v1ToV2`)                      |
 | #3     | Falsy-fallback defaults become schema defaults                                                         | Absorbed by §3                        |
 | #4     | `seenNotes`                                                                                            | In 2.0, or 2.1 if it lands later      |
@@ -265,5 +266,6 @@ reverting the code, so the pre-migration copy is the rollback.
 
 - **Notice text** (the operator's), and whether it is a toast or a
   StoryModal-style dialog.
-- **Where the changelog lives**: a table in SAVE-MIGRATIONS.md (proposed),
-  or a player-facing page later (for example in Notes, 0004).
+- **Where the changelog lives**: SAVE-MIGRATIONS.md now has a "Save format
+  reference" that documents 1.0 field by field and sketches 2.0. Should a
+  player-facing page come later (for example in Notes, 0004)?
