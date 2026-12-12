@@ -19,7 +19,7 @@ archived 0.1.5 session give way to.
 | Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                                                                                                     |
 | Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)                                                                                 |
 | Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | L4 to see the page (`game.ts:887`), STR/AGI/WIL/END ≥ 5 (`game.ts:896`), and a name set in `adventure.svelte`. No meditation step. |
-| First-run level cap         | 5                        | 4                              | —                               | _to verify_                                                                                                                        |
+| First-run level cap         | 5                        | 4                              | —                               | none (5 decided 2026-12-12)                                                                                                        |
 | Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                                                                                             |
 
 ## Goals / Non-goals
@@ -201,3 +201,7 @@ Studious Solitude, Patient Study.
   otherwise. Retreat would then raise the cap from there.
   Round 2 (10×) puts an empty L5 about 17–24 min after adventure, so this
   needs a decision before more content lands.
+  **Decided (operator, 2026-12-12): the first-run cap is 5.** This replaces
+  the 2026-12-10 answer of 4. Fifteen retreats then reach max level 20
+  ([0006](0006-combat-ap-equipment.md) §1). Still open: what fills L5, so
+  it isn't the empty level that round 2 found.

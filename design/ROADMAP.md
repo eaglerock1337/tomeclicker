@@ -37,6 +37,12 @@ Decisions: [decisions/](decisions/README.md).
    milestone, so pacing targets become tests.
 6. **Svelte 5 runes migration** (design doc). Decide whether it comes before or after the next big views.
 7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
+   Ideas roughed in, all Draft, to firm up after the technical cleanup and
+   the save migration (item 8):
+   - [0005](decisions/0005-adventure-mode.md) world and progression structure
+   - [0006](decisions/0006-combat-ap-equipment.md) combat, AP and equipment
+   - [0007](decisions/0007-bestiary-and-mastery.md) bestiary and mastery
+   - [0008](decisions/0008-quests.md) quests
 8. **Save migration machinery (with the first save migration, before 1.0).**
    There is no versioned migration pipeline today. Workarounds are logged in
    [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
@@ -85,8 +91,9 @@ manipulation` on `html`/`body` instead. Delete the guard unless an
 - Training momentum (0002 idea): stat training that starts slow and
   compounds while it keeps running. Tuning numbers alone can't produce the
   "start slow, then compound" feel (0002 round 2).
-- The first-run level cap needs a decision: at 10×, an empty L5 arrives
-  about 17–24 min after adventure (0002 round 2).
+- The first-run level cap is 5 (operator, 2026-12-12). L5 still needs
+  content: at 10×, an empty L5 arrives about 17–24 min after adventure
+  (0002 round 2).
 - HLC mk3: a GitHub App for the cross-repo commits (the tag bump in
   `happy-little-cloud`), replacing the expiring `HLC_GITHUB_TOKEN` PAT. Set up
   once mk3 is in place. Pulls stay credential-free, as on mk2.
