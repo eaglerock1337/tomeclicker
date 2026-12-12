@@ -1,10 +1,10 @@
 <script lang="ts">
-    import type { Game } from '$lib/game';
-    import ViewLayout from '$lib/components/ViewLayout.svelte';
-    import { formatNumber, formatDuration, formatCompact } from '$lib/utils/format';
+    import type { Game } from '#lib/game.ts';
+    import ViewLayout from '#lib/components/ViewLayout.svelte';
+    import { formatNumber, formatDuration, formatCompact } from '#lib/utils/format.ts';
     import { onDestroy } from 'svelte';
-    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
-    import type { TrainingPauseReason } from '$lib/managers/idle-action-manager';
+    import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+    import type { TrainingPauseReason } from '#lib/managers/idle-action-manager.ts';
 
     export let game: Game;
 

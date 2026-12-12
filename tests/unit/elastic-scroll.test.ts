@@ -8,7 +8,7 @@ import {
 	releaseVelocity,
 	rubberBand,
 	springStep
-} from '$lib/utils/elastic-scroll';
+} from '#lib/utils/elastic-scroll.ts';
 
 describe('rubberBand', () => {
 	it('shows about a third of the width when dragged one full width past the end', () => {

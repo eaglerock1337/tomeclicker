@@ -9,7 +9,7 @@ import {
 	isCategoryDone,
 	isCategoryExpanded,
 	toggleCollapsed
-} from '$lib/utils/upgrade-display';
+} from '#lib/utils/upgrade-display.ts';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
 

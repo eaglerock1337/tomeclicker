@@ -181,7 +181,7 @@ before 1.0: it would likely bump straight to 1.0.0. Check with
 
 - `GITHUB_PAGES=true` (set in workflow; only changes the output dir to `docs/`)
 - `NODE_ENV=production`
-- No base path (`paths.base` is `''` in `svelte.config.js`)
+- No base path (`paths.base` is `''` in the `sveltekit()` options in `vite.config.js`)
 
 ### Resource Limits
 

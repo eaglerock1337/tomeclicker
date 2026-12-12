@@ -19,7 +19,7 @@ archived 0.1.5 session give way to.
 | Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                                                                                                     |
 | Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)                                                                                 |
 | Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | L4 to see the page (`game.ts:887`), STR/AGI/WIL/END ≥ 5 (`game.ts:896`), and a name set in `adventure.svelte`. No meditation step. |
-| First-run level cap         | 5                        | 4                              | —                               | _to verify_                                                                                                                        |
+| First-run level cap         | 5                        | 4                              | —                               | none (5 decided 2026-12-12)                                                                                                        |
 | Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                                                                                             |
 
 ## Goals / Non-goals
@@ -194,10 +194,22 @@ Studious Solitude, Patient Study.
 
 ## Open questions
 
-- Should OUTLINE.md be updated to point here, or keep its original wording as the vision?
+- Resolved (operator, 2026-12-12): OUTLINE stays a snapshot of the
+  original ideas. Where it disagrees, this doc wins.
 - First-run level cap. 0.3.0 has no hard cap, but its content stops at L4,
   and L5 costs 1T EXP at 1000× per level. Operator (2026-12-10): keep what
   0.3.0 effectively does, i.e. **4**, unless gamey-boi's rebalance argues
   otherwise. Retreat would then raise the cap from there.
   Round 2 (10×) puts an empty L5 about 17–24 min after adventure, so this
   needs a decision before more content lands.
+  **Decided (operator, 2026-12-12): the first-run cap is 5.** This replaces
+  the 2026-12-10 answer of 4. Fifteen retreats then reach max level 20
+  ([0006](0006-combat-ap-equipment.md) §1). Still open: what fills L5, so
+  it isn't the empty level that round 2 found.
+  **Direction (operator, 2026-12-12), to be sized by gamey-boi's pacing:**
+  L4 → L5 is mostly training up to adventure and then its first levels.
+  Reaching L5 likely unlocks a few extra upgrades that carry the player a
+  little further before the first retreat. The stat cap stays 5 × level
+  (20 at L4, 25 at L5). The operator leans toward 20 as the first run's
+  ceiling, which leaves more room to scale up; that reopens a first-run
+  level cap of 4 versus 5. The simulator decides.

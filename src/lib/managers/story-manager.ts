@@ -7,7 +7,7 @@
  * @see design/archive/sessions/story-journal-system.md for complete design documentation
  */
 
-import type { Stats } from '$lib/game';
+import type { Stats } from '#lib/game.ts';
 
 /**
  * Represents a single story entry (blurb)

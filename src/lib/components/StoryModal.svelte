@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import type { StoryEntry } from '$lib/managers/story-manager';
+	import type { StoryEntry } from '#lib/managers/story-manager.ts';
 
 	/**
 	 * Story Modal Component

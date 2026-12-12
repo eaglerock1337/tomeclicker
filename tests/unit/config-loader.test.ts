@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { loadUpgrades, loadUpgradesFromData } from '$lib/config/config-loader';
+import { loadUpgrades, loadUpgradesFromData } from '#lib/config/config-loader.ts';
 
 describe('Config Loader', () => {
 	describe('loadUpgrades', () => {

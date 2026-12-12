@@ -111,9 +111,7 @@ class IdleActionManagerBuilder {
 
 ```typescript
 class IdleActionManagerBuilder {
-	private deps: IdleActionDependencies = {
-		/* ... */
-	};
+	private deps: IdleActionDependencies = {/* ... */};
 
 	// Track which upgrades are active for calculation purposes
 	private mockUpgrades: { [key: string]: Upgrade } = {};

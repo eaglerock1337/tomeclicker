@@ -7,7 +7,7 @@
 
 ## Context
 
-ROADMAP item 3 plans a help page, and [0003](0003-ui-cue-vocabulary.md) keeps
+The ROADMAP planned a help page, and [0003](0003-ui-cue-vocabulary.md) keeps
 plain how-to text out of the story and points it here (press-and-hold first
 of all). A `help` menu view already exists in `types/index.ts`, with its
 nav button commented out.
@@ -18,7 +18,7 @@ The character can be snarky, but the notes must stay useful. The operator
 writes the text himself; this doc fixes the structure: the topics, when
 each unlocks, and what each must cover.
 
-This changes ROADMAP item 3's "plain second-person how-to" to first person,
+This changes the ROADMAP's "plain second-person how-to" to first person,
 in character. 0003's rule still holds: the **Journal** tells the story and
 only hints, while **Notes** explains how things work.
 
@@ -52,6 +52,23 @@ only hints, while **Notes** explains how things work.
 | Tone    | Story, hints only (0003) | Snarky, but facts come first        |
 | Unlocks | Story triggers           | When the system it explains unlocks |
 | Numbers | None                     | Live values from config (see below) |
+
+### Voice and framing (operator, 2026-12-12)
+
+- **Notes to yourself.** The amnesiac writes them to his future self, to help
+  him remember. This ties Notes to the amnesia arc, and is why they survive a
+  retreat.
+- **Dry and wry.** Enough wit to stay interesting, never full sarcasm, and
+  always clear about what's going on.
+- **Mechanics only, no story** (operator, 2026-12-12, revising an earlier
+  idea of a story recap section). The Journal handles the story. Notes
+  covers every aspect of the game that would need a help page, one topic per
+  system (the list below), Grimoire style.
+- **Rewarding to read.** The humour is the reason to read every topic,
+  but the facts still come first.
+- **Retired notes get a line in his voice.** Along the lines of "thank God I
+  don't have to do that anymore" or "I figured out a shortcut", naming what
+  replaced the system.
 
 ### When Notes appears
 
@@ -104,9 +121,12 @@ and adds jokes freely, as long as every item on its list is still there.
    - Expands as combat v1 lands.
 9. **Your name and the Journal** (name change unlocks)
    - Why the name matters (it blocks the story once adventure unlocks).
-10. **Not losing everything** (always available, or with Settings)
+10. **Saving** (working title; the operator dislikes "Not losing
+    everything" and will name it). Unlocks with Settings (operator,
+    2026-12-12).
     - Autosave, export/import, the theme picker. Hard reset is permanent.
-    - Easy to forget, and the most valuable topic for an idle game.
+    - Easy to forget, and the most valuable topic for an idle game. A backup
+      nudge comes later ([0010](0010-profiles-and-backups.md)).
 
 Later systems (equipment, retreat/knowledge, tomes) each add a topic with
 their own design doc.
@@ -116,8 +136,9 @@ their own design doc.
 When a system is superseded (mechanical obsolescence), its topic moves to a
 separate **Retired** section at the bottom of the list instead of
 disappearing. It stays readable as a reference, and the move itself tells
-the player the game has moved on. Whether a retired topic also gets an
-updated note in the character's voice is up to the operator, per topic.
+the player the game has moved on. Each retired topic gets a short line in
+his voice saying he found a shortcut, and what it is (operator,
+2026-12-12).
 
 ### Entry shape
 
@@ -181,7 +202,7 @@ no save is touched.
 
 ## Open questions
 
-- Should "Not losing everything" be available from the start, or open with
-  Settings?
-- Should Notes have a running gag or framing device (marginalia,
-  crossed-out lines), or be plain entries? That's a voice choice for the operator.
+- Resolved (operator, 2026-12-12): the saving topic unlocks with Settings;
+  the framing is notes to yourself, mechanics only (the Journal keeps the
+  story).
+- The saving topic's name (the operator's).

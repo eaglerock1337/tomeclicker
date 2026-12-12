@@ -1,4 +1,4 @@
-import { DESKTOP_REFERENCE } from '$lib/constants/breakpoints';
+import { DESKTOP_REFERENCE } from '#lib/constants/breakpoints.ts';
 
 /**
  * Page zoom for windows larger than the 1920 reference desktop: the factor that

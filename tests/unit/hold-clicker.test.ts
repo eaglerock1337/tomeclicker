@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HOLD_CLICK_INTERVAL_MS } from '$lib/constants/game';
-import { createHoldClicker } from '$lib/utils/hold-clicker';
+import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
+import { createHoldClicker } from '#lib/utils/hold-clicker.ts';
 
 const key = (k: string, repeat = false) => ({ key: k, repeat, preventDefault: vi.fn() });
 

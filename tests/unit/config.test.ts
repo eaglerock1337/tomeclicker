@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Config, type DisplayMode } from '$lib/config';
+import { Config, type DisplayMode } from '#lib/config.ts';
 
 describe('Config', () => {
 	let localStorageMock: Record<string, string>;
@@ -8,8 +8,9 @@ describe('Config', () => {
 		// Reset localStorage mock
 		localStorageMock = {};
 
-		// Mock localStorage
-		global.localStorage = {
+		// Mock localStorage. happy-dom 21 makes window.localStorage getter-only,
+		// so stub it with vi.stubGlobal rather than assigning.
+		vi.stubGlobal('localStorage', {
 			getItem: vi.fn((key: string) => localStorageMock[key] || null),
 			setItem: vi.fn((key: string, value: string) => {
 				localStorageMock[key] = value;
@@ -22,11 +23,12 @@ describe('Config', () => {
 			}),
 			key: vi.fn((index: number) => Object.keys(localStorageMock)[index] || null),
 			length: Object.keys(localStorageMock).length
-		} as unknown as Storage;
+		} as unknown as Storage);
 	});
 
 	afterEach(() => {
 		vi.resetAllMocks();
+		vi.unstubAllGlobals();
 	});
 
 	describe('Constructor', () => {
@@ -486,13 +488,10 @@ describe('Config', () => {
 
 		it('should return early if localStorage is undefined', () => {
 			const config = new Config();
-			const originalLocalStorage = global.localStorage;
-			delete (global as any).localStorage;
+			vi.stubGlobal('localStorage', undefined);
 
 			// Should not throw
 			expect(() => config.saveToLocalStorage()).not.toThrow();
-
-			global.localStorage = originalLocalStorage;
 		});
 
 		it('should catch and log errors on save failure', () => {
@@ -636,14 +635,11 @@ describe('Config', () => {
 
 		it('should return false if localStorage is undefined', () => {
 			const config = new Config();
-			const originalLocalStorage = global.localStorage;
-			delete (global as any).localStorage;
+			vi.stubGlobal('localStorage', undefined);
 
 			const result = config.loadFromLocalStorage();
 
 			expect(result).toBe(false);
-
-			global.localStorage = originalLocalStorage;
 		});
 
 		it('should catch and log errors on load failure', () => {
@@ -868,7 +864,7 @@ describe('Config hints', () => {
 
 	beforeEach(() => {
 		store = {};
-		global.localStorage = {
+		vi.stubGlobal('localStorage', {
 			getItem: vi.fn((k: string) => store[k] ?? null),
 			setItem: vi.fn((k: string, v: string) => {
 				store[k] = v;
@@ -877,7 +873,11 @@ describe('Config hints', () => {
 			clear: vi.fn(),
 			key: vi.fn(),
 			length: 0
-		} as unknown as Storage;
+		} as unknown as Storage);
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
 	});
 
 	function load(json: object): Config {
