@@ -476,7 +476,7 @@
         /* Never taller than the window (minus header, nav, padding and the toggles), so
            the buy button stays reachable on short windows; it scrolls inside instead */
         .side-column .upgrade-details {
-            max-height: calc(100dvh - 15rem);
+            max-height: calc(100dvh / var(--zoom, 1) - 15rem); /* --zoom: see utils/desktop-zoom.ts */
             overflow-y: auto;
         }
     }
