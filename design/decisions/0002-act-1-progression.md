@@ -209,5 +209,7 @@ Studious Solitude, Patient Study.
   **Direction (operator, 2026-12-12), to be sized by gamey-boi's pacing:**
   L4 → L5 is mostly training up to adventure and then its first levels.
   Reaching L5 likely unlocks a few extra upgrades that carry the player a
-  little further before the first retreat. The stat cap at L5 is 20 or 25
-  (0006 §1 currently says 5 × level = 25); the operator is weighing which.
+  little further before the first retreat. The stat cap stays 5 × level
+  (20 at L4, 25 at L5). The operator leans toward 20 as the first run's
+  ceiling, which leaves more room to scale up; that reopens a first-run
+  level cap of 4 versus 5. The simulator decides.
