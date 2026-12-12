@@ -143,9 +143,8 @@ Grimoire layout (operator screenshots, 2026-12-12):
   the text below it in the body font. Tapping the header returns to the
   index (Grimoire's behaviour isn't confirmed; check on device).
 - Mobile first, inside `ViewLayout`, with the bottom fade.
-- **Nav**: placed directly after Journal. A ringed-notebook icon from the
-  same Lucide pack as Journal's `Book`: `Notebook`, `NotebookText` or
-  `NotebookTabs` (the operator picks).
+- **Nav**: placed directly after Journal. Lucide `NotebookTabs` (operator,
+  2026-12-12): a ringed notebook from the same pack as Journal's `Book`.
 
 ## Alternatives considered
 
@@ -173,7 +172,6 @@ no save is touched.
 
 ## Open questions
 
-- Which ringed-notebook icon.
 - Should "Not losing everything" be available from the start, or open with
   Settings?
 - Should Notes have a running gag or framing device (marginalia,
