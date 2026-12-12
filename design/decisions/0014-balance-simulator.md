@@ -1,9 +1,8 @@
 # 0014: Headless balance simulator
 
-- **Status**: Draft
+- **Status**: Draft (operator answers recorded 2026-12-12)
 - **Date**: 2026-12-12
-- **Scope**: a new `src/lib/sim/` module, `npm run sim`, `src/lib/game.ts`,
-  `src/lib/managers/idle-action-manager.ts`, `src/lib/views/practice.svelte`
+- **Scope**: a new `src/lib/sim/` module, `npm run sim`, `src/lib/game.ts`, `src/lib/views/practice.svelte`
   (click logic moves out), `src/lib/utils/calculations.ts`,
   `src/lib/constants/game.ts` → YAML ([0002](0002-act-1-progression.md)), tests
 
@@ -46,8 +45,10 @@ ROADMAP item 5 holds the decisions so far (operator and gamey-boi,
   time, and runs in seconds of wall time.
 - Goal: **the sim runs the real game code.** It uses the same `Game`,
   managers, formulas and YAML the browser uses, never a second copy.
-- Goal: **pacing targets become tests.** A balance change that moves a
-  milestone outside its tolerance fails `npm run validate`.
+- Goal: **pacing targets can become tests** once the numbers are trusted.
+  v1 only reports (targets deferred, §5).
+- Goal: prepare for adventure without knowing its implementation: milestones,
+  models, RNG streams and mechanic hooks are all extension points (§3–4).
 - Goal: deterministic. One seed gives one exact run, so a regression can
   be replayed.
 - Goal: it grows one mechanic at a time: adventure, combat (v2), retreat
@@ -71,22 +72,32 @@ ROADMAP item 5 holds the decisions so far (operator and gamey-boi,
   citation.
 - **Vitest fake timers** (`vi.useFakeTimers`, `vi.setSystemTime`,
   `vi.advanceTimersByTime`) control `Date.now()` and timers in tests
-  (vitest.dev, "Mocking: Dates" and "Timers"). That is one way to drive the
-  idle manager without changing it; option B below doesn't need it.
+  (vitest.dev, "Mocking: Dates" and "Timers"). This is how the sim drives the
+  idle manager without changing it (§1).
 
-## Decision (proposed; needs the operator's input on the open questions)
+## Decision
 
-### 1. Drive the real `Game` headless, with an injected clock and RNG
+Operator answers, 2026-12-12: use Vitest for the clock and as the host; run
+it in CI on a PR label; start with the five player models, built so more can
+be added; targets aren't a concern yet; the sim work does 0002's move to
+YAML; cover everything in the game today and prepare for adventure.
 
-- **Clock.** A tiny `Clock` interface (`now(): number`), with `Date.now`
-  as the default. `Game` and `IdleActionManager` take it in their
-  constructors and replace their `Date.now()` calls with it. The sim passes
-  a manual clock it advances itself. This is a mechanical change with no
-  behaviour change in the browser.
-- **RNG.** One seedable `Rng` (`next(): number` in [0, 1)), with
-  `Math.random` as the default and a small seeded PRNG (such as mulberry32)
-  for the sim. Every roll goes through it: click crits, studying crits, and
-  later combat and drops.
+### 1. Drive the real `Game` under Vitest fake timers
+
+- **Clock: Vitest fake timers** (`vi.useFakeTimers`, `vi.setSystemTime`,
+  `vi.advanceTimersByTime`; vitest.dev, "Mocking: Dates" and "Timers").
+  They control `Date.now()`, so the idle manager's ~15 call sites run
+  unchanged. The sim calls the game tick itself and advances the fake time
+  between ticks. There's no `Clock` interface in production code. If fake
+  timers turn out too slow or too leaky, injecting a clock (option A) is
+  the fallback.
+- **RNG: one seedable `Rng`** (`next(): number` in [0, 1)). The browser
+  default is `Math.random`; the sim uses a small seeded PRNG (such as
+  mulberry32). Fake timers don't cover randomness, so this seam is needed
+  either way. It has **named streams** (`crit` now; `combat` and `drops`
+  later), each derived from the run seed. Adding a new random mechanic then
+  doesn't shift the rolls of the existing ones, so earlier results stay
+  comparable as mechanics land.
 - **Clicks move into `Game`.** `Game.click()` does the crit roll and the
   EXP add, and returns `{ value, isCrit }`. `practice.svelte` calls it and
   keeps only the floats and the hold tip. The sim calls the same method.
@@ -95,112 +106,126 @@ ROADMAP item 5 holds the decisions so far (operator and gamey-boi,
 
 A fixed step (the game tick, 1 s of game time). Each step does three things:
 
-1. advance the clock
+1. advance the fake time
 2. call the tick
-3. apply the player model's actions for that step: clicks at its rate,
-   then its purchase policy
+3. let the player model act for that step: clicks at its rate, then its
+   decisions
 
-No real timers are involved, so a 6-hour idle run is a few hundred thousand
-loop iterations. Its wall-time cost is unmeasured; it's checked in rollout
-step 2.
+A run ends at a scenario's end condition. For v1 that's the first-run level
+cap (L5) or a time limit. Wall-time cost is unmeasured; it's checked in
+rollout step 2.
 
-### 3. Player models
+### 3. Player models, built to grow
 
-These start from 0002's round-2 profiles:
+A model is two parts, so new ones compose instead of forking:
 
-| Model                    | Clicks                 | Purchases                  |
-| ------------------------ | ---------------------- | -------------------------- |
-| Active                   | 5/s                    | greedy, checked every step |
-| Casual, watching         | 2/s for 30 min, then 0 | greedy, every step         |
-| Idle, watching           | 0                      | greedy, every step         |
-| Casual, 10-min check-ins | 2/s while present      | at check-ins only          |
-| Idle, 30-min check-ins   | 0                      | at check-ins only          |
+- **Input profile**: clicks/s over time, plus a presence schedule
+  (watching, or check-ins every N minutes).
+- **Policy**: what it buys and which idle action it runs. v1 has one
+  greedy policy: buy the affordable action with the shortest payback, or the
+  next unlock; study the cheapest stat below its goal, else Research.
 
-**Greedy policy:** buy the affordable action with the shortest payback, or
-the next unlock. Keep the right idle action running: study the cheapest
-stat below its goal, else Research.
+The five v1 models, from 0002 round 2:
 
-The policy is the most debatable part of any optimal-play sim. Keep it in
-one file so gamey-boi can tune it without touching the game.
+| Model                    | Input                  | Policy               |
+| ------------------------ | ---------------------- | -------------------- |
+| Active                   | 5 clicks/s, watching   | greedy               |
+| Casual, watching         | 2/s for 30 min, then 0 | greedy               |
+| Idle, watching           | 0, watching            | greedy               |
+| Casual, 10-min check-ins | 2/s while present      | greedy, at check-ins |
+| Idle, 30-min check-ins   | 0                      | greedy, at check-ins |
 
-### 4. Output and tests
+Models and policies live in their own files under the sim, so gamey-boi can
+add them without touching the game. Later examples: an adventure-focused
+player, and 0012's "push the frontier" versus "farm overnight" runs.
 
-- `npm run sim` prints one table per model: minutes to each milestone, the
-  longest dead air, and the seed. `--json` emits the same data for
-  gamey-boi's analysis.
-- **Pacing test**: each model's milestones within ±20% of its target.
-- **Golden run**: one fixed seed per model, with recorded milestone times.
-  A change that moves them fails until the golden file is updated in the
-  same commit. That makes every balance shift visible in review.
+### 4. Scenarios and milestones
 
-### 5. Where the targets come from
+- **Milestones are named checks on game state**, e.g. `level:3`,
+  `upgrade:breakthrough`, `adventure:unlocked`, `stat:all-at-5`. They are
+  defined in one registry, so each new mechanic registers its own:
+  `zone:3:area:5`, `boss:2`, `retreat:1`, `kp:10`.
+- **A scenario** names a start state, the models, an end condition and the
+  milestones to report. v1 has one scenario: a fresh save through to the L5
+  cap. Later scenarios can start from a **checkpoint save**, the same
+  fixtures 0009 and 0011 use, so an adventure sim doesn't replay Act I
+  every time. That depends on 0009's save loading.
+- **Mechanic hooks**: each step calls the registered systems (today: idle
+  actions, studying, clicks). Adventure adds a combat resolver, first as
+  expected values and later as seeded Monte Carlo (0006, v2), without
+  changing the loop.
 
-The first sim run on real code will almost certainly disagree with the
-round-2 table, which came from `sim3.py`. Proposal:
+### 5. Output, targets and CI
 
-1. Run v1 and report the differences against 0002.
-2. The operator reviews them against his playtests. Where the sim is wrong,
-   fix the sim. Where the game is wrong, fix the game. Where both are right,
-   the targets move.
-3. Record the accepted numbers as 0002's targets, and as the golden run.
+- The report prints one table per model: minutes to each milestone, the
+  longest dead air, and the seed. A JSON file carries the same data for
+  gamey-boi.
+- **Targets are deferred** (operator). v1 reports and doesn't fail on
+  pacing. Tolerances and a golden run come once the numbers have been
+  reviewed against playtests. The hooks for them (a fixed seed per model,
+  results keyed by milestone ID) exist from v1.
+- **Where it runs:**
+  - The sim lives outside the default test glob, so `npm run validate`
+    stays fast. `npm run sim` runs it with its own Vitest config.
+  - One short smoke run (Active to L2) stays in the default suite, so a
+    refactor can't silently break the sim.
+  - **CI on a PR label** (e.g. `perf`): a workflow job runs `npm run sim`
+    and attaches the report as an artifact, or as a PR comment.
+    The 0011 performance harness could run under the same label.
+    This is a CI workflow change, so it needs operator approval when it
+    lands.
+
+### 6. Constants move to YAML as part of the sim work
+
+0002 rollout step 1 moves the constants, the hardcoded level power and the
+discipline factors from `constants/game.ts` to YAML, behind the zod loader.
+The sim shows the move changed nothing: the same seed gives identical
+milestone times before and after.
 
 ## Alternatives considered
 
-| Option                                              | Pros                                                                        | Cons                                                                                                                                         | Why not                                                     |
-| --------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **A. Real `Game` + injected clock/RNG** (proposed)  | One source of truth; catches integration bugs like round 2's idle-speed bug | Small refactor of `Game`, the idle manager and `practice.svelte`                                                                             | —                                                           |
-| B. Re-implement the loop on `calculations.ts` only  | Fastest runs; no changes to `Game`                                          | A second copy of the game logic: unlock rules, idle restarts and the Research fallback live in `Game` and the managers, not in pure formulas | It's `sim3.py` again, just in TypeScript                    |
-| C. Real `Game` with Vitest fake timers, no refactor | No production-code change for the clock                                     | Only runs inside Vitest; still needs clicks moved out of the view and an RNG seam                                                            | Worth it as a fallback if the clock refactor is contentious |
-| D. Python or a spreadsheet                          | Familiar to the balance workflow                                            | Duplicates formulas, and drifts                                                                                                              | That's how we got here                                      |
+| Option                                           | Pros                                            | Cons                                                                                                  | Why not                                  |
+| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| **C. Real `Game` + Vitest fake timers** (chosen) | No production clock change; one source of truth | Only runs inside Vitest; still needs the RNG seam and clicks moved out of the view                    | —                                        |
+| A. Real `Game` + an injected clock               | Runs anywhere, not only under Vitest            | Touches ~15 call sites in the idle manager                                                            | Fallback if fake timers don't hold up    |
+| B. Re-implement the loop on `calculations.ts`    | Fastest runs; no changes to `Game`              | A second copy of the game logic: unlock rules, idle restarts and the Research fallback live in `Game` | It's `sim3.py` again, just in TypeScript |
+| D. Python or a spreadsheet                       | Familiar to the balance workflow                | Duplicates formulas, and drifts                                                                       | That's how we got here                   |
 
-**Runner** (separate question):
-
-| Runner                                                                                | Pros                                                                                                             | Cons                                                                                                                                             |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Vitest-hosted** (`vitest run` with a sim config; the report is printed by the test) | No new dependency; `$lib` and YAML resolve through the existing Vite config; the pacing test is an ordinary test | Output goes through the test reporter; CLI flags are awkward                                                                                     |
-| `vite-node` script                                                                    | A real CLI; same Vite resolution                                                                                 | vite-node is a Vitest 3 dependency. Whether Vitest 4+ still ships it is **not verified**, and that matters with the Vitest major upgrade pending |
-| `tsx` + path mapping + a YAML loader                                                  | A plain Node script                                                                                              | New dependencies and duplicated alias config                                                                                                     |
-
-Leaning Vitest-hosted for v1, because it has no new dependency, and
-revisiting once the major upgrades land.
+Runner: **Vitest-hosted** (operator). It needs no new dependency, and `$lib`
+and the YAML imports resolve through the existing Vite config. Rejected:
+a `vite-node` script (its future after Vitest 3 is unverified) and `tsx`
+(new dependencies, plus duplicated alias config).
 
 ## Rollout & verification
 
-Each step is one PR, `npm run validate` green.
+Each step is one PR, with `npm run validate` green.
 
 1. **Seams, no behaviour change.**
-   - add `Clock` and `Rng`
-   - add `Game.click()`, and have `practice.svelte` call it
-   - **Coordinate with the runes migration ([0011](0011-svelte-5-runes.md)):**
-     `practice.svelte` is touched by both. Land this first, or migrate
-     Practice after it.
-   - Tests: a seeded RNG replays the same crit sequence; a manual clock
-     completes an idle action at exactly its duration; the existing 920
-     tests stay green.
+   - `Rng` with named streams
+   - `Game.click()`, called from `practice.svelte`
+   - **Coordinate with runes ([0011](0011-svelte-5-runes.md)):** both touch
+     `practice.svelte`. Land this first, or migrate Practice after it.
+   - Tests: a seed replays the same crit sequence; under fake timers, an
+     idle action completes at exactly its duration; the existing tests
+     stay green.
    - Playtest: clicking, crits and hold-to-click feel unchanged on a preview.
-2. **Sim core plus one model** (Active). Print the table and measure wall
-   time. If a full Act I run costs more than ~2 s, the pacing test goes in a
-   separate `npm run sim:test`, kept out of the default suite.
-3. **All five models + `--json`**, then the comparison report against 0002
-   round 2 for the operator (§5).
-4. **0002 numbers to YAML** (0002 rollout step 1). The sim confirms the
-   move changed nothing: the golden run is identical before and after.
-5. **Pacing test + golden run** committed with the accepted targets.
-6. **Later, one per mechanic:** adventure structure (0005), combat as
-   expected values, then seeded Monte Carlo p50/p90 (0006, v2), retreat and
-   KP (0012), meditation (0013).
+2. **Sim core**: the loop, the milestone registry, the scenario, the
+   Active model and the smoke test. Measure wall time.
+3. **All five models + the JSON report.** Compare against 0002 round 2 for
+   the operator, for information only (targets are deferred).
+4. **Constants to YAML** (§6), checked for an identical seeded result.
+5. **CI label job** (needs approval: a workflow change).
+6. **Later, one per mechanic:** adventure structure (0005), combat (0006
+   v2), retreat and KP (0012), meditation (0013). Then targets and the
+   golden run, once the numbers are trusted.
 
-No save change: the sim never reads or writes saves.
+No save change. The sim only reads saves, and only once checkpoint
+scenarios exist.
 
 ## Open questions
 
-- **Engine choice:** A (inject a clock) or C (fake timers, no
-  production change)?
-- **Runner:** Vitest-hosted for v1, as proposed?
-- **Player models:** keep 0002's five profiles? Should "active" be 5
-  clicks/s, or hold-to-click's 5/s plus real taps?
-- **Targets:** accept §5 (sim v1 output, reviewed against your playtests,
-  becomes the target), with ±20% tolerance?
-- **0002 to YAML:** part of sim v1 (step 4) or its own PR?
-- Does the sim model the first-run level cap of 5 as the end of Act I, or
-  stop at adventure unlock?
+- The CI label's name (`perf`? `sim`?), and whether the 0011 perf harness
+  shares it.
+- Should "active" be 5 clicks/s, or hold-to-click's 5/s plus real taps?
+- When do targets and a golden run come in: after the first adventure sim,
+  or sooner?

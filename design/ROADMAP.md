@@ -31,18 +31,21 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
      25, lucide-svelte 1 and others. `npm audit` reports 60 advisories, all
      in dev and build tooling (0 with `--omit=dev`); the fixes need these
      majors.
-   - Open: CI runs Node 20 (`release.yml`, `test-and-deploy-preview.yml`).
-     Changing it is a workflow change and needs operator approval.
+   - **Blocking CI:** the lockfile refresh pulled `content-type@3.1.1`
+     (Node >= 22, via `@semantic-release/github`), and `.npmrc` has
+     `engine-strict=true`, so `npm ci` fails on CI's Node 20. Node 20 reached
+     end of life 2026-04-30. The fix is to move the workflows and the
+     `Dockerfile` builder to a supported Node, which needs operator
+     approval as a workflow change.
    - Finish before the runes performance baseline, so the baseline
      measures the final toolchain.
 2. **Simulator design doc**: [0014](decisions/0014-balance-simulator.md),
-   Draft, with open questions for the operator. It carries the earlier
-   decisions (v1 scope, seeded RNG, golden run, v2 combat) and proposes one
-   change: the sim drives the real `Game` with an injected clock and RNG,
-   instead of a separate formula module, so there is never a second copy of
-   the game logic. gamey-boi's 0002 round-2 numbers came from `sim3.py`,
-   which was never committed, so v1's first run is compared against 0002's
-   tables and the operator's playtests.
+   Draft, with the operator's answers recorded 2026-12-12. It runs the real
+   `Game` under Vitest fake timers with a seeded RNG, and is hosted in
+   Vitest and run in CI on a PR label. There are five player models to
+   start, built so more can be added. Targets are deferred. The sim work
+   moves 0002's constants to YAML. It covers everything in the game today,
+   with extension points for adventure.
 
 3. **Gates before the parallel work:**
    - accept 0009, 0011 and 0014
