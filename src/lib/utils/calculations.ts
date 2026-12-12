@@ -3,7 +3,7 @@
  * These functions are extracted from the Game class for better testability and modularity
  */
 
-import type { Upgrade } from '$lib/game';
+import type { Upgrade } from '#lib/game.ts';
 import {
 	BASE_LEVEL_COST,
 	LEVEL_COST_MULTIPLIER,
@@ -14,7 +14,7 @@ import {
 	RUMINATE_BASE_REWARD,
 	STUDYING_REWARD,
 	LEVEL_POWER_MULTIPLIER
-} from '$lib/constants/game';
+} from '#lib/constants/game.ts';
 
 /**
  * Calculates the EXP cost to reach the next level

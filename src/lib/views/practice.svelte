@@ -10,15 +10,15 @@
     import { MousePointer } from 'lucide-svelte';
     import { onMount } from 'svelte';
 
-    import type { Config } from '$lib/config';
-    import type { Game } from '$lib/game';
+    import type { Config } from '#lib/config.ts';
+    import type { Game } from '#lib/game.ts';
     import {
         createHoldTipState,
         holdTipStep,
         type HoldTipEvent,
         type HoldTipState
-    } from '$lib/hints/hold-tip';
-    import { createHoldClicker, type HoldState } from '$lib/utils/hold-clicker';
+    } from '#lib/hints/hold-tip.ts';
+    import { createHoldClicker, type HoldState } from '#lib/utils/hold-clicker.ts';
 
     interface Props {
         game: Game;

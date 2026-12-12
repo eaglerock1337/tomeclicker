@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Info, Github, Globe, ExternalLink } from 'lucide-svelte';
-	import type { Config } from '$lib/config';
-	import type { Game } from '$lib/game';
-	import { version } from '$app/environment';
-	import ViewLayout from '$lib/components/ViewLayout.svelte';
+	import type { Config } from '#lib/config.ts';
+	import type { Game } from '#lib/game.ts';
+	import { version } from '$app/env';
+	import ViewLayout from '#lib/components/ViewLayout.svelte';
 
 	interface Props {
 		game: Game;
@@ -15,122 +15,122 @@
 
 <ViewLayout title="About" maxWidth="44.44rem">
 	<!-- Game Info Section -->
-		<section class="about-section">
+	<section class="about-section">
 			<div class="section-header">
 				<Info size={24} />
 				<h2>tomeclicker</h2>
 			</div>
-			<div class="section-body">
+		<div class="section-body">
 				<p class="tagline">
 					An incremental RPG clicker game that grows on you.
 				</p>
-				<div class="info-row">
-					<span class="info-label">Version:</span>
-					<span class="info-value">{version}</span>
-				</div>
-				<div class="info-row">
-					<span class="info-label">License:</span>
-					<span class="info-value">BSD 3-Clause</span>
-				</div>
-				<div class="info-row">
-					<span class="info-label">Hosting:</span>
-					<span class="info-value">
-						<a
-							href="https://marks.dev/#/hlc"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-link"
+			<div class="info-row">
+				<span class="info-label">Version:</span>
+				<span class="info-value">{version}</span>
+			</div>
+			<div class="info-row">
+				<span class="info-label">License:</span>
+				<span class="info-value">BSD 3-Clause</span>
+			</div>
+			<div class="info-row">
+				<span class="info-label">Hosting:</span>
+				<span class="info-value">
+					<a
+						href="https://marks.dev/#/hlc"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-link"
 						>
 							Happy Little Cloud
 						</a>
-					</span>
-				</div>
+				</span>
 			</div>
-		</section>
+		</div>
+	</section>
 
-		<!-- Links Section -->
-		<section class="about-section">
+	<!-- Links Section -->
+	<section class="about-section">
 			<div class="section-header">
 				<Globe size={24} />
 				<h2>links</h2>
 			</div>
-			<div class="section-body">
-				<a
-					href="https://github.com/eaglerock1337/tomeclicker"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="link-item"
-				>
-					<Github size={20} />
-					<span>GitHub Repository</span>
-					<ExternalLink size={16} class="external-icon" />
-				</a>
-				<a
-					href="https://tomeclicker.marks.dev"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="link-item"
-				>
-					<Globe size={20} />
-					<span>Production Site</span>
-					<ExternalLink size={16} class="external-icon" />
-				</a>
-				<a
-					href="https://tomeclicker-dev.marks.dev"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="link-item"
-				>
-					<Globe size={20} />
-					<span>Test Site (GitHub Pages)</span>
-					<ExternalLink size={16} class="external-icon" />
-				</a>
-				<a
-					href="https://marks.dev"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="link-item"
-				>
-					<Globe size={20} />
-					<span>EagleRock's Website</span>
-					<ExternalLink size={16} class="external-icon" />
-				</a>
-			</div>
-		</section>
+		<div class="section-body">
+			<a
+				href="https://github.com/eaglerock1337/tomeclicker"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link-item"
+			>
+				<Github size={20} />
+				<span>GitHub Repository</span>
+				<ExternalLink size={16} class="external-icon" />
+			</a>
+			<a
+				href="https://tomeclicker.marks.dev"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link-item"
+			>
+				<Globe size={20} />
+				<span>Production Site</span>
+				<ExternalLink size={16} class="external-icon" />
+			</a>
+			<a
+				href="https://tomeclicker-dev.marks.dev"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link-item"
+			>
+				<Globe size={20} />
+				<span>Test Site (GitHub Pages)</span>
+				<ExternalLink size={16} class="external-icon" />
+			</a>
+			<a
+				href="https://marks.dev"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link-item"
+			>
+				<Globe size={20} />
+				<span>EagleRock's Website</span>
+				<ExternalLink size={16} class="external-icon" />
+			</a>
+		</div>
+	</section>
 
-		<!-- Credits Section -->
-		<section class="about-section">
+	<!-- Credits Section -->
+	<section class="about-section">
 			<div class="section-header">
 				<h2>credits</h2>
 			</div>
-			<div class="section-body">
-				<p class="credits-text">
-					Created by EagleRock with inspiration from classic incremental games like Cookie Clicker, Antimatter Dimensions, NGU Idle, Idling to Rule the Gods, Grimoire, and countless others in the genre.					
+		<div class="section-body">
+			<p class="credits-text">
+				Created by EagleRock with inspiration from classic incremental games like Cookie Clicker, Antimatter Dimensions, NGU Idle, Idling to Rule the Gods, Grimoire, and countless others in the genre.					
 
 					Also inspired by <a
-						href="https://hlc.marks.dev/"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-link"
+					href="https://hlc.marks.dev/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-link"
 					>
 						Bob Ross
 					</a> and the joy of happy little accidents.
-				</p>
-				<p class="credits-text">
+			</p>
+			<p class="credits-text">
 					Open source and built using <a
-						href="https://svelte.dev/docs/kit"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-link"
+					href="https://svelte.dev/docs/kit"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-link"
 					>SvelteKit</a> and the <a
-						href="https://github.com/eaglerock1337/tomeclicker/tree/main/.claude/agents"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-link"
-					>Boi Squad</a>.
-				</p>
-			</div>
-		</section>
+					href="https://github.com/eaglerock1337/tomeclicker/tree/main/.claude/agents"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-link"
+				>Boi Squad</a>.
+			</p>
+		</div>
+	</section>
 </ViewLayout>
 
 <style>

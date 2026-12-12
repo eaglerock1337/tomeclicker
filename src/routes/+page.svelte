@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { Config } from '$lib/config';
-	import { Game } from '$lib/game';
+	import { Config } from '#lib/config.ts';
+	import { Game } from '#lib/game.ts';
 
-	import Header from '$lib/header.svelte';
-	import Navbar from '$lib/navbar.svelte';
-	import View from '$lib/view.svelte';
-	import StoryModal from '$lib/components/StoryModal.svelte';
+	import Header from '#lib/header.svelte';
+	import Navbar from '#lib/navbar.svelte';
+	import View from '#lib/view.svelte';
+	import StoryModal from '#lib/components/StoryModal.svelte';
 
-	import type { StoryEntry } from '$lib/managers/story-manager';
-	import { applyDesktopZoom, computeDesktopZoom } from '$lib/utils/desktop-zoom';
+	import type { StoryEntry } from '#lib/managers/story-manager.ts';
+	import { applyDesktopZoom, computeDesktopZoom } from '#lib/utils/desktop-zoom.ts';
 
 	import '../app.css';
-	import '$lib/styles/themes.css';
+	import '#lib/styles/themes.css';
 
 	// Config values
 	let config = new Config('prussian-blue', 'system');

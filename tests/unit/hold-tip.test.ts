@@ -4,14 +4,14 @@ import {
 	holdTipStep,
 	type HoldTipEvent,
 	type HoldTipState
-} from '$lib/hints/hold-tip';
-import { DEFAULT_HINTS, type HintsState } from '$lib/config';
+} from '#lib/hints/hold-tip.ts';
+import { DEFAULT_HINTS, type HintsState } from '#lib/config.ts';
 import {
 	HOLD_LEARNED_MIN_MS,
 	HOLD_TIP_IGNORE_MS,
 	HOLD_TIP_RATE_DURATION_MS,
 	HOLD_TIP_TAP_THRESHOLD
-} from '$lib/constants/game';
+} from '#lib/constants/game.ts';
 
 /** Small driver that threads state and hints through events. */
 class Harness {

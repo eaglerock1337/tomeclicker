@@ -8,8 +8,8 @@ import {
 	calculateRuminateExpBonus,
 	calculateGlobalIdleSpeedMultiplier,
 	calculateRuminateSpeedMultiplier
-} from '$lib/utils/calculations';
-import type { Upgrade } from '$lib/game';
+} from '#lib/utils/calculations.ts';
+import type { Upgrade } from '#lib/game.ts';
 
 describe('Level Calculations', () => {
 	describe('calculateLevelUpCost', () => {

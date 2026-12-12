@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { Game } from '$lib/game';
+import { Game } from '#lib/game.ts';
 import {
 	createTestGame,
 	GameBuilder,
@@ -8,7 +8,7 @@ import {
 	getExpectedUpgradeCost,
 	getExpectedLevelUpCost
 } from '../helpers/gameFactory';
-import { LEVEL_POWER_MULTIPLIER } from '$lib/constants/game';
+import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
 
 describe('Game', () => {
 	describe('Constructor', () => {

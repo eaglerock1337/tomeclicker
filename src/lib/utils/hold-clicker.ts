@@ -1,4 +1,4 @@
-import { HOLD_CLICK_INTERVAL_MS } from '$lib/constants/game';
+import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
 
 /** idle: nothing held. charging: held, waiting for the first auto-click. active: auto-clicking. */
 export type HoldState = 'idle' | 'charging' | 'active';

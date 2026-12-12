@@ -24,10 +24,10 @@
     } from 'lucide-svelte';
 
     import { onMount, tick } from 'svelte';
-    import type { Game } from '$lib/game';
-    import { createElasticScroll, type ElasticScrollApi } from '$lib/utils/elastic-scroll';
-    import type { MenuView } from '$lib/types';
-    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
+    import type { Game } from '#lib/game.ts';
+    import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
+    import type { MenuView } from '#lib/types/index.ts';
+    import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
     export let game: Game;
 

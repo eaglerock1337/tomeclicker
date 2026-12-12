@@ -1,6 +1,6 @@
 <script lang="ts">
-    import type { Game } from '$lib/game';
-    import ViewLayout from '$lib/components/ViewLayout.svelte';
+    import type { Game } from '#lib/game.ts';
+    import ViewLayout from '#lib/components/ViewLayout.svelte';
 
     export let game: Game;
 

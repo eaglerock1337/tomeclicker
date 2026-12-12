@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Game } from '$lib/game';
+import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory';
-import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
-import { IdleActionManager } from '$lib/managers/idle-action-manager';
+import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+import { IdleActionManager } from '#lib/managers/idle-action-manager.ts';
 
 /** Advances the clock past the action's duration and ticks the game once */
 function completeCycle(game: Game, actionId: string): void {

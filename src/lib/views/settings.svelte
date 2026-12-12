@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Download, Upload, AlertTriangle, CheckCircle } from 'lucide-svelte';
-	import type { Config, DisplayMode } from '$lib/config';
-	import type { Game } from '$lib/game';
-	import { getThemeNames, getThemeDisplayName } from '$lib/constants/themes';
-	import ViewLayout from '$lib/components/ViewLayout.svelte';
-	import Switch from '$lib/components/Switch.svelte';
+	import type { Config, DisplayMode } from '#lib/config.ts';
+	import type { Game } from '#lib/game.ts';
+	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
+	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import Switch from '#lib/components/Switch.svelte';
 
 	interface Props {
 		game: Game;

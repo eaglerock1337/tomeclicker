@@ -5,7 +5,7 @@
  * Converts YAML trigger definitions to TypeScript TriggerCondition types.
  */
 
-import type { StoryEntry, TriggerCondition } from '$lib/managers/story-manager';
+import type { StoryEntry, TriggerCondition } from '#lib/managers/story-manager.ts';
 import storyContentYaml from './story-content.yaml';
 
 /**

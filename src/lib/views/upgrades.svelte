@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onDestroy, onMount } from 'svelte';
-    import type { Game, Upgrade } from '$lib/game';
-    import type { Config } from '$lib/config';
-    import ViewLayout from '$lib/components/ViewLayout.svelte';
-    import { formatCompact } from '$lib/utils/format';
-    import Switch from '$lib/components/Switch.svelte';
+    import type { Game, Upgrade } from '#lib/game.ts';
+    import type { Config } from '#lib/config.ts';
+    import ViewLayout from '#lib/components/ViewLayout.svelte';
+    import { formatCompact } from '#lib/utils/format.ts';
+    import Switch from '#lib/components/Switch.svelte';
     import { Lock } from 'lucide-svelte';
-    import { LEVEL_POWER_MULTIPLIER } from '$lib/constants/game';
+    import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
     import {
         getLevelLabel,
         getPerLevelLabel,
@@ -16,7 +16,7 @@
         cardTapAction,
         isCategoryExpanded,
         toggleCollapsed
-    } from '$lib/utils/upgrade-display';
+    } from '#lib/utils/upgrade-display.ts';
 
     export let game: Game;
     export let config: Config;

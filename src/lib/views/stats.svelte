@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type { Game } from '$lib/game';
-    import ViewLayout from '$lib/components/ViewLayout.svelte';
-    import { formatNumber, formatCompact } from '$lib/utils/format';
+    import type { Game } from '#lib/game.ts';
+    import ViewLayout from '#lib/components/ViewLayout.svelte';
+    import { formatNumber, formatCompact } from '#lib/utils/format.ts';
 
     export let game: Game;
 

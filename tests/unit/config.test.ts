@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Config, type DisplayMode } from '$lib/config';
+import { Config, type DisplayMode } from '#lib/config.ts';
 
 describe('Config', () => {
 	let localStorageMock: Record<string, string>;

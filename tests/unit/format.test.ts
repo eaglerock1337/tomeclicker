@@ -6,7 +6,7 @@ import {
 	formatDuration,
 	formatMultiplier,
 	formatUpgradeEffect
-} from '$lib/utils/format';
+} from '#lib/utils/format.ts';
 
 describe('Number Formatting', () => {
 	describe('formatNumber', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeDesktopZoom, applyDesktopZoom } from '$lib/utils/desktop-zoom';
+import { computeDesktopZoom, applyDesktopZoom } from '#lib/utils/desktop-zoom.ts';
 
 describe('computeDesktopZoom', () => {
 	it('is 1 at the 1920 reference desktop and below', () => {

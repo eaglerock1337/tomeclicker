@@ -1,16 +1,16 @@
 <script lang="ts">
-    import Practice from '$lib/views/practice.svelte';
-    import Upgrades from '$lib/views/upgrades.svelte';
-    import Library from '$lib/views/library.svelte';
-    import Stats from '$lib/views/stats.svelte';
-    import Meditation from '$lib/views/meditation.svelte';
-    import Adventure from '$lib/views/adventure.svelte';
-    import Settings from '$lib/views/settings.svelte';
-    import Journal from '$lib/views/journal.svelte';
-    import About from '$lib/views/about.svelte';
+    import Practice from '#lib/views/practice.svelte';
+    import Upgrades from '#lib/views/upgrades.svelte';
+    import Library from '#lib/views/library.svelte';
+    import Stats from '#lib/views/stats.svelte';
+    import Meditation from '#lib/views/meditation.svelte';
+    import Adventure from '#lib/views/adventure.svelte';
+    import Settings from '#lib/views/settings.svelte';
+    import Journal from '#lib/views/journal.svelte';
+    import About from '#lib/views/about.svelte';
 
-    import type { Config } from '$lib/config';
-    import type { Game } from '$lib/game';
+    import type { Config } from '#lib/config.ts';
+    import type { Game } from '#lib/game.ts';
 
     export let config: Config;
     export let game: Game;

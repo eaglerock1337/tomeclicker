@@ -1,8 +1,8 @@
 <script lang="ts">
-    import type { Game } from '$lib/game';
-    import ViewLayout from '$lib/components/ViewLayout.svelte';
-    import { formatCompact } from '$lib/utils/format';
-    import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
+    import type { Game } from '#lib/game.ts';
+    import ViewLayout from '#lib/components/ViewLayout.svelte';
+    import { formatCompact } from '#lib/utils/format.ts';
+    import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
     interface Props {
         game: Game;
