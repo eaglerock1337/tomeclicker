@@ -46,20 +46,20 @@ Create reusable `ViewLayout` component that standardizes:
 ```svelte
 <!-- ViewLayout.svelte -->
 <script lang="ts">
-  export let title: string;
-  export let showBack: boolean = false;
+	export let title: string;
+	export let showBack: boolean = false;
 </script>
 
 <div class="view-layout">
-  <header>
-    {#if showBack}
-      <button on:click={() => history.back()}>← Back</button>
-    {/if}
-    <h1>{title}</h1>
-  </header>
-  <main class="view-content">
-    <slot />
-  </main>
+	<header>
+		{#if showBack}
+			<button on:click={() => history.back()}>← Back</button>
+		{/if}
+		<h1>{title}</h1>
+	</header>
+	<main class="view-content">
+		<slot />
+	</main>
 </div>
 ```
 
