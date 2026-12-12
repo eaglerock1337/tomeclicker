@@ -60,13 +60,12 @@ only hints, while **Notes** explains how things work.
   retreat.
 - **Dry and wry.** Enough wit to stay interesting, never full sarcasm, and
   always clear about what's going on.
-- **Two sections, Grimoire style:**
-  - **Story**: a quick recap of the premise and what has happened so far.
-    One short paragraph per story beat (for example, the awakening),
-    paralleling the Journal without replacing it. The Journal stays the
-    full, in-the-moment story.
-  - **Mechanics**: one topic per system (the list below), explaining it
-    fully.
+- **Mechanics only, no story** (operator, 2026-12-12, revising an earlier
+  idea of a story recap section). The Journal handles the story. Notes
+  covers every aspect of the game that would need a help page, one topic per
+  system (the list below), Grimoire style.
+- **Rewarding to read.** The humour is the reason to read every topic,
+  but the facts still come first.
 - **Retired notes get a line in his voice.** Along the lines of "thank God I
   don't have to do that anymore" or "I figured out a shortcut", naming what
   replaced the system.
@@ -154,8 +153,7 @@ more than a sentence works against the first goal.
 
 ### Data and numbers
 
-- The text lives in `src/lib/data/notes.yaml`. Each entry is in the `story`
-  or `mechanics` section, and uses the same trigger types
+- The text lives in `src/lib/data/notes.yaml`, with the same trigger types
   as `story-content.yaml` (`level`, `lifetimeExp`, `upgradeOwned`…), so
   unlocks reuse the story trigger logic.
 - Numbers in the text are **placeholders filled from config at render
@@ -205,7 +203,6 @@ no save is touched.
 ## Open questions
 
 - Resolved (operator, 2026-12-12): the saving topic unlocks with Settings;
-  the framing is notes to yourself, in two sections (Story, Mechanics).
+  the framing is notes to yourself, mechanics only (the Journal keeps the
+  story).
 - The saving topic's name (the operator's).
-- Story recap entries: unlock with each Journal chapter, or with
-  milestones? One paragraph per chapter, or per beat?
