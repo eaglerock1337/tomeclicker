@@ -1,3 +1,9 @@
+## [0.5.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.5.0...v0.5.1) (2026-12-12)
+
+### Bug Fixes
+
+- **docker:** build static site on native platform instead of under QEMU ([e644fdc](https://github.com/eaglerock1337/tomeclicker/commit/e644fdc752907448e964b6cade2f632208b5d338))
+
 # [0.5.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.2...v0.5.0) (2026-12-12)
 
 ### Bug Fixes
