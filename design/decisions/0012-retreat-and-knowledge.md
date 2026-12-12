@@ -639,6 +639,18 @@ pair hold both (the TomeClicker version of Space Theorems).
   max drop level from 2 to 6
 - Jewelry Drop Chance in its passive T2
 
+### 15. Operator responses to §14 (2026-12-12)
+
+- **Overflow: leaning B (the capped KP multiplier), D is acceptable.** The
+  operator wants a plain-language explanation of what each option means
+  in play before deciding.
+- **Hindsight is back**, as **a passive that levels up over time**. Open:
+  how the player earns Hindsight levels (gamey-boi to propose).
+- **Capstones: one at first.** A capstone is very expensive, and holding
+  a second needs its own unlock. (This is staffy's reading of "you can
+  only buy one capstone ... you need to unlock the ability of having more
+  than one"; to confirm.)
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

@@ -214,7 +214,13 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
-- **Gamey-boi round 5 proposal (not approved):**
+- **Operator decision on areas (2026-12-12), replacing gamey-boi's 3:**
+  - **5 areas per zone. The 5th area holds the zone boss.**
+  - **Each area unlocks after 10 completions** of the one before it.
+  - **Focus runs** (one enemy type) **unlock afterwards, at 25 completions
+    each**.
+- **Gamey-boi round 5 proposal (not approved; the area count and thresholds
+  are superseded above):**
   - **Layout:** 3 areas per zone, plus a fourth in zone 10 for the map
     boss, 31 in all. Each area has 3 regular enemies and an **area
     boss**. The zone boss is the last area's boss.
