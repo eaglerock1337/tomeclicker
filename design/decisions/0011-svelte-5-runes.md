@@ -176,9 +176,21 @@ left.
     (`Emulation.setCPUThrottlingRate`) as a stand-in for a low-end phone
 - **The baseline** is recorded on `main` before any migration commit, and
   committed as `perf/baseline.json`.
-- **The budget**: no metric worse than the baseline by more than 10%, at
-  p95. The goal is better. A component commit that breaks the budget is
-  fixed or reverted before the next one.
+- **The budget** (operator, 2026-12-12: measurement first, start with a
+  recommended budget and adjust):
+  - Every run prints each metric against the baseline as a delta.
+  - **Soft budget**: a p95 regression over 10% on any metric is flagged.
+    The commit is investigated before the next one, and fixed or reverted
+    unless the cause is understood and accepted.
+  - The budget tightens once real numbers show how noisy the runs are, for
+    example by running each scenario 3 times and comparing medians.
+- **Fixture saves** (operator, 2026-12-12): the operator plays through and
+  exports saves at chosen checkpoints when the runes work starts:
+  1. Upgrades just unlocked (~L2), a light page
+  2. L3 with studying actions running
+  3. adventure unlocked (L4–5) with every upgrade category visible, the
+     heaviest Upgrades page and nav
+  4. later, saves from adventure, once it exists
 - **Not a CI gate at first.** Timing on shared CI runners is noisy. It runs
   locally or in this container. Once it proves stable, it can become a
   CI job that comments the numbers on the PR.
@@ -192,6 +204,47 @@ left.
 | Migrate everything in one PR                               | Fast                            | A regression can't be traced to a component; probably how the last attempt went   | §4 order and §5 per-commit measurement                                 |
 | Stay in mixed mode indefinitely                            | Zero work                       | Keeps the legacy bug classes; two mental models                                   | The goal is one model                                                  |
 | Throttle rendering separately from the 100 ms logic tick   | Fewer renders                   | Adds complexity; may not be needed once §2 lands                                  | Revisit only if §5's numbers say so                                    |
+
+### 6. Story checks: cheaper, not event-driven (yet)
+
+Today `checkStoryUnlocks()` runs every 100 ms. It evaluates each locked
+entry's trigger, about 34 entries. **The evaluation itself is cheap.** The
+waste is in what happens around it:
+
+- `checkForNewUnlocks()` returns a **copy of the whole pending queue** on
+  every call (`[...this.unlockedQueue]`), and its field is misleadingly
+  named `newlyUnlocked`.
+- While any story is pending, the root reassigns `storyQueue` to that new
+  array **every tick**, which re-renders whatever depends on it.
+- It also recounts unread entries on every call.
+
+**A fully event-driven model doesn't fit.** Many triggers are EXP
+thresholds (`exp`, `lifetimeExp`, `level`), and idle EXP crosses them with
+no player event. Those would need polling anyway. Any state-changing path
+that forgot to emit its event would silently skip a story beat, and story
+beats gate progression ("adventure unlocked", the name prompt).
+
+**Decision**:
+
+- Keep the per-tick check, but return only **entries that are actually
+  new**, plus a queue version number. The root updates its queue only when
+  that version changes. The unread count becomes a derived value.
+- **Optional, if the perf harness shows it matters**: a hybrid.
+  - Discrete events trigger an immediate check: purchase, level-up, stat
+    level, name set, load, adventure.
+  - The tick checks only a precomputed "next EXP threshold", an O(1)
+    comparison.
+  - A slow full sweep (every few seconds) remains as a safety net.
+
+**Effort and risk:**
+
+| Option                                   | Effort     | Risk                                                                                            |
+| ---------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| Cheaper check (above)                    | ~2–3 hours | Low. Same trigger logic, and existing story-manager tests cover unlocks                         |
+| Hybrid events + threshold + safety sweep | ~1 day     | Medium. Every state-changing path must emit; mitigated by the sweep and a test per trigger type |
+| Fully event-driven                       | ~1–2 days  | High. EXP thresholds still need polling, and a missed event silently skips a story beat         |
+
+These are estimates.
 
 ## Rollout & verification
 
@@ -209,12 +262,7 @@ Rollback: each step is one commit. Revert it.
 
 ## Open questions
 
-- **The fixture save** for the harness: could the operator export his
-  current save as the first fixture?
-- **The budget**: is 10% at p95 right, or should it be "no worse at all"
-  plus a target improvement on Upgrades?
 - **`createSubscriber` or a plain `$state` counter** for the bridge?
   Decide by prototype and measurement.
-- **The tick itself**: should story checks (`checkStoryUnlocks` every 100
-  ms) move to an event, such as level-up or purchase, as part of this work
-  or later?
+- **The hybrid story check** (§6): adopt it only if the harness shows the
+  cheaper check isn't enough?
