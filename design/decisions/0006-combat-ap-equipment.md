@@ -117,19 +117,27 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 ### 5. Item levels: drops set the ceiling, item EXP fills it (operator, 2026-12-12)
 
 - Items have **100 levels**.
-- **The number of times an item has dropped sets its level ceiling**, up
-  to 100. This persists through retreats.
+- **Drops set the item's level ceiling** (its mastery), up to 100. This
+  persists through retreats.
+- **Each drop normally adds 1** to the ceiling. Later content can add
+  drops that count for more (for example +3, so the drop counts as 4).
 - **Item EXP raises the item's level** up to that ceiling, and with it the
   item's stats. **Equipped items earn item EXP** from fighting (operator).
+- **How item EXP is split across equipped items is open.** Options include
+  splitting by enemy or by fighting style, a random item, focusing on one,
+  or spreading it evenly. The operator wants a Pokémon-style choice, where
+  the player decides which items get it. Gamey-boi is proposing options.
+- **Items in the inventory earn nothing.** An NGU Daycare-style mechanic is
+  "later, if at all".
 - **Stats are fixed per item**: no random rolls. An item is a name, a
   level and a ceiling.
 - **A maxed item is about ×2 to ×10 as strong as at level 0.** NGU uses ×2
   ([reference](../reference/ngu-idle.md): "Level 100 doubles the item's
   level-0 stats"). The operator leans higher; the sim decides.
-- **After a retreat the item has to drop again** before it can be equipped,
-  but its ceiling is kept. Since item EXP is earned only while an item is
-  equipped, whether an item's level (not just its ceiling) survives a
-  retreat is open.
+- **After a retreat the item has to drop again** before it can be equipped.
+  **Its ceiling survives, but its level resets** (operator, 2026-12-12).
+  The re-found item has its base stats and has to be leveled again up to
+  its ceiling.
 - This **replaces the "~100 copies" mastery in §3** with a concrete
   mechanic. Whether the **slot bonus** from §3 survives alongside it is an
   open question.
@@ -144,17 +152,19 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   **1 amulet and 1 ring** to start.
 - **More jewelry slots unlock over time**, up to about **10–12 rings** and
   **3–4 amulets**. **Achievements unlock the extra slots** (operator),
-  which gates when each one arrives.
+  which gates when each one arrives. **Deferred**: extra slots aren't
+  needed until well into questing.
 
 ### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
 
 - **Rare, special items**, much more powerful than regular gear.
-- **Max level about 1,000, reached by drops.** **A drop adds its own level
-  to the ceiling**: a level-1 drop adds 1, a level-5 drop adds 5. Later
-  zones drop higher-level jewelry, so 1,000 is reachable without 1,000
-  literal drops.
+- **Jewelry's level is its mastery: the drop total.** There's no ceiling
+  to fill and **no item EXP**. Max level is about 1,000.
+- **A re-found piece comes back at its full level at once** after a
+  retreat. This is the game's passive "gets better over time" track.
+- **Later jewelry drops count for more** (for example +3), so 1,000 is
+  reachable without 1,000 literal drops.
 - **A maxed piece is about ×10** its level-1 power.
-- Whether item EXP plays any part in jewelry is open.
 - Upgrades, for example tree nodes or milestones, can **raise the jewelry
   drop chance** later on.
 
@@ -169,9 +179,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
-- **Losing a fight costs position only.** The player goes back to the
-  previous zone or area, and **keeps every drop** earned so far. Idle
-  farming continues there.
+- **Each zone defaults to random training**: the player fights random
+  enemies from the zone's pool. The player **can instead focus one
+  enemy**, for example a boss or an item drop.
+- **Losing a fight costs position only.** The player goes back to **random
+  training in the previous zone** and **keeps every drop** earned so far.
 - **Bosses respawn on a cooldown.** While it runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**
   and switch back when it's ready. An "auto-return to the boss when ready"

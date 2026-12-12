@@ -114,8 +114,9 @@ KP has two uses at once:
   them away. The other is retreat-count milestones (§5). For example, a
   node could start each run with some upgrades owned, or unlock an
   autobuyer early.
-- OUTLINE: later, KP gates reading the Tomes, and buys spells and
-  meditations (Act III).
+- **The Tomes don't cost KP** (operator, 2026-12-12). Reading a Tome is a
+  Library action done over time. All-time KP may still feed it through an
+  upgrade category. This replaces OUTLINE's "KP gates reading the Tomes".
 
 **Structure (operator, 2026-12-12):**
 
@@ -358,6 +359,27 @@ field (0009, SAVE-MIGRATIONS.md).
 - The OUTLINE lines "KP from AP" and "respec may cost" are now stale.
 - How the KP, achievement and bestiary multipliers stack. Gamey-boi
   suggests three separate multiplied terms.
+
+### 9. Operator responses to §8 (2026-12-12)
+
+- **Play-style pages: yes.** They span different kinds of play, including
+  a choice between **active and passive** styles.
+- **Node costs scale.** Each further level of a node costs more, and
+  deeper nodes cost much more, as in AD's Time Studies. A gentle tree is
+  out: the KP economy scales up over time.
+- **By retreat 15 the player specializes in about 2–3 trees.** Later
+  areas of a tree are gated by cost.
+- **KP per retreat should grow over time.** The operator is open on how.
+  Gamey-boi's level-cap base is one option.
+- **All-time KP gives a steady passive multiplier.** It sits alongside
+  the first, cheap nodes that give massive boosts. Together these, plus
+  specific nodes, are how the player overcomes the level-cost curve (§7).
+- **When KP is spent:** retreating pays KP, the player allocates it, and
+  the purchases apply to the next run. Every tree purchase needs a
+  retreat to take effect.
+- **The Tomes don't cost KP** (§4).
+- **Overflow: undecided.** If it's kept, it needs a save field and a
+  migration (0009).
 
 ## Alternatives considered
 
