@@ -189,10 +189,6 @@ jobs:
           ls -la docs/
           echo "Build completed, docs/ directory exists"
 
-      - name: Add CNAME for custom domain
-        if: steps.recheck.outputs.proceed == 'true'
-        run: echo "tomeclicker-dev.marks.dev" > docs/CNAME
-
       - name: Upload artifact for GitHub Pages
         if: steps.recheck.outputs.proceed == 'true'
         uses: actions/upload-pages-artifact@v3
