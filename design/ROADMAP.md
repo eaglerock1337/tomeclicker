@@ -56,11 +56,11 @@ Decisions: [decisions/](decisions/README.md).
   scrolls sideways, so a green or yellow cue on a hidden button (Settings,
   at the far end) can't be seen. Options: tint the edge fade with the
   hidden cue's colour, or scroll a newly cued button into view.
-- The global double-tap-zoom guard in `src/routes/+page.svelte` cancels
-  any touch within 300 ms of the previous one. That probably drops a quick
-  second flick in scrolling views such as Upgrades. Check on iOS before
-  changing it: it may also be what stops fast tapping on Practice from
-  zooming. The nav is already exempt.
+- Dead code in `src/routes/+page.svelte` `onMount`: a `touchstart`
+  double-tap-zoom guard sits after the cleanup `return`, so it has never
+  been registered. Double-tap zoom is blocked by `touch-action:
+manipulation` on `html`/`body` instead. Delete the guard unless an
+  iOS playtest shows zoom on fast taps.
 - Tomes and tiers as game data: the operator's YAML on
   `chore/redo-tomes-and-tiers` becomes the starting point for runtime config
   (zod schema + loader, like `upgrades.yaml`) once Act III work begins.
