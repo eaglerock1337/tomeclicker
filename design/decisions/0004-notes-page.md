@@ -53,7 +53,16 @@ only hints, while **Notes** explains how things work.
 | Unlocks | Story triggers           | When the system it explains unlocks |
 | Numbers | None                     | Live values from config (see below) |
 
-### Topics (proposal, in unlock order)
+### When Notes appears
+
+The Notes nav button appears at **level 2**, together with the Library
+(operator, 2026-12-12). By then the player has practised, bought upgrades
+and levelled up once, so there is something to look up, and the clicker
+stays uncluttered before that. Topics then unlock one by one at the
+milestones below. Topics whose milestone has already passed (1–3) are
+there when Notes first opens.
+
+### Topics (in unlock order)
 
 Grimoire-style: mostly one topic per concept. Two cross-cutting topics
 (**How the numbers stack** and **Reading the signs**) answer the questions
@@ -62,15 +71,15 @@ that page-based help misses.
 Each topic gets a "must cover" checklist. The operator writes it in his voice
 and adds jokes freely, as long as every item on its list is still there.
 
-1. **Practice** (unlocks at game start, or once the Notes button appears)
+1. **Practice** (there when Notes opens)
    - A press earns EXP. EXP shows in the header, and lifetime EXP unlocks things.
    - Crits: a chance to hit for extra (crit chance, crit damage).
    - **Press-and-hold** auto-presses at {holdRate}/s (0003 points here).
-2. **Upgrades** (lifetime EXP ≥ {upgradesUnlock})
+2. **Upgrades** (there when Notes opens)
    - Upgrades spend EXP, and costs grow per level.
    - Categories, the "· N" affordable count, and level caps (Lv x/50).
    - The Tap to buy and Show owned toggles.
-3. **Levelling up** (with Upgrades)
+3. **Levelling up** (there when Notes opens)
    - Level Up multiplies all EXP and is the gate for new pages (Library at
      L2, Stats at L3, Adventure at L4).
    - It is the main "what next" lever: save up for it.
