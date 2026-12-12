@@ -40,7 +40,8 @@ adventure) for the performance baseline and the save fixtures.
 **[0011](decisions/0011-svelte-5-runes.md) Svelte 5 runes migration** (Accepted).
 Performance first: an earlier attempt made the game slower.
 
-- [ ] Performance harness and baseline
+- [x] Performance harness (`npm run perf`)
+- [ ] Baseline, recorded with the fixture saves
 - [ ] Migrate components one at a time, leaves first
 
 **[0009](decisions/0009-save-migrations.md) Save versioning and migrations** (Accepted)
