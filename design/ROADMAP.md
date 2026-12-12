@@ -13,7 +13,9 @@ Decisions: [decisions/](decisions/README.md).
 2. **[0003](decisions/0003-ui-cue-vocabulary.md) UI cues.** Built on
    `claude/confident-turing-rmxkhn`. Still needs a phone check of
    press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
-   the Pages preview.
+   the Pages preview. The cue animations only load from PR #32 on
+   (`src/app.css` was never imported before), so check the pulses on that
+   preview or later.
 3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Accepted. The
    character's own notes: snarky but useful, Grimoire-style topics revealed
    as systems unlock. It covers press-and-hold (0003 keeps it out of the
@@ -55,7 +57,14 @@ Decisions: [decisions/](decisions/README.md).
 - Desktop density pass: after PR #30 the desktop layout still feels a bit
   squished on wide, short windows (operator, 2026-12-12). Candidates: the
   Upgrades toggles row and sidebar, Library card height, and the nav's
-  height.
+  height. PR #32 zooms the 1920 layout up on larger windows (limited by
+  height) and ramps the font from 16px to 18px between 1100px and 1920px, so
+  re-check after playtesting it.
+- UI scale setting: a Settings multiplier on the desktop zoom and root size.
+  It fixes browser Ctrl+/− partly cancelling the zoom above 1920, and
+  devices whose CSS viewport doesn't match their physical size (silicon,
+  pending its `innerWidth` and `devicePixelRatio`). Store it in `Config`
+  (per-browser localStorage, like `tapToBuy`), so no save migration.
 - Nav cues on buttons scrolled out of view (0003 follow-up). The nav now
   scrolls sideways, so a green or yellow cue on a hidden button (Settings,
   at the far end) can't be seen. Options: tint the edge fade with the
