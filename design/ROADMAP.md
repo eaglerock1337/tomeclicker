@@ -52,7 +52,7 @@ Performance first: an earlier attempt made the game slower.
 **[0014](decisions/0014-balance-simulator.md) Balance simulator** (Accepted).
 Runs the real game under six player personas and reports time to each milestone.
 
-- [ ] Seeded randomness, and click handling moved into `Game`
+- [x] Seeded randomness, and click handling moved into `Game` (playtest on a preview pending)
 - [ ] Simulator core with the Act I phase and the personas
 - [ ] Balance constants moved to YAML ([0002](decisions/0002-act-1-progression.md))
 - [ ] `persona` PR label runs it in CI
