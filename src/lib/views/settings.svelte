@@ -195,7 +195,7 @@
 	}
 </script>
 
-<ViewLayout title="settings" maxWidth="1200px">
+<ViewLayout title="Settings" maxWidth="1200px">
 	{#if showMessage}
 		<div class="message {messageType}">
 			{#if messageType === 'success'}

@@ -13,7 +13,7 @@
 	let { game = $bindable(), config = $bindable() }: Props = $props();
 </script>
 
-<ViewLayout title="about" maxWidth="800px">
+<ViewLayout title="About" maxWidth="800px">
 	<!-- Game Info Section -->
 		<section class="about-section">
 			<div class="section-header">

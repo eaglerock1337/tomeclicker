@@ -251,19 +251,23 @@
 		}
 	}
 
-	/* Short windows (landscape laptops, split screens): tighter padding */
+	/* Short windows: tighter card padding everywhere. Short phones (SE, mini,
+	   landscape) keep the mobile header/navbar offsets above */
 	@media (max-height: 700px) {
-		.modal-container {
-			top: 4rem;
-			bottom: 6rem;
-		}
-
 		.modal-card {
 			padding: 1.25rem 1rem;
 		}
 
 		.button-container {
 			padding-top: 0.75rem;
+		}
+	}
+
+	/* Short desktop windows (landscape laptops, split screens): smaller offsets too */
+	@media (max-height: 700px) and (min-width: 769px) {
+		.modal-container {
+			top: 4rem;
+			bottom: 6rem;
 		}
 	}
 </style>

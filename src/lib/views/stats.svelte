@@ -87,7 +87,7 @@
     ] as StatDisplay[];
 </script>
 
-<ViewLayout title="statistics" maxWidth="700px">
+<ViewLayout title="Statistics" maxWidth="700px">
     <!-- Player Information - Compact single column -->
     <div class="info-section">
         <div class="info-row">

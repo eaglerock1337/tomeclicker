@@ -266,7 +266,7 @@
     </div>
 {/snippet}
 
-<ViewLayout title="upgrades" maxWidth="1200px" bottomFade>
+<ViewLayout title="Upgrades" maxWidth="1200px" bottomFade>
     <div class="tap-mode-row">
         <Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
         <Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
