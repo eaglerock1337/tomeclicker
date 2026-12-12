@@ -309,7 +309,9 @@
                             <div class="category-name">
                                 {getCategoryDisplayName(category)}{#if !expandedCategories.has(category) && affordableCounts[category]}<span
                                         class="category-count"
-                                        aria-label="{affordableCounts[category]} affordable"> · {affordableCounts[category]}</span>{/if}
+                                        aria-label="{affordableCounts[category]} affordable"
+                                        ><!-- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[category]}</span
+                                    >{/if}
                             </div>
                             <div class="category-description">{getCategoryDescription(category)}</div>
                         </div>

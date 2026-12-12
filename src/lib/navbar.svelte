@@ -23,6 +23,7 @@
         Compass
     } from 'lucide-svelte';
 
+    import { onMount, tick } from 'svelte';
     import type { Game } from '$lib/game';
     import type { MenuView } from '$lib/types';
     import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
@@ -81,13 +82,50 @@
         pulsingGoal = nextGoal;
     }
     $: if (game && game.menu === pulsingGoal) pulsingGoal = null;
+
+    // The nav scrolls sideways instead of wrapping (more pages are coming). Edge fades
+    // show which side has hidden buttons; the current page is kept in view.
+    let menu: HTMLDivElement;
+    let moreLeft = false;
+    let moreRight = false;
+
+    function updateEdges() {
+        if (!menu) return;
+        moreLeft = menu.scrollLeft > 1;
+        moreRight = menu.scrollWidth - menu.scrollLeft - menu.clientWidth > 1;
+    }
+
+    onMount(() => {
+        updateEdges();
+        // Buttons appear as systems unlock and the viewport rotates; neither fires a scroll event
+        const observer = new ResizeObserver(updateEdges);
+        observer.observe(menu);
+        const mutations = new MutationObserver(updateEdges);
+        mutations.observe(menu, { childList: true });
+        return () => {
+            observer.disconnect();
+            mutations.disconnect();
+        };
+    });
+
+    async function revealCurrent(_view: string) {
+        await tick();
+        menu?.querySelector('button.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    $: if (menu && game) revealCurrent(game.menu);
 </script>
 
 <div class="navbar">
     <div class="page-name">
         <span>{game.menu}</span>
     </div>
-    <div class="menu">
+    <div
+        class="menu"
+        class:more-left="{moreLeft}"
+        class:more-right="{moreRight}"
+        bind:this="{menu}"
+        on:scroll="{updateEdges}"
+    >
         <button
             class:current="{game.menu === 'practice'}"
             aria-current="{game.menu === 'practice' ? 'page' : undefined}"
@@ -210,12 +248,44 @@
         font-weight: 400;
         display: flex;
         align-items: center;
-        justify-content: center;
-        flex-flow: row wrap;
+        flex-flow: row nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        /* Room for the next-goal ring (up to 6px) so the scroller doesn't clip it */
+        padding: 4px 6px 0;
         transition: color 1s cubic-bezier(0,.5,0,1), background-color 1s cubic-bezier(0,.5,0,1);
     }
 
+    .menu::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Auto margins centre the row while it fits. justify-content: center would push
+       overflowing buttons past the left edge, where they can't be scrolled to */
+    .menu > button:first-child {
+        margin-left: auto;
+    }
+
+    .menu > button:last-child {
+        margin-right: auto;
+    }
+
+    .menu.more-left {
+        mask-image: linear-gradient(to right, transparent, #000 2rem);
+    }
+
+    .menu.more-right {
+        mask-image: linear-gradient(to left, transparent, #000 2rem);
+    }
+
+    .menu.more-left.more-right {
+        mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+    }
+
     .menu button {
+        flex-shrink: 0;
         color: var(--text);
         background-color: var(--alt-bg);
         font-size: 1.2em;
