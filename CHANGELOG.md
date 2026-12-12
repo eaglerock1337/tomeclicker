@@ -1,3 +1,9 @@
+# [0.7.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.6.1...v0.7.0) (2026-12-12)
+
+### Features
+
+- move the game to sveltekit 3, vite 8 and typescript 6 ([09bfb6a](https://github.com/eaglerock1337/tomeclicker/commit/09bfb6aed1e35b226f113bd6d18ca8d423a37f12))
+
 ## [0.6.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.6.0...v0.6.1) (2026-12-12)
 
 ### Bug Fixes
