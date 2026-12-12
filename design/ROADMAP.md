@@ -34,10 +34,42 @@ Decisions: [decisions/](decisions/README.md).
 4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
 5. **Headless balance simulator** (design doc). `npm run sim` reports time to each
-   milestone, so pacing targets become tests.
-6. **Svelte 5 runes migration** (design doc). Decide whether it comes before or after the next big views.
+   milestone, so pacing targets become tests. Decided 2026-12-12 (operator,
+   gamey-boi):
+   - **When**: start soon, after adventure's structure is roughed in, and
+     before 0006's combat numbers are set. 0006 can't size the AP rate
+     without it. It then grows with adventure, one mechanic at a time.
+   - **v1**:
+     - pull the pure balance formulas out of the managers into one module
+       that both the game and the sim import
+     - a deterministic optimal-play sim of Act I for 5 clicks/s, 2 clicks/s
+       and idle play
+     - `npm run sim`
+     - a test that holds 0002's round-2 targets within ±20%
+   - **Seeded RNG**: every random roll (crits now, combat and drops later)
+     goes through one seedable generator, so a seed replays a run exactly.
+     It's cheap to add now, and painful once combat exists.
+   - **Golden run**: one fixed-seed reference run with recorded
+     expectations. Balance changes are compared against it, and it grows
+     as mechanics land.
+   - v2, with 0006: combat as expected values, then seeded Monte Carlo
+     (p50/p90).
+   - Note: gamey-boi's 0002 numbers came from a throwaway script
+     (`sim3.py`) that was never committed, so v1 can only be checked
+     against 0002's tables.
+6. **Svelte 5 runes migration** ([0011](decisions/0011-svelte-5-runes.md), Draft). About half the components
+   already use runes. **Performance is the main constraint** (operator,
+   2026-12-12): an earlier attempt left the game noticeably slower.
 7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
+   Ideas roughed in, all Draft, to firm up after the technical cleanup and
+   the save migration (item 8):
+   - [0005](decisions/0005-adventure-mode.md) world and progression structure
+   - [0006](decisions/0006-combat-ap-equipment.md) combat, AP and equipment
+   - [0007](decisions/0007-bestiary-and-mastery.md) bestiary and mastery
+   - [0008](decisions/0008-quests.md) quests
+   - [0012](decisions/0012-retreat-and-knowledge.md) retreat and knowledge
 8. **Save migration machinery (with the first save migration, before 1.0).**
+   Design: [0009](decisions/0009-save-migrations.md) (Draft).
    There is no versioned migration pipeline today. Workarounds are logged in
    [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
    that first migration. Scope:
@@ -85,13 +117,27 @@ manipulation` on `html`/`body` instead. Delete the guard unless an
 - Training momentum (0002 idea): stat training that starts slow and
   compounds while it keeps running. Tuning numbers alone can't produce the
   "start slow, then compound" feel (0002 round 2).
-- The first-run level cap needs a decision: at 10×, an empty L5 arrives
-  about 17–24 min after adventure (0002 round 2).
+- The first-run level cap is 5 (operator, 2026-12-12). L5 still needs
+  content: at 10×, an empty L5 arrives about 17–24 min after adventure
+  (0002 round 2).
 - HLC mk3: a GitHub App for the cross-repo commits (the tag bump in
   `happy-little-cloud`), replacing the expiring `HLC_GITHUB_TOKEN` PAT. Set up
   once mk3 is in place. Pulls stay credential-free, as on mk2.
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.
+- Meditation rework (operator sketch, 2026-12-12), modeled on Progress
+  Knight. Meditation becomes idle activities that each level up over time.
+  Every retreat carries each activity's **max level reached** forward as a
+  bonus (Progress Knight's max-level multiplier), so meditation gets faster
+  each run. Source read: [reference](reference/progress-knight.md).
+  **Hindsight is the first meditation** (0012 §17): it lowers the
+  level-cost growth. Each meditation uses an idle slot and drains EXP
+  while it runs; extra idle slots come from retreat milestones (0012 §18).
+  Design doc: [0013](decisions/0013-meditation.md).
+- Achievements (operator sketch, 2026-12-12): each one grants its own small
+  bonus, and some work as mini challenges (do X under constraint Y). They
+  come in later, after retreats. AD's achievement rows are the obvious
+  prior art.
 - Late-game "amnesia" prestige (operator idea, 2026-12-10). You cast an
   incantation that wipes your memory again and scatters the Tomes across
   the world for you to rediscover. Your "wizard cave" keeps the first set

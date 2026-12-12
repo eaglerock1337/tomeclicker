@@ -1,0 +1,285 @@
+# 0006: Combat, AP and equipment
+
+- **Status**: Draft (stub; numbers pending gamey-boi)
+- **Date**: 2026-12-12
+- **Scope**: adventure manager, combat resolution, AP, equipment and drop
+  tables (YAML), the stats manager (AP → stat EXP), save format (equipped
+  items, item counts)
+
+## Context
+
+[0005](0005-adventure-mode.md) fixes the world. This doc fixes how a
+player fights through it: what an adventure costs and pays, how fights
+resolve, and how gear drops and scales. OUTLINE's adventure page section is
+the starting sketch:
+
+- zones gain AP and cost EXP
+- AP buys stat EXP
+- a run of fights succeeds or fails
+- failure costs HP and gives a little EXP
+- zones have standard gear tiers with small odds of higher ones, plus set
+  bonuses
+
+## Goals / Non-goals
+
+- Goal: run 1 reaches about zone 5. Max character level, which takes
+  several prestiges, plus deep gear mastery, is needed to beat zone 10
+  (0005 §4).
+- Goal: gear tells the story. Junk in adventure (a Yankees cap, a baseball
+  bat), proper adventuring armor in quests.
+- Goal: collecting gear is a progression path (see §3), alongside the
+  bestiary (0007).
+- Non-goal: the bestiary and its bonus (0007). Magic and spell loadouts
+  (Act III).
+
+## Prior art
+
+- OUTLINE's armor tiers and set bonuses.
+- [NGU Idle](../reference/ngu-idle.md): per-enemy drop tables, boss-only
+  items, items merged to level 100, and set completion bonuses.
+
+## Decision
+
+### 1. Level and stat caps
+
+Operator, 2026-12-12:
+
+- **Run 1 reaches character level 5.** Each retreat adds +1 to the level
+  cap, so **15 retreats reach max level 20**.
+- The stat cap is 5 × character level, so level 20 lets the four physical
+  stats reach 100 each. Once magic unlocks, Intelligence and Wisdom make it
+  six stats.
+- Base power should keep scaling steeply. Stat 70 should be far stronger
+  than stat 60, not 17% stronger.
+- **Late game (idea):** raise the level cap, and with it the stat cap,
+  again, perhaps doubling it (level 40, stat 200) during the later Tome
+  stages.
+
+Facts from code (gamey-boi, 2026-12-12):
+
+- The code has no character level cap today. The run-1 cap appears only in
+  docs: 0002 lists it as open, with 4 vs. 5. The operator's answer above is
+  5, so the run-1 stat cap is 25. Gamey-boi's earlier estimates assumed 4.
+- Stat EXP to reach level n is 200·(1.5ⁿ − 1) (`STAT_BASE_COST` 100,
+  `STAT_COST_MULTIPLIER` 1.5). Going 0→20 costs about 504× going 0→5.
+- **AP must earn stat EXP at roughly 20–50× the Act I training rate**, or
+  run 1 stalls. This is the most important number in this doc.
+
+### 2. Gear registers
+
+| Layer     | Example items             | Feel                    |
+| --------- | ------------------------- | ----------------------- |
+| Adventure | Yankees cap, baseball bat | Junk that works, barely |
+| Quest 1+  | Proper adventuring armor  | Serious; the game turns |
+
+Item lists are the operator's (story-boi can draft options).
+
+### 3. Gear mastery (operator, 2026-12-12)
+
+Collecting copies of an item, about 100 for the maximum, masters it.
+Mastery does two things:
+
+1. It raises **that item's** stats.
+2. It raises **the slot's** stats overall, so the bonus stays when the
+   player equips something better in that slot.
+
+The player never stops getting stronger, so completionism pays. Reaching
+zone 10's boss should need most gear well into its mastery, not all of it.
+
+**Across retreats** (operator, 2026-12-12): item mastery is kept, but the
+items themselves are not. After a retreat the player has to find an item
+again before using it. Once found, it comes back at the mastery level it
+had before, so the player picks up where they left off. Prestige should
+never feel like a loss.
+
+_Updated by §5:_ the thing that persists is now concretely the **item
+level** (0–100; jewelry up to ~1,000). Whether the item still has to be
+re-found after a retreat is an open question.
+
+Numbers for gamey-boi:
+
+- superseded by §5 (100 item levels)
+- the size of the item bonus and the slot bonus
+- whether the slot bonus is additive per mastered item, or the best item
+  wins
+- how it stacks with the bestiary bonus (0007)
+
+### 4. Drops: per-enemy tables, bosses farmable (operator, 2026-12-12)
+
+From NGU Idle's model ([reference](../reference/ngu-idle.md)):
+
+- **Each zone has its own set of enemies**, and **each enemy has fixed
+  drop rates** for items from that zone's table.
+- **Some items drop only from the boss.** Once the player is strong enough,
+  they can **farm the boss** for those items.
+- Drop tables live in YAML with the zone and enemy data (hard rule 3).
+
+### 5. Item levels: drops set the ceiling, item EXP fills it (operator, 2026-12-12)
+
+- Items have **100 levels**.
+- **Drops set the item's level ceiling** (its mastery), up to 100. This
+  persists through retreats.
+- **Each drop normally adds 1** to the ceiling.
+- **Higher-level drops come from a KP page upgrade** (operator,
+  2026-12-12). It has about 5 levels, and each gives a chance at a
+  higher-level drop. One level makes level-2 drops possible, and five make
+  up to level 6 possible. A level-n drop adds n to the ceiling.
+- **Drops past a ceiling of 100 feed the item's own mastery.** It builds
+  up EXP, and its level sets the item's **starting level after a
+  retreat**. For example, mastery 5 means the re-found item starts at
+  level 5.
+- **Item EXP raises the item's level** up to that ceiling, and with it the
+  item's stats. **Equipped items earn item EXP** from fighting (operator).
+- **How item EXP is split across equipped items is open.** Options include
+  splitting by enemy or by fighting style, a random item, focusing on one,
+  or spreading it evenly. The operator wants a Pokémon-style choice, where
+  the player decides which items get it.
+  - **Gamey-boi's proposal (not approved): "Lead + share".** One pinned
+    Lead item takes 50% of item EXP, and the rest split the other 50%.
+  - An item at its ceiling passes its share on, so the choice only
+    changes the order items level in, never the total. No choice is a
+    trap.
+  - Rejected options:
+    - sliders: too fiddly on mobile
+    - routing by style (weapon from kills, armour from hits taken):
+      armour stalls in easy zones
+    - random: no player choice
+  - Collector nodes can raise the Lead share to 75%.
+- **Items in the inventory earn nothing.** An NGU Daycare-style mechanic is
+  "later, if at all".
+- **Stats are fixed per item**: no random rolls. An item is a name, a
+  level and a ceiling.
+- **A maxed item is about ×2 to ×10 as strong as at level 0.** NGU uses ×2
+  ([reference](../reference/ngu-idle.md): "Level 100 doubles the item's
+  level-0 stats"). The operator leans higher; the sim decides.
+- **After a retreat the item has to drop again** before it can be equipped.
+  **Its ceiling survives, but its level resets** (operator, 2026-12-12).
+  The re-found item has its base stats and has to be leveled again up to
+  its ceiling.
+- This **replaces the "~100 copies" mastery in §3** with a concrete
+  mechanic. Whether the **slot bonus** from §3 survives alongside it is an
+  open question.
+
+### 6. Inventory and slots (operator, 2026-12-12)
+
+- **No slot limit and no inventory management.** Unlike NGU, the inventory
+  is a **list of every item found**, each with its level and ceiling. The
+  player picks what to equip from it. A duplicate drop raises the ceiling.
+- No loot filters, no "inventory full", no trash.
+- **Equipment slots**: head, chest, legs, feet, weapon, offhand, plus
+  **1 amulet and 1 ring** to start.
+- **More jewelry slots unlock over time**, up to about **10–12 rings** and
+  **3–4 amulets**. **Achievements unlock the extra slots** (operator),
+  which gates when each one arrives. **Deferred**: extra slots aren't
+  needed until well into questing.
+
+### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
+
+- **Rare, special items**, much more powerful than regular gear.
+- **Jewelry's level is its mastery: the drop total.** There's no ceiling
+  to fill and **no item EXP**. Max level is about 1,000.
+- **A re-found piece comes back at its full level at once** after a
+  retreat. This is the game's passive "gets better over time" track.
+- **Later jewelry drops count for more** (for example +3), so 1,000 is
+  reachable without 1,000 literal drops.
+- **A maxed piece is about ×10** its level-1 power.
+- Upgrades, for example tree nodes or milestones, can **raise the jewelry
+  drop chance** later on.
+
+### 8. Adventure points (operator, 2026-12-12)
+
+- **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
+- **AP resets at retreat.** Over time a KP node or mastery lets the player
+  **keep a growing percentage**, so retreating hurts less and less.
+- **An AP upgrade page**, or a section of Upgrades, where AP buys run
+  improvements and **unlocks abilities**. What exactly it buys is open.
+  OUTLINE's "spend AP on stat EXP" is one candidate.
+
+### 8a. Death and bosses (operator, 2026-12-12)
+
+- **Zones are played in short runs** (operator, 2026-12-12).
+  - **The first run is a mixed run**: about 12 random enemies from the
+    zone's pool, then the boss.
+  - **About 25 completions of the previous run unlock the next one.** The
+    next run focuses one enemy: about 12 of that enemy, then a chance at
+    an item. The unlocks go weakest enemy first, then the next, and so
+    on, with **the boss last**.
+  - The unlock counts are their own completion counts, **not bestiary
+    kills**. All thresholds are data, tuned with the sim.
+- **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
+  unlocks the first focus run in each zone, then eventually all of them.
+- **Dying loses the EXP of the current 12-enemy run**, not just the
+  current fight. The player keeps every drop and goes back to **random
+  training in the previous zone**.
+- **Zones are split into areas** with their own enemies (0005 §3), for
+  example Secaucus Junction inside NJ Transit. The runs and focus unlocks
+  above apply per area.
+- **Operator decision on areas (2026-12-12), replacing gamey-boi's 3:**
+  - **5 areas per zone. The 5th area holds the zone boss.**
+  - **Each area unlocks after 10 completions** of the one before it.
+  - **Focus runs** (one enemy type) **unlock afterwards, at 25 completions
+    each**.
+- **Gamey-boi round 6 layout for 5 areas (not approved):**
+  - **Areas 1–4** have 3 enemies each, and a mixed run is 12 random ones.
+  - **Area 5** has 2 enemies plus the zone boss, and its mixed run ends
+    with the boss. **The first zone-boss kill opens the next zone.**
+  - **A run counts once the 12 are cleared.**
+  - **Focus runs unlock at 25 completions each.** They are optional
+    farming, never needed to progress.
+  - **Pacing**, assuming about 2.5 s per fight:
+    - run 1 completes about 23 of the 50 areas, ending partway into
+      zone 5
+    - after that, about **2 areas per retreat**, reaching zone 10 around
+      retreat 15
+    - rewards grow **×1.6 per area**, about ×10 per zone
+  - **Bestiary:** 15 enemies per zone, 150 in all. To keep 0007's ~×5.7
+    cap, the bonus would drop from +2% to **+0.8% per record**.
+- **Gamey-boi round 5 proposal (not approved; the area count and thresholds
+  are superseded above):**
+  - **Layout:** 3 areas per zone, plus a fourth in zone 10 for the map
+    boss, 31 in all. Each area has 3 regular enemies and an **area
+    boss**. The zone boss is the last area's boss.
+  - **Run completion:** a run counts once its 12 enemies are cleared. The
+    boss is a bonus fight with an extra drop chance, and its **first kill
+    opens the next area**. Losing to the boss keeps the run's EXP. The
+    death penalty above applies only during the 12.
+  - **Focus thresholds:** 25 for the first focus unlock, then 10 for each
+    one after, because the unlocks reset every retreat. That's about 55
+    runs, roughly 40 minutes, per area.
+  - **Pacing:** run 1 reaches about zone 5 (15 areas). After that the
+    player gains about **one new area per retreat**.
+- **Once the boss can be focused, it respawns on a cooldown.** While it
+  runs, the player can
+  **wait on the boss** (idle) or **fight other enemies for EXP and drops**
+  and switch back when it's ready. An "auto-return to the boss when ready"
+  option is the natural QoL for this.
+
+### 9. Combat and pacing
+
+_Pending gamey-boi:_
+
+- how combat resolves (NGU-style idle vs manual moves is the reference)
+- the AP rate and what it buys
+- drop rates by enemy and boss
+- the item-level and jewelry curves
+- set bonuses
+- a time-to-zone pacing table for active, idle and mixed play under the
+  0005 structure
+
+## Alternatives considered
+
+| Option | Pros | Cons | Why not |
+| ------ | ---- | ---- | ------- |
+
+## Rollout & verification
+
+To be written once §9 has numbers. It needs a sim (ROADMAP item 5) to turn
+pacing targets into tests.
+
+## Open questions
+
+- The late-game cap raise: when it comes, and how big (double?).
+- Is the slot bonus per mastered item, or for the best item?
+- Big numbers: integer precision breaks past about 9e15, around L6
+  (ROADMAP item 9).
+- Retreat signal: players need a before/after preview of retreating.

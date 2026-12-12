@@ -19,8 +19,9 @@ agents propose, he decides.
 
 ## Stack
 
-- SvelteKit 2 + Svelte 5 (mostly still Svelte 4 patterns; runes migration is a
-  pending decision), TypeScript, Vite, `@sveltejs/adapter-static`.
+- SvelteKit 2 + Svelte 5, with components in mixed modes: about half use
+  runes, the rest legacy `export let`/`$:` (migration in progress, ROADMAP
+  item 6). TypeScript, Vite, `@sveltejs/adapter-static`.
 - Game data in YAML (`src/lib/config/upgrades.yaml`, `src/lib/data/story-content.yaml`),
   validated with zod in `src/lib/config/config-loader.ts`.
 - Vitest + happy-dom. Husky pre-commit, commitlint (Conventional Commits),

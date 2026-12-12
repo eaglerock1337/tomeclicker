@@ -16,9 +16,18 @@ accepted doc don't need one.
 
 ## Index
 
-| #                                 | Title                             | Status   |
-| --------------------------------- | --------------------------------- | -------- |
-| [0001](0001-agent-workflow.md)    | Agent workflow and docs layout    | Accepted |
-| [0002](0002-act-1-progression.md) | Act I canonical progression curve | Draft    |
-| [0003](0003-ui-cue-vocabulary.md) | UI cue vocabulary and next goal   | Accepted |
-| [0004](0004-notes-page.md)        | Notes, the in-character help page | Accepted |
+| #                                     | Title                                       | Status   |
+| ------------------------------------- | ------------------------------------------- | -------- |
+| [0001](0001-agent-workflow.md)        | Agent workflow and docs layout              | Accepted |
+| [0002](0002-act-1-progression.md)     | Act I canonical progression curve           | Draft    |
+| [0003](0003-ui-cue-vocabulary.md)     | UI cue vocabulary and next goal             | Accepted |
+| [0004](0004-notes-page.md)            | Notes, the in-character help page           | Accepted |
+| [0005](0005-adventure-mode.md)        | World and progression structure             | Draft    |
+| [0006](0006-combat-ap-equipment.md)   | Combat, AP and equipment                    | Draft    |
+| [0007](0007-bestiary-and-mastery.md)  | Bestiary and mastery                        | Draft    |
+| [0008](0008-quests.md)                | Quests                                      | Draft    |
+| [0009](0009-save-migrations.md)       | Save format versioning and migrations       | Draft    |
+| [0010](0010-profiles-and-backups.md)  | Save profiles and backups                   | Draft    |
+| [0011](0011-svelte-5-runes.md)        | Svelte 5 runes migration, performance first | Draft    |
+| [0012](0012-retreat-and-knowledge.md) | Retreat and knowledge                       | Draft    |
+| [0013](0013-meditation.md)            | Meditation                                  | Draft    |
