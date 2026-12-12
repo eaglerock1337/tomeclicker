@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Download, Upload, TriangleAlert, CircleCheck } from '@lucide/svelte';
-	import type { Config, DisplayMode } from '#lib/config.ts';
+	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
@@ -40,7 +40,7 @@
 			navigator.clipboard.writeText(saveData);
 			downloadFile(saveData, 'tomeclicker-save.json');
 			showMessageFor('Save exported and copied to clipboard!', 'success');
-		} catch (error) {
+		} catch {
 			showMessageFor('Failed to export save', 'error');
 		}
 	}
@@ -146,7 +146,7 @@
 
 			showResetConfirm = false;
 			showMessageFor('Game has been completely reset!', 'success');
-		} catch (error) {
+		} catch {
 			showMessageFor('Failed to reset game', 'error');
 		}
 	}
@@ -233,7 +233,7 @@
 
 				<h2 style="margin-top: {game.nameChangeUnlocked ? '1.5rem' : '0'};">color theme</h2>
 				<select id="theme-select" class="theme-select" bind:value={config.theme}>
-					{#each availableThemes as themeName}
+					{#each availableThemes as themeName (themeName)}
 						<option value={themeName}>
 							{getThemeDisplayName(themeName)}
 						</option>

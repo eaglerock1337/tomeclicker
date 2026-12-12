@@ -1,4 +1,4 @@
-import { Game, type Upgrade, type Stats } from '#lib/game.ts';
+import { Game, type Stats } from '#lib/game.ts';
 
 /**
  * Test helper factory for creating Game instances with specific states

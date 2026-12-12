@@ -10,7 +10,6 @@ import {
 	type StoryEntry,
 	type StoryManagerDependencies
 } from '#lib/managers/story-manager.ts';
-import type { Stats } from '#lib/game.ts';
 
 describe('StoryManager', () => {
 	// Test fixtures

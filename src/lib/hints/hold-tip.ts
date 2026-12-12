@@ -84,7 +84,7 @@ export function holdTipStep(
 	event: HoldTipEvent,
 	ctx: HoldTipContext
 ): HoldTipResult {
-	let s = { ...state };
+	const s = { ...state };
 	let h = hints;
 
 	const show = (at: number) => {

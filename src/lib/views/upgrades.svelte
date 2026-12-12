@@ -243,13 +243,6 @@
 				return '';
 		}
 	}
-
-	function levelUp() {
-		if (game.levelUp()) {
-			game = game; // Force reactive update across all components
-			game.autoSave(); // Save progress
-		}
-	}
 </script>
 
 {#snippet card(c: CardModel)}
@@ -432,7 +425,7 @@
 											class="category-count"
 											aria-label="{affordableCounts[category]} affordable"
 										>
-											<!-- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[
+											<!-- eslint-disable-line svelte/no-useless-mustaches -- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[
 												category
 											]}
 										</span>{/if}

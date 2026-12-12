@@ -175,32 +175,6 @@
 			clearInterval(autosaveInterval);
 			clearInterval(idleUpdateInterval);
 		};
-
-		// Setup touch event handling for iOS double-tap prevention
-		let lastTouchTime = 0;
-
-		const handleTouchStart = (event: TouchEvent) => {
-			// Allow pinch-zoom (multi-touch)
-			if (event.touches.length > 1) {
-				return;
-			}
-
-			// Prevent double-tap zoom by checking time between taps
-			const currentTime = Date.now();
-			const timeDiff = currentTime - lastTouchTime;
-			lastTouchTime = currentTime;
-
-			// If touches are too close together (< 300ms), prevent default
-			if (timeDiff < 300) {
-				event.preventDefault();
-			}
-		};
-
-		document.addEventListener('touchstart', handleTouchStart, { passive: false });
-
-		return () => {
-			document.removeEventListener('touchstart', handleTouchStart);
-		};
 	});
 
 	// Color theme - reactive to config changes
@@ -209,10 +183,12 @@
 	// Auto-save config whenever theme or displayMode changes (but only after initial load)
 	$: if (config && configLoaded && typeof localStorage !== 'undefined') {
 		// Reference the properties to make this reactive to their changes
+		/* eslint-disable @typescript-eslint/no-unused-expressions -- legacy $: dependency tracking; goes away with runes (0011) */
 		config.theme;
 		config.displayMode;
 		config.tapToBuy;
 		config.showOwned;
+		/* eslint-enable @typescript-eslint/no-unused-expressions */
 		config.saveToLocalStorage();
 	}
 </script>

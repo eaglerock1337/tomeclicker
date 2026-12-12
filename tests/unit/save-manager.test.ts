@@ -1,11 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
 	SaveManager,
 	type SaveManagerDependencies,
 	type StorageBackend,
-	type GameState,
-	LocalStorageBackend,
-	CookieStorageBackend
+	type GameState
 } from '../../src/lib/managers/save-manager';
 import type { Stats } from '../../src/lib/game';
 

@@ -80,7 +80,7 @@ export class StatsManager {
 
 	/**
 	 * Get the current level of a specific stat
-	 * @param stat - The stat to query
+	 * @param _stat - The stat to query (the cap is the same for every stat today)
 	 */
 	getStatLevel(stat: keyof Stats): number {
 		return this.stats[stat];
@@ -153,7 +153,7 @@ export class StatsManager {
 
 	/**
 	 * Get the EXP required for the next level of a specific stat
-	 * @param stat - The stat to query
+	 * @param _stat - The stat to query (the cap is the same for every stat today)
 	 */
 	getStatExpRequired(
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -164,7 +164,7 @@ export class StatsManager {
 
 	/**
 	 * Get the character EXP cost to start studying a specific stat
-	 * @param stat - The stat to query
+	 * @param _stat - The stat to query (the cap is the same for every stat today)
 	 */
 	getStatStudyingCost(
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -175,10 +175,10 @@ export class StatsManager {
 
 	/**
 	 * Get the maximum allowed level for a stat based on character level
-	 * @param stat - The stat to query
+	 * @param _stat - The stat to query (the cap is the same for every stat today)
 	 */
 	getMaxStatLevel(
-		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
+		_stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
 	): number {
 		if (!this.deps?.getCharacterLevel) {
 			return 100; // Fallback for when no character level dependency

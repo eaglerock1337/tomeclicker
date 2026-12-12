@@ -42,7 +42,7 @@
 			<div class="meditation-selector">
 				<label for="meditation-select">Choose Meditation:</label>
 				<select id="meditation-select" bind:value={selectedAction} disabled={isActive}>
-					{#each availableActions as action}
+					{#each availableActions as action (action.id)}
 						<option value={action.id}>
 							{action.name}
 							{#if action.oneTime}(One-time){/if}
@@ -96,7 +96,7 @@
 			<div class="completed-section">
 				<h3>Completed Meditations</h3>
 				<div class="completed-list">
-					{#each Object.values(game.meditationActions).filter((a) => a.oneTime && a.completed) as action}
+					{#each Object.values(game.meditationActions).filter((a) => a.oneTime && a.completed) as action (action.id)}
 						<div class="completed-item">
 							<span class="completed-name">{action.name}</span>
 							<span class="completed-badge">✓ Complete</span>

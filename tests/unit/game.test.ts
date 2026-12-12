@@ -5,8 +5,7 @@ import {
 	GameBuilder,
 	createGameAtLevel,
 	createRichGame,
-	getExpectedUpgradeCost,
-	getExpectedLevelUpCost
+	getExpectedUpgradeCost
 } from '../helpers/gameFactory';
 import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
 
