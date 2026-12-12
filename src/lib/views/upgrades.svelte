@@ -13,7 +13,9 @@
         getTotalLabel,
         isHiddenAsOwned,
         isCategoryDone,
-        cardTapAction
+        cardTapAction,
+        isCategoryExpanded,
+        toggleCollapsed
     } from '$lib/utils/upgrade-display';
 
     export let game: Game;
@@ -181,37 +183,35 @@
         .filter(u => u.id !== 'discipline' && (!u.minLevel || u.minLevel <= game.level))
         .filter(u => !isHiddenAsOwned(u, config.showOwned));
 
-    // Track which categories are expanded (with localStorage persistence)
-    let expandedCategories: Set<string> = new Set(['click']); // Default: click category expanded
+    // Persist the categories the player collapsed: anything not in the set is expanded,
+    // so newly unlocked categories arrive open (operator, 2026-12-12)
+    const COLLAPSED_KEY = 'tomeclicker-upgrade-collapsed';
+    // The old key stored the expanded set instead, which left new categories closed
+    const LEGACY_ACCORDION_KEY = 'tomeclicker-upgrade-accordion';
+    let collapsedCategories: Set<string> = new Set();
     let accordionStateLoaded = false;
 
-    // Load accordion state from localStorage on mount
     onMount(() => {
         try {
-            const saved = localStorage.getItem('tomeclicker-upgrade-accordion');
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                expandedCategories = new Set(parsed);
-            }
+            localStorage.removeItem(LEGACY_ACCORDION_KEY);
+            const saved = localStorage.getItem(COLLAPSED_KEY);
+            if (saved) collapsedCategories = new Set(JSON.parse(saved));
         } catch (e) {
             console.warn('Failed to load accordion state:', e);
         }
         accordionStateLoaded = true;
     });
 
-    // Save accordion state to localStorage whenever it changes
     $: if (accordionStateLoaded) {
         try {
-            localStorage.setItem('tomeclicker-upgrade-accordion', JSON.stringify([...expandedCategories]));
+            localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedCategories]));
         } catch (e) {
             console.warn('Failed to save accordion state:', e);
         }
     }
 
     function toggleCategory(category: string) {
-        expandedCategories = expandedCategories.has(category)
-            ? new Set([...expandedCategories].filter(c => c !== category))
-            : new Set([...expandedCategories, category]);
+        collapsedCategories = toggleCollapsed(collapsedCategories, category);
     }
 
     function getCategoryDisplayName(category: string): string {
@@ -280,7 +280,7 @@
     </div>
 {/snippet}
 
-<ViewLayout title="Upgrades" maxWidth="1200px" bottomFade>
+<ViewLayout title="Upgrades" maxWidth="66.67rem" bottomFade>
     <div class="upgrades-layout" class:details-open={selectedUpgrade || isLevelUpSelected}>
         <!-- Toggles + details share a column: above the grid on mobile (details is a
              popup there), a sticky sidebar on desktop so the cards start at the top -->
@@ -386,12 +386,12 @@
                 <div class="category-section">
                     <button
                         class="category-header"
-                        class:expanded={expandedCategories.has(category)}
+                        class:expanded={isCategoryExpanded(collapsedCategories, category)}
                         on:click={() => toggleCategory(category)}
                     >
                         <div class="category-info">
                             <div class="category-name">
-                                {getCategoryDisplayName(category)}{#if !expandedCategories.has(category) && affordableCounts[category]}<span
+                                {getCategoryDisplayName(category)}{#if !isCategoryExpanded(collapsedCategories, category) && affordableCounts[category]}<span
                                         class="category-count"
                                         aria-label="{affordableCounts[category]} affordable"
                                         ><!-- Svelte 5 strips a tag's leading whitespace, so the space goes in an expression -->{' · '}{affordableCounts[category]}</span
@@ -400,11 +400,11 @@
                             <div class="category-description">{getCategoryDescription(category)}</div>
                         </div>
                         <div class="category-toggle">
-                            {expandedCategories.has(category) ? '−' : '+'}
+                            {isCategoryExpanded(collapsedCategories, category) ? '−' : '+'}
                         </div>
                     </button>
 
-                    {#if expandedCategories.has(category)}
+                    {#if isCategoryExpanded(collapsedCategories, category)}
                         <div class="category-upgrades">
                             {#each shownUpgrades as upgrade (upgrade.id)}
                                 {@render card(upgradeCard(upgrade))}
@@ -429,7 +429,7 @@
     .upgrades-layout {
         display: flex;
         flex-direction: column;
-        max-width: 1200px;
+        max-width: 66.67rem;
         margin: 0 auto;
     }
 
@@ -462,7 +462,7 @@
 
         .side-column {
             order: 2; /* after the grid visually; first in the DOM for the mobile order */
-            flex: 0 0 330px; /* Fixed width sidebar, wide enough for both toggles on one row */
+            flex: 0 0 18.33rem; /* Fixed width sidebar (330px at the 18px base), wide enough for both toggles on one row */
             position: sticky;
             top: 0;
             margin-left: 1rem;
@@ -488,14 +488,14 @@
         justify-content: flex-end;
         flex-wrap: wrap;
         gap: 0.5rem 1rem;
-        max-width: 1200px;
+        max-width: 66.67rem;
         margin: 0 auto 0.75rem;
     }
 
     /* Compact card: wrapper owns border/state, the main button fills it */
     .card {
         display: flex;
-        min-height: 72px;
+        min-height: 4rem;
         background-color: var(--alt-bg);
         border: 2px solid var(--text);
         border-radius: 10px;

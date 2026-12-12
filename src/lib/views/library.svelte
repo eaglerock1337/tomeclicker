@@ -45,7 +45,7 @@
     $: statExpGain = game.getStatExpGainPerStudying();
 </script>
 
-<ViewLayout title="Library" maxWidth="1200px">
+<ViewLayout title="Library" maxWidth="66.67rem">
 
     <div class="actions-grid">
         {#each availableActions as action (action.id)}

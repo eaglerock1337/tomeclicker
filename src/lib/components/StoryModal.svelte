@@ -243,11 +243,19 @@
 			bottom: 4rem; /* Navbar height */
 		}
 
-		/* Size to the text instead of filling a tall box; scroll if it can't fit */
+		/* Size to the text instead of filling a tall box; scroll if it can't fit.
+		   Wide enough for an 80ch line plus padding, so blurbs take 1-2 lines */
 		.modal-card {
+			max-width: min(100%, 58rem);
 			height: auto;
 			min-height: min(100%, 18rem);
 			max-height: 100%;
+		}
+
+		/* Blurbs run ~125-160 characters: 80ch gives two lines, and is the WCAG 1.4.8
+		   line-length limit. Monospace, so 1ch is exactly one glyph */
+		.story-text {
+			max-width: 80ch;
 		}
 	}
 

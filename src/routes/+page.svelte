@@ -11,6 +11,7 @@
 
 	import type { StoryEntry } from '$lib/managers/story-manager';
 
+	import '../app.css';
 	import '$lib/styles/themes.css';
 
 	// Config values
@@ -254,8 +255,8 @@
 </div>
 
 <style>
+	/* Root font size lives in src/app.css */
 	:root {
-		font-size: 18px;
 		background-color: #28262cff;
 	}
 

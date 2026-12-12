@@ -170,7 +170,7 @@
 	}
 
 	.story-container {
-		max-width: 700px;
+		max-width: 38.89rem;
 		width: 100%;
 		height: 100%;
 		display: flex;
@@ -349,6 +349,19 @@
 		white-space: pre-wrap;
 		word-wrap: break-word;
 		font-weight: 600;
+	}
+
+	/* Desktop: wide enough that each entry takes 1-2 lines, like the story modal
+	   (operator, 2026-12-12). Caveat is proportional, so the ch cap is approximate */
+	@media (min-width: 769px) {
+		.story-container {
+			max-width: 66rem;
+		}
+
+		.entry-text {
+			max-width: 90ch;
+			margin: 0 auto;
+		}
 	}
 
 	/* Mobile Responsiveness */

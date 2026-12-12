@@ -3,7 +3,7 @@
 
 	interface Props {
 		title?: string; // Page heading for screen readers (the nav label names the page on screen)
-		maxWidth?: string; // Content max-width (default: '800px')
+		maxWidth?: string; // Content max-width (default: '44.44rem'; rem so it grows with the fluid root size)
 		noPadding?: boolean; // Disable all padding (for special cases like practice)
 		bottomFade?: boolean; // Fade the bottom edge while more content is below (opt-in)
 		children: Snippet; // Content slot
@@ -11,7 +11,7 @@
 
 	let {
 		title,
-		maxWidth = '800px',
+		maxWidth = '44.44rem',
 		noPadding = false,
 		bottomFade = false,
 		children

@@ -137,3 +137,20 @@ export function cardTapAction(
 	if (!tapToBuy) return 'details';
 	return affordable && !maxed ? 'buy' : 'none';
 }
+
+/**
+ * Accordion state is stored as the categories the player collapsed, not the ones
+ * expanded, so a category the player has never seen (Research appearing, Studying
+ * unlocking) arrives expanded (operator, 2026-12-12).
+ */
+export function isCategoryExpanded(collapsed: ReadonlySet<string>, category: string): boolean {
+	return !collapsed.has(category);
+}
+
+/** Returns a new set with `category` collapsed or expanded, the other way from now. */
+export function toggleCollapsed(collapsed: ReadonlySet<string>, category: string): Set<string> {
+	const next = new Set(collapsed);
+	if (next.has(category)) next.delete(category);
+	else next.add(category);
+	return next;
+}
