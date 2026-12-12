@@ -1,14 +1,13 @@
 /*
  * Global styles, imported once by src/routes/+page.svelte.
  *
- * Root size: 18px is the base that 1920x1080 was tuned at, and stays the size on
- * phones and tablets. On mouse-driven screens 1100px+ wide it follows the viewport
- * to keep the 1920 feel: 0.9375vw is exactly 18px at 1920 wide, capped at 24px
- * (1.33x, a 2560x1440 monitor). Smaller laptops (1366-1700px) floor at 16px, which
- * the operator wanted for silicon, "a bit too large" at 18px. The vh term only
- * bites on short-but-wide windows; 1.9vh leaves a 1080p screen's ~950px browser
- * viewport at 18px. Layout caps are in rem so containers grow with the text. Media
- * queries ignore the root size, so breakpoints don't move. (Playtest, 2026-12-12.)
+ * Desktop sizing has two transitions (operator, 2026-12-12):
+ * 1. Middle range (fine-pointer windows 1100-1920px wide): the root font ramps
+ *    from 16px up to the 18px base, which felt too large on smaller desktops.
+ *    0.9375vw is exactly 18px at 1920 wide.
+ * 2. Above 1920x1080 the whole page zooms up from the 1920 layout (CSS zoom,
+ *    set from JS: src/lib/utils/desktop-zoom.ts). The root font stays 18px there.
+ * Phones and tablets keep the 18px base. Media queries ignore root size and zoom.
  */
 :root {
 	font-size: 18px;
@@ -17,7 +16,7 @@
 /* pointer: fine keeps landscape tablets (iPad at 1180px) at the 18px base */
 @media (min-width: 1100px) and (pointer: fine) {
 	:root {
-		font-size: clamp(16px, min(0.9375vw, 1.9vh), 24px);
+		font-size: clamp(16px, 0.9375vw, 18px);
 	}
 }
 

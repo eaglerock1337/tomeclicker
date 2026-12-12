@@ -10,6 +10,7 @@
 	import StoryModal from '$lib/components/StoryModal.svelte';
 
 	import type { StoryEntry } from '$lib/managers/story-manager';
+	import { applyDesktopZoom, computeDesktopZoom } from '$lib/utils/desktop-zoom';
 
 	import '../app.css';
 	import '$lib/styles/themes.css';
@@ -87,6 +88,16 @@
 	}
 
 	onMount(() => {
+		// Zoom the 1920 layout up on larger windows (see utils/desktop-zoom.ts)
+		const finePointer = window.matchMedia?.('(pointer: fine)');
+		const updateZoom = () =>
+			applyDesktopZoom(
+				document.documentElement,
+				computeDesktopZoom(window.innerWidth, window.innerHeight, finePointer?.matches ?? true)
+			);
+		updateZoom();
+		window.addEventListener('resize', updateZoom);
+
 		// Load saved config
 		config.loadFromLocalStorage();
 		configLoaded = true; // Mark as loaded
@@ -160,6 +171,7 @@
 
 		// Cleanup on component destroy
 		return () => {
+			window.removeEventListener('resize', updateZoom);
 			clearInterval(autosaveInterval);
 			clearInterval(idleUpdateInterval);
 		};
@@ -284,13 +296,15 @@
 		bottom: 0;
 		display: flex;
 		flex-direction: column;
-		height: 100vh;
-		height: 100dvh; /* Dynamic viewport height for mobile */
-		width: 100vw;
-		width: 100dvw; /* Dynamic viewport width for mobile */
-		max-width: 100vw;
-		max-height: 100vh;
-		max-height: 100dvh;
+		/* Divided by --zoom: CSS zoom multiplies viewport units, so a zoomed 100dvh
+		   would overflow the window (utils/desktop-zoom.ts) */
+		height: calc(100vh / var(--zoom, 1));
+		height: calc(100dvh / var(--zoom, 1)); /* Dynamic viewport height for mobile */
+		width: calc(100vw / var(--zoom, 1));
+		width: calc(100dvw / var(--zoom, 1)); /* Dynamic viewport width for mobile */
+		max-width: calc(100vw / var(--zoom, 1));
+		max-height: calc(100vh / var(--zoom, 1));
+		max-height: calc(100dvh / var(--zoom, 1));
 		overflow: hidden;
 		/* Prevent overscroll/rubber-band effect */
 		overscroll-behavior: none;
