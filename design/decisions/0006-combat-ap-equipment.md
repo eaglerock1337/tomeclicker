@@ -114,40 +114,61 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   they can **farm the boss** for those items.
 - Drop tables live in YAML with the zone and enemy data (hard rule 3).
 
-### 5. Item levels (operator, 2026-12-12)
+### 5. Item levels: drops set the ceiling, item EXP fills it (operator, 2026-12-12)
 
-- Items have **100 levels**, in the spirit of NGU, where duplicates merge
-  into a higher level.
-- **A maxed item is about ×10 as strong as at level 0.** NGU uses ×2, but
-  the operator wants a much bigger payoff.
-- **Item levels are kept through retreat** (§3): an item re-found after a
-  retreat comes back at its saved level.
+- Items have **100 levels**.
+- **The number of times an item has dropped sets its level ceiling**, up
+  to 100. This persists through retreats.
+- **Item EXP raises the item's level** up to that ceiling, and with it the
+  item's stats. Item EXP comes from AP or from a separate item currency,
+  for example a drop like NGU's boosts. Which one is still open.
+- **A maxed item is about ×2 to ×10 as strong as at level 0.** NGU uses ×2
+  ([reference](../reference/ngu-idle.md): "Level 100 doubles the item's
+  level-0 stats"). The operator leans higher; the sim decides.
+- **After a retreat the item has to drop again** before it can be equipped,
+  but its ceiling is kept. The operator said "you don't need to find the
+  item to be able to level it up", so item EXP may be spendable on an item
+  that hasn't dropped yet this run (open question).
 - This **replaces the "~100 copies" mastery in §3** with a concrete
   mechanic. Whether the **slot bonus** from §3 survives alongside it is an
   open question.
 
-### 6. Inventory: a static collection (operator, 2026-12-12)
+### 6. Inventory and slots (operator, 2026-12-12)
 
 - **No slot limit and no inventory management.** Unlike NGU, the inventory
-  is a **list of every item found**, each at its level. The player picks
-  what to equip from it. Duplicates go straight into leveling.
+  is a **list of every item found**, each with its level and ceiling. The
+  player picks what to equip from it. A duplicate drop raises the ceiling.
 - No loot filters, no "inventory full", no trash.
+- **Equipment slots**: head, chest, legs, feet, weapon, offhand, plus
+  **1 amulet and 1 ring** to start.
+- **More jewelry slots unlock over time**, up to about **10–12 rings** and
+  **3–4 amulets**.
 
 ### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
 
 - **Rare, special items**, much more powerful than regular gear.
-- **Multiple jewelry slots**, unlocking over time.
-- **Max level around 1,000**, far past regular gear, so jewelry is where
-  mastery keeps going.
+- **Max level about 1,000, reached by drop count alone**: one level per
+  drop, so maxing a piece takes about 1,000 drops.
+- **A maxed piece is about ×10** its level-1 power.
+- Whether item EXP plays any part in jewelry is open.
 - Upgrades, for example tree nodes or milestones, can **raise the jewelry
   drop chance** later on.
 
 ### 8. Adventure points (operator, 2026-12-12)
 
 - **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
-- AP is spent on **improving the adventure run**, such as adventure stats.
-  The operator still has to work out exactly what it buys. OUTLINE's
-  "spend AP on stat EXP" is one candidate.
+- AP may be the source of **item EXP** (§5).
+- **An AP upgrade page**, or a section of Upgrades, where AP buys run
+  improvements and **unlocks abilities**. What exactly it buys is open.
+  OUTLINE's "spend AP on stat EXP" is one candidate.
+
+### 8a. Death and bosses (operator, 2026-12-12)
+
+- **Losing a fight sends the player back** to the previous zone (or the
+  previous area within the zone). Idle farming continues there, so a loss
+  costs progress, not the session.
+- **Bosses can be farmed, behind a cooldown timer.** An alternative or
+  addition: **kill N random enemies to summon the boss** right away.
 
 ### 9. Combat and pacing
 

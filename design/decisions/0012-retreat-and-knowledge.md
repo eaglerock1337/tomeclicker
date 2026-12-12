@@ -87,7 +87,10 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
   points** and can unlock things sooner. A quick run still pays the base.
 - This also fixes the problem gamey-boi found with a flat 1 KP (§7):
   pushing on after the unlock now earns something.
-- The exact formula is under discussion (Open questions).
+- The exact formula waits on the tree's design (operator, 2026-12-12).
+  Overflow only has to **scale KP to fit what the tree costs**. Cookie
+  Clicker's heavenly chips are the model for the shape: a couple at first,
+  then far more as runs grow.
 
 KP has two uses at once:
 
@@ -108,6 +111,22 @@ KP has two uses at once:
   autobuyer early.
 - OUTLINE: later, KP gates reading the Tomes, and buys spells and
   meditations (Act III).
+
+**Structure (operator, 2026-12-12):**
+
+- **About six pages**, each its own tree with **its own root**. Each page
+  is a style of play, so the player picks a specialization and the tree is
+  a real decision tree.
+- **Nodes have levels.** Early nodes cost **1 KP per level** for about
+  **10 levels**.
+- **Buying the first level of a node unlocks the nodes after it.** After
+  that the player chooses where to put further points: deepen this node or
+  branch out.
+- **Every node needs at least one level** to open what comes after it, so
+  each tree has some forced picks along its path.
+- The trees are also how the player gets **special, powerful upgrades**.
+- **Respec is free**, but the player **chooses it before retreating**. The
+  new allocation applies from the next run.
 
 ### 5. Retreat-count milestones: QoL and automation (operator, 2026-12-12)
 
@@ -267,7 +286,9 @@ simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
 
 ## Open questions
 
-- **How KP is earned (under discussion)**:
+- **The six pages**: their themes, and whether they have to be unlocked
+  first (for example by retreat count).
+- **How KP is earned (waits on the tree's costs)**:
   - the base award
   - the overflow conversion's shape and cap
   - whether first boss kills also pay
