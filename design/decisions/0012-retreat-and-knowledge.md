@@ -800,6 +800,58 @@ This replaces §18's "what short and long runs are for".
   returns are tiny but never zero, so leaving the game running for days
   still pays something.
 
+### 22. Gamey-boi round 7: tree themes, zone KP, Renown, overflow curve (2026-12-12, not yet approved)
+
+**Tree themes (option C, recommended).** There are three gameplay pairs,
+each with a push tree for short runs and a farm tree for long runs.
+
+| Part of the game   | Push tree (short runs)                                | Farm tree (long runs)                                                   |
+| ------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| EXP and levels     | Scholar: cheaper levels, active EXP, faster Hindsight | Hermit: idle EXP, bigger EXP reserve, meditation speed, faster overflow |
+| Combat             | Vanguard: damage, bosses, faster runs                 | Bulwark: survival, safe overnight farming, softer death                 |
+| Adventure and gear | Pathfinder: faster area unlocks, Renown, AP           | Collector: drops, drop level, jewelry, item EXP                         |
+
+The rejected options were themes by system (nobody specializes) and
+themes by abstract strategy (nothing visible in the game).
+
+**Short-run KP.** Each zone cleared this run pays 1 KP, zone 10 pays 2,
+and quests pay 3 or more.
+
+- Everything is multiplied by **Renown**: **+20% compounding for each area
+  beyond area 23**, the end of run 1, so 1.2^(areas past 23). That makes
+  it the farthest-area reward from §19.
+- Renown is capped at area 50 (about ×137).
+- This replaces round 4's 2·1.6^(n−1). Staffy spot-checked the Renown
+  figures.
+
+| Retreat | Farthest area | Renown | KP this retreat | Cumulative |
+| ------- | ------------- | ------ | --------------- | ---------- |
+| 1       | 23            | ×1     | 4               | 4          |
+| 5       | 31            | ×4.3   | 26              | 62         |
+| 10      | 41            | ×27    | 213             | 594        |
+| 15      | 50            | ×137   | 1,511           | 4,655      |
+
+**Long-run overflow curve** (time idled at the cap, before any Hermit
+speedups):
+
+| Idled         | 1 h  | 2.5 h  | 5.5 h  | 11 h   | 24 h     | 72 h | 1 week |
+| ------------- | ---- | ------ | ------ | ------ | -------- | ---- | ------ |
+| KP multiplier | ×1.5 | **×2** | **×3** | **×4** | **×4.8** | ×5.2 | ×5.6   |
+
+Each further multiple takes about twice as long as the last. After a
+day it adds about +0.1 per day.
+
+**A week of each strategy**, starting at retreat 8:
+
+- The **short-run player**, doing 2 runs a day, earns about 13,600 KP and
+  reaches max level on day 4.
+- The **once-a-day idler** earns about 14,100 KP and farms gear every
+  night, but reaches max level only at the end of the week.
+- After the climb they earn about 6,000 vs 7,200 KP a day.
+- **Neither dominates.** Short runs give progress; idling gives gear.
+- Every pacing figure rests on round 6's guesses: run 1 reaches about
+  area 23, then about 2 new areas per retreat.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
