@@ -589,6 +589,56 @@ Beyond retreat 15, without overflow:
   late-game bonus. About retreat 20 fits.
 - **Overflow:** gamey-boi to propose options.
 
+### 14. Gamey-boi round 5: overflow, no-Hindsight budget, capstone limit (2026-12-12, not yet approved)
+
+**Overflow options.** r is overflow stat EXP divided by the stat EXP
+needed to cap this run.
+
+| Option                         | How it works                                | Save field |
+| ------------------------------ | ------------------------------------------- | ---------- |
+| A. None                        | KP depends on retreat number only           | No         |
+| **B. Capped KP multiplier**    | ×min(2, 1 + 0.5·√r)                         | Yes (0009) |
+| C. Head start for the next run | Banked stat EXP to start the next run       | Yes        |
+| D. Spill into item EXP         | Stat EXP past the cap levels equipped items | No         |
+
+- **Recommendation: B, optionally with D.**
+- B mostly pays for **offline time**. An active player still gains more
+  by retreating, since the next run pays ×1.6. An overnight idle, though,
+  gives about ×1.76.
+
+**The budget without Hindsight.** At round-4 sizes, the other systems give
+only about **×20 per retreat** (staffy re-checked this). There are two ways
+to close it:
+
+- **Make four systems steeper**: the KP multiplier ×2.17, tree nodes
+  ×1.95, gear ×3.1 and zones ×4.5 per retreat. Gamey-boi calls this
+  fragile, because overshoots compound.
+- **Change the data**: set `LEVEL_COST_MULTIPLIER` to **200 above level 5**
+  (100 for slack) and keep 1000 for levels 1–5, so run 1 is unchanged.
+  This reaches the same end state as Hindsight's floor, in data (hard
+  rule 3). Hindsight stays in reserve for fine-tuning.
+
+**What "stats and zones" means:** each retreat raises the level cap by 1
+and the stat cap by 5, so the run ends about one area deeper. If deeper
+areas pay much more EXP and AP, part of the ×100 comes from the reward
+table rather than from any permanent bonus.
+
+**Capstone limit: one per active/passive pair**, so at most three:
+
+- Scholar or Hermit
+- Vanguard or Bulwark
+- Collector or Pathfinder
+
+This is modelled on AD's 121/122/123. A late or Act III unlock lets one
+pair hold both (the TomeClicker version of Space Theorems).
+
+**Collector takes the item upgrades** (§13):
+
+- Appraisal and Focus share in its active T2
+- Drop Level in its active T3: 10 / 40 / 150 / 600 / 2,500 KP, taking the
+  max drop level from 2 to 6
+- Jewelry Drop Chance in its passive T2
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

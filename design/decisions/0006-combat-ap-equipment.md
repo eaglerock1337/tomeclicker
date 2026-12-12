@@ -214,8 +214,19 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
-- **Open, for gamey-boi:** which areas have the boss, and whether a run
-  needs the boss beaten to count as complete.
+- **Gamey-boi round 5 proposal (not approved):**
+  - **Layout:** 3 areas per zone, plus a fourth in zone 10 for the map
+    boss, 31 in all. Each area has 3 regular enemies and an **area
+    boss**. The zone boss is the last area's boss.
+  - **Run completion:** a run counts once its 12 enemies are cleared. The
+    boss is a bonus fight with an extra drop chance, and its **first kill
+    opens the next area**. Losing to the boss keeps the run's EXP. The
+    death penalty above applies only during the 12.
+  - **Focus thresholds:** 25 for the first focus unlock, then 10 for each
+    one after, because the unlocks reset every retreat. That's about 55
+    runs, roughly 40 minutes, per area.
+  - **Pacing:** run 1 reaches about zone 5 (15 areas). After that the
+    player gains about **one new area per retreat**.
 - **Once the boss can be focused, it respawns on a cooldown.** While it
   runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**
