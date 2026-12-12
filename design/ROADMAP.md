@@ -44,6 +44,7 @@ Decisions: [decisions/](decisions/README.md).
    - [0007](decisions/0007-bestiary-and-mastery.md) bestiary and mastery
    - [0008](decisions/0008-quests.md) quests
 8. **Save migration machinery (with the first save migration, before 1.0).**
+   Design: [0009](decisions/0009-save-migrations.md) (Draft).
    There is no versioned migration pipeline today. Workarounds are logged in
    [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
    that first migration. Scope:

@@ -17,6 +17,9 @@ still applies: any change to persisted state ships with a migration and a test.
   builds one, so it's tested on real player saves before 1.0. Tracked in
   [ROADMAP](ROADMAP.md).
 
+The machinery itself (schema versions, defaults, backups) is designed in
+[0009](decisions/0009-save-migrations.md).
+
 ## Ledger
 
 Add an entry whenever you choose a workaround over changing the save shape.
