@@ -5,7 +5,7 @@
     import ViewLayout from '#lib/components/ViewLayout.svelte';
     import { formatCompact } from '#lib/utils/format.ts';
     import Switch from '#lib/components/Switch.svelte';
-    import { Lock } from 'lucide-svelte';
+    import { Lock } from '@lucide/svelte';
     import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
     import {
         getLevelLabel,

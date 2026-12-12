@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-    import { MousePointer } from 'lucide-svelte';
+    import { MousePointer } from '@lucide/svelte';
     import { onMount } from 'svelte';
 
     import type { Config } from '#lib/config.ts';

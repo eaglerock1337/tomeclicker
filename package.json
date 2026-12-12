@@ -53,10 +53,10 @@
 		"zod": "^4.1.12"
 	},
 	"type": "module",
-	"dependencies": {
-		"lucide-svelte": "^0.544.0"
-	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"@lucide/svelte": "^1.91.0"
 	}
 }

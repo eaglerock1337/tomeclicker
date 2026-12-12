@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download, Upload, AlertTriangle, CheckCircle } from 'lucide-svelte';
+	import { Download, Upload, TriangleAlert, CircleCheck } from '@lucide/svelte';
 	import type { Config, DisplayMode } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
@@ -199,11 +199,11 @@
 	{#if showMessage}
 		<div class="message {messageType}">
 			{#if messageType === 'success'}
-				<CheckCircle size={20} />
+				<CircleCheck size={20} />
 			{:else if messageType === 'warning'}
-				<AlertTriangle size={20} />
+				<TriangleAlert size={20} />
 			{:else}
-				<AlertTriangle size={20} />
+				<TriangleAlert size={20} />
 			{/if}
 			{message}
 		</div>
@@ -378,7 +378,7 @@
 				<h2>danger zone</h2>
 				<p>Permanently delete all progress and start over from the beginning.</p>
 				<button class="danger-btn" onclick={confirmHardReset}>
-					<AlertTriangle size={20} /> Hard Reset
+					<TriangleAlert size={20} /> Hard Reset
 				</button>
 			</section>
 		</div>
@@ -399,7 +399,7 @@
 				<div class="modal-buttons">
 					<button class="cancel-btn" onclick={cancelReset}>Cancel</button>
 					<button class="confirm-reset-btn" onclick={performHardReset}>
-						<AlertTriangle size={20} /> Confirm Reset
+						<TriangleAlert size={20} /> Confirm Reset
 					</button>
 				</div>
 			</div>

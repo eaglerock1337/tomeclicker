@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Info, Github, Globe, ExternalLink } from 'lucide-svelte';
+	import { Info, Globe, ExternalLink } from '@lucide/svelte';
+	import GithubIcon from '#lib/components/icons/GithubIcon.svelte';
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { version } from '$app/env';
@@ -61,7 +62,7 @@
 				rel="noopener noreferrer"
 				class="link-item"
 			>
-				<Github size={20} />
+				<GithubIcon size={20} />
 				<span>GitHub Repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>

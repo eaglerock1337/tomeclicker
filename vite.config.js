@@ -27,7 +27,7 @@ const config = {
 		}),
 		yaml()
 	],
-	optimizeDeps: { include: ['lucide-svelte'] }
+	optimizeDeps: { include: ['@lucide/svelte'] }
 };
 
 export default config;

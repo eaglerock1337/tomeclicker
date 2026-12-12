@@ -21,7 +21,7 @@
         Library,
         Brain,
         Compass
-    } from 'lucide-svelte';
+    } from '@lucide/svelte';
 
     import { onMount, tick } from 'svelte';
     import type { Game } from '#lib/game.ts';
