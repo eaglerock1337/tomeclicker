@@ -1,7 +1,6 @@
 // Coverage ratchet guard (ROADMAP: health pass). Fails when this branch lowers
 // any coverage floor in vitest.config.ts relative to the base ref, unless the
-// operator authorized the drop by labelling the PR `coverage-drop`
-// (ALLOW_DROP=true). Raising floors is always fine; vitest autoUpdate does that.
+// PR has the `coverage-drop` override label (ALLOW_DROP=true). Raising floors is always fine; vitest autoUpdate does that.
 //
 // Usage: node scripts/check-coverage-floors.mjs <base-ref>
 import { execFileSync } from 'node:child_process';
@@ -37,11 +36,11 @@ if (lowered.length === 0) {
 const detail = lowered.map((m) => `${m} ${base[m]} -> ${head[m] ?? 'removed'}`).join(', ');
 if (process.env.ALLOW_DROP === 'true') {
 	console.log(
-		`::notice::Coverage floors lowered (${detail}), authorized by the coverage-drop label.`
+		`::notice::Coverage floors lowered (${detail}), overridden by the coverage-drop label.`
 	);
 	process.exit(0);
 }
 console.error(
-	`::error::Coverage floors lowered (${detail}). A drop needs operator sign-off: the coverage-drop label on the PR.`
+	`::error::Coverage floors lowered (${detail}). Add the coverage-drop label to override.`
 );
 process.exit(1);

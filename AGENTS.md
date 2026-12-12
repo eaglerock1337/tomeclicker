@@ -77,7 +77,7 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
 6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.**
 7. **Coverage only ratchets up.** Never lower a floor in `vitest.config.ts` or
    delete tests to get green without operator approval. CI fails a lowered floor
-   unless he labels the PR `coverage-drop`. _Why: the operator's quality
+   unless the PR has the `coverage-drop` override label (his to apply). _Why: the operator's quality
    ratchet. Drops are allowed only when he decides to trade coverage for
    progress._
 
