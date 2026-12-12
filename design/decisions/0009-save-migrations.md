@@ -5,7 +5,7 @@
 - **Scope**: `src/lib/managers/save-manager.ts`, `Game.loadFromGameState`
   and `toGameState` in `src/lib/game.ts`, a new save schema module, a
   conversion notice, `tests/fixtures/saves/`,
-  [SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md), ROADMAP item 8. Profiles
+  [SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md), and the ROADMAP. Profiles
   and scheduled backups are in [0010](0010-profiles-and-backups.md).
 
 ## Context
@@ -23,7 +23,7 @@ Hard rule 2 makes saves a contract, but nothing enforces it yet:
 
 Adventure ([0005](0005-adventure-mode.md)–[0008](0008-quests.md)) adds a
 lot of saved state, so the operator wants this pipeline built first
-(ROADMAP item 8).
+([0009](0009-save-migrations.md)).
 
 **Operator's requirements (2026-12-12):**
 

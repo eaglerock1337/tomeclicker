@@ -7,7 +7,7 @@
 
 ## Context
 
-ROADMAP item 3 plans a help page, and [0003](0003-ui-cue-vocabulary.md) keeps
+The ROADMAP planned a help page, and [0003](0003-ui-cue-vocabulary.md) keeps
 plain how-to text out of the story and points it here (press-and-hold first
 of all). A `help` menu view already exists in `types/index.ts`, with its
 nav button commented out.
@@ -18,7 +18,7 @@ The character can be snarky, but the notes must stay useful. The operator
 writes the text himself; this doc fixes the structure: the topics, when
 each unlocks, and what each must cover.
 
-This changes ROADMAP item 3's "plain second-person how-to" to first person,
+This changes the ROADMAP's "plain second-person how-to" to first person,
 in character. 0003's rule still holds: the **Journal** tells the story and
 only hints, while **Notes** explains how things work.
 

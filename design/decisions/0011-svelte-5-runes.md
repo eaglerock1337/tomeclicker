@@ -59,7 +59,7 @@ unnoticed.
 - Goal: each tick does less work than today, by updating only what
   changed.
 - Non-goal: making `Game` or the managers reactive. They stay plain
-  TypeScript, which the simulator (ROADMAP item 5) and the tests need.
+  TypeScript, which the simulator ([0014](0014-balance-simulator.md)) and the tests need.
 - Non-goal: visual or behavior changes. This is a refactor.
 
 ## Prior art
@@ -166,7 +166,7 @@ left.
   - loads a **fixture save**: a mid-game save with many upgrades and
     active idle actions. A fresh save is too light to show anything. This
     can share 0009's `tests/fixtures/saves/`
-  - with the RNG seeded, once ROADMAP item 5's seeded RNG lands, visits
+  - with the RNG seeded, once 0014's seeded RNG lands, visits
     Practice, Upgrades and Stats for 20 s each
   - records, via the Chrome DevTools Protocol (CDP), `Performance.getMetrics`
     (`ScriptDuration`, `LayoutDuration`, `RecalcStyleDuration`), long

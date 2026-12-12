@@ -299,7 +299,7 @@ _Pending gamey-boi:_
 
 ## Rollout & verification
 
-To be written once §9 has numbers. It needs a sim (ROADMAP item 5) to turn
+To be written once §9 has numbers. It needs a sim ([0014](0014-balance-simulator.md)) to turn
 pacing targets into tests.
 
 ## Open questions
@@ -310,5 +310,5 @@ pacing targets into tests.
   integers stop at 2^53 ≈ 9e15 (MDN `Number.MAX_SAFE_INTEGER`), but
   doubles keep about 15–16 significant digits up to ≈1.8e308
   (`Number.MAX_VALUE`), which covers L20 at about 1e57. Only display
-  formats are needed (ROADMAP item 9).
+  formats are needed (ROADMAP, number display).
 - Retreat signal: players need a before/after preview of retreating.

@@ -17,9 +17,9 @@ and gamey-boi.
 
 **Sequencing (operator, 2026-12-12):** adventure needs a save migration
 (defeat counts, item counts, zone progress, map pieces), so the
-save-migration machinery (ROADMAP item 8) lands first. These docs are design
+save-migration machinery ([0009](0009-save-migrations.md)) lands first. These docs are design
 only. Implementation waits for that, and possibly for the Svelte 5 runes
-decision (ROADMAP item 6).
+decision ([0011](0011-svelte-5-runes.md)).
 
 ## Goals / Non-goals
 
@@ -127,7 +127,7 @@ later learn and use in their loadout.
 
 ## Rollout & verification
 
-1. **Prerequisite**: save migration machinery (ROADMAP item 8).
+1. **Prerequisite**: save migration machinery ([0009](0009-save-migrations.md)).
 2. **Accept 0006 and 0007**: combat, equipment, bestiary and mastery
    numbers.
 3. **Data**: a zone/enemy/item YAML schema and zod loader, with tests.

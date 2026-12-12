@@ -170,7 +170,7 @@ has the first-retreat blurbs.
 
 ### 7. Numbers: gamey-boi's proposal (2026-12-12, not yet approved)
 
-Every number here is an estimate. No simulator exists yet (ROADMAP item 5).
+Every number here is an estimate. No simulator exists yet ([0014](0014-balance-simulator.md)).
 
 #### The blocker: the level cost curve
 
@@ -916,7 +916,7 @@ day it adds about +0.1 per day.
 ## Rollout & verification
 
 After 0009's machinery and the first adventure zones (0006). It needs the
-simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
+simulator ([0014](0014-balance-simulator.md)) to check run lengths across retreats. Tests:
 
 - the reset keeps exactly §2's "kept" column
 - the cap raise
@@ -936,9 +936,9 @@ simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
   stacks with achievements and the bestiary (0007). Three global
   multipliers compound.
 - **The level curve**: how hard training stalls, and where adventure
-  takes over. To be sized with the simulator (ROADMAP item 5).
+  takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
   2026-12-12); §24 moves active vs passive to the AP tree.
 - **Quest progress across retreats** (0008).
 - Resolved: big numbers. Plain doubles reach ≈1.8e308, and L20 costs
-  about 1e57 (operator, 2026-12-12; ROADMAP item 9).
+  about 1e57 (operator, 2026-12-12; ROADMAP, number display).

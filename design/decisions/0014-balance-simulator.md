@@ -35,7 +35,7 @@ How the code runs today (as of 0.6.1):
 - Code imports use the `$lib` alias and load YAML through
   `@rollup/plugin-yaml`, so plain `node` can't run them without Vite.
 
-ROADMAP item 5 holds the decisions so far (operator and gamey-boi,
+The ROADMAP held the decisions so far (operator and gamey-boi,
 2026-12-12): v1 scope, a seeded RNG, a golden run, and v2 combat.
 
 ## Goals / Non-goals
