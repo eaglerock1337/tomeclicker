@@ -219,6 +219,21 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   - **Each area unlocks after 10 completions** of the one before it.
   - **Focus runs** (one enemy type) **unlock afterwards, at 25 completions
     each**.
+- **Gamey-boi round 6 layout for 5 areas (not approved):**
+  - **Areas 1–4** have 3 enemies each, and a mixed run is 12 random ones.
+  - **Area 5** has 2 enemies plus the zone boss, and its mixed run ends
+    with the boss. **The first zone-boss kill opens the next zone.**
+  - **A run counts once the 12 are cleared.**
+  - **Focus runs unlock at 25 completions each.** They are optional
+    farming, never needed to progress.
+  - **Pacing**, assuming about 2.5 s per fight:
+    - run 1 completes about 23 of the 50 areas, ending partway into
+      zone 5
+    - after that, about **2 areas per retreat**, reaching zone 10 around
+      retreat 15
+    - rewards grow **×1.6 per area**, about ×10 per zone
+  - **Bestiary:** 15 enemies per zone, 150 in all. To keep 0007's ~×5.7
+    cap, the bonus would drop from +2% to **+0.8% per record**.
 - **Gamey-boi round 5 proposal (not approved; the area count and thresholds
   are superseded above):**
   - **Layout:** 3 areas per zone, plus a fourth in zone 10 for the map

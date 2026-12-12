@@ -651,6 +651,66 @@ pair hold both (the TomeClicker version of Space Theorems).
   only buy one capstone ... you need to unlock the ability of having more
   than one"; to confirm.)
 
+### 16. Gamey-boi round 6: overflow stories, earning Hindsight, capstone slots (2026-12-12, not yet approved)
+
+**Overflow in plain terms.** Overflow is stat EXP that training keeps
+earning after every stat is at its cap.
+
+- **B**: overflow raises the next retreat's KP, up to double.
+- **D**: overflow levels the equipped gear during this run.
+
+| Story                                 | B                                                                          | D                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------- |
+| Retreats the moment it unlocks        | Nothing extra; nothing lost                                                | Same                                                |
+| Plays one more active hour at the cap | About +40% KP, but the next run pays more, so active players still retreat | Gear catches up; can push deeper for drops          |
+| Idles 8 h overnight at the cap        | About +75% KP: B pays for time that couldn't be spent retreating           | Gear fills in the first hour; the rest does nothing |
+| Away all weekend                      | Bonus maxes at ×2 after about 14 h; the screen can say "KP bonus maxed"    | Nothing past full gear                              |
+
+- **B** is the idle player's KP lever. It needs one saved number per run
+  and a 0009 migration.
+- **D** needs no new field, but the gear it levels resets at retreat
+  anyway. It also devalues fight-earned item EXP and Collector's item
+  nodes.
+- **Recommendation: B.** Add D only if item leveling feels slow in play.
+
+**Earning Hindsight.** The options considered:
+
+| Option                      | Why not                                                  |
+| --------------------------- | -------------------------------------------------------- |
+| a. All-time KP              | Saturates erratically, and double-dips with the KP bonus |
+| b. One level per retreat    | No agency; duplicates the retreat-count milestones       |
+| c. An idle "Reflect" action | Takes the single idle slot, so it becomes a chore        |
+
+**Recommendation: d, one Hindsight level per area ever completed.** It
+is permanent and can't run ahead of real progress.
+
+| Areas ever completed | 0     | 10   | 20   | 23 (end of run 1) | 30 (about retreat 5) |
+| -------------------- | ----- | ---- | ---- | ----------------- | -------------------- |
+| Cost growth above L5 | ×1000 | ×585 | ×342 | ×292              | **×200 (floor)**     |
+
+- The formula is `×1000 ÷ 5^(min(H, 30) / 30)`.
+- It maxes at 30 areas because the other systems are still weak in the
+  mid game. Spreading it over all 50 areas would leave those runs about
+  ×12 longer.
+- At the floor, Hindsight's ×5 times the other systems' ×20 gives about
+  ×100 per retreat.
+
+**Capstone slots: one to start.** Extra slots come from major story
+beats, not KP:
+
+| Slot | Unlocks on                                      | Rough timing |
+| ---- | ----------------------------------------------- | ------------ |
+| 2    | First level-20 quest cleared (first Tome pages) | Act III      |
+| 3    | A mid-Tome milestone (for example tier 6)       | Mid Act III  |
+| 4–6  | Late Tome tiers                                 | Endgame      |
+
+- Fallback: retreat-count milestones at 25, 35 and 50.
+- This supersedes §14's pair exclusion.
+
+**Conflict:** §1 says zones are gated only by difficulty, with no unlock
+flag. Area gates (10 completions) and zone gates (the first boss kill) now
+exist, so §1 needs restating.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
