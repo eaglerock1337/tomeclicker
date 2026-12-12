@@ -26,7 +26,7 @@ doc; this page just tracks them.
 - [x] Unused `@anthropic-ai/claude-code` dependency removed; stale branches deleted
 - [ ] Format `.svelte` files with Prettier (the Svelte plugin was never loaded, so 18 files are unchecked). Before runes starts.
 - [ ] Lint TypeScript and Svelte files (today ESLint only checks plain JS). Before runes starts.
-- [ ] Decide coverage thresholds (Vitest 5 measures more strictly: 79% of lines, was 87%)
+- [ ] Coverage ratchet (operator, 2026-12-12): every PR keeps or raises coverage, and drops are allowed only with a stated reason (as with Vitest 5's stricter measurement: 79% of lines, was 87%). Thresholds start at today's numbers and only move up.
 - [ ] TypeScript 7, once SvelteKit and typescript-eslint support it
 
 ## Next
