@@ -74,6 +74,8 @@ export interface ActionCompletionResult {
  * Dependencies required by IdleActionManager
  */
 export interface IdleActionDependencies {
+	/** Crit roll in [0, 1). Game passes its seedable Rng (0014); defaults to Math.random. */
+	rollCrit?: () => number;
 	/** Get studying speed multiplier from upgrades */
 	getStudyingSpeedMultiplier: () => number;
 	/** Get studying cost multiplier from upgrades */
@@ -136,6 +138,10 @@ export interface IdleActionDependencies {
 export class IdleActionManager {
 	private studyingActions: { [key: string]: IdleAction };
 	private meditationActions: { [key: string]: IdleAction };
+
+	private rollCrit(): number {
+		return this.deps.rollCrit ? this.deps.rollCrit() : Math.random();
+	}
 
 	constructor(private deps: IdleActionDependencies) {
 		this.studyingActions = this.initializeStudyingActions();
@@ -531,7 +537,7 @@ export class IdleActionManager {
 				this.deps.getDisciplineMultiplier()
 			);
 
-			if (Math.random() < critChance) {
+			if (this.rollCrit() < critChance) {
 				expGained *= 1 + critDamage; // e.g. 0.5 crit damage = 1.5x
 			}
 
@@ -558,7 +564,7 @@ export class IdleActionManager {
 				this.deps.getStatGainMultiplierPercent()
 			);
 
-			if (Math.random() < critChance) {
+			if (this.rollCrit() < critChance) {
 				statExpGained *= 1 + critDamage; // e.g. 0.5 crit damage = 1.5x
 			}
 

@@ -87,19 +87,14 @@
 		if (holdState !== 'active') sendTip({ type: 'tap', at: Date.now() });
 		else autoClickCount++;
 
-		let clickValue = game.getClickValue();
-
-		// Roll for crit
-		const isCrit = Math.random() < game.critChance;
+		const { value, isCrit } = game.click();
 		if (isCrit) {
-			clickValue *= 1 + game.critDamage;
 			critFloats = [
 				...critFloats,
-				{ id: nextFloatId++, text: `+${Math.floor(clickValue).toLocaleString()}` }
+				{ id: nextFloatId++, text: `+${Math.floor(value).toLocaleString()}` }
 			].slice(-MAX_CRIT_FLOATS);
 		}
 
-		game.addClickExp(clickValue);
 		game = game;
 	}
 

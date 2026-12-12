@@ -38,6 +38,7 @@ import { loadStoryEntries } from './data/story-loader';
 // Re-export Upgrade type for external use
 export type { Upgrade } from './managers/upgrade-manager';
 import type { MenuView } from './types';
+import { mathRandomRng, type Rng } from './utils/rng';
 import {
 	GAME_TICK_RATE,
 	BASE_CRIT_DAMAGE,
@@ -116,6 +117,9 @@ export class Game {
 	 */
 	public trainingPause: { stat: TrainableStat; reason: TrainingPauseReason } | null = null;
 
+	/** All game randomness goes through here; the simulator swaps in a seeded one (0014). */
+	public rng: Rng = mathRandomRng;
+
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
 
@@ -159,6 +163,7 @@ export class Game {
 
 		// Initialize idle action manager with dependencies
 		this.idleActionManager = new IdleActionManager({
+			rollCrit: () => this.rng.next('crit'),
 			getStudyingSpeedMultiplier: () => this.getStudyingSpeedMultiplier(),
 			getStudyingCostMultiplier: () => this.getStudyingCostMultiplier(),
 			getRuminateExpBonus: () => this.getRuminateExpBonus(),
@@ -1044,8 +1049,21 @@ export class Game {
 	}
 
 	/**
+	 * One manual click: rolls the crit and adds the EXP. Views and the balance
+	 * simulator both call this, so click logic lives in one place (0014).
+	 * @returns The EXP gained and whether it critted
+	 */
+	click(): { value: number; isCrit: boolean } {
+		let value = this.getClickValue();
+		const isCrit = this.rng.next('crit') < this.critChance;
+		if (isCrit) value *= 1 + this.critDamage;
+		this.addClickExp(value);
+		return { value, isCrit };
+	}
+
+	/**
 	 * Adds EXP earned from a manual click (crits included) and records it for
-	 * the Settled Mind top-up. Views should call this instead of addExp for clicks.
+	 * the Settled Mind top-up. click() calls this; prefer click() from views.
 	 * @param amount - Final click EXP, after crit
 	 */
 	addClickExp(amount: number): void {
@@ -1460,6 +1478,7 @@ export class Game {
 		});
 
 		this.idleActionManager = new IdleActionManager({
+			rollCrit: () => this.rng.next('crit'),
 			getStudyingSpeedMultiplier: () => this.getStudyingSpeedMultiplier(),
 			getStudyingCostMultiplier: () => this.getStudyingCostMultiplier(),
 			getRuminateExpBonus: () => this.getRuminateExpBonus(),
