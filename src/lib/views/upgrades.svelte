@@ -12,6 +12,7 @@
         getPerLevelLabel,
         getTotalLabel,
         isHiddenAsOwned,
+        isCategoryDone,
         cardTapAction
     } from '$lib/utils/upgrade-display';
 
@@ -298,7 +299,8 @@
                         <div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
                     </div>
                 </div>
-            {:else if categoryUpgrades.length > 0}
+            {:else if categoryUpgrades.length > 0 && !isCategoryDone(categoryUpgrades, config.showOwned)}
+                <!-- A finished category drops out like a maxed card; "Show owned" brings it back -->
                 <div class="category-section">
                     <button
                         class="category-header"
@@ -324,8 +326,6 @@
                         <div class="category-upgrades">
                             {#each shownUpgrades as upgrade (upgrade.id)}
                                 {@render card(upgradeCard(upgrade))}
-                            {:else}
-                                <p class="all-owned">All owned</p>
                             {/each}
                         </div>
                     {/if}
@@ -457,14 +457,6 @@
         gap: 0.5rem 1rem;
         max-width: 1200px;
         margin: 0 auto 0.75rem;
-    }
-
-    .all-owned {
-        grid-column: 1 / -1;
-        margin: 0.5rem;
-        text-align: center;
-        font-size: 0.85rem;
-        opacity: 0.6;
     }
 
     /* Compact card: wrapper owns border/state, the main button fills it */
@@ -1024,6 +1016,11 @@
     @media (max-width: 767px) {
         .category-description {
             display: none;
+        }
+
+        /* The grid gap alone spaces categories, matching the gap above the first one */
+        .category-section {
+            margin-bottom: 0;
         }
 
         .category-header {
