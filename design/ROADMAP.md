@@ -34,8 +34,32 @@ Decisions: [decisions/](decisions/README.md).
 4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
 5. **Headless balance simulator** (design doc). `npm run sim` reports time to each
-   milestone, so pacing targets become tests.
-6. **Svelte 5 runes migration** (design doc). Decide whether it comes before or after the next big views.
+   milestone, so pacing targets become tests. Decided 2026-12-12 (operator,
+   gamey-boi):
+   - **When**: start soon, after adventure's structure is roughed in, and
+     before 0006's combat numbers are set. 0006 can't size the AP rate
+     without it. It then grows with adventure, one mechanic at a time.
+   - **v1**:
+     - pull the pure balance formulas out of the managers into one module
+       that both the game and the sim import
+     - a deterministic optimal-play sim of Act I for 5 clicks/s, 2 clicks/s
+       and idle play
+     - `npm run sim`
+     - a test that holds 0002's round-2 targets within ±20%
+   - **Seeded RNG**: every random roll (crits now, combat and drops later)
+     goes through one seedable generator, so a seed replays a run exactly.
+     It's cheap to add now, and painful once combat exists.
+   - **Golden run**: one fixed-seed reference run with recorded
+     expectations. Balance changes are compared against it, and it grows
+     as mechanics land.
+   - v2, with 0006: combat as expected values, then seeded Monte Carlo
+     (p50/p90).
+   - Note: gamey-boi's 0002 numbers came from a throwaway script
+     (`sim3.py`) that was never committed, so v1 can only be checked
+     against 0002's tables.
+6. **Svelte 5 runes migration** (design doc, next). About half the components
+   already use runes. **Performance is the main constraint** (operator,
+   2026-12-12): an earlier attempt left the game noticeably slower.
 7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
    Ideas roughed in, all Draft, to firm up after the technical cleanup and
    the save migration (item 8):
