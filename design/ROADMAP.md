@@ -15,18 +15,65 @@ Decisions: [decisions/](decisions/README.md).
 
 ## Next
 
-1. **Health pass** (no design doc needed):
-   - update dependencies and check CI is green
-   - delete 7 stale branches (operator-approved 2026-12-10; must be run by the operator)
-   - drop `@anthropic-ai/claude-code` from runtime `dependencies`
-2. **[0003](decisions/0003-ui-cue-vocabulary.md) UI cues.** Built on
-   `claude/confident-turing-rmxkhn`. Still needs a phone check of
-   press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
-   the Pages preview. The cue animations only load from PR #32 on
-   (`src/app.css` was never imported before), so check the pulses on that
-   preview or later.
-3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Accepted. The
-   character's own notes: snarky but useful, Grimoire-style topics revealed
+Order agreed with the operator 2026-12-12: health pass, close 0003, the
+simulator design doc, then runes, saves and the simulator, largely in
+parallel. Combat numbers come after the simulator.
+
+Done: [0003](decisions/0003-ui-cue-vocabulary.md) UI cues, closed by the
+operator 2026-12-12 as good enough. New cue ideas go under Later.
+
+1. **Health pass.**
+   - Done: in-range dependency updates (Svelte 5.60, Kit 2.70, Vite 7.3,
+     Vitest 3.2.7, zod 4.6) and `@anthropic-ai/claude-code` dropped from
+     runtime dependencies. The operator deleted the stale branches.
+   - Open: major upgrades. Kit 3, Vite 8, vite-plugin-svelte 7, Vitest 5,
+     happy-dom 21, ESLint 10 (flat config), TypeScript 7, semantic-release
+     25, lucide-svelte 1 and others. `npm audit` reports 60 advisories, all
+     in dev and build tooling (0 with `--omit=dev`); the fixes need these
+     majors.
+   - Open: CI runs Node 20 (`release.yml`, `test-and-deploy-preview.yml`).
+     Changing it is a workflow change and needs operator approval.
+   - Finish before the runes performance baseline, so the baseline
+     measures the final toolchain.
+2. **Simulator design doc**: [0014](decisions/0014-balance-simulator.md),
+   Draft, with open questions for the operator. It carries the earlier
+   decisions (v1 scope, seeded RNG, golden run, v2 combat) and proposes one
+   change: the sim drives the real `Game` with an injected clock and RNG,
+   instead of a separate formula module, so there is never a second copy of
+   the game logic. gamey-boi's 0002 round-2 numbers came from `sim3.py`,
+   which was never committed, so v1's first run is compared against 0002's
+   tables and the operator's playtests.
+
+3. **Gates before the parallel work:**
+   - accept 0009, 0011 and 0014
+   - the operator's checkpoint saves (~L2, L3 studying, L4–5 with
+     adventure). They are 0011's performance fixtures and 0009's old-save
+     fixtures.
+4. **Runes step 0: performance harness and baseline**
+   ([0011](decisions/0011-svelte-5-runes.md)). This lands first, because it
+   also checks that the saves and sim work doesn't slow the game.
+5. **Three parallel tracks**, each in its own worktree. Merges are staggered:
+   harness, then saves machinery, then the sim, with runes going view by
+   view throughout.
+   - **Runes migration** (0011). **Performance is the main constraint**
+     (operator, 2026-12-12): an earlier attempt left the game noticeably
+     slower. About half the components already use runes.
+   - **Saves** ([0009](decisions/0009-save-migrations.md), Draft):
+     save migration machinery, with the first save migration before 1.0.
+     There is no versioned migration pipeline today. Workarounds are
+     logged in [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared
+     together in that first migration. Scope: a schema version; ordered
+     `vN → vN+1` steps, each with a fixture-save test; a pre-migration
+     backup in localStorage, so a failed migration can roll back. It ships
+     in a minor release (operator, 2026-12-11). Steps 1–3 (machinery,
+     fixtures, failure path) run in parallel. The settings-view UI waits
+     until runes has migrated that view. The first breaking migration
+     (1.0 → 2.0) needs operator approval and a preview playtest.
+   - **Simulator v1** (0014), with 0002's numbers moved to YAML. Its click
+     extraction touches `practice.svelte`, so it lands before runes
+     migrates Practice.
+6. **[0004](decisions/0004-notes-page.md) Notes** after runes, so the new
+   view is written in runes from the start. The character's own notes: snarky but useful, Grimoire-style topics revealed
    as systems unlock. It covers press-and-hold (0003 keeps it out of the
    story). Steps:
    - **Skeleton PR** (agents): Notes view after Journal in the nav
@@ -40,56 +87,15 @@ Decisions: [decisions/](decisions/README.md).
      for the batched migration ([ledger](SAVE-MIGRATIONS.md) #4).
    - Still open in 0004: whether the saves topic is readable from the
      start, and whether the notes get a framing device.
-4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
-   the sources and move the numbers to YAML.
-5. **Headless balance simulator** (design doc). `npm run sim` reports time to each
-   milestone, so pacing targets become tests. Decided 2026-12-12 (operator,
-   gamey-boi):
-   - **When**: start soon, after adventure's structure is roughed in, and
-     before 0006's combat numbers are set. 0006 can't size the AP rate
-     without it. It then grows with adventure, one mechanic at a time.
-   - **v1**:
-     - pull the pure balance formulas out of the managers into one module
-       that both the game and the sim import
-     - a deterministic optimal-play sim of Act I for 5 clicks/s, 2 clicks/s
-       and idle play
-     - `npm run sim`
-     - a test that holds 0002's round-2 targets within ±20%
-   - **Seeded RNG**: every random roll (crits now, combat and drops later)
-     goes through one seedable generator, so a seed replays a run exactly.
-     It's cheap to add now, and painful once combat exists.
-   - **Golden run**: one fixed-seed reference run with recorded
-     expectations. Balance changes are compared against it, and it grows
-     as mechanics land.
-   - v2, with 0006: combat as expected values, then seeded Monte Carlo
-     (p50/p90).
-   - Note: gamey-boi's 0002 numbers came from a throwaway script
-     (`sim3.py`) that was never committed, so v1 can only be checked
-     against 0002's tables.
-6. **Svelte 5 runes migration** ([0011](decisions/0011-svelte-5-runes.md), Draft). About half the components
-   already use runes. **Performance is the main constraint** (operator,
-   2026-12-12): an earlier attempt left the game noticeably slower.
-7. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
+7. **Combat numbers** (0006 §9: base stats × masteries × gear), with sim v2.
+8. **Adventure and combat v1 → Equipment → Retreat / Knowledge** (a design doc each).
    Ideas roughed in, all Draft, to firm up after the technical cleanup and
-   the save migration (item 8):
+   the save migration (item 5):
    - [0005](decisions/0005-adventure-mode.md) world and progression structure
    - [0006](decisions/0006-combat-ap-equipment.md) combat, AP and equipment
    - [0007](decisions/0007-bestiary-and-mastery.md) bestiary and mastery
    - [0008](decisions/0008-quests.md) quests
    - [0012](decisions/0012-retreat-and-knowledge.md) retreat and knowledge
-8. **Save migration machinery (with the first save migration, before 1.0).**
-   Design: [0009](decisions/0009-save-migrations.md) (Draft).
-   There is no versioned migration pipeline today. Workarounds are logged in
-   [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared together in
-   that first migration. Scope:
-   - a schema version
-   - ordered `vN → vN+1` steps, each with a fixture-save test
-   - a backup of the pre-migration save in localStorage, so a failed
-     migration can roll back
-
-   It ships in a minor release (operator, 2026-12-11), and running it pre-1.0
-   proves the path on real player saves.
-
 9. **Big numbers.** Decide when plain JS numbers stop being enough (see
    AD's break_infinity.js in [reference](reference/antimatter-dimensions.md)).
 

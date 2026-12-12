@@ -1,6 +1,6 @@
 # 0003: UI cue vocabulary, next-goal cue and press-and-hold discoverability
 
-- **Status**: Accepted
+- **Status**: Implemented (closed by the operator 2026-12-12)
 - **Date**: 2026-12-11
 - **Scope**: `src/lib/styles/themes.css`, `src/app.css`, `src/lib/navbar.svelte`, `src/lib/header.svelte`, `src/lib/views/practice.svelte`, `src/lib/views/journal.svelte`, `src/lib/views/library.svelte`, `src/lib/views/settings.svelte`, `src/lib/game.ts`, `src/lib/constants/game.ts`, `src/lib/config.ts`
 
