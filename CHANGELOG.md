@@ -1,3 +1,10 @@
+## [0.7.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.7.0...v0.7.1) (2026-12-12)
+
+### Bug Fixes
+
+- lint typescript and svelte, and remove the dead code it found ([975852c](https://github.com/eaglerock1337/tomeclicker/commit/975852c5fdc96e2629cd3f9572ec74d23e359273))
+- restore stats-manager jsdoc and note why the branch floor dropped ([f486b6d](https://github.com/eaglerock1337/tomeclicker/commit/f486b6d89ee24c67073035bf3e93b09b494a922b))
+
 # [0.7.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.6.1...v0.7.0) (2026-12-12)
 
 ### Features
