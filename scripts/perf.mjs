@@ -6,7 +6,7 @@
 // tasks and frame times. It runs unthrottled and at 4x CPU throttling.
 //
 //   npm run perf -- --save tests/fixtures/saves/l3-studying.json
-//   npm run perf -- --save <file> --update-baseline   # record perf/baseline.json
+//   npm run perf -- --save <file> --update-baseline   # record perf/baselines/<save>.json
 //
 // Options: --save <file>  --duration <s> (default 20)  --no-build
 //          --update-baseline  --port <n> (default 4173)
@@ -16,7 +16,8 @@
 
 import { spawn, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
+import { cpus, hostname } from 'node:os';
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
@@ -29,7 +30,9 @@ const flag = (name) => args.includes(`--${name}`);
 const savePath = opt('save', null);
 const durationMs = Number(opt('duration', '20')) * 1000;
 const port = Number(opt('port', '4173'));
-const baselinePath = resolve('perf/baseline.json');
+// One baseline per fixture save: perf/baselines/<save name>.json.
+const saveName = savePath ? basename(savePath, '.json') : 'fresh';
+const baselinePath = resolve(`perf/baselines/${saveName}.json`);
 const latestPath = resolve('perf/latest.json');
 
 // Soft budget: flag any metric more than 10% worse than baseline (0011 §5).
@@ -127,8 +130,10 @@ async function run() {
 	});
 	const results = {
 		recordedAt: new Date().toISOString(),
-		save: savePath,
+		save: savePath ? basename(savePath) : null,
 		durationS: durationMs / 1000,
+		// Timings only compare on the same machine.
+		host: `${hostname()} (${cpus().length}x ${cpus()[0]?.model ?? 'unknown cpu'})`,
 		runs: {}
 	};
 	let browser;
@@ -179,10 +184,15 @@ async function run() {
 
 function compare(results) {
 	if (!existsSync(baselinePath)) {
-		console.log('\nNo perf/baseline.json yet. Record one with --update-baseline.');
+		console.log(`\nNo baseline for ${saveName} yet. Record one with --update-baseline.`);
 		return;
 	}
 	const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+	if (baseline.host !== results.host) {
+		console.warn(
+			`\nBaseline was recorded on ${baseline.host}; this is ${results.host}. Deltas mean little.`
+		);
+	}
 	if (baseline.save !== results.save) {
 		console.warn(`\nBaseline used save ${baseline.save}, this run used ${results.save}.`);
 	}
@@ -217,6 +227,7 @@ mkdirSync('perf', { recursive: true });
 writeFileSync(latestPath, JSON.stringify(results, null, '\t') + '\n');
 console.log(`\nWrote ${latestPath}`);
 if (flag('update-baseline')) {
+	mkdirSync(dirname(baselinePath), { recursive: true });
 	writeFileSync(baselinePath, JSON.stringify(results, null, '\t') + '\n');
 	console.log(`Wrote ${baselinePath}`);
 } else {
