@@ -134,10 +134,17 @@ What changed in this session's design (0012 §17–18):
   is open to moving it.
 - **Progress Knight's level scaling feels right**: `maxXp·(L+1)·1.01^L`
   and best ÷ 10.
-- **When the EXP reserve runs dry, the slot falls back to Practice**, an
-  EXP-earning action, so it refills the reserve instead of stalling.
-- **Disassociate stays and gets reworked** into a meditation that improves
-  **long-term effectiveness**: idle, offline or long-run play.
+- **When the EXP reserve runs dry: undecided.** It could fall back to
+  Practice, or simply stall with no default. This needs a wider decision
+  on how idle actions handle running out, across studying, training and
+  meditation.
+- **Resuming automatically once the reserve refills** could be a later
+  upgrade, not part of the first version.
+- **Disassociate becomes the offline-progress meditation.** It trains the
+  player's offline progress and catch-up, so time away from the game pays
+  too. It levels like any other meditation.
+- **Meditations come in categories from the start**, with Tome
+  meditations added later.
 - **Each meditation improves a different part of the game.**
 
 ## Alternatives considered
@@ -176,10 +183,11 @@ additive, so older builds ignore them (0009 minor-version rule).
 - When meditation unlocks: the first retreat or the second?
 - The best-level multiplier constant: Progress Knight's ÷10, or something
   else?
-- The fallback to Practice: does it switch back to the meditation
-  automatically once the reserve refills?
+- How idle actions behave when the EXP reserve runs dry: fall back, or
+  stall.
 - The idle-slot milestone schedule, by retreat count.
-- Disassociate's exact long-term effect (§7). The unused "Meditate on
-  Your Future" constants: repurpose them or remove them? Removing them
-  needs operator approval.
+- Disassociate depends on the offline-progress design (ROADMAP "Later"):
+  its level could set the offline cap or the catch-up rate. The unused
+  "Meditate on Your Future" constants: repurpose them or remove them?
+  Removing them needs operator approval.
 - Do spells (Act III) share the exact same bar model, or a variant?

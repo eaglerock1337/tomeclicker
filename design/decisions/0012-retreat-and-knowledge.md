@@ -787,6 +787,19 @@ This replaces §18's "what short and long runs are for".
   operator's recollection. The reference only verifies TT purchase prices
   (×1e20000 per TT for antimatter, ×1e100 for IP, ×2 for EP).
 
+### 21. KP sources and tree themes (operator, 2026-12-12)
+
+- **Trees map to parts of the gameplay**, including an active vs passive
+  split. Gamey-boi is to propose themes, for example by game system or by
+  play style.
+- **Short-run KP is paid at retreat for each zone cleared in the run.**
+  Harder content pays more: for example a boss area or zone 10 pays 2 KP,
+  and **quests pay even more**.
+- **Long-run overflow is a soft limit of about ×5**, reached at about
+  **one day of idling**. **Once a day is the idle target.** Past that,
+  returns are tiny but never zero, so leaving the game running for days
+  still pays something.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
