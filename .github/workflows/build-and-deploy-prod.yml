@@ -11,6 +11,8 @@ on:
 jobs:
   Build-Site-Image:
     runs-on: ubuntu-latest
+    # A healthy build takes ~10 min; fail fast instead of hanging for the 6h default.
+    timeout-minutes: 20
     steps:
       - name: Check out repository code
         uses: actions/checkout@v4
