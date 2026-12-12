@@ -31,12 +31,15 @@ lot of saved state, so the operator wants this pipeline built first
    and older builds don't break on it.
 2. A breaking change converts the save automatically, keeps the old one,
    and tells the player.
-3. The live save keeps autosaving every 15 s, as today.
+3. The version is `MAJOR.MINOR`, so a save shows what it contains (a 2.1
+   save has fields 2.0 doesn't).
+4. Saves store progress, not upgrade definitions.
+5. The live save keeps autosaving every 15 s, as today.
 
 ## Goals / Non-goals
 
-- Goal: adding a saved field is a one-line change plus a test, with no
-  version bump.
+- Goal: adding a saved field is a default, a minor bump, a changelog line
+  and a test. No migration.
 - Goal: a breaking change is an ordered, tested, pure conversion step, with
   the old save kept.
 - Goal: no path silently destroys data: not a failed migration, not an
@@ -55,25 +58,36 @@ lot of saved state, so the operator wants this pipeline built first
 
 ## Decision
 
-### 1. One integer: `saveVersion`
+### 1. Save version: `MAJOR.MINOR` (operator, 2026-12-12)
 
-The save format has a single integer version. **It goes up only for a
-breaking change**, and every bump comes with a migration step.
-
-| Change       | Examples                                                | Bump | What you write                               |
-| ------------ | ------------------------------------------------------- | ---- | -------------------------------------------- |
-| **Additive** | A new setting, a new map of counts, a new upgrade id    | No   | A default in the schema, and a test          |
-| **Breaking** | Rename, retype or move a field, or change what it means | +1   | A step `N → N+1`, a fixture save, and a test |
+| Change       | Examples                                                | Bump              | What you write                                                 |
+| ------------ | ------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
+| **Additive** | A new setting, a new map of counts, a new upgrade id    | Minor (2.0 → 2.1) | A default in the schema, a changelog line, and a test          |
+| **Breaking** | Rename, retype or move a field, or change what it means | Major (2.x → 3.0) | A migration step, a fixture save, a changelog line, and a test |
 
 The rule for deciding: if an older save given only the defaults is still
 correct, the change is additive. Otherwise it is breaking.
 
-**Why not `MAJOR.MINOR`** (discussed 2026-12-12): a minor number would only
-tell an older build "keep the fields you don't know." The rule in §3 does
-that for every save anyway, so the minor number would carry no
-information. A patch number would mean "nothing changed", which is just no
-bump. One breaking change is no more breaking than another, so one integer
-is enough.
+**What each number is for:**
+
+- **Major** decides compatibility. A build plays any save with its own
+  major, and migrates older majors (§4).
+- **Minor** is for managing saves. It tells a person, or a tool, what the
+  save contains. A 2.1 save has fields that a 2.0 build doesn't know. The
+  compatibility rule in §3 doesn't depend on it, since unknown fields are
+  always kept. That makes the minor number safe to have and cheap to
+  maintain.
+- There is no patch number. A change that doesn't alter the save's shape
+  doesn't bump anything.
+
+**Bumps across builds:**
+
+- **A newer build, older minor** (a 2.1 build loads a 2.0 save): missing
+  fields take their defaults, and the next save writes 2.1.
+- **An older build, newer minor** (a 2.0 build loads a 2.1 save): unknown
+  fields are kept (§3), and the save **stays 2.1**. A build writes the
+  higher of its own minor and the save's, so a save never claims to be
+  older than its contents.
 
 **Additive rules**, which a reviewer checks:
 
@@ -82,13 +96,17 @@ is enough.
 - never reuse a removed field's name
 
 A retired field is simply no longer read. It stays in old saves as an
-unknown field, which is harmless.
+unknown field.
 
-### 2. Save envelope
+**Enforcement**: a snapshot test of the schema's field names fails when a
+field is added or removed without a `SAVE_VERSION` bump and a changelog
+entry.
+
+### 2. Save envelope and the format changelog
 
 ```json
 {
-	"saveVersion": 2,
+	"saveVersion": "2.1",
 	"appVersion": "0.7.0",
 	"timestamp": 1765500000000,
 	"gameState": { "...": "..." }
@@ -101,7 +119,12 @@ unknown field, which is harmless.
 - `appVersion` is informational: it records which build wrote the save, and
   helps with bug reports.
 - An existing save with `version: '0.2.0'` and no `saveVersion` is
-  **version 1**.
+  **1.0**.
+- **The format changelog** is a short table in
+  [SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md): each save version, the
+  fields it added or the migration it ran, and the app release that
+  shipped it. It documents the save system cheaply, at one line per bump,
+  and the snapshot test keeps it honest.
 
 ### 3. Loading: defaults in, unknown fields kept
 
@@ -118,8 +141,9 @@ unknown field, which is harmless.
 
 ```ts
 // Each step is pure, takes raw JSON, and is never edited once shipped.
+// Keyed by the major version the step starts from.
 const migrations: Record<number, (save: unknown) => unknown> = {
-	1: v1ToV2, // e.g. rename legacy stat keys (ledger #2)
+	1: v1ToV2, // 1.x → 2.0: slim upgrades and actions, rename legacy stats
 	2: v2ToV3
 };
 ```
@@ -127,13 +151,13 @@ const migrations: Record<number, (save: unknown) => unknown> = {
 The order on load:
 
 1. Parse the envelope.
-2. If `saveVersion < SAVE_VERSION`:
-   1. Copy the raw save to `tomeclicker_save_premigration_v{N}`.
-   2. Apply the steps in order.
+2. If the save's major is below the build's:
+   1. Copy the raw save to `tomeclicker_save_premigration_v{major}`.
+   2. Apply the steps in order. Each step's result is `N+1.0`.
 3. Validate with the schema (§3).
 4. Hydrate `Game`.
 
-- **The pre-migration copy** is one slot per old version, so the newest
+- **The pre-migration copy** is one slot per old major, so the newest
   copy of v1, of v2, and so on. It is the minimum safety net needed to ship
   migrations at all. 0010's scheduled backups build on it later.
 - **On success**: show a one-time notice. Draft: "Your save was converted
@@ -145,48 +169,68 @@ The order on load:
   - show an error with an **Export save** button, so the player can send
     it in
 
-### 5. A save from a newer version
+### 5. A save from a newer major
 
-If `saveVersion` is greater than `SAVE_VERSION` (a cached old build, or a
-rollback past a migration), the build can't interpret the save and must not
-write it:
+A newer **minor** is fine (§1). If the save's **major** is greater than the
+build's (a cached old build, or a rollback past a migration), the build
+can't interpret the save and must not write it:
 
 - don't load it, and don't autosave over it
 - show "This save is from a newer version of TomeClicker. Reload to
   update."
-- if a pre-migration copy matching the build's version exists, offer to
-  play it, but only by the player's explicit choice
+- if a pre-migration copy matching the build's major exists, offer to play
+  it, but only by the player's explicit choice
 
 ### 6. Hard reset is scoped
 
 `clearSave()` removes only the live save and game keys. It keeps the
 pre-migration copies (and later 0010's backups) and `tomeclicker_config`.
 
-### 7. The first migration: 1 → 2
+### 7. Slim saves: store progress, not definitions
+
+Today a fresh save is about 8.8 KB (measured 2026-12-12):
+
+- `upgrades`: 5.9 KB
+- `studyingActions`: 1.3 KB
+- `story`: 0.7 KB
+- `meditationActions`: 0.3 KB
+
+Each upgrade and action is saved as its full definition (name,
+description, cost curve), even though `migrateUpgrades` already throws
+those away on load and uses the current YAML. **The save stores only
+progress**, such as `{ "click-power": 3 }` for upgrades and each action's
+level and progress. The game supplies everything else from config. This
+also makes balance changes in YAML apply to existing saves with no
+migration (hard rule 3).
+
+### 8. The first migration: 1.0 → 2.0
 
 Ships in a minor app release (operator, 2026-12-11) and clears the
 [ledger](../SAVE-MIGRATIONS.md):
 
-| Ledger | Fix                                                                                                    | Kind                        |
-| ------ | ------------------------------------------------------------------------------------------------------ | --------------------------- |
-| #1     | This doc's machinery                                                                                   | —                           |
-| #2     | Rename the legacy stat keys once, then delete the inline aliasing                                      | Breaking (`v1ToV2`)         |
-| #3     | Falsy-fallback defaults become schema defaults                                                         | Absorbed by §3              |
-| #4     | `seenNotes`                                                                                            | Additive                    |
-| —      | Adventure state (0005–0008): defeat counts, item mastery, zone progress, map pieces, `adventureViewed` | Additive, added as it lands |
+| Ledger | Fix                                                                                                    | Kind                                  |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| #1     | This doc's machinery                                                                                   | —                                     |
+| —      | Slim upgrades and idle actions to progress only (§7)                                                   | Major (`v1ToV2`)                      |
+| #2     | Rename the legacy stat keys once, then delete the inline aliasing                                      | Major (`v1ToV2`)                      |
+| #3     | Falsy-fallback defaults become schema defaults                                                         | Absorbed by §3                        |
+| #4     | `seenNotes`                                                                                            | In 2.0, or 2.1 if it lands later      |
+| —      | Adventure state (0005–0008): defeat counts, item mastery, zone progress, map pieces, `adventureViewed` | Minor bumps (2.1, 2.2, …) as it lands |
 
 The first migration also proves the conversion path on real player saves
 before 1.0.
 
 ## Alternatives considered
 
-| Option                                       | Pros                    | Cons                                                                     | Why not                                       |
-| -------------------------------------------- | ----------------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
-| Defaults only, no version (today's approach) | Nothing new to build    | Can't express a rename; aliasing stays forever (ledger #2)               | No path for breaking changes                  |
-| `MAJOR.MINOR` (or `.PATCH`)                  | Labels additive changes | Minor and patch carry no information once unknown fields are always kept | §1                                            |
-| Bump on every change, additive included      | One mechanism           | Every new field needs a migration                                        | Fails requirement 1                           |
-| Drop unknown fields (today's behavior)       | Simpler types           | An older build destroys newer data on autosave                           | Silent data loss                              |
-| Load a newer-version save best-effort        | Never locks out         | Can't interpret moved or renamed fields; writing it corrupts the save    | Refuse to write, offer the matching copy (§5) |
+| Option                                       | Pros                 | Cons                                                                  | Why not                                          |
+| -------------------------------------------- | -------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| Defaults only, no version (today's approach) | Nothing new to build | Can't express a rename; aliasing stays forever (ledger #2)            | No path for breaking changes                     |
+| A single integer, major only                 | Simplest             | The save doesn't say which fields it carries                          | The operator wants the minor for save management |
+| A patch number too                           | Mirrors semver       | A change that leaves the shape alone needs no version                 | §1                                               |
+| Keep full definitions in the save            | Self-describing      | About 7 KB of dead weight per save, and stale balance numbers         | §7                                               |
+| Bump on every change, additive included      | One mechanism        | Every new field needs a migration                                     | Fails requirement 1                              |
+| Drop unknown fields (today's behavior)       | Simpler types        | An older build destroys newer data on autosave                        | Silent data loss                                 |
+| Load a newer-version save best-effort        | Never locks out      | Can't interpret moved or renamed fields; writing it corrupts the save | Refuse to write, offer the matching copy (§5)    |
 
 ## Rollout & verification
 
@@ -196,8 +240,10 @@ before 1.0.
    - a current save round-trips unchanged
    - a save with a missing field loads with its default
    - an unknown field survives load → save → export
-   - a legacy `version: '0.2.0'` save loads as version 1
-   - a newer-version save is neither loaded nor overwritten
+   - a legacy `version: '0.2.0'` save loads as 1.0
+   - a newer-minor save keeps its unknown fields and its minor
+   - a newer-major save is neither loaded nor overwritten
+   - the schema snapshot fails on an unversioned field change
    - a hard reset leaves the pre-migration copies and config
 2. **Fixtures.** Real exported saves go into `tests/fixtures/saves/`, one
    per meaningful shape. These include a legacy one with
@@ -206,7 +252,7 @@ before 1.0.
    deleted.
 3. **Failure path.** A test: a throwing migration leaves the stored save
    unchanged and reports an error.
-4. **First migration, 1 → 2** (§7). A playtest on a Pages preview with the
+4. **First migration, 1.0 → 2.0** (§8). A playtest on a Pages preview with the
    operator's real save: the notice appears, and the pre-migration copy
    exists.
 5. **Ledger.** Remove each entry in the commit that resolves it.
@@ -219,7 +265,5 @@ reverting the code, so the pre-migration copy is the rollback.
 
 - **Notice text** (the operator's), and whether it is a toast or a
   StoryModal-style dialog.
-- **Save size.** A fresh save exports at about 8.8 KB, mostly full upgrade
-  definitions. The schema rework could store only ids and levels, which
-  matters for 0010's profiles. Should that slimming be part of the 1 → 2
-  migration?
+- **Where the changelog lives**: a table in SAVE-MIGRATIONS.md (proposed),
+  or a player-facing page later (for example in Notes, 0004).

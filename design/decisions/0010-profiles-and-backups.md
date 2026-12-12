@@ -11,11 +11,13 @@
 0009 versions the save and keeps a pre-migration copy, which is the
 minimum needed to ship migrations. The operator also wants (2026-12-12):
 
-- **Profiles**: several independent saves, the way AD has 3 slots, here
-  perhaps 5, "however many we can realistically fit".
+- **Profiles**: several independent saves. AD has 3 slots. In
+  IndexedDB, the player can have as many as they want.
 - **Scheduled backups**: daily, keeping the last 10, so the player gets
   good backups for free.
-- **Backups on disk**: ideally in a folder the player can navigate to.
+- **Backups on disk**: the player chooses their own save folder, then turns
+  on automatic backups into it.
+- **An in-game nudge** to set up backups (§6).
 - A UI for all of this, at some point.
 
 ## Goals / Non-goals
@@ -43,18 +45,30 @@ minimum needed to ship migrations. The operator also wants (2026-12-12):
   `localStorage`, but too close for comfort as saves grow, and a quota error
   would make the live save fail too.
 
-**Proposal**:
+Slim saves (0009 §7) bring a save down to roughly 1–2 KB today. That is
+an estimate, to be measured after the 1.0 → 2.0 migration.
 
-- Live profiles stay in `localStorage`, at 5 × ~50 KB, comfortable.
-- Backups go to **IndexedDB**. It uses the same origin quota pool, but the
+**Proposal (operator, 2026-12-12): profiles and backups both move to
+IndexedDB.**
+
+- IndexedDB uses the same origin quota pool as other storage, but the
   browser grants it far more than `localStorage`'s fixed ~5 MiB (MDN, same
-  page). Writes are async, so they never stall the game loop.
+  page). That makes unlimited profiles realistic.
+- Writes are async, so they never stall the game loop. Loading becomes
+  async too, which means a small change to startup.
+- **Eviction**: browsers may evict "best-effort" storage under pressure.
+  Call `navigator.storage.persist()` to ask for persistent storage (MDN).
+  It's also my understanding that Safari's tracking prevention can delete
+  script-written storage for sites not visited in 7 days. That needs
+  verifying, and if true, it is a strong argument for the folder backups in
+  §4.
 
 ### 2. Profiles
 
-- Storage keys: `tomeclicker_profile_{1..5}`, plus `tomeclicker_active_profile`.
-- The existing `tomeclicker_save` becomes profile 1 on first load. That is a
-  change of storage layout, not of save shape, so it needs no
+- Profiles live in IndexedDB, with no fixed count. The active profile's id
+  is in `localStorage`.
+- The existing `tomeclicker_save` becomes the first profile on first load.
+  That is a change of storage layout, not of save shape, so it needs no
   `saveVersion` bump. It does need a test.
 - Each profile is a full 0009 envelope and migrates on its own.
 
@@ -82,10 +96,11 @@ The browser can't silently write to an arbitrary folder. The options:
 | **Download a file**                                | "Download backup" writes a JSON file to the Downloads folder                   | Works everywhere, but only manually. It can't run automatically each day                                                                                               |
 | **Origin Private File System**                     | A sandboxed file system                                                        | Not visible to the player, so it's no better than IndexedDB for this                                                                                                   |
 
-**Proposal**: backups in IndexedDB by default, which is automatic and
-works everywhere. An opt-in "back up to a folder" in Chromium browsers
-uses the File System Access API. A download button is available
-everywhere.
+**Proposal (operator, 2026-12-12)**: Settings → Saves gets "Choose save
+folder". Once a folder is chosen, an **Automatic backups** toggle writes
+each daily backup there as a dated JSON file, as well as to IndexedDB.
+Browsers without the API keep the IndexedDB backups and the download
+button.
 
 ### 5. UI
 
@@ -98,6 +113,19 @@ Settings → Saves:
 
 Restoring an older-version backup runs it through 0009's migrations.
 
+### 6. The in-game nudge (idea for later)
+
+If the player hasn't set up backups by some milestone, a journal entry
+from the character nudges them in the game's snarky voice. The gist: "I
+just realized I have a lot of stuff I could lose. Maybe I should look into
+backing it up." It links to Settings → Saves.
+
+- The trigger is something like "adventure unlocked" or "first retreat",
+  with no backup folder chosen and no export done.
+- The text is the operator's. Story-boi can draft options.
+- It uses the story system's triggers. Whether the nudge has fired is new
+  saved state, an additive field (0009).
+
 ## Rollout & verification
 
 To plan once 0009 ships. Tests: the retention rule as a pure function (the
@@ -106,8 +134,10 @@ move, and quota-error handling.
 
 ## Open questions
 
-- 5 profiles? Measure real late-game save sizes first.
 - Daily by wall-clock time, or by time played?
 - Does the File System Access permission persist across sessions in
-  current Chrome? Verify before promising "automatic" folder backups.
-- Retention with profiles: 10 per profile, or 10 shared?
+  current Chrome? That decides whether folder backups are truly automatic.
+- Safari's 7-day storage deletion: verify, and decide how to warn Safari
+  players.
+- Retention with many profiles: 10 per profile, or a shared pool?
+- When the nudge fires, and its text.
