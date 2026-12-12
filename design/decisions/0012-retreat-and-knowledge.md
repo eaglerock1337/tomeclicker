@@ -381,6 +381,81 @@ field (0009, SAVE-MIGRATIONS.md).
 - **Overflow: undecided.** If it's kept, it needs a save field and a
   migration (0009).
 
+### 10. Gamey-boi round 3: scaling tree and the level curve (2026-12-12, not yet approved)
+
+All numbers are unsimulated. The frontier table was worked out partly by
+hand, and the scratch script doesn't reproduce it exactly.
+
+**Node costs scale geometrically**: `cost(tier, level) = round(b · g^(level − 1))`.
+
+| Tier       | Nodes per page       | Levels | b   | g    | Per node |
+| ---------- | -------------------- | ------ | --- | ---- | -------- |
+| Root       | 1                    | 10     | 1   | 1.35 | 53       |
+| T2         | 2 (active / passive) | 5      | 3   | 1.5  | 39       |
+| T3         | 2 (active / passive) | 3      | 12  | 1.8  | 73       |
+| Final node | 1                    | 1      | 40  | n/a  | 40       |
+
+- A page costs about **317 KP to fill**, and its cheapest path to the
+  final node costs **56 KP**. All six pages cost about 1,900.
+- Each page forks into an **active and a passive branch**.
+- The six pages form three active/passive pairs:
+  - Scholar and Hermit
+  - Vanguard and Bulwark
+  - Collector and Pathfinder
+
+**KP income grows ×1.25 per retreat:**
+
+```
+with overflow:     KP(n) = floor(2 · 1.25^(levelCap − 5) · (1 + 0.5 · sqrt(r)))
+without overflow:  KP(n) = floor(2 · 1.25^(levelCap − 5))
+```
+
+Here r is overflow stat EXP divided by the stat EXP needed to cap this
+run.
+
+What a typical player has, with overflow and a 1.5 h push:
+
+| Retreat | Cumulative KP | What they own                                         |
+| ------- | ------------- | ----------------------------------------------------- |
+| 1       | 2             | Main root L2                                          |
+| 5       | 21            | Main root L6, second root L3                          |
+| 10      | 92            | **First final node**                                  |
+| 12      | 153           | **Second final node**                                 |
+| 15      | 315           | Two pages to their final node, a third started (~16%) |
+
+- Without overflow: 212 KP by retreat 15, with final nodes at about
+  retreats 11 and 14.
+- A 25-KP final node moves the first one to about retreat 8.
+
+**The level curve.** Each level costs ×1000 more, against about ×10 more
+income per level. Keeping run lengths steady therefore needs permanent
+power of ×100^(retreats): about 1e28 by retreat 15. Every flat source
+together gives about 1e7: the passive ×(1 + 0.1·K), a maxed Scholar root,
+gear, achievements and the bestiary. **No flat multiplier closes the
+gap; the fix has to change the cost growth itself.**
+
+**Proposal, Hindsight:** a passive effect of all-time KP (K). Above level
+5, cost growth per level becomes ×1000 ÷ min(30, 1 + 2K). It reaches its
+÷30 floor at about K = 15, around retreat 5. Levels 1–5 are untouched.
+
+| Retreat                                     | 3    | 5    | 10    | 15    |
+| ------------------------------------------- | ---- | ---- | ----- | ----- |
+| Frontier length vs run 1, without Hindsight | ×170 | ×3e5 | ×1e13 | ×1e21 |
+| Frontier length vs run 1, with Hindsight    | ×1.4 | ×0.4 | ×0.6  | ×2.9  |
+
+- **Prodigy** (Scholar, active T2) adds up to a further ÷1.2 as a
+  specialist's edge.
+- The alternative is to change `LEVEL_COST_MULTIPLIER` above level 5 in
+  data and keep the KP passive flat. Either way, the 1000× and 10×
+  constants can't both stay.
+
+**Conflicts:**
+
+- KP growth contradicts the "flat early KP" non-goal. §9 asks for growth,
+  so that non-goal should go.
+- The Muscle Memory node (Collector) starts re-found items at up to 50% of
+  their ceiling. That softens 0006 §5's level reset.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

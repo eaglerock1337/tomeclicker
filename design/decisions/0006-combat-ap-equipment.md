@@ -126,7 +126,18 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **How item EXP is split across equipped items is open.** Options include
   splitting by enemy or by fighting style, a random item, focusing on one,
   or spreading it evenly. The operator wants a Pokémon-style choice, where
-  the player decides which items get it. Gamey-boi is proposing options.
+  the player decides which items get it.
+  - **Gamey-boi's proposal (not approved): "Lead + share".** One pinned
+    Lead item takes 50% of item EXP, and the rest split the other 50%.
+  - An item at its ceiling passes its share on, so the choice only
+    changes the order items level in, never the total. No choice is a
+    trap.
+  - Rejected options:
+    - sliders: too fiddly on mobile
+    - routing by style (weapon from kills, armour from hits taken):
+      armour stalls in easy zones
+    - random: no player choice
+  - Collector nodes can raise the Lead share to 75%.
 - **Items in the inventory earn nothing.** An NGU Daycare-style mechanic is
   "later, if at all".
 - **Stats are fixed per item**: no random rolls. An item is a name, a
