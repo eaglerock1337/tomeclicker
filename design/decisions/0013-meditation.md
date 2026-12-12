@@ -134,10 +134,13 @@ What changed in this session's design (0012 §17–18):
   is open to moving it.
 - **Progress Knight's level scaling feels right**: `maxXp·(L+1)·1.01^L`
   and best ÷ 10.
-- **When the EXP reserve runs dry: undecided.** It could fall back to
-  Practice, or simply stall with no default. This needs a wider decision
-  on how idle actions handle running out, across studying, training and
-  meditation.
+- **When the EXP reserve runs dry, the action stalls** (operator,
+  2026-12-12). This applies to **every EXP-consuming action**: studying,
+  stat training, meditation and adventure.
+- **Later QoL, from retreat-count milestones:**
+  - first, fall back to Practice when EXP runs out
+  - eventually, a **smart switcher** that picks an action, such as
+    training something else, based on the current EXP
 - **Resuming automatically once the reserve refills** could be a later
   upgrade, not part of the first version.
 - **Disassociate becomes the offline-progress meditation.** It trains the
@@ -183,8 +186,6 @@ additive, so older builds ignore them (0009 minor-version rule).
 - When meditation unlocks: the first retreat or the second?
 - The best-level multiplier constant: Progress Knight's ÷10, or something
   else?
-- How idle actions behave when the EXP reserve runs dry: fall back, or
-  stall.
 - The idle-slot milestone schedule, by retreat count.
 - Disassociate depends on the offline-progress design (ROADMAP "Later"):
   its level could set the offline cap or the catch-up rate. The unused

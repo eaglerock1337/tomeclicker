@@ -800,7 +800,20 @@ This replaces §18's "what short and long runs are for".
   returns are tiny but never zero, so leaving the game running for days
   still pays something.
 
-### 22. Gamey-boi round 7: tree themes, zone KP, Renown, overflow curve (2026-12-12, not yet approved)
+### 22. Gamey-boi round 7: tree themes, zone KP, Renown, overflow curve (2026-12-12, approved in direction)
+
+**Operator approved the direction (2026-12-12):**
+
+- **Trees: three push trees and three farm trees.** The pairs are Scholar
+  / Hermit, Vanguard / Bulwark and Pathfinder / Collector.
+- **Renown**, including the name.
+- **KP per zone, paid for beating the zone boss.** Zones 1–9 pay 1 KP and
+  zone 10 pays ×2.
+- **The overflow curve** as proposed: about ×4.8 at 24 h, plus a small
+  tail.
+- The numbers themselves stay proposals until the sim checks them.
+
+**Gamey-boi's proposal:**
 
 **Tree themes (option C, recommended).** There are three gameplay pairs,
 each with a push tree for short runs and a farm tree for long runs.
@@ -851,6 +864,14 @@ day it adds about +0.1 per day.
 - **Neither dominates.** Short runs give progress; idling gives gear.
 - Every pacing figure rests on round 6's guesses: run 1 reaches about
   area 23, then about 2 new areas per retreat.
+
+### 23. Idle actions stall when EXP runs out (operator, 2026-12-12)
+
+- **Any EXP-consuming action stalls when the reserve is empty**: studying,
+  stat training, meditation and adventure.
+- **Retreat-count QoL milestones** add, first, a fallback to Practice and,
+  later, a smart switcher that chooses an action based on the current EXP
+  (0013 §7). These go on the §5 milestone ladder.
 
 ## Alternatives considered
 
