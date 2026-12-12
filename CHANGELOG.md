@@ -1,3 +1,22 @@
+# [0.5.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.2...v0.5.0) (2026-12-12)
+
+### Bug Fixes
+
+- **layout:** bottom fade reaches the scroller edge ([5894c91](https://github.com/eaglerock1337/tomeclicker/commit/5894c91a4eeee77eb6451f71b4fd251bb91930e4))
+- **nav:** elastic scroll review fixes ([5650077](https://github.com/eaglerock1337/tomeclicker/commit/5650077de2a98dd1a51b16a0396756de205eb9b9))
+- **nav:** ios-style elastic scrolling, stop snapping back to the current page ([ed72f98](https://github.com/eaglerock1337/tomeclicker/commit/ed72f9887dd1ca88e2ef7bb98ec459b3a6538439))
+- **nav:** scroll only the nav row and keep edge room in webkit ([fe970e2](https://github.com/eaglerock1337/tomeclicker/commit/fe970e27bffa96d9bdc34a48dd958b0ad3a4f927))
+- **nav:** scroll sideways instead of wrapping, fix category count spacing ([4242a71](https://github.com/eaglerock1337/tomeclicker/commit/4242a71a1b07faddb4636c17baf7e4d5626a55cf))
+- **ui:** desktop proportions, story popup on wide windows, mobile upgrades scroll ([ff66092](https://github.com/eaglerock1337/tomeclicker/commit/ff66092a4f2e1a944ee21c3ab7609b089fdf72db))
+- **ui:** review fixes for story popup on short phones and page headings ([86d1f4c](https://github.com/eaglerock1337/tomeclicker/commit/86d1f4c887d8a56b869b9e0eeeb44f51daa6c2cd))
+- **upgrades:** rename pneumonic devices to mnemonic devices ([512e011](https://github.com/eaglerock1337/tomeclicker/commit/512e011b48172e17a28823d8124b5e9faa3f54c7))
+
+### Features
+
+- **ui:** drop on-screen page titles, research strip in the library ([aae70cf](https://github.com/eaglerock1337/tomeclicker/commit/aae70cfc95c9b3f9c21f0b1880b82b8d3ea5268f))
+- **upgrades:** desktop sidebar for toggles and details, auto-select bought upgrades ([5efba53](https://github.com/eaglerock1337/tomeclicker/commit/5efba530c0e48a6e9f7b341fa3de80bb01502cda))
+- **upgrades:** hide finished categories unless show owned, even category spacing on mobile ([1c144ea](https://github.com/eaglerock1337/tomeclicker/commit/1c144ea69a1630ef871d4053738ccf1e06022c45))
+
 ## [0.4.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.4.1...v0.4.2) (2026-12-11)
 
 ### Bug Fixes
