@@ -449,6 +449,14 @@ gap; the fix has to change the cost growth itself.**
   data and keep the KP passive flat. Either way, the 1000× and 10×
   constants can't both stay.
 
+**Operator responses (2026-12-12):**
+
+- **Keep the capstone**: a god-tier upgrade at the very end of a tree.
+- **The end of each tree is expensive**: **4–5 super-powerful upgrades**
+  to choose from, and **buying all of them unlocks the capstone**.
+- **A KP upgrade page** (or category) holds item upgrades such as the
+  higher-level drop chance (0006 §5).
+
 **Conflicts:**
 
 - KP growth contradicts the "flat early KP" non-goal. §9 asks for growth,

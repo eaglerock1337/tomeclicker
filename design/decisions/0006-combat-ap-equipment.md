@@ -119,8 +119,15 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - Items have **100 levels**.
 - **Drops set the item's level ceiling** (its mastery), up to 100. This
   persists through retreats.
-- **Each drop normally adds 1** to the ceiling. Later content can add
-  drops that count for more (for example +3, so the drop counts as 4).
+- **Each drop normally adds 1** to the ceiling.
+- **Higher-level drops come from a KP page upgrade** (operator,
+  2026-12-12). It has about 5 levels, and each gives a chance at a
+  higher-level drop. One level makes level-2 drops possible, and five make
+  up to level 6 possible. A level-n drop adds n to the ceiling.
+- **Drops past a ceiling of 100 feed the item's own mastery.** It builds
+  up EXP, and its level sets the item's **starting level after a
+  retreat**. For example, mastery 5 means the re-found item starts at
+  level 5.
 - **Item EXP raises the item's level** up to that ceiling, and with it the
   item's stats. **Equipped items earn item EXP** from fighting (operator).
 - **How item EXP is split across equipped items is open.** Options include
@@ -190,12 +197,17 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
-- **Each zone defaults to random training**: the player fights random
-  enemies from the zone's pool. The player **can instead focus one
-  enemy**, for example a boss or an item drop.
-- **Losing a fight costs position only.** The player goes back to **random
-  training in the previous zone** and **keeps every drop** earned so far.
-- **Bosses respawn on a cooldown.** While it runs, the player can
+- **A zone starts as an adventure run** (operator, 2026-12-12): a fixed
+  number of random enemies from the zone's pool (about 12), then the boss.
+- **Completing the run unlocks focusing, one enemy at a time.** After
+  about 25 completions the player can focus the weakest enemy. More
+  completions unlock the next enemy, and so on. **The boss is the last to
+  unlock.** Thresholds are data, tuned with the sim.
+- **Losing a fight loses only that fight's EXP.** The player keeps every
+  drop and all progress so far, and goes back to **random training in the
+  previous zone**.
+- **Once the boss can be focused, it respawns on a cooldown.** While it
+  runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**
   and switch back when it's ready. An "auto-return to the boss when ready"
   option is the natural QoL for this.
