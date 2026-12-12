@@ -1,3 +1,9 @@
+## [0.6.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.6.0...v0.6.1) (2026-12-12)
+
+### Bug Fixes
+
+- change Preview Site to Test Site for spacing on mobile and more accurate environment use ([de5ac39](https://github.com/eaglerock1337/tomeclicker/commit/de5ac39d449e99b3b9063a2415eaf8312807b344))
+
 # [0.6.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.5.1...v0.6.0) (2026-12-12)
 
 ### Features
