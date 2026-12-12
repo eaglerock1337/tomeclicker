@@ -117,16 +117,109 @@ A before/after preview, as in Grimoire, AD and Cookie Clicker:
 Flavor text frames it in the fiction. The operator writes it; STORY.md
 has the first-retreat blurbs.
 
-### 7. Numbers
+### 7. Numbers: gamey-boi's proposal (2026-12-12, not yet approved)
 
-_Pending gamey-boi (in progress):_
+Every number here is an estimate. No simulator exists yet (ROADMAP item 5).
 
-- the tree's size and cost curve for a ~15 KP budget before max level
-- the milestone ladder for retreats 1–15
-- whether the cap raises are automatic or tree nodes
-- respec rules
-- a "retreat now" signal
-- target run lengths for runs 1, 5, 10 and 15
+#### The blocker: the level cost curve
+
+- Level cost grows **1000× per level** (`LEVEL_COST_MULTIPLIER`,
+  `constants/game.ts`). 0002 kept that "for now".
+- Income grows about **10× per level** (0002 round 2).
+- So each new level takes about **100× longer** than the last. The time to
+  reach level L scales as 100^(L−1) / M, where M is permanent power.
+- Keeping the frontier, the new part of each run, at a constant length
+  needs **M ×100 per retreat**, about 10³⁰ over 15 retreats.
+
+The permanent power proposed so far falls far short:
+
+| Source                              | Rough cap                      |
+| ----------------------------------- | ------------------------------ |
+| Bestiary (0007)                     | 5.7×                           |
+| AD-style achievements (5 rows, ~50) | ~13×                           |
+| 15 KP of tree                       | ~10²–10³                       |
+| Gear mastery                        | unknown                        |
+| **Total**                           | ~10⁴–10⁵, about 2× per retreat |
+
+Proposed fix:
+
+- above level 5, cut level cost growth to about **20× per level**, or
+  price higher levels in something other than EXP
+- either way, the replay part of each run then shrinks geometrically on
+  its own
+
+#### The tree: about 22 KP, ~15 affordable by level 20
+
+| Row      | Nodes                       | Cost   | Examples (illustrative)                      |
+| -------- | --------------------------- | ------ | -------------------------------------------- |
+| 1        | 4                           | 1 each | ×2 Act I EXP, ×2 AP, ×2 stat EXP, ×1.5 drops |
+| 2        | 2 forks, pick one from each | 2 each | active vs idle; combat vs mastery            |
+| 3        | 3, needs 2 of row 1         | 3 each | stronger versions                            |
+| Capstone | 1                           | 5      | waits for depth-scaled KP                    |
+
+- Row 1 completes by retreat 4, the forks by retreat 8, and 2 of the 3
+  row-3 nodes by retreat 14. So the player makes real choices.
+- **Spent KP still counts toward all-time KP.**
+- **Respec is free, and applies at the next retreat.** A retreat already
+  resets the run, so it is the natural boundary (as I understand AD's Time
+  Studies to work; unverified).
+- **The level and stat caps rise automatically** with each retreat, as
+  OUTLINE and 0006 say. They aren't tree nodes.
+
+#### Retreat-count milestone ladder
+
+Rule: a milestone only skips content that already takes **under ~2
+minutes** at the player's current power.
+
+| Retreats | Effect                                                                        |
+| -------- | ----------------------------------------------------------------------------- |
+| 1        | Upgrades and Study open from the start; Knowledge (and Achievements) unlock   |
+| 2        | Act I upgrade autobuyer; Meditation unlocks                                   |
+| 3        | Passive clicking (~2 clicks/s), which starts retiring Practice                |
+| 4        | Start with all stats at 1, adventure unlocked                                 |
+| 5        | **Start at L2** (operator's example)                                          |
+| 6        | Auto-repeat in cleared zones                                                  |
+| 7        | Stats start at 5                                                              |
+| 8        | Start at L3; level-up autobuyer                                               |
+| 10       | Start at L4; Practice retired; auto-train stats to (cap − 10)                 |
+| 12       | Items mastered to 100 are auto-found in cleared zones (eases re-finding gear) |
+| 15       | Start at L5; all of run 1 is skipped                                          |
+
+#### Run lengths (active play; the frontier part is assumed)
+
+| Run | Level cap | Replay  | Frontier | Total  |
+| --- | --------- | ------- | -------- | ------ |
+| 1   | 5         | 0       | ~3 h     | ~3 h   |
+| 5   | 9         | ~25 min | ~1.5 h   | ~2 h   |
+| 10  | 14        | ~10 min | ~1.5 h   | ~1.7 h |
+| 15  | 19        | ~5 min  | ~1.5 h   | ~1.6 h |
+
+That is about **25 h of active play to level 20**, or about 2–3 weeks of
+mixed play. The replay part shrinks while the frontier stays flat.
+
+#### When to retreat
+
+- **The preview** shows, before → after:
+  - KP and all-time KP
+  - the level and stat caps
+  - the next milestone and the next QoL threshold, with its reward named
+  - what's kept and what's lost, including "items are re-found at their
+    saved mastery"
+- **Soft signal**: "Retreat recommended" lights when the player is at the
+  level cap and has gained no new mastery tier for longer than the
+  estimated replay time.
+- **A flat 1 KP makes retreating at the cap always optimal.** Mastery is
+  permanent, and it farms faster in the next, stronger run. One fix is
+  **+1 KP, once, for each zone's first boss kill**, which rewards pushing
+  deep and raises the budget to about 25 KP.
+
+#### Keeping the passive systems apart
+
+- **Retreat count** drives the start state and automation (the ladder).
+- **All-time KP** drives QoL and UI. At 1 KP per retreat the two tracks
+  are the same number, but they diverge once KP scales with depth.
+- **Achievements** become Grimoire Legacies–style feats (restricted runs),
+  so they don't duplicate either track.
 
 ## Alternatives considered
 
@@ -149,12 +242,19 @@ simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
 
 ## Open questions
 
-- **The exact retreat unlock**: is it the first time a zone can't be
-  survived at the level cap, reaching the level cap at all, or a
-  specific zone?
-- **Does a retreat ever require confirmation of a minimum**, so a player
-  can't retreat by accident for 1 KP at zone 1?
-- **Upgrades reset entirely**, or do some survive (for example via tree
-  nodes)?
-- **QoL unlocks by all-time KP**: what goes there versus in the
-  retreat-count milestones? Both are passive and count up.
+- **Level cost above L5 (blocker, §7)**: cut the growth to about 20× per
+  level, or price higher levels in something other than EXP? This
+  revisits 0002's "keep 1000× for now".
+- **The exact retreat unlock**. Gamey-boi suggests: the first retreat needs
+  the level cap plus the zone 3 boss; after that, the level cap alone.
+  OUTLINE said "2nd or 3rd zone".
+- **KP from first boss kills** (+1 each, once), to reward deep pushes?
+- **Do all upgrades reset**, or can tree nodes carry some over?
+- **A minimum before retreating**, so a player can't retreat at zone 1 by
+  accident, or just a confirmation?
+- **OUTLINE vs now**: OUTLINE scales KP by AP. The operator says a flat 1
+  for now. OUTLINE's "base AP scale from total KP" fits the all-time-KP
+  track.
+- **Quest progress across retreats** (0008).
+- **Big numbers**: at 1000× per level, L20 costs about 1e57 (ROADMAP item
+  9).
