@@ -398,7 +398,7 @@ Update relevant upgrades (if they exist):
 ```svelte
 <!-- Update routing -->
 {#if game.menu === 'study'}
-  <Study {game} />
+	<Study {game} />
 {/if}
 ```
 
@@ -406,7 +406,7 @@ Update relevant upgrades (if they exist):
 
 ```svelte
 <ViewLayout title="study" maxWidth="1200px">
-  <!-- Component content -->
+	<!-- Component content -->
 </ViewLayout>
 ```
 
@@ -477,11 +477,11 @@ No visual changes needed - same card structure, just updated text.
 
 ```svelte
 <div class="action-header">
-  <div class="action-name">Study Athletics</div>
-  <div class="subject-title">Strength Training & Combat Theory</div>
-  <div class="stat-info">
-    <!-- Strength level info -->
-  </div>
+	<div class="action-name">Study Athletics</div>
+	<div class="subject-title">Strength Training & Combat Theory</div>
+	<div class="stat-info">
+		<!-- Strength level info -->
+	</div>
 </div>
 ```
 
@@ -538,7 +538,7 @@ No changes - maintain existing training page color scheme and styling.
 
 ```svelte
 {#if action.subjectTitle}
-  <div class="subject-title">{action.subjectTitle}</div>
+	<div class="subject-title">{action.subjectTitle}</div>
 {/if}
 ```
 

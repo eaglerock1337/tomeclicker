@@ -424,25 +424,25 @@ function showStory(storyText: string) {
 
 ```svelte
 <ViewLayout title="journal" maxWidth="800px">
-  <div class="journal-container">
-    {#each visibleChapters as chapter}
-      <div class="chapter-section">
-        <h2 class="chapter-title">{chapter.title}</h2>
-        <div class="chapter-progress">Chapter {chapter.number}</div>
+	<div class="journal-container">
+		{#each visibleChapters as chapter}
+			<div class="chapter-section">
+				<h2 class="chapter-title">{chapter.title}</h2>
+				<div class="chapter-progress">Chapter {chapter.number}</div>
 
-        <div class="story-entries">
-          {#each chapter.entries as entry}
-            <div class="story-entry" class:new={entry.isNew}>
-              <p>{entry.text}</p>
-              {#if entry.isNew}
-                <div class="new-badge">NEW</div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/each}
-  </div>
+				<div class="story-entries">
+					{#each chapter.entries as entry}
+						<div class="story-entry" class:new={entry.isNew}>
+							<p>{entry.text}</p>
+							{#if entry.isNew}
+								<div class="new-badge">NEW</div>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/each}
+	</div>
 </ViewLayout>
 ```
 
@@ -526,7 +526,7 @@ function acknowledgeEntry(entryId: string) {
 
 ```svelte
 {#if game.getUnreadStoryCount() > 0}
-  <span class="notification-badge">{game.getUnreadStoryCount()}</span>
+	<span class="notification-badge">{game.getUnreadStoryCount()}</span>
 {/if}
 ```
 

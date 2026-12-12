@@ -30,9 +30,7 @@
 	);
 
 	// Get entries for current chapter
-	let currentEntries = $derived(
-		currentChapter ? game.getStoryChapterEntries(currentChapter) : []
-	);
+	let currentEntries = $derived(currentChapter ? game.getStoryChapterEntries(currentChapter) : []);
 	let firstEntry = $derived(currentEntries.length > 0 ? currentEntries[0] : null);
 
 	// Track entries that are fading out
@@ -127,13 +125,20 @@
 							<div
 								class="entry-card"
 								class:new={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id]}
-								class:pulse={isNew(entry.unlocked, entry.acknowledged) && !fadingEntries[entry.id] && !unreadAtMount.has(entry.id)}
+								class:pulse={isNew(entry.unlocked, entry.acknowledged) &&
+									!fadingEntries[entry.id] &&
+									!unreadAtMount.has(entry.id)}
 								class:fading={fadingEntries[entry.id]}
 								role="button"
 								tabindex={entry.acknowledged ? -1 : 0}
-								onclick={() => !entry.acknowledged && !fadingEntries[entry.id] && acknowledgeEntry(entry.id)}
+								onclick={() =>
+									!entry.acknowledged && !fadingEntries[entry.id] && acknowledgeEntry(entry.id)}
 								onkeydown={(e) => {
-									if (!entry.acknowledged && !fadingEntries[entry.id] && (e.key === 'Enter' || e.key === ' ')) {
+									if (
+										!entry.acknowledged &&
+										!fadingEntries[entry.id] &&
+										(e.key === 'Enter' || e.key === ' ')
+									) {
 										e.preventDefault();
 										acknowledgeEntry(entry.id);
 									}
@@ -163,7 +168,8 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		transition: color 1s cubic-bezier(0, 0.5, 0, 1),
+		transition:
+			color 1s cubic-bezier(0, 0.5, 0, 1),
 			background-color 1s cubic-bezier(0, 0.5, 0, 1);
 		box-sizing: border-box;
 		overflow-y: auto;

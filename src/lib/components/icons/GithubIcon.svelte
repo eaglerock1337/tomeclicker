@@ -50,7 +50,12 @@
 		class?: string;
 	}
 
-	let { size = 24, color = 'currentColor', strokeWidth = 2, class: className = '' }: Props = $props();
+	let {
+		size = 24,
+		color = 'currentColor',
+		strokeWidth = 2,
+		class: className = ''
+	}: Props = $props();
 </script>
 
 <svg
