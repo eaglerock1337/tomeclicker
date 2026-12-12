@@ -125,6 +125,16 @@ manipulation` on `html`/`body` instead. Delete the guard unless an
   once mk3 is in place. Pulls stay credential-free, as on mk2.
 - Cloud saves / backend (needs a design doc; backy-boi archived until then).
 - Acts II–III: retreats, knowledge, achievements, quests, Tomes of Magic.
+- Meditation rework (operator sketch, 2026-12-12), modeled on Progress
+  Knight. Meditation becomes idle activities that each level up over time.
+  Every retreat carries each activity's **max level reached** forward as a
+  bonus (Progress Knight's max-level multiplier), so meditation gets faster
+  each run. The operator will provide the reference wiki; it then gets a
+  `design/reference/` page and a design doc.
+- Achievements (operator sketch, 2026-12-12): each one grants its own small
+  bonus, and some work as mini challenges (do X under constraint Y). They
+  come in later, after retreats. AD's achievement rows are the obvious
+  prior art.
 - Late-game "amnesia" prestige (operator idea, 2026-12-10). You cast an
   incantation that wipes your memory again and scatters the Tomes across
   the world for you to rediscover. Your "wizard cave" keeps the first set

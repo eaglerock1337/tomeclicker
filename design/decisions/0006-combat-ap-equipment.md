@@ -35,8 +35,8 @@ the starting sketch:
 ## Prior art
 
 - OUTLINE's armor tiers and set bonuses.
-- Item mastery by repeat collection: _gamey-boi to cite_ (for example
-  Melvor Idle's mastery, or AD's per-dimension multipliers).
+- [NGU Idle](../reference/ngu-idle.md): per-enemy drop tables, boss-only
+  items, items merged to level 100, and set completion bonuses.
 
 ## Decision
 
@@ -92,22 +92,71 @@ again before using it. Once found, it comes back at the mastery level it
 had before, so the player picks up where they left off. Prestige should
 never feel like a loss.
 
+_Updated by §5:_ the thing that persists is now concretely the **item
+level** (0–100; jewelry up to ~1,000). Whether the item still has to be
+re-found after a retreat is an open question.
+
 Numbers for gamey-boi:
 
-- the copies curve (1 / 10 / 100, as in the bestiary?)
+- superseded by §5 (100 item levels)
 - the size of the item bonus and the slot bonus
 - whether the slot bonus is additive per mastered item, or the best item
   wins
 - how it stacks with the bestiary bonus (0007)
 
-### 4. Combat, AP and drops
+### 4. Drops: per-enemy tables, bosses farmable (operator, 2026-12-12)
+
+From NGU Idle's model ([reference](../reference/ngu-idle.md)):
+
+- **Each zone has its own set of enemies**, and **each enemy has fixed
+  drop rates** for items from that zone's table.
+- **Some items drop only from the boss.** Once the player is strong enough,
+  they can **farm the boss** for those items.
+- Drop tables live in YAML with the zone and enemy data (hard rule 3).
+
+### 5. Item levels (operator, 2026-12-12)
+
+- Items have **100 levels**, in the spirit of NGU, where duplicates merge
+  into a higher level.
+- **A maxed item is about ×10 as strong as at level 0.** NGU uses ×2, but
+  the operator wants a much bigger payoff.
+- **Item levels are kept through retreat** (§3): an item re-found after a
+  retreat comes back at its saved level.
+- This **replaces the "~100 copies" mastery in §3** with a concrete
+  mechanic. Whether the **slot bonus** from §3 survives alongside it is an
+  open question.
+
+### 6. Inventory: a static collection (operator, 2026-12-12)
+
+- **No slot limit and no inventory management.** Unlike NGU, the inventory
+  is a **list of every item found**, each at its level. The player picks
+  what to equip from it. Duplicates go straight into leveling.
+- No loot filters, no "inventory full", no trash.
+
+### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
+
+- **Rare, special items**, much more powerful than regular gear.
+- **Multiple jewelry slots**, unlocking over time.
+- **Max level around 1,000**, far past regular gear, so jewelry is where
+  mastery keeps going.
+- Upgrades, for example tree nodes or milestones, can **raise the jewelry
+  drop chance** later on.
+
+### 8. Adventure points (operator, 2026-12-12)
+
+- **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
+- AP is spent on **improving the adventure run**, such as adventure stats.
+  The operator still has to work out exactly what it buys. OUTLINE's
+  "spend AP on stat EXP" is one candidate.
+
+### 9. Combat and pacing
 
 _Pending gamey-boi:_
 
-- how combat resolves (OUTLINE: N fights per adventure, failure costs HP)
-- the AP rate
-- zone costs and stat requirements
-- drop odds by tier
+- how combat resolves (NGU-style idle vs manual moves is the reference)
+- the AP rate and what it buys
+- drop rates by enemy and boss
+- the item-level and jewelry curves
 - set bonuses
 - a time-to-zone pacing table for active, idle and mixed play under the
   0005 structure
@@ -119,7 +168,7 @@ _Pending gamey-boi:_
 
 ## Rollout & verification
 
-To be written once §4 has numbers. It needs a sim (ROADMAP item 5) to turn
+To be written once §9 has numbers. It needs a sim (ROADMAP item 5) to turn
 pacing targets into tests.
 
 ## Open questions
