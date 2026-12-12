@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	createElasticScroll,
 	decelerate,
 	elasticPosition,
+	inverseRubberBand,
+	rawPosition,
 	releaseVelocity,
 	rubberBand,
 	springStep
@@ -91,5 +94,148 @@ describe('releaseVelocity', () => {
 
 	it('is zero for a held finger', () => {
 		expect(releaseVelocity([{ t: 0, x: 5 }], 500)).toBe(0);
+	});
+});
+
+describe('inverseRubberBand / rawPosition', () => {
+	it('undoes the band', () => {
+		for (const x of [-300, -40, 0, 25, 390]) {
+			expect(inverseRubberBand(rubberBand(x, 390), 390)).toBeCloseTo(x, 6);
+		}
+	});
+
+	it('maps a displayed position back to the raw one on both sides', () => {
+		expect(rawPosition(elasticPosition(-80, 70, 390), 70, 390)).toBeCloseTo(-80, 6);
+		expect(rawPosition(elasticPosition(200, 70, 390), 70, 390)).toBeCloseTo(200, 6);
+		expect(rawPosition(30, 70, 390)).toBe(30);
+	});
+});
+
+describe('createElasticScroll', () => {
+	const WIDTH = 300;
+	const TRACK = 500; // max = 200
+
+	function setup() {
+		// Reduced motion makes reveal and release instant, so no rAF timing is involved
+		vi.stubGlobal('matchMedia', () => ({ matches: true }));
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				observe() {}
+				disconnect() {}
+			}
+		);
+		const container = document.createElement('div');
+		const track = document.createElement('div');
+		const buttons = [0, 1, 2, 3, 4].map((i) => {
+			const b = document.createElement('button');
+			Object.defineProperty(b, 'offsetLeft', { value: i * 100 });
+			Object.defineProperty(b, 'offsetWidth', { value: 100 });
+			track.appendChild(b);
+			return b;
+		});
+		container.appendChild(track);
+		document.body.appendChild(container);
+		Object.defineProperty(container, 'clientWidth', { value: WIDTH });
+		Object.defineProperty(track, 'scrollWidth', { value: TRACK });
+		container.setPointerCapture = () => {};
+		container.releasePointerCapture = () => {};
+		container.hasPointerCapture = () => false;
+		const edges: Array<[boolean, boolean]> = [];
+		const api = createElasticScroll(container, { onEdges: (l, r) => edges.push([l, r]) });
+		const offset = () => -new DOMMatrix(track.style.transform).m41;
+		const pointer = (type: string, x: number, target: Element = container) =>
+			target.dispatchEvent(
+				new PointerEvent(type, { pointerId: 1, pointerType: 'touch', clientX: x, bubbles: true })
+			);
+		return { container, track, buttons, api, edges, offset, pointer };
+	}
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.useRealTimers();
+		document.body.innerHTML = '';
+	});
+
+	it('starts at the left edge with more to the right', () => {
+		const { edges, offset } = setup();
+		expect(offset()).toBeCloseTo(0);
+		expect(edges.at(-1)).toEqual([false, true]);
+	});
+
+	it('reveal brings a hidden button into view, clear of the fade, within range', () => {
+		const { api, buttons, offset } = setup();
+		api.reveal(buttons[3]); // right edge 400 + 44 pad - 300 = 144
+		expect(offset()).toBeCloseTo(144);
+		api.reveal(buttons[4]); // would be 244, clamped to max 200
+		expect(offset()).toBeCloseTo(200);
+		api.reveal(buttons[0]); // back to 0
+		expect(offset()).toBeCloseTo(0);
+	});
+
+	it('a drag scrolls and swallows the click that follows', () => {
+		const { buttons, offset, pointer } = setup();
+		const clicked = vi.fn();
+		buttons[1].addEventListener('click', clicked);
+		pointer('pointerdown', 200, buttons[1]);
+		pointer('pointermove', 150, buttons[1]);
+		pointer('pointermove', 100, buttons[1]);
+		expect(offset()).toBeCloseTo(100);
+		pointer('pointerup', 100, buttons[1]);
+		buttons[1].click();
+		expect(clicked).not.toHaveBeenCalled();
+	});
+
+	it('a cancelled drag does not eat a later click', () => {
+		vi.useFakeTimers();
+		const { buttons, pointer } = setup();
+		const clicked = vi.fn();
+		buttons[2].addEventListener('click', clicked);
+		pointer('pointerdown', 200);
+		pointer('pointermove', 150);
+		pointer('pointercancel', 150);
+		vi.advanceTimersByTime(500);
+		buttons[2].click(); // e.g. keyboard Enter, with no pointerdown first
+		expect(clicked).toHaveBeenCalledOnce();
+	});
+
+	it('a tap without movement still clicks', () => {
+		const { buttons, pointer } = setup();
+		const clicked = vi.fn();
+		buttons[0].addEventListener('click', clicked);
+		pointer('pointerdown', 50, buttons[0]);
+		pointer('pointermove', 53, buttons[0]);
+		pointer('pointerup', 53, buttons[0]);
+		buttons[0].click();
+		expect(clicked).toHaveBeenCalledOnce();
+	});
+
+	it("ignores a button's lost implicit capture, so the drag continues", () => {
+		const { buttons, offset, pointer } = setup();
+		pointer('pointerdown', 200, buttons[1]);
+		pointer('pointermove', 150, buttons[1]);
+		pointer('lostpointercapture', 150, buttons[1]); // bubbles from the button
+		pointer('pointermove', 100, buttons[1]);
+		expect(offset()).toBeCloseTo(100);
+	});
+
+	it('pulling past the end stretches, and release settles back in range', () => {
+		const { offset, pointer } = setup();
+		pointer('pointerdown', 290);
+		pointer('pointermove', 280);
+		pointer('pointermove', 0); // raw 290 > max 200
+		expect(offset()).toBeGreaterThan(200);
+		expect(offset()).toBeLessThan(290);
+		pointer('pointerup', 0);
+		expect(offset()).toBeCloseTo(200); // reduced motion: settles immediately
+	});
+
+	it('stops responding to pointers after destroy', () => {
+		const { api, pointer, offset } = setup();
+		pointer('pointerdown', 200);
+		pointer('pointermove', 150);
+		api.destroy();
+		pointer('pointermove', 0);
+		expect(offset()).toBeCloseTo(50);
 	});
 });
