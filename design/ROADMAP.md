@@ -52,6 +52,10 @@ Decisions: [decisions/](decisions/README.md).
 
 ## Later
 
+- Desktop density pass: after PR #30 the desktop layout still feels a bit
+  squished on wide, short windows (operator, 2026-12-12). Candidates: the
+  Upgrades toggles row and sidebar, Library card height, and the nav's
+  height.
 - Nav cues on buttons scrolled out of view (0003 follow-up). The nav now
   scrolls sideways, so a green or yellow cue on a hidden button (Settings,
   at the far end) can't be seen. Options: tint the edge fade with the
