@@ -14,8 +14,9 @@ Decisions: [decisions/](decisions/README.md).
    `claude/confident-turing-rmxkhn`. Still needs a phone check of
    press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
    the Pages preview.
-3. **Help page** (design doc). Plain second-person how-to pages, AD- and
-   Grimoire-style, revealed as systems unlock. It covers press-and-hold
+3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Draft. The
+   character's own notes: snarky but useful, Grimoire-style topics revealed
+   as systems unlock. The operator writes the text. It covers press-and-hold
    (0003 keeps it out of the story).
 4. **[0002](decisions/0002-act-1-progression.md) Act I canonical curve.** Reconcile
    the sources and move the numbers to YAML.
