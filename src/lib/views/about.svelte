@@ -82,7 +82,7 @@
 					class="link-item"
 				>
 					<Globe size={20} />
-					<span>Preview Site (GitHub Pages)</span>
+					<span>Test Site (GitHub Pages)</span>
 					<ExternalLink size={16} class="external-icon" />
 				</a>
 				<a
