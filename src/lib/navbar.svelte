@@ -99,7 +99,10 @@
                 moreRight = right;
             }
         });
-        return () => scroller?.destroy();
+        return () => {
+            scroller?.destroy();
+            scroller = undefined;
+        };
     });
 
     // Only when the page changes. `game` is invalidated on every tick, so keying this
@@ -279,14 +282,17 @@
     }
 
     .menu.more-left {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 2rem);
         mask-image: linear-gradient(to right, transparent, #000 2rem);
     }
 
     .menu.more-right {
+        -webkit-mask-image: linear-gradient(to left, transparent, #000 2rem);
         mask-image: linear-gradient(to left, transparent, #000 2rem);
     }
 
     .menu.more-left.more-right {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
         mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
     }
 
