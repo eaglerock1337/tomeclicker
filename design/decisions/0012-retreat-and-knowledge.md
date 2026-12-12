@@ -732,6 +732,28 @@ exist, so §1 needs restating.
 - **Extra capstone slots: probably achievements**, or something later.
 - **Area pacing (50 areas): to discuss later.**
 
+### 18. Meditation and run length (operator, 2026-12-12)
+
+**Meditation:**
+
+- **It uses an idle-action slot.** **More idle slots come with
+  retreat-count QoL milestones** (§5).
+- **It fills with time and drains EXP while it runs.** It works like
+  training and adventure zones (OUTLINE: adventure zones "spend EXP to
+  do"), so the player keeps an EXP reserve charged. Character EXP becomes
+  **the fuel for every system**, not just for leveling.
+- **The carried-over multiplier uses the best level ever reached**, as in
+  Progress Knight. A short run never lowers it.
+
+**What short and long runs are for:**
+
+- **Short runs**: character level, EXP and KP.
+- **Long runs**: item training and gear (item EXP, drops, ceilings),
+  possibly a separate currency.
+- This is the direction behind §17's "each run length feeds a different
+  system". Overflow (B) fits it if its payout goes to the long-run side
+  (items) rather than KP. Gamey-boi to reconcile.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
