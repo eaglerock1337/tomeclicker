@@ -103,6 +103,18 @@ export function getLevelLabel(
 }
 
 /**
+ * True when a whole category should be left out: every upgrade unlocked in it is
+ * maxed and the player hasn't asked to see owned ones. A later unlock (minLevel)
+ * brings it back, since that upgrade can still be bought.
+ */
+export function isCategoryDone(
+	upgrades: Array<Pick<UpgradeDisplayInput, 'maxLevel' | 'currentLevel'>>,
+	showOwned: boolean
+): boolean {
+	return upgrades.length > 0 && upgrades.every((u) => isHiddenAsOwned(u, showOwned));
+}
+
+/**
  * True when the card should be left out of the list: the upgrade is owned
  * (one-time) or maxed (repeatable) and the player hasn't asked to see those.
  */

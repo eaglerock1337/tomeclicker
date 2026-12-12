@@ -5,7 +5,8 @@ import {
 	getTotalEffectValue,
 	getTotalLabel,
 	cardTapAction,
-	isHiddenAsOwned
+	isHiddenAsOwned,
+	isCategoryDone
 } from '$lib/utils/upgrade-display';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -67,6 +68,28 @@ describe('upgrade-display', () => {
 	it('never hides upgrades that can still be bought', () => {
 		expect(isHiddenAsOwned({ maxLevel: 1, currentLevel: 0 }, false)).toBe(false);
 		expect(isHiddenAsOwned({ maxLevel: 10, currentLevel: 9 }, false)).toBe(false);
+	});
+
+	it('hides a category once everything in it is maxed, unless showOwned is on', () => {
+		const done = [
+			{ maxLevel: 1, currentLevel: 1 },
+			{ maxLevel: 10, currentLevel: 10 }
+		];
+		expect(isCategoryDone(done, false)).toBe(true);
+		expect(isCategoryDone(done, true)).toBe(false);
+	});
+
+	it('keeps a category while anything in it can still be bought', () => {
+		expect(
+			isCategoryDone(
+				[
+					{ maxLevel: 10, currentLevel: 10 },
+					{ maxLevel: 10, currentLevel: 3 }
+				],
+				false
+			)
+		).toBe(false);
+		expect(isCategoryDone([], false)).toBe(false);
 	});
 });
 
