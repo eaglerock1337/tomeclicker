@@ -108,9 +108,20 @@
         };
     });
 
+    // Scroll only the nav row. scrollIntoView would also scroll every ancestor,
+    // which on iOS can shift the whole page
     async function revealCurrent(_view: string) {
         await tick();
-        menu?.querySelector('button.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const button = menu?.querySelector<HTMLElement>('button.current');
+        if (!menu || !button) return;
+        const pad = 24; // keep the button clear of the edge fade
+        const left = button.offsetLeft; // .menu is positioned, so this is in scroll coordinates
+        const right = left + button.offsetWidth;
+        if (left - pad < menu.scrollLeft) {
+            menu.scrollTo({ left: left - pad, behavior: 'smooth' });
+        } else if (right + pad > menu.scrollLeft + menu.clientWidth) {
+            menu.scrollTo({ left: right + pad - menu.clientWidth, behavior: 'smooth' });
+        }
     }
     $: if (menu && game) revealCurrent(game.menu);
 </script>
@@ -249,12 +260,13 @@
         display: flex;
         align-items: center;
         flex-flow: row nowrap;
+        position: relative;
         overflow-x: auto;
         overflow-y: hidden;
         overscroll-behavior-x: contain;
         scrollbar-width: none;
-        /* Room for the next-goal ring (up to 6px) so the scroller doesn't clip it */
-        padding: 4px 6px 0;
+        /* Room above for the next-goal ring (up to 6px) so the scroller doesn't clip it */
+        padding: 4px 0 0;
         transition: color 1s cubic-bezier(0,.5,0,1), background-color 1s cubic-bezier(0,.5,0,1);
     }
 
@@ -262,14 +274,14 @@
         display: none;
     }
 
-    /* Auto margins centre the row while it fits. justify-content: center would push
-       overflowing buttons past the left edge, where they can't be scrolled to */
-    .menu > button:first-child {
-        margin-left: auto;
-    }
-
-    .menu > button:last-child {
-        margin-right: auto;
+    /* Spacers at both ends: auto margins centre the row while it fits, and they shrink
+       to 6px of edge room once it overflows. justify-content: center would push
+       overflowing buttons past the left edge, and WebKit drops a scroller's end padding */
+    .menu::before,
+    .menu::after {
+        content: '';
+        flex: 0 0 6px;
+        margin: auto;
     }
 
     .menu.more-left {
