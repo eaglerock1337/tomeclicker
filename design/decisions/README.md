@@ -27,3 +27,4 @@ accepted doc don't need one.
 | [0007](0007-bestiary-and-mastery.md) | Bestiary and mastery                  | Draft    |
 | [0008](0008-quests.md)               | Quests                                | Draft    |
 | [0009](0009-save-migrations.md)      | Save format versioning and migrations | Draft    |
+| [0010](0010-profiles-and-backups.md) | Save profiles and backups             | Draft    |
