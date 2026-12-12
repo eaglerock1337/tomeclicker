@@ -29,11 +29,17 @@ item 8).
 
 1. **Additive changes are trivial.** A new field gets a default. An older
    save without it loads with the default, and the next save writes it.
-   Older builds ignore fields they don't know.
+   Older builds keep fields they don't know.
 2. **Breaking changes convert automatically.** When the save is
    restructured, the game converts it on load. It tells the player the save
    was converted and that the old version was kept. Multiple save slots are
    an option.
+3. **Versioning is `MAJOR.MINOR`.** Major means a migration and a backup.
+   Minor means fields were added. A build plays any save with its major,
+   and keeps fields from a newer minor, so the player can always go back
+   to the newer build.
+4. **Backups**: one of every major, plus the most recent few. A hard reset
+   keeps them.
 
 ## Goals / Non-goals
 
@@ -63,49 +69,61 @@ item 8).
 
 ## Decision
 
-### 1. Two kinds of change
+### 1. Save versions are `MAJOR.MINOR` (operator, 2026-12-12)
 
-| Kind         | Examples                                                     | Version bump | What you write                                           |
-| ------------ | ------------------------------------------------------------ | ------------ | -------------------------------------------------------- |
-| **Additive** | A new field, a new upgrade id, a new map of counts           | No           | A default in the schema, and a test                      |
-| **Breaking** | Renaming, retyping or moving a field; changing what it means | Yes (+1)     | A migration step `vN → vN+1`, a fixture save, and a test |
+| Bump      | When                                                         | Examples                                                     | What you write                                                   |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Minor** | Fields are only added                                        | A new setting, a new map of counts, a new upgrade id         | A default in the schema, and a test                              |
+| **Major** | Anything else: rename, retype, move, or change what it means | Renaming the legacy stat keys, restructuring adventure state | A migration step `N → N+1`, a fixture save, a test, and a backup |
 
-The rule for deciding: if an old save given only the default is still
-correct, the change is additive. Otherwise it is breaking.
+The rule for deciding: if an older save given only the defaults is still
+correct, the change is minor. Otherwise it is major.
+
+**Compatibility follows from the version.** Any build can play any save
+with the **same major**:
+
+- **A newer build, older minor** (a 2.1 build loads a 2.0 save): the missing
+  fields take their defaults. The next save writes 2.1.
+- **An older build, newer minor** (a 2.0 build loads a 2.1 save): the build
+  knows the save is compatible, and it keeps the fields it doesn't know.
+  It writes them back unchanged, and it keeps the version at 2.1, so the
+  save never claims to be older than its contents. The player can return
+  to the 2.1 build at any time and lose nothing.
 
 ### 2. Save envelope
 
 ```json
 {
-	"schemaVersion": 2,
+	"saveVersion": "2.1",
 	"appVersion": "0.7.0",
 	"timestamp": 1765500000000,
 	"gameState": { "...": "..." }
 }
 ```
 
-- `schemaVersion` is an integer for the save format alone. It is separate
-  from the app's semver, which semantic-release bumps on every release
-  whether or not the save changed.
+- `saveVersion` describes the save format alone. It is separate from the
+  app's semver, which semantic-release bumps on every release whether or
+  not the save changed. The build carries its own `SAVE_VERSION` constant.
 - `appVersion` is informational: it records which build wrote the save, and
   helps with bug reports.
-- An existing save with `version: '0.2.0'` and no `schemaVersion` is
-  treated as **schema 1**.
+- An existing save with `version: '0.2.0'` and no `saveVersion` is treated
+  as **1.0**.
 
-### 3. Additive path: a schema with defaults
+### 3. Minor path: a schema with defaults
 
 - One zod schema for the current `gameState`, with `.default()` on every
-  field. It replaces `validateSaveData` and the `||`/`??` defaults in
+  field. It replaces `validateSaveData` and the falsy-fallback defaults in
   `loadFromGameState`. Missing fields take their default. Present fields
   are type-checked.
-- **Unknown fields are preserved, not dropped.** The loader keeps any field
-  it doesn't recognise in an `extra` bag and writes it back on save. This
-  makes "older builds ignore new values" safe: an older build can load a
-  newer save and autosave over it without deleting the newer data.
-- Hard rule 2 still holds: every additive field gets a test that loads a
-  save without it and sees the default.
+- **Unknown fields are kept.** The loader holds any field it doesn't
+  recognise in an `extra` bag and writes it back on save. Without this, an
+  older build would delete newer fields on autosave, because `toGameState()`
+  writes only known fields.
+- A minor bump takes no backup and shows no notice. Hard rule 2 still
+  holds: every new field gets a test that loads a save without it and sees
+  the default.
 
-### 4. Breaking path: migration steps
+### 4. Major path: migration steps
 
 ```ts
 // Each step is pure, takes raw JSON, and is never edited once shipped.
@@ -118,17 +136,15 @@ const migrations: Record<number, (save: unknown) => unknown> = {
 The order on load:
 
 1. Parse the envelope.
-2. While `schemaVersion < CURRENT`, apply `migrations[schemaVersion]`.
+2. While the save's major is below the build's major, back up the save,
+   then apply `migrations[major]`. The step's result is `N+1.0`.
 3. Validate with the current schema (§3).
 4. Hydrate `Game`.
 
-Before step 2 changes anything:
-
-- **Back up** the raw, unmigrated save to
-  `tomeclicker_save_backup_v{N}_{timestamp}`. Keep the most recent 3
-  backups, and prune older ones.
+- **Backup** (§6) is taken from the raw save before each step changes
+  anything.
 - **On success**: show a one-time notice. Draft: "Your save was converted
-  to a new format. A backup of the old one was kept (Settings → Saves)."
+  from version 1 to version 2. The old save was kept (Settings → Saves)."
   The operator writes the final text.
 - **On failure** (a step throws, or validation fails):
   - don't write anything, and leave the original save untouched
@@ -136,98 +152,114 @@ Before step 2 changes anything:
   - show an error with an **Export save** button, so the player can send
     it in
 
-### 5. A save from a newer build
+### 5. A save from a newer major
 
-If `schemaVersion` is greater than the build's `CURRENT`, the build may be
-cached, or the deploy was rolled back.
+If the save's major is above the build's (a cached old build, or a rollback
+past a migration), the build can't understand it and must not write it.
 
-- Back the save up.
-- Load what the build can understand. Unknown fields are kept (§3).
-- Warn: "This save is from a newer version of TomeClicker. Reload to
+- Don't load it, and don't autosave over it.
+- Show: "This save is from a newer version of TomeClicker. Reload to
   update."
+- If a backup of the build's own major exists (§6), offer to play that
+  instead. That happens only by the player's explicit choice, and the
+  newer save stays untouched.
 
-Because unknown fields are preserved, nothing is lost if the player keeps
-playing. The `extra` bag can't fix a renamed field, though. That case is
-rare: it needs a rollback past a breaking migration.
+### 6. Backups and retention (operator, 2026-12-12)
 
-### 6. Backups in Settings
+- Backups live in `localStorage` as `tomeclicker_save_backup_{version}_{timestamp}`.
+- **Taken** before every major migration (the unmigrated save). The doc
+  also proposes taking one on each minor bump of the current major, so
+  "every version of the current major" exists (see Open questions).
+- **Kept**:
+  - the newest backup of **every previous major**, so the player always has
+    a v1, a v2, and so on
+  - the **3 most recent** backups of the current major
+  - anything else is pruned after a successful save
 
-Settings → Saves lists the backups with their date and app version. Each
-backup has two actions:
+  Example on a v3 save: v1, v2, and three v3.x backups.
+
+### 7. Backups in Settings
+
+Settings → Saves lists the backups with their version, date and app
+version. Each has two actions:
 
 - **Export**: a JSON download, the same format as the existing export.
 - **Restore**: makes the backup the live save, then reloads, which runs the
-  migrations again.
+  migrations again. Restoring a backup from an older major therefore
+  converts it again, producing a fresh backup.
 
-### 7. Hard reset keeps backups
+### 8. Hard reset keeps backups (operator, 2026-12-12)
 
-`clearSave()` removes only the live save and game keys, not the backups
-(`tomeclicker_save_backup_*`) or `tomeclicker_config`. A separate
-"delete backups" button does that. A player who resets by mistake can then
-recover.
+`clearSave()` removes only the live save and game keys. It keeps the
+backups (`tomeclicker_save_backup_*`) and `tomeclicker_config`. A separate
+"delete backups" button removes them. A player who resets by mistake can
+then recover.
 
-### 8. The first migration: schema 1 → 2
+### 9. The first migration: 1.0 → 2.0
 
-Ships in a minor release (operator, 2026-12-11) and clears the
+Ships in a minor app release (operator, 2026-12-11) and clears the
 [ledger](../SAVE-MIGRATIONS.md):
 
-| Ledger | Fix                                                                                                    | Kind                               |
-| ------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------- | --------------------------------- | ------------------------ |
-| #1     | This doc's machinery                                                                                   | —                                  |
-| #2     | Rename the legacy stat keys once, then delete the inline aliasing                                      | Breaking (`v1ToV2`)                |
-| #3     | `                                                                                                      |                                    | ` defaults become schema defaults | Additive, absorbed by §3 |
-| #4     | `seenNotes`                                                                                            | Additive                           |
-| —      | Adventure state (0005–0008): defeat counts, item mastery, zone progress, map pieces, `adventureViewed` | Additive (empty maps and defaults) |
+| Ledger | Fix                                                                                                    | Kind                    |
+| ------ | ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| #1     | This doc's machinery                                                                                   | —                       |
+| #2     | Rename the legacy stat keys once, then delete the inline aliasing                                      | Major (`v1ToV2`)        |
+| #3     | Falsy-fallback defaults become schema defaults                                                         | Absorbed by §3          |
+| #4     | `seenNotes`                                                                                            | Field in 2.0, or a 2.1  |
+| —      | Adventure state (0005–0008): defeat counts, item mastery, zone progress, map pieces, `adventureViewed` | Minor bumps as it lands |
 
-The first real migration also proves the backup and notice path on real
-player saves before 1.0.
+The first migration also proves the backup and notice path on real player
+saves before 1.0.
 
 ## Alternatives considered
 
-| Option                                              | Pros                           | Cons                                                                    | Why not                                        |
-| --------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------- |
-| Defaults only, no version number (today's approach) | Nothing new to build           | Can't express a rename; aliasing stays forever (ledger #2)              | Fails requirement 2                            |
-| Version bump on every change, additive included     | One mechanism                  | Every new field needs a migration and a fixture; slow to iterate on     | Fails requirement 1                            |
-| Drop unknown fields (today's behavior)              | Simpler types                  | An older build destroys newer data on autosave                          | Silent data loss                               |
-| Backups in cookies                                  | Survive `localStorage.clear()` | About 4 KB per cookie, sent on every request; the backend is deprecated | §7 protects backups from a reset more cheaply  |
-| Refuse to load a newer save                         | Strictest                      | Locks out a player whose browser cached an old build                    | Back up, preserve fields and warn instead (§5) |
+| Option                                       | Pros                           | Cons                                                                     | Why not                                         |
+| -------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| Defaults only, no version (today's approach) | Nothing new to build           | Can't express a rename; aliasing stays forever (ledger #2)               | No path for breaking changes                    |
+| A single integer, bumped on every change     | One mechanism                  | Every new field needs a migration; an older build can't tell what's safe | `MAJOR.MINOR` says what's compatible            |
+| Drop unknown fields (today's behavior)       | Simpler types                  | An older build destroys newer data on autosave                           | Silent data loss                                |
+| Backups in cookies                           | Survive `localStorage.clear()` | About 4 KB per cookie, sent on every request; the backend is deprecated  | §8 protects backups from a reset more cheaply   |
+| Load a newer-major save best-effort          | Never locks a player out       | Can't interpret moved or renamed fields; writing it corrupts the save    | Refuse to write, offer the matching backup (§5) |
+| Keep only the last N backups                 | Simplest                       | A long-lived save loses every pre-migration copy                         | The operator wants one per major                |
 
 ## Rollout & verification
 
-1. **Machinery, no behavior change.** Add the envelope with
-   `schemaVersion`, the schema with defaults, the `extra` bag, an empty
-   `migrations` map, backup on migrate, and `clearSave` scoping. Tests:
+1. **Machinery, no behavior change.** Add the envelope with `saveVersion`,
+   the schema with defaults, the `extra` bag, an empty `migrations` map,
+   backups with retention, and `clearSave` scoping. Tests:
    - a current save round-trips unchanged
    - a save with a missing field loads with its default
-   - an unknown field survives load → save
-   - a schema-1 (`version: '0.2.0'`) save loads
+   - a newer-minor save: unknown fields survive load → save, and the
+     version stays at the newer minor
+   - a legacy `version: '0.2.0'` save loads as 1.0
+   - a newer-major save is not loaded and not overwritten
+   - retention keeps one backup per previous major and the 3 newest of the
+     current major
 2. **Fixtures.** Real exported saves from current builds go into
    `tests/fixtures/saves/`, one per meaningful shape. These include a
    legacy one with `dexterity`/`intelligence`/`wisdom` stat keys. Every
    fixture must load through the whole chain into a valid current state.
    Fixtures are never deleted.
-3. **Failure path.** Tests: a throwing migration leaves the stored save
-   unchanged and reports an error. A newer-version save loads with a
-   warning, and its unknown fields are kept.
-4. **First migration, v1 → v2** (§8). A playtest on a Pages preview with
+3. **Failure path.** A test: a throwing migration leaves the stored save
+   unchanged and reports an error.
+4. **First migration, 1.0 → 2.0** (§9). A playtest on a Pages preview with
    the operator's real save: the notice appears, the backup is listed, and
    restore works.
 5. **Ledger.** Remove each entry in the commit that resolves it.
 
-To roll back, a release that reverts the code is enough for additive
-changes, because unknown fields are preserved. A breaking step can't be
-undone by reverting the code, so the backup is the rollback.
+To roll back, a release that reverts the code is enough for a minor bump,
+because an older build keeps the newer fields. A major step can't be undone
+by reverting the code, so the backup is the rollback (§5, §7).
 
 ## Open questions
 
-- **Backup count.** 3? The size is trivial today, but adventure state
-  grows the save.
+- **Backups on minor bumps.** Should the game take a backup when a save
+  moves from 2.0 to 2.1, to keep "every version of the current major", or
+  only before major migrations? Minor bumps are lossless, so the 3 newest
+  might be enough.
 - **Notice text** (the operator's), and where it appears: a toast, or a
   StoryModal-style dialog.
-- **Restore UX.** Restore is mainly a safety net for bug reports and
-  rollbacks. Does it belong in Settings at all, or only Export?
-- **The `extra` bag on export.** Should exported saves include unknown
-  fields? Probably yes, for round-trip fidelity.
-- **Deleting a field.** Should a field that's no longer used just stay in
-  `extra`, or does deleting one count as a breaking change? I suggest the
-  former: leave it, never reuse the key.
+- **Exports include unknown fields?** Probably yes, for round-trip fidelity.
+- **Retiring a field.** Should an unused field stay in `extra` (a minor
+  change, never reuse the key), or should removing it be a major change? I
+  suggest the former.
