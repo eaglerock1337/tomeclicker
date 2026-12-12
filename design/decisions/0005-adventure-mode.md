@@ -83,6 +83,11 @@ hands" gets revised to fit. The operator owns the text.
 NJ Transit), falling back to obvious near-names if needed. The world drifts
 away from real geography as it turns mythical.
 
+**Zones have areas** (operator, 2026-12-12): each zone is split into
+areas, each with its own enemies, for example Secaucus Junction inside NJ
+Transit. Later areas unlock as the player progresses. The run and focus
+structure inside an area is in 0006 §8a.
+
 ### 4. The map (STORY.md's "cryptic map")
 
 - The map is assembled piece by piece from the late adventure zones.

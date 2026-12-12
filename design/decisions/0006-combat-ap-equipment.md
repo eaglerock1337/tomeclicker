@@ -211,9 +211,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Dying loses the EXP of the current 12-enemy run**, not just the
   current fight. The player keeps every drop and goes back to **random
   training in the previous zone**.
-- **Open, for gamey-boi:** whether a run needs the boss beaten to count
-  as complete. The operator's idea is to split a zone into **sections**,
-  with the boss only in the harder ones.
+- **Zones are split into areas** with their own enemies (0005 §3), for
+  example Secaucus Junction inside NJ Transit. The runs and focus unlocks
+  above apply per area.
+- **Open, for gamey-boi:** which areas have the boss, and whether a run
+  needs the boss beaten to count as complete.
 - **Once the boss can be focused, it respawns on a cooldown.** While it
   runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**

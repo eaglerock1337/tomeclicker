@@ -573,6 +573,22 @@ Beyond retreat 15, without overflow:
 - Without the stats-and-zones slice, the product is about ×40. Hindsight
   would then need a ÷12 floor, or runs would grow about ×2.5 per retreat.
 
+### 13. Operator responses to §12 (2026-12-12)
+
+- **Every tree has a capstone.** The item upgrades (drop level, jewelry
+  chance, item EXP) belong to **one of the specialties**, for example
+  Collector, not a separate seventh page.
+- **The max drop level is a KP purchase.** That lets a player specialize
+  in higher-level drops and jewelry.
+- **Hindsight is on hold.** The operator prefers that the other systems
+  do the scaling. Hindsight stays in reserve as a balancing lever.
+- **Capstones are limited**: either only so many at once, or some are
+  mutually exclusive (for example active vs passive), as with AD's
+  121/122/123.
+- **The first capstone is several retreats past the early game**, a
+  late-game bonus. About retreat 20 fits.
+- **Overflow:** gamey-boi to propose options.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
