@@ -48,7 +48,7 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
    with extension points for adventure.
 
 3. **Gates before the parallel work:**
-   - accept 0009, 0011 and 0014
+   - accept 0014. Done: 0009 and 0011 (operator, 2026-12-12).
    - the operator's checkpoint saves (~L2, L3 studying, L4–5 with
      adventure). They are 0011's performance fixtures and 0009's old-save
      fixtures.
@@ -61,7 +61,7 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
    - **Runes migration** (0011). **Performance is the main constraint**
      (operator, 2026-12-12): an earlier attempt left the game noticeably
      slower. About half the components already use runes.
-   - **Saves** ([0009](decisions/0009-save-migrations.md), Draft):
+   - **Saves** ([0009](decisions/0009-save-migrations.md), Accepted):
      save migration machinery, with the first save migration before 1.0.
      There is no versioned migration pipeline today. Workarounds are
      logged in [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) and get cleared
@@ -99,8 +99,12 @@ operator 2026-12-12 as good enough. New cue ideas go under Later.
    - [0007](decisions/0007-bestiary-and-mastery.md) bestiary and mastery
    - [0008](decisions/0008-quests.md) quests
    - [0012](decisions/0012-retreat-and-knowledge.md) retreat and knowledge
-9. **Big numbers.** Decide when plain JS numbers stop being enough (see
-   AD's break_infinity.js in [reference](reference/antimatter-dimensions.md)).
+9. **Number display formats.** Decided (operator, 2026-12-12): no
+   big-number library. Plain JS doubles hold about 15–16 significant
+   digits up to ≈1.8e308 (MDN `Number.MAX_VALUE`), and L20 costs about
+   1e57. What's needed is a display setting: suffixes (today's
+   `formatCompact`), scientific and engineering notation. A `Config`
+   setting, so no save change.
 
 ## Later
 

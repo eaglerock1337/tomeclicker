@@ -41,14 +41,14 @@ ROADMAP item 5 holds the decisions so far (operator and gamey-boi,
 ## Goals / Non-goals
 
 - Goal: `npm run sim` prints time to each milestone (L2–L5, adventure
-  unlock, key upgrades) for a fixed set of player models, in seconds of game
+  unlock, key upgrades) for a fixed set of personas, in seconds of game
   time, and runs in seconds of wall time.
 - Goal: **the sim runs the real game code.** It uses the same `Game`,
   managers, formulas and YAML the browser uses, never a second copy.
 - Goal: **pacing targets can become tests** once the numbers are trusted.
   v1 only reports (targets deferred, §5).
 - Goal: prepare for adventure without knowing its implementation: milestones,
-  models, RNG streams and mechanic hooks are all extension points (§3–4).
+  personas, phases, RNG streams and mechanic hooks are all extension points (§3–4).
 - Goal: deterministic. One seed gives one exact run, so a regression can
   be replayed.
 - Goal: it grows one mechanic at a time: adventure, combat (v2), retreat
@@ -108,46 +108,59 @@ A fixed step (the game tick, 1 s of game time). Each step does three things:
 
 1. advance the fake time
 2. call the tick
-3. let the player model act for that step: clicks at its rate, then its
+3. let the persona act for that step: clicks at its rate, then its
    decisions
 
 A run ends at a scenario's end condition. For v1 that's the first-run level
 cap (L5) or a time limit. Wall-time cost is unmeasured; it's checked in
 rollout step 2.
 
-### 3. Player models, built to grow
+### 3. Personas, built to grow
 
-A model is two parts, so new ones compose instead of forking:
+A **persona** is a named player type (operator, 2026-12-12). Its name
+says what it does. It has three parts, so new ones compose instead of
+forking:
 
-- **Input profile**: clicks/s over time, plus a presence schedule
-  (watching, or check-ins every N minutes).
+- **Input**: clicks/s over time, whether the clicks are taps or
+  press-and-hold, and a presence schedule (watching, or check-ins every N
+  minutes).
 - **Policy**: what it buys and which idle action it runs. v1 has one
   greedy policy: buy the affordable action with the shortest payback, or the
   next unlock; study the cheapest stat below its goal, else Research.
+- **Phases**: the game phases it is meant for, such as `act-1` and later
+  `adventure` or `retreat-loop`. A phase is defined once (§4), and each
+  persona lists the phases it runs in, so one persona covers several
+  phases without copies. Its policy can differ by phase.
 
-The five v1 models, from 0002 round 2:
+The v1 personas start from 0002 round 2, with the active player split in
+two (operator, 2026-12-12):
 
-| Model                    | Input                  | Policy               |
-| ------------------------ | ---------------------- | -------------------- |
-| Active                   | 5 clicks/s, watching   | greedy               |
-| Casual, watching         | 2/s for 30 min, then 0 | greedy               |
-| Idle, watching           | 0, watching            | greedy               |
-| Casual, 10-min check-ins | 2/s while present      | greedy, at check-ins |
-| Idle, 30-min check-ins   | 0                      | greedy, at check-ins |
+| Persona                  | Input                          | Policy               | Phases |
+| ------------------------ | ------------------------------ | -------------------- | ------ |
+| Fast clicker             | taps at {fastRate}/s, watching | greedy               | act-1  |
+| Holder                   | press-and-hold (5/s), watching | greedy               | act-1  |
+| Casual, watching         | 2/s for 30 min, then 0         | greedy               | act-1  |
+| Idle, watching           | 0, watching                    | greedy               | act-1  |
+| Casual, 10-min check-ins | 2/s while present              | greedy, at check-ins | act-1  |
+| Idle, 30-min check-ins   | 0                              | greedy, at check-ins | act-1  |
 
-Models and policies live in their own files under the sim, so gamey-boi can
-add them without touching the game. Later examples: an adventure-focused
-player, and 0012's "push the frontier" versus "farm overnight" runs.
+The holder's rate comes from the hold-clicker's config, so the persona
+follows any change to it. The fast clicker's rate is a persona setting.
 
-### 4. Scenarios and milestones
+Personas and policies live in their own files under the sim, so gamey-boi
+can add them without touching the game. Later examples: an
+adventure-focused player, and 0012's "push the frontier" versus "farm
+overnight" runs.
+
+### 4. Phases, scenarios and milestones
 
 - **Milestones are named checks on game state**, e.g. `level:3`,
   `upgrade:breakthrough`, `adventure:unlocked`, `stat:all-at-5`. They are
   defined in one registry, so each new mechanic registers its own:
   `zone:3:area:5`, `boss:2`, `retreat:1`, `kp:10`.
-- **A scenario** names a start state, the models, an end condition and the
-  milestones to report. v1 has one scenario: a fresh save through to the L5
-  cap. Later scenarios can start from a **checkpoint save**, the same
+- **A phase** names a start state, an end condition and the milestones to
+  report. A **scenario** is one phase run with a set of personas. v1 has
+  one phase, `act-1`: a fresh save through to the L5 cap. Later scenarios can start from a **checkpoint save**, the same
   fixtures 0009 and 0011 use, so an adventure sim doesn't replay Act I
   every time. That depends on 0009's save loading.
 - **Mechanic hooks**: each step calls the registered systems (today: idle
@@ -157,21 +170,22 @@ player, and 0012's "push the frontier" versus "farm overnight" runs.
 
 ### 5. Output, targets and CI
 
-- The report prints one table per model: minutes to each milestone, the
+- The report prints one table per persona: minutes to each milestone, the
   longest dead air, and the seed. A JSON file carries the same data for
   gamey-boi.
 - **Targets are deferred** (operator). v1 reports and doesn't fail on
   pacing. Tolerances and a golden run come once the numbers have been
-  reviewed against playtests. The hooks for them (a fixed seed per model,
+  reviewed against playtests. The hooks for them (a fixed seed per persona,
   results keyed by milestone ID) exist from v1.
 - **Where it runs:**
   - The sim lives outside the default test glob, so `npm run validate`
     stays fast. `npm run sim` runs it with its own Vitest config.
-  - One short smoke run (Active to L2) stays in the default suite, so a
+  - One short smoke run (Holder to L2) stays in the default suite, so a
     refactor can't silently break the sim.
-  - **CI on a PR label** (e.g. `perf`): a workflow job runs `npm run sim`
+  - **CI on the `persona` PR label** (operator, 2026-12-12): a workflow job runs `npm run sim`
     and attaches the report as an artifact, or as a PR comment.
-    The 0011 performance harness could run under the same label.
+    The 0011 performance harness gets its own label (`perf`), since it is a
+    different job with a different cost.
     This is a CI workflow change, so it needs operator approval when it
     lands.
 
@@ -209,9 +223,9 @@ Each step is one PR, with `npm run validate` green.
      idle action completes at exactly its duration; the existing tests
      stay green.
    - Playtest: clicking, crits and hold-to-click feel unchanged on a preview.
-2. **Sim core**: the loop, the milestone registry, the scenario, the
-   Active model and the smoke test. Measure wall time.
-3. **All five models + the JSON report.** Compare against 0002 round 2 for
+2. **Sim core**: the loop, the milestone registry, the `act-1` phase, the
+   Holder persona and the smoke test. Measure wall time.
+3. **All six personas + the JSON report.** Compare against 0002 round 2 for
    the operator, for information only (targets are deferred).
 4. **Constants to YAML** (§6), checked for an identical seeded result.
 5. **CI label job** (needs approval: a workflow change).
@@ -224,8 +238,6 @@ scenarios exist.
 
 ## Open questions
 
-- The CI label's name (`perf`? `sim`?), and whether the 0011 perf harness
-  shares it.
-- Should "active" be 5 clicks/s, or hold-to-click's 5/s plus real taps?
-- When do targets and a golden run come in: after the first adventure sim,
-  or sooner?
+- The fast clicker's rate ({fastRate}/s above).
+- Deferred (operator, 2026-12-12): targets and a golden run come once the
+  numbers are trusted.

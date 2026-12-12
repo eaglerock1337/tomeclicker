@@ -1,6 +1,6 @@
 # 0011: Svelte 5 runes migration, performance first
 
-- **Status**: Draft
+- **Status**: Accepted (operator, 2026-12-12)
 - **Date**: 2026-12-12
 - **Scope**: every `.svelte` file in `src/lib` and `src/routes`, a new
   reactivity bridge module, a Playwright performance harness. `src/lib/game.ts`

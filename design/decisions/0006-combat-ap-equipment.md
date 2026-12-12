@@ -306,6 +306,9 @@ pacing targets into tests.
 
 - The late-game cap raise: when it comes, and how big (double?).
 - Is the slot bonus per mastered item, or for the best item?
-- Big numbers: integer precision breaks past about 9e15, around L6
-  (ROADMAP item 9).
+- Big numbers: decided (operator, 2026-12-12). Plain JS doubles: exact
+  integers stop at 2^53 ≈ 9e15 (MDN `Number.MAX_SAFE_INTEGER`), but
+  doubles keep about 15–16 significant digits up to ≈1.8e308
+  (`Number.MAX_VALUE`), which covers L20 at about 1e57. Only display
+  formats are needed (ROADMAP item 9).
 - Retreat signal: players need a before/after preview of retreating.

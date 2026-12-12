@@ -194,7 +194,8 @@ Studious Solitude, Patient Study.
 
 ## Open questions
 
-- Should OUTLINE.md be updated to point here, or keep its original wording as the vision?
+- Resolved (operator, 2026-12-12): OUTLINE stays a snapshot of the
+  original ideas. Where it disagrees, this doc wins.
 - First-run level cap. 0.3.0 has no hard cap, but its content stops at L4,
   and L5 costs 1T EXP at 1000× per level. Operator (2026-12-10): keep what
   0.3.0 effectively does, i.e. **4**, unless gamey-boi's rebalance argues

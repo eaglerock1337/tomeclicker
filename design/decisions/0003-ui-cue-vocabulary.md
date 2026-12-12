@@ -238,5 +238,4 @@ revert.
 
 - Resolved: no journal entry teaches or alludes to press-and-hold. The
   Practice tip and the help page cover it.
-- Help page voice and scope: a separate design doc on the ROADMAP, with AD and Grimoire help
-  pages as prior art.
+- Resolved: the help page is [0004](0004-notes-page.md) Notes.

@@ -185,7 +185,7 @@ additive, so older builds ignore them (0009 minor-version rule).
 
 ## Open questions
 
-- When meditation unlocks: the first retreat or the second?
+- Unlock: probably the second retreat (§7). Confirm with the simulator.
 - The best-level multiplier constant: Progress Knight's ÷10, or something
   else?
 - The idle-slot milestone schedule, by retreat count.

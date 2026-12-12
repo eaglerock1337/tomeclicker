@@ -925,19 +925,20 @@ simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
 
 ## Open questions
 
-- **The six pages**: their themes, and whether they have to be unlocked
-  first (for example by retreat count).
-- **How KP is earned (waits on the tree's costs)**:
-  - the base award
-  - the overflow conversion's shape and cap
-  - whether first boss kills also pay
+- **The trees**: regrouped by type of gameplay (§25, gamey-boi to
+  propose), and whether they have to be unlocked first (for example by
+  retreat count).
+- **How KP is earned**: the shape is decided (§21–22: KP per zone boss,
+  zone 10 pays ×2, Renown, the overflow curve). Still open: the final
+  numbers, sized with the simulator, and whether first boss kills also
+  pay.
 - **The global multiplier from all-time KP**: how big it is, and how it
   stacks with achievements and the bestiary (0007). Three global
   multipliers compound.
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator (ROADMAP item 5).
-- **OUTLINE vs now**: OUTLINE scales KP by AP. Overflow stat EXP is
-  close, since AP buys stat EXP.
+- Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
+  2026-12-12); §24 moves active vs passive to the AP tree.
 - **Quest progress across retreats** (0008).
-- **Big numbers**: at 1000× per level, L20 costs about 1e57 (ROADMAP item
-  9).
+- Resolved: big numbers. Plain doubles reach ≈1.8e308, and L20 costs
+  about 1e57 (operator, 2026-12-12; ROADMAP item 9).
