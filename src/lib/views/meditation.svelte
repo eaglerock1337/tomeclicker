@@ -28,7 +28,7 @@
     $: isCompleted = currentAction?.oneTime && currentAction?.completed;
 </script>
 
-<ViewLayout title="Meditation" maxWidth="800px">
+<ViewLayout title="Meditation" maxWidth="44.44rem">
     <p class="description">Meditate on the mysteries of the Tomes</p>
 
     {#if availableActions.length === 0}

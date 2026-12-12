@@ -6,7 +6,9 @@ import {
 	getTotalLabel,
 	cardTapAction,
 	isHiddenAsOwned,
-	isCategoryDone
+	isCategoryDone,
+	isCategoryExpanded,
+	toggleCollapsed
 } from '$lib/utils/upgrade-display';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -113,5 +115,24 @@ describe('cardTapAction', () => {
 	it('tap mode does nothing when maxed', () => {
 		expect(cardTapAction(true, false, true)).toBe('none');
 		expect(cardTapAction(true, true, true)).toBe('none');
+	});
+});
+
+describe('category accordion', () => {
+	it('expands a category the player has never collapsed', () => {
+		expect(isCategoryExpanded(new Set(), 'research')).toBe(true);
+		expect(isCategoryExpanded(new Set(['click']), 'studying')).toBe(true);
+	});
+
+	it('keeps a collapsed category collapsed', () => {
+		expect(isCategoryExpanded(new Set(['research']), 'research')).toBe(false);
+	});
+
+	it('toggles without mutating the input', () => {
+		const collapsed = new Set(['click']);
+		const next = toggleCollapsed(collapsed, 'research');
+		expect([...next].sort()).toEqual(['click', 'research']);
+		expect([...toggleCollapsed(next, 'click')]).toEqual(['research']);
+		expect([...collapsed]).toEqual(['click']);
 	});
 });

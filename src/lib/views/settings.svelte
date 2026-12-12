@@ -195,7 +195,7 @@
 	}
 </script>
 
-<ViewLayout title="Settings" maxWidth="1200px">
+<ViewLayout title="Settings" maxWidth="66.67rem">
 	{#if showMessage}
 		<div class="message {messageType}">
 			{#if messageType === 'success'}
@@ -722,7 +722,7 @@
 		border: 2px solid var(--red);
 		border-radius: 10px;
 		padding: 2rem;
-		max-width: 500px;
+		max-width: 27.78rem;
 		width: 90%;
 		text-align: left;
 		color: var(--text);
