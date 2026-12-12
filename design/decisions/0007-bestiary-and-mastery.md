@@ -1,0 +1,108 @@
+# 0007: Bestiary and mastery
+
+- **Status**: Draft
+- **Date**: 2026-12-12
+- **Scope**: a new Bestiary view (its own tab), enemy text in YAML, defeat
+  counts and mastery state in the save, the bonus calculation
+
+## Context
+
+The operator wants completionism to be a real path forward ([0005](0005-adventure-mode.md)).
+Two systems reward it:
+
+- **Bestiary**: each enemy's record fills in as the player defeats it.
+- **Gear mastery**: collecting copies of an item ([0006](0006-combat-ap-equipment.md) §3).
+
+This doc owns the bestiary and the rules for combining mastery bonuses so
+they don't double-dip with each other or with achievements (OUTLINE).
+
+## Goals / Non-goals
+
+- Goal: the bestiary is worth reading for its own sake, for the operator's
+  snark and the creature details.
+- Goal: mastery is the main way to become strong enough for zone 10.
+- Goal: mastery bonuses never compound into a runaway, and never make early
+  zones the best farms forever (mechanical obsolescence).
+- Non-goal: the gear mastery numbers themselves (0006), and achievements.
+
+## Prior art
+
+AD's achievement multiplier ([reference](../reference/antimatter-dimensions.md)),
+`1.25^completedRows × 1.03^achievementCount`, applied to all dimensions
+(gamey-boi checked it against AD's source). Bestiary zones play the part of
+AD's achievement rows.
+
+## Decision
+
+### 1. Bestiary
+
+The bestiary is its own tab, with a section per zone across adventure and
+quests. Records unlock in tiers by defeat count:
+
+| Defeats | Unlocks                                       |
+| ------- | --------------------------------------------- |
+| 1       | Name, short description                       |
+| 10      | Basic stats, the mid-level snark note         |
+| 100     | Full stats, full info (a **complete** record) |
+
+- **Voice**: the operator's snark notes. Story-boi drafted three snark
+  registers (dry, wry, long-form) for him to calibrate against.
+- **Data**: entries live in YAML next to their zone (hard rule 3).
+- **Persistence**: records survive retreats.
+- **Glimpses**: magical things glimpsed in adventure (0005 §5) can appear
+  as "Unidentified" entries.
+
+### 2. Mastery
+
+- **Zone mastery is bestiary completion** (operator, 2026-12-12). A
+  completed zone gives a permanent bonus.
+- **Gear mastery** (0006 §3) is the second path. Both feed the strength
+  the player needs for zone 10.
+
+### 3. Bonus proposal (gamey-boi, 2026-12-12, not yet approved)
+
+- **Thresholds by rank**:
+  - fodder: 1 / 10 / 100
+  - elite: 1 / 10 / 50
+  - boss: 1 / 5 / 25
+
+  With a flat 100, a boss needs 100 adventures, and the slowest record in a
+  zone takes about 100 min of grinding at that zone's level.
+
+- **Formula**:
+  `adventureMult = (1 + 0.02 × completedRecords) × 1.10^completedZones`.
+  It assumes 6 enemies per zone (4 fodder, 1 elite, 1 boss), so 60
+  adventure records, which gives about 5.7× at the cap. It applies to
+  adventure speed and to stat EXP from AP.
+- **Scope**: the bonus stays on the adventure axis, and achievements keep
+  the global multiplier. If "speeds up everything" should be literal, add a
+  global term of at most +0.5% per record, capped at 1.3×.
+- **Why not global**: it would stack with achievements and with gear
+  mastery. If zone completions are also achievements, the same kills pay
+  three times, and the bonus compounds through AP → KP across prestiges.
+
+## Alternatives considered
+
+| Option                                | Pros                   | Cons                                   | Why not                                 |
+| ------------------------------------- | ---------------------- | -------------------------------------- | --------------------------------------- |
+| Bestiary inside the Notes page (0004) | No new tab             | Notes is help; the bestiary is a goal  | Players will check it for its own sake  |
+| Flat 100 kills for every rank         | Simple, one number     | Bosses dominate the grind              | Pending operator decision (§3)          |
+| A global multiplier on everything     | Matches the first idea | Double-dips with achievements; runaway | Pending operator decision (§3)          |
+| Mastery as N clears of a zone         | Simple                 | A second system next to the bestiary   | Bestiary completion already measures it |
+
+## Rollout & verification
+
+1. YAML schema for enemies and bestiary text; zod loader with tests.
+2. Save: defeat counts per enemy, a versioned migration and an old-save test
+   (hard rule 2).
+3. Bestiary tab with the tier reveals.
+4. The bonus, behind a unit test of the formula and a sim check that zone
+   mastery doesn't make early zones the best farms.
+
+## Open questions
+
+- Rank-scaled thresholds, or a flat 100?
+- Should the bonus be scoped to adventure or global?
+- How do zone completion, gear mastery and achievements stack? Pick one
+  combining rule for all three.
+- Do quest zones share the bestiary's bonus, or have their own?
