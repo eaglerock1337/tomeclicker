@@ -86,11 +86,6 @@
 		--pad-x: 0px;
 	}
 
-
-
-
-
-
 	.bottom-fade {
 		/* Sticky insets are measured from the scroller's padding edge, so bottom: 0
 		   would leave a padding-high strip of content showing below the fade */

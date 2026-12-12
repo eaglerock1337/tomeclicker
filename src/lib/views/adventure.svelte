@@ -61,7 +61,7 @@
     }
 </script>
 
-<ViewLayout title="adventure" maxWidth="800px">
+<ViewLayout title="Adventure" maxWidth="800px">
     {#if !isUnlocked}
         <!-- Locked State -->
         <div class="locked-content">
