@@ -1,6 +1,6 @@
 # 0004: Notes, the in-character help page
 
-- **Status**: Draft
+- **Status**: Accepted (2026-12-12; the operator approved the topic list and layout)
 - **Date**: 2026-12-12
 - **Scope**: new Notes view and nav button, a notes YAML file + zod loader, `game.ts`
   unlock checks. No save change in v1.
@@ -102,6 +102,14 @@ and adds jokes freely, as long as every item on its list is still there.
 Later systems (equipment, retreat/knowledge, tomes) each add a topic with
 their own design doc.
 
+### Retired topics
+
+When a system is superseded (mechanical obsolescence), its topic moves to a
+separate **Retired** section at the bottom of the list instead of
+disappearing. It stays readable as a reference, and the move itself tells
+the player the game has moved on. Whether a retired topic also gets an
+updated note in the character's voice is up to the operator, per topic.
+
 ### Entry shape
 
 Every topic answers three questions, in this order, in any voice:
@@ -126,16 +134,25 @@ more than a sentence works against the first goal.
 
 ### UI
 
-- A list of topic buttons, each opening its page (Grimoire layout). Mobile
-  first, inside `ViewLayout`.
-- Nav: a notebook icon (lucide `NotebookPen`), placed in the scrolling nav
-  (PR #30).
+Grimoire layout (operator screenshots, 2026-12-12):
+
+- **Index**: full-width topic buttons stacked in a scrolling list, one
+  label each, under the usual resource header. Retired topics follow in
+  their own section.
+- **Topic page**: the topic's button stays at the top as its header, with
+  the text below it in the body font. Tapping the header returns to the
+  index (Grimoire's behaviour isn't confirmed; check on device).
+- Mobile first, inside `ViewLayout`, with the bottom fade.
+- **Nav**: placed directly after Journal. A ringed-notebook icon from the
+  same Lucide pack as Journal's `Book`: `Notebook`, `NotebookText` or
+  `NotebookTabs` (the operator picks).
 
 ## Alternatives considered
 
 | Option                     | Pros              | Cons                                            | Why not                                     |
 | -------------------------- | ----------------- | ----------------------------------------------- | ------------------------------------------- |
 | One topic per page         | Obvious mapping   | Misses cross-cutting questions (stacking, cues) | Kept only where a page is one concept       |
+| Delete retired topics      | Shorter list      | Loses the reference for players who used it     | Operator: keep them in a Retired section    |
 | Plain 2nd-person help      | Clearest          | Flat. Operator wants the voice                  | Operator decision 2026-12-12                |
 | Notes merged into Journal  | One place to read | Mixes story with how-to (against 0003)          | Players looking for help wade through story |
 | Hard-coded numbers in text | Simpler loader    | Goes stale with every balance pass              | Hard rule 3                                 |
@@ -156,14 +173,8 @@ no save is touched.
 
 ## Open questions
 
-- Does Notes replace the About (info) button, with About moving into
-  Settings, or sit beside it?
-- Concept topics (Grimoire) vs one topic per page: is the list above the
-  right cut?
+- Which ringed-notebook icon.
 - Should "Not losing everything" be available from the start, or open with
   Settings?
-- Should a topic ever be **retired or rewritten** when its system becomes
-  obsolete, the way the character's notes would move on (mechanical
-  obsolescence), or should it stay as a reference?
 - Should Notes have a running gag or framing device (marginalia,
   crossed-out lines), or be plain entries? That's a voice choice for the operator.

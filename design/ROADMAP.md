@@ -14,7 +14,7 @@ Decisions: [decisions/](decisions/README.md).
    `claude/confident-turing-rmxkhn`. Still needs a phone check of
    press-and-hold (iOS Safari, Android Chrome) and a look at every theme on
    the Pages preview.
-3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Draft. The
+3. **[0004](decisions/0004-notes-page.md) Notes (help page)**, Accepted; next is the skeleton. The
    character's own notes: snarky but useful, Grimoire-style topics revealed
    as systems unlock. The operator writes the text. It covers press-and-hold
    (0003 keeps it out of the story).
