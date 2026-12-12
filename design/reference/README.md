@@ -9,6 +9,7 @@ Each note covers what the game does well, what we adapt, and what we avoid.
 | [Antimatter Dimensions](antimatter-dimensions.md) | Open source (MIT), web              | Layered prestige, milestone previews, achievement multipliers  |
 | [Grimoire](grimoire.md)                           | Closed source, iOS                  | Closest in theme; operator supplies examples                   |
 | Cookie Clicker                                    | Closed, web                         | Heavenly chips as the model for the Knowledge tree             |
+| [Progress Knight](progress-knight.md)             | Open source (Unlicense), web        | Time-filled level bars; best level speeds up the next life     |
 | [NGU Idle](ngu-idle.md)                           | Closed; wiki at ngu-idle.fandom.com | Adventure mode, combat, items merged to level 100, set bonuses |
 
 Screenshots of closed-source games are not committed (the repo is public).

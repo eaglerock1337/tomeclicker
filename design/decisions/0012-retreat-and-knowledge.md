@@ -711,6 +711,27 @@ beats, not KP:
 flag. Area gates (10 completions) and zone gates (the first boss kill) now
 exist, so §1 needs restating.
 
+### 17. Operator responses to §16 (2026-12-12)
+
+- **Overflow: short and long runs should both pay**, as in NGU Idle, with
+  **each run length feeding a different system**. Overflow (B) is one way
+  for long runs to pay. What short runs feed is open. NGU's rebirth page
+  couldn't be read to verify how NGU does this: the wiki returned
+  HTTP 402.
+- **Hindsight is a meditation**, the first one, on OUTLINE's focus page.
+  It replaces "one level per area completed" (§16).
+- **Meditations level like Progress Knight's jobs**
+  ([reference](../reference/progress-knight.md)):
+  - time fills a bar, and each level needs more EXP
+  - **the max level reached before a retreat becomes a multiplier on how
+    fast it levels next run** (Progress Knight: 1 + best level ÷ 10)
+  - the same model applies later to the other meditations and to spells
+- **Hindsight's effect** (lowering level-cost growth toward its floor)
+  therefore scales with its meditation level. It needs a design doc of
+  its own for meditation, which also takes over the ROADMAP sketch.
+- **Extra capstone slots: probably achievements**, or something later.
+- **Area pacing (50 areas): to discuss later.**
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

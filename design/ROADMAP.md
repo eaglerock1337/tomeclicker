@@ -129,8 +129,9 @@ manipulation` on `html`/`body` instead. Delete the guard unless an
   Knight. Meditation becomes idle activities that each level up over time.
   Every retreat carries each activity's **max level reached** forward as a
   bonus (Progress Knight's max-level multiplier), so meditation gets faster
-  each run. The operator will provide the reference wiki; it then gets a
-  `design/reference/` page and a design doc.
+  each run. Source read: [reference](reference/progress-knight.md).
+  **Hindsight is the first meditation** (0012 §17): it lowers the
+  level-cost growth. Needs a design doc.
 - Achievements (operator sketch, 2026-12-12): each one grants its own small
   bonus, and some work as mini challenges (do X under constraint Y). They
   come in later, after retreats. AD's achievement rows are the obvious
