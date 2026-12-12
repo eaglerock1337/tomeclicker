@@ -45,7 +45,7 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
-      # Lowering a floor needs operator sign-off: the `coverage-drop` label.
+      # Lowering a floor fails unless overridden with the `coverage-drop` label.
       - name: Check coverage floors were not lowered
         if: github.event_name == 'pull_request'
         env:

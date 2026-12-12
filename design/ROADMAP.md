@@ -27,7 +27,7 @@ doc; this page just tracks them.
 - [x] `.svelte` files formatted and checked by Prettier (the Svelte plugin was never loaded)
 - [x] ESLint covers TypeScript and Svelte (typescript-eslint, eslint-plugin-svelte). Dead code it found is removed. 35 `any` warnings remain; don't add new ones.
 - [x] Coverage ratchet (operator, 2026-12-12): every PR keeps or raises coverage, and drops are allowed only with a stated reason (as with Vitest 5's stricter measurement: 79% of lines, was 87%). Floors in `vitest.config.ts` start at today's numbers and `npm run test:coverage` raises them automatically. If coverage stalls, make it the focus.
-- [x] CI enforces the ratchet: coverage below the floors fails, and lowering a floor fails unless the operator labels the PR `coverage-drop`. The pre-commit hook raises the floors on every commit.
+- [x] CI enforces the ratchet: coverage below the floors fails, and lowering a floor fails unless overridden with the `coverage-drop` label. The pre-commit hook raises the floors on every commit.
 - [ ] TypeScript 7, once SvelteKit and typescript-eslint support it
 
 ## Next
