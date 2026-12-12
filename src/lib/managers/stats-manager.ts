@@ -80,7 +80,7 @@ export class StatsManager {
 
 	/**
 	 * Get the current level of a specific stat
-	 * @param _stat - The stat to query (the cap is the same for every stat today)
+	 * @param stat - The stat to query
 	 */
 	getStatLevel(stat: keyof Stats): number {
 		return this.stats[stat];
@@ -153,7 +153,7 @@ export class StatsManager {
 
 	/**
 	 * Get the EXP required for the next level of a specific stat
-	 * @param _stat - The stat to query (the cap is the same for every stat today)
+	 * @param stat - The stat to query
 	 */
 	getStatExpRequired(
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -164,7 +164,7 @@ export class StatsManager {
 
 	/**
 	 * Get the character EXP cost to start studying a specific stat
-	 * @param _stat - The stat to query (the cap is the same for every stat today)
+	 * @param stat - The stat to query
 	 */
 	getStatStudyingCost(
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
