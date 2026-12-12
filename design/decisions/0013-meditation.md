@@ -130,6 +130,8 @@ What changed in this session's design (0012 §17–18):
 
 ### 7. Operator responses (2026-12-12)
 
+- **Name**: OUTLINE's "focus page" gets a better name, such as
+  "meditation room". The operator owns the final name.
 - **Unlock: probably the second retreat**, as OUTLINE says. The operator
   is open to moving it.
 - **Progress Knight's level scaling feels right**: `maxXp·(L+1)·1.01^L`

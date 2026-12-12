@@ -873,6 +873,25 @@ day it adds about +0.1 per day.
   later, a smart switcher that chooses an action based on the current EXP
   (0013 §7). These go on the §5 milestone ladder.
 
+### 24. OUTLINE reconciliation: active vs passive moves to AP (operator, 2026-12-12)
+
+- **Active vs passive belongs to the AP system, not KP.** AP gets **its
+  own upgrade tree**, AD-style, with an **active vs passive** split. It
+  buys multipliers and other upgrades (0006 §8).
+- **KP trees are organized around aspects of gameplay**, for example EXP
+  and levels, combat, adventure and gear. Whether §22's push/farm split
+  inside each pair survives this, or the pairs collapse into plain
+  aspect trees, is open.
+- **OUTLINE lines this supersedes:**
+  - "KP based on earned AP": KP comes from zones cleared, Renown and
+    overflow (§21–22)
+  - "respec may cost something": respec is free (§9)
+  - "KP gates the Tomes": reading is a Library action (§4)
+- **OUTLINE lines this confirms:**
+  - one idle action at first, with more slots from QoL milestones (§23,
+    0013 §3)
+  - the stats page and the per-stat rules (see 0006 §1)
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

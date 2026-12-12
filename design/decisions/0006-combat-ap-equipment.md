@@ -65,6 +65,20 @@ Facts from code (gamey-boi, 2026-12-12):
 - **AP must earn stat EXP at roughly 20–50× the Act I training rate**, or
   run 1 stalls. This is the most important number in this doc.
 
+**Stat rules from OUTLINE stand** (operator, 2026-12-12):
+
+| Stat         | Gives        | Actual value                 |
+| ------------ | ------------ | ---------------------------- |
+| Strength     | attack       | its level                    |
+| Agility      | attack speed | its level                    |
+| Willpower    | defense      | its level                    |
+| Endurance    | HP           | 5 × level (500 at level 100) |
+| Intelligence | mana         | 5 × level                    |
+| Wisdom       | mana regen   | level ÷ 4 per second         |
+
+OUTLINE's "first stat max 20 at character level 4" predates the run-1 cap
+of 5: the cap is now 5 × level, so 25 at level 5 (§1).
+
 ### 2. Gear registers
 
 | Layer     | Example items             | Feel                    |
@@ -193,6 +207,10 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   **keep a growing percentage**, so retreating hurts less and less.
 - **An AP upgrade page**, or a section of Upgrades, where AP buys run
   improvements and **unlocks abilities**. What exactly it buys is open.
+- **The AP upgrades form their own tree with an active vs passive split**,
+  AD-style (operator, 2026-12-12). It buys multipliers and other
+  upgrades. This takes the active/passive role off the KP trees (0012
+  §24).
   OUTLINE's "spend AP on stat EXP" is one candidate.
 
 ### 8a. Death and bosses (operator, 2026-12-12)
