@@ -1,3 +1,10 @@
+# [0.6.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.5.1...v0.6.0) (2026-12-12)
+
+### Features
+
+- **ui:** scale desktop text with the viewport, expand new upgrade categories ([6e6e903](https://github.com/eaglerock1337/tomeclicker/commit/6e6e903e88aed1b5eaed14219e349e87a709a950))
+- **ui:** zoom the 1920 layout up on larger desktops ([97df1d4](https://github.com/eaglerock1337/tomeclicker/commit/97df1d4af440b199f5feb853851f28cd33aa1443))
+
 ## [0.5.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.5.0...v0.5.1) (2026-12-12)
 
 ### Bug Fixes
