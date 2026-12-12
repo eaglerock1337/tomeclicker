@@ -1,5 +1,9 @@
 # ---------- Build ----------
-FROM node:20-alpine AS builder
+# Build on the runner's native platform: the output is static HTML/JS and is
+# identical for every target, so only the nginx stage needs to be per-arch.
+# Running npm under QEMU arm64 emulation intermittently dies with SIGILL and
+# hangs the job (v0.5.0 deploy, 2026-12-12).
+FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
