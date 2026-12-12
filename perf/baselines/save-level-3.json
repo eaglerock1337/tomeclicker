@@ -1,0 +1,72 @@
+{
+	"recordedAt": "2026-12-12T23:27:07.667Z",
+	"save": "save-level-3.json",
+	"durationS": 20,
+	"host": "vm (4x Intel(R) Xeon(R) Processor @ 2.10GHz)",
+	"runs": {
+		"cpu1x": {
+			"practice": {
+				"scriptMs": 126,
+				"layoutMs": 1,
+				"recalcStyleMs": 1,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 204,
+				"layoutMs": 6,
+				"recalcStyleMs": 1,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"stats": {
+				"scriptMs": 206,
+				"layoutMs": 6,
+				"recalcStyleMs": 9,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			}
+		},
+		"cpu4x": {
+			"practice": {
+				"scriptMs": 452,
+				"layoutMs": 4,
+				"recalcStyleMs": 4,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 809,
+				"layoutMs": 25,
+				"recalcStyleMs": 3,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"stats": {
+				"scriptMs": 828,
+				"layoutMs": 29,
+				"recalcStyleMs": 22,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			}
+		}
+	}
+}

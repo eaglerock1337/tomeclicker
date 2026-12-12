@@ -1,0 +1,52 @@
+{
+	"recordedAt": "2026-12-12T23:25:40.893Z",
+	"save": "save-level-2.json",
+	"durationS": 20,
+	"host": "vm (4x Intel(R) Xeon(R) Processor @ 2.10GHz)",
+	"runs": {
+		"cpu1x": {
+			"practice": {
+				"scriptMs": 138,
+				"layoutMs": 1,
+				"recalcStyleMs": 1,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 193,
+				"layoutMs": 3,
+				"recalcStyleMs": 1,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			}
+		},
+		"cpu4x": {
+			"practice": {
+				"scriptMs": 419,
+				"layoutMs": 4,
+				"recalcStyleMs": 1,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 642,
+				"layoutMs": 11,
+				"recalcStyleMs": 4,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			}
+		}
+	}
+}
