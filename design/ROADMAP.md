@@ -19,7 +19,7 @@ Decisions: [decisions/](decisions/README.md).
    as systems unlock. It covers press-and-hold (0003 keeps it out of the
    story). Steps:
    - **Skeleton PR** (agents): Notes view after Journal in the nav
-     (`NotebookTabs`), `src/lib/data/notes.yaml` + zod loader reusing the
+     (`NotebookTabs`), shown from level 2, `src/lib/data/notes.yaml` + zod loader reusing the
      story trigger types, `{placeholder}` numbers filled from config, the
      topic index and the Retired section. Placeholder text only, with tests
      for the loader, the triggers and the interpolation.
