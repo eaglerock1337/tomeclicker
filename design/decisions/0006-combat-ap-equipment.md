@@ -203,8 +203,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 ### 8. Adventure points (operator, 2026-12-12)
 
 - **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
-- **AP resets at retreat.** Over time a KP node or mastery lets the player
-  **keep a growing percentage**, so retreating hurts less and less.
+- **AP purchases don't reset at retreat** (operator, 2026-12-12, revising
+  the earlier "AP resets"). The AP tree carries over, and **the player
+  can choose to respec it**. Whether _unspent_ AP also carries over is
+  open. The earlier idea of keeping a growing percentage of AP only
+  matters if unspent AP resets.
 - **An AP upgrade page**, or a section of Upgrades, where AP buys run
   improvements and **unlocks abilities**. What exactly it buys is open.
 - **The AP upgrades form their own tree with an active vs passive split**,

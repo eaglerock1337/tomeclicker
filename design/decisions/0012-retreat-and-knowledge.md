@@ -892,6 +892,18 @@ day it adds about +0.1 per day.
     0013 §3)
   - the stats page and the per-stat rules (see 0006 §1)
 
+### 25. KP trees by type of gameplay (operator, 2026-12-12)
+
+- **KP categories are types of gameplay**, not a strict active vs passive
+  or push vs farm split. This revises §22's push/farm pairing. The six
+  trees (Scholar, Hermit, Vanguard, Bulwark, Pathfinder, Collector) can
+  stay as themes, with gamey-boi regrouping them by gameplay type. Some
+  will still suit short runs and others long runs.
+- **The active vs passive choice lives in the AP tree** (§24, 0006 §8),
+  which carries over across retreats and can be respecced.
+- **OUTLINE stays as a snapshot** of the original ideas and isn't edited.
+  The design docs supersede it, and the ROADMAP says so.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

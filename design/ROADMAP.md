@@ -4,6 +4,15 @@ What's next and what's later. Released versions are in
 [CHANGELOG.md](../CHANGELOG.md) (semantic-release). Vision: [OUTLINE.md](OUTLINE.md).
 Decisions: [decisions/](decisions/README.md).
 
+> **OUTLINE is a snapshot of the original ideas**, and it isn't kept up to
+> date (operator, 2026-12-12). Where it disagrees with a design doc, the
+> doc wins. Superseded so far:
+>
+> - KP from AP, a paid respec, and KP gating the Tomes (0012 §4, §9, §24)
+> - "one idle action, ever" (0013 §3)
+> - first stat max 20 at level 4 (0006 §1: the cap is 5 × level)
+> - the focus page becomes the meditation room (0013)
+
 ## Next
 
 1. **Health pass** (no design doc needed):
