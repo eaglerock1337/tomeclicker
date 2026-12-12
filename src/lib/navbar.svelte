@@ -25,6 +25,7 @@
 
     import { onMount, tick } from 'svelte';
     import type { Game } from '$lib/game';
+    import { createElasticScroll, type ElasticScrollApi } from '$lib/utils/elastic-scroll';
     import type { MenuView } from '$lib/types';
     import { ADVENTURE_STAT_REQUIREMENT } from '$lib/constants/game';
 
@@ -83,47 +84,35 @@
     }
     $: if (game && game.menu === pulsingGoal) pulsingGoal = null;
 
-    // The nav scrolls sideways instead of wrapping (more pages are coming). Edge fades
-    // show which side has hidden buttons; the current page is kept in view.
+    // The nav scrolls sideways instead of wrapping (more pages are coming), with
+    // iOS-style momentum and rubber band (utils/elastic-scroll). Edge fades show which
+    // side has hidden buttons; the current page is kept in view.
     let menu: HTMLDivElement;
+    let scroller: ElasticScrollApi | undefined;
     let moreLeft = false;
     let moreRight = false;
 
-    function updateEdges() {
-        if (!menu) return;
-        moreLeft = menu.scrollLeft > 1;
-        moreRight = menu.scrollWidth - menu.scrollLeft - menu.clientWidth > 1;
-    }
-
     onMount(() => {
-        updateEdges();
-        // Buttons appear as systems unlock and the viewport rotates; neither fires a scroll event
-        const observer = new ResizeObserver(updateEdges);
-        observer.observe(menu);
-        const mutations = new MutationObserver(updateEdges);
-        mutations.observe(menu, { childList: true });
-        return () => {
-            observer.disconnect();
-            mutations.disconnect();
-        };
+        scroller = createElasticScroll(menu, {
+            onEdges: (left, right) => {
+                moreLeft = left;
+                moreRight = right;
+            }
+        });
+        return () => scroller?.destroy();
     });
 
-    // Scroll only the nav row. scrollIntoView would also scroll every ancestor,
-    // which on iOS can shift the whole page
-    async function revealCurrent(_view: string) {
+    // Only when the page changes. `game` is invalidated on every tick, so keying this
+    // on `game` alone would keep yanking the nav back to the current button
+    let revealedMenu: string | undefined;
+    async function revealCurrent(view: string) {
+        if (view === revealedMenu) return;
+        revealedMenu = view;
         await tick();
         const button = menu?.querySelector<HTMLElement>('button.current');
-        if (!menu || !button) return;
-        const pad = 24; // keep the button clear of the edge fade
-        const left = button.offsetLeft; // .menu is positioned, so this is in scroll coordinates
-        const right = left + button.offsetWidth;
-        if (left - pad < menu.scrollLeft) {
-            menu.scrollTo({ left: left - pad, behavior: 'smooth' });
-        } else if (right + pad > menu.scrollLeft + menu.clientWidth) {
-            menu.scrollTo({ left: right + pad - menu.clientWidth, behavior: 'smooth' });
-        }
+        if (scroller && button) scroller.reveal(button);
     }
-    $: if (menu && game) revealCurrent(game.menu);
+    $: if (scroller && game) revealCurrent(game.menu);
 </script>
 
 <div class="navbar">
@@ -135,8 +124,8 @@
         class:more-left="{moreLeft}"
         class:more-right="{moreRight}"
         bind:this="{menu}"
-        on:scroll="{updateEdges}"
     >
+        <div class="track">
         <button
             class:current="{game.menu === 'practice'}"
             aria-current="{game.menu === 'practice' ? 'page' : undefined}"
@@ -239,6 +228,7 @@
             on:click="{() => game.menu = 'about'}">
             <p><Info size={24}/></p>
         </button>
+        </div>
     </div>
 </div>
 
@@ -257,28 +247,32 @@
         background-color: var(--bg);
         font-family: JetBrains Mono, monospace;
         font-weight: 400;
-        display: flex;
-        align-items: center;
-        flex-flow: row nowrap;
-        position: relative;
-        overflow-x: auto;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
+        /* Gestures are handled in JS (elastic-scroll): no native horizontal panning */
+        overflow: hidden;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
         /* Room above for the next-goal ring (up to 6px) so the scroller doesn't clip it */
         padding: 4px 0 0;
         transition: color 1s cubic-bezier(0,.5,0,1), background-color 1s cubic-bezier(0,.5,0,1);
     }
 
-    .menu::-webkit-scrollbar {
-        display: none;
+    /* The track is what moves. At least as wide as the nav so the spacers can centre it */
+    .track {
+        display: flex;
+        align-items: center;
+        flex-flow: row nowrap;
+        position: relative;
+        width: max-content;
+        min-width: 100%;
+        will-change: transform;
     }
 
-    /* Spacers at both ends: auto margins centre the row while it fits, and they shrink
-       to 6px of edge room once it overflows. justify-content: center would push
-       overflowing buttons past the left edge, and WebKit drops a scroller's end padding */
-    .menu::before,
-    .menu::after {
+    /* Spacers at both ends: auto margins centre the row while it fits, and give 6px
+       of edge room once it overflows */
+    .track::before,
+    .track::after {
         content: '';
         flex: 0 0 6px;
         margin: auto;

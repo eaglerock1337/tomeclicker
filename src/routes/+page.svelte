@@ -172,6 +172,13 @@
 				return;
 			}
 
+			// The nav handles its own gestures (elastic-scroll) and its touch-action
+			// already rules out double-tap zoom. Cancelling here would drop a quick
+			// second swipe or tap there
+			if (event.target instanceof Element && event.target.closest('.navbar')) {
+				return;
+			}
+
 			// Prevent double-tap zoom by checking time between taps
 			const currentTime = Date.now();
 			const timeDiff = currentTime - lastTouchTime;
