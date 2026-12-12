@@ -46,17 +46,21 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
 
 ## Decision
 
-### 1. When retreat becomes available (operator)
+### 1. When retreat becomes available (operator, 2026-12-12)
 
-- **Zones are gated only by difficulty.** No zone has an unlock flag. A
-  player who can survive it can enter it.
-- **The run's wall is the level cap.** Stats can't rise above 5 × the
-  level cap, so eventually the next zone is too hard. Mastery (items,
-  bestiary) lets a patient player push further, but not past the cap.
-- **Retreat unlocks inside adventure mode**, at the run's first wall.
-  STORY.md already has the beat: "I'm finally hitting roadblocks and can't
-  seem to progress further. It's time to retreat…". The exact unlock
-  condition is in §7 (pending).
+- **Zones are gated only by difficulty.** No zone has an unlock flag.
+- **Training only gets you so far.** Leveling and stat training from
+  clicking and studying slow to a crawl, so the player has to adventure to
+  reach the run's caps. Training alone can't realistically reach a
+  retreat.
+- **Retreat unlocks when the player reaches max adventure stats**, meaning
+  every stat at the run's stat cap (5 × level cap).
+- **Retreating is optional, and the run continues.** After the unlock the
+  player can keep going: farming gear, mastering items and zones, and
+  building KP (§3). They choose when to retreat.
+- Because retreat needs max stats, an accidental early retreat (at zone 1,
+  for 1 KP) can't happen. No separate guard is needed beyond a
+  confirmation.
 
 ### 2. What a retreat resets and keeps (operator)
 
@@ -74,36 +78,52 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
   nodes), all additive fields (0009). The reset itself is a game action,
   not a save migration.
 
-### 3. Knowledge points (operator)
+### 3. Knowledge points (operator, 2026-12-12)
 
-- **Early game**: **1 KP per retreat**, flat.
-- **Later**: KP scales with run depth, so deep runs pay more. That's a
-  scaling problem for later, recorded here so the reward formula has a
-  place to grow.
+- **A base award per retreat**, plus **overflow**: stat EXP earned beyond
+  the stat cap doesn't raise a stat. It stretches the KP the retreat
+  will pay instead.
+- So KP scales from the start. **A long run pays a couple of extra
+  points** and can unlock things sooner. A quick run still pays the base.
+- This also fixes the problem gamey-boi found with a flat 1 KP (§7):
+  pushing on after the unlock now earns something.
+- The exact formula is under discussion (Open questions).
 
 KP has two uses at once:
 
-1. **All-time KP earned** unlocks quality-of-life passively, like a
-   second kind of mastery. Spending KP never lowers it.
+1. **All-time KP earned** gives a **global multiplier**: the more KP ever
+   earned, the faster everything runs. Spending KP never lowers it.
 2. **Spent KP** buys nodes in the **knowledge tree** (§4).
 
-### 4. The knowledge tree (operator)
+### 4. The knowledge tree (operator, 2026-12-12)
 
 - A tree of bonuses bought with KP, in the spirit of Cookie Clicker's
   heavenly upgrades and AD's Time Studies.
-- **The first nodes are strong**, so the first retreats ramp power
-  noticeably. Later nodes cost more, and some nodes may cost more than
-  1 KP.
-- OUTLINE: early knowledge leans toward adventure bonuses. Later, KP
-  becomes a gate for reading the Tomes, and buys spells and meditations
-  (Act III).
+- **The first node is big enough that run 2 feels significantly faster**,
+  for example ×10 to all EXP or ×10 clicking. Later nodes cost more, and
+  some cost more than 1 KP.
+- **Upgrades don't carry over.** The tree is one of two ways to automate
+  them away. The other is retreat-count milestones (§5). For example, a
+  node could start each run with some upgrades owned, or unlock an
+  autobuyer early.
+- OUTLINE: later, KP gates reading the Tomes, and buys spells and
+  meditations (Act III).
 
-### 5. Retreat-count milestones: automating the early game (operator)
+### 5. Retreat-count milestones: QoL and automation (operator, 2026-12-12)
 
-After certain numbers of retreats, parts of the early game are skipped or
-automated, so the player replays them less and less. The operator's
-example is "after 5 retreats, you start at level 2". Later milestones
-start the player with some stats or skills already in place.
+**Quality of life and automation are keyed to retreat count.** This is
+what gradually automates away the early game, in the style of AD's
+eternity milestones. The operator's example is "after 5 retreats, you
+start at level 2". Later milestones start the player with some stats or
+skills already in place, and automate upgrades.
+
+**The three passive tracks:**
+
+| Track         | Drives                                                         |
+| ------------- | -------------------------------------------------------------- |
+| Retreat count | QoL, automation, the starting state (the milestone ladder, §7) |
+| All-time KP   | A global speed multiplier                                      |
+| Spent KP      | Tree nodes, including optional automation                      |
 
 ### 6. The retreat screen
 
@@ -147,6 +167,11 @@ Proposed fix:
   price higher levels in something other than EXP
 - either way, the replay part of each run then shrinks geometrically on
   its own
+
+**Operator's direction (2026-12-12)**: training slows to a crawl, and
+adventure drives leveling past that point. That is gamey-boi's "price
+higher levels in something other than EXP" option, applied as "training
+EXP alone stalls". The curve still needs sizing with the simulator.
 
 #### The tree: about 22 KP, ~15 affordable by level 20
 
@@ -213,7 +238,7 @@ mixed play. The replay part shrinks while the frontier stays flat.
   **+1 KP, once, for each zone's first boss kill**, which rewards pushing
   deep and raises the budget to about 25 KP.
 
-#### Keeping the passive systems apart
+#### Keeping the passive systems apart (superseded by §5's table)
 
 - **Retreat count** drives the start state and automation (the ladder).
 - **All-time KP** drives QoL and UI. At 1 KP per retreat the two tracks
@@ -242,19 +267,17 @@ simulator (ROADMAP item 5) to check run lengths across retreats. Tests:
 
 ## Open questions
 
-- **Level cost above L5 (blocker, §7)**: cut the growth to about 20× per
-  level, or price higher levels in something other than EXP? This
-  revisits 0002's "keep 1000× for now".
-- **The exact retreat unlock**. Gamey-boi suggests: the first retreat needs
-  the level cap plus the zone 3 boss; after that, the level cap alone.
-  OUTLINE said "2nd or 3rd zone".
-- **KP from first boss kills** (+1 each, once), to reward deep pushes?
-- **Do all upgrades reset**, or can tree nodes carry some over?
-- **A minimum before retreating**, so a player can't retreat at zone 1 by
-  accident, or just a confirmation?
-- **OUTLINE vs now**: OUTLINE scales KP by AP. The operator says a flat 1
-  for now. OUTLINE's "base AP scale from total KP" fits the all-time-KP
-  track.
+- **How KP is earned (under discussion)**:
+  - the base award
+  - the overflow conversion's shape and cap
+  - whether first boss kills also pay
+- **The global multiplier from all-time KP**: how big it is, and how it
+  stacks with achievements and the bestiary (0007). Three global
+  multipliers compound.
+- **The level curve**: how hard training stalls, and where adventure
+  takes over. To be sized with the simulator (ROADMAP item 5).
+- **OUTLINE vs now**: OUTLINE scales KP by AP. Overflow stat EXP is
+  close, since AP buys stat EXP.
 - **Quest progress across retreats** (0008).
 - **Big numbers**: at 1000× per level, L20 costs about 1e57 (ROADMAP item
   9).
