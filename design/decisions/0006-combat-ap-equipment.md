@@ -120,15 +120,16 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **The number of times an item has dropped sets its level ceiling**, up
   to 100. This persists through retreats.
 - **Item EXP raises the item's level** up to that ceiling, and with it the
-  item's stats. Item EXP comes from AP or from a separate item currency,
-  for example a drop like NGU's boosts. Which one is still open.
+  item's stats. **Equipped items earn item EXP** from fighting (operator).
+- **Stats are fixed per item**: no random rolls. An item is a name, a
+  level and a ceiling.
 - **A maxed item is about ×2 to ×10 as strong as at level 0.** NGU uses ×2
   ([reference](../reference/ngu-idle.md): "Level 100 doubles the item's
   level-0 stats"). The operator leans higher; the sim decides.
 - **After a retreat the item has to drop again** before it can be equipped,
-  but its ceiling is kept. The operator said "you don't need to find the
-  item to be able to level it up", so item EXP may be spendable on an item
-  that hasn't dropped yet this run (open question).
+  but its ceiling is kept. Since item EXP is earned only while an item is
+  equipped, whether an item's level (not just its ceiling) survives a
+  retreat is open.
 - This **replaces the "~100 copies" mastery in §3** with a concrete
   mechanic. Whether the **slot bonus** from §3 survives alongside it is an
   open question.
@@ -142,13 +143,16 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Equipment slots**: head, chest, legs, feet, weapon, offhand, plus
   **1 amulet and 1 ring** to start.
 - **More jewelry slots unlock over time**, up to about **10–12 rings** and
-  **3–4 amulets**.
+  **3–4 amulets**. **Achievements unlock the extra slots** (operator),
+  which gates when each one arrives.
 
 ### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
 
 - **Rare, special items**, much more powerful than regular gear.
-- **Max level about 1,000, reached by drop count alone**: one level per
-  drop, so maxing a piece takes about 1,000 drops.
+- **Max level about 1,000, reached by drops.** **A drop adds its own level
+  to the ceiling**: a level-1 drop adds 1, a level-5 drop adds 5. Later
+  zones drop higher-level jewelry, so 1,000 is reachable without 1,000
+  literal drops.
 - **A maxed piece is about ×10** its level-1 power.
 - Whether item EXP plays any part in jewelry is open.
 - Upgrades, for example tree nodes or milestones, can **raise the jewelry
@@ -157,18 +161,21 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 ### 8. Adventure points (operator, 2026-12-12)
 
 - **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
-- AP may be the source of **item EXP** (§5).
+- **AP resets at retreat.** Over time a KP node or mastery lets the player
+  **keep a growing percentage**, so retreating hurts less and less.
 - **An AP upgrade page**, or a section of Upgrades, where AP buys run
   improvements and **unlocks abilities**. What exactly it buys is open.
   OUTLINE's "spend AP on stat EXP" is one candidate.
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
-- **Losing a fight sends the player back** to the previous zone (or the
-  previous area within the zone). Idle farming continues there, so a loss
-  costs progress, not the session.
-- **Bosses can be farmed, behind a cooldown timer.** An alternative or
-  addition: **kill N random enemies to summon the boss** right away.
+- **Losing a fight costs position only.** The player goes back to the
+  previous zone or area, and **keeps every drop** earned so far. Idle
+  farming continues there.
+- **Bosses respawn on a cooldown.** While it runs, the player can
+  **wait on the boss** (idle) or **fight other enemies for EXP and drops**
+  and switch back when it's ready. An "auto-return to the boss when ready"
+  option is the natural QoL for this.
 
 ### 9. Combat and pacing
 

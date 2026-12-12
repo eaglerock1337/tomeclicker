@@ -90,7 +90,12 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
 - The exact formula waits on the tree's design (operator, 2026-12-12).
   Overflow only has to **scale KP to fit what the tree costs**. Cookie
   Clicker's heavenly chips are the model for the shape: a couple at first,
-  then far more as runs grow.
+  then far more as runs grow. Verified on the Cookie Clicker wiki
+  (Ascension page): each ascension grants the cube root of all-time
+  cookies baked, in trillions, minus the prestige already held. Each
+  prestige level gives +1% CpS, additively. Heavenly chips are earned 1:1
+  with prestige levels and spent on permanent upgrades.
+- **The first retreat pays about 2 KP** (operator).
 
 KP has two uses at once:
 
@@ -116,17 +121,24 @@ KP has two uses at once:
 
 - **About six pages**, each its own tree with **its own root**. Each page
   is a style of play, so the player picks a specialization and the tree is
-  a real decision tree.
+  a real decision tree. The operator's first idea is **one page per stat**,
+  but there may need to be other categories, such as EXP boosts. Gamey-boi
+  is drafting options.
+- **Magic adds more pages** once it unlocks (Act III).
 - **Nodes have levels.** Early nodes cost **1 KP per level** for about
   **10 levels**.
 - **Buying the first level of a node unlocks the nodes after it.** After
   that the player chooses where to put further points: deepen this node or
   branch out.
-- **Every node needs at least one level** to open what comes after it, so
-  each tree has some forced picks along its path.
+- **Every node on the path needs at least one level** to open what comes
+  after it, and deeper nodes cost more KP. Going deep means investing down
+  the path, which encourages specialization. A multi-level node needs only
+  its first level to count.
 - The trees are also how the player gets **special, powerful upgrades**.
-- **Respec is free**, but the player **chooses it before retreating**. The
-  new allocation applies from the next run.
+- **Respec is always free**, but the player **chooses it before
+  retreating**. The new allocation applies from the next run.
+- **Late game: saved tree loadouts.** The player saves and loads
+  allocations for different kinds of play, applied at the next retreat.
 
 ### 5. Retreat-count milestones: QoL and automation (operator, 2026-12-12)
 
