@@ -68,16 +68,16 @@ hands" gets revised to fit. The operator owns the text.
 
 ### 3. Adventure zone ladder
 
-| #   | Zone                 | Register                 | Notes                                      |
-| --- | -------------------- | ------------------------ | ------------------------------------------ |
-| 1   | The Subway           | Satire                   | Pair 1. Boss: giant Penn Station sewer rat |
-| 2   | NJ Transit           | Satire                   | Pair 1                                     |
-| 3   | Interstate rest stop | Satire, first glimpses   | Pair 2. Glimpses begin in zone 3 or 4      |
-| 4   | State park           | Satire, glimpses         | Pair 2                                     |
-| 5   | The Mountains        | Turning point            | Special zone; first clear: map piece 1     |
-| 6–7 | _open_               | Serious, magical, snarky | Pair 3                                     |
-| 8–9 | _open_               | Serious, magical, snarky | Pair 4                                     |
-| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2     |
+| #   | Zone                 | Register                 | Notes                                                               |
+| --- | -------------------- | ------------------------ | ------------------------------------------------------------------- |
+| 1   | The Subway           | Satire                   | Pair 1. Boss: giant Penn Station sewer rat                          |
+| 2   | NJ Transit           | Satire                   | Pair 1                                                              |
+| 3   | Interstate rest stop | Satire, first glimpses   | Pair 2. Glimpses begin in zone 3 or 4                               |
+| 4   | State park           | Satire, glimpses         | Pair 2                                                              |
+| 5   | The Mountains        | Turning point            | Special zone; first clear: map piece 1. Boss pencilled in: the Yeti |
+| 6–7 | _open_               | Serious, magical, snarky | Pair 3                                                              |
+| 8–9 | _open_               | Serious, magical, snarky | Pair 4                                                              |
+| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2                              |
 
 **Zone layout: pairs and special zones** (operator, 2026-12-13):
 
@@ -129,6 +129,35 @@ later learn and use in their loadout.
   one.
 - Other golems, such as Shock and Rainbow, are candidates for glimpses or
   quest elites.
+- **Zone 5's boss is a glimpse you fight** (operator, 2026-12-13, a
+  direction, not final): a mythical creature that casts a basic spell.
+  The player never learns what it is; it is their first real look at
+  magic. A wizard boss was considered and set aside.
+  - **Pencilled in: the Yeti** (operator, 2026-12-13). It fits the
+    mountains, is just funny enough to close out the satire, and starts
+    the turn by throwing ice shards, a basic ice spell.
+  - **The Yeti's moveset is the five attack spells of the Tome of Frost
+    Magic, Tome 10** (operator, 2026-12-13), as `tomes-2.0.yaml` lists
+    them:
+
+    | Ch. | Spell          | Form       | Range       |
+    | --- | -------------- | ---------- | ----------- |
+    | 3   | Freezing Touch | touch      | melee       |
+    | 4   | Ice Ball       | object     | short-range |
+    | 5   | Ice Blast      | projectile | short-range |
+    | 6   | Ice Shards     | projectile | long-range  |
+    | 7   | Freeze Spray   | object     | area        |
+
+    They are its attacks in the range combat of 0006 §9.
+
+  - **How casting works** (operator, 2026-12-13, context for the Tomes):
+    every spell starts as an **orb** of raw mana of its element, for
+    example a Frost Orb (Tome 1 ch. 7, Tome 10 ch. 2). The attack spells
+    transform the orb: **Ice Ball** throws it whole, and **Ice Blast**
+    bursts it like a grenade into short-range shrapnel. So **multipliers
+    on an orb also multiply every spell made from it**, one more way for
+    multipliers to compound. A glimpse of the Yeti can show it forming
+    the orb before it throws.
 - Glimpses grow more frequent along the way: from a rare background event
   in adventure, to a bestiary entry ("Unidentified. Possibly a
   hallucination."), to open magic in Quest 1.
