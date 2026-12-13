@@ -78,18 +78,6 @@ Each entry gives:
 - **Workaround**: what the code does instead of changing the save.
 - **Migration fix**: what the migration would change.
 
-### 1. No versioned migration pipeline
-
-- **Where**: `src/lib/managers/save-manager.ts` (`CURRENT_VERSION`,
-  `importSave`) and `src/lib/game.ts` (`loadFromGameState`).
-- **Workaround**: `CURRENT_VERSION` is hardcoded to `'0.2.0'` and never read
-  back on load. Instead of stepping through versions, `loadFromGameState`
-  fills in missing fields with defaults (`||`/`??`) and merges upgrades and
-  actions by id.
-- **Migration fix**: a schema version number, plus an ordered list of
-  `vN → vN+1` steps run on load. Each step gets a fixture save and a test.
-  Keep a backup of the pre-migration save (see ROADMAP).
-
 ### 2. Legacy stat names aliased inline
 
 - **Where**: `src/lib/game.ts`, `loadFromGameState` (the `migratedStats`
@@ -101,15 +89,6 @@ Each entry gives:
   stat and the magic one.
 - **Migration fix**: rename the keys once, in a versioned step. Then delete
   the aliasing, the casts and the ambiguity.
-
-### 3. Falsy defaults treat 0 as missing
-
-- **Where**: `src/lib/game.ts`, `loadFromGameState` (`state.level || 1`,
-  `state.critDamage || 1.5`, and similar).
-- **Workaround**: `||` stands in for a schema with required fields. Today
-  that's harmless, because none of these fields is legitimately 0.
-- **Migration fix**: with versioned saves the fields are always present.
-  Drop the defaults, or switch to `??`.
 
 ### 4. Notes have no read/unread state
 

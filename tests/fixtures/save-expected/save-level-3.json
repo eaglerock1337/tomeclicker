@@ -1,0 +1,158 @@
+{
+	"name": "A Stranger",
+	"level": 3,
+	"exp": 1966066.2999999998,
+	"lifetimeExp": 29365627.3,
+	"stats": {
+		"strength": 1,
+		"agility": 1,
+		"willpower": 0,
+		"endurance": 0,
+		"intelligence": 0,
+		"wisdom": 0,
+		"strengthExp": 25,
+		"agilityExp": 50,
+		"willpowerExp": 75,
+		"enduranceExp": 0,
+		"intelligenceExp": 0,
+		"wisdomExp": 0
+	},
+	"upgrades": {
+		"click-power": 32,
+		"critical-clicks": 25,
+		"devastating-click": 23,
+		"click-mastery": 9,
+		"research-power": 23,
+		"research-speed": 18,
+		"focus-flow": 21,
+		"intense-thoughts": 0,
+		"research-mastery": 0,
+		"studying-power": 0,
+		"studying-speed": 0,
+		"studying-efficiency": 0,
+		"perfect-form": 0,
+		"devastating-studying": 0,
+		"studying-mastery": 0,
+		"discipline": 3,
+		"breakthrough": 0,
+		"settled-mind": 0
+	},
+	"studyingActions": {
+		"study-research": {
+			"progress": 0,
+			"isActive": false,
+			"lastUpdate": 1797116759962,
+			"duration": 13199
+		},
+		"study-athletics": {
+			"progress": 0,
+			"isActive": false,
+			"lastUpdate": 1797116821809,
+			"duration": 15000
+		},
+		"study-kinetics": {
+			"progress": 0,
+			"isActive": false,
+			"lastUpdate": 1797116921784,
+			"duration": 15000
+		},
+		"study-selfdefense": {
+			"progress": 0.5805333333333332,
+			"isActive": true,
+			"lastUpdate": 1797116975629,
+			"duration": 15000
+		},
+		"study-fitness": {
+			"progress": 0,
+			"isActive": false,
+			"lastUpdate": 1797115326029,
+			"duration": 15000
+		}
+	},
+	"meditationActions": {
+		"disassociate": {
+			"progress": 0,
+			"isActive": false,
+			"lastUpdate": 1797115326029,
+			"duration": 30000
+		}
+	},
+	"story": {
+		"entryStates": [
+			{
+				"id": "ch1-awakening",
+				"unlocked": true,
+				"acknowledged": true,
+				"timestamp": 1797115335863
+			},
+			{
+				"id": "ch1-discipline",
+				"unlocked": true,
+				"acknowledged": true,
+				"timestamp": 1797115658853
+			},
+			{
+				"id": "ch1-level2",
+				"unlocked": true,
+				"acknowledged": true,
+				"timestamp": 1797115460997
+			},
+			{
+				"id": "ch1-level3",
+				"unlocked": true,
+				"acknowledged": true,
+				"timestamp": 1797116621889
+			},
+			{
+				"id": "ch1-first-stat",
+				"unlocked": true,
+				"acknowledged": false,
+				"timestamp": 1797116805099
+			},
+			{
+				"id": "ch1-breakthrough",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch1-settled-mind",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch1-level4",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch1-stats-unlocked",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch1-name-set",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch2-adventure-unlock",
+				"unlocked": false,
+				"acknowledged": false
+			}
+		]
+	},
+	"flags": {
+		"adventureModeUnlocked": false,
+		"adventureUnlockAttempted": false,
+		"meditationUnlocked": false,
+		"nameChangeUnlocked": false,
+		"nameChanged": false
+	},
+	"derived": {
+		"clickMultiplier": 38280,
+		"idleExpRate": 8000,
+		"critChance": 0.125,
+		"critDamage": 0.96,
+		"studyingCritChance": 0
+	}
+}
