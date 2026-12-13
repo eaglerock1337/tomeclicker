@@ -41,14 +41,18 @@ quests. Records unlock in tiers by defeat count:
 
 | Defeats | Unlocks                                       |
 | ------- | --------------------------------------------- |
+| 0, seen | Face only, perhaps the name (operator)        |
 | 1       | Name, short description                       |
 | 10      | Basic stats, the mid-level snark note         |
 | 100     | Full stats, full info (a **complete** record) |
 
-- **First encounter** (operator, 2026-12-13): a creature's entry is
-  added when the player completes a run in which they defeated it, along
-  with a guaranteed item (0006 §4). Dying in that run defers both to the
-  next completed run.
+- **Seen, then defeated** (operator, 2026-12-13):
+  - **Seen**: the first time a creature appears, its entry shows only a
+    glimpse: its face, and perhaps its name (open). No other details.
+  - **First defeat**: the entry gets its first blurb (the table's
+    1-defeat row) and the player gets a guaranteed item (0006 §4). Both
+    are banked when the run completes; dying in that run defers them to
+    the next completed run.
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
