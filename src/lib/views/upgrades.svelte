@@ -488,8 +488,9 @@
 							<div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>
 						</div>
 					</div>
-				{:else if categoryUpgrades.length > 0 && !isCategoryDone(categoryUpgrades, config.showOwned)}
-					<!-- A finished category drops out like a maxed card; "Show owned" brings it back -->
+				{:else if categoryUpgrades.length > 0 && (!isCategoryDone(categoryUpgrades, config.showOwned) || previewUpgrades.some((u) => u.category === category))}
+					<!-- A finished category drops out like a maxed card; "Show owned" brings it back.
+					     It stays while the next level adds to it, so its previews still show -->
 					<div class="category-section">
 						<button
 							class="category-header"
