@@ -60,6 +60,18 @@ The character's notes to himself on how each system works
 - [x] The operator writes the topics (Act I done)
 - [ ] "New note" cue
 
+### Then: save tidy-up (small PR after Notes)
+
+- [ ] Settings: the save card shows only the last-saved time and
+      Export/Import. Version, migrations and storage keys go behind a
+      "Save details" toggle, which opens on its own if a save failed.
+- [ ] Guard against two open tabs: only one tab autosaves, and the other
+      says the game is open elsewhere. Two tabs in one browser overwrote each
+      other's saves (operator, 2026-12-13).
+- [ ] Journey EXP: a saved counter of EXP earned this journey, reset on
+      retreat, so it is already counting when retreat ships
+      ([0012](decisions/0012-retreat-and-knowledge.md) §28).
+
 ## 4. Adventure 📝 Designing
 
 Zones, combat, gear and adventure points, which carry the player from level 5
@@ -76,9 +88,6 @@ to the first retreat.
 - [ ] Meditation, at the first or second retreat ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
 - [ ] Number display setting: suffixes, scientific, engineering
-- [ ] Guard against two open tabs: only one tab autosaves, and the other
-      says the game is open elsewhere. Two tabs in one browser overwrote each
-      other's saves (operator, 2026-12-13).
 
 ## Later
 
