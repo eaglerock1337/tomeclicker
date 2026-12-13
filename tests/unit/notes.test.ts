@@ -113,3 +113,46 @@ describe('notes placeholders', () => {
 		}
 	});
 });
+
+describe('notes unread badge (0004)', () => {
+	const visibleIds = (game: ReturnType<typeof createGameAtLevel>) =>
+		game.getNotesActs().flatMap((a) => a.topics.map((t) => t.id));
+
+	it('counts every unlocked topic until it is opened', () => {
+		const game = createGameAtLevel(3);
+		const ids = visibleIds(game);
+		expect(ids.length).toBeGreaterThan(0);
+		expect(game.getUnreadNotesCount()).toBe(ids.length);
+
+		game.markNoteSeen(ids[0]);
+		expect(game.isNoteSeen(ids[0])).toBe(true);
+		expect(game.getUnreadNotesCount()).toBe(ids.length - 1);
+	});
+
+	it('marks a topic once, however often it is opened', () => {
+		const game = createGameAtLevel(3);
+		const [id] = visibleIds(game);
+		game.markNoteSeen(id);
+		game.markNoteSeen(id);
+		expect(game.seenNotes).toEqual([id]);
+	});
+
+	it('counts a newly unlocked topic as unread', () => {
+		const game = createGameAtLevel(3);
+		for (const id of visibleIds(game)) game.markNoteSeen(id);
+		expect(game.getUnreadNotesCount()).toBe(0);
+
+		game.level = 4;
+		expect(game.getUnreadNotesCount()).toBe(visibleIds(game).length - game.seenNotes.length);
+		expect(game.getUnreadNotesCount()).toBeGreaterThan(0);
+	});
+
+	it('keeps opened topics across a save and load', () => {
+		const game = createGameAtLevel(3);
+		const [id] = visibleIds(game);
+		game.markNoteSeen(id);
+		const loaded = createGameAtLevel(1);
+		expect(loaded.importSave(game.exportSave()).success).toBe(true);
+		expect(loaded.isNoteSeen(id)).toBe(true);
+	});
+});

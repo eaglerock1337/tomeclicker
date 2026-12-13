@@ -129,7 +129,7 @@ export class Game {
 	public nameChanged: boolean;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
 	public playTimeMs: number;
-	/** Ids of Notes topics the player has seen. Persisted; the Notes page comes later (0004). */
+	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
 	public seenNotes: string[];
 
 	// Managers
@@ -396,6 +396,27 @@ export class Game {
 	 */
 	getNotesActs(): NoteAct[] {
 		return this.notesManager.getVisibleActs();
+	}
+
+	/** Unlocked Notes topics the player hasn't opened yet: the Notes badge, like the Journal's */
+	getUnreadNotesCount(): number {
+		const seen = new Set(this.seenNotes);
+		let count = 0;
+		for (const act of this.getNotesActs()) {
+			for (const topic of act.topics) if (!seen.has(topic.id)) count++;
+		}
+		return count;
+	}
+
+	isNoteSeen(topicId: string): boolean {
+		return this.seenNotes.includes(topicId);
+	}
+
+	/** Marks a topic as read when the player opens it */
+	markNoteSeen(topicId: string): void {
+		if (this.seenNotes.includes(topicId)) return;
+		this.seenNotes.push(topicId);
+		this.autoSave();
 	}
 
 	/**

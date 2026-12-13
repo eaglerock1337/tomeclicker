@@ -32,7 +32,7 @@ only hints, while **Notes** explains how things work.
   never final text (hard rule 4 applies in spirit).
 - Non-goal: tutorials, popups or forced reading. Notes is a reference that
   the player opens when they want it.
-- Non-goal: an unread "new note" badge in v1, because it needs saved state
+- Goal (added 2026-12-13): an unread "new note" badge, like the Journal's
   (see Rollout).
 
 ## Prior art
@@ -233,8 +233,11 @@ Grimoire layout (operator screenshots, 2026-12-12):
    test, not at runtime).
 2. **Content**: the operator writes the topics. An agent checks each one
    against its "must cover" list and against current numbers.
-3. **Later**: a blue "new note" cue. It needs `seenNotes` persisted, so it
-   joins the batched migration ([SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md)).
+3. **"New note" cue** (operator, 2026-12-13): works like the Journal. The
+   Notes nav button shows a blue count of unlocked topics not yet opened,
+   and an unread topic header has a blue ring until it is opened. Opening a
+   topic records it in `seenNotes`, which the 2.0 save already reserved, so
+   no save change was needed.
 
 Verify on the Pages preview at phone width. Roll back by reverting the PR;
 no save is touched.
