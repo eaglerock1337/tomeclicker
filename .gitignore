@@ -21,3 +21,6 @@ node_modules
 
 # Perf harness output (perf/baselines/*.json are committed)
 /perf/latest.json
+
+# Balance sim output (npm run sim)
+/sim-report
