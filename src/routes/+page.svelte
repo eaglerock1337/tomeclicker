@@ -8,9 +8,11 @@
 	import Navbar from '#lib/navbar.svelte';
 	import View from '#lib/view.svelte';
 	import StoryModal from '#lib/components/StoryModal.svelte';
+	import TabLockOverlay from '#lib/components/TabLockOverlay.svelte';
 
 	import type { StoryEntry } from '#lib/managers/story-manager.ts';
 	import { applyDesktopZoom, computeDesktopZoom } from '#lib/utils/desktop-zoom.ts';
+	import { createTabLock, type TabLock, type TabLockState } from '#lib/utils/tab-lock.ts';
 
 	import '../app.css';
 	import '#lib/styles/themes.css';
@@ -21,6 +23,10 @@
 
 	// Game values
 	let game: Game;
+
+	// Only one tab plays and saves (utils/tab-lock.ts). A blocked tab is read-only.
+	let tabLock: TabLock | undefined;
+	let tabState: TabLockState = 'pending';
 
 	// Story modal queue
 	let storyQueue: StoryEntry[] = [];
@@ -123,6 +129,11 @@
 		}
 		game = new Game();
 
+		// Nothing writes until this tab holds the lock; the lock's first answer
+		// (below) lifts the pause. Config pauses too, since it shares the origin.
+		game.setSavePaused(true);
+		config.writesPaused = true;
+
 		// Expose game to console for debugging (development only)
 		if (import.meta.env.DEV) {
 			(window as any).game = game;
@@ -140,27 +151,46 @@
 			checkStoryUnlocks();
 		});
 
-		// Load saved data
-		setTimeout(() => {
-			if (game) {
-				const loadedFromLocalStorage = game.loadFromLocalStorage();
-				if (!loadedFromLocalStorage) {
-					game.loadFromCookies();
-				}
-				game = game; // Force reactivity
+		let loadedOnce = false;
+		const loadSave = () => {
+			const loadedFromLocalStorage = game.loadFromLocalStorage();
+			if (!loadedFromLocalStorage) {
+				game.loadFromCookies();
 			}
-		}, 100);
+			loadedOnce = true;
+			game = game; // Force reactivity
+		};
+
+		tabLock = createTabLock((state) => {
+			tabState = state;
+			const writer = state === 'active';
+			game.setSavePaused(!writer);
+			config.writesPaused = !writer;
+			if (writer) {
+				// This tab's memory may be stale, since another tab saved since it
+				// loaded; take what is stored before the first tick or save
+				config.loadFromLocalStorage();
+				config = config; // Force reactivity (and the config save below)
+				loadSave();
+			} else if (state === 'blocked' && !loadedOnce) {
+				// Read-only view of the stored save behind the overlay
+				loadSave();
+			}
+		});
+
+		// Load saved data
+		setTimeout(() => tabLock?.start(), 100);
 
 		// Set up autosave every 15 seconds
 		const autosaveInterval = setInterval(() => {
-			if (game) {
+			if (game && tabLock?.canWrite) {
 				game.autoSave();
 			}
 		}, 15000);
 
 		// Set up idle action updates every 100ms
 		const idleUpdateInterval = setInterval(() => {
-			if (game) {
+			if (game && tabLock?.canWrite) {
 				game.updateIdleActions();
 				game = game; // Force Svelte reactivity
 
@@ -213,32 +243,40 @@
 </svelte:head>
 
 <div class="app {theme}">
-	{#if game}
-		{#if game.showHeader()}
-			<Header {game} />
+	<!-- display: contents keeps the flex layout; inert takes the game out of reach of
+	     keyboard and screen readers while another tab owns the save -->
+	<div class="game-layer" inert={tabState === 'blocked'}>
+		{#if game}
+			{#if game.showHeader()}
+				<Header {game} />
+			{/if}
+			<main class="main-content">
+				<View bind:game bind:config />
+			</main>
+			{#if game.showMenu()}
+				<footer class="footer">
+					<Navbar bind:game />
+				</footer>
+			{/if}
+		{:else}
+			<div class="loading">
+				<h1>Loading TomeClicker...</h1>
+			</div>
 		{/if}
-		<main class="main-content">
-			<View bind:game bind:config />
-		</main>
-		{#if game.showMenu()}
-			<footer class="footer">
-				<Navbar bind:game />
-			</footer>
-		{/if}
-	{:else}
-		<div class="loading">
-			<h1>Loading TomeClicker...</h1>
-		</div>
-	{/if}
 
-	<!-- Story Modal (overlays everything) -->
-	{#if currentStory && game}
-		<StoryModal entry={currentStory} playerName={game.name} onAcknowledge={handleStoryDismiss} />
-	{:else}
-		<!-- Debug: Modal not showing -->
-		<div style="display: none;">
-			currentStory: {currentStory ? 'SET' : 'NULL'}, game: {game ? 'SET' : 'NULL'}
-		</div>
+		<!-- Story Modal (overlays everything) -->
+		{#if currentStory && game}
+			<StoryModal entry={currentStory} playerName={game.name} onAcknowledge={handleStoryDismiss} />
+		{:else}
+			<!-- Debug: Modal not showing -->
+			<div style="display: none;">
+				currentStory: {currentStory ? 'SET' : 'NULL'}, game: {game ? 'SET' : 'NULL'}
+			</div>
+		{/if}
+	</div>
+
+	{#if tabState === 'blocked'}
+		<TabLockOverlay />
 	{/if}
 </div>
 
@@ -284,6 +322,10 @@
 		overflow: hidden;
 		/* Prevent overscroll/rubber-band effect */
 		overscroll-behavior: none;
+	}
+
+	.game-layer {
+		display: contents;
 	}
 
 	.main-content {

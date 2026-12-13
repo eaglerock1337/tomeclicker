@@ -38,6 +38,9 @@ export class Config {
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
 
+	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
+	public writesPaused: boolean = false;
+
 	/** Seen-flags for UI tips. Reset by hard reset and "Show tips again". */
 	public hints: HintsState = { ...DEFAULT_HINTS };
 
@@ -57,7 +60,7 @@ export class Config {
 		this.tapToBuy = fresh.tapToBuy;
 		this.showOwned = fresh.showOwned;
 		this.hints = fresh.hints;
-		if (typeof localStorage === 'undefined') return;
+		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
 			localStorage.removeItem('tomeclicker_config');
 		} catch (error) {
@@ -150,7 +153,7 @@ export class Config {
 	 * Saves current config to browser localStorage
 	 */
 	saveToLocalStorage(): void {
-		if (typeof localStorage === 'undefined') return;
+		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
 			const configData = {
 				theme: this.theme,

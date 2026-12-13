@@ -1535,7 +1535,7 @@ export class Game {
 	saveToLocalStorage(): void {
 		const result = this.saveManager.saveToStorage();
 		this.recordSaveResult(result);
-		if (!result.success) {
+		if (!result.success && !result.skipped) {
 			console.error('Failed to save to localStorage:', result.error);
 		}
 	}
@@ -1588,7 +1588,16 @@ export class Game {
 	 */
 	public lastSaveError: string | null = null;
 
-	private recordSaveResult(result: { success: boolean; error?: string }): void {
+	/**
+	 * Pauses or resumes every write to storage while another tab owns the save
+	 * (utils/tab-lock.ts). The caller reloads the save before resuming.
+	 */
+	setSavePaused(paused: boolean): void {
+		this.saveManager.setWritesPaused(paused);
+	}
+
+	private recordSaveResult(result: { success: boolean; error?: string; skipped?: boolean }): void {
+		if (result.skipped) return;
 		if (result.success) this.lastSaveError = null;
 		else if (!this.saveManager.getProblem()) this.lastSaveError = result.error ?? 'Failed to save';
 	}
