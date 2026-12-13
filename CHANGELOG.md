@@ -1,3 +1,9 @@
+## [0.10.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.1...v0.10.2) (2026-12-13)
+
+### Bug Fixes
+
+- **ui:** say exp on discipline, breakthrough and level up cards, character exp in details ([fca850d](https://github.com/eaglerock1337/tomeclicker/commit/fca850da289d59754f97db06e570ef46193ef411))
+
 ## [0.10.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.0...v0.10.1) (2026-12-13)
 
 ### Bug Fixes
