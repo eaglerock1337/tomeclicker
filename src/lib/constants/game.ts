@@ -62,6 +62,9 @@ export const LEVEL_COST_MULTIPLIER = balance.levels.costMultiplier;
  */
 export const LEVEL_CAP = balance.levels.cap;
 
+/** Max level a retreat adds for the next run (0012 §26) */
+export const RETREAT_CAP_GAIN = balance.levels.retreatCapGain;
+
 // ============================================================================
 // STAT STUDYING SYSTEM
 // ============================================================================

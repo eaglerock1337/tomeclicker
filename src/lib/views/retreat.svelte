@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { LEVEL_CAP } from '#lib/constants/game.ts';
-	import { getRetreatRequirements } from '#lib/utils/retreat.ts';
+	import { LEVEL_CAP, RETREAT_CAP_GAIN } from '#lib/constants/game.ts';
+	import { calculateMaxStatLevel } from '#lib/utils/calculations.ts';
+	import { getRetreatRequirements, getRetreatRewards } from '#lib/utils/retreat.ts';
 
 	interface Props {
 		game: Game;
@@ -19,6 +20,13 @@
 			maxStatLevel: (stat) => game.getMaxStatLevel(stat)
 		})
 	);
+
+	// Static per build: the next run's caps come from config, knowledge is a mock
+	const rewards = getRetreatRewards({
+		levelCap: LEVEL_CAP,
+		capGain: RETREAT_CAP_GAIN,
+		statCapAt: calculateMaxStatLevel
+	});
 </script>
 
 <ViewLayout title="Retreat">
@@ -38,6 +46,17 @@
 					{#if req.met}✓{/if}
 				</span>
 				<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>
+			</div>
+		{/each}
+	</div>
+
+	<h2>Rewards</h2>
+	<div class="rewards">
+		{#each rewards as reward (reward.label)}
+			<div class="reward-item" class:placeholder={reward.placeholder}>
+				<span class="requirement-label">{reward.label}:</span>
+				<span class="requirement-value">{reward.value}</span>
+				{#if reward.placeholder}<span class="reward-soon">coming soon</span>{/if}
 			</div>
 		{/each}
 	</div>
@@ -111,6 +130,43 @@
 
 	.requirement-item.met .requirement-value {
 		color: var(--green);
+	}
+
+	/* Rewards: same boxes as the requirements, one per row, never green (nothing to act on) */
+	.rewards {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin: 0 0 2rem;
+	}
+
+	.reward-item {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem;
+		padding: 0.5rem;
+		background: var(--bg);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+		font-size: 0.9rem;
+	}
+
+	.reward-item .requirement-value {
+		margin-left: auto;
+	}
+
+	/* A mock until knowledge exists: dashed and dimmed, like the upgrade previews */
+	.reward-item.placeholder {
+		border-style: dashed;
+		opacity: 0.6;
+	}
+
+	.reward-soon {
+		flex-basis: 100%;
+		font-size: 0.8rem;
+		font-style: italic;
+		text-align: right;
 	}
 
 	.retreat-action {

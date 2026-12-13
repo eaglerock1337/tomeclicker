@@ -228,7 +228,13 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				adventureGoalLevel: 4,
 				upgradePreviewLevel: 2
 			},
-			levels: { baseCost: 1000, costMultiplier: 1000, powerMultiplier: 10, cap: 5 },
+			levels: {
+				baseCost: 1000,
+				costMultiplier: 1000,
+				powerMultiplier: 10,
+				cap: 5,
+				retreatCapGain: 1
+			},
 			stats: {
 				baseCost: 100,
 				costMultiplier: 1.5,

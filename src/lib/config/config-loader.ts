@@ -106,7 +106,8 @@ const BalanceSchema = z
 				baseCost: positive,
 				costMultiplier: positive,
 				powerMultiplier: positive,
-				cap: positiveInt
+				cap: positiveInt,
+				retreatCapGain: positiveInt
 			})
 			.strict(),
 		stats: z
