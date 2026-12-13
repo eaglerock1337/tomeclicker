@@ -129,6 +129,7 @@ These are the stats that will not only be trained directly in Training but will 
 
 - Unlocks after first equipment unlock in Adventure Mode
 - Shows basic character loadout (helm, plate, leggings, gauntlets, boots, main hand, offhand)
+- Equipment includes jewelry (rings and amulets): you hold one of each piece, and its power grows with how many of it you've collected over time (0006 §7)
 - All equipment is unlocked, not gained in an inventory
 - Each piece of equipment handles certain stat boosts (to be figured out later)
 - Sets of equipment should give special bonuses that help move to next level

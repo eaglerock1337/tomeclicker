@@ -72,13 +72,16 @@ quests. Records unlock in tiers by defeat count:
 
 - **Formula**:
   `adventureMult = (1 + 0.02 × completedRecords) × 1.10^completedZones`.
-  It assumes 6 enemies per zone (4 fodder, 1 elite, 1 boss), so 60
-  adventure records, which gives about 5.7× at the cap. It applies to
+  It assumed 6 enemies per zone (4 fodder, 1 elite, 1 boss), so 60
+  adventure records and about 5.7× at the cap (superseded below: the
+  formula and +2% are now operator-approved at 70 records). It applies to
   adventure speed and to stat EXP from AP.
 - **Operator, 2026-12-13:** adventure has **7 creatures per zone** (5
   regular, a zone boss and a roaming boss; 0006 §8a), so 70 records. Keep
   **+2% per record** and accept the cap it gives, about ×6.2 by this
-  formula, rather than tuning back to ×5.7.
+  formula, rather than tuning back to ×5.7. That ×6.2 is a ceiling: the
+  roaming boss appears only by chance once the zone boss is beaten, so a
+  complete roaming-boss record may be slow to reach. The rank thresholds above are still gamey-boi's, not approved.
 - **Scope**: the bonus stays on the adventure axis, and achievements keep
   the global multiplier. If "speeds up everything" should be literal, add a
   global term of at most +0.5% per record, capped at 1.3×.

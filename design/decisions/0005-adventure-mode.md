@@ -196,6 +196,7 @@ later learn and use in their loadout.
 - **Is the apartment home?** This decides what "retreat home" means, and its
   tie to the amnesia arc.
 - **STORY.md text** to bring in line (the operator's): the "bare hands"
-  opening and "the cave riddled with magical creatures".
+  opening, "the cave riddled with magical creatures", the two-piece map
+  (STORY.md still says only "a cryptic map") and the zone 5 Yeti fight.
 - **Text drafting.** Should story-boi draft candidate snark notes for the
   operator to rewrite, or provide structure only?

@@ -35,7 +35,7 @@ the starting sketch:
 ## Prior art
 
 - OUTLINE's armor tiers and set bonuses.
-- [NGU Idle](../reference/ngu-idle.md): per-enemy drop tables, boss-only
+- [NGU Idle](../reference/ngu-idle.md): per-enemy drops, boss-only
   items, items merged to level 100, and set completion bonuses.
 
 ## Decision
@@ -115,8 +115,8 @@ had before, so the player picks up where they left off. Prestige should
 never feel like a loss.
 
 _Updated by §5:_ the thing that persists is now concretely the **item
-level** (0–100; jewelry up to ~1,000). Whether the item still has to be
-re-found after a retreat is an open question.
+level** (0–100; jewelry up to ~1,000). After a retreat the item has to
+be re-found and comes back at its base stats (§5).
 
 Numbers for gamey-boi:
 
@@ -124,26 +124,35 @@ Numbers for gamey-boi:
 - the size of the item bonus and the slot bonus
 - how it stacks with the bestiary bonus (0007)
 
-### 4. Drops: per-enemy tables, bosses farmable (operator, 2026-12-12)
+### 4. Drops: run-share draw, bosses farmable (operator, 2026-12-12)
 
 From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
-- **Each zone has its own set of enemies**, and each enemy drops one
-  item (2026-12-13, below, replacing per-enemy drop-rate tables).
-- **Some items drop only from bosses**: each zone's two jewelry pieces
-  (§8a). Once the player is strong enough, they can **farm the bosses**
+- **Each zone has its own set of enemies**, and each regular enemy has
+  two items, one hand item and one armor piece (2026-12-13, §8a,
+  replacing per-enemy drop-rate tables).
+- **Some items drop only from bosses**: each zone's two jewelry pieces,
+  plus a rare third (§8a). Once the player is strong enough, they can **farm the bosses**
   for them.
 - Drop tables live in YAML with the zone and enemy data (hard rule 3).
 - **Every creature has its items (two per regular enemy, §8a), and a
   run's drop follows who you fought**
   (operator, 2026-12-13). A completed run's drop is drawn in proportion
   to the enemies in it: if 6 of the run's 12 were one creature, its item
-  has a 50% share of the drop. **Every completed run drops exactly one
+  has a 50% share of the drop. **Every completed run drops at least one
   item** (operator, 2026-12-13), so item ceilings (§5) set the pace, not
   luck.
-- **Focus runs are how a player levels a specific item or ring** they
-  care about (operator, 2026-12-13), and they need the whole zone
-  unlocked first (the focus page in §8a).
+- **Extra drops can be trained up** (operator, 2026-12-13): one item is
+  the base, with a chance at **2 per run** that grows over time, and
+  later a chance at **3**. What raises it (AP, KP or milestone upgrades)
+  and its numbers are open, for gamey-boi and the sim.
+- **Boss kills add their own drop, and deaths keep loot** (operator,
+  2026-12-13). A zone-boss or roaming-boss kill rolls its jewelry on top
+  of the run's one item. A run the player dies in still gets its one
+  item; death costs only the run's EXP and the entry cost (§8a, §8b).
+- **Focus runs are how a player targets a specific item, or farms a
+  jewelry piece,** they care about (operator, 2026-12-13), and they need
+  the whole zone unlocked first (the focus page in §8a).
 
 ### 5. Item levels: drops set the ceiling, item EXP fills it (operator, 2026-12-12)
 
@@ -254,7 +263,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 - **Zones are played in short runs** (operator, 2026-12-12).
   - **The first run is a mixed run**: about 12 random enemies from the
-    zone's pool, then the boss.
+    area's weighted pool. Only area 5's mixed run ends with the zone
+    boss.
   - **Focus runs** fight one enemy: about 12 of it, then a chance at an
     item. They unlock through the focus page below (2026-12-13): a
     zone-wide gate first, then a 25-run chain per enemy.
@@ -287,7 +297,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     0007 §3's formula, not a ×5.7 target.
   - **Open, for gamey-boi and the sim:** the weight table per area.
 - **5 areas per zone stays** (operator, 2026-12-13), 50 areas in all.
-  The 5th area holds the zone boss.
+  The 5th area holds the zone boss. **The first zone-boss kill opens the
+  next zone** (operator, 2026-12-13, confirming round 6 below): the
+  previous zone must always be beaten once. A newly opened zone can still
+  be too hard at first, so zones are gated by that kill and by
+  difficulty.
 - **Each zone is one gear set** (operator, 2026-12-13, replacing the
   same day's "pair shares jewelry, stronger second boss"):
   - **5 regular enemies per zone, each dropping two items: one hand item
@@ -383,7 +397,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   Wind ([0012](0012-retreat-and-knowledge.md) §27), and fits the stall
   rule (0012 §23): with no EXP, the player can't set out.
 - **Scaling** (operator, 2026-12-13): the entry cost and the reward both
-  grow ×1.6 per area, like §8a's rewards (about ×10 per zone).
+  grow ×1.6 per area, like §8a's rewards (about ×10 per zone). **Each
+  zone gives more AP and EXP than the one before, and costs more**
+  (operator, 2026-12-13); the AP growth rate is for the sim.
 - **"Doesn't take too long"** (operator, 2026-12-13): an area at the edge of
   the player's strength, where each fight is a long back-and-forth, earns
   less or about breaks even. A cheaper, lower area cleared quickly, at 2–3
@@ -414,8 +430,9 @@ alongside Practice clicking (OUTLINE).
 **Range and movesets** (operator, 2026-12-13, an idea to shape, not
 final):
 
-- **Every creature has a moveset of attacks**, each **short range or
-  long range**. Normal creatures have **2–3 attacks**; a boss can have
+- **Every creature has a moveset of attacks**, each with a range:
+  **short or long** in the operator's words, or the Tomes' four
+  subtypes (below); the vocabulary is open. Normal creatures have **2–3 attacks**; a boss can have
   more (zone 5's Yeti has about 5, 0005 §5).
 - **Fights have a range posture.** The two sides move, and a creature
   that is better at long range tries to keep its distance, while a
