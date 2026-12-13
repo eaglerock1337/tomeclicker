@@ -673,7 +673,7 @@ describe('round trip 2.0 -> save -> load', () => {
 			.withLevel(3)
 			.withExp(777)
 			.withLifetimeExp(5000)
-			.withUpgrade('click-power', 12)
+			.withUpgrade('click-power', 7)
 			.withUpgrade('discipline', 1)
 			.withStats({ strength: 4, agility: 2, strengthExp: 3.5 })
 			.build();
@@ -684,7 +684,7 @@ describe('round trip 2.0 -> save -> load', () => {
 		expect(loaded.importSave(source.exportSave()).success).toBe(true);
 		expect(strip(loaded.exportSave())).toEqual(strip(source.exportSave()));
 		expect(loaded.seenNotes).toEqual(['a-note']);
-		expect(loaded.upgrades['click-power'].currentLevel).toBe(12);
+		expect(loaded.upgrades['click-power'].currentLevel).toBe(7);
 		expect(loaded.studyingActions['study-research'].isActive).toBe(true);
 	});
 

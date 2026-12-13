@@ -11,52 +11,52 @@ click-power:
   id: click-power
   name: Click Power
   description: Baseline clicking strength increases with practice
-  effect: '+1 EXP per click per level'
-  baseCost: 50
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+5 EXP per click per level'
+  baseCost: 100
+  costMultiplier: 10
+  maxLevel: 10
   category: click
   effectType: clickMultiplier
-  effectValue: 1
+  effectValue: 5
   minLevel: 1
 
 critical-clicks:
   id: critical-clicks
   name: Critical Clicks
   description: Increases chance for clicks to critically strike for bonus EXP
-  effect: '+0.5% crit chance per level'
-  baseCost: 200
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+5% crit chance per level'
+  baseCost: 1600
+  costMultiplier: 12
+  maxLevel: 5
   category: click
   effectType: clickCrit
-  effectValue: 0.005
-  minLevel: 1
+  effectValue: 0.05
+  minLevel: 2
 
 devastating-click:
   id: devastating-click
   name: Devastating Click
   description: Increases the bonus EXP multiplier when clicks critically strike
-  effect: '+2% crit damage per level'
-  baseCost: 500
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+20% crit damage per level'
+  baseCost: 20000
+  costMultiplier: 12
+  maxLevel: 5
   category: click
   effectType: clickCritDamage
-  effectValue: 0.02
-  minLevel: 2
+  effectValue: 0.2
+  minLevel: 3
 
 click-mastery:
   id: click-mastery
   name: Click Mastery
   description: Multiplicative bonus to all click EXP gains
-  effect: '+5% EXP per click per level'
-  baseCost: 10000
-  costMultiplier: 2
-  maxLevel: 20
+  effect: '+20% EXP per click per level'
+  baseCost: 100000
+  costMultiplier: 16
+  maxLevel: 5
   category: click
   effectType: clickMultiplierPercent
-  effectValue: 0.05
+  effectValue: 0.2
   minLevel: 3
 
 # ============================================================================
@@ -68,65 +68,65 @@ research-power:
   id: research-power
   name: Research Power
   description: Increases EXP gained from each research session
-  effect: '+25 EXP per session per level'
-  baseCost: 500
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+125 EXP per session per level'
+  baseCost: 2500
+  costMultiplier: 6.5
+  maxLevel: 10
   category: research
   effectType: researchPower
-  effectValue: 25
+  effectValue: 125
   minLevel: 2
 
 research-speed:
   id: research-speed
   name: Research Speed
   description: Reduces time between research sessions
-  effect: '-0.1s per session per level'
-  baseCost: 800
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '-1s per session per level'
+  baseCost: 15000
+  costMultiplier: 12
+  maxLevel: 5
   category: research
   effectType: researchSpeed
-  effectValue: 0.1
-  minLevel: 2
+  effectValue: 1.0
+  minLevel: 3
 
 focus-flow:
   id: focus-flow
   name: Focus Flow
   description: Increases chance for research to critically strike for bonus EXP
-  effect: '+0.5% research crit chance per level'
-  baseCost: 1200
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+5% research crit chance per level'
+  baseCost: 50000
+  costMultiplier: 12
+  maxLevel: 5
   category: research
   effectType: researchCrit
-  effectValue: 0.005
+  effectValue: 0.05
   minLevel: 3
 
 intense-thoughts:
   id: intense-thoughts
   name: Intense Thoughts
   description: Increases the bonus EXP multiplier when research critically strikes
-  effect: '+2% research crit damage per level'
-  baseCost: 2000
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+20% research crit damage per level'
+  baseCost: 200000
+  costMultiplier: 12
+  maxLevel: 5
   category: research
   effectType: researchCritDamage
-  effectValue: 0.02
+  effectValue: 0.2
   minLevel: 4
 
 research-mastery:
   id: research-mastery
   name: Research Mastery
   description: Multiplicative bonus to all research EXP gains
-  effect: '+20% research EXP per level'
-  baseCost: 25000
-  costMultiplier: 2
-  maxLevel: 20
+  effect: '+80% research EXP per level'
+  baseCost: 1000000
+  costMultiplier: 16
+  maxLevel: 5
   category: research
   effectType: researchMultiplierPercent
-  effectValue: 0.2
+  effectValue: 0.8
   minLevel: 4
 
 # ============================================================================
@@ -138,78 +138,78 @@ studying-power:
   id: studying-power
   name: Reading Comprehension
   description: Increases stat EXP gained from each study session
-  effect: '+1% stat EXP per study per level'
-  baseCost: 2000
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+5% stat EXP per study per level'
+  baseCost: 300000
+  costMultiplier: 5.4
+  maxLevel: 10
   category: studying
   effectType: statGainPercent
-  effectValue: 0.01
+  effectValue: 0.05
   minLevel: 3
 
 studying-speed:
   id: studying-speed
   name: Speed Reading
   description: Reduces time required to complete stat study sessions
-  effect: '-0.1s per study per level'
-  baseCost: 2500
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '-1s per study per level'
+  baseCost: 500000
+  costMultiplier: 12
+  maxLevel: 5
   category: studying
   effectType: studyingSpeed
-  effectValue: 0.1
+  effectValue: 1.0
   minLevel: 3
 
 studying-efficiency:
   id: studying-efficiency
   name: Mnemonic Devices
   description: Makes studying more efficient by using less EXP
-  effect: '-1% study cost per level'
-  baseCost: 3000
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '-10% study cost per level'
+  baseCost: 600000
+  costMultiplier: 12
+  maxLevel: 5
   category: studying
   effectType: studyingEfficiency
-  effectValue: 0.01
+  effectValue: 0.1
   minLevel: 3
 
 perfect-form:
   id: perfect-form
   name: Deep Understanding
   description: Increases chance for study to critically strike for bonus stat EXP
-  effect: '+0.5% study crit chance per level'
-  baseCost: 4000
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+5% study crit chance per level'
+  baseCost: 800000
+  costMultiplier: 12
+  maxLevel: 5
   category: studying
   effectType: studyingCrit
-  effectValue: 0.005
+  effectValue: 0.05
   minLevel: 4
 
 devastating-studying:
   id: devastating-studying
   name: Eureka Moments
   description: Increases the bonus stat EXP multiplier when study critically strikes
-  effect: '+2% study crit damage per level'
-  baseCost: 5000
-  costMultiplier: 1.4
-  maxLevel: 50
+  effect: '+20% study crit damage per level'
+  baseCost: 1000000
+  costMultiplier: 12
+  maxLevel: 5
   category: studying
   effectType: studyingCritDamage
-  effectValue: 0.02
+  effectValue: 0.2
   minLevel: 4
 
 studying-mastery:
   id: studying-mastery
   name: Study Mastery
   description: Multiplicative bonus to all stat EXP gains from studying
-  effect: '+5% stat EXP per study per level'
-  baseCost: 50000
-  costMultiplier: 2
-  maxLevel: 20
+  effect: '+20% stat EXP per study per level'
+  baseCost: 3000000
+  costMultiplier: 16
+  maxLevel: 5
   category: studying
   effectType: statGainPercent
-  effectValue: 0.05
+  effectValue: 0.2
   minLevel: 4
 
 # ============================================================================

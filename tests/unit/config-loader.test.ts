@@ -254,7 +254,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 		const holder = PERSONAS.find((p) => p.id === 'holder')!;
 		const r = runPersona(holder, ACT_1, { until: (g) => g.level >= 2, maxSeconds: 600 });
 		expect(r.endReason).toBe('done');
-		expect(r.milestones['level:2'].seconds).toBe(71);
+		expect(r.milestones['level:2'].seconds).toBe(54);
 	});
 
 	it('names the bad path when a value is invalid', () => {

@@ -42,7 +42,7 @@
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797116759962,
-			"duration": 14800
+			"duration": 13000
 		},
 		"study-athletics": {
 			"progress": 0,
@@ -149,10 +149,10 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 6160.000000000001,
+		"clickMultiplier": 34720,
 		"idleExpRate": 8000,
-		"critChance": 0.015,
-		"critDamage": 0.54,
+		"critChance": 0.15000000000000002,
+		"critDamage": 0.9,
 		"studyingCritChance": 0
 	}
 }

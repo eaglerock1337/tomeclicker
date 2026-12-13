@@ -288,8 +288,8 @@ describe('Game', () => {
 
 				game.purchaseUpgrade('click-power');
 
-				// Focused practice adds +1.0 to multiplier
-				expect(game.clickMultiplier).toBe(oldMultiplier + 1.0);
+				// Click Power adds +5 to the multiplier per level (0015)
+				expect(game.clickMultiplier).toBe(oldMultiplier + 5.0);
 			});
 
 			it('should fail if insufficient exp', () => {
@@ -327,8 +327,8 @@ describe('Game', () => {
 		it('should add additive upgrades', () => {
 			const game = new GameBuilder().withUpgrade('click-power', 3).build();
 
-			// Focused Practice: +1.0 per level, additive
-			expect(game.clickMultiplier).toBe(1.0 + 3.0);
+			// Click Power: +5.0 per level, additive
+			expect(game.clickMultiplier).toBe(1.0 + 3 * 5.0);
 		});
 
 		it('should apply level multiplier (LEVEL_POWER_MULTIPLIER per level after 1)', () => {
@@ -348,12 +348,12 @@ describe('Game', () => {
 		it('should combine all multipliers correctly', () => {
 			const game = new GameBuilder()
 				.withLevel(2) // LEVEL_POWER_MULTIPLIER from level
-				.withUpgrade('click-power', 2) // +2.0 additive
+				.withUpgrade('click-power', 2) // +10.0 additive
 				.withUpgrade('discipline', 1) // 2x multiplicative
 				.build();
 
-			// (1.0 + 2.0) * LEVEL_POWER_MULTIPLIER * 2
-			expect(game.clickMultiplier).toBe(3.0 * LEVEL_POWER_MULTIPLIER * 2);
+			// (1.0 + 10.0) * LEVEL_POWER_MULTIPLIER * 2
+			expect(game.clickMultiplier).toBe(11.0 * LEVEL_POWER_MULTIPLIER * 2);
 		});
 	});
 
@@ -369,10 +369,10 @@ describe('Game', () => {
 		});
 
 		it('should increase crit chance with upgrade', () => {
-			const game = new GameBuilder().withUpgrade('critical-clicks', 10).build();
+			const game = new GameBuilder().withUpgrade('critical-clicks', 3).build();
 
-			// v0.1.5: Base 0% + (10 * 0.5%) = 5%
-			expect(game.critChance).toBeCloseTo(0.05, 2);
+			// 0015: Base 0% + (3 * 5%) = 15%
+			expect(game.critChance).toBeCloseTo(0.15, 2);
 		});
 
 		// v0.1.5: Crit damage is no longer upgradeable (fixed 2x multiplier)
