@@ -1003,6 +1003,26 @@ change:
   adventure is meant to carry it, and the player adventures before the
   first retreat anyway. Nothing is scaled in the meantime.
 
+### 28. Effort gate: run EXP and run AP (operator, 2026-12-13)
+
+- **Every retreat also requires EXP earned this run and AP earned this
+  run**, on top of §26's level and stats. Both thresholds scale up with
+  each retreat.
+- **Why both:** EXP alone rarely binds, since reaching the level cap
+  already takes that much. Together they stop a player from farming one
+  system to retreat fast. Even a quick run has to touch every mechanic,
+  adventure included.
+- **Count earnings, not balances:** EXP is spent on upgrades, so the
+  gate counts what was earned this run. Spending never sets a player back.
+- **Save change approved** (operator, 2026-12-13): two per-run counters
+  that reset on retreat. Additive, so a 2.x id addition (see
+  SAVE-MIGRATIONS.md). The run-EXP counter also serves §3's overflow (EXP
+  earned past the cap).
+- **Naming:** "lifetime" already means across retreats (lifetime KP), so
+  these are called **run EXP** and **run AP** ("EXP this run") to avoid a
+  clash. Working names; the operator decides.
+- The numbers are open (see Open questions).
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
@@ -1036,23 +1056,9 @@ simulator ([0014](0014-balance-simulator.md)) to check run lengths across retrea
   multipliers compound.
 - **The first retreat's stat target**: 25 or 20 (§26). Decided by the
   simulator's time-to-retreat once retreat is built.
-- **An effort gate for later retreats** (operator, 2026-12-13, for later
-  planning): beyond the level and stat requirements (§26), something like
-  EXP earned this run, or AP earned this run, that forces a set amount of
-  play before each retreat and scales up with every retreat. Staffy-boi's
-  first thoughts, not decided:
-  - Count what was earned this run, not the current balance: EXP is
-    spent, so a balance gate would punish buying upgrades.
-  - On early runs the level and stat requirements already force this much
-    play, so a second gate only does something once knowledge upgrades
-    make runs short. It works as a floor on run length.
-  - AP earned this run is the stronger choice: it makes every run include
-    adventure, which levels and stats alone don't guarantee.
-  - It conflicts with §19 (short runs push), since a rising floor takes
-    away the fast-retreat strategy. Option: the floor scales with retreat
-    count, and knowledge upgrades can lower it.
-  - Needs a saved per-run counter, which is a save change. The same
-    counter would serve §3's overflow (EXP earned past the cap).
+- **Effort-gate numbers** (§28): how much run EXP and run AP each retreat
+  needs, how fast that grows with retreat count, and whether knowledge
+  upgrades lower it. Sized with the simulator once adventure exists.
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
