@@ -771,7 +771,7 @@
 			right: 0.5rem;
 			bottom: 180px; /* Well above navbar (allows for 2 rows + gap) */
 			height: auto;
-			max-height: 30vh;
+			max-height: 45vh; /* room for per-level and total lines without scrolling */
 			border-radius: 10px;
 			border: 2px solid var(--text);
 			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
@@ -862,7 +862,7 @@
 		/* Room to scroll the last cards out from under the details panel, only while
            it's open. Always reserving it made the page scroll far past its content */
 		.details-open .upgrade-grid {
-			padding-bottom: calc(30vh + 200px); /* Space for popup + navbar + gap */
+			padding-bottom: calc(45vh + 200px); /* Space for popup + navbar + gap */
 		}
 
 		.details-header h2 {
@@ -922,7 +922,7 @@
 		}
 
 		.details-open .upgrade-grid {
-			padding-bottom: calc(30vh + 190px);
+			padding-bottom: calc(45vh + 190px);
 		}
 	}
 
