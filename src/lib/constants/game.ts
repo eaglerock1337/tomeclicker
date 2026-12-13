@@ -113,12 +113,6 @@ export const ADVENTURE_STAT_REQUIREMENT = balance.stats.adventureRequirement;
  */
 export const BASE_CRIT_DAMAGE = balance.crit.baseDamage;
 
-/**
- * Critical hit damage multiplier for studying rewards
- * Used when determining EXP bonus from crit hits during studying
- */
-export const STUDYING_CRIT_MULTIPLIER = balance.crit.studyingMultiplier;
-
 // ============================================================================
 // GAME TIMING
 // ============================================================================

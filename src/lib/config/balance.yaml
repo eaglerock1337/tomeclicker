@@ -63,6 +63,5 @@ actions:
 # Crits
 crit:
   baseDamage: 0.5
-  studyingMultiplier: 1.5
   chanceCap: 0.25
   damageCap: 1.5
