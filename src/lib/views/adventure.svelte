@@ -60,23 +60,23 @@
 	}
 </script>
 
-<ViewLayout title="Adventure" maxWidth="44.44rem">
+<ViewLayout title="adventure" maxWidth="44.44rem">
 	{#if !isUnlocked}
 		<!-- Locked State -->
 		<div class="locked-content">
 			<p class="locked-message">
-				There's a whole world out there for you to explore, but you still don't feel like you're
+				there's a whole world out there for you to explore, but you still don't feel like you're
 				ready for action.
 			</p>
 
 			<div class="requirements-section">
-				<h3>Requirements</h3>
+				<h3>requirements</h3>
 				<div class="requirements-grid">
 					<div
 						class="requirement-item"
 						class:met={game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}
 					>
-						<span class="requirement-label">Strength:</span>
+						<span class="requirement-label">strength:</span>
 						<span class="requirement-value">
 							{game.stats.strength} / {ADVENTURE_STAT_REQUIREMENT}
 							{#if game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
@@ -86,7 +86,7 @@
 						class="requirement-item"
 						class:met={game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}
 					>
-						<span class="requirement-label">Agility:</span>
+						<span class="requirement-label">agility:</span>
 						<span class="requirement-value">
 							{game.stats.agility} / {ADVENTURE_STAT_REQUIREMENT}
 							{#if game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
@@ -96,7 +96,7 @@
 						class="requirement-item"
 						class:met={game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}
 					>
-						<span class="requirement-label">Willpower:</span>
+						<span class="requirement-label">willpower:</span>
 						<span class="requirement-value">
 							{game.stats.willpower} / {ADVENTURE_STAT_REQUIREMENT}
 							{#if game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
@@ -106,7 +106,7 @@
 						class="requirement-item"
 						class:met={game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}
 					>
-						<span class="requirement-label">Endurance:</span>
+						<span class="requirement-label">endurance:</span>
 						<span class="requirement-value">
 							{game.stats.endurance} / {ADVENTURE_STAT_REQUIREMENT}
 							{#if game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
@@ -114,7 +114,7 @@
 					</div>
 					{#if showIdentityRequirement}
 						<div class="requirement-item identity-requirement" class:met={game.nameChanged}>
-							<span class="requirement-label">Define your identity:</span>
+							<span class="requirement-label">define your identity:</span>
 							<span class="requirement-value">
 								{game.nameChanged ? '✓' : '✗'}
 							</span>
@@ -126,16 +126,16 @@
 					<div class="unlock-ready">
 						<p>
 							<em>
-								Your training has finally paid off. You know it's time to fulfill your destiny.
+								your training has finally paid off. you know it's time to fulfill your destiny.
 							</em>
 						</p>
-						<button class="unlock-button" onclick={unlockAdventure}> Unlock Adventure </button>
+						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
 					</div>
 				{:else if meetsStatRequirements && showIdentityRequirement && !game.nameChanged}
 					<div class="training-hint">
 						<p>
 							<em>
-								Check it. I need a handle, man. I mean, I don't have an identity until I have a
+								check it. i need a handle, man. i mean, i don't have an identity until i have a
 								handle.
 							</em>
 						</p>
@@ -144,15 +144,15 @@
 					<div class="unlock-ready">
 						<p>
 							<em>
-								Your training has finally paid off. You know it's time to fulfill your destiny.
+								your training has finally paid off. you know it's time to fulfill your destiny.
 							</em>
 						</p>
-						<button class="unlock-button" onclick={unlockAdventure}> Unlock Adventure </button>
+						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
 					</div>
 				{:else}
 					<div class="training-hint">
 						<p>
-							<em>You really want to get out there, but know it's best to keep training.</em>
+							<em>you really want to get out there, but know it's best to keep training.</em>
 						</p>
 					</div>
 				{/if}
@@ -161,14 +161,14 @@
 	{:else}
 		<!-- Unlocked State -->
 		<div class="unlocked-content">
-			<h2>TomeClicker Demo Complete!</h2>
+			<h2>tomeclicker demo complete!</h2>
 			<div class="demo-message">
-				<p>You're finally ready for adventure, but unfortunately, the developer isn't.</p>
+				<p>you're finally ready for adventure, but unfortunately, the developer isn't.</p>
 
 				<div class="demo-stats">
-					<p>Your journey so far:</p>
+					<p>your journey so far:</p>
 					<ul>
-						<li>Level {game.level} adventurer</li>
+						<li>level {game.level} adventurer</li>
 						<li>{formatCompact(game.lifetimeExp, 1)} lifetime EXP earned</li>
 						<li>
 							{Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total upgrades
@@ -183,18 +183,18 @@
 				</div>
 
 				<p class="thank-you">
-					Thank you for playing! Keep an eye on
-					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">GitHub</a>
+					thank you for playing! keep an eye on
+					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">github</a>
 					for updates.
 				</p>
 
 				<div class="coming-up">
-					<p>Coming up next:</p>
+					<p>coming up next:</p>
 					<ul>
-						<li>Idle combat and adventure zones</li>
-						<li>Adventure Points and treasures</li>
-						<li>Equipment and gear system</li>
-						<li>The mystery of the Tomes are still out there...</li>
+						<li>idle combat and adventure zones</li>
+						<li>adventure points and treasures</li>
+						<li>equipment and gear system</li>
+						<li>the mystery of the tomes are still out there...</li>
 					</ul>
 				</div>
 			</div>

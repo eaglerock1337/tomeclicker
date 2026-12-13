@@ -106,8 +106,8 @@
 		{#if totalChapters === 0}
 			<!-- No chapters unlocked yet -->
 			<div class="empty-state">
-				<p class="empty-message">Your journal is empty.</p>
-				<p class="empty-hint">Continue your journey to unlock story entries.</p>
+				<p class="empty-message">your journal is empty.</p>
+				<p class="empty-hint">continue your journey to unlock story entries.</p>
 			</div>
 		{:else}
 			<div class="story-content">
@@ -121,8 +121,8 @@
 						disabled={currentChapterIndex === 0}
 						onclick={prevChapter}
 						aria-label={arrowCues.prev.glow
-							? 'Previous chapter (unread entries)'
-							: 'Previous chapter'}
+							? 'previous chapter (unread entries)'
+							: 'previous chapter'}
 					>
 						←
 					</button>
@@ -130,7 +130,7 @@
 						{#if firstEntry?.title}
 							<h2 class="chapter-name">{firstEntry.title}</h2>
 						{/if}
-						<span class="chapter-number">Chapter {currentChapterIndex + 1}/{totalChapters}</span>
+						<span class="chapter-number">chapter {currentChapterIndex + 1}/{totalChapters}</span>
 					</div>
 					<button
 						class="nav-btn nav-next"
@@ -139,7 +139,7 @@
 						class:pulse={arrowCues.next.pulse}
 						disabled={currentChapterIndex === totalChapters - 1}
 						onclick={nextChapter}
-						aria-label={arrowCues.next.glow ? 'Next chapter (unread entries)' : 'Next chapter'}
+						aria-label={arrowCues.next.glow ? 'next chapter (unread entries)' : 'next chapter'}
 					>
 						→
 					</button>

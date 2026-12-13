@@ -52,9 +52,9 @@
 			const saveData = game.exportSave();
 			navigator.clipboard.writeText(saveData);
 			downloadFile(saveData, 'tomeclicker-save.json');
-			showMessageFor('Save exported and copied to clipboard!', 'success');
+			showMessageFor('save exported and copied to clipboard!', 'success');
 		} catch {
-			showMessageFor('Failed to export save', 'error');
+			showMessageFor('failed to export save', 'error');
 		}
 	}
 
@@ -72,7 +72,7 @@
 
 	function importSave() {
 		if (!importText.trim()) {
-			showMessageFor('Please paste save data first', 'error');
+			showMessageFor('please paste save data first', 'error');
 			return;
 		}
 
@@ -80,14 +80,14 @@
 
 		if (result.success) {
 			showMessageFor(
-				result.warning || 'Save imported successfully!',
+				result.warning || 'save imported successfully!',
 				result.warning ? 'warning' : 'success'
 			);
 			importText = '';
 			game = game; // Force reactivity to update UI
 			game.autoSave(); // Auto-save after successful import
 		} else {
-			showMessageFor(result.error || 'Failed to import save', 'error');
+			showMessageFor(result.error || 'failed to import save', 'error');
 		}
 	}
 
@@ -107,18 +107,18 @@
 
 				if (result.success) {
 					showMessageFor(
-						result.warning || 'Save file imported successfully!',
+						result.warning || 'save file imported successfully!',
 						result.warning ? 'warning' : 'success'
 					);
 					game = game; // Force reactivity to update UI
 					game.autoSave(); // Auto-save after successful import
 				} else {
-					showMessageFor(result.error || 'Failed to import save file', 'error');
+					showMessageFor(result.error || 'failed to import save file', 'error');
 				}
 			}
 		};
 		reader.onerror = () => {
-			showMessageFor('Failed to read file', 'error');
+			showMessageFor('failed to read file', 'error');
 		};
 		reader.readAsText(file);
 
@@ -148,9 +148,9 @@
 			game = game;
 
 			showResetConfirm = false;
-			showMessageFor('Game has been completely reset!', 'success');
+			showMessageFor('game has been completely reset!', 'success');
 		} catch {
-			showMessageFor('Failed to reset game', 'error');
+			showMessageFor('failed to reset game', 'error');
 		}
 	}
 
@@ -167,20 +167,20 @@
 		config.resetToDefaults();
 		config = config; // Force Svelte reactivity
 		showSettingsResetConfirm = false;
-		showMessageFor('Settings reset to their defaults', 'success');
+		showMessageFor('settings reset to their defaults', 'success');
 	}
 
 	function showTipsAgain() {
 		config.resetHints();
 		config.saveToLocalStorage();
 		config = config; // Force Svelte reactivity
-		showMessageFor('Tips will show again', 'success');
+		showMessageFor('tips will show again', 'success');
 	}
 
 	function handleNameChange() {
 		const trimmedName = newName.trim();
 		if (!trimmedName || trimmedName === game.name) {
-			showMessageFor('Please enter a different name', 'error');
+			showMessageFor('please enter a different name', 'error');
 			return;
 		}
 
@@ -209,11 +209,11 @@
 			}
 		}
 
-		showMessageFor('Name changed successfully!', 'success');
+		showMessageFor('name changed successfully!', 'success');
 	}
 </script>
 
-<ViewLayout title="Settings" maxWidth="66.67rem">
+<ViewLayout title="settings" maxWidth="66.67rem">
 	{#if showMessage}
 		<div class="message {messageType}">
 			{#if messageType === 'success'}
@@ -234,12 +234,12 @@
 			<p>{saveProblem.message}</p>
 			{#if saveProblem.kind !== 'newer-major'}
 				<p>
-					Your stored save was not changed, and saving is paused so it can't be overwritten. Export
+					your stored save was not changed, and saving is paused so it can't be overwritten. export
 					it to keep a copy or send it in, or import a save to carry on.
 				</p>
 			{/if}
 			<button class="export-btn" onclick={exportSaveData}>
-				<Download size={20} /> Export Save
+				<Download size={20} /> export save
 			</button>
 		</section>
 	{/if}
@@ -253,7 +253,7 @@
 					<input
 						type="text"
 						bind:value={newName}
-						placeholder="Enter your name"
+						placeholder="enter your name"
 						maxlength="20"
 						class="name-input"
 						class:name-available={!game.nameChanged}
@@ -263,7 +263,7 @@
 						onclick={handleNameChange}
 						disabled={!newName.trim() || newName.trim() === game.name}
 					>
-						Save Name
+						save name
 					</button>
 				{/if}
 
@@ -289,7 +289,7 @@
 				<h2 style="margin-top: 1.5rem;">upgrade taps</h2>
 				<Switch
 					checked={config.tapToBuy}
-					label="Tap an upgrade to buy it"
+					label="tap an upgrade to buy it"
 					onchange={(v) => {
 						config.tapToBuy = v;
 						config = config; // Force Svelte reactivity
@@ -297,7 +297,7 @@
 				/>
 				<Switch
 					checked={config.showOwned}
-					label="Show owned upgrades"
+					label="show owned upgrades"
 					onchange={(v) => {
 						config.showOwned = v;
 						config = config; // Force Svelte reactivity
@@ -305,7 +305,7 @@
 				/>
 
 				<h2 style="margin-top: 1.5rem;">tips</h2>
-				<button class="name-save-btn" onclick={showTipsAgain}>Show tips again</button>
+				<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>
 
 				<h2 style="margin-top: 1.5rem;">display mode</h2>
 				<div class="mode-selector">
@@ -316,9 +316,9 @@
 							config.setDisplayMode('light');
 							config = config; // Force Svelte reactivity
 						}}
-						aria-label="Light mode"
+						aria-label="light mode"
 					>
-						Light
+						light
 					</button>
 					<button
 						class="mode-btn"
@@ -327,9 +327,9 @@
 							config.setDisplayMode('system');
 							config = config; // Force Svelte reactivity
 						}}
-						aria-label="System preference"
+						aria-label="system preference"
 					>
-						System
+						system
 					</button>
 					<button
 						class="mode-btn"
@@ -338,14 +338,14 @@
 							config.setDisplayMode('dark');
 							config = config; // Force Svelte reactivity
 						}}
-						aria-label="Dark mode"
+						aria-label="dark mode"
 					>
-						Dark
+						dark
 					</button>
 				</div>
 
 				<h2 style="margin-top: 1.5rem;">reset settings</h2>
-				<button class="name-save-btn" onclick={confirmSettingsReset}>Reset settings</button>
+				<button class="name-save-btn" onclick={confirmSettingsReset}>reset settings</button>
 			</section>
 		</div>
 
@@ -353,9 +353,9 @@
 		<div class="settings-column">
 			<section class="settings-card export-card">
 				<h2>export save</h2>
-				<p class="description">Download your save file to backup or transfer between devices.</p>
+				<p class="description">download your save file to backup or transfer between devices.</p>
 				<button class="export-btn" onclick={exportSaveData}>
-					<Download size={20} /> Export Save
+					<Download size={20} /> export save
 				</button>
 			</section>
 
@@ -363,28 +363,28 @@
 				<h2>save details</h2>
 				<div class="save-info stacked">
 					<div class="info-row">
-						<span class="label">Save version:</span>
+						<span class="label">save version:</span>
 						<span class="value">{saveInfo.saveVersion}</span>
 					</div>
 					{#if game.lastSaveError}
 						<div class="info-row">
-							<span class="label">Last save failed:</span>
+							<span class="label">last save failed:</span>
 							<span class="value">{game.lastSaveError}</span>
 						</div>
 					{/if}
 					<div class="info-row">
-						<span class="label">Saved:</span>
+						<span class="label">saved:</span>
 						<span class="value">
 							{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
 						</span>
 					</div>
 					<div class="info-row">
-						<span class="label">Character:</span>
+						<span class="label">character:</span>
 						<span class="value">{game.name}</span>
 					</div>
 					<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
 					<div class="info-row">
-						<span class="label">Storage key:</span>
+						<span class="label">storage key:</span>
 						<span class="value">{saveInfo.liveKey}</span>
 					</div>
 				</div>
@@ -395,7 +395,7 @@
 		<div class="settings-column">
 			<section class="settings-card import-card">
 				<h2>import save</h2>
-				<p>Upload a save file or paste save data below.</p>
+				<p>upload a save file or paste save data below.</p>
 
 				<!-- File upload option -->
 				<input
@@ -406,27 +406,27 @@
 					id="save-file-input"
 				/>
 				<label for="save-file-input" class="file-upload-label">
-					<Upload size={20} /> Select Save File
+					<Upload size={20} /> select save file
 				</label>
 
 				<!-- Or paste option -->
 				<p class="or-divider"></p>
-				<textarea bind:value={importText} placeholder="Paste your save data here..." rows="4"
+				<textarea bind:value={importText} placeholder="paste your save data here..." rows="4"
 				></textarea>
 				<button class="import-btn" onclick={importSave} disabled={!importText.trim()}>
-					<Upload size={20} /> Import from Text
+					<Upload size={20} /> import from text
 				</button>
 			</section>
 
 			<section class="settings-card danger-card">
 				<h2>danger zone</h2>
 				<p>
-					Permanently delete all game progress and start over from the beginning. Your settings
-					stay. Every save and backup copy in this browser is deleted, so export first if you want
+					permanently delete all game progress and start over from the beginning. your settings
+					stay. every save and backup copy in this browser is deleted, so export first if you want
 					one.
 				</p>
 				<button class="danger-btn" onclick={confirmHardReset}>
-					<TriangleAlert size={20} /> Hard Reset
+					<TriangleAlert size={20} /> hard reset
 				</button>
 			</section>
 		</div>
@@ -435,29 +435,29 @@
 	{#if showResetConfirm}
 		<div class="modal-overlay">
 			<div class="modal">
-				<h3>Confirm Hard Reset</h3>
-				<p>This will permanently delete ALL your progress, including:</p>
+				<h3>confirm hard reset</h3>
+				<p>this will permanently delete all your progress, including:</p>
 				<ul>
-					<li>All EXP and levels</li>
-					<li>All upgrades</li>
-					<li>Every save of every version, and the backup copies of old saves</li>
+					<li>all EXP and levels</li>
+					<li>all upgrades</li>
+					<li>every save of every version, and the backup copies of old saves</li>
 				</ul>
 				{#if saveProblem}
 					<p>
-						<strong>Your stored save could not be loaded, and this deletes it.</strong>
-						Use Export Save at the top of this page first if you want to keep a copy.
+						<strong>your stored save could not be loaded, and this deletes it.</strong>
+						use export save at the top of this page first if you want to keep a copy.
 					</p>
 				{/if}
 				<p>
-					This deletes the current save and any older-format save and backup copy kept in this
-					browser. Your settings are kept, but tips will show again. To keep a copy, use Export Save
+					this deletes the current save and any older-format save and backup copy kept in this
+					browser. your settings are kept, but tips will show again. to keep a copy, use export save
 					first.
 				</p>
-				<p><strong>This action cannot be undone!</strong></p>
+				<p><strong>this action cannot be undone!</strong></p>
 				<div class="modal-buttons">
-					<button class="cancel-btn" onclick={cancelReset}>Cancel</button>
+					<button class="cancel-btn" onclick={cancelReset}>cancel</button>
 					<button class="confirm-reset-btn" onclick={performHardReset}>
-						<TriangleAlert size={20} /> Confirm Reset
+						<TriangleAlert size={20} /> confirm reset
 					</button>
 				</div>
 			</div>
@@ -467,14 +467,14 @@
 	{#if showSettingsResetConfirm}
 		<div class="modal-overlay">
 			<div class="modal">
-				<h3>Confirm Reset Settings</h3>
+				<h3>confirm reset settings</h3>
 				<p>
-					This puts your theme, display mode, upgrade taps and tips back to their defaults. Your
+					this puts your theme, display mode, upgrade taps and tips back to their defaults. your
 					save and your progress are not touched.
 				</p>
 				<div class="modal-buttons">
-					<button class="cancel-btn" onclick={cancelSettingsReset}>Cancel</button>
-					<button class="confirm-reset-btn" onclick={performSettingsReset}> Confirm Reset </button>
+					<button class="cancel-btn" onclick={cancelSettingsReset}>cancel</button>
+					<button class="confirm-reset-btn" onclick={performSettingsReset}> confirm reset </button>
 				</div>
 			</div>
 		</div>

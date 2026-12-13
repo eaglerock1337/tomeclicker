@@ -14,7 +14,7 @@
 	let { game = $bindable(), config = $bindable() }: Props = $props();
 </script>
 
-<ViewLayout title="About" maxWidth="44.44rem">
+<ViewLayout title="about" maxWidth="44.44rem">
 	<!-- Game Info Section -->
 	<section class="about-section">
 		<div class="section-header">
@@ -22,17 +22,17 @@
 			<h2>tomeclicker</h2>
 		</div>
 		<div class="section-body">
-			<p class="tagline">An incremental RPG clicker game that grows on you.</p>
+			<p class="tagline">an incremental RPG clicker game that grows on you.</p>
 			<div class="info-row">
-				<span class="info-label">Version:</span>
+				<span class="info-label">version:</span>
 				<span class="info-value">{version}</span>
 			</div>
 			<div class="info-row">
-				<span class="info-label">License:</span>
-				<span class="info-value">BSD 3-Clause</span>
+				<span class="info-label">license:</span>
+				<span class="info-value">bsd 3-clause</span>
 			</div>
 			<div class="info-row">
-				<span class="info-label">Hosting:</span>
+				<span class="info-label">hosting:</span>
 				<span class="info-value">
 					<a
 						href="https://marks.dev/#/hlc"
@@ -40,7 +40,7 @@
 						rel="noopener noreferrer"
 						class="inline-link"
 					>
-						Happy Little Cloud
+						happy little cloud
 					</a>
 				</span>
 			</div>
@@ -61,7 +61,7 @@
 				class="link-item"
 			>
 				<GithubIcon size={20} />
-				<span>GitHub Repository</span>
+				<span>github repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a
@@ -71,7 +71,7 @@
 				class="link-item"
 			>
 				<Globe size={20} />
-				<span>Production Site</span>
+				<span>production site</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a
@@ -81,12 +81,12 @@
 				class="link-item"
 			>
 				<Globe size={20} />
-				<span>Test Site (GitHub Pages)</span>
+				<span>test site (github pages)</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">
 				<Globe size={20} />
-				<span>EagleRock's Website</span>
+				<span>eaglerock's website</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 		</div>
@@ -99,25 +99,25 @@
 		</div>
 		<div class="section-body">
 			<p class="credits-text">
-				Created by EagleRock with inspiration from classic incremental games like Cookie Clicker,
-				Antimatter Dimensions, NGU Idle, Idling to Rule the Gods, Grimoire, and countless others in
-				the genre. Also inspired by <a
+				created by eaglerock with inspiration from classic incremental games like cookie clicker,
+				antimatter dimensions, ngu idle, idling to rule the gods, grimoire, and countless others in
+				the genre. also inspired by <a
 					href="https://hlc.marks.dev/"
 					target="_blank"
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					Bob Ross
+					bob ross
 				</a> and the joy of happy little accidents.
 			</p>
 			<p class="credits-text">
-				Open source and built using <a
+				open source and built using <a
 					href="https://svelte.dev/docs/kit"
 					target="_blank"
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					SvelteKit
+					sveltekit
 				</a>
 				and the
 				<a
@@ -126,7 +126,7 @@
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					Boi Squad
+					boi squad
 				</a>.
 			</p>
 		</div>

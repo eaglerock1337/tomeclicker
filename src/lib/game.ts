@@ -1496,7 +1496,7 @@ export class Game {
 				this.loadFromGameState(result.state);
 			} catch (error) {
 				this.saveManager.pauseAfterFailedLoad(saveString, error);
-				return { success: false, error: `The save could not be loaded: ${error}` };
+				return { success: false, error: `the save could not be loaded: ${error}` };
 			}
 		}
 
@@ -1547,7 +1547,7 @@ export class Game {
 	loadFromLocalStorage(): boolean {
 		const result = this.saveManager.loadFromStorage();
 		if (!result.success) {
-			if (result.error && !result.error.includes('No save data found')) {
+			if (result.error && !result.error.includes('no save data found')) {
 				console.error('Failed to load save from localStorage:', result.error);
 			}
 			// Land on Settings, where the error and Export save live. The nav may
@@ -1606,7 +1606,7 @@ export class Game {
 			this.lastSaveError = null;
 			this.lastSavedAt = Date.now();
 		} else if (!this.saveManager.getProblem())
-			this.lastSaveError = result.error ?? 'Failed to save';
+			this.lastSaveError = result.error ?? 'failed to save';
 	}
 
 	/**

@@ -103,8 +103,8 @@ export function getTotalLabel(upgrade: UpgradeDisplayInput): string | null {
 export function getLevelLabel(
 	upgrade: Pick<UpgradeDisplayInput, 'maxLevel' | 'currentLevel'>
 ): string {
-	if (upgrade.maxLevel === 1) return upgrade.currentLevel >= 1 ? 'Owned' : 'One-time';
-	return `Lv ${upgrade.currentLevel}/${upgrade.maxLevel}`;
+	if (upgrade.maxLevel === 1) return upgrade.currentLevel >= 1 ? 'owned' : 'one-time';
+	return `lv ${upgrade.currentLevel}/${upgrade.maxLevel}`;
 }
 
 /**
@@ -161,7 +161,7 @@ export function toggleCollapsed(collapsed: ReadonlySet<string>, category: string
 }
 
 /** Placeholder wording (operator owns the final text): the one place to change it. */
-export const MAX_LEVEL_LABEL = 'Max level';
+export const MAX_LEVEL_LABEL = 'max level';
 
 export type LevelCardState = 'capped' | 'affordable' | 'unaffordable';
 
@@ -245,5 +245,5 @@ export function getPreviewCategories(
 
 /** Label under a previewed upgrade or category name. */
 export function getUnlockLabel(level: number): string {
-	return `Unlocks at level ${level}`;
+	return `unlocks at level ${level}`;
 }

@@ -65,12 +65,12 @@
 		<div class="item">EXP: {Math.floor(game.exp).toLocaleString()}</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
-			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'Level'}: {game.level}
+			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
 		</div>
 	</div>
 	{#if game.lastSaveError}
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
-		<div class="save-warning" role="alert">Save failed: go to Settings to back up your save</div>
+		<div class="save-warning" role="alert">save failed: go to settings to back up your save</div>
 	{/if}
 	{#if progressInfo}
 		<div class="progress-container">

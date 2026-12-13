@@ -53,7 +53,7 @@
 			<About bind:config bind:game />
 		{:else if !game}
 			<div class="placeholder">
-				<h1>Loading...</h1>
+				<h1>loading...</h1>
 			</div>
 		{:else}
 			<h1>

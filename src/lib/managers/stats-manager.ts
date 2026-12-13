@@ -303,10 +303,10 @@ export class StatsManager {
 		}
 
 		const names: Record<string, string> = {
-			strength: 'Strength',
-			agility: 'Agility',
-			willpower: 'Willpower',
-			endurance: 'Endurance'
+			strength: 'strength',
+			agility: 'agility',
+			willpower: 'willpower',
+			endurance: 'endurance'
 		};
 
 		return names[stat] || stat;

@@ -77,7 +77,7 @@ describe('Config Loader', () => {
 			const clickPower = upgrades['click-power'];
 
 			expect(clickPower.id).toBe('click-power');
-			expect(clickPower.name).toBe('Click Power');
+			expect(clickPower.name).toBe('click power');
 			expect(clickPower.description).toBeDefined();
 			expect(clickPower.effect).toBeDefined();
 			expect(clickPower.baseCost).toBeGreaterThan(0);

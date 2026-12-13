@@ -258,7 +258,7 @@ describe('save envelope', () => {
 
 		it('an empty store is not a problem', () => {
 			const { m, storage } = manager();
-			expect(m.loadFromStorage().error).toContain('No save data found');
+			expect(m.loadFromStorage().error).toContain('no save data found');
 			expect(m.getProblem()).toBeNull();
 			m.autoSave();
 			expect(storage.getItem(SAVE_STORAGE_KEY)).not.toBeNull();
@@ -594,7 +594,7 @@ describe('save envelope', () => {
 			expect(m.loadFromStorage().success).toBe(true);
 			m.clearSave();
 			const { m: again, loaded } = manager(storage2, { [OLD_MAJOR]: passThrough2 });
-			expect(again.loadFromStorage().error).toContain('No save data found');
+			expect(again.loadFromStorage().error).toContain('no save data found');
 			expect(loaded).toEqual([]);
 		});
 

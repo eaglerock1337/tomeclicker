@@ -161,8 +161,8 @@ export class IdleActionManager {
 		return {
 			'study-research': {
 				id: 'study-research',
-				name: 'Research',
-				description: 'Study academic texts to gain experience and insights',
+				name: 'research',
+				description: 'study academic texts to gain experience and insights',
 				progress: 0,
 				baseDuration: RUMINATE_BASE_DURATION,
 				duration: RUMINATE_BASE_DURATION,
@@ -172,8 +172,8 @@ export class IdleActionManager {
 			},
 			'study-athletics': {
 				id: 'study-athletics',
-				name: 'Study Athletics',
-				description: 'Theoretical Athletic Performance Techniques',
+				name: 'study athletics',
+				description: 'theoretical athletic performance techniques',
 				progress: 0,
 				baseDuration: STUDYING_BASE_DURATION,
 				duration: STUDYING_BASE_DURATION,
@@ -184,8 +184,8 @@ export class IdleActionManager {
 			},
 			'study-kinetics': {
 				id: 'study-kinetics',
-				name: 'Study Kinetics',
-				description: 'Classical Kintetic Reflex Metholodogies',
+				name: 'study kinetics',
+				description: 'classical kintetic reflex metholodogies',
 				progress: 0,
 				baseDuration: STUDYING_BASE_DURATION,
 				duration: STUDYING_BASE_DURATION,
@@ -196,8 +196,8 @@ export class IdleActionManager {
 			},
 			'study-selfdefense': {
 				id: 'study-selfdefense',
-				name: 'Study Self-Defense',
-				description: 'Academic Principles of Defensive Tactics',
+				name: 'study self-defense',
+				description: 'academic principles of defensive tactics',
 				progress: 0,
 				baseDuration: STUDYING_BASE_DURATION,
 				duration: STUDYING_BASE_DURATION,
@@ -208,8 +208,8 @@ export class IdleActionManager {
 			},
 			'study-fitness': {
 				id: 'study-fitness',
-				name: 'Study Fitness',
-				description: 'Applications of Physical Fitness Theory',
+				name: 'study fitness',
+				description: 'applications of physical fitness theory',
 				progress: 0,
 				baseDuration: STUDYING_BASE_DURATION,
 				duration: STUDYING_BASE_DURATION,
@@ -228,8 +228,8 @@ export class IdleActionManager {
 		return {
 			disassociate: {
 				id: 'disassociate',
-				name: 'Disassociate',
-				description: 'Take a mental health day. Increases offline progress time.',
+				name: 'disassociate',
+				description: 'take a mental health day. increases offline progress time.',
 				progress: 0,
 				baseDuration: MEDITATION_DISASSOCIATE_DURATION,
 				duration: MEDITATION_DISASSOCIATE_DURATION,

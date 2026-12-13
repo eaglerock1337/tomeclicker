@@ -54,6 +54,9 @@ Shipped so far:
 - **Navbar colours** ([0003](decisions/0003-ui-cue-vocabulary.md)): a green
   name badge, a yellow Adventure icon while it waits on a name, and status
   colours that stay on the current page.
+- **Lowercase UI** ([0016](decisions/0016-capitalization.md)): all
+  player-facing text is lowercase except story and notes prose and
+  abbreviations (operator, 2026-12-13).
 - Meditation's dev-only unlock removed, ahead of its redesign
   ([0013](decisions/0013-meditation.md)).
 
@@ -95,9 +98,6 @@ maxed studying (0012 §26).
 ## Later
 
 Ideas without a design doc yet.
-
-- Capitalization standard: one rule per kind of string, then a sweep
-  ([0016](decisions/0016-capitalization.md), draft, for `/ideate`)
 
 - Runes for the root page (needs 0011's tick-signal bridge)
 - Svelte component tests (e.g. `@testing-library/svelte`), starting with a

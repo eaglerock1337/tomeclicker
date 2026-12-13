@@ -1,6 +1,6 @@
 # 0016: Capitalization standard
 
-- **Status**: Draft
+- **Status**: Accepted
 - **Date**: 2026-12-13
 - **Scope**: every player-facing string: Svelte views and components,
   `upgrades.yaml`, `story-content.yaml`, Notes, toasts and modals. No code
@@ -44,19 +44,26 @@ What the UI does today (survey, 2026-12-13):
 
 ## Decision
 
-**Pending the operator.** The rows below are the lead's strawman, built
-from `b806186` (lowercase headings) and what most of the UI already does.
-Every row is a question for `/ideate`.
+**Accepted (operator, 2026-12-13).**
 
-| Kind                                                               | Strawman                                          | Why                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------- |
-| Headings: cards, sections, modals                                  | lowercase                                         | The one rule known to be the operator's (`b806186`); most already do |
-| Nav labels                                                         | lowercase                                         | Already true; matches headings                                       |
-| Buttons                                                            | ?                                                 | The biggest split today; see open questions                          |
-| Field labels, body, toasts, tooltips                               | Sentence case                                     | Already true almost everywhere                                       |
-| In-world names: upgrades, stats, tomes, zones, items, story titles | Title Case                                        | They are proper names in the fiction, and read as such in body text  |
-| The game's name                                                    | `TomeClicker`, everywhere, About heading included | A proper name, like the in-world names                               |
-| Screen-reader titles                                               | Follow the visible heading rule                   | Not seen, but read aloud; keeps one rule                             |
+Everything player-facing is lowercase: page and card headings, modal titles,
+nav labels, buttons, field labels, toasts, tooltips, aria-labels and visually
+hidden `ViewLayout` titles, the loading screen, upgrade names and
+descriptions, stat names in UI text, empty and locked-state messages, and the
+game's name (`tomeclicker`). Sentences in UI chrome are lowercase too.
+
+Exceptions that keep their capitalization:
+
+1. Story text: the journal entry bodies in `story-content.yaml` and the story
+   modal body. Chapter and entry titles are headings, so they are lowercase.
+2. Notes prose (the topic text, in the character's voice). Act and topic
+   titles are headings, so they are lowercase.
+3. Abbreviations stay uppercase: EXP, STR, AGI, WIL, END, AP, KP, HP, RPG,
+   and the number suffixes (K, M, B, ...) from the number formatter.
+4. The player's own name is data, shown exactly as typed.
+
+Applied in the source, never with CSS `text-transform`. Code identifiers,
+ids, CSS and console or log text players never see are untouched.
 
 ## Alternatives considered
 
@@ -68,9 +75,9 @@ Every row is a question for `/ideate`.
 
 ## Rollout & verification
 
-1. The operator settles the table (an `/ideate` round).
-2. Add a one-line pointer in AGENTS.md § Conventions.
-3. One sweep PR: views, components, YAML names and titles, Notes, modals.
+1. Done: the operator settled the rule (2026-12-13).
+2. Done: one-line pointer in AGENTS.md § Conventions.
+3. Done: one sweep PR: views, components, YAML names and titles, Notes, modals.
    Verify with Playwright screenshots of every page at 390px and 1440px,
    and `npm run validate`. Tests that assert on visible text change with it.
 4. Optional: a small lint check for `<h2>`/`<h3>` text with capitals, if
@@ -78,12 +85,8 @@ Every row is a question for `/ideate`.
 
 ## Open questions
 
-- Buttons: Title Case (`Export Save`), sentence case (`Export save`), or
-  lowercase (`export save`, like the headings)?
-- Modal titles: lowercase like card headings, or Title Case as dialogs?
-- Stat names and abbreviations in UI text: `Strength` / `STR` in labels,
-  `strength` in running text?
-- Does the rule cover Notes and story text written in the character's voice,
-  or only UI chrome?
-- Was anything else in the lost standard (punctuation such as trailing `!`
-  in toasts, or `…` vs `...`) worth restoring?
+Resolved by the rule above: buttons, modal titles, stat names and
+abbreviations, and Notes and story text.
+
+- Punctuation (trailing `!` in toasts, `...` vs the ellipsis character) is
+  unchanged by the sweep. Still unresolved.

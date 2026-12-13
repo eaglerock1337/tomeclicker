@@ -9,8 +9,8 @@
 
 click-power:
   id: click-power
-  name: Click Power
-  description: Baseline clicking strength increases with practice
+  name: click power
+  description: baseline clicking strength increases with practice
   effect: '+5 EXP per click per level'
   baseCost: 100
   costMultiplier: 10
@@ -22,8 +22,8 @@ click-power:
 
 critical-clicks:
   id: critical-clicks
-  name: Critical Clicks
-  description: Increases chance for clicks to critically strike for bonus EXP
+  name: critical clicks
+  description: increases chance for clicks to critically strike for bonus EXP
   effect: '+5% crit chance per level'
   baseCost: 1600
   costMultiplier: 12
@@ -35,8 +35,8 @@ critical-clicks:
 
 devastating-click:
   id: devastating-click
-  name: Devastating Click
-  description: Increases the bonus EXP multiplier when clicks critically strike
+  name: devastating click
+  description: increases the bonus EXP multiplier when clicks critically strike
   effect: '+20% crit damage per level'
   baseCost: 20000
   costMultiplier: 12
@@ -48,8 +48,8 @@ devastating-click:
 
 click-mastery:
   id: click-mastery
-  name: Click Mastery
-  description: Multiplicative bonus to all click EXP gains
+  name: click mastery
+  description: multiplicative bonus to all click EXP gains
   effect: '+20% EXP per click per level'
   baseCost: 100000
   costMultiplier: 16
@@ -66,8 +66,8 @@ click-mastery:
 
 research-power:
   id: research-power
-  name: Research Power
-  description: Increases EXP gained from each research session
+  name: research power
+  description: increases EXP gained from each research session
   effect: '+125 EXP per session per level'
   baseCost: 2500
   costMultiplier: 6.5
@@ -79,8 +79,8 @@ research-power:
 
 research-speed:
   id: research-speed
-  name: Research Speed
-  description: Reduces time between research sessions
+  name: research speed
+  description: reduces time between research sessions
   effect: '-1s per session per level'
   baseCost: 15000
   costMultiplier: 12
@@ -92,8 +92,8 @@ research-speed:
 
 focus-flow:
   id: focus-flow
-  name: Focus Flow
-  description: Increases chance for research to critically strike for bonus EXP
+  name: focus flow
+  description: increases chance for research to critically strike for bonus EXP
   effect: '+5% research crit chance per level'
   baseCost: 50000
   costMultiplier: 12
@@ -105,8 +105,8 @@ focus-flow:
 
 intense-thoughts:
   id: intense-thoughts
-  name: Intense Thoughts
-  description: Increases the bonus EXP multiplier when research critically strikes
+  name: intense thoughts
+  description: increases the bonus EXP multiplier when research critically strikes
   effect: '+20% research crit damage per level'
   baseCost: 200000
   costMultiplier: 12
@@ -118,8 +118,8 @@ intense-thoughts:
 
 research-mastery:
   id: research-mastery
-  name: Research Mastery
-  description: Multiplicative bonus to all research EXP gains
+  name: research mastery
+  description: multiplicative bonus to all research EXP gains
   effect: '+80% research EXP per level'
   baseCost: 1000000
   costMultiplier: 16
@@ -136,8 +136,8 @@ research-mastery:
 
 studying-power:
   id: studying-power
-  name: Reading Comprehension
-  description: Increases stat EXP gained from each study session
+  name: reading comprehension
+  description: increases stat EXP gained from each study session
   effect: '+5% stat EXP per study per level'
   baseCost: 300000
   costMultiplier: 5.4
@@ -149,8 +149,8 @@ studying-power:
 
 studying-speed:
   id: studying-speed
-  name: Speed Reading
-  description: Reduces time required to complete stat study sessions
+  name: speed reading
+  description: reduces time required to complete stat study sessions
   effect: '-1s per study per level'
   baseCost: 500000
   costMultiplier: 12
@@ -162,8 +162,8 @@ studying-speed:
 
 studying-efficiency:
   id: studying-efficiency
-  name: Mnemonic Devices
-  description: Makes studying more efficient by using less EXP
+  name: mnemonic devices
+  description: makes studying more efficient by using less EXP
   effect: '-10% study cost per level'
   baseCost: 600000
   costMultiplier: 12
@@ -175,8 +175,8 @@ studying-efficiency:
 
 perfect-form:
   id: perfect-form
-  name: Deep Understanding
-  description: Increases chance for study to critically strike for bonus stat EXP
+  name: deep understanding
+  description: increases chance for study to critically strike for bonus stat EXP
   effect: '+5% study crit chance per level'
   baseCost: 800000
   costMultiplier: 12
@@ -188,8 +188,8 @@ perfect-form:
 
 devastating-studying:
   id: devastating-studying
-  name: Eureka Moments
-  description: Increases the bonus stat EXP multiplier when study critically strikes
+  name: eureka moments
+  description: increases the bonus stat EXP multiplier when study critically strikes
   effect: '+20% study crit damage per level'
   baseCost: 1000000
   costMultiplier: 12
@@ -201,8 +201,8 @@ devastating-studying:
 
 studying-mastery:
   id: studying-mastery
-  name: Study Mastery
-  description: Multiplicative bonus to all stat EXP gains from studying
+  name: study mastery
+  description: multiplicative bonus to all stat EXP gains from studying
   effect: '+20% stat EXP per study per level'
   baseCost: 3000000
   costMultiplier: 16
@@ -219,8 +219,8 @@ studying-mastery:
 
 discipline:
   id: discipline
-  name: Discipline
-  description: Unified focus accelerates all character EXP
+  name: discipline
+  description: unified focus accelerates all character EXP
   effect: 2x character EXP gain per level
   baseCost: 10000
   costMultiplier: 10
@@ -232,8 +232,8 @@ discipline:
 
 breakthrough:
   id: breakthrough
-  name: Breakthrough
-  description: Everything falls into place at once.
+  name: breakthrough
+  description: everything falls into place at once.
   effect: 3x character EXP gain
   baseCost: 100000000
   costMultiplier: 10
@@ -245,8 +245,8 @@ breakthrough:
 
 settled-mind:
   id: settled-mind
-  name: Settled Mind
-  description: Ideas sink in when I stop pushing them.
+  name: settled mind
+  description: ideas sink in when i stop pushing them.
   effect: 2x Research while idle
   baseCost: 100000000
   costMultiplier: 10
@@ -261,8 +261,8 @@ settled-mind:
 # compete for the same EXP; about 7-15 min of L5 income (gamey-boi, 0012 §27).
 second-wind:
   id: second-wind
-  name: Second Wind
-  description: The going gets tough, but I get tougher.
+  name: second wind
+  description: the going gets tough, but i get tougher.
   effect: 2x stat EXP gain
   baseCost: 10000000000000
   costMultiplier: 10

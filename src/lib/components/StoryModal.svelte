@@ -97,7 +97,7 @@
 		<div class="button-container">
 			{#if showButton}
 				<button class="dismiss-button" onclick={handleDismiss} transition:fade>
-					Add to Journal
+					add to journal
 				</button>
 			{/if}
 		</div>

@@ -4,10 +4,10 @@
 
 acts:
   - id: act-1
-    title: 'Act I'
+    title: 'act i'
     topics:
       - id: act-1-intro
-        title: 'Introduction'
+        title: 'introduction'
         trigger: { type: level, threshold: 2 }
         text: >-
           I wake up not knowing who or where I am. I start practicing, like I am destined to do so,
@@ -15,7 +15,7 @@ acts:
           to me.
 
       - id: practice
-        title: 'Practice'
+        title: 'practice'
         trigger: { type: level, threshold: 2 }
         text: >-
           Well, I have to start somewhere, right? Before I face the world, I need to feel ready to do
@@ -25,7 +25,7 @@ acts:
           icon to auto-click {holdRate} times per second instead of clicking manually.
 
       - id: upgrades
-        title: 'Upgrades'
+        title: 'upgrades'
         trigger: { type: level, threshold: 2 }
         text: >-
           All this clicking had better pay off. I can buy upgrades with the EXP I earn to gain even
@@ -35,7 +35,7 @@ acts:
           use the options to filter out owned upgrades or enable tap to buy to purchase them quickly.
 
       - id: special-upgrades
-        title: 'Special upgrades'
+        title: 'special upgrades'
         trigger: { type: level, threshold: 2 }
         text: >-
           Every once in a while my progress jumps when I get a special upgrade. Being able to level up
@@ -44,7 +44,7 @@ acts:
           to the next important thing I should get, so I always know how close I am.
 
       - id: levelling-up
-        title: 'Leveling up'
+        title: 'leveling up'
         trigger: { type: level, threshold: 2 }
         text: >-
           Leveling up is how I become stronger. After leveling up, I receive a huge boost to my EXP
@@ -53,7 +53,7 @@ acts:
           upgrades.
 
       - id: library
-        title: 'Library: research and studying'
+        title: 'library: research and studying'
         trigger: { type: level, threshold: 2 }
         text: >-
           I'm no bookworm, but if I'm going to get ready for adventure, I need to start somewhere. I
@@ -63,7 +63,7 @@ acts:
           is doing something productive, even while I am actively practicing.
 
       - id: stats
-        title: 'Stats and training'
+        title: 'stats and training'
         trigger: { type: level, threshold: 3 }
         text: >-
           If I am ever going to be ready for adventure, I need to improve my physical fitness and
@@ -74,7 +74,7 @@ acts:
           of each stat to be effective.
 
       - id: adventure
-        title: 'Adventure'
+        title: 'adventure'
         trigger: { type: level, threshold: 4 }
         text: >-
           I'm itching to get out there, but know I need to be ready before I set out for my adventure.
@@ -84,7 +84,7 @@ acts:
           ready to depart so I can stay on track.
 
       - id: max-level
-        title: 'Max level and retreating'
+        title: 'max level and retreating'
         trigger: { type: level, threshold: 5 }
         text: >-
           I won't be able to keep leveling up like this forever. Eventually I'm going to hit a limit

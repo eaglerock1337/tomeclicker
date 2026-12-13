@@ -18,7 +18,7 @@
 		// Header unlocks at 10 lifetime exp
 		if (lifetimeExp < 10) {
 			return {
-				feature: 'Header',
+				feature: 'header',
 				requirement: '10 experience',
 				progress: lifetimeExp / 10,
 				current: lifetimeExp,
@@ -29,7 +29,7 @@
 		// Menu navigation unlocks at 50 lifetime exp
 		if (lifetimeExp < 50) {
 			return {
-				feature: 'Menu Navigation',
+				feature: 'menu navigation',
 				requirement: '50 experience',
 				progress: lifetimeExp / 50,
 				current: lifetimeExp,
@@ -40,8 +40,8 @@
 		// Adventures unlock at level 3 (placeholder for future feature)
 		if (level < 3) {
 			return {
-				feature: 'Adventures',
-				requirement: 'Level 3',
+				feature: 'adventures',
+				requirement: 'level 3',
 				progress: level / 3,
 				current: level,
 				target: 3
@@ -51,8 +51,8 @@
 		// Stats training unlocks at level 5 (placeholder for future feature)
 		if (level < 5) {
 			return {
-				feature: 'Stats Training',
-				requirement: 'Level 5',
+				feature: 'stats training',
+				requirement: 'level 5',
 				progress: level / 5,
 				current: level,
 				target: 5

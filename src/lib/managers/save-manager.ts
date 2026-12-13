@@ -79,7 +79,7 @@ export interface SaveInfo {
 	premigrationCopies: Array<{ key: string; exists: boolean }>;
 }
 
-const NEWER_MAJOR_MESSAGE = 'This save is from a newer version of TomeClicker. Reload to update.';
+const NEWER_MAJOR_MESSAGE = 'this save is from a newer version of tomeclicker. reload to update.';
 
 /**
  * Storage backend abstraction for testing and future cloud storage
@@ -164,8 +164,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const INVALID_FORMAT =
-	'Invalid save format. Expected JSON with a save version and gameState fields.';
-const VALIDATION_FAILED = 'Save data validation failed. Data may be corrupted.';
+	'invalid save format. expected JSON with a save version and gameState fields.';
+const VALIDATION_FAILED = 'save data validation failed. data may be corrupted.';
 
 /**
  * Manages game save/load operations with support for multiple storage backends.
@@ -175,7 +175,7 @@ const VALIDATION_FAILED = 'Save data validation failed. Data may be corrupted.';
 const PAUSED_RESULT: SaveResult = {
 	success: false,
 	skipped: true,
-	error: 'Not saved: TomeClicker is open in another tab'
+	error: 'not saved: tomeclicker is open in another tab'
 };
 
 export class SaveManager {
@@ -243,7 +243,7 @@ export class SaveManager {
 		if (this.problem) {
 			return {
 				success: false,
-				error: `Saving is paused so your stored save isn't overwritten. ${this.problem.message}`
+				error: `saving is paused so your stored save isn't overwritten. ${this.problem.message}`
 			};
 		}
 		try {
@@ -252,7 +252,7 @@ export class SaveManager {
 		} catch (error) {
 			return {
 				success: false,
-				error: `Failed to save to storage: ${error}`
+				error: `failed to save to storage: ${error}`
 			};
 		}
 	}
@@ -278,7 +278,7 @@ export class SaveManager {
 			if (!saveString) {
 				return {
 					success: false,
-					error: 'No save data found in storage'
+					error: 'no save data found in storage'
 				};
 			}
 
@@ -299,7 +299,7 @@ export class SaveManager {
 			if (saveString) this.pauseAfterFailedLoad(saveString, error);
 			return {
 				success: false,
-				error: `Failed to load from storage: ${error}`
+				error: `failed to load from storage: ${error}`
 			};
 		}
 	}
@@ -309,7 +309,7 @@ export class SaveManager {
 	 * so a half-loaded game can't autosave over the player's save.
 	 */
 	pauseAfterFailedLoad(raw: string, error: unknown): void {
-		this.lock({ kind: 'unreadable', message: `The save could not be loaded: ${error}` }, raw);
+		this.lock({ kind: 'unreadable', message: `the save could not be loaded: ${error}` }, raw);
 	}
 
 	/**
@@ -421,7 +421,7 @@ export class SaveManager {
 		try {
 			parsed = JSON.parse(saveString);
 		} catch (error) {
-			return fail('unreadable', `Failed to parse save data: ${error}`);
+			return fail('unreadable', `failed to parse save data: ${error}`);
 		}
 		if (!isRecord(parsed) || !isRecord(parsed.gameState)) return fail('unreadable', INVALID_FORMAT);
 
@@ -454,7 +454,7 @@ export class SaveManager {
 				const detail = error instanceof Error ? error.message : String(error);
 				return fail(
 					'migration-failed',
-					`Converting your save from version ${versionString} failed: ${detail}`
+					`converting your save from version ${versionString} failed: ${detail}`
 				);
 			}
 		}
