@@ -521,6 +521,54 @@ describe('save envelope', () => {
 		});
 	});
 
+	describe('failed writes are not silent', () => {
+		it('lastSaveError is set by a failed write and cleared by the next success', () => {
+			const storage = new MemoryStorage();
+			let full = true;
+			const setItem = storage.setItem.bind(storage);
+			storage.setItem = (key, value) => {
+				if (full) throw new Error('QuotaExceededError');
+				setItem(key, value);
+			};
+			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+			try {
+				const game = new Game();
+				expect(game.lastSaveError).toBeNull();
+				game.autoSave();
+				expect(game.lastSaveError).toContain('QuotaExceededError');
+				full = false;
+				game.autoSave();
+				expect(game.lastSaveError).toBeNull();
+				full = true;
+				game.saveToLocalStorage();
+				expect(game.lastSaveError).not.toBeNull();
+				game.hardReset(false);
+				expect(game.lastSaveError).toBeNull();
+			} finally {
+				spy.mockRestore();
+				vi.unstubAllGlobals();
+			}
+		});
+
+		it('a paused save is reported by saveProblem, not lastSaveError', () => {
+			const storage = new MemoryStorage();
+			storage.setItem(SAVE_STORAGE_KEY, 'garbage');
+			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+			try {
+				const game = new Game();
+				game.loadFromLocalStorage();
+				game.autoSave();
+				expect(game.lastSaveError).toBeNull();
+				expect(game.saveProblem).not.toBeNull();
+			} finally {
+				spy.mockRestore();
+				vi.unstubAllGlobals();
+			}
+		});
+	});
+
 	describe('hard reset (0009 §6)', () => {
 		const OLD_KEY = liveKey(OLD_MAJOR);
 		let storage: MemoryStorage;
@@ -549,6 +597,33 @@ describe('save envelope', () => {
 			const { m: again, loaded } = manager(storage2, { [OLD_MAJOR]: passThrough2 });
 			expect(again.loadFromStorage().error).toContain('No save data found');
 			expect(loaded).toEqual([]);
+		});
+
+		it('writes the pre-migration copy before deleting the older key if it was never made', () => {
+			storage.removeItem(premigrationKey(1));
+			storage.setItem(OLD_KEY, 'the only original');
+			manager(storage).m.clearSave();
+			expect(storage.getItem(OLD_KEY)).toBeNull();
+			expect(storage.getItem(premigrationKey(1))).toBe('the only original');
+		});
+
+		it('keeps the older key when the copy cannot be written, and still clears the new one', () => {
+			storage.removeItem(premigrationKey(1));
+			storage.setItem(OLD_KEY, 'the only original');
+			const setItem = storage.setItem.bind(storage);
+			storage.setItem = (key, value) => {
+				if (key.includes('premigration')) throw new Error('QuotaExceededError');
+				setItem(key, value);
+			};
+			manager(storage).m.clearSave();
+			expect(storage.getItem(OLD_KEY)).toBe('the only original');
+			expect(storage.getItem(SAVE_STORAGE_KEY)).toBeNull();
+		});
+
+		it('never replaces an existing copy when resetting', () => {
+			storage.setItem(OLD_KEY, 'newer 1.0 save');
+			manager(storage).m.clearSave();
+			expect(storage.getItem(premigrationKey(1))).toBe('old-v1-copy');
 		});
 
 		it('never calls localStorage.clear(), through Game', () => {

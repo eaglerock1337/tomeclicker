@@ -114,7 +114,10 @@ hard reset keeps it.
 
 **Deploy hazard.** Any pre-2.0 build still served on the same origin (a
 Pages preview restoring main, a cached `index.html`, a production rollback)
-will play the old 1.0 save, not the 2.0 one. Progress made there goes to the
+will play the old 1.0 save, not the 2.0 one. Worse, a pre-2.0 build's Hard
+Reset runs `localStorage.clear()`, which wipes the 2.0 save, the copies and
+the config on that origin. That can't be fixed in old code, so it is an
+operational rule: never serve a pre-2.0 build on an origin where 2.0 has run. Progress made there goes to the
 1.0 key and is not carried into 2.0 once a 2.0 save exists.
 
 **Derived fields.** `critChance`, `critDamage` and `studyingCritChance` are

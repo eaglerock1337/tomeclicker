@@ -1430,6 +1430,7 @@ export class Game {
 	 */
 	saveToLocalStorage(): void {
 		const result = this.saveManager.saveToStorage();
+		this.recordSaveResult(result);
 		if (!result.success) {
 			console.error('Failed to save to localStorage:', result.error);
 		}
@@ -1474,7 +1475,18 @@ export class Game {
 	 * Called periodically by the game loop
 	 */
 	autoSave(): void {
-		this.saveManager.autoSave();
+		this.recordSaveResult(this.saveManager.autoSave());
+	}
+
+	/**
+	 * Why the last write to storage failed (a full quota, say), or null. Cleared
+	 * by the next successful write. A paused save is reported by saveProblem, not here.
+	 */
+	public lastSaveError: string | null = null;
+
+	private recordSaveResult(result: { success: boolean; error?: string }): void {
+		if (result.success) this.lastSaveError = null;
+		else if (!this.saveManager.getProblem()) this.lastSaveError = result.error ?? 'Failed to save';
 	}
 
 	/**
@@ -1508,6 +1520,7 @@ export class Game {
 		this.playTimeMs = 0;
 		this.seenNotes = [];
 		this.lastTickAt = null;
+		this.lastSaveError = null;
 		this.trainingPause = null;
 
 		// Reinitialize managers
