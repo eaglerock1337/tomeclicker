@@ -48,6 +48,9 @@
 	// Check if there are unread journal entries
 	const hasUnreadJournalEntries = $derived(game.getUnreadStoryCount() > 0);
 
+	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
+	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
+
 	// Check if name change is blocking progression (yellow badge: needs attention)
 	// When adventure is unlocked but name hasn't been set, it's blocking story progression
 	const isNameChangeBlocking = $derived(
@@ -221,7 +224,12 @@
 					aria-current={game.menu === 'notes' ? 'page' : undefined}
 					onclick={() => goTo('notes')}
 				>
-					<p><NotebookTabs size={24} /></p>
+					<p>
+						<NotebookTabs size={24} />
+						{#if unreadNotes > 0}
+							<span class="notification-badge journal-badge">{unreadNotes}</span>
+						{/if}
+					</p>
 				</button>
 			{/if}
 			{#if game.showStats()}

@@ -136,7 +136,7 @@ export const GameStateSchema = z
 			.default(() => ({ entryStates: [] })),
 		/** Active play time in ms, not offline time (0010 §3) */
 		playTimeMs: z.number().default(0),
-		/** Ids of Notes topics the player has seen (0004). The Notes page doesn't exist yet. */
+		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */
 		seenNotes: z.array(z.string()).default(() => [])
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save

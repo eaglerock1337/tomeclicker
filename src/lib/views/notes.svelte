@@ -7,7 +7,8 @@
 	 * Notes Page (design 0004)
 	 *
 	 * Grimoire-style help: each act is a collapsible section of topic headers, and a
-	 * topic expands its text inline. Open/closed state lives here only (not saved).
+	 * topic expands its text inline. Open/closed state lives here only (not saved); which
+	 * topics have been opened is saved (seenNotes) and drives the blue "new" look and badge.
 	 */
 
 	interface Props {
@@ -32,6 +33,10 @@
 
 	function toggleTopic(id: string) {
 		topicOpen[id] = !topicOpen[id];
+		if (topicOpen[id] && !game.isNoteSeen(id)) {
+			game.markNoteSeen(id);
+			game = game; // Force reactivity (navbar badge)
+		}
 	}
 </script>
 
@@ -58,6 +63,7 @@
 								<button
 									class="topic-header"
 									class:expanded
+									class:new={!game.isNoteSeen(topic.id)}
 									aria-expanded={expanded}
 									aria-controls="topic-{topic.id}"
 									onclick={() => toggleTopic(topic.id)}
@@ -142,6 +148,11 @@
 		.topic-header:not(.expanded):hover {
 			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
 		}
+	}
+
+	/* Unread topic: the Journal's blue "new" ring (0003 blue = something new to read) */
+	.topic-header.new {
+		box-shadow: inset 0 0 0 2px var(--blue);
 	}
 
 	.topic-header.expanded {
