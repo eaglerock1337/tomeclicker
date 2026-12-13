@@ -954,12 +954,20 @@ change:
   screen. Its appearance is the single next-goal cue
   [0003](0003-ui-cue-vocabulary.md) allows. A KP preview can join it once
   retreat and KP exist.
-- **Second Wind** (name approved): a special upgrade bought with character
-  EXP that multiplies stat EXP from every source, adventure included. It
-  gives character EXP a use once levels stop. Rough shape from gamey-boi:
-  ×2 per level, about 3 levels, priced from around 10¹³ EXP; sized with the
-  simulator before shipping. Like other special upgrades it stays hidden
-  until it unlocks.
+- **Second Wind** (name approved): the special unlock at L5, bought with
+  character EXP. It multiplies stat EXP from every source, adventure
+  included, by about **×2–2.5** (operator, 2026-12-13), enough to feel
+  helpful on the final stretch to 25. It also gives character EXP a use
+  once levels stop. Like other special upgrades it stays hidden until it
+  unlocks. Exact factor and price set with the simulator.
+- **Discipline stays on character EXP only** (operator, 2026-12-13,
+  declining gamey-boi's damped ×1.2 on stat EXP). Its card says "EXP" and
+  its details say "character EXP"; the same for Breakthrough and Level Up.
+- **Sizing the stretch** (gamey-boi, derived, not measured): stats 20→25 is
+  about 17.5M stat EXP. A few hours (about 3 h at 10-minute check-ins)
+  needs about 200× the maxed Act I study rate. With Second Wind at ×2.5,
+  adventure's AP rate and AP upgrades carry the remaining ~80×. The sim
+  must model the stretch after L5 before AP is tuned.
 
 ## Alternatives considered
 
