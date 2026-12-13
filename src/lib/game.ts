@@ -58,7 +58,6 @@ import {
 	RUMINATE_BASE_REWARD,
 	ADVENTURE_STAT_REQUIREMENT,
 	ADVENTURE_GOAL_LEVEL,
-	MEDITATION_STAT_LEVEL,
 	STAT_TRAINING_UNLOCK_LEVEL,
 	STATS_UNLOCK_LEVEL,
 	TRAINING_UNLOCK_LEVEL
@@ -1037,16 +1036,11 @@ export class Game {
 	}
 
 	/**
-	 * Determines if Meditation page should be accessible
-	 * Hidden in production until meditation features are fully implemented
-	 * @returns True if all stats are at least 5 and not in production mode
+	 * Meditation stays hidden until its retreat unlock exists (0013 §8). The
+	 * page is due a redesign, and the old dev-only stat unlock is gone.
 	 */
 	showMeditation(): boolean {
-		// Hide meditation page in production builds
-		if (import.meta.env.PROD) {
-			return false;
-		}
-		return this.statsManager.areAllPhysicalStatsAtLevel(MEDITATION_STAT_LEVEL);
+		return false;
 	}
 
 	/**
