@@ -88,6 +88,16 @@
 			{@const atCap = action.trainsStat ? statLevel >= maxStatLevel : false}
 			{@const isBlocked = game.isStudyBlocked(action.id)}
 			{@const unstartable = game.isStudyUnstartable(action.id)}
+			{@const pauseReason =
+				action.trainsStat &&
+				game.trainingPause?.stat === action.trainsStat &&
+				game.trainingPause.reason !== 'goal'
+					? game.trainingPause.reason
+					: null}
+			{@const goalReached =
+				!!action.trainsStat &&
+				!game.adventureModeUnlocked &&
+				statLevel >= ADVENTURE_STAT_REQUIREMENT}
 			<!-- Read unconditionally: the derived must evaluate every tick to see the blocked edge -->
 			{@const pulse = pulseCard[action.id]}
 
@@ -113,17 +123,6 @@
 								Focused
 							</span>
 						{/if}
-						{#if action.trainsStat && game.trainingPause?.stat === action.trainsStat && game.trainingPause.reason !== 'goal'}
-							<span class="focused-badge pause-badge">{pauseText[game.trainingPause.reason]}</span>
-						{/if}
-						{#if action.trainsStat && !game.adventureModeUnlocked && statLevel >= ADVENTURE_STAT_REQUIREMENT}
-							<span
-								class="focused-badge goal-badge"
-								title="This stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). Training past it still helps."
-							>
-								<span class="goal-dot" aria-hidden="true"></span>goal reached
-							</span>
-						{/if}
 					</div>
 					{#if action.trainsStat && !game.isStatLocked(action.trainsStat)}
 						<div class="stat-info">
@@ -136,6 +135,24 @@
 						</div>
 					{/if}
 				</div>
+				{#if pauseReason || goalReached}
+					<!-- Own row so the pills sit side by side and wrap whole, across the card, not squeezed into the name column -->
+					<div class="badge-row">
+						{#if pauseReason}
+							<span class="focused-badge pause-badge">
+								{pauseText[pauseReason]}
+							</span>
+						{/if}
+						{#if goalReached}
+							<span
+								class="focused-badge goal-badge"
+								title="This stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). Training past it still helps."
+							>
+								<span class="goal-dot" aria-hidden="true"></span>goal reached
+							</span>
+						{/if}
+					</div>
+				{/if}
 
 				<div class="action-description">{action.description}</div>
 
@@ -227,6 +244,24 @@
 </ViewLayout>
 
 <style>
+	/* Same font and size as the name, so the em-sized pills render as they did inline */
+	.badge-row {
+		color: var(--text);
+		font-family: Lato, sans-serif;
+		font-size: 1.1rem;
+		transition: color 0.2s;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-top: 0.3rem;
+	}
+
+	/* Slightly tighter than the inline pill so two fit on one line in a ~200px card */
+	.badge-row .focused-badge {
+		margin-left: 0;
+		padding: 0 0.3rem;
+	}
+
 	.focused-badge.pause-badge {
 		color: var(--yellow);
 		cursor: default;
@@ -254,6 +289,7 @@
 		color: inherit;
 		border: 1px solid currentColor;
 		border-radius: 999px;
+		white-space: nowrap;
 		cursor: help;
 	}
 
@@ -324,6 +360,7 @@
 	}
 
 	.action-card:hover:not(:disabled):not(.active) .action-name,
+	.action-card:hover:not(:disabled):not(.active) .badge-row,
 	.action-card:hover:not(:disabled):not(.active) .action-description,
 	.action-card:hover:not(:disabled):not(.active) .stat-level,
 	.action-card:hover:not(:disabled):not(.active) .stat-name {
@@ -337,6 +374,7 @@
 	}
 
 	.action-card.active .action-name,
+	.action-card.active .badge-row,
 	.action-card.active .action-description,
 	.action-card.active .stat-level,
 	.action-card.active .stat-name {
@@ -354,6 +392,7 @@
 	}
 
 	.action-card.blocked-active .action-name,
+	.action-card.blocked-active .badge-row,
 	.action-card.blocked-active .action-description,
 	.action-card.blocked-active .stat-level,
 	.action-card.blocked-active .stat-name {
@@ -682,7 +721,8 @@
 			gap: 0.75rem;
 		}
 
-		.action-name {
+		.action-name,
+		.badge-row {
 			font-size: 1rem;
 		}
 
