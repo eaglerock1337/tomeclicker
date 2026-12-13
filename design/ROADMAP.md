@@ -103,6 +103,10 @@ All Draft.
 ## Later (ideas without a design doc yet)
 
 - Desktop density: the layout still feels squished on wide, short windows.
+- Early upgrade structure (operator, 2026-12-13): fewer levels per early upgrade, so each
+  purchase is bigger and more meaningful. Today the buys come too fast to read what each
+  one does. Balance work: gamey-boi first, then a design doc with target pacing
+  ([0002](decisions/0002-act-1-progression.md)); the simulator (0014) can measure it.
 - UI scale setting in Settings, for browser zoom and odd device viewports (no save change).
 - Show nav cues on buttons scrolled out of view.
 - Delete the dead double-tap guard in `src/routes/+page.svelte` unless iOS shows zoom on fast taps.
