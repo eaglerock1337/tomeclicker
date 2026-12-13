@@ -48,9 +48,9 @@ Performance first: an earlier attempt made the game slower.
 
 **[0009](decisions/0009-save-migrations.md) Save versioning and migrations** (Accepted)
 
-- [ ] Versioned save envelope, schema with defaults, failure handling
+- [x] Versioned save envelope, schema with defaults, failure handling
 - [x] Real saves as test fixtures (L2, L3, L4; add more as new shapes appear)
-- [ ] First migration, 1.0 → 2.0: slimmer saves, and clears the workaround ledger
+- [ ] First migration, 1.0 → 2.0: slimmer saves, and clears the workaround ledger (built; waits on the operator's playtest with a real save)
 
 **[0014](decisions/0014-balance-simulator.md) Balance simulator** (Accepted).
 Runs the real game under six player personas and reports time to each milestone.
