@@ -524,6 +524,12 @@
 		flex: 1.3 1 0%; /* Give cost side more space */
 	}
 
+	/* "5% chance for 1.5x" is longer than one line of a narrow card: wrap it
+	   instead of truncating, like cost and duration stack (see above) */
+	.detail-value.crit-value {
+		white-space: normal;
+	}
+
 	.detail-full {
 		display: flex;
 		align-items: center;
