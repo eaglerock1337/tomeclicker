@@ -34,21 +34,22 @@ doc; this page just tracks them.
 
 ### 1. Foundations: runes, saves and the simulator (in parallel)
 
-The L2 and L3 checkpoint saves are in `tests/fixtures/saves/`. Adventure
-saves come later, once adventure mode is playable (section 4).
+Checkpoint saves at L2, L3 and L4 (just before adventure) are in
+`tests/fixtures/saves/`. Adventure-era saves come later, once adventure mode
+is playable (section 4).
 
 **[0011](decisions/0011-svelte-5-runes.md) Svelte 5 runes migration** (Accepted).
 Performance first: an earlier attempt made the game slower.
 
 - [x] Performance harness (`npm run perf`)
-- [x] Baselines for the L2 and L3 fixture saves (`perf/baselines/`)
+- [x] Baselines for the L2, L3 and L4 fixture saves (`perf/baselines/`)
 - [ ] Later, with adventure (section 4): an adventure-era save fixture and baseline
 - [ ] Migrate components one at a time, leaves first
 
 **[0009](decisions/0009-save-migrations.md) Save versioning and migrations** (Accepted)
 
 - [ ] Versioned save envelope, schema with defaults, failure handling
-- [x] Real saves as test fixtures (L2, L3; add more as new shapes appear)
+- [x] Real saves as test fixtures (L2, L3, L4; add more as new shapes appear)
 - [ ] First migration, 1.0 → 2.0: slimmer saves, and clears the workaround ledger
 
 **[0014](decisions/0014-balance-simulator.md) Balance simulator** (Accepted).
