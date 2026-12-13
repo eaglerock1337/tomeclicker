@@ -121,7 +121,7 @@ Claude Code definitions are in `.claude/agents/`. In Codex, just say "act as <ro
 | learny-boi        | haiku   | Tutor: explains concepts with sources                                                                              |
 
 Shared workflow skills live in `.agents/skills/` (symlinked into
-`.claude/skills/`): `huddle`, `design-doc`, `second-opinion`, `debrief`.
+`.claude/skills/`): `huddle`, `design-doc`, `second-opinion`, `debrief`, `ideate`.
 
 ## Hosting
 
