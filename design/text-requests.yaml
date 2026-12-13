@@ -16,12 +16,14 @@ requests:
       ch1-level4 reads "I keep seeing the progress in myself. A world of
       adventure is out there waiting for me, as soon as I am ready. I need to
       focus and keep studying."
-    text: TODO
+    text: >-
+      I keep advancing and getting stronger, but am starting to feel my limits.
+      Despite my body, however, my mind wants more. I keep going.
 
   - id: retreat-page-name
     where: Navbar label and page title for the Retreat page (unlocks at L5)
     brief: The page's name. "Retreat" is the working name.
-    text: TODO
+    text: Retreat
 
   - id: retreat-page-intro
     where: The first line of the Retreat page, above the requirements checklist
@@ -29,7 +31,9 @@ requests:
       The character's own thought, something like "maybe I should go back
       home". The checklist under it shows Max level and the four stats at
       x/25.
-    text: TODO
+    text: >-
+      My progress is slowing to a crawl. Maybe this is a sign I should
+      head home and rest. I can head back stronger when I am ready.
 
   - id: second-wind-description
     where: src/lib/config/upgrades.yaml, Second Wind's description (details panel)
@@ -39,14 +43,21 @@ requests:
       surprise when it appears.
     style_reference: >-
       Settled Mind: "Ideas sink in when I stop pushing them."
-    text: TODO
+    text: The going gets tough, but I get tougher.
+
+  - id: settled-mind-description
+    brief: Too complex now and doesn't match other upgrade descriptions
+    text: Ideas sink in when I stop pushing them.
+    note: It has a whole paragraph, it should just be this text.
 
   - id: second-wind-journal
     where: >-
       Optional. src/lib/data/story-content.yaml, a journal entry when Second
       Wind is first bought, like ch1-discipline and ch1-settled-mind
     brief: Leave as TODO or write `skip` if Second Wind shouldn't have one.
-    text: TODO
+    text: >-
+      The going keeps getting harder. I feel a second wind coming on right
+      in the nick of time. I'm not giving up that easily.
 
   - id: discipline-description
     where: src/lib/config/upgrades.yaml, Discipline's description (details panel)
@@ -55,14 +66,19 @@ requests:
       overstates it: Discipline boosts character EXP, not stat EXP. Reword it,
       or write `keep` to leave it as it is.
     current: Unified focus accelerates ALL forms of progress
-    text: TODO
+    text: Unified focus accelerates all character EXP
+
+  # NOTE: we should clean up all the EXP references because most upgrades
+  # refer to character EXP as just "EXP". Need a system for handling the
+  # distinct types of EXP.
 
   - id: next-level-preview-label
     where: Greyed upgrade cards for the next level's unlocks (from L2)
     brief: >-
       The label on a not-yet-unlocked card. The working text is
       "Unlocks at Lv 3". Use {level} where the number goes.
-    text: TODO
+    text: Unlocks at Lv {level}
+    note: The name of the upgrade still appears above this label.
 
   - id: save-failed-warning
     where: src/lib/header.svelte, the small red line shown when a save fails
@@ -70,4 +86,4 @@ requests:
       Shown until the next save succeeds. It has to tell the player to export
       their save from Settings.
     current: 'Save failed: export your save in Settings'
-    text: TODO
+    text: 'Save failed: go to Settings to back up your save'
