@@ -942,11 +942,15 @@ L5 adds no new training system (studying is meant to fade, per
 mechanical obsolescence). It adds two small things, neither needing a save
 change:
 
-- **Ready to Retreat**: a goal shown from L5. A checklist (Max level ✓,
-  Strength x/25, …) and a preview of the KP a retreat would give now. It
-  teaches what a retreat is before it's available. Prior art: Grimoire's
-  retire preview, AD's milestone previews. It's the single next-goal cue
-  [0003](0003-ui-cue-vocabulary.md) allows.
+- **A Retreat page unlocks at L5** (operator, 2026-12-13, replacing
+  "Ready to Retreat" as a goal widget). It opens with the character's own
+  thought, something like "maybe I should go back home" (the operator
+  writes the final text), and lists what a retreat needs: Max level ✓,
+  Strength x/25, Agility x/25, Willpower x/25, Endurance x/25. It teaches
+  what a retreat is before it's available. Prior art: Grimoire's retire
+  screen. Its appearance is the single next-goal cue
+  [0003](0003-ui-cue-vocabulary.md) allows. A KP preview can join it once
+  retreat and KP exist.
 - **Second Wind** (name approved): a special upgrade bought with character
   EXP that multiplies stat EXP from every source, adventure included. It
   gives character EXP a use once levels stop. Rough shape from gamey-boi:
