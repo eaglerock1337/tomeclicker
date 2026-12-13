@@ -16,6 +16,7 @@ class SaveManagerBuilder {
 		name: 'Test Player',
 		exp: 100,
 		lifetimeExp: 100,
+		journeyExp: 100,
 		level: 1,
 		upgrades: {},
 		stats: {
@@ -128,7 +129,7 @@ describe('SaveManager', () => {
 			expect(saveString).toBeDefined();
 
 			const parsed = JSON.parse(saveString);
-			expect(parsed.saveVersion).toBe('2.0');
+			expect(parsed.saveVersion).toBe('2.1');
 			expect(parsed.version).toBeUndefined();
 			expect(parsed.timestamp).toBeGreaterThan(0);
 			expect(parsed.gameState.name).toBe('Alice');

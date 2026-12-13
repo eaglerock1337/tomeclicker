@@ -31,6 +31,7 @@ describe('save schema (0009 §1)', () => {
 			    "name",
 			    "exp",
 			    "lifetimeExp",
+			    "journeyExp",
 			    "level",
 			    "upgrades",
 			    "stats",
@@ -45,7 +46,7 @@ describe('save schema (0009 §1)', () => {
 			    "playTimeMs",
 			    "seenNotes",
 			  ],
-			  "saveVersion": "2.0",
+			  "saveVersion": "2.1",
 			}
 		`);
 	});

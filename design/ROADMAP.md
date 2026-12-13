@@ -65,7 +65,7 @@ Left: the save tidy-up, a small PR.
 - [ ] Guard against two open tabs: only one tab autosaves, and the other
       says the game is open elsewhere. Two tabs in one browser overwrote each
       other's saves (operator, 2026-12-13).
-- [ ] Journey EXP: a saved counter of EXP earned this journey, reset on
+- [x] Journey EXP: a saved counter of EXP earned this journey, reset on
       retreat, so it is already counting when retreat ships
       ([0012](decisions/0012-retreat-and-knowledge.md) §28).
 

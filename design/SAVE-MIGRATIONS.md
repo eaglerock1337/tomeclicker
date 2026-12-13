@@ -34,6 +34,7 @@ without a bump, so update it, the constant and this table together.
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                | to 0.9.1    |
 | 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations` | unreleased  |
+| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | unreleased  |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -58,7 +59,7 @@ Envelope: `{ version, timestamp, gameState }` under the `localStorage` key
 Not in the save: `tomeclicker_config` (per-browser settings such as theme
 and `tapToBuy`) is a separate `localStorage` key.
 
-### Version 2.0 (current, [0009](decisions/0009-save-migrations.md) §8)
+### Version 2.0 ([0009](decisions/0009-save-migrations.md) §8)
 
 Envelope, under the `localStorage` key `tomeclicker_save_v2` (one live key per major: 1.x is `tomeclicker_save`, 2.x is `tomeclicker_save_v2`, 3.x will be `_v3`):
 
@@ -135,6 +136,15 @@ Reset runs `localStorage.clear()`, which wipes the 2.0 save, the copies and
 the config on that origin. That can't be fixed in old code, so it is an
 operational rule: never serve a pre-2.0 build on an origin where 2.0 has run. Progress made there goes to the
 1.0 key and is not carried into 2.0 once a 2.0 save exists.
+
+### Version 2.1 (current)
+
+Additive ([0009](decisions/0009-save-migrations.md) §1): everything in 2.0, plus
+one `gameState` field.
+
+| Field        | Meaning                                          | Notes                                                                                                                                                                                                                                          |
+| ------------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `journeyExp` | EXP earned this journey (since the last retreat) | Counts earnings, not balance. New games start at 0. A save without it is seeded with `lifetimeExp` on load (`save-manager.ts`; a schema default can't read a sibling). Clamped into 0 to `lifetimeExp` on load. A retreat resets it (0012 §28) |
 
 Planned 2.x additions:
 

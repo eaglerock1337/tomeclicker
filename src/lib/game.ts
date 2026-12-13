@@ -112,6 +112,8 @@ export class Game {
 	public tickrate: number;
 	public exp: number;
 	public lifetimeExp: number;
+	/** EXP earned this journey; a retreat resets it (0012 §28) */
+	public journeyExp: number;
 	public level: number;
 	public tick: number;
 	public menu: string;
@@ -178,6 +180,7 @@ export class Game {
 		this.tickrate = GAME_TICK_RATE;
 		this.exp = 0.0;
 		this.lifetimeExp = 0.0;
+		this.journeyExp = 0.0;
 		this.level = 1;
 		this.tick = 0;
 		this.menu = 'practice';
@@ -1219,12 +1222,13 @@ export class Game {
 	}
 
 	/**
-	 * Adds experience points to both current and lifetime totals
+	 * Adds experience points to the current, lifetime and journey totals
 	 * @param amount - Amount of EXP to add
 	 */
 	addExp(amount: number): void {
 		this.exp += amount;
 		this.lifetimeExp += amount;
+		this.journeyExp += amount;
 
 		// Check for story entries that may have unlocked
 		this.storyManager.checkForNewUnlocks();
@@ -1388,6 +1392,7 @@ export class Game {
 			name: this.name,
 			exp: this.exp,
 			lifetimeExp: this.lifetimeExp,
+			journeyExp: this.journeyExp,
 			level: this.level,
 			upgrades: { ...this.unknownSaved.upgrades, ...this.upgradeManager.serialize() },
 			stats: { ...this.stats },
@@ -1436,6 +1441,7 @@ export class Game {
 		this.name = state.name;
 		this.exp = state.exp;
 		this.lifetimeExp = state.lifetimeExp;
+		this.journeyExp = state.journeyExp;
 		this.level = state.level;
 
 		this.statsManager.setStats({ ...state.stats });
@@ -1602,6 +1608,7 @@ export class Game {
 		this.name = savedName;
 		this.exp = 0.0;
 		this.lifetimeExp = 0.0;
+		this.journeyExp = 0.0;
 		this.level = 1;
 		this.tick = 0;
 		this.menu = 'practice';
