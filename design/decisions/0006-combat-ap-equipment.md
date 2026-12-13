@@ -288,11 +288,17 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - This keeps character EXP useful after the level cap, alongside Second
   Wind ([0012](0012-retreat-and-knowledge.md) §27), and fits the stall
   rule (0012 §23): with no EXP, the player can't set out.
+- **Scaling** (operator, 2026-12-13): the entry cost and the reward both
+  grow ×1.6 per area, like §8a's rewards (about ×10 per zone).
+- **"Doesn't take too long"** (operator, 2026-12-13): an area at the edge of
+  the player's strength, where each fight is a long back-and-forth, earns
+  less or about breaks even. A cheaper, lower area cleared quickly, at 2–3
+  hits per foe, earns the most. So EXP farming rewards picking an area
+  you can beat comfortably, not the hardest one you can survive.
 - **Open, for gamey-boi and the sim:**
-  - the entry cost and the reward, per area (§8a's ×1.6 per area is the
-    natural scale)
-  - what "doesn't take too long" means: a reward that shrinks with fight
-    time, a par time, or simply that slow runs earn less per minute
+  - the mechanism: a per-run reward that shrinks with fight length or hits
+    taken, or a fixed reward where slow runs simply earn less per minute.
+    Either way it has to produce the shape above
   - how it combines with the death penalty above (losing the run's EXP):
     whether a death also forfeits the entry cost
   - whether the reward counts toward the next character level, or only
