@@ -99,6 +99,10 @@ maxed studying (0012 §26).
 
 Ideas without a design doc yet.
 
+- Stats for nerds: replace the Statistics page's upgrade list with the
+  formulas and live calculations behind each rate (click, research, study,
+  crits), maybe with upgrades owned out of total (operator, 2026-12-13)
+
 - Runes for the root page (needs 0011's tick-signal bridge)
 - Svelte component tests (e.g. `@testing-library/svelte`), starting with a
   regression test for the Settings theme picker, which broke silently in
