@@ -155,7 +155,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     fighting above the character's level.
   - **First encounters are special** (operator, 2026-12-13): the first
     time a creature is defeated, it **drops one of its two items,
-    guaranteed**, at random, and enters the bestiary (0007 §1). Both are
+    guaranteed**, at random, and its bestiary entry gets its first blurb
+    (0007 §1; the entry itself appears on first sight). Both are
     banked only when the run completes. If the player dies, they are lost
     with the run, and the guarantee carries over to the next run's first
     fight with that creature until a run is completed with it. This is

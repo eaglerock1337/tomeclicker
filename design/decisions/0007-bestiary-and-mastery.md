@@ -41,18 +41,23 @@ quests. Records unlock in tiers by defeat count:
 
 | Defeats | Unlocks                                       |
 | ------- | --------------------------------------------- |
-| 0, seen | Face only, perhaps the name (operator)        |
-| 1       | Name, short description                       |
+| 0, seen | Number, name, picture if any (operator)       |
+| 1       | Short description, its drops, one item        |
 | 10      | Basic stats, the mid-level snark note         |
 | 100     | Full stats, full info (a **complete** record) |
 
+- **Numbered, like a Pokédex** (operator, 2026-12-13). The bestiary is
+  laid out by number, in zone order, weakest first: zone 1's five
+  regular enemies, then its roaming boss and zone boss, then zone 2, and
+  so on (#001–#070 for adventure). Quest creatures continue after.
 - **Seen, then defeated** (operator, 2026-12-13):
-  - **Seen**: the first time a creature appears, its entry shows only a
-    glimpse: its face, and perhaps its name (open). No other details.
-  - **First defeat**: the entry gets its first blurb (the table's
-    1-defeat row) and the player gets a guaranteed item (0006 §4). Both
-    are banked when the run completes; dying in that run defers them to
-    the next completed run.
+  - **Seen**: the first glimpse registers at once, even if the player
+    dies: the number, the name and a picture if there is one. Nothing
+    else.
+  - **First defeat**: at the end of the run in which the player first
+    defeats it, the entry gets its first blurb and its drops, and the
+    player gets one of its two items, guaranteed (0006 §4). Dying in that
+    run defers this to the next completed run.
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
