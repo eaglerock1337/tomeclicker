@@ -1,6 +1,6 @@
 # 0015: Early upgrade structure
 
-- **Status**: Draft
+- **Status**: Accepted (operator, 2026-12-13: Variant B)
 - **Date**: 2026-12-13
 - **Scope**: `src/lib/config/upgrades.yaml` (the 15 repeatable upgrades), the save migration
   ([0009](0009-save-migrations.md)), `tests/unit/upgrade-manager.test.ts`. Builds on
@@ -67,7 +67,7 @@ Pacing target, for the Holder and Casual, watching personas:
 
 ## Decision
 
-_Proposed, for operator approval._ **Variant B: fewer, bigger levels, priced at unlock.**
+_Accepted (operator, 2026-12-13)._ **Variant B: fewer, bigger levels, priced at unlock.**
 
 - Secondary upgrades drop to **5 levels**: crit chance, crit damage, speed and cost. Each level
   gets a round effect: +5% crit chance, +20% crit damage, −1 s duration, −10% cost. The cost
@@ -140,16 +140,28 @@ sizes are an upper bound. It also ignores studying upgrades until L4, which infl
 5. **Rollback**: revert the YAML. Saves that were already migrated would need the inverse step, so
    rollback is only clean before release.
 
-## Open questions
+## Operator decisions (2026-12-13)
 
-1. Should the C removals refund the EXP spent on them? Should the migration land in 2.0 or in a later major version?
-2. Is the burst of about one buy per upgrade after each level-up acceptable? If not, the fix is level-scaled costs, which is a code change.
-3. Staggered unlocks: Critical Clicks moves to L2, and Devastating Click and Research Speed to L3, so crit chance is taught before crit damage. Is that OK?
-4. The first Click Power costs 100 instead of 50. The first buy then comes at about 20 s for the Holder and 50 s for the Casual, against 10 s and 25 s today. A base of 50 at ×10 reaches L2 38% sooner and L3 14% sooner for the Holder.
-5. C's three upgrades: remove them, or keep them for a later act where they might matter (AP, combat, retreat)?
-6. The 0003 green Upgrades cue is on almost all the time today. B should make it mean more, but this is unmeasured. Should the sim report the fraction of time an upgrade is affordable?
+Accepted: Variant B, to try. Open questions resolved:
 
-## Appendix: Variant B numbers (proposed, for operator approval)
+1. **The rescale lands in the 1.0 → 2.0 migration**, with everything else the
+   ledger owes. B ships in the same release as 2.0 (stack PRs #5 and #6 merge
+   together). There are no removals, so there is no refund question.
+2. **The burst after a level-up is accepted for now.** Level-scaled costs are
+   revisited only if the playtest still feels too fast.
+3. **Staggered unlocks: accepted.**
+4. **First Click Power at 100: accepted.**
+5. **Focus Flow, Intense Thoughts and Mnemonic Devices stay**, at B's numbers.
+   They can be reworked when a later act gives them a job.
+6. **Yes**: the sim reports the fraction of time an upgrade is affordable, so
+   the green cue's meaning can be measured.
+
+Related (operator, same day, recorded in [0002](0002-act-1-progression.md) and
+[0012](0012-retreat-and-knowledge.md) with the implementation): L5 is the first
+run's hard level cap, shown as "Max level"; the first retreat needs L5 and the
+four physical stats maxed.
+
+## Appendix: Variant B numbers (accepted to try, 2026-12-13; tuned after the playtest)
 
 Discipline, Breakthrough and Settled Mind are unchanged.
 

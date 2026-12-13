@@ -76,6 +76,7 @@ notes to himself on how each system works: dry, wry and useful.
 - [x] Round 2 tuning (10× per level)
 - [ ] First run's level cap: 4 (stats up to 20) or 5 (up to 25), decided with the simulator
 - [ ] Upgrades unlocked at the cap, to carry the player into the first retreat
+- [ ] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Ships with the 2.0 save migration
 
 ### 4. Adventure
 
@@ -104,11 +105,6 @@ All Draft.
 ## Later (ideas without a design doc yet)
 
 - Desktop density: the layout still feels squished on wide, short windows.
-- Early upgrade structure (operator, 2026-12-13): fewer levels per early upgrade, so each
-  purchase is bigger and more meaningful. Today the buys come too fast to read what each
-  one does. Proposal: [0015](decisions/0015-early-upgrade-structure.md) (Draft), fewer and
-  bigger levels priced at unlock, measured with the simulator (0014). Lands after the 0009 save
-  migration machinery.
 - UI scale setting in Settings, for browser zoom and odd device viewports (no save change).
 - Show nav cues on buttons scrolled out of view.
 - Delete the dead double-tap guard in `src/routes/+page.svelte` unless iOS shows zoom on fast taps.
