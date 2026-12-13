@@ -6,7 +6,6 @@
  */
 
 import { z } from 'zod';
-import { BASE_CRIT_DAMAGE } from '../constants/game';
 
 /**
  * `MAJOR.MINOR` of the format this build writes. Separate from the app's
@@ -70,25 +69,31 @@ const MigrationRecordSchema = z.object({
 });
 export type MigrationRecord = z.infer<typeof MigrationRecordSchema>;
 
-const StoryEntryStateSchema = z.object({
-	id: z.string(),
-	unlocked: z.boolean().default(false),
-	acknowledged: z.boolean().default(false),
-	timestamp: z.number().optional()
-});
+// Loose: an entry or action this build doesn't know keeps all its fields, so
+// it can be written back verbatim (0009 unknown-value policy)
+const StoryEntryStateSchema = z
+	.object({
+		id: z.string(),
+		unlocked: z.boolean().default(false),
+		acknowledged: z.boolean().default(false),
+		timestamp: z.number().optional()
+	})
+	.loose();
 
 /**
  * An idle action's progress. The definition (name, duration, cost) comes from
  * the game, so balance changes apply to existing saves (0009 §7).
  */
-const SavedActionSchema = z.object({
-	progress: z.number().default(0),
-	isActive: z.boolean().default(false),
-	// Offline progress is measured from here, so "now" is the only safe default
-	lastUpdate: z.number().default(() => Date.now()),
-	// Absent until a one-time action finishes; the loader only copies it when set
-	completed: z.boolean().optional()
-});
+const SavedActionSchema = z
+	.object({
+		progress: z.number().default(0),
+		isActive: z.boolean().default(false),
+		// Offline progress is measured from here, so "now" is the only safe default
+		lastUpdate: z.number().default(() => Date.now()),
+		// Absent until a one-time action finishes; the loader only copies it when set
+		completed: z.boolean().optional()
+	})
+	.loose();
 
 const StatsSchema = z.object({
 	strength: z.number().default(0),
@@ -116,11 +121,6 @@ export const GameStateSchema = z
 		exp: z.number().default(0),
 		lifetimeExp: z.number().default(0),
 		level: z.number().min(1).default(1),
-		// The three crit fields are recalculated from upgrades on load; they stay
-		// in the save for now (see SAVE-MIGRATIONS.md, "Derived fields")
-		critChance: z.number().default(0),
-		critDamage: z.number().default(BASE_CRIT_DAMAGE),
-		studyingCritChance: z.number().default(0),
 		/** upgrade id -> level; ids at level 0 are left out */
 		upgrades: z.record(z.string(), z.number()).default(() => ({})),
 		stats: StatsSchema.default(() => StatsSchema.parse({})),

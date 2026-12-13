@@ -422,8 +422,8 @@
 				</div>
 				<p class="description">
 					A new save format is written under a new key and your old save is left as it was, so an
-					older version of the game still finds it. A copy of the original is also kept, and it
-					stays even after a hard reset.
+					older version of the game still finds it. A copy of the original is also kept until a hard
+					reset.
 				</p>
 			</section>
 		</div>
@@ -458,8 +458,9 @@
 			<section class="settings-card danger-card">
 				<h2>danger zone</h2>
 				<p>
-					Permanently delete all game progress and start over from the beginning. Your settings and
-					the kept copies of old saves stay.
+					Permanently delete all game progress and start over from the beginning. Your settings
+					stay. Every save and backup copy in this browser is deleted, so export first if you want
+					one.
 				</p>
 				<button class="danger-btn" onclick={confirmHardReset}>
 					<TriangleAlert size={20} /> Hard Reset
@@ -476,7 +477,7 @@
 				<ul>
 					<li>All EXP and levels</li>
 					<li>All upgrades</li>
-					<li>All save data</li>
+					<li>Every save of every version, and the backup copies of old saves</li>
 				</ul>
 				{#if saveProblem}
 					<p>
@@ -485,8 +486,9 @@
 					</p>
 				{/if}
 				<p>
-					Your settings are not deleted, and a copy of any older save is kept, but tips will show
-					again.
+					This deletes the current save and any older-format save and backup copy kept in this
+					browser. Your settings are kept, but tips will show again. To keep a copy, use Export Save
+					first.
 				</p>
 				<p><strong>This action cannot be undone!</strong></p>
 				<div class="modal-buttons">

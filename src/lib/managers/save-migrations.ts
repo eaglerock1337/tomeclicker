@@ -163,8 +163,109 @@ function slimActions(gameState: RawSave): RawSave {
  * `extra` and get carried forever.
  */
 function dropDerived(gameState: RawSave): RawSave {
-	const { clickMultiplier: _click, idleExpRate: _idle, ...rest } = gameState;
+	const {
+		clickMultiplier: _click,
+		idleExpRate: _idle,
+		critChance: _crit,
+		critDamage: _critDamage,
+		studyingCritChance: _studyingCrit,
+		...rest
+	} = gameState;
 	return rest;
+}
+
+/**
+ * What 2.0 knows, frozen here so the step stays pure. A major migration clears
+ * every unknown value (0009), which is how a field or id can be deleted in a
+ * major: a 1.x save's leftovers are dropped, not carried into 2.x forever. Every
+ * future `vNToVN+1` does the same with its own snapshot. An id that only a
+ * later 2.x adds can't be in a 1.x save, so a snapshot of 2.0 is enough.
+ */
+export const V2_KNOWN = {
+	envelope: ['saveVersion', 'appVersion', 'timestamp', 'gameState', 'migrations'],
+	gameState: [
+		'name',
+		'exp',
+		'lifetimeExp',
+		'level',
+		'upgrades',
+		'stats',
+		'studyingActions',
+		'meditationActions',
+		'adventureModeUnlocked',
+		'adventureUnlockAttempted',
+		'meditationUnlocked',
+		'nameChangeUnlocked',
+		'nameChanged',
+		'story',
+		'playTimeMs',
+		'seenNotes'
+	],
+	upgrades: [
+		'click-power',
+		'critical-clicks',
+		'devastating-click',
+		'click-mastery',
+		'research-power',
+		'research-speed',
+		'focus-flow',
+		'intense-thoughts',
+		'research-mastery',
+		'studying-power',
+		'studying-speed',
+		'studying-efficiency',
+		'perfect-form',
+		'devastating-studying',
+		'studying-mastery',
+		'discipline',
+		'breakthrough',
+		'settled-mind'
+	],
+	studyingActions: [
+		'study-research',
+		'study-athletics',
+		'study-kinetics',
+		'study-selfdefense',
+		'study-fitness'
+	],
+	meditationActions: ['disassociate'],
+	story: [
+		'ch1-awakening',
+		'ch1-discipline',
+		'ch1-level2',
+		'ch1-level3',
+		'ch1-first-stat',
+		'ch1-breakthrough',
+		'ch1-settled-mind',
+		'ch1-level4',
+		'ch1-stats-unlocked',
+		'ch1-name-set',
+		'ch2-adventure-unlock'
+	]
+};
+
+/** Keeps only the entries of `map` whose key 2.0 knows. When 2.0 knows an id, its value wins as is. */
+function onlyKnown(map: unknown, known: string[]): RawSave {
+	if (!isRecord(map)) return {};
+	return Object.fromEntries(Object.entries(map).filter(([id]) => known.includes(id)));
+}
+
+function dropUnknown(gameState: RawSave): RawSave {
+	const out: RawSave = Object.fromEntries(
+		Object.entries(gameState).filter(([key]) => V2_KNOWN.gameState.includes(key))
+	);
+	out.upgrades = onlyKnown(out.upgrades, V2_KNOWN.upgrades);
+	out.studyingActions = onlyKnown(out.studyingActions, V2_KNOWN.studyingActions);
+	out.meditationActions = onlyKnown(out.meditationActions, V2_KNOWN.meditationActions);
+	if (isRecord(out.story) && Array.isArray(out.story.entryStates)) {
+		out.story = {
+			...out.story,
+			entryStates: out.story.entryStates.filter(
+				(e) => isRecord(e) && typeof e.id === 'string' && V2_KNOWN.story.includes(e.id)
+			)
+		};
+	}
+	return out;
 }
 
 /**
@@ -180,19 +281,24 @@ export const V1_TO_V2_STEPS: GameStateStep[] = [
 	renameStats,
 	remapActionIds,
 	slimActions,
-	dropDerived
+	dropDerived,
+	dropUnknown
 ];
 
 /**
  * Pure: works on a copy, reads no clock and no game config. The envelope's
  * `version` becomes `saveVersion`; `appVersion` is stamped by the build that
- * writes the converted save.
+ * writes the converted save. Clears unknown values, per the rule above.
  */
 export function v1ToV2(save: RawSave): RawSave {
-	const { version: _legacyVersion, gameState, ...envelope } = structuredClone(save);
+	const { gameState, ...envelope } = structuredClone(save);
 	let state: RawSave = isRecord(gameState) ? gameState : {};
 	for (const step of V1_TO_V2_STEPS) state = step(state);
-	return { ...envelope, saveVersion: '2.0', gameState: state };
+	// Unknown envelope fields (and the legacy `version`, and `extra`) go too
+	const known = Object.fromEntries(
+		Object.entries(envelope).filter(([key]) => V2_KNOWN.envelope.includes(key))
+	);
+	return { ...known, saveVersion: '2.0', gameState: state };
 }
 
 /** Keyed by the major version the step starts from. */

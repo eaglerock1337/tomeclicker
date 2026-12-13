@@ -17,9 +17,6 @@ class SaveManagerBuilder {
 		exp: 100,
 		lifetimeExp: 100,
 		level: 1,
-		critChance: 0.0,
-		critDamage: 1.5,
-		studyingCritChance: 0.0,
 		upgrades: {},
 		stats: {
 			strength: 1,
@@ -307,8 +304,6 @@ describe('SaveManager', () => {
 					},
 					studyingActions: {},
 					meditationActions: {},
-					critChance: 0,
-					critDamage: 1.5,
 					idleExpRate: 0,
 					adventureModeUnlocked: false,
 					meditationUnlocked: false
@@ -345,8 +340,6 @@ describe('SaveManager', () => {
 					},
 					studyingActions: {},
 					meditationActions: {},
-					critChance: 0,
-					critDamage: 1.5,
 					idleExpRate: 0,
 					adventureModeUnlocked: false,
 					meditationUnlocked: false

@@ -89,6 +89,17 @@ export interface Stats {
 	wisdomExp: number;
 }
 
+type UnknownSaved = {
+	upgrades: GameState['upgrades'];
+	studyingActions: GameState['studyingActions'];
+	meditationActions: GameState['meditationActions'];
+	storyEntries: GameState['story']['entryStates'];
+};
+
+function emptyUnknownSaved(): UnknownSaved {
+	return { upgrades: {}, studyingActions: {}, meditationActions: {}, storyEntries: [] };
+}
+
 /**
  * Main game state and logic controller
  * Manages player progression, upgrades, level system, and save/load functionality
@@ -136,6 +147,14 @@ export class Game {
 
 	/** All game randomness goes through here; the simulator swaps in a seeded one (0014). */
 	public rng: Rng = mathRandomRng;
+
+	/**
+	 * Ids a save holds that this build doesn't know (a newer minor added them).
+	 * Ignored in play and written back verbatim, so playing on an older build
+	 * never deletes them. A major migration is what clears unknowns (0009).
+	 * Known ids always win: an id is never in both places.
+	 */
+	private unknownSaved: UnknownSaved = emptyUnknownSaved();
 
 	/** When the last tick ran, for play time. Transient: a load never counts the gap before it. */
 	private lastTickAt: number | null = null;
@@ -1310,21 +1329,42 @@ export class Game {
 			exp: this.exp,
 			lifetimeExp: this.lifetimeExp,
 			level: this.level,
-			critChance: this.critChance,
-			critDamage: this.critDamage,
-			studyingCritChance: this.studyingCritChance,
-			upgrades: this.upgradeManager.serialize(),
+			upgrades: { ...this.unknownSaved.upgrades, ...this.upgradeManager.serialize() },
 			stats: { ...this.stats },
-			studyingActions: this.idleActionManager.serializeStudying(),
-			meditationActions: this.idleActionManager.serializeMeditation(),
+			studyingActions: {
+				...this.unknownSaved.studyingActions,
+				...this.idleActionManager.serializeStudying()
+			},
+			meditationActions: {
+				...this.unknownSaved.meditationActions,
+				...this.idleActionManager.serializeMeditation()
+			},
 			adventureModeUnlocked: this.adventureModeUnlocked,
 			adventureUnlockAttempted: this.adventureUnlockAttempted,
 			meditationUnlocked: this.meditationUnlocked,
 			nameChangeUnlocked: this.nameChangeUnlocked,
 			nameChanged: this.nameChanged,
-			story: this.storyManager.serialize(),
+			story: {
+				entryStates: [
+					...this.storyManager.serialize().entryStates,
+					...this.unknownSaved.storyEntries
+				]
+			},
 			playTimeMs: this.playTimeMs,
 			seenNotes: [...this.seenNotes]
+		};
+	}
+
+	/** Remembers the ids in `state` that this build doesn't have, to write back */
+	private keepUnknownSaved(state: GameState): void {
+		const unknownIn = <T>(saved: Record<string, T>, known: Record<string, unknown>) =>
+			Object.fromEntries(Object.entries(saved).filter(([id]) => !(id in known)));
+		const knownStory = new Set(this.storyManager.serialize().entryStates.map((e) => e.id));
+		this.unknownSaved = {
+			upgrades: unknownIn(state.upgrades, this.upgrades),
+			studyingActions: unknownIn(state.studyingActions, this.studyingActions),
+			meditationActions: unknownIn(state.meditationActions, this.meditationActions),
+			storyEntries: state.story.entryStates.filter((e) => !knownStory.has(e.id))
 		};
 	}
 
@@ -1337,9 +1377,6 @@ export class Game {
 		this.exp = state.exp;
 		this.lifetimeExp = state.lifetimeExp;
 		this.level = state.level;
-		this.critChance = state.critChance;
-		this.critDamage = state.critDamage;
-		this.studyingCritChance = state.studyingCritChance;
 
 		this.statsManager.setStats({ ...state.stats });
 
@@ -1363,6 +1400,7 @@ export class Game {
 		this.lastTickAt = null;
 
 		this.storyManager.loadState(state.story);
+		this.keepUnknownSaved(state);
 
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save
@@ -1521,6 +1559,7 @@ export class Game {
 		this.seenNotes = [];
 		this.lastTickAt = null;
 		this.lastSaveError = null;
+		this.unknownSaved = emptyUnknownSaved();
 		this.trainingPause = null;
 
 		// Reinitialize managers
