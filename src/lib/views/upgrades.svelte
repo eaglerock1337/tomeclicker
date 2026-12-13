@@ -15,7 +15,9 @@
 		isCategoryDone,
 		cardTapAction,
 		isCategoryExpanded,
-		toggleCollapsed
+		toggleCollapsed,
+		MAX_LEVEL_LABEL,
+		getLevelCardState
 	} from '#lib/utils/upgrade-display.ts';
 
 	interface Props {
@@ -123,6 +125,8 @@
 		cost: string;
 		affordable: boolean;
 		maxed: boolean;
+		// Level Up at the level cap: inert like a maxed card, but styled apart from MAX
+		capped?: boolean;
 		label: string;
 		onSelect: () => void;
 		onBuy: () => void;
@@ -162,16 +166,21 @@
 
 	function levelUpCard(): CardModel {
 		const cost = formatCost(game.getLevelUpCost());
+		const state = getLevelCardState(game.isAtLevelCap(), game.canLevelUp());
+		const capped = state === 'capped';
 		return {
 			id: 'level-up',
 			name: 'Level Up',
-			level: `Lv ${game.level}→${game.level + 1}`,
-			effect: `×${LEVEL_POWER_MULTIPLIER} all EXP`,
+			level: capped ? `Lv ${game.level}` : `Lv ${game.level}→${game.level + 1}`,
+			effect: capped ? MAX_LEVEL_LABEL : `×${LEVEL_POWER_MULTIPLIER} all EXP`,
 			total: null,
 			cost,
-			affordable: game.canLevelUp(),
-			maxed: false,
-			label: `Level Up. Level ${game.level} to ${game.level + 1}. Cost: ${cost} EXP`,
+			affordable: state === 'affordable',
+			maxed: capped,
+			capped,
+			label: capped
+				? `Level Up. ${MAX_LEVEL_LABEL}, level ${game.level}`
+				: `Level Up. Level ${game.level} to ${game.level + 1}. Cost: ${cost} EXP`,
 			onSelect: selectLevelUp,
 			onBuy: () => {
 				if (game.levelUp()) {
@@ -286,6 +295,7 @@
 		class:selected={isSelected(c.id)}
 		class:affordable={c.affordable}
 		class:maxed={c.maxed}
+		class:capped={c.capped}
 		class:unaffordable={!c.affordable && !c.maxed}
 		class:flash={flashId === c.id}
 		class:has-strip={config.tapToBuy}
@@ -306,7 +316,9 @@
 			<span class="upgrade-benefit">
 				{c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
 			</span>
-			{#if c.maxed}
+			{#if c.capped}
+				<span class="upgrade-cost max-badge capped-badge">{MAX_LEVEL_LABEL}</span>
+			{:else if c.maxed}
 				<span class="upgrade-cost max-badge">MAX</span>
 			{:else}
 				<span class="upgrade-cost">{c.cost} EXP</span>
@@ -349,13 +361,19 @@
 								<strong>Effect:</strong>
 								{LEVEL_POWER_MULTIPLIER}x multiplier to all EXP gains
 							</p>
-							<p class="cost"><strong>Cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
+							{#if game.isAtLevelCap()}
+								<p class="cost"><strong>{MAX_LEVEL_LABEL}</strong></p>
+							{:else}
+								<p class="cost"><strong>Cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
+							{/if}
 							<p class="level"><strong>Current Level:</strong> {game.level}</p>
 						</div>
 
 						<div class="details-actions">
 							<button class="purchase-btn" disabled={!game.canLevelUp()} onclick={purchaseSelected}>
-								{#if !game.canLevelUp()}
+								{#if game.isAtLevelCap()}
+									{MAX_LEVEL_LABEL.toUpperCase()}
+								{:else if !game.canLevelUp()}
 									CANNOT AFFORD
 								{:else}
 									LEVEL UP
@@ -696,6 +714,16 @@
 
 	.card.maxed {
 		border-color: var(--yellow);
+	}
+
+	/* Level cap: accent, not the yellow of a maxed upgrade, so "can't go higher" reads apart */
+	.card.capped {
+		border-color: var(--accent);
+	}
+
+	.capped-badge {
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.max-badge {

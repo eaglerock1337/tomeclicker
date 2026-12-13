@@ -5,6 +5,7 @@ import {
 	getTotalEffectValue,
 	getTotalLabel,
 	cardTapAction,
+	getLevelCardState,
 	isHiddenAsOwned,
 	isCategoryDone,
 	isCategoryExpanded,
@@ -134,5 +135,17 @@ describe('category accordion', () => {
 		expect([...next].sort()).toEqual(['click', 'research']);
 		expect([...toggleCollapsed(next, 'click')]).toEqual(['research']);
 		expect([...collapsed]).toEqual(['click']);
+	});
+});
+
+describe('getLevelCardState', () => {
+	it('is capped at the cap, even with EXP to spare', () => {
+		expect(getLevelCardState(true, false)).toBe('capped');
+		expect(getLevelCardState(true, true)).toBe('capped');
+	});
+
+	it('otherwise follows affordability', () => {
+		expect(getLevelCardState(false, true)).toBe('affordable');
+		expect(getLevelCardState(false, false)).toBe('unaffordable');
 	});
 });

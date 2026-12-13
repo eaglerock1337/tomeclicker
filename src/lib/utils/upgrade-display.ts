@@ -154,3 +154,14 @@ export function toggleCollapsed(collapsed: ReadonlySet<string>, category: string
 	else next.add(category);
 	return next;
 }
+
+/** Placeholder wording (operator owns the final text): the one place to change it. */
+export const MAX_LEVEL_LABEL = 'Max level';
+
+export type LevelCardState = 'capped' | 'affordable' | 'unaffordable';
+
+/** Level Up card state. At the cap it is never affordable, whatever the EXP. */
+export function getLevelCardState(atCap: boolean, canLevelUp: boolean): LevelCardState {
+	if (atCap) return 'capped';
+	return canLevelUp ? 'affordable' : 'unaffordable';
+}
