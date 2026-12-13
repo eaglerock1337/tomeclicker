@@ -203,6 +203,12 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
     "total"; the details panel still lists Effect, Cost and a Status row.
     Proposed: drop the Status row (the button already says OWNED) and keep
     description, effect and cost. Not built yet.
+  - **Later polish: Antimatter Dimensions-style cards** (operator,
+    2026-12-13). Each one-level card speaks in a plain sentence about what
+    it does (for example "Triples character EXP"), and still shows its
+    benefit as a value, the way an Antimatter Dimensions upgrade card
+    states its effect and the current multiplier. The sentences are
+    operator text. Not for 0.11.
   - **Normal upgrades only.** Special upgrades (Discipline, Breakthrough,
     Settled Mind, Second Wind and later ones) stay hidden until they
     unlock, as surprises.
