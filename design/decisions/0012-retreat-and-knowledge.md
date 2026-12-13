@@ -965,12 +965,16 @@ change:
     them as not real yet. Lifetime KP is there so
     players know to look at its passive multiplier (§ Goals: all-time KP
     gives a steady passive multiplier).
-    A two-sentence note under the rewards (operator, 2026-12-13): "Knowledge
+    A two-paragraph note under the rewards (operator, 2026-12-13): "Knowledge
     points (KP) can be spent to unlock powerful new upgrades. Your lifetime
     KP also gives a passive bonus to EXP gain."
   - **Nav**: a navbar button after Adventure and before Journal.
-  - **Checklist look** (operator, 2026-12-13): the same as the adventure
-    unlock's requirements. Met items turn green, with a ✓.
+  - **Checklist look** (operator, 2026-12-13): the same colours as the
+    adventure unlock's requirements. Met items turn green, with a ✓. Items
+    stack one per row on phones and become two columns once the list is
+    30rem wide (a container query, so it follows the content width). The
+    adventure unlock and the retreat rewards (2×2: real rewards on top,
+    KP below) use the same layout.
 - **Second Wind** (name approved): the special unlock at L5, bought with
   character EXP. It multiplies stat EXP from every source, adventure
   included, by about **×2–2.5** (operator, 2026-12-13), enough to feel
