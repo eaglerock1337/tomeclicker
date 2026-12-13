@@ -929,8 +929,11 @@ day it adds about +0.1 per day.
   earns stat EXP at 20–50× the Act I rate" was sized for a lower target.
   A retreat about 3 h after L5 needs roughly 200× once AP upgrades are
   counted. Either the AP rate and AP upgrades together reach that, or the
-  L5-to-retreat stretch is meant to be longer. The operator sets the
-  intended length; adventure's numbers follow.
+  L5-to-retreat stretch is meant to be longer.
+- **The L5-to-retreat stretch: a few hours** (operator, 2026-12-13) for a
+  player checking in about every 10 minutes. The retreat should feel like a
+  big lead-up. Adventure's AP rate, the AP upgrades and Second Wind are
+  sized together to hit it.
 - No save changes: L5 saves with stats at 21–25 are already valid.
 - **Open: stat EXP past the cap.** Whether §3's overflow-to-KP counts stat
   EXP earned beyond the cap. The operator isn't sure it still applies
