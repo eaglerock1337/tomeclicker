@@ -1059,6 +1059,27 @@ change:
 
 - The numbers are open (see Open questions).
 
+### 29. Two bosses per zone (operator, 2026-12-13)
+
+Adventure's structure changed in 0005 §3 and 0006 §8a. What this doc
+needs to know:
+
+- **Each zone has two bosses**: the **zone boss** at the end of area 5,
+  and a **roaming boss** that can replace any fight in the zone's areas
+  once the zone boss has been beaten.
+- **The first zone-boss kill opens the next zone**, and the player must
+  always beat the previous zone once. This settles the conflict noted in
+  §16: zones are gated by that kill **and** by difficulty, since a newly
+  opened zone can still be too hard at first. §1's "only by difficulty"
+  no longer holds.
+- **Each zone gives more AP and EXP, and costs more**, than the one
+  before (0006 §8b).
+- **Zones 5 and 10 are special zones** (the turning point and the final
+  zone). §22's KP rule covers them as written: zone 5 pays 1 KP like
+  zones 1–9, and zone 10 pays ×2.
+- **Open:** whether the roaming boss's first kill also pays KP, and
+  whether zone 5 should pay more than a regular zone.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

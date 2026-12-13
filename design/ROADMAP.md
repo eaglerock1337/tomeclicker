@@ -79,7 +79,9 @@ Zones, combat, gear and adventure points, which carry the player from level 5
 to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
 maxed studying (0012 §26).
 
-- [ ] World: 10 zones of 5 areas ([0005](decisions/0005-adventure-mode.md))
+- [ ] World: 10 zones of 5 areas: two pairs, a turning-point zone, two
+      more pairs and a big final zone, each zone with a zone boss and a
+      roaming boss ([0005](decisions/0005-adventure-mode.md))
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
 - [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))
 - [ ] Quests ([0008](decisions/0008-quests.md))
