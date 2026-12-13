@@ -1,0 +1,73 @@
+# Text for the operator to write (2026-12-13).
+#
+# Replace each `text: TODO` with your own words, then commit. Agents move the
+# finished lines into the game's data files (story-content.yaml,
+# upgrades.yaml, the views) and delete them from here. Only `text` is yours to
+# fill in; the other fields say where the line goes and what it's for.
+# Keep the quotes if your text has a colon or starts with a quote.
+
+requests:
+  - id: ch1-level5
+    where: src/lib/data/story-content.yaml, a new journal entry (trigger level 5)
+    brief: >-
+      Reaching your peak. Hint that it's time to go back home and retreat
+      soon. Shown once, when the player first reaches level 5 (Max level).
+    style_reference: >-
+      ch1-level4 reads "I keep seeing the progress in myself. A world of
+      adventure is out there waiting for me, as soon as I am ready. I need to
+      focus and keep studying."
+    text: TODO
+
+  - id: retreat-page-name
+    where: Navbar label and page title for the Retreat page (unlocks at L5)
+    brief: The page's name. "Retreat" is the working name.
+    text: TODO
+
+  - id: retreat-page-intro
+    where: The first line of the Retreat page, above the requirements checklist
+    brief: >-
+      The character's own thought, something like "maybe I should go back
+      home". The checklist under it shows Max level and the four stats at
+      x/25.
+    text: TODO
+
+  - id: second-wind-description
+    where: src/lib/config/upgrades.yaml, Second Wind's description (details panel)
+    brief: >-
+      Flavour line for Second Wind, the L5 special upgrade that boosts stat
+      EXP for the final stretch. Like the other special upgrades, it's a
+      surprise when it appears.
+    style_reference: >-
+      Settled Mind: "Ideas sink in when I stop pushing them."
+    text: TODO
+
+  - id: second-wind-journal
+    where: >-
+      Optional. src/lib/data/story-content.yaml, a journal entry when Second
+      Wind is first bought, like ch1-discipline and ch1-settled-mind
+    brief: Leave as TODO or write `skip` if Second Wind shouldn't have one.
+    text: TODO
+
+  - id: discipline-description
+    where: src/lib/config/upgrades.yaml, Discipline's description (details panel)
+    brief: >-
+      The current line, "Unified focus accelerates ALL forms of progress",
+      overstates it: Discipline boosts character EXP, not stat EXP. Reword it,
+      or write `keep` to leave it as it is.
+    current: Unified focus accelerates ALL forms of progress
+    text: TODO
+
+  - id: next-level-preview-label
+    where: Greyed upgrade cards for the next level's unlocks (from L2)
+    brief: >-
+      The label on a not-yet-unlocked card. The working text is
+      "Unlocks at Lv 3". Use {level} where the number goes.
+    text: TODO
+
+  - id: save-failed-warning
+    where: src/lib/header.svelte, the small red line shown when a save fails
+    brief: >-
+      Shown until the next save succeeds. It has to tell the player to export
+      their save from Settings.
+    current: 'Save failed: export your save in Settings'
+    text: TODO
