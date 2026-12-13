@@ -12,10 +12,10 @@ export interface RetreatRequirement {
 }
 
 const STAT_LABELS: Record<RetreatStat, string> = {
-	strength: 'Strength',
-	agility: 'Agility',
-	willpower: 'Willpower',
-	endurance: 'Endurance'
+	strength: 'strength',
+	agility: 'agility',
+	willpower: 'willpower',
+	endurance: 'endurance'
 };
 
 export interface RetreatInput {
@@ -30,7 +30,7 @@ export interface RetreatInput {
 export function getRetreatRequirements(input: RetreatInput): RetreatRequirement[] {
 	const list: RetreatRequirement[] = [
 		{
-			label: 'Max level',
+			label: 'max level',
 			current: input.level,
 			required: input.levelCap,
 			met: input.level >= input.levelCap
@@ -68,13 +68,13 @@ export interface RetreatRewardInput {
 export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
 	const nextCap = input.levelCap + input.capGain;
 	return [
-		{ label: 'Max level', value: `${input.levelCap} → ${nextCap}`, placeholder: false },
+		{ label: 'max level', value: `${input.levelCap} → ${nextCap}`, placeholder: false },
 		{
-			label: 'Stat cap',
+			label: 'stat cap',
 			value: `${input.statCapAt(input.levelCap)} → ${input.statCapAt(nextCap)}`,
 			placeholder: false
 		},
-		{ label: 'Knowledge points', value: '0 → 2', placeholder: true },
-		{ label: 'Lifetime KP', value: '0 → 2', placeholder: true }
+		{ label: 'knowledge points', value: '0 → 2', placeholder: true },
+		{ label: 'lifetime KP', value: '0 → 2', placeholder: true }
 	];
 }

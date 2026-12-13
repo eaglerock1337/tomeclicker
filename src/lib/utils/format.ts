@@ -91,7 +91,7 @@ export function formatUpgradeEffect(
 	if (effectType === 'clickMultiplier') {
 		return `+${formatPercent(effectValue)} EXP per click`;
 	}
-	return `Effect: ${effectValue}`;
+	return `effect: ${effectValue}`;
 }
 
 /**

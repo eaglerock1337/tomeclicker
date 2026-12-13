@@ -43,18 +43,18 @@ describe('notes loader', () => {
 
 	it('ships Act I with the introduction first', () => {
 		const acts = loadNotes();
-		expect(acts[0].title).toBe('Act I');
-		expect(acts[0].topics[0].title).toBe('Introduction');
+		expect(acts[0].title).toBe('act i');
+		expect(acts[0].topics[0].title).toBe('introduction');
 		expect(acts[0].topics.map((t) => t.title)).toEqual([
-			'Introduction',
-			'Practice',
-			'Upgrades',
-			'Special upgrades',
-			'Leveling up',
-			'Library: research and studying',
-			'Stats and training',
-			'Adventure',
-			'Max level and retreating'
+			'introduction',
+			'practice',
+			'upgrades',
+			'special upgrades',
+			'leveling up',
+			'library: research and studying',
+			'stats and training',
+			'adventure',
+			'max level and retreating'
 		]);
 	});
 });
@@ -74,21 +74,21 @@ describe('notes unlocks', () => {
 	it('level 2 opens the first six topics', () => {
 		expect(createGameAtLevel(2).showNotes()).toBe(true);
 		expect(titles(2)).toEqual([
-			'Introduction',
-			'Practice',
-			'Upgrades',
-			'Special upgrades',
-			'Leveling up',
-			'Library: research and studying'
+			'introduction',
+			'practice',
+			'upgrades',
+			'special upgrades',
+			'leveling up',
+			'library: research and studying'
 		]);
 	});
 
 	it('level 3 adds Stats, level 4 Adventure, level 5 Max level', () => {
-		expect(titles(3)).toContain('Stats and training');
-		expect(titles(3)).not.toContain('Adventure');
-		expect(titles(4)).toContain('Adventure');
-		expect(titles(4)).not.toContain('Max level and retreating');
-		expect(titles(5)).toContain('Max level and retreating');
+		expect(titles(3)).toContain('stats and training');
+		expect(titles(3)).not.toContain('adventure');
+		expect(titles(4)).toContain('adventure');
+		expect(titles(4)).not.toContain('max level and retreating');
+		expect(titles(5)).toContain('max level and retreating');
 		expect(titles(5)).toHaveLength(9);
 	});
 });

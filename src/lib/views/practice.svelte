@@ -30,7 +30,7 @@
 	// At most this many floating crit numbers at once; the oldest is dropped.
 	const MAX_CRIT_FLOATS = 4;
 
-	let clickText = $derived(game ? game.updateClickText() : 'Loading...');
+	let clickText = $derived(game ? game.updateClickText() : 'loading...');
 	let critFloats = $state<{ id: number; text: string }[]>([]);
 	let nextFloatId = 0;
 	let holdState = $state<HoldState>('idle');
@@ -145,7 +145,7 @@
 			onkeyup={hold.keyUp}
 			onblur={hold.stop}
 			oncontextmenu={(e) => e.preventDefault()}
-			aria-label="Practice to gain experience points"
+			aria-label="practice to gain experience points"
 		>
 			<div class="icon-container">
 				<div class="item">

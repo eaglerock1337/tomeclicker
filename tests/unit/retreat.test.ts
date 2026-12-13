@@ -15,11 +15,11 @@ describe('getRetreatRequirements', () => {
 	it('lists max level then the four stats', () => {
 		const list = getRetreatRequirements(input(1, {}));
 		expect(list.map((r) => r.label)).toEqual([
-			'Max level',
-			'Strength',
-			'Agility',
-			'Willpower',
-			'Endurance'
+			'max level',
+			'strength',
+			'agility',
+			'willpower',
+			'endurance'
 		]);
 		expect(list[0]).toMatchObject({ current: 1, required: LEVEL_CAP, met: false });
 	});
@@ -56,10 +56,10 @@ describe('getRetreatRewards', () => {
 			statCapAt: calculateMaxStatLevel
 		});
 		expect(rewards).toEqual([
-			{ label: 'Max level', value: '5 → 6', placeholder: false },
-			{ label: 'Stat cap', value: '25 → 30', placeholder: false },
-			{ label: 'Knowledge points', value: '0 → 2', placeholder: true },
-			{ label: 'Lifetime KP', value: '0 → 2', placeholder: true }
+			{ label: 'max level', value: '5 → 6', placeholder: false },
+			{ label: 'stat cap', value: '25 → 30', placeholder: false },
+			{ label: 'knowledge points', value: '0 → 2', placeholder: true },
+			{ label: 'lifetime KP', value: '0 → 2', placeholder: true }
 		]);
 	});
 });

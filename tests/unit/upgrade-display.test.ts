@@ -70,9 +70,9 @@ describe('upgrade-display', () => {
 	});
 
 	it('labels one-time upgrades', () => {
-		expect(getLevelLabel({ maxLevel: 1, currentLevel: 0 })).toBe('One-time');
-		expect(getLevelLabel({ maxLevel: 1, currentLevel: 1 })).toBe('Owned');
-		expect(getLevelLabel({ maxLevel: 10, currentLevel: 3 })).toBe('Lv 3/10');
+		expect(getLevelLabel({ maxLevel: 1, currentLevel: 0 })).toBe('one-time');
+		expect(getLevelLabel({ maxLevel: 1, currentLevel: 1 })).toBe('owned');
+		expect(getLevelLabel({ maxLevel: 10, currentLevel: 3 })).toBe('lv 3/10');
 	});
 
 	it('hides owned and maxed upgrades unless showOwned is on', () => {
@@ -221,6 +221,6 @@ describe('next-level preview', () => {
 	});
 
 	it('labels the unlock level', () => {
-		expect(getUnlockLabel(3)).toBe('Unlocks at level 3');
+		expect(getUnlockLabel(3)).toBe('unlocks at level 3');
 	});
 });

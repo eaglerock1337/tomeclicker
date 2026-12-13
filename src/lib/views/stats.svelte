@@ -34,14 +34,14 @@
 			[
 				{
 					id: 'strength' as const,
-					name: game.isStatLocked('strength') ? '???' : 'Strength',
+					name: game.isStatLocked('strength') ? '???' : 'strength',
 					shortName: game.isStatLocked('strength') ? '???' : 'STR',
 					level: game.stats.strength,
 					currentExp: game.getStatExp('strength'),
 					requiredExp: game.getStatExpRequired('strength'),
 					maxLevel: game.getMaxStatLevel('strength'),
 					trainingCost: game.getStatStudyingCost('strength'),
-					effect: game.isStatLocked('strength') ? '???' : 'Attack',
+					effect: game.isStatLocked('strength') ? '???' : 'attack',
 					color: 'var(--stat-str)',
 					available: game.level >= 3,
 					atCap: game.stats.strength >= game.getMaxStatLevel('strength'),
@@ -49,14 +49,14 @@
 				},
 				{
 					id: 'agility' as const,
-					name: game.isStatLocked('agility') ? '???' : 'Agility',
+					name: game.isStatLocked('agility') ? '???' : 'agility',
 					shortName: game.isStatLocked('agility') ? '???' : 'AGI',
 					level: game.stats.agility,
 					currentExp: game.getStatExp('agility'),
 					requiredExp: game.getStatExpRequired('agility'),
 					maxLevel: game.getMaxStatLevel('agility'),
 					trainingCost: game.getStatStudyingCost('agility'),
-					effect: game.isStatLocked('agility') ? '???' : 'Attack Speed',
+					effect: game.isStatLocked('agility') ? '???' : 'attack speed',
 					color: 'var(--stat-agi)',
 					available: game.level >= 3,
 					atCap: game.stats.agility >= game.getMaxStatLevel('agility'),
@@ -64,14 +64,14 @@
 				},
 				{
 					id: 'willpower' as const,
-					name: game.isStatLocked('willpower') ? '???' : 'Willpower',
+					name: game.isStatLocked('willpower') ? '???' : 'willpower',
 					shortName: game.isStatLocked('willpower') ? '???' : 'WIL',
 					level: game.stats.willpower,
 					currentExp: game.getStatExp('willpower'),
 					requiredExp: game.getStatExpRequired('willpower'),
 					maxLevel: game.getMaxStatLevel('willpower'),
 					trainingCost: game.getStatStudyingCost('willpower'),
-					effect: game.isStatLocked('willpower') ? '???' : 'Defense',
+					effect: game.isStatLocked('willpower') ? '???' : 'defense',
 					color: 'var(--stat-wil)',
 					available: game.level >= 3,
 					atCap: game.stats.willpower >= game.getMaxStatLevel('willpower'),
@@ -79,7 +79,7 @@
 				},
 				{
 					id: 'endurance' as const,
-					name: game.isStatLocked('endurance') ? '???' : 'Endurance',
+					name: game.isStatLocked('endurance') ? '???' : 'endurance',
 					shortName: game.isStatLocked('endurance') ? '???' : 'END',
 					level: game.stats.endurance,
 					currentExp: game.getStatExp('endurance'),
@@ -96,15 +96,15 @@
 	);
 </script>
 
-<ViewLayout title="Statistics" maxWidth="38.89rem">
+<ViewLayout title="statistics" maxWidth="38.89rem">
 	<!-- Player Information - Compact single column -->
 	<div class="info-section">
 		<div class="info-row">
-			<span class="info-label">Name:</span>
+			<span class="info-label">name:</span>
 			<span class="info-value">{game.name}</span>
 		</div>
 		<div class="info-row highlight">
-			<span class="info-label">Level:</span>
+			<span class="info-label">level:</span>
 			<span class="info-value level">{game.level}</span>
 		</div>
 		{#if !game.isStatLocked('endurance')}
@@ -115,35 +115,35 @@
 		{/if}
 		{#if !game.isStatLocked('strength')}
 			<div class="info-row highlight">
-				<span class="info-label">Attack:</span>
+				<span class="info-label">attack:</span>
 				<span class="info-value level">{game.stats.strength}</span>
 			</div>
 		{/if}
 		{#if !game.isStatLocked('willpower')}
 			<div class="info-row highlight">
-				<span class="info-label">Defense:</span>
+				<span class="info-label">defense:</span>
 				<span class="info-value level">{game.stats.willpower}</span>
 			</div>
 		{/if}
 		{#if !game.isStatLocked('agility')}
 			<div class="info-row highlight">
-				<span class="info-label">Attack Speed:</span>
+				<span class="info-label">attack speed:</span>
 				<span class="info-value level">{game.stats.agility}</span>
 			</div>
 		{/if}
 		<div class="info-row">
-			<span class="info-label">Current EXP:</span>
+			<span class="info-label">current EXP:</span>
 			<span class="info-value">{formatCompact(game.exp, 1)}</span>
 		</div>
 		<div class="info-row">
-			<span class="info-label">Lifetime EXP:</span>
+			<span class="info-label">lifetime EXP:</span>
 			<span class="info-value">{formatCompact(game.lifetimeExp, 1)}</span>
 		</div>
 	</div>
 
 	<!-- RPG Stats - 6 stats in single column -->
 	{#if game.level >= 3}
-		<div class="section-header">RPG Statistics</div>
+		<div class="section-header">RPG statistics</div>
 		<div class="rpg-stats">
 			{#each rpgStats as stat (stat.id)}
 				<div class="stat-row" class:locked={!stat.available || stat.isLocked}>
@@ -199,22 +199,22 @@
 						</div>
 						<div class="progress-info">
 							{#if !stat.available}
-								<span class="progress-text locked-text">Unlock at Level 3</span>
+								<span class="progress-text locked-text">unlock at level 3</span>
 							{:else if stat.isLocked}
 								<span class="progress-text locked-text">
-									Train to unlock (0 / {formatNumber(stat.requiredExp)}
+									train to unlock (0 / {formatNumber(stat.requiredExp)}
 									{statExpLabel(stat.id)})
 								</span>
 							{:else if stat.atCap}
 								<span class="progress-text capped-text">
-									Max Level (Character Level {game.level})
+									max level (character level {game.level})
 								</span>
 							{:else}
 								<span class="progress-text">
 									{formatNumber(stat.currentExp)} / {formatNumber(stat.requiredExp)}
 									{statExpLabel(stat.id)}
 								</span>
-								<span class="progress-cost">Training: {formatNumber(stat.trainingCost)} EXP</span>
+								<span class="progress-cost">training: {formatNumber(stat.trainingCost)} EXP</span>
 							{/if}
 						</div>
 					</div>
@@ -224,25 +224,25 @@
 	{/if}
 
 	<!-- Progress Rates - Derived stats -->
-	<div class="section-header">Progress Rates</div>
+	<div class="section-header">progress rates</div>
 	<div class="rates-section">
 		<div class="rate-row">
-			<span class="rate-label">Click Value:</span>
+			<span class="rate-label">click value:</span>
 			<span class="rate-value">{formatNumber(game.getClickValue())} EXP</span>
 		</div>
 		{#if game.idleExpRate > 0}
 			<div class="rate-row">
-				<span class="rate-label">Idle EXP:</span>
+				<span class="rate-label">idle EXP:</span>
 				<span class="rate-value">{formatNumber(game.idleExpRate)}/s</span>
 			</div>
 		{/if}
 		{#if game.level >= 3}
 			<div class="rate-row">
-				<span class="rate-label">Training Speed:</span>
+				<span class="rate-label">training speed:</span>
 				<span class="rate-value">{(game.getStudyingSpeedMultiplier() * 100).toFixed(0)}%</span>
 			</div>
 			<div class="rate-row">
-				<span class="rate-label">Training Cost:</span>
+				<span class="rate-label">training cost:</span>
 				<span class="rate-value">{(game.getStudyingCostMultiplier() * 100).toFixed(0)}%</span>
 			</div>
 		{/if}
@@ -250,17 +250,17 @@
 
 	<!-- Upgrades Owned - Condensed -->
 	<div class="section-header">
-		Upgrades Owned ({Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total)
+		upgrades owned ({Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total)
 	</div>
 	<div class="upgrades-section">
 		{#each Object.values(game.upgrades).filter((u) => u.currentLevel > 0) as upgrade (upgrade.id)}
 			<div class="upgrade-row">
 				<span class="upgrade-name">{upgrade.name}</span>
-				<span class="upgrade-level">Lv.{upgrade.currentLevel}</span>
+				<span class="upgrade-level">lv.{upgrade.currentLevel}</span>
 			</div>
 		{/each}
 		{#if Object.values(game.upgrades).filter((u) => u.currentLevel > 0).length === 0}
-			<div class="empty-message">No upgrades purchased yet</div>
+			<div class="empty-message">no upgrades purchased yet</div>
 		{/if}
 	</div>
 </ViewLayout>

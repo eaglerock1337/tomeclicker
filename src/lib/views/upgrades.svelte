@@ -148,7 +148,7 @@
 			cost,
 			affordable: !maxed && game.canAffordUpgrade(upgrade.id),
 			maxed,
-			label: `${upgrade.name}. ${getLevelLabel(upgrade)}. ${maxed ? 'Maxed' : `Cost: ${cost} EXP`}`,
+			label: `${upgrade.name}. ${getLevelLabel(upgrade)}. ${maxed ? 'maxed' : `cost: ${cost} EXP`}`,
 			onSelect: () => selectUpgrade(upgrade),
 			// Buys without opening the details sheet
 			onBuy: () => {
@@ -173,8 +173,8 @@
 		const capped = state === 'capped';
 		return {
 			id: 'level-up',
-			name: 'Level Up',
-			level: capped ? `Lv ${game.level}` : `Lv ${game.level}→${game.level + 1}`,
+			name: 'level up',
+			level: capped ? `lv ${game.level}` : `lv ${game.level}→${game.level + 1}`,
 			effect: `×${LEVEL_POWER_MULTIPLIER} EXP`,
 			total: null,
 			cost,
@@ -182,8 +182,8 @@
 			maxed: capped,
 			capped,
 			label: capped
-				? `Level Up. ${MAX_LEVEL_LABEL}, level ${game.level}`
-				: `Level Up. Level ${game.level} to ${game.level + 1}. Cost: ${cost} EXP`,
+				? `level up. ${MAX_LEVEL_LABEL}, level ${game.level}`
+				: `level up. level ${game.level} to ${game.level + 1}. cost: ${cost} EXP`,
 			onSelect: selectLevelUp,
 			onBuy: () => {
 				if (game.levelUp()) {
@@ -272,13 +272,13 @@
 	function getCategoryDisplayName(category: string): string {
 		switch (category) {
 			case 'click':
-				return 'Click Power';
+				return 'click power';
 			case 'research':
-				return 'Research';
+				return 'research';
 			case 'studying':
-				return 'Studying';
+				return 'studying';
 			case 'special':
-				return 'Special';
+				return 'special';
 			default:
 				return category;
 		}
@@ -287,13 +287,13 @@
 	function getCategoryDescription(category: string): string {
 		switch (category) {
 			case 'click':
-				return 'Enhance your active practice sessions';
+				return 'enhance your active practice sessions';
 			case 'research':
-				return 'Improve your research and experience gain';
+				return 'improve your research and experience gain';
 			case 'studying':
-				return 'Prepare and improve stat development and training';
+				return 'prepare and improve stat development and training';
 			case 'special':
-				return 'Powerful universal bonuses';
+				return 'powerful universal bonuses';
 			default:
 				return '';
 		}
@@ -317,9 +317,9 @@
 			onclick={() => handleCardTap(c)}
 			aria-disabled={config.tapToBuy && !c.affordable ? 'true' : undefined}
 			aria-label={!config.tapToBuy
-				? `Details for ${c.label}. ${c.effect}`
+				? `details for ${c.label}. ${c.effect}`
 				: c.affordable
-					? `Buy ${c.label}. ${c.effect}`
+					? `buy ${c.label}. ${c.effect}`
 					: `${c.name}, ${c.maxed ? 'maxed' : "can't afford yet"}`}
 		>
 			<span class="upgrade-name" class:wide={!c.level}>{c.name}</span>
@@ -330,13 +330,13 @@
 			{#if c.capped}
 				<span class="upgrade-cost max-badge capped-badge">{MAX_LEVEL_LABEL}</span>
 			{:else if c.maxed}
-				<span class="upgrade-cost max-badge">MAX</span>
+				<span class="upgrade-cost max-badge">max</span>
 			{:else}
 				<span class="upgrade-cost">{c.cost} EXP</span>
 			{/if}
 		</button>
 		{#if config.tapToBuy}
-			<button class="details-strip" onclick={c.onSelect} aria-label="Details for {c.name}">
+			<button class="details-strip" onclick={c.onSelect} aria-label="details for {c.name}">
 				tap for details
 			</button>
 		{/if}
@@ -353,23 +353,23 @@
 	</div>
 {/snippet}
 
-<ViewLayout title="Upgrades" maxWidth="66.67rem" bottomFade>
+<ViewLayout title="upgrades" maxWidth="66.67rem" bottomFade>
 	<div class="upgrades-layout" class:details-open={selectedId || isLevelUpSelected}>
 		<!-- Toggles + details share a column: above the grid on mobile (details is a
              popup there), a sticky sidebar on desktop so the cards start at the top -->
 		<aside class="side-column">
 			<div class="tap-mode-row">
-				<Switch checked={config.showOwned} label="Show owned" onchange={setShowOwned} />
-				<Switch checked={config.tapToBuy} label="Tap to buy" onchange={setTapToBuy} />
+				<Switch checked={config.showOwned} label="show owned" onchange={setShowOwned} />
+				<Switch checked={config.tapToBuy} label="tap to buy" onchange={setTapToBuy} />
 			</div>
 			<div class="upgrade-details">
 				{#if isLevelUpSelected}
 					<div class="details-header">
-						<h2>Level Up</h2>
+						<h2>level up</h2>
 						<button
 							class="close-btn"
 							onclick={() => (isLevelUpSelected = false)}
-							aria-label="Close"
+							aria-label="close"
 						>
 							×
 						</button>
@@ -377,27 +377,27 @@
 
 					<div class="details-body">
 						<div class="details-content">
-							<p class="description">Advance to the next level and unlock greater power</p>
+							<p class="description">advance to the next level and unlock greater power</p>
 							<p class="effect">
-								<strong>Effect:</strong>
+								<strong>effect:</strong>
 								{LEVEL_POWER_MULTIPLIER}x multiplier to character EXP gains
 							</p>
 							{#if game.isAtLevelCap()}
 								<p class="cost"><strong>{MAX_LEVEL_LABEL}</strong></p>
 							{:else}
-								<p class="cost"><strong>Cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
+								<p class="cost"><strong>cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
 							{/if}
-							<p class="level"><strong>Current Level:</strong> {game.level}</p>
+							<p class="level"><strong>current level:</strong> {game.level}</p>
 						</div>
 
 						<div class="details-actions">
 							<button class="purchase-btn" disabled={!game.canLevelUp()} onclick={purchaseSelected}>
 								{#if game.isAtLevelCap()}
-									{MAX_LEVEL_LABEL.toUpperCase()}
+									{MAX_LEVEL_LABEL}
 								{:else if !game.canLevelUp()}
-									CANNOT AFFORD
+									cannot afford
 								{:else}
-									LEVEL UP
+									level up
 								{/if}
 							</button>
 						</div>
@@ -405,7 +405,7 @@
 				{:else if details}
 					<div class="details-header">
 						<h2>{details.name}</h2>
-						<button class="close-btn" onclick={() => (selectedId = null)} aria-label="Close">
+						<button class="close-btn" onclick={() => (selectedId = null)} aria-label="close">
 							×
 						</button>
 					</div>
@@ -413,24 +413,24 @@
 					<div class="details-body">
 						<div class="details-content">
 							<p class="description">{details.description}</p>
-							<p class="effect"><strong>Effect:</strong> {details.effect}</p>
+							<p class="effect"><strong>effect:</strong> {details.effect}</p>
 							{#if details.maxLevel > 1}
 								<!-- Same numbers as the card, which the panel covers on mobile -->
 								<p class="effect">
-									<strong>Per level:</strong>
+									<strong>per level:</strong>
 									{details.perLevel}
 								</p>
 								<p class="effect">
-									<strong>Total:</strong>
+									<strong>total:</strong>
 									{details.total}
 								</p>
 							{/if}
 							<p class="cost">
-								<strong>Cost:</strong>
+								<strong>cost:</strong>
 								{details.cost} EXP
 							</p>
 							<p class="level">
-								<strong>{details.maxLevel === 1 ? 'Status' : 'Level'}:</strong>
+								<strong>{details.maxLevel === 1 ? 'status' : 'level'}:</strong>
 								{details.status}
 							</p>
 						</div>
@@ -442,17 +442,17 @@
 								onclick={purchaseSelected}
 							>
 								{#if details.owned}
-									{details.maxLevel === 1 ? 'OWNED' : 'MAX LEVEL'}
+									{details.maxLevel === 1 ? 'owned' : 'max level'}
 								{:else if !details.canAfford}
-									CANNOT AFFORD
+									cannot afford
 								{:else}
-									PURCHASE
+									purchase
 								{/if}
 							</button>
 						</div>
 					</div>
 				{:else}
-					<p class="select-prompt">Select an upgrade to view details</p>
+					<p class="select-prompt">select an upgrade to view details</p>
 				{/if}
 			</div>
 		</aside>
@@ -482,7 +482,7 @@
 								<div class="category-name">{getCategoryDisplayName(category)}</div>
 								<!-- Not .category-description: that line is hidden on mobile -->
 								<div class="lock-reason">
-									Reach one level in each stat to unlock ({game.getUnlockedStatCount()}/4)
+									reach one level in each stat to unlock ({game.getUnlockedStatCount()}/4)
 								</div>
 							</div>
 							<div class="category-toggle" aria-hidden="true"><Lock size={18} /></div>

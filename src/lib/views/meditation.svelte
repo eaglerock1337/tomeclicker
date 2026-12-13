@@ -41,24 +41,24 @@
 	);
 </script>
 
-<ViewLayout title="Meditation" maxWidth="44.44rem">
-	<p class="description">Meditate on the mysteries of the Tomes</p>
+<ViewLayout title="meditation" maxWidth="44.44rem">
+	<p class="description">meditate on the mysteries of the tomes</p>
 
 	{#if availableActions.length === 0}
 		<div class="no-actions">
-			<p>You have completed all available meditations.</p>
-			<p class="hint">More will be unlocked as you progress through the game.</p>
+			<p>you have completed all available meditations.</p>
+			<p class="hint">more will be unlocked as you progress through the game.</p>
 		</div>
 	{:else}
 		<div class="meditation-area">
 			<!-- Meditation Selection -->
 			<div class="meditation-selector">
-				<label for="meditation-select">Choose Meditation:</label>
+				<label for="meditation-select">choose meditation:</label>
 				<select id="meditation-select" bind:value={selectedAction} disabled={isActive}>
 					{#each availableActions as action (action.id)}
 						<option value={action.id}>
 							{action.name}
-							{#if action.oneTime}(One-time){/if}
+							{#if action.oneTime}(one-time){/if}
 						</option>
 					{/each}
 				</select>
@@ -70,15 +70,15 @@
 					<h3>{currentAction.name}</h3>
 					<p>{currentAction.description}</p>
 					<p class="cost">
-						Cost: <strong>{currentAction.expCost} EXP</strong>
+						cost: <strong>{currentAction.expCost} EXP</strong>
 						{#if !canAfford}
 							<span class="cannot-afford">(need {currentAction.expCost - game.exp} more)</span>
 						{/if}
 					</p>
-					<p>Duration: {(currentAction.duration / 1000).toFixed(1)}s</p>
+					<p>duration: {(currentAction.duration / 1000).toFixed(1)}s</p>
 					{#if currentAction.oneTime}
 						<p class="one-time-notice">
-							<em>This meditation can only be completed once.</em>
+							<em>this meditation can only be completed once.</em>
 						</p>
 					{/if}
 				</div>
@@ -94,10 +94,10 @@
 				<!-- Action Button -->
 				<div class="action-buttons">
 					{#if isActive}
-						<button class="stop-button" onclick={stopMeditation}> Stop Meditating </button>
+						<button class="stop-button" onclick={stopMeditation}> stop meditating </button>
 					{:else}
 						<button class="start-button" onclick={startMeditation} disabled={!canAfford}>
-							Begin Meditation
+							begin meditation
 						</button>
 					{/if}
 				</div>
@@ -107,12 +107,12 @@
 		<!-- Completed Meditations -->
 		{#if Object.values(game.meditationActions).some((a) => a.oneTime && a.completed)}
 			<div class="completed-section">
-				<h3>Completed Meditations</h3>
+				<h3>completed meditations</h3>
 				<div class="completed-list">
 					{#each Object.values(game.meditationActions).filter((a) => a.oneTime && a.completed) as action (action.id)}
 						<div class="completed-item">
 							<span class="completed-name">{action.name}</span>
-							<span class="completed-badge">✓ Complete</span>
+							<span class="completed-badge">✓ complete</span>
 						</div>
 					{/each}
 				</div>

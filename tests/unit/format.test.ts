@@ -478,27 +478,27 @@ describe('Upgrade Effect Formatting', () => {
 
 		describe('levelUp effect type', () => {
 			it('should format levelUp with numeric effect', () => {
-				expect(formatUpgradeEffect(5, 'levelUp')).toBe('Effect: 5');
+				expect(formatUpgradeEffect(5, 'levelUp')).toBe('effect: 5');
 			});
 
 			it('should format levelUp with 0 effect', () => {
-				expect(formatUpgradeEffect(0, 'levelUp')).toBe('Effect: 0');
+				expect(formatUpgradeEffect(0, 'levelUp')).toBe('effect: 0');
 			});
 
 			it('should format levelUp with decimal effect', () => {
-				expect(formatUpgradeEffect(1.5, 'levelUp')).toBe('Effect: 1.5');
+				expect(formatUpgradeEffect(1.5, 'levelUp')).toBe('effect: 1.5');
 			});
 
 			it('should format levelUp with large effect', () => {
-				expect(formatUpgradeEffect(1000, 'levelUp')).toBe('Effect: 1000');
+				expect(formatUpgradeEffect(1000, 'levelUp')).toBe('effect: 1000');
 			});
 
 			it('should format levelUp with negative effect', () => {
-				expect(formatUpgradeEffect(-5, 'levelUp')).toBe('Effect: -5');
+				expect(formatUpgradeEffect(-5, 'levelUp')).toBe('effect: -5');
 			});
 
 			it('should format levelUp with very small effect', () => {
-				expect(formatUpgradeEffect(0.001, 'levelUp')).toBe('Effect: 0.001');
+				expect(formatUpgradeEffect(0.001, 'levelUp')).toBe('effect: 0.001');
 			});
 		});
 
@@ -508,14 +508,14 @@ describe('Upgrade Effect Formatting', () => {
 				const levelEffect = formatUpgradeEffect(0.1, 'levelUp');
 				expect(clickEffect).not.toBe(levelEffect);
 				expect(clickEffect).toContain('EXP per click');
-				expect(levelEffect).toContain('Effect:');
+				expect(levelEffect).toContain('effect:');
 			});
 
 			it('should handle 1.0 effect value for both types', () => {
 				const clickEffect = formatUpgradeEffect(1.0, 'clickMultiplier');
 				const levelEffect = formatUpgradeEffect(1.0, 'levelUp');
 				expect(clickEffect).toBe('+100% EXP per click');
-				expect(levelEffect).toBe('Effect: 1');
+				expect(levelEffect).toBe('effect: 1');
 			});
 		});
 	});

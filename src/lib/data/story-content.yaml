@@ -4,7 +4,7 @@
 
 chapters:
   - id: 1
-    title: 'Awakening'
+    title: 'awakening'
     entries:
       - id: ch1-awakening
         text: "I woke up not remembering who I am or what happened to me, but I'm compelled to start practicing, as if I am destined for something greater."
@@ -69,7 +69,7 @@ chapters:
             - type: nameSet
 
   - id: 2
-    title: 'Adventure'
+    title: 'adventure'
     entries:
       - id: ch2-adventure-unlock
         text: 'My practice and study have paid off and I finally feel ready for adventure. I head out, ready to fight with nothing but my bare hands. My destiny awaits.'

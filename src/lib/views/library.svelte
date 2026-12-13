@@ -66,7 +66,7 @@
 	const statExpGain = $derived(game.getStatExpGainPerStudying());
 </script>
 
-<ViewLayout title="Library" maxWidth="66.67rem">
+<ViewLayout title="library" maxWidth="66.67rem">
 	<div class="actions-grid">
 		{#each availableActions as action (action.id)}
 			<!-- Reactive calculations that update when game state changes -->
@@ -117,10 +117,10 @@
 						{#if action.id === 'study-research' && game.isFocused()}
 							<span
 								class="focused-badge"
-								title="Research pays {game.getIdleFocusUpgrade()?.effectValue ??
+								title="research pays {game.getIdleFocusUpgrade()?.effectValue ??
 									2}× while you're not practising"
 							>
-								Focused
+								focused
 							</span>
 						{/if}
 					</div>
@@ -130,7 +130,7 @@
 								{game.getStatDisplayName(action.trainsStat)}
 							</div>
 							<div class="stat-level">
-								Level {statLevel}/{maxStatLevel}
+								level {statLevel}/{maxStatLevel}
 							</div>
 						</div>
 					{/if}
@@ -146,7 +146,7 @@
 						{#if goalReached}
 							<span
 								class="focused-badge goal-badge"
-								title="This stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). Training past it still helps."
+								title="this stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). training past it still helps."
 							>
 								<span class="goal-dot" aria-hidden="true"></span>goal reached
 							</span>
@@ -173,7 +173,7 @@
 				{:else if atCap}
 					<div class="stat-exp-progress capped">
 						<div class="stat-exp-text capped-text">
-							Max Level (Reach Character Level {game.level + 1} to continue)
+							max level (reach character level {game.level + 1} to continue)
 						</div>
 					</div>
 				{/if}
@@ -182,17 +182,17 @@
 					<!-- Row 1: Cost + Duration -->
 					<div class="detail-row">
 						<div class="detail-half">
-							<span class="detail-label">Cost:</span>
+							<span class="detail-label">cost:</span>
 							{#if cost > 0}
 								<span class="detail-value cost-value" class:cannot-afford={!canAfford}>
 									{formatCompact(cost, 1)} EXP
 								</span>
 							{:else}
-								<span class="detail-value">Free</span>
+								<span class="detail-value">free</span>
 							{/if}
 						</div>
 						<div class="detail-half">
-							<span class="detail-label">Duration:</span>
+							<span class="detail-label">duration:</span>
 							<span class="detail-value">
 								{formatDuration(duration / 1000)}
 							</span>
@@ -202,7 +202,7 @@
 					<!-- Row 2: Reward -->
 					<div class="detail-row">
 						<div class="detail-half">
-							<span class="detail-label">Reward:</span>
+							<span class="detail-label">reward:</span>
 							{#if action.id === 'study-research'}
 								<span class="detail-value reward-value">
 									+{formatCompact(game.getRuminateReward(), 1)} EXP
@@ -222,7 +222,7 @@
 					{#if action.trainsStat && !game.isStatLocked(action.trainsStat) && game.studyingCritChance > 0}
 						<div class="detail-row">
 							<div class="detail-full">
-								<span class="detail-label">Crit:</span>
+								<span class="detail-label">crit:</span>
 								<span class="detail-value crit-value">
 									{(game.studyingCritChance * 100).toFixed(0)}% chance for {(
 										1 + game.getStudyingCritDamage()

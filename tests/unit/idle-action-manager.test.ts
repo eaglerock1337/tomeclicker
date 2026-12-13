@@ -103,7 +103,7 @@ describe('IdleActionManager', () => {
 			const actions = manager.getStudyingActions();
 
 			expect(actions['study-research']).toBeDefined();
-			expect(actions['study-research'].name).toBe('Research');
+			expect(actions['study-research'].name).toBe('research');
 			expect(actions['study-research'].expCost).toBe(0); // Free!
 			expect(actions['study-research'].isActive).toBe(false);
 			expect(actions['study-research'].progress).toBe(0);
@@ -133,11 +133,11 @@ describe('IdleActionManager', () => {
 		it('should allow getting individual actions', () => {
 			const ruminate = manager.getStudyingAction('study-research');
 			expect(ruminate).toBeDefined();
-			expect(ruminate?.name).toBe('Research');
+			expect(ruminate?.name).toBe('research');
 
 			const meditation = manager.getMeditationAction('disassociate');
 			expect(meditation).toBeDefined();
-			expect(meditation?.name).toBe('Disassociate');
+			expect(meditation?.name).toBe('disassociate');
 		});
 
 		it('should return undefined for non-existent actions', () => {
@@ -564,7 +564,7 @@ describe('IdleActionManager', () => {
 			expect(action?.progress).toBe(0.75); // Preserved
 			expect(action?.isActive).toBe(true); // Preserved
 			expect(action?.lastUpdate).toBe(12345); // Preserved
-			expect(action?.name).toBe('Research'); // Updated to new definition
+			expect(action?.name).toBe('research'); // Updated to new definition
 		});
 
 		it('should add new actions during migration', () => {

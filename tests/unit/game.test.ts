@@ -534,7 +534,7 @@ describe('Game', () => {
 			const research = game.studyingActions['study-research'];
 
 			expect(research).toBeDefined();
-			expect(research.name).toBe('Research');
+			expect(research.name).toBe('research');
 			expect(research.expCost).toBe(0); // Free to use
 		});
 

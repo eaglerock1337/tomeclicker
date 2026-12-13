@@ -260,7 +260,7 @@ describe('SaveManager', () => {
 			const result = manager.importSave('not valid json{{{');
 
 			expect(result.success).toBe(false);
-			expect(result.error).toContain('Failed to parse');
+			expect(result.error).toContain('failed to parse');
 		});
 
 		it('should reject save with missing required fields', () => {
@@ -398,7 +398,7 @@ describe('SaveManager', () => {
 			const result = manager.loadFromStorage();
 
 			expect(result.success).toBe(false);
-			expect(result.error).toContain('No save data found');
+			expect(result.error).toContain('no save data found');
 		});
 
 		it('should clear save from storage', () => {

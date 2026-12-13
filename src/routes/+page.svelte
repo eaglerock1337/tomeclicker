@@ -237,7 +237,7 @@
 </script>
 
 <svelte:head>
-	<title>TomeClicker</title>
+	<title>tomeclicker</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link
@@ -273,7 +273,7 @@
 			{/if}
 		{:else}
 			<div class="loading">
-				<h1>Loading TomeClicker...</h1>
+				<h1>loading tomeclicker...</h1>
 			</div>
 		{/if}
 

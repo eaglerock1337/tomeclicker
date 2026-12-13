@@ -40,7 +40,7 @@
 	}
 </script>
 
-<ViewLayout title="Notes" bottomFade>
+<ViewLayout title="notes" bottomFade>
 	<div class="notes">
 		{#each acts as act (act.id)}
 			{@const open = isActOpen(act.id)}

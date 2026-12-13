@@ -56,7 +56,7 @@ describe('UpgradeManager', () => {
 			const clickPower = manager.getUpgrade('click-power');
 
 			expect(clickPower).toBeDefined();
-			expect(clickPower?.name).toBe('Click Power');
+			expect(clickPower?.name).toBe('click power');
 			expect(clickPower?.effectType).toBe('clickMultiplier');
 			expect(clickPower?.effectValue).toBe(5);
 			expect(clickPower?.currentLevel).toBe(0);
@@ -118,7 +118,7 @@ describe('UpgradeManager', () => {
 		it('should initialize discipline upgrade correctly', () => {
 			const discipline = manager.getUpgrade('discipline');
 
-			expect(discipline?.name).toBe('Discipline');
+			expect(discipline?.name).toBe('discipline');
 			expect(discipline?.effectType).toBe('discipline');
 			expect(discipline?.effectValue).toBe(2.0); // 2x multiplier per level
 			expect(discipline?.baseCost).toBe(10000);
@@ -387,7 +387,7 @@ describe('UpgradeManager', () => {
 
 			const upgrade = manager.getUpgrade('click-power');
 			expect(upgrade?.currentLevel).toBe(7); // Preserved from save
-			expect(upgrade?.name).toBe('Click Power'); // Definition comes from config
+			expect(upgrade?.name).toBe('click power'); // Definition comes from config
 			expect(upgrade?.baseCost).toBe(100); // Balance comes from config, not the save
 			expect(upgrade?.maxLevel).toBe(10);
 		});

@@ -29,13 +29,13 @@
 	});
 </script>
 
-<ViewLayout title="Retreat">
+<ViewLayout title="retreat">
 	<p class="intro">
-		My progress is slowing to a crawl. Maybe this is a sign I should head home and rest. I can head
-		back stronger when I am ready.
+		my progress is slowing to a crawl. maybe this is a sign i should head home and rest. i can head
+		back stronger when i am ready.
 	</p>
 
-	<h2>Requirements</h2>
+	<h2>requirements</h2>
 	<!-- Same colours as the adventure unlock's requirements (operator, 2026-12-13) -->
 	<div class="requirements">
 		<div class="requirements-grid">
@@ -52,7 +52,7 @@
 		</div>
 	</div>
 
-	<h2>Rewards</h2>
+	<h2>rewards</h2>
 	<div class="rewards">
 		<div class="rewards-grid">
 			{#each rewards as reward (reward.label)}
@@ -66,15 +66,15 @@
 	<!-- Operator's wording (2026-12-13); the numbers are still in flux (0012) -->
 	<div class="kp-blurb">
 		<p>
-			Knowledge points (KP) can be spent to unlock powerful new upgrades that persist after a
+			knowledge points (KP) can be spent to unlock powerful new upgrades that persist after a
 			retreat.
 		</p>
-		<p>Your lifetime KP also gives a passive bonus to EXP gain.</p>
+		<p>your lifetime KP also gives a passive bonus to EXP gain.</p>
 	</div>
 
 	<div class="retreat-action">
-		<button class="retreat-btn" disabled>Retreat</button>
-		<p class="soon">Coming soon</p>
+		<button class="retreat-btn" disabled>retreat</button>
+		<p class="soon">coming soon</p>
 	</div>
 </ViewLayout>
 
