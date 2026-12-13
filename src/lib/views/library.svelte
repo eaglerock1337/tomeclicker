@@ -265,7 +265,17 @@
 		.action-card.research:not(.active) .action-details {
 			grid-column: 2;
 			grid-row: 1 / span 2;
-			min-width: 16rem;
+			min-width: 20rem;
+		}
+
+		/* Size cost and duration to their text so neither truncates. The shared
+		   flex ratio cut the duration to "13.…" at laptop widths. */
+		.action-card.research:not(.active) .detail-row {
+			gap: 1.5rem;
+		}
+
+		.action-card.research:not(.active) .detail-half {
+			flex: 0 0 auto;
 		}
 	}
 
