@@ -643,6 +643,20 @@ describe('IdleActionManager', () => {
 			expect(() => manager.startIdleAction('studying', 'study-athletics')).not.toThrow();
 		});
 
+		it('never lets a duration reach 0, which would make progress NaN and lock the save', () => {
+			const manager = new IdleActionManagerBuilder().withGlobalIdleSpeed(1e9).build();
+			manager.startIdleAction('studying', 'study-research');
+			const duration = manager.getStudyingAction('study-research')!.duration;
+			expect(duration).toBeGreaterThanOrEqual(1);
+			expect(Number.isFinite(duration)).toBe(true);
+		});
+
+		it('keeps a finite duration when a speed multiplier is 0', () => {
+			const manager = new IdleActionManagerBuilder().withStudyingSpeed(0).build();
+			manager.startIdleAction('studying', 'study-athletics');
+			expect(Number.isFinite(manager.getStudyingAction('study-athletics')!.duration)).toBe(true);
+		});
+
 		it('should handle very high speed multipliers', () => {
 			const manager = new IdleActionManagerBuilder().withGlobalIdleSpeed(1000).build();
 

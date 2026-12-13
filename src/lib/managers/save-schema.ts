@@ -15,10 +15,24 @@ import { BASE_CRIT_DAMAGE } from '../constants/game';
  */
 export const SAVE_VERSION = '2.0';
 
-/** The live save. Hard reset removes only this key (0009 §6). */
-export const SAVE_STORAGE_KEY = 'tomeclicker_save';
+/**
+ * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
+ * Major 1 is the original `tomeclicker_save`, which a 2.x build never writes or
+ * deletes except on a hard reset: a pre-2.0 build served on the same origin
+ * then finds its own intact (stale, never blank) save and can't see the new one.
+ */
+export function liveKey(major: number): string {
+	return major <= 1 ? 'tomeclicker_save' : `tomeclicker_save_v${major}`;
+}
 
-/** One slot per old major: the raw save as it was before any step ran (0009 §4). */
+/** The key this build reads and writes */
+export const LEGACY_SAVE_KEY = liveKey(1);
+
+/**
+ * One slot per old major: the raw save as it was before it was first converted.
+ * Write-once, so nothing later (an old build's blank autosave, an import)
+ * can replace the original. A hard reset keeps it.
+ */
 export function premigrationKey(major: number): string {
 	return `tomeclicker_save_premigration_v${major}`;
 }
@@ -41,6 +55,9 @@ export function compareSaveVersions(a: ParsedVersion, b: ParsedVersion): number 
 }
 
 export const CURRENT_VERSION: ParsedVersion = parseSaveVersion(SAVE_VERSION)!;
+
+/** The live key of this build's major */
+export const SAVE_STORAGE_KEY = liveKey(CURRENT_VERSION.major);
 
 /** One entry per migration step a save has been through, oldest first. */
 const MigrationRecordSchema = z.object({
@@ -98,7 +115,7 @@ export const GameStateSchema = z
 		name: z.string().default('A Stranger'),
 		exp: z.number().default(0),
 		lifetimeExp: z.number().default(0),
-		level: z.number().default(1),
+		level: z.number().min(1).default(1),
 		// The three crit fields are recalculated from upgrades on load; they stay
 		// in the save for now (see SAVE-MIGRATIONS.md, "Derived fields")
 		critChance: z.number().default(0),

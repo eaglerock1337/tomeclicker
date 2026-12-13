@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Game } from '#lib/game.ts';
 import { SaveManager, type GameState } from '#lib/managers/save-manager.ts';
 import {
 	CURRENT_VERSION,
 	SAVE_STORAGE_KEY,
 	SAVE_VERSION,
+	liveKey,
 	premigrationKey
 } from '#lib/managers/save-schema.ts';
 import type { MigrationStep } from '#lib/managers/save-migrations.ts';
@@ -16,6 +19,7 @@ import { GameBuilder } from '../helpers/gameFactory';
 // against CURRENT_VERSION so they keep meaning the same thing at every format version.
 
 const OLD_MAJOR = CURRENT_VERSION.major - 1;
+const passThrough2: MigrationStep = (save) => ({ ...save, saveVersion: SAVE_VERSION });
 const NEWER_MAJOR = `${CURRENT_VERSION.major + 1}.0`;
 
 /** A SaveManager over a game that records what it was asked to load */
@@ -292,35 +296,131 @@ describe('save envelope', () => {
 	});
 
 	describe('migration safety (0009 §4, rollout step 3)', () => {
-		const oldSave = () => {
-			const save = currentSave({ saveVersion: `${OLD_MAJOR}.0` });
-			return JSON.stringify(save);
-		};
+		const OLD_KEY = liveKey(OLD_MAJOR);
+		const oldSave = () => JSON.stringify(currentSave({ saveVersion: `${OLD_MAJOR}.0` }));
 		/** Brings an old save up to the current envelope shape without changing the player's data */
 		const passThrough: MigrationStep = (save) => ({ ...save, saveVersion: SAVE_VERSION });
 
-		it('copies the raw save before any step runs', () => {
+		it('converts in memory, leaves the older key alone, and writes the new live key', () => {
 			const storage = new MemoryStorage();
 			const raw = oldSave();
-			storage.setItem(SAVE_STORAGE_KEY, raw);
-			let copyAtStepTime: string | null = null;
-			const { m } = manager(storage, {
-				[OLD_MAJOR]: (save) => {
-					copyAtStepTime = storage.getItem(premigrationKey(OLD_MAJOR));
-					return passThrough(save);
-				}
-			});
+			storage.setItem(OLD_KEY, raw);
+			storage.writes = [];
+			const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
+
 			expect(m.loadFromStorage().success).toBe(true);
-			expect(copyAtStepTime).toBe(raw);
+
+			expect(storage.getItem(OLD_KEY)).toBe(raw);
+			expect(storage.getItem(SAVE_STORAGE_KEY)).not.toBeNull();
+			expect(storage.writes).not.toContain(OLD_KEY);
+		});
+
+		it('prefers the new live key over an older one', () => {
+			const storage = new MemoryStorage();
+			storage.setItem(OLD_KEY, oldSave());
+			const current = JSON.stringify(currentSave({}, { name: 'Current' }));
+			storage.setItem(SAVE_STORAGE_KEY, current);
+			const { m, loaded } = manager(storage, { [OLD_MAJOR]: passThrough });
+			m.loadFromStorage();
+			expect(loaded[0].name).toBe('Current');
+			expect(m.getSaveInfo().migrations).toEqual([]);
+		});
+
+		it('keeps a write-once copy of the original, after the conversion succeeds', () => {
+			const storage = new MemoryStorage();
+			const raw = oldSave();
+			storage.setItem(OLD_KEY, raw);
+			const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
+			m.loadFromStorage();
 			expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe(raw);
+
+			// an old build later autosaves a different (blank) save to its own key
+			storage.removeItem(SAVE_STORAGE_KEY);
+			storage.setItem(
+				OLD_KEY,
+				JSON.stringify(currentSave({ saveVersion: `${OLD_MAJOR}.0` }, { exp: 0, lifetimeExp: 0 }))
+			);
+			manager(storage, { [OLD_MAJOR]: passThrough }).m.loadFromStorage();
+			expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe(raw);
+		});
+
+		it("a blank save written by an older build cannot replace the player's save or the copy", () => {
+			// The total-loss sequence: migrate, an old build autosaves blank, load again
+			const storage = new MemoryStorage();
+			const raw = readFileSync(
+				join(process.cwd(), 'tests/fixtures/saves/save-level-3.json'),
+				'utf8'
+			);
+			storage.setItem(OLD_KEY, raw);
+			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			try {
+				const first = new Game();
+				expect(first.loadFromLocalStorage()).toBe(true);
+				expect(storage.getItem(SAVE_STORAGE_KEY)).not.toBeNull();
+				// an old build can't see the new key; it autosaves blank to its own
+				storage.setItem(
+					OLD_KEY,
+					'{"version":"0.2.0","gameState":{"name":"blank","exp":0,"lifetimeExp":0,"upgrades":{}}}'
+				);
+
+				const second = new Game();
+				expect(second.loadFromLocalStorage()).toBe(true);
+				expect(second.exp).toBeCloseTo(first.exp);
+				expect(second.level).toBe(3);
+				expect(JSON.parse(storage.getItem(premigrationKey(OLD_MAJOR))!)).toEqual(JSON.parse(raw));
+			} finally {
+				vi.unstubAllGlobals();
+			}
+		});
+
+		it('writes nothing, not even a copy, when the save fails validation', () => {
+			const storage = new MemoryStorage();
+			storage.setItem(premigrationKey(OLD_MAJOR), 'the original');
+			const junk = '{"version":"0.2.0","gameState":{"name":"junk"}}';
+			const { m } = manager(storage);
+			storage.writes = [];
+			expect(m.importSave(junk).success).toBe(false);
+			expect(storage.writes).toEqual([]);
+			expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe('the original');
+
+			storage.setItem(OLD_KEY, junk);
+			storage.writes = [];
+			expect(m.loadFromStorage().success).toBe(false);
+			expect(storage.writes).toEqual([]);
+			expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe('the original');
+		});
+
+		it('an import writes no pre-migration copy at all', () => {
+			const storage = new MemoryStorage();
+			const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
+			storage.writes = [];
+			expect(m.importSave(oldSave()).success).toBe(true);
+			expect(storage.writes).toEqual([]);
+			expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBeNull();
+		});
+
+		it('a copy that cannot be written does not block the conversion', () => {
+			const storage = new MemoryStorage();
+			const setItem = storage.setItem.bind(storage);
+			storage.setItem = (key, value) => {
+				if (key.includes('premigration')) throw new Error('QuotaExceededError');
+				setItem(key, value);
+			};
+			const raw = oldSave();
+			storage.setItem(OLD_KEY, raw);
+			const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
+			expect(m.loadFromStorage().success).toBe(true);
+			expect(storage.getItem(OLD_KEY)).toBe(raw);
 		});
 
 		it('records each step in the save and shows it in the save info', () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(1_800_000_000_000);
 			try {
-				const { m } = manager(new MemoryStorage(), { [OLD_MAJOR]: passThrough });
-				expect(m.importSave(oldSave()).success).toBe(true);
+				const storage = new MemoryStorage();
+				storage.setItem(OLD_KEY, oldSave());
+				const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
+				expect(m.loadFromStorage().success).toBe(true);
 				const record = {
 					from: `${OLD_MAJOR}.0`,
 					to: `${CURRENT_VERSION.major}.0`,
@@ -328,14 +428,14 @@ describe('save envelope', () => {
 					appVersion: 'test-build'
 				};
 				expect(JSON.parse(m.exportSave()).migrations).toEqual([record]);
-				expect(m.getSaveInfo().migrations).toEqual([record]);
-				// Settings lists a copy slot for every major below the build's
-				if (OLD_MAJOR >= 1) {
-					expect(m.getSaveInfo().premigrationCopies).toContainEqual({
-						key: premigrationKey(OLD_MAJOR),
-						exists: true
-					});
-				}
+				const info = m.getSaveInfo();
+				expect(info.migrations).toEqual([record]);
+				expect(info.liveKey).toBe(SAVE_STORAGE_KEY);
+				expect(info.legacySaves).toContainEqual({ key: OLD_KEY, exists: true });
+				expect(info.premigrationCopies).toContainEqual({
+					key: premigrationKey(OLD_MAJOR),
+					exists: true
+				});
 			} finally {
 				vi.useRealTimers();
 			}
@@ -349,7 +449,8 @@ describe('save envelope', () => {
 			it('leaves the stored save unchanged and reports an error', () => {
 				const storage = new MemoryStorage();
 				const raw = oldSave();
-				storage.setItem(SAVE_STORAGE_KEY, raw);
+				storage.setItem(OLD_KEY, raw);
+				storage.writes = [];
 				const { m, loaded } = manager(storage, { [OLD_MAJOR]: boom });
 
 				const result = m.loadFromStorage();
@@ -358,79 +459,36 @@ describe('save envelope', () => {
 				expect(result.error).toContain('step exploded');
 				expect(loaded).toEqual([]);
 				expect(m.getProblem()?.kind).toBe('migration-failed');
-				expect(storage.getItem(SAVE_STORAGE_KEY)).toBe(raw);
-				// the safety net is the untouched original
-				expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe(raw);
+				expect(storage.getItem(OLD_KEY)).toBe(raw);
+				expect(storage.writes).toEqual([]);
 			});
 
 			it('is not followed by an autosave over the save', () => {
 				const storage = new MemoryStorage();
 				const raw = oldSave();
-				storage.setItem(SAVE_STORAGE_KEY, raw);
+				storage.setItem(OLD_KEY, raw);
 				const { m } = manager(storage, { [OLD_MAJOR]: boom });
 				m.loadFromStorage();
 				storage.writes = [];
 				m.autoSave();
 				m.saveToStorage();
 				expect(storage.writes).toEqual([]);
-				expect(storage.getItem(SAVE_STORAGE_KEY)).toBe(raw);
 				expect(m.exportSave()).toBe(raw);
-			});
-
-			it('also fails a Game load visibly without touching storage', () => {
-				const storage = new MemoryStorage();
-				const raw = oldSave();
-				storage.setItem(SAVE_STORAGE_KEY, raw);
-				vi.stubGlobal('localStorage', storage.asLocalStorage());
-				const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-				try {
-					// The real step map has no step for a major below the first, so this fails for real
-					const game = new Game();
-					if (CURRENT_VERSION.major === 1) {
-						expect(game.loadFromLocalStorage()).toBe(false);
-						expect(game.saveProblem?.kind).toBe('migration-failed');
-						game.autoSave();
-						expect(storage.getItem(SAVE_STORAGE_KEY)).toBe(raw);
-					}
-				} finally {
-					spy.mockRestore();
-					vi.unstubAllGlobals();
-				}
 			});
 		});
 
 		it('fails when no step exists for the save', () => {
 			const storage = new MemoryStorage();
-			storage.setItem(SAVE_STORAGE_KEY, oldSave());
+			storage.setItem(OLD_KEY, oldSave());
 			const { m } = manager(storage, {});
 			const result = m.loadFromStorage();
 			expect(result.success).toBe(false);
 			expect(result.error).toContain('No migration');
 		});
 
-		it('refuses to convert when the safety copy cannot be written', () => {
-			const storage = new MemoryStorage();
-			const setItem = storage.setItem.bind(storage);
-			storage.setItem = (key, value) => {
-				if (key.includes('premigration')) throw new Error('QuotaExceededError');
-				setItem(key, value);
-			};
-			let ran = false;
-			const { m } = manager(storage, {
-				[OLD_MAJOR]: (save) => {
-					ran = true;
-					return passThrough(save);
-				}
-			});
-			const result = m.importSave(oldSave());
-			expect(result.success).toBe(false);
-			expect(result.error).toContain('nothing was changed');
-			expect(ran).toBe(false);
-		});
-
 		it('reports a post-migration validation failure as a migration failure', () => {
 			const storage = new MemoryStorage();
-			storage.setItem(SAVE_STORAGE_KEY, oldSave());
+			storage.setItem(OLD_KEY, oldSave());
 			const { m } = manager(storage, {
 				[OLD_MAJOR]: () => ({ saveVersion: SAVE_VERSION, gameState: { exp: 'x' } })
 			});
@@ -439,7 +497,32 @@ describe('save envelope', () => {
 		});
 	});
 
+	describe('a throw while an import hydrates the game', () => {
+		it('pauses saving instead of autosaving a half-loaded game', () => {
+			const storage = new MemoryStorage();
+			storage.setItem(SAVE_STORAGE_KEY, 'the real save');
+			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			try {
+				const game = new Game();
+				vi.spyOn(
+					game as never as { loadFromGameState: () => void },
+					'loadFromGameState'
+				).mockImplementation(() => {
+					throw new Error('half loaded');
+				});
+				const result = game.importSave(JSON.stringify(currentSave()));
+				expect(result.success).toBe(false);
+				expect(game.saveProblem).not.toBeNull();
+				game.autoSave();
+				expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('the real save');
+			} finally {
+				vi.unstubAllGlobals();
+			}
+		});
+	});
+
 	describe('hard reset (0009 §6)', () => {
+		const OLD_KEY = liveKey(OLD_MAJOR);
 		let storage: MemoryStorage;
 		beforeEach(() => {
 			storage = new MemoryStorage();
@@ -450,13 +533,26 @@ describe('save envelope', () => {
 		});
 		afterEach(() => vi.unstubAllGlobals());
 
-		it('removes the live save and keeps the pre-migration copy and the config', () => {
+		it('removes the live saves and keeps the pre-migration copy and the config', () => {
+			storage.setItem(OLD_KEY, 'older live save');
 			manager(storage).m.clearSave();
 			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
 			expect(storage.getItem(premigrationKey(1))).toBe('old-v1-copy');
 		});
 
+		it('cannot resurrect pre-reset progress from the older key', () => {
+			const storage2 = new MemoryStorage();
+			storage2.setItem(OLD_KEY, JSON.stringify(currentSave({ saveVersion: `${OLD_MAJOR}.0` })));
+			const { m } = manager(storage2, { [OLD_MAJOR]: passThrough2 });
+			expect(m.loadFromStorage().success).toBe(true);
+			m.clearSave();
+			const { m: again, loaded } = manager(storage2, { [OLD_MAJOR]: passThrough2 });
+			expect(again.loadFromStorage().error).toContain('No save data found');
+			expect(loaded).toEqual([]);
+		});
+
 		it('never calls localStorage.clear(), through Game', () => {
+			storage.setItem(OLD_KEY, 'older live save');
 			const game = new GameBuilder().withExp(10).build();
 			expect(() => game.hardReset(false)).not.toThrow();
 			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
@@ -472,7 +568,7 @@ describe('save envelope', () => {
 
 			config.resetToDefaults();
 
-			expect(storage.keys()).toEqual([SAVE_STORAGE_KEY, premigrationKey(1)]);
+			expect(storage.keys()).toEqual([premigrationKey(1), SAVE_STORAGE_KEY].sort());
 			expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('live');
 			expect(config.theme).toBe('prussian-blue');
 			expect(config.displayMode).toBe('system');

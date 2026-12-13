@@ -372,7 +372,7 @@ describe('SaveManager', () => {
 
 			// Verify data was written to storage
 			const storage = builder.getStorage();
-			const saved = storage.getItem('tomeclicker_save');
+			const saved = storage.getItem('tomeclicker_save_v2');
 			expect(saved).toBeDefined();
 			expect(saved).toContain('Storage Test');
 		});
@@ -415,12 +415,12 @@ describe('SaveManager', () => {
 			manager.saveToStorage();
 
 			const storage = builder.getStorage();
-			expect(storage.getItem('tomeclicker_save')).toBeDefined();
+			expect(storage.getItem('tomeclicker_save_v2')).toBeDefined();
 
 			// Clear
 			manager.clearSave();
 
-			expect(storage.getItem('tomeclicker_save')).toBeNull();
+			expect(storage.getItem('tomeclicker_save_v2')).toBeNull();
 		});
 
 		it('should handle auto-save', () => {
@@ -430,7 +430,7 @@ describe('SaveManager', () => {
 			manager.autoSave();
 
 			const storage = builder.getStorage();
-			const saved = storage.getItem('tomeclicker_save');
+			const saved = storage.getItem('tomeclicker_save_v2');
 			expect(saved).toBeDefined();
 		});
 	});

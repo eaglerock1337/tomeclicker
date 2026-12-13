@@ -128,17 +128,7 @@
 
 	function performHardReset() {
 		try {
-			// Clear localStorage
-			if (typeof localStorage !== 'undefined') {
-				localStorage.removeItem('tomeclicker_save');
-			}
-
-			// Clear cookies
-			if (typeof document !== 'undefined') {
-				document.cookie = 'tomeclicker_save=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-			}
-
-			// Use the Game class's hard reset method
+			// The game's hard reset removes the live save keys (and nothing else)
 			game.hardReset(false); // Don't preserve name
 
 			// A fresh game re-teaches: tips are config, not save, so reset them here
@@ -405,6 +395,16 @@
 							<span class="value">never</span>
 						</div>
 					{/each}
+					<div class="info-row">
+						<span class="label key">Live save:</span>
+						<span class="value">{saveInfo.liveKey}</span>
+					</div>
+					{#each saveInfo.legacySaves as legacy (legacy.key)}
+						<div class="info-row">
+							<span class="label key">{legacy.key} (older format, never written):</span>
+							<span class="value">{legacy.exists ? 'present' : 'none'}</span>
+						</div>
+					{/each}
 					{#each saveInfo.premigrationCopies as copy (copy.key)}
 						<div class="info-row">
 							<span class="label key">{copy.key}:</span>
@@ -413,8 +413,9 @@
 					{/each}
 				</div>
 				<p class="description">
-					When a new version changes the save format, your old save is copied here first, and stays
-					even after a hard reset.
+					A new save format is written under a new key and your old save is left as it was, so an
+					older version of the game still finds it. A copy of the original is also kept, and it
+					stays even after a hard reset.
 				</p>
 			</section>
 		</div>
@@ -469,7 +470,16 @@
 					<li>All upgrades</li>
 					<li>All save data</li>
 				</ul>
-				<p>Your settings and the kept pre-migration copies of old saves are not deleted.</p>
+				{#if saveProblem}
+					<p>
+						<strong>Your stored save could not be loaded, and this deletes it.</strong>
+						Use Export Save at the top of this page first if you want to keep a copy.
+					</p>
+				{/if}
+				<p>
+					Your settings and the kept pre-migration copies of old saves are not deleted, but tips
+					will show again.
+				</p>
 				<p><strong>This action cannot be undone!</strong></p>
 				<div class="modal-buttons">
 					<button class="cancel-btn" onclick={cancelReset}>Cancel</button>

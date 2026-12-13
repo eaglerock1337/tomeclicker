@@ -891,15 +891,16 @@ export class Game {
 	}
 
 	/**
-	 * Adds the time since the last tick to play time. Active play only: the gap
-	 * is capped per tick, so a backgrounded tab (browsers throttle its timers to
-	 * a second or far worse) and a closed laptop count for at most one cap, not
-	 * the whole gap. Offline progress is a separate thing and doesn't count
-	 * (0010 §3).
+	 * Adds the time since the last tick to play time. Active play only:
+	 * - a hidden tab adds nothing (document.hidden), though its timers may still fire
+	 * - the gap is capped per tick, so a throttled timer or a sleeping machine
+	 *   counts for at most one cap, not the whole gap
+	 * Offline progress is a separate thing and doesn't count (0010 §3).
 	 */
 	private accumulatePlayTime(): void {
 		const now = Date.now();
-		if (this.lastTickAt !== null) {
+		const hidden = typeof document !== 'undefined' && document.hidden;
+		if (this.lastTickAt !== null && !hidden) {
 			this.playTimeMs += Math.min(Math.max(now - this.lastTickAt, 0), PLAY_TIME_TICK_CAP_MS);
 		}
 		this.lastTickAt = now;
@@ -1384,9 +1385,15 @@ export class Game {
 	importSave(saveString: string): { success: boolean; warning?: string; error?: string } {
 		const result = this.saveManager.importSave(saveString);
 
-		// If successful, apply the loaded state
+		// If successful, apply the loaded state. If that throws the game may be
+		// half-loaded, so pause saving rather than let it autosave over the real save.
 		if (result.success && result.state) {
-			this.loadFromGameState(result.state);
+			try {
+				this.loadFromGameState(result.state);
+			} catch (error) {
+				this.saveManager.pauseAfterFailedLoad(saveString, error);
+				return { success: false, error: `The save could not be loaded: ${error}` };
+			}
 		}
 
 		return {

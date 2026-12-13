@@ -6,6 +6,7 @@ import { PLAY_TIME_TICK_CAP_MS } from '#lib/constants/game.ts';
 import { MIGRATIONS, V1_TO_V2_STEPS, v1ToV2 } from '#lib/managers/save-migrations.ts';
 import { SaveManager, type GameState } from '#lib/managers/save-manager.ts';
 import {
+	LEGACY_SAVE_KEY,
 	SAVE_STORAGE_KEY,
 	SaveEnvelopeSchema,
 	premigrationKey
@@ -25,7 +26,7 @@ const fixtureJson = (name: string) => JSON.parse(fixture(name));
 function v1(gameState: Record<string, unknown>) {
 	return { version: '0.2.0', timestamp: 1_700_000_000_000, gameState };
 }
-const base = { name: 'N', exp: 5, lifetimeExp: 10, level: 1 };
+const base = { name: 'N', exp: 5, lifetimeExp: 10, level: 1, upgrades: {} };
 
 describe('v1ToV2', () => {
 	it('is registered as the step from major 1', () => {
@@ -68,8 +69,8 @@ describe('v1ToV2', () => {
 			expect((out.gameState as GameState).upgrades).toEqual({ 'click-power': 7 });
 		});
 
-		it('survives a missing upgrades map', () => {
-			expect((v1ToV2(v1(base)).gameState as GameState).upgrades).toEqual({});
+		it('throws on a save with no upgrades object, as the old validator rejected it', () => {
+			expect(() => v1ToV2(v1({ name: 'N', exp: 1, lifetimeExp: 1 }))).toThrow('upgrades');
 		});
 	});
 
@@ -231,6 +232,79 @@ describe('v1ToV2', () => {
 	});
 });
 
+describe('damaged and null-bearing 1.x saves', () => {
+	const bad = (patch: Record<string, unknown>) => v1({ ...base, ...patch });
+
+	it.each([
+		['upgrades is an array', { upgrades: [] }],
+		['stats is a string', { stats: 'strong' }],
+		['studyingActions is a number', { studyingActions: 5 }],
+		['meditationActions is an array', { meditationActions: [] }]
+	])('throws when %s', (_name, patch) => {
+		expect(() => v1ToV2(bad(patch))).toThrow();
+	});
+
+	it('throws with no name, as the old validator rejected it', () => {
+		const { name: _n, ...noName } = base;
+		expect(() => v1ToV2(v1(noName))).toThrow('name');
+	});
+
+	it('still defaults sections that are simply absent', () => {
+		const out = v1ToV2(bad({})).gameState as GameState;
+		expect(out.studyingActions).toEqual({});
+		expect(out.stats).toMatchObject({ strength: 0 });
+	});
+
+	it('locks a stored save with a damaged section and writes nothing', () => {
+		const storage = new MemoryStorage();
+		const raw = JSON.stringify(bad({ stats: 'strong' }));
+		storage.setItem(LEGACY_SAVE_KEY, raw);
+		storage.writes = [];
+		const m = new SaveManager(
+			{ getGameState: () => ({}) as GameState, loadGameState: () => {} },
+			storage
+		);
+		expect(m.loadFromStorage().success).toBe(false);
+		expect(m.getProblem()?.kind).toBe('migration-failed');
+		m.autoSave();
+		expect(storage.writes).toEqual([]);
+		expect(m.exportSave()).toBe(raw);
+	});
+
+	it('treats nulls like missing fields, as the old loader did', () => {
+		const game = new Game();
+		const result = game.importSave(
+			JSON.stringify(
+				v1({
+					...base,
+					level: null,
+					critChance: null,
+					adventureModeUnlocked: null,
+					studyingActions: {
+						'study-research': { progress: null, isActive: false, lastUpdate: null }
+					},
+					story: {
+						entryStates: [
+							{ id: 'ch1-awakening', unlocked: true, acknowledged: null, timestamp: null }
+						]
+					}
+				})
+			)
+		);
+		expect(result.error).toBeUndefined();
+		expect(game.level).toBe(1);
+		expect(game.adventureModeUnlocked).toBe(false);
+		expect(game.studyingActions['study-research'].progress).toBe(0);
+	});
+
+	it('reads level 0 as level 1, as the old loader did', () => {
+		expect((v1ToV2(bad({ level: 0 })).gameState as GameState).level).toBe(1);
+		const game = new Game();
+		expect(game.importSave(JSON.stringify(bad({ level: 0 }))).success).toBe(true);
+		expect(game.level).toBe(1);
+	});
+});
+
 describe('loading a 1.0 save', () => {
 	let storage: MemoryStorage;
 	beforeEach(() => {
@@ -239,31 +313,32 @@ describe('loading a 1.0 save', () => {
 	});
 	afterEach(() => vi.unstubAllGlobals());
 
-	it('keeps the raw save as the pre-migration copy and leaves the live save until the next autosave', () => {
+	it('leaves the 1.0 key as it was, keeps a copy, and writes the new key', () => {
 		const raw = fixture('save-level-3.json');
-		storage.setItem(SAVE_STORAGE_KEY, raw);
+		storage.setItem(LEGACY_SAVE_KEY, raw);
 		storage.writes = [];
 
 		const game = new Game();
 		expect(game.loadFromLocalStorage()).toBe(true);
 
+		// a pre-2.0 build on the same origin still finds its own intact save
+		expect(storage.getItem(LEGACY_SAVE_KEY)).toBe(raw);
+		expect(storage.writes).not.toContain(LEGACY_SAVE_KEY);
 		expect(storage.getItem(premigrationKey(1))).toBe(raw);
-		expect(storage.writes).toEqual([premigrationKey(1)]);
-		expect(storage.getItem(SAVE_STORAGE_KEY)).toBe(raw);
 
-		game.autoSave();
 		const live = JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!);
 		expect(live.saveVersion).toBe('2.0');
 		expect(live.migrations).toHaveLength(1);
 		expect(live.migrations[0]).toMatchObject({ from: '1.0', to: '2.0' });
 		expect(typeof live.migrations[0].at).toBe('number');
 		expect(typeof live.migrations[0].appVersion).toBe('string');
-		// the copy is still the 1.0 original
-		expect(storage.getItem(premigrationKey(1))).toBe(raw);
+
+		game.autoSave();
+		expect(storage.getItem(LEGACY_SAVE_KEY)).toBe(raw);
 	});
 
 	it('shows the history and the copy in the save info, and converts only once', () => {
-		storage.setItem(SAVE_STORAGE_KEY, fixture('save-level-2.json'));
+		storage.setItem(LEGACY_SAVE_KEY, fixture('save-level-2.json'));
 		const game = new Game();
 		game.loadFromLocalStorage();
 		const info = game.getSaveInfo();
@@ -287,7 +362,7 @@ describe('loading a 1.0 save', () => {
 
 	it('fails visibly if the conversion throws, and leaves the stored save alone', () => {
 		const raw = fixture('save-level-3.json');
-		storage.setItem(SAVE_STORAGE_KEY, raw);
+		storage.setItem(LEGACY_SAVE_KEY, raw);
 		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const original = MIGRATIONS[1];
 		MIGRATIONS[1] = () => {
@@ -303,7 +378,7 @@ describe('loading a 1.0 save', () => {
 			storage.writes = [];
 			game.autoSave();
 			expect(storage.writes).toEqual([]);
-			expect(storage.getItem(SAVE_STORAGE_KEY)).toBe(raw);
+			expect(storage.getItem(LEGACY_SAVE_KEY)).toBe(raw);
 			// Export save hands over the player's real save, not the blank game
 			expect(game.exportSave()).toBe(raw);
 		} finally {
@@ -455,6 +530,20 @@ describe('playTimeMs (0010 §3)', () => {
 		expect(loaded.playTimeMs).toBe(2000);
 		tick(loaded, 100);
 		expect(loaded.playTimeMs).toBe(2100);
+	});
+
+	it('adds nothing while the tab is hidden', () => {
+		const game = new Game();
+		game.updateIdleActions();
+		Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+		try {
+			tick(game, 100);
+			expect(game.playTimeMs).toBe(0);
+		} finally {
+			Reflect.deleteProperty(document, 'hidden');
+		}
+		tick(game, 100);
+		expect(game.playTimeMs).toBe(100);
 	});
 
 	it('is 0 for a 1.0 save, and reset by a hard reset', () => {
