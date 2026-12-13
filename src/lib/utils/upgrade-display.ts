@@ -58,7 +58,7 @@ export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
 		case 'studyingEfficiency':
 			return `-${num(v * 100, 0)}% training cost`;
 		case 'discipline':
-			return `×${num(v)} all EXP`;
+			return `×${num(v)} EXP`;
 		default:
 			return upgrade.effect ?? '';
 	}

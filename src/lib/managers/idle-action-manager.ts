@@ -88,7 +88,7 @@ export interface IdleActionDependencies {
 	getStudyingCostMultiplier: () => number;
 	/** Get ruminate EXP bonus from upgrades */
 	getRuminateExpBonus: () => number;
-	/** Get Discipline multiplier for all EXP gains */
+	/** Get Discipline multiplier for character EXP gains (not stat EXP) */
 	getDisciplineMultiplier: () => number;
 	/** Get current character level */
 	getCurrentLevel: () => number;

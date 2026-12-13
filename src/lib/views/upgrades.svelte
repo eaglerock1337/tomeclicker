@@ -172,7 +172,7 @@
 			id: 'level-up',
 			name: 'Level Up',
 			level: capped ? `Lv ${game.level}` : `Lv ${game.level}→${game.level + 1}`,
-			effect: `×${LEVEL_POWER_MULTIPLIER} all EXP`,
+			effect: `×${LEVEL_POWER_MULTIPLIER} EXP`,
 			total: null,
 			cost,
 			affordable: state === 'affordable',
@@ -359,7 +359,7 @@
 							<p class="description">Advance to the next level and unlock greater power</p>
 							<p class="effect">
 								<strong>Effect:</strong>
-								{LEVEL_POWER_MULTIPLIER}x multiplier to all EXP gains
+								{LEVEL_POWER_MULTIPLIER}x multiplier to character EXP gains
 							</p>
 							{#if game.isAtLevelCap()}
 								<p class="cost"><strong>{MAX_LEVEL_LABEL}</strong></p>
