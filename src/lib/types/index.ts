@@ -22,7 +22,7 @@ export type MenuView =
 	| 'adventure'
 	| 'retreat'
 	| 'story'
-	| 'help'
+	| 'notes'
 	| 'stats'
 	| 'settings'
 	| 'about';

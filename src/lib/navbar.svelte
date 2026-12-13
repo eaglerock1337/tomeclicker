@@ -10,7 +10,8 @@
 		Library,
 		Brain,
 		Compass,
-		House
+		House,
+		NotebookTabs
 	} from '@lucide/svelte';
 
 	import { onMount, tick, untrack } from 'svelte';
@@ -214,14 +215,15 @@
 					{/if}
 				</p>
 			</button>
-			<!-- Temporarily hidden until fleshed out
-        <button
-            class:current="{game.menu === 'help'}"
-            aria-current="{game.menu === 'help' ? 'page' : undefined}"
-            on:click="{() => game.menu = 'help'}">
-            <p><HelpCircle size={24}/></p>
-        </button>
-        -->
+			{#if game.showNotes()}
+				<button
+					class:current={game.menu === 'notes'}
+					aria-current={game.menu === 'notes' ? 'page' : undefined}
+					onclick={() => goTo('notes')}
+				>
+					<p><NotebookTabs size={24} /></p>
+				</button>
+			{/if}
 			{#if game.showStats()}
 				<button
 					class:current={game.menu === 'stats'}

@@ -1,0 +1,94 @@
+# Notes page text (design 0004). The operator's words: don't edit them without his say-so.
+# Triggers use the same types as story-content.yaml (evaluated by managers/trigger-evaluator.ts).
+# Placeholders in text, like {holdRate}, are filled from config at render time (data/notes-loader.ts).
+
+acts:
+  - id: act-1
+    title: 'Act I'
+    topics:
+      - id: act-1-intro
+        title: 'Introduction'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          I wake up not knowing who or where I am. I start practicing, like I am destined to do so,
+          but I'm not sure what for yet. I don't remember any of this, but yet it all feels familiar
+          to me.
+
+      - id: practice
+        title: 'Practice'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          Well, I have to start somewhere, right? Before I face the world, I need to feel ready to do
+          so. Practicing gives me experience points that help me level up and become stronger for the
+          challenges ahead. Clicking earns me experience points. I can spend that EXP on upgrades that
+          make clicking more effective and even give me chances at critical hits. I can also hold the
+          icon to auto-click {holdRate} times per second instead of clicking manually.
+
+      - id: upgrades
+        title: 'Upgrades'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          All this clicking had better pay off. I can buy upgrades with the EXP I earn to gain even
+          more EXP by clicking. Upgrades are organized into categories: Click Power increases active
+          EXP gain, Research increases idle EXP gain, and Studying lets me improve my stat training.
+          Special upgrades always appear on top and are more powerful than the other upgrades. I can
+          use the options to filter out owned upgrades or enable tap to buy to purchase them quickly.
+
+      - id: special-upgrades
+        title: 'Special upgrades'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          Every once in a while my progress jumps when I get a special upgrade. Being able to level up
+          or improve my discipline gives me bursts of progress and power. Special upgrades are the key
+          to being ready for the challenges that lie ahead. Thankfully, the bar at the top always goes
+          to the next important thing I should get, so I always know how close I am.
+
+      - id: levelling-up
+        title: 'Leveling up'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          Leveling up is how I become stronger. After leveling up, I receive a huge boost to my EXP
+          gain and often have something new to do or upgrades to buy. The progress bar turns green
+          when I have a level up to look forward to, so I should keep that in mind as I plan my
+          upgrades.
+
+      - id: library
+        title: 'Library: research and studying'
+        trigger: { type: level, threshold: 2 }
+        text: >-
+          I'm no bookworm, but if I'm going to get ready for adventure, I need to start somewhere. I
+          can study in the Library and passively earn EXP over time. There are also texts I can read
+          which help me improve my stats. I can also practice at the same time I am in the library, so
+          apparently whoever I am can multitask. That means I should always make sure my idle action
+          is doing something productive, even while I am actively practicing.
+
+      - id: stats
+        title: 'Stats and training'
+        trigger: { type: level, threshold: 3 }
+        text: >-
+          If I am ever going to be ready for adventure, I need to improve my physical fitness and
+          capabilities. My Strength lets me attack harder, while my Agility lets me attack faster. My
+          Willpower helps me resist damage, while my Endurance lets me take more hits. My max level of
+          a stat is determined by my character level, so I need to keep leveling up to keep increasing
+          my potential. I can focus my training based on my style of combat, but need a certain amount
+          of each stat to be effective.
+
+      - id: adventure
+        title: 'Adventure'
+        trigger: { type: level, threshold: 4 }
+        text: >-
+          I'm itching to get out there, but know I need to be ready before I set out for my adventure.
+          If I'm going to be ready, I need to train my stats well enough to at least have a shot at
+          surviving. If I'm heading out there, even if I don't remember who I was, I at least need to
+          give myself a name today. I'm going to make a list of what I still need to do before I'm
+          ready to depart so I can stay on track.
+
+      - id: max-level
+        title: 'Max level and retreating'
+        trigger: { type: level, threshold: 5 }
+        text: >-
+          I won't be able to keep leveling up like this forever. Eventually I'm going to hit a limit
+          that I can't surpass without taking time to retreat, recover, and come back stronger. I can
+          keep going even when I hit max level, but I will eventually need to start over if I am going
+          to get past this roadblock. Retreating will increase my max level by one, allowing me to get
+          farther every time I try again.

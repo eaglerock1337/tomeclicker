@@ -56,8 +56,8 @@ The first run, from the first click to being ready for the first retreat
 The character's notes to himself on how each system works
 ([0004](decisions/0004-notes-page.md)).
 
-- [ ] Page, navigation and placeholder text
-- [ ] The operator writes the topics
+- [x] Page, navigation and placeholder text
+- [x] The operator writes the topics (Act I done)
 - [ ] "New note" cue
 
 ## 4. Adventure 📝 Designing
