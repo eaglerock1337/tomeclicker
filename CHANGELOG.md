@@ -1,3 +1,20 @@
+# [0.13.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.12.1...v0.13.0) (2026-12-13)
+
+### Bug Fixes
+
+- **save:** a tab that waited for the lock starts from the stored save ([3211ceb](https://github.com/eaglerock1337/tomeclicker/commit/3211ceb3d7c3eea5678f20a089f16213c14599ed))
+- **save:** address review of the save 2.1 and tab-lock work ([86e5bd7](https://github.com/eaglerock1337/tomeclicker/commit/86e5bd7ffec953e5a2be02bca77114ac4a8c213f))
+
+### Features
+
+- **save:** journey exp counter, save 2.1 ([9ef3f59](https://github.com/eaglerock1337/tomeclicker/commit/9ef3f593c9ff44925c282e6fa6a57bf04dd2f352))
+- **save:** only one tab plays and saves at a time ([29fb71d](https://github.com/eaglerock1337/tomeclicker/commit/29fb71d40035f26cbedd71b9cd181dfb2325a66d))
+- **settings:** keep save details behind a toggle ([bf95b0b](https://github.com/eaglerock1337/tomeclicker/commit/bf95b0b132d977e00d34ddd4648433ab66b678fd))
+- **settings:** keep save details open and drop last saved from export ([8852280](https://github.com/eaglerock1337/tomeclicker/commit/885228046343b1ecd50ede1a510809fd7ef040ec))
+- **settings:** label the save's storage key as such ([dd69c14](https://github.com/eaglerock1337/tomeclicker/commit/dd69c1405fa637c211ab4480341e5291b8bab891))
+- **settings:** show the character and the save's name in save details ([70e73f5](https://github.com/eaglerock1337/tomeclicker/commit/70e73f5a10bc664bf6c2b29f491791e4143abcb1))
+- **settings:** trim save details to version, saved time and name ([8b20730](https://github.com/eaglerock1337/tomeclicker/commit/8b2073025d7a8efc253aad21267af7344c3c65c1))
+
 ## [0.12.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.12.0...v0.12.1) (2026-12-13)
 
 ### Bug Fixes
