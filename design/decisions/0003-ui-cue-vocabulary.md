@@ -205,6 +205,8 @@ needed.
 - **Adventure waits on a name: yellow** (operator, 2026-12-13): after the
   first unlock click, until a name is set, the Adventure icon is yellow
   (stalled) instead of green. The green Settings badge shows where to act.
+  On the Adventure page the "Define your identity" requirement has a yellow
+  border and a red ✗ until a name is set.
 - **Status colours stay on the current page** (operator, 2026-12-13):
   green and yellow icons and the badges no longer disappear when you open
   that page, since the state is still true. Only the next-goal ring turns

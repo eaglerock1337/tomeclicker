@@ -256,6 +256,16 @@
 		}
 	}
 
+	/* Waiting on a name: yellow (stalled, like the navbar's Adventure icon) with a red ✗,
+	   so it's clear what holds adventure up (operator, 2026-12-13, 0003) */
+	.identity-requirement:not(.met) {
+		border-color: var(--yellow);
+	}
+
+	.identity-requirement:not(.met) .requirement-value {
+		color: var(--red);
+	}
+
 	.identity-requirement {
 		grid-column: 1 / -1; /* Span full width */
 		justify-content: center;
