@@ -133,6 +133,10 @@ later learn and use in their loadout.
 3. **Data**: a zone/enemy/item YAML schema and zod loader, with tests.
    Placeholder text until the operator writes it.
 4. **Adventure v1**: zones 1–2 end to end, playtested on a Pages preview.
+   **Testing**: an adventure-era save fixture per zone as zones land
+   (`tests/fixtures/saves/`, with migration tests), and perf baselines for
+   them ([0011](0011-svelte-5-runes.md) §5). Moved here from 0011 (operator,
+   2026-12-13).
 5. **Bestiary tab and mastery.**
 6. **Glimpses**, from zone 3 or 4, tied to Tome data.
 7. **The map and Quest 1** (0008), once retreats exist (their own doc).
