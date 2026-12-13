@@ -59,7 +59,7 @@ describe('getRetreatRewards', () => {
 			{ label: 'Max level', value: '5 → 6', placeholder: false },
 			{ label: 'Stat cap', value: '25 → 30', placeholder: false },
 			{ label: 'Knowledge points', value: '0 → 2', placeholder: true },
-			{ label: 'All-time KP', value: '0 → 2', placeholder: true }
+			{ label: 'Lifetime KP', value: '0 → 2', placeholder: true }
 		]);
 	});
 });
