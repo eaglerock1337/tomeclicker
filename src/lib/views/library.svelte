@@ -6,7 +6,12 @@
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 	import type { TrainingPauseReason } from '#lib/managers/idle-action-manager.ts';
 
-	export let game: Game;
+	interface Props {
+		game: Game;
+	}
+
+	// Bindable: the legacy parent passes `bind:game`, and startAction re-signals it (0011 §4).
+	let { game = $bindable() }: Props = $props();
 
 	// The nav badge flags an auto-paused stat until the player has been here to see why
 	onDestroy(() => game.clearTrainingPause());
@@ -23,37 +28,49 @@
 	}
 
 	// Filter actions by level - reactive to game.level changes
-	$: availableActions = Object.values(game.studyingActions).filter((action) => {
-		if (action.id === 'study-research') return game.level >= 2;
-		if (action.trainsStat) return game.showStatTraining();
-		return false;
+	const availableActions = $derived.by(() =>
+		Object.values(game.studyingActions).filter((action) => {
+			if (action.id === 'study-research') return game.level >= 2;
+			if (action.trainsStat) return game.showStatTraining();
+			return false;
+		})
+	);
+
+	// Per-action runtime state is plain mutable data on the idle-action objects, which are the
+	// same references every tick. A template read of `action.isActive` has no signal behind it and
+	// goes stale, so read it here, through `game`, where the tick re-signals it.
+	const runtime = $derived.by(() => {
+		const state: Record<string, { isActive: boolean; progress: number }> = {};
+		for (const a of availableActions) state[a.id] = { isActive: a.isActive, progress: a.progress };
+		return state;
 	});
 
 	// Pulse only on an in-session off->on edge of "blocked", not for cards already blocked at mount.
-	// Plain (non-reactive) map: it's read and updated during render, which is idempotent per state.
+	// The two maps are plain (non-reactive) bookkeeping that the derived updates while it
+	// computes; it re-runs every tick because it reads `game`, and each run is idempotent per state.
 	const wasBlocked: Record<string, boolean> = {};
-	const pulseCard: Record<string, boolean> = {};
+	const pulsing: Record<string, boolean> = {};
 	let firstEval = true;
-	$: {
+	const pulseCard = $derived.by(() => {
 		for (const a of availableActions) {
 			const blocked = game.isStudyBlocked(a.id);
-			if (!blocked) pulseCard[a.id] = false;
-			else if (!wasBlocked[a.id] && !firstEval) pulseCard[a.id] = true;
+			if (!blocked) pulsing[a.id] = false;
+			else if (!wasBlocked[a.id] && !firstEval) pulsing[a.id] = true;
 			wasBlocked[a.id] = blocked;
 		}
-		// eslint-disable-next-line no-useless-assignment -- read on the next $: run
 		firstEval = false;
-	}
+		return { ...pulsing };
+	});
 
 	// Get dynamic stat EXP gain with bonuses - reactive to upgrade changes
-	$: statExpGain = game.getStatExpGainPerStudying();
+	const statExpGain = $derived(game.getStatExpGainPerStudying());
 </script>
 
 <ViewLayout title="Library" maxWidth="66.67rem">
 	<div class="actions-grid">
 		{#each availableActions as action (action.id)}
 			<!-- Reactive calculations that update when game state changes -->
-			{@const isActive = action.isActive}
+			{@const isActive = runtime[action.id].isActive}
 			{@const cost =
 				action.id === 'study-research'
 					? 0
@@ -62,7 +79,7 @@
 						: 0}
 			{@const canAfford =
 				action.id === 'study-research' || (action.trainsStat ? game.exp >= cost : true)}
-			{@const progress = isActive ? action.progress : 0}
+			{@const progress = isActive ? runtime[action.id].progress : 0}
 			{@const duration = game.getStudyingDuration(action.id)}
 			{@const currentStatExp = action.trainsStat ? game.getStatExp(action.trainsStat) : 0}
 			{@const requiredStatExp = action.trainsStat ? game.getStatExpRequired(action.trainsStat) : 0}
@@ -71,15 +88,17 @@
 			{@const atCap = action.trainsStat ? statLevel >= maxStatLevel : false}
 			{@const isBlocked = game.isStudyBlocked(action.id)}
 			{@const unstartable = game.isStudyUnstartable(action.id)}
+			<!-- Read unconditionally: the derived must evaluate every tick to see the blocked edge -->
+			{@const pulse = pulseCard[action.id]}
 
 			<button
 				class="action-card"
 				class:research={action.id === 'study-research'}
 				class:active={isActive && !isBlocked}
 				class:blocked-active={isBlocked}
-				class:pulse={isBlocked && pulseCard[action.id]}
+				class:pulse={isBlocked && pulse}
 				class:blocked={unstartable && !isActive}
-				on:click={() => startAction(action.id)}
+				onclick={() => startAction(action.id)}
 				disabled={isActive || unstartable}
 			>
 				<div class="action-header">
