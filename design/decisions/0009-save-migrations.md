@@ -183,8 +183,10 @@ can't interpret the save and must not write it:
 
 ### 6. Hard reset is scoped
 
-`clearSave()` removes only the live save and game keys. It keeps the
-pre-migration copies (and later 0010's backups) and `tomeclicker_config`.
+`clearSave()` removes every version of the save: the live key, the older
+majors' live keys and the pre-migration copies (second-round decision 4,
+2026-12-13; it originally kept the copies). It keeps only
+`tomeclicker_config`.
 
 ### 7. Slim saves: store progress, not definitions
 
@@ -341,17 +343,39 @@ writes or deletes `tomeclicker_save` except on a hard reset:
 - An older build finds its own intact 1.0 save (stale, never blank) and can't
   see the v2 key.
 - The untouched 1.0 key is effectively the pre-migration copy. The
-  `premigration_v{major}` slot is kept anyway, because a hard reset removes
-  the 1.0 key and the copy survives it. It is written after the conversion
+  `premigration_v{major}` slot is kept anyway as a safety net until a hard
+  reset. It is written after the conversion
   succeeds and is **write-once**: never replaced, so nothing later can
   overwrite the original.
-- A hard reset removes the v2 key and the older live keys, and keeps the
-  copies and `tomeclicker_config`. Removing only the v2 key would let the
+- A hard reset removes the v2 key, the older live keys and the copies (see
+  the second-round decisions), and keeps `tomeclicker_config`. Removing only the v2 key would let the
   next load convert the old save again and resurrect pre-reset progress.
 - Settings' save-format card shows the live key and whether an older save is
   present.
 - Deploy hazard: any pre-2.0 build served on the same origin now simply plays
   the old 1.0 save, and what it earns there never reaches 2.0.
+
+## Operator decisions, 2026-12-13 (second round)
+
+1. **The crit fields are dropped in 2.0.** `critChance`, `critDamage` and
+   `studyingCritChance` are recalculated on load, so `dropDerived` removes them.
+2. **The unknown-value policy follows the version.** Within a major, a value
+   the build doesn't recognize is kept and written back verbatim, and the
+   save keeps the higher minor. That covers unknown `gameState` fields,
+   unknown top-level envelope fields, and unknown ids inside known maps
+   (upgrades, actions, story entries). A known id's value wins and ids are
+   never duplicated. **A major migration clears every unknown value**, so a
+   field or id can be properly deleted in a major: `v1ToV2` drops `extra`,
+   unknown envelope fields, and ids 2.0 doesn't know, using a frozen
+   snapshot (`V2_KNOWN`). Every future `vNToVN+1` follows the same rule.
+   This resolves ledger #6, and removes the earlier "new envelope fields need
+   a major bump" caveat.
+3. **Importing an old save** still writes no copy.
+4. **Hard Reset covers every version of the save**: the v2 key, every older
+   live key and all `premigration_v*` copies. Only `tomeclicker_config` stays,
+   and tips still reset. Backups of old versions are to be files (0010). This
+   supersedes the earlier "copy before deleting" and "keeps the copies" wording
+   in §6 and the lead decision above.
 
 ## Open questions
 

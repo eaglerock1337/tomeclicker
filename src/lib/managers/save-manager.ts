@@ -141,6 +141,8 @@ interface SaveContext {
 	migrations: MigrationRecord[];
 	/** gameState fields this build doesn't know, written back on every save (0009 §3) */
 	extra: Record<string, unknown>;
+	/** Top-level envelope fields this build doesn't know, written back the same way */
+	envelopeExtra: Record<string, unknown>;
 }
 
 type ReadOutcome =
@@ -161,7 +163,12 @@ const VALIDATION_FAILED = 'Save data validation failed. Data may be corrupted.';
  * major is old, validate against the schema, then hand the state to the game.
  */
 export class SaveManager {
-	private context: SaveContext = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
+	private context: SaveContext = {
+		saveVersion: SAVE_VERSION,
+		migrations: [],
+		extra: {},
+		envelopeExtra: {}
+	};
 	private problem: SaveProblem | null = null;
 	/** The stored string that failed to load, so Export save can still hand it over */
 	private rawStored: string | null = null;
@@ -183,6 +190,8 @@ export class SaveManager {
 
 		const hasExtra = Object.keys(this.context.extra).length > 0;
 		return JSON.stringify({
+			// Unknown values first, so a known field can never be shadowed (0009)
+			...this.context.envelopeExtra,
 			saveVersion: this.context.saveVersion,
 			appVersion: this.deps.appVersion ?? '',
 			timestamp: Date.now(),
@@ -285,29 +294,21 @@ export class SaveManager {
 	}
 
 	/**
-	 * Remove the live save and the older majors' live saves (hard reset, 0009 §6). Pre-migration copies and
-	 * `tomeclicker_config` are not game state and stay, so a reset can't take
-	 * the safety net with it.
+	 * Remove every version of the save (hard reset, 0009 §6): the live save,
+	 * the older majors' live saves and the pre-migration copies. Only
+	 * `tomeclicker_config` stays: it is settings, not a save.
 	 */
 	clearSave(): void {
 		this.storage.removeItem(SAVE_STORAGE_KEY);
 		// An older key left behind would be converted again on the next load and
-		// bring the pre-reset progress back. But it may be the only original: if
-		// the copy was never written, write it now, and if that fails keep the key.
+		// bring the pre-reset progress back. The pre-migration copies go too:
+		// a hard reset means no save of any version is left (backups of old
+		// versions are files, 0010, not localStorage).
 		for (let major = 1; major < CURRENT_VERSION.major; major++) {
-			const key = liveKey(major);
-			try {
-				const raw = this.storage.getItem(key);
-				if (raw !== null) {
-					const copy = premigrationKey(major);
-					if (this.storage.getItem(copy) === null) this.storage.setItem(copy, raw);
-				}
-			} catch {
-				continue; // no safe copy, so the older save stays where it is
-			}
-			this.storage.removeItem(key);
+			this.storage.removeItem(liveKey(major));
+			this.storage.removeItem(premigrationKey(major));
 		}
-		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
+		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {}, envelopeExtra: {} };
 		this.problem = null;
 		this.rawStored = null;
 	}
@@ -451,6 +452,11 @@ export class SaveManager {
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))
 		);
+		// Unknown envelope fields stay while the major matches, like unknown gameState
+		// fields; a major migration has already dropped them
+		const envelopeExtra = Object.fromEntries(
+			Object.entries(envelope).filter(([key]) => !ENVELOPE_FIELDS.includes(key))
+		);
 		const result = SaveEnvelopeSchema.safeParse({ ...envelopeFields, gameState: known });
 		if (!result.success) {
 			const issue = result.error.issues[0];
@@ -472,7 +478,8 @@ export class SaveManager {
 			context: {
 				saveVersion: effective,
 				migrations: [...result.data.migrations, ...history],
-				extra
+				extra,
+				envelopeExtra
 			}
 		};
 	}

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Game } from '#lib/game.ts';
 import { PLAY_TIME_TICK_CAP_MS } from '#lib/constants/game.ts';
-import { MIGRATIONS, V1_TO_V2_STEPS, v1ToV2 } from '#lib/managers/save-migrations.ts';
+import { MIGRATIONS, V1_TO_V2_STEPS, V2_KNOWN, v1ToV2 } from '#lib/managers/save-migrations.ts';
 import { SaveManager, type GameState } from '#lib/managers/save-manager.ts';
 import {
 	LEGACY_SAVE_KEY,
@@ -169,10 +169,10 @@ describe('v1ToV2', () => {
 			expect(out).not.toHaveProperty('practice-ruminate');
 		});
 
-		it('leaves current ids and unrelated ids alone', () => {
+		it('leaves current ids alone and drops ids 2.0 does not know', () => {
 			const out = studying({ 'study-fitness': action(0.6), mystery: action(0.7) });
 			expect(out['study-fitness'].progress).toBe(0.6);
-			expect(out.mystery.progress).toBe(0.7);
+			expect(out).not.toHaveProperty('mystery');
 		});
 	});
 
@@ -229,6 +229,141 @@ describe('v1ToV2', () => {
 			const exported = JSON.parse(m.exportSave());
 			expect(exported.extra).toBeUndefined();
 		});
+	});
+});
+
+describe('a major migration clears unknown values (0009 unknown-value policy)', () => {
+	it('drops unknown fields, ids, envelope fields and extra, and the derived crit fields', () => {
+		const out = v1ToV2({
+			version: '0.2.0',
+			timestamp: 1,
+			futureEnvelopeField: 1,
+			extra: { old: true },
+			gameState: {
+				...base,
+				critChance: 0.2,
+				critDamage: 1,
+				studyingCritChance: 0.1,
+				mysteryField: 1,
+				upgrades: { 'click-power': { currentLevel: 2 }, 'removed-upgrade': { currentLevel: 4 } },
+				story: { entryStates: [{ id: 'ch1-awakening', unlocked: true }, { id: 'ch9-gone' }] }
+			}
+		});
+		expect(Object.keys(out).sort()).toEqual(['gameState', 'saveVersion', 'timestamp']);
+		const gs = out.gameState as Record<string, unknown>;
+		expect(gs).not.toHaveProperty('mysteryField');
+		expect(gs).not.toHaveProperty('critChance');
+		expect(gs).not.toHaveProperty('critDamage');
+		expect(gs).not.toHaveProperty('studyingCritChance');
+		expect(gs.upgrades).toEqual({ 'click-power': 2 });
+		expect((gs.story as { entryStates: { id: string }[] }).entryStates.map((e) => e.id)).toEqual([
+			'ch1-awakening'
+		]);
+	});
+
+	it('knows every id the 2.0 game has, so no real progress is dropped', () => {
+		const g = new Game();
+		const state = JSON.parse(g.exportSave()).gameState;
+		expect(V2_KNOWN.upgrades.slice().sort()).toEqual(Object.keys(g.upgrades).sort());
+		expect(V2_KNOWN.studyingActions.slice().sort()).toEqual(Object.keys(g.studyingActions).sort());
+		expect(V2_KNOWN.meditationActions.slice().sort()).toEqual(
+			Object.keys(g.meditationActions).sort()
+		);
+		expect(V2_KNOWN.story.slice().sort()).toEqual(
+			state.story.entryStates.map((e: { id: string }) => e.id).sort()
+		);
+		expect(V2_KNOWN.gameState.slice().sort()).toEqual(Object.keys(state).sort());
+	});
+});
+
+describe('unknown values within a major round-trip untouched', () => {
+	// A 2.1 save, played on this 2.0 build
+	const future = () => {
+		const save = JSON.parse(
+			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
+		);
+		save.saveVersion = '2.1';
+		save.futureEnvelope = { profile: 'a' };
+		save.gameState.futureField = [1, 2];
+		save.gameState.upgrades['future-upgrade'] = 4;
+		save.gameState.studyingActions['future-action'] = {
+			progress: 0.5,
+			isActive: false,
+			lastUpdate: 9,
+			newThing: 'x'
+		};
+		save.gameState.meditationActions['future-meditation'] = {
+			progress: 0.1,
+			isActive: false,
+			lastUpdate: 9
+		};
+		save.gameState.story.entryStates.push({
+			id: 'ch9-future',
+			unlocked: true,
+			acknowledged: false,
+			extraBit: 1
+		});
+		return save;
+	};
+
+	it('survive load, play and export, and the save keeps its minor', () => {
+		vi.useFakeTimers();
+		try {
+			const game = new Game();
+			expect(game.importSave(JSON.stringify(future())).success).toBe(true);
+			game.updateIdleActions();
+			vi.advanceTimersByTime(100);
+			game.updateIdleActions();
+			game.click();
+
+			const out = JSON.parse(game.exportSave());
+			const want = future();
+			expect(out.saveVersion).toBe('2.1');
+			expect(out.futureEnvelope).toEqual({ profile: 'a' });
+			expect(out.extra.futureField).toEqual([1, 2]);
+			expect(out.gameState.upgrades['future-upgrade']).toBe(4);
+			expect(out.gameState.upgrades['click-power']).toBe(3);
+			expect(out.gameState.studyingActions['future-action']).toEqual(
+				want.gameState.studyingActions['future-action']
+			);
+			expect(out.gameState.meditationActions['future-meditation']).toBeDefined();
+			expect(
+				out.gameState.story.entryStates.find((e: { id: string }) => e.id === 'ch9-future')
+			).toEqual(
+				want.gameState.story.entryStates.find((e: { id: string }) => e.id === 'ch9-future')
+			);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('survive an autosave to storage and a reload, without duplicating an id', () => {
+		const storage = new MemoryStorage();
+		storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(future()));
+		vi.stubGlobal('localStorage', storage.asLocalStorage());
+		try {
+			const game = new Game();
+			expect(game.loadFromLocalStorage()).toBe(true);
+			game.autoSave();
+			const again = new Game();
+			again.loadFromLocalStorage();
+			again.autoSave();
+			const out = JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!);
+			expect(out.gameState.upgrades['future-upgrade']).toBe(4);
+			const ids = out.gameState.story.entryStates.map((e: { id: string }) => e.id);
+			expect(ids.filter((i: string) => i === 'ch9-future')).toHaveLength(1);
+			expect(new Set(ids).size).toBe(ids.length);
+			expect(out.futureEnvelope).toEqual({ profile: 'a' });
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('are not carried through a hard reset', () => {
+		const game = new Game();
+		game.importSave(JSON.stringify(future()));
+		game.hardReset(false);
+		expect(JSON.parse(game.exportSave()).gameState.upgrades).toEqual({});
 	});
 });
 

@@ -73,7 +73,7 @@ describe('save envelope', () => {
 
 	it('loads a missing field with its default', () => {
 		const save = currentSave();
-		delete save.gameState.critChance;
+		delete save.gameState.playTimeMs;
 		delete save.gameState.nameChanged;
 		delete save.gameState.story;
 		const { m } = manager();
@@ -81,13 +81,13 @@ describe('save envelope', () => {
 		expect(result.success).toBe(true);
 		expect(result.state?.nameChanged).toBe(false);
 		expect(result.state?.story).toEqual({ entryStates: [] });
-		expect(result.state?.critChance).toBe(0);
+		expect(result.state?.playTimeMs).toBe(0);
 	});
 
 	it('does not treat a legitimate zero as missing', () => {
 		const { m } = manager();
-		const result = m.importSave(JSON.stringify(currentSave({}, { critChance: 0, critDamage: 0 })));
-		expect(result.state?.critDamage).toBe(0);
+		const result = m.importSave(JSON.stringify(currentSave({}, { playTimeMs: 0, level: 1 })));
+		expect(result.state?.playTimeMs).toBe(0);
 	});
 
 	it('rejects a save that has no EXP rather than loading a blank game over it', () => {
@@ -139,12 +139,12 @@ describe('save envelope', () => {
 		});
 
 		it('fold back into gameState once the build knows them', () => {
-			// A newer build wrote critChance outside gameState from this build's view
+			// A newer build wrote playTimeMs outside gameState from this build's view
 			const { m } = manager();
-			const save = currentSave({ extra: { critChance: 0.07 } });
-			delete save.gameState.critChance;
+			const save = currentSave({ extra: { playTimeMs: 777 } });
+			delete save.gameState.playTimeMs;
 			const result = m.importSave(JSON.stringify(save));
-			expect(result.state?.critChance).toBe(0.07);
+			expect(result.state?.playTimeMs).toBe(777);
 			expect(JSON.parse(m.exportSave()).extra).toBeUndefined();
 		});
 	});
@@ -581,11 +581,10 @@ describe('save envelope', () => {
 		});
 		afterEach(() => vi.unstubAllGlobals());
 
-		it('removes the live saves and keeps the pre-migration copy and the config', () => {
+		it('removes the live saves and the copies, and keeps only the config', () => {
 			storage.setItem(OLD_KEY, 'older live save');
 			manager(storage).m.clearSave();
-			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
-			expect(storage.getItem(premigrationKey(1))).toBe('old-v1-copy');
+			expect(storage.keys()).toEqual(['tomeclicker_config']);
 		});
 
 		it('cannot resurrect pre-reset progress from the older key', () => {
@@ -599,38 +598,39 @@ describe('save envelope', () => {
 			expect(loaded).toEqual([]);
 		});
 
-		it('writes the pre-migration copy before deleting the older key if it was never made', () => {
-			storage.removeItem(premigrationKey(1));
-			storage.setItem(OLD_KEY, 'the only original');
-			manager(storage).m.clearSave();
-			expect(storage.getItem(OLD_KEY)).toBeNull();
-			expect(storage.getItem(premigrationKey(1))).toBe('the only original');
+		it('removes every version of the save: v2 key, older live keys and every copy', () => {
+			storage.setItem(OLD_KEY, 'older live save');
+			new Game().hardReset(false);
+			expect(storage.keys()).toEqual(['tomeclicker_config']);
 		});
 
-		it('keeps the older key when the copy cannot be written, and still clears the new one', () => {
-			storage.removeItem(premigrationKey(1));
-			storage.setItem(OLD_KEY, 'the only original');
-			const setItem = storage.setItem.bind(storage);
-			storage.setItem = (key, value) => {
-				if (key.includes('premigration')) throw new Error('QuotaExceededError');
-				setItem(key, value);
-			};
-			manager(storage).m.clearSave();
-			expect(storage.getItem(OLD_KEY)).toBe('the only original');
-			expect(storage.getItem(SAVE_STORAGE_KEY)).toBeNull();
-		});
+		it('cannot bring anything back on reload', () => {
+			const raw = readFileSync(
+				join(process.cwd(), 'tests/fixtures/saves/save-level-3.json'),
+				'utf8'
+			);
+			storage.removeItem(SAVE_STORAGE_KEY);
+			storage.setItem(OLD_KEY, raw);
+			const game = new Game();
+			expect(game.loadFromLocalStorage()).toBe(true);
+			expect(game.level).toBe(3);
+			expect(storage.keys()).toContain(premigrationKey(1));
 
-		it('never replaces an existing copy when resetting', () => {
-			storage.setItem(OLD_KEY, 'newer 1.0 save');
-			manager(storage).m.clearSave();
-			expect(storage.getItem(premigrationKey(1))).toBe('old-v1-copy');
+			game.hardReset(false);
+			expect(storage.keys()).toEqual(['tomeclicker_config']);
+
+			const reloaded = new Game();
+			expect(reloaded.loadFromLocalStorage()).toBe(false);
+			expect(reloaded.saveProblem).toBeNull();
+			expect(reloaded.level).toBe(1);
+			expect(reloaded.exp).toBe(0);
 		});
 
 		it('never calls localStorage.clear(), through Game', () => {
 			storage.setItem(OLD_KEY, 'older live save');
 			const game = new GameBuilder().withExp(10).build();
 			expect(() => game.hardReset(false)).not.toThrow();
-			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
+			expect(storage.keys()).toEqual(['tomeclicker_config']);
 		});
 
 		it('reset settings clears only the config and keeps the save and the copies', () => {
@@ -656,9 +656,9 @@ describe('save envelope', () => {
 			const config = new Config();
 			config.saveToLocalStorage();
 			new Game().hardReset(false);
-			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
+			expect(storage.keys()).toEqual(['tomeclicker_config']);
 			config.resetToDefaults();
-			expect(storage.keys()).toEqual([premigrationKey(1)]);
+			expect(storage.keys()).toEqual([]);
 		});
 
 		it('resumes saving after a locked load', () => {
