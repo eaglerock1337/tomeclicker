@@ -33,3 +33,4 @@ accepted doc don't need one.
 | [0013](0013-meditation.md)              | Meditation                                  | Draft       |
 | [0014](0014-balance-simulator.md)       | Headless balance simulator                  | Implemented |
 | [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Implemented |
+| [0016](0016-capitalization.md)          | Capitalization standard                     | Draft       |

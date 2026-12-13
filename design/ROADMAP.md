@@ -96,6 +96,9 @@ maxed studying (0012 §26).
 
 Ideas without a design doc yet.
 
+- Capitalization standard: one rule per kind of string, then a sweep
+  ([0016](decisions/0016-capitalization.md), draft, for `/ideate`)
+
 - Runes for the root page (needs 0011's tick-signal bridge)
 - Svelte component tests (e.g. `@testing-library/svelte`), starting with a
   regression test for the Settings theme picker, which broke silently in
