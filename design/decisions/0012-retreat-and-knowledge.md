@@ -914,8 +914,9 @@ day it adds about +0.1 per day.
 - **Magic stats are not required.** Intelligence and Wisdom come later,
   with the tomes or meditation, so they can't gate a retreat that happens
   before either exists.
-- **Open: the stat target.** Maxed means 25 (the L5 stat cap, 5 × level) or 20. The operator leans 25, expecting adventure EXP to ease the grind.
-  Measure time-to-retreat with the simulator when retreat is built, before
+- **Open: the stat target.** Maxed means 25 (the L5 stat cap, 5 × level)
+  or 20. The operator leans toward 25, expecting adventure EXP to make the
+  grind easier, but could be swayed to 20 (2026-12-13). Measure time-to-retreat with the simulator when retreat is built, before
   choosing.
 
 ## Alternatives considered
