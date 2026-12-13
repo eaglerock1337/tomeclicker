@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
+	import { chapterArrowCues } from '#lib/utils/chapter-cues.ts';
 
 	/**
 	 * Journal Page
@@ -46,6 +47,22 @@
 			if (isNew(e.unlocked, e.acknowledged)) unreadAtMount.add(e.id);
 		}
 	}
+
+	// Chapter arrows glow while a chapter that way has unread entries (0003 blue)
+	let arrowCues = $derived(
+		chapterArrowCues(
+			unlockedChapters.map((chapter) => {
+				const unread = game
+					.getStoryChapterEntries(chapter)
+					.filter((e) => isNew(e.unlocked, e.acknowledged));
+				return {
+					unread: unread.length > 0,
+					fresh: unread.some((e) => !unreadAtMount.has(e.id))
+				};
+			}),
+			currentChapterIndex
+		)
+	);
 
 	/**
 	 * Handle clicking on an unread entry to acknowledge it
@@ -98,9 +115,14 @@
 				<div class="chapter-header">
 					<button
 						class="nav-btn nav-prev"
+						class:unread-cue={arrowCues.prev.glow}
+						class:cue-ring={arrowCues.prev.glow}
+						class:pulse={arrowCues.prev.pulse}
 						disabled={currentChapterIndex === 0}
 						onclick={prevChapter}
-						aria-label="Previous chapter"
+						aria-label={arrowCues.prev.glow
+							? 'Previous chapter (unread entries)'
+							: 'Previous chapter'}
 					>
 						←
 					</button>
@@ -112,9 +134,12 @@
 					</div>
 					<button
 						class="nav-btn nav-next"
+						class:unread-cue={arrowCues.next.glow}
+						class:cue-ring={arrowCues.next.glow}
+						class:pulse={arrowCues.next.pulse}
 						disabled={currentChapterIndex === totalChapters - 1}
 						onclick={nextChapter}
-						aria-label="Next chapter"
+						aria-label={arrowCues.next.glow ? 'Next chapter (unread entries)' : 'Next chapter'}
 					>
 						→
 					</button>
@@ -283,6 +308,13 @@
 		background-color: var(--text);
 		color: var(--bg);
 		transform: scale(1.05);
+	}
+
+	/* A chapter that way has unread entries: blue, like the unread cards */
+	.nav-btn.unread-cue {
+		border-color: var(--blue);
+		color: var(--blue);
+		--pulse-color: var(--blue);
 	}
 
 	.nav-btn:disabled {
