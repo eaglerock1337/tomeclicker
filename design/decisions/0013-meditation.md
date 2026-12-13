@@ -165,6 +165,12 @@ What changed in this session's design (0012 §17–18):
     training, adventure)
 - This matches §7's "each meditation improves a different part of the
   game" and its categories from the start.
+- **The page will be redesigned** (operator, 2026-12-13): the current
+  Meditation page goes. The new one is a list of meditations to select and
+  level up, like Progress Knight's list, with its own design pass before
+  code.
+- **The dev-only unlock is removed** (every physical stat at 5, dev builds
+  only). Meditation stays hidden until its retreat unlock exists.
 
 ## Alternatives considered
 

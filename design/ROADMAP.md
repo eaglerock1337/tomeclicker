@@ -48,6 +48,7 @@ The first run, from the first click to being ready for the first retreat
 - [x] **Level 5 journal entry**: reaching your peak
 - [ ] **Next-level preview**: upcoming upgrades, greyed, with their level
 - [ ] **Simulator past level 5**, to size the stretch to the first retreat
+      once adventure exists
 - [ ] Remove Meditation's dev-only unlock
 
 ## 3. Notes page ⏭️ Next

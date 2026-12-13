@@ -194,6 +194,9 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
     greyed, with their level requirement, so players can see what's ahead.
     Label (operator text): "Unlocks at Lv {level}", under the upgrade's
     name.
+  - A whole category that first appears at the next level shows as a
+    greyed header: its name and "Unlocks at Lv {level}", with no
+    description and no cards (operator, 2026-12-13).
   - **Normal upgrades only.** Special upgrades (Discipline, Breakthrough,
     Settled Mind, Second Wind and later ones) stay hidden until they
     unlock, as surprises.

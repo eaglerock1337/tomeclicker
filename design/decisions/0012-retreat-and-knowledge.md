@@ -953,6 +953,12 @@ change:
   screen. Its appearance is the single next-goal cue
   [0003](0003-ui-cue-vocabulary.md) allows. A KP preview can join it once
   retreat and KP exist.
+  - **Shape** (operator, 2026-12-13): an information page like Grimoire's,
+    showing what a retreat needs and, once those systems exist, what it
+    gives. Only implemented things appear; nothing is mocked up for unbuilt
+    systems. Until retreating exists, the Retreat button is greyed out with
+    "Coming soon".
+  - **Nav**: a navbar button after Adventure and before Journal.
 - **Second Wind** (name approved): the special unlock at L5, bought with
   character EXP. It multiplies stat EXP from every source, adventure
   included, by about **×2–2.5** (operator, 2026-12-13), enough to feel
@@ -976,6 +982,10 @@ change:
   needs about 200× the maxed Act I study rate. With Second Wind at ×2.5,
   adventure's AP rate and AP upgrades carry the remaining ~80×. The sim
   must model the stretch after L5 before AP is tuned.
+- **No stopgap before adventure** (operator, 2026-12-13). Until adventure
+  ships, studying alone makes the 20→25 stretch very slow. That's accepted:
+  adventure is meant to carry it, and the player adventures before the
+  first retreat anyway. Nothing is scaled in the meantime.
 
 ## Alternatives considered
 
