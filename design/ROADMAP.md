@@ -35,30 +35,29 @@ The groundwork for everything after Act I.
 - **UI cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): what each
   colour and pulse means.
 
-## 2. Finish Act I ✅ Done
+## 2. Finish Act I ✅ Done (0.11.0, 0.12.0)
 
-The first run, from the first click to being ready for the first retreat
-([0002](decisions/0002-act-1-progression.md),
-[0012](decisions/0012-retreat-and-knowledge.md) §26–28). Shipped in 0.11.0 and
-0.12.0. The stretch from level 5 to the first retreat waits on adventure.
+The first run, from the first click to being ready for the first retreat.
 
-- [x] **Retreat page** at level 5: requirements, rewards and the KP preview,
-      with the Retreat button greyed out until retreating exists
-- [x] **Level 5 journal entry**: reaching your peak
-- [x] **Next-level preview**: upcoming upgrades, greyed, with their level
-- [x] Remove Meditation's dev-only unlock
-- [x] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
-      final stretch
+- **Retreat page** ([0012](decisions/0012-retreat-and-knowledge.md) §26–28):
+  shown at level 5, with the requirements, the rewards (KP greyed until it
+  exists) and a disabled Retreat button.
+- **Level 5 additions** ([0012](decisions/0012-retreat-and-knowledge.md) §27):
+  the "reaching your peak" journal entry, and Second Wind, ×2 stat EXP for
+  the final stretch.
+- **Next-level preview** ([0002](decisions/0002-act-1-progression.md)):
+  greyed upgrades and categories, marked "Unlocks at level N".
+- **Navbar colours** ([0003](decisions/0003-ui-cue-vocabulary.md)): a green
+  name badge, a yellow Adventure icon while it waits on a name, and status
+  colours that stay on the current page.
+- Meditation's dev-only unlock removed, ahead of its redesign
+  ([0013](decisions/0013-meditation.md)).
 
-## 3. Notes page ✅ Done
+## 3. Notes page ✅ Done (0.12.0)
 
-The character's notes to himself on how each system works
-([0004](decisions/0004-notes-page.md)): Act I's topics, as collapsible acts
-and topics.
-
-- [x] Page, navigation and placeholder text
-- [x] The operator writes the topics (Act I)
-- [ ] "New note" cue
+- **Notes** ([0004](decisions/0004-notes-page.md)): the character's notes on
+  how each system works. Act I's topics, as collapsible acts and topics,
+  unlocking with progress, with a blue unread badge like the Journal's.
 
 ## 4. Save tidy-up ⏭️ Next
 
