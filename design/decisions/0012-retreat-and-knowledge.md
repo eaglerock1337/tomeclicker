@@ -947,8 +947,7 @@ change:
 
 - **A Retreat page unlocks at L5** (operator, 2026-12-13, replacing
   "Ready to Retreat" as a goal widget). It opens with the character's own
-  thought, something like "maybe I should go back home" (the operator
-  writes the final text), and lists what a retreat needs: Max level ✓,
+  thought (text below), and lists what a retreat needs: Max level ✓,
   Strength x/25, Agility x/25, Willpower x/25, Endurance x/25. It teaches
   what a retreat is before it's available. Prior art: Grimoire's retire
   screen. Its appearance is the single next-goal cue
@@ -960,6 +959,15 @@ change:
   helpful on the final stretch to 25. It also gives character EXP a use
   once levels stop. Like other special upgrades it stays hidden until it
   unlocks. Exact factor and price set with the simulator.
+- **Text** (operator, 2026-12-13):
+  - Retreat page name: "Retreat".
+  - Retreat page intro: "My progress is slowing to a crawl. Maybe this is a
+    sign I should head home and rest. I can head back stronger when I am
+    ready."
+  - Second Wind description: "The going gets tough, but I get tougher."
+  - Second Wind journal entry, when first bought (like `ch1-discipline`):
+    "The going keeps getting harder. I feel a second wind coming on right in
+    the nick of time. I'm not giving up that easily."
 - **Discipline stays on character EXP only** (operator, 2026-12-13,
   declining gamey-boi's damped ×1.2 on stat EXP). Its card says "EXP" and
   its details say "character EXP"; the same for Breakthrough and Level Up.

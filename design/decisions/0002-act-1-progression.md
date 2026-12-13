@@ -191,8 +191,9 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
   `ch2-adventure-unlock`, so the usual player reads them in order.
 - **Next-level preview** (operator, 2026-12-13):
   - From L2, show the upgrades and categories the **next** level unlocks,
-    greyed, with their level requirement ("Unlocks at Lv 3"), so players
-    can see what's ahead.
+    greyed, with their level requirement, so players can see what's ahead.
+    Label (operator text): "Unlocks at Lv {level}", under the upgrade's
+    name.
   - **Normal upgrades only.** Special upgrades (Discipline, Breakthrough,
     Settled Mind, Second Wind and later ones) stay hidden until they
     unlock, as surprises.
