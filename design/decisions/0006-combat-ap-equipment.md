@@ -135,21 +135,27 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   plus a rare third (§8a). Once the player is strong enough, they can **farm the bosses**
   for them.
 - Drop tables live in YAML with the zone and enemy data (hard rule 3).
-- **Every creature has its items (two per regular enemy, §8a), and a
-  run's drop follows who you fought**
-  (operator, 2026-12-13). A completed run's drop is drawn in proportion
-  to the enemies in it: if 6 of the run's 12 were one creature, its item
-  has a 50% share of the drop. **Every completed run drops at least one
-  item** (operator, 2026-12-13), so item ceilings (§5) set the pace, not
-  luck.
-- **Extra drops can be trained up** (operator, 2026-12-13): one item is
-  the base, with a chance at **2 per run** that grows over time, and
-  later a chance at **3**. What raises it (AP, KP or milestone upgrades)
-  and its numbers are open, for gamey-boi and the sim.
-- **Boss kills add their own drop, and deaths keep loot** (operator,
-  2026-12-13). A zone-boss or roaming-boss kill rolls its jewelry on top
-  of the run's one item. A run the player dies in still gets its one
-  item; death costs only the run's EXP and the entry cost (§8a, §8b).
+- **Every creature has its items** (two per regular enemy, §8a).
+- **The end-of-run treasure chest** (operator, 2026-12-13, replacing the
+  same day's "one item per run, extra drops, deaths keep loot"):
+  - **Every completed run ends in a chest with one guaranteed item**
+    from a creature fought that run, **weighted by fights**: if 6 of the
+    run's 12 were one creature, its item has a 50% chance. Area spawn
+    weights therefore shape the loot, and item ceilings (§5) set the
+    pace, not luck.
+  - **During the run, each kill has a small chance to drop** that
+    creature's item on the spot.
+  - **Both can be trained up**: a higher per-kill drop chance, and extra
+    items in the chest (for example a chance at a second, later a
+    third). What raises them (AP, KP or milestone upgrades) and the
+    numbers are open, for gamey-boi and the sim.
+  - **Dying loses the run's loot** (operator, 2026-12-13): no chest, and
+    the items that dropped during the run are lost too, along with the
+    run's EXP and entry cost (§8a, §8b). This is what discourages
+    fighting above the character's level.
+  - **Bosses: the first kill always drops the boss's item.** After that,
+    boss jewelry is random like everything else: a per-kill drop chance
+    during the run, and a share of the chest.
 - **Focus runs are how a player targets a specific item, or farms a
   jewelry piece,** they care about (operator, 2026-12-13), and they need
   the whole zone unlocked first (the focus page in §8a).
@@ -273,8 +279,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
   unlocks the first focus run in each zone, then eventually all of them.
 - **Dying loses the EXP of the current 12-enemy run**, not just the
-  current fight. The player keeps every drop and goes back to **random
-  training in the previous zone**.
+  current fight. The player also loses the run's loot (§4) and goes back
+  to **random training in the previous zone**.
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
@@ -409,8 +415,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   runs simply earn less per minute; there is no hidden penalty for hits
   taken or time spent.
 - **Death forfeits the entry cost** (operator, 2026-12-13), along with
-  the run's EXP (§8a). Drops are kept. This makes picking an area you
-  beat comfortably the clear best play.
+  the run's EXP and loot (§4, §8a). This makes picking an area you beat
+  comfortably the clear best play.
 - **Open, for gamey-boi and the sim:**
   - whether the reward counts toward the next character level, or only
     toward purchases once the player is at the cap
