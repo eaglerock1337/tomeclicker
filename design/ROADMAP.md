@@ -56,8 +56,8 @@ Performance first: an earlier attempt made the game slower.
 Runs the real game under six player personas and reports time to each milestone.
 
 - [x] Seeded randomness, and click handling moved into `Game` (operator playtest: no change in feel)
-- [ ] Simulator core with the Act I phase and the personas
-- [ ] Balance constants moved to YAML ([0002](decisions/0002-act-1-progression.md))
+- [x] Simulator core with the Act I phase and the personas (`npm run sim`)
+- [x] Balance constants moved to YAML (`src/lib/config/balance.yaml`, [0002](decisions/0002-act-1-progression.md))
 - [ ] `persona` PR label runs it in CI
 
 ### 2. Notes page

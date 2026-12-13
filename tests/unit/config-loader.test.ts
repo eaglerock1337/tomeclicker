@@ -217,7 +217,16 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 	// updating this snapshot in the same commit, so drift is never silent.
 	it('loads the pinned Act I numbers', () => {
 		expect(loadBalance()).toEqual({
-			unlocks: { header: 10, menu: 50, upgrades: 50 },
+			unlocks: {
+				header: 10,
+				menu: 50,
+				upgrades: 50,
+				trainingLevel: 2,
+				statsLevel: 3,
+				statTrainingLevel: 3,
+				adventureGoalLevel: 4,
+				meditationStatLevel: 5
+			},
 			levels: { baseCost: 1000, costMultiplier: 1000, powerMultiplier: 10 },
 			stats: {
 				baseCost: 100,
@@ -225,6 +234,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				adventureRequirement: 5,
 				expBase: 100,
 				expGrowth: 1.5,
+				expRounding: 5,
 				studyingCostBase: 100000,
 				studyingCostExponent: 1.3,
 				levelsPerCharacterLevel: 5,
@@ -232,7 +242,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 			},
 			actions: {
 				studying: { baseCost: 10, reward: 25, baseDuration: 15000 },
-				ruminate: { baseReward: 10, baseDuration: 15000 },
+				ruminate: { baseReward: 10, baseDuration: 15000, minDuration: 100 },
 				meditationFuture: { cost: 50, duration: 60000 },
 				meditationDisassociate: { cost: 100, duration: 30000 }
 			},
@@ -257,9 +267,13 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 
 	it('rejects missing sections and unknown keys', () => {
 		const { crit: _crit, ...missing } = loadBalance();
-		expect(() => loadBalanceFromData(missing)).toThrow(/crit/);
+		expect(() => loadBalanceFromData(missing)).toThrow(
+			'Invalid balance configuration: crit: Invalid input: expected object'
+		);
 		const extra = { ...loadBalance(), typo: 1 };
-		expect(() => loadBalanceFromData(extra)).toThrow(/typo|Unrecognized/);
+		expect(() => loadBalanceFromData(extra)).toThrow(
+			'Invalid balance configuration: (root): Unrecognized key: "typo"'
+		);
 	});
 
 	it('rejects a crit chance cap above 1', () => {

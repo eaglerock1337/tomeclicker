@@ -89,7 +89,18 @@ const positiveInt = z.number().int().positive();
 // strict() so a typo'd key fails loudly instead of silently using nothing
 const BalanceSchema = z
 	.object({
-		unlocks: z.object({ header: positive, menu: positive, upgrades: positive }).strict(),
+		unlocks: z
+			.object({
+				header: positive,
+				menu: positive,
+				upgrades: positive,
+				trainingLevel: positiveInt,
+				statsLevel: positiveInt,
+				statTrainingLevel: positiveInt,
+				adventureGoalLevel: positiveInt,
+				meditationStatLevel: positiveInt
+			})
+			.strict(),
 		levels: z
 			.object({ baseCost: positive, costMultiplier: positive, powerMultiplier: positive })
 			.strict(),
@@ -100,6 +111,7 @@ const BalanceSchema = z
 				adventureRequirement: positiveInt,
 				expBase: positive,
 				expGrowth: positive,
+				expRounding: positiveInt,
 				studyingCostBase: positive,
 				studyingCostExponent: positive,
 				levelsPerCharacterLevel: positiveInt,
@@ -111,7 +123,9 @@ const BalanceSchema = z
 				studying: z
 					.object({ baseCost: positive, reward: positive, baseDuration: positive })
 					.strict(),
-				ruminate: z.object({ baseReward: positive, baseDuration: positive }).strict(),
+				ruminate: z
+					.object({ baseReward: positive, baseDuration: positive, minDuration: positive })
+					.strict(),
 				meditationFuture: z.object({ cost: positive, duration: positive }).strict(),
 				meditationDisassociate: z.object({ cost: positive, duration: positive }).strict()
 			})
@@ -137,7 +151,7 @@ export function loadBalanceFromData(yamlData: unknown): BalanceConfig {
 	const result = BalanceSchema.safeParse(yamlData);
 	if (!result.success) {
 		throw new Error(
-			`Invalid balance configuration: ${result.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+			`Invalid balance configuration: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
 			{ cause: result.error }
 		);
 	}

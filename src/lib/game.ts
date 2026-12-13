@@ -47,7 +47,12 @@ import {
 	UPGRADES_UNLOCK_THRESHOLD,
 	LEVEL_POWER_MULTIPLIER,
 	RUMINATE_BASE_REWARD,
-	ADVENTURE_STAT_REQUIREMENT
+	ADVENTURE_STAT_REQUIREMENT,
+	ADVENTURE_GOAL_LEVEL,
+	MEDITATION_STAT_LEVEL,
+	STAT_TRAINING_UNLOCK_LEVEL,
+	STATS_UNLOCK_LEVEL,
+	TRAINING_UNLOCK_LEVEL
 } from './constants/game';
 
 /**
@@ -957,7 +962,7 @@ export class Game {
 	 * @returns True if player is Level 2+ (for ruminate and stat training)
 	 */
 	showTraining(): boolean {
-		return this.level >= 2;
+		return this.level >= TRAINING_UNLOCK_LEVEL;
 	}
 
 	/**
@@ -965,7 +970,7 @@ export class Game {
 	 * @returns True if player is Level 3+
 	 */
 	showStats(): boolean {
-		return this.level >= 3;
+		return this.level >= STATS_UNLOCK_LEVEL;
 	}
 
 	/**
@@ -973,7 +978,7 @@ export class Game {
 	 * @returns True if player is Level 3+
 	 */
 	showStatTraining(): boolean {
-		return this.level >= 3;
+		return this.level >= STAT_TRAINING_UNLOCK_LEVEL;
 	}
 
 	/**
@@ -986,7 +991,7 @@ export class Game {
 		if (import.meta.env.PROD) {
 			return false;
 		}
-		return this.statsManager.areAllPhysicalStatsAtLevel(5);
+		return this.statsManager.areAllPhysicalStatsAtLevel(MEDITATION_STAT_LEVEL);
 	}
 
 	/**
@@ -995,7 +1000,7 @@ export class Game {
 	 * @returns True if player meets requirements to see the adventure page
 	 */
 	showAdventure(): boolean {
-		return this.level >= 4;
+		return this.level >= ADVENTURE_GOAL_LEVEL;
 	}
 
 	/**

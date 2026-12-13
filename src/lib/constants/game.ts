@@ -198,6 +198,21 @@ export const CRIT_CHANCE_CAP = balance.crit.chanceCap;
 export const CRIT_DAMAGE_CAP = balance.crit.damageCap;
 export const STAT_EXP_BASE = balance.stats.expBase;
 export const STAT_EXP_GROWTH = balance.stats.expGrowth;
+
+/** Stat EXP costs are rounded to the nearest multiple of this. */
+export const STAT_EXP_ROUNDING = balance.stats.expRounding;
+
+/** Floor for a Research cycle, in ms, however many speed upgrades are bought. */
+export const RUMINATE_MIN_DURATION = balance.actions.ruminate.minDuration;
+
+/** Character level that opens each system (Game.show* gates). */
+export const TRAINING_UNLOCK_LEVEL = balance.unlocks.trainingLevel;
+export const STATS_UNLOCK_LEVEL = balance.unlocks.statsLevel;
+export const STAT_TRAINING_UNLOCK_LEVEL = balance.unlocks.statTrainingLevel;
+export const ADVENTURE_GOAL_LEVEL = balance.unlocks.adventureGoalLevel;
+
+/** Every physical stat at this level opens Meditation (dev builds only). */
+export const MEDITATION_STAT_LEVEL = balance.unlocks.meditationStatLevel;
 export const STAT_STUDYING_COST_BASE = balance.stats.studyingCostBase;
 export const STAT_STUDYING_COST_EXPONENT = balance.stats.studyingCostExponent;
 export const STAT_LEVELS_PER_CHARACTER_LEVEL = balance.stats.levelsPerCharacterLevel;

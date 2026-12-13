@@ -278,7 +278,11 @@ names, so call sites are unchanged. Split:
 - **Kept in code (engine/UI)**: `GAME_TICK_RATE`, `HOLD_CLICK_INTERVAL_MS`
   and the hold-tip constants.
 - **Discipline factors** already live in `upgrades.yaml` as `effectValue`;
-  the level power was already one constant. Nothing hardcoded was left.
+  the level power was already one constant.
+- **Unlock levels** (`Game.show*`), the Meditation stat level, the Research
+  minimum duration and the stat EXP rounding step moved too (review). The
+  stats manager's uncapped fallback of 100 stays: only a manager built without
+  a `Game` uses it.
 - Verified: `npm run sim` milestones identical before and after (only
   `wallMs` differs); `config-loader.test.ts` pins the values.
 

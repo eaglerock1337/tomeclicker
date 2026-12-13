@@ -9,6 +9,13 @@ unlocks:
   header: 10
   menu: 50
   upgrades: 50
+  # Character level that opens each system
+  trainingLevel: 2 # Library and Research
+  statsLevel: 3 # Stats page
+  statTrainingLevel: 3 # stat studying in the Library
+  adventureGoalLevel: 4 # Adventure page and its stat goal
+  # Every physical stat at this level opens Meditation (dev builds only)
+  meditationStatLevel: 5
 
 # Level-up cost = baseCost * costMultiplier^(level-1)
 levels:
@@ -27,6 +34,7 @@ stats:
   # Stat EXP curve: expBase * expGrowth^level, rounded to nearest 5
   expBase: 100
   expGrowth: 1.5
+  expRounding: 5
   # Character EXP to study a stat: studyingCostBase * level^studyingCostExponent
   studyingCostBase: 100000
   studyingCostExponent: 1.3
@@ -43,6 +51,8 @@ actions:
   ruminate:
     baseReward: 10
     baseDuration: 15000
+    # Research speed upgrades can't push a cycle below this
+    minDuration: 100
   meditationFuture:
     cost: 50
     duration: 60000
