@@ -8,6 +8,7 @@ import {
 	premigrationKey
 } from '#lib/managers/save-schema.ts';
 import type { MigrationStep } from '#lib/managers/save-migrations.ts';
+import { Config } from '#lib/config.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 import { GameBuilder } from '../helpers/gameFactory';
 
@@ -459,6 +460,34 @@ describe('save envelope', () => {
 			const game = new GameBuilder().withExp(10).build();
 			expect(() => game.hardReset(false)).not.toThrow();
 			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
+		});
+
+		it('reset settings clears only the config and keeps the save and the copies', () => {
+			const config = new Config('sap-green', 'dark');
+			config.tapToBuy = true;
+			config.showOwned = true;
+			config.hints = { holdTipShows: 2, holdLearned: true };
+			config.saveToLocalStorage();
+			expect(storage.keys()).toContain('tomeclicker_config');
+
+			config.resetToDefaults();
+
+			expect(storage.keys()).toEqual([SAVE_STORAGE_KEY, premigrationKey(1)]);
+			expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('live');
+			expect(config.theme).toBe('prussian-blue');
+			expect(config.displayMode).toBe('system');
+			expect(config.tapToBuy).toBe(false);
+			expect(config.showOwned).toBe(false);
+			expect(config.hints).toEqual({ holdTipShows: 0, holdLearned: false });
+		});
+
+		it('hard reset and reset settings each leave the other side alone', () => {
+			const config = new Config();
+			config.saveToLocalStorage();
+			new Game().hardReset(false);
+			expect(storage.keys()).toEqual(['tomeclicker_config', premigrationKey(1)]);
+			config.resetToDefaults();
+			expect(storage.keys()).toEqual([premigrationKey(1)]);
 		});
 
 		it('resumes saving after a locked load', () => {

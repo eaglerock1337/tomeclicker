@@ -24,6 +24,11 @@
 	let messageType = $state<'success' | 'warning' | 'error'>('success');
 	let showMessage = $state(false);
 	let showResetConfirm = $state(false);
+	let showSettingsResetConfirm = $state(false);
+
+	// Read-only: the save version, its migration history and the pre-migration copy
+	const saveInfo = $derived(game.getSaveInfo());
+	const saveProblem = $derived(game.saveProblem);
 
 	function showMessageFor(msg: string, type: 'success' | 'warning' | 'error', duration = 3000) {
 		message = msg;
@@ -151,6 +156,22 @@
 		}
 	}
 
+	function confirmSettingsReset() {
+		showSettingsResetConfirm = true;
+	}
+
+	function cancelSettingsReset() {
+		showSettingsResetConfirm = false;
+	}
+
+	// Settings only: the game save is not touched, and nothing here removes it
+	function performSettingsReset() {
+		config.resetToDefaults();
+		config = config; // Force Svelte reactivity
+		showSettingsResetConfirm = false;
+		showMessageFor('Settings reset to their defaults', 'success');
+	}
+
 	function showTipsAgain() {
 		config.resetHints();
 		config.saveToLocalStorage();
@@ -206,6 +227,23 @@
 			{/if}
 			{message}
 		</div>
+	{/if}
+
+	{#if saveProblem}
+		<!-- The stored save was left untouched and saving is paused (0009 §4, §5) -->
+		<section class="settings-card danger-card problem-card">
+			<h2>your save could not be loaded</h2>
+			<p>{saveProblem.message}</p>
+			{#if saveProblem.kind !== 'newer-major'}
+				<p>
+					Your stored save was not changed, and saving is paused so it can't be overwritten. Export
+					it to keep a copy or send it in, or import a save to carry on.
+				</p>
+			{/if}
+			<button class="export-btn" onclick={exportSaveData}>
+				<Download size={20} /> Export Save
+			</button>
+		</section>
 	{/if}
 
 	<div class="settings-container">
@@ -297,6 +335,9 @@
 						Dark
 					</button>
 				</div>
+
+				<h2 style="margin-top: 1.5rem;">reset settings</h2>
+				<button class="name-save-btn" onclick={confirmSettingsReset}>Reset settings</button>
 			</section>
 		</div>
 
@@ -341,6 +382,41 @@
 					<Download size={20} /> Export Save
 				</button>
 			</section>
+
+			<section class="settings-card export-card">
+				<h2>save format</h2>
+				<div class="save-info stacked">
+					<div class="info-row">
+						<span class="label">Save version:</span>
+						<span class="value">{saveInfo.saveVersion}</span>
+					</div>
+					{#each saveInfo.migrations as migration, i (i)}
+						<div class="info-row">
+							<span class="label">Converted {migration.from} → {migration.to}:</span>
+							<span class="value">
+								{new Date(migration.at).toLocaleString()}{migration.appVersion
+									? ` (${migration.appVersion})`
+									: ''}
+							</span>
+						</div>
+					{:else}
+						<div class="info-row">
+							<span class="label">Converted:</span>
+							<span class="value">never</span>
+						</div>
+					{/each}
+					{#each saveInfo.premigrationCopies as copy (copy.key)}
+						<div class="info-row">
+							<span class="label key">{copy.key}:</span>
+							<span class="value">{copy.exists ? 'kept' : 'none'}</span>
+						</div>
+					{/each}
+				</div>
+				<p class="description">
+					When a new version changes the save format, your old save is copied here first, and stays
+					even after a hard reset.
+				</p>
+			</section>
 		</div>
 
 		<!-- Right Column: Import & Danger Zone -->
@@ -372,7 +448,10 @@
 
 			<section class="settings-card danger-card">
 				<h2>danger zone</h2>
-				<p>Permanently delete all progress and start over from the beginning.</p>
+				<p>
+					Permanently delete all game progress and start over from the beginning. Your settings and
+					the kept copies of old saves stay.
+				</p>
 				<button class="danger-btn" onclick={confirmHardReset}>
 					<TriangleAlert size={20} /> Hard Reset
 				</button>
@@ -389,14 +468,30 @@
 					<li>All EXP and levels</li>
 					<li>All upgrades</li>
 					<li>All save data</li>
-					<li>Browser storage</li>
 				</ul>
+				<p>Your settings and the kept pre-migration copies of old saves are not deleted.</p>
 				<p><strong>This action cannot be undone!</strong></p>
 				<div class="modal-buttons">
 					<button class="cancel-btn" onclick={cancelReset}>Cancel</button>
 					<button class="confirm-reset-btn" onclick={performHardReset}>
 						<TriangleAlert size={20} /> Confirm Reset
 					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	{#if showSettingsResetConfirm}
+		<div class="modal-overlay">
+			<div class="modal">
+				<h3>Confirm Reset Settings</h3>
+				<p>
+					This puts your theme, display mode, upgrade taps and tips back to their defaults. Your
+					save and your progress are not touched.
+				</p>
+				<div class="modal-buttons">
+					<button class="cancel-btn" onclick={cancelSettingsReset}>Cancel</button>
+					<button class="confirm-reset-btn" onclick={performSettingsReset}> Confirm Reset </button>
 				</div>
 			</div>
 		</div>
@@ -491,6 +586,20 @@
 	.info-row .label {
 		opacity: 0.7;
 		flex-shrink: 0;
+	}
+
+	/* Label above value, for rows whose values are long (dates, storage keys) */
+	.stacked .info-row {
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.stacked .info-row .value {
+		text-align: left;
+	}
+
+	.info-row .label.key {
+		word-break: break-all;
 	}
 
 	.info-row .value {
@@ -689,6 +798,11 @@
 		resize: vertical;
 		box-sizing: border-box;
 		margin: 0.5rem 0 0.75rem;
+	}
+
+	/* The save that failed to load sits above the three columns */
+	.problem-card {
+		margin-bottom: 1.5rem;
 	}
 
 	/* Danger Zone */
