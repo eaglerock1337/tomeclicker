@@ -1,3 +1,12 @@
+## [0.10.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.0...v0.10.1) (2026-12-13)
+
+### Bug Fixes
+
+- **settings:** hide save keys and history rows the browser does not have ([3789f95](https://github.com/eaglerock1337/tomeclicker/commit/3789f95a78983be08c7f291470d4562ac63b2f4a))
+- **ui:** at max level, fill the header bar toward the next special upgrade in yellow ([f2d2e85](https://github.com/eaglerock1337/tomeclicker/commit/f2d2e8508523a20b534dbfbe8bb5858cf5f87668))
+- **ui:** show max level in the header label itself, in maxed yellow ([336546f](https://github.com/eaglerock1337/tomeclicker/commit/336546f62d307034c436a732063338726dab1450))
+- **ui:** stop upgrade card contents spilling past narrow cards ([83ab35e](https://github.com/eaglerock1337/tomeclicker/commit/83ab35edfef6dfbfee90526d2fe3ae0f38152bc5))
+
 # [0.10.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.9.2...v0.10.0) (2026-12-13)
 
 ### Bug Fixes

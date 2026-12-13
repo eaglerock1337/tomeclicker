@@ -16,13 +16,13 @@
 	const progressInfo = $derived.by(() => {
 		if (game.level < 2) return null;
 
-		// At the cap there is no level-up target: a full, calm bar instead of "can afford"
-		if (game.isAtLevelCap()) return { progress: 1, canAfford: false, target: 'capped' as const };
-
 		const exp = game.exp;
+		// At the cap there is no level-up target: the bar turns yellow (no further levels)
+		// but still fills toward the next special upgrade, e.g. Discipline
+		const capped = game.isAtLevelCap();
 
-		let nextCost = game.getLevelUpCost();
-		let target: 'level' | 'special' | 'capped' = 'level';
+		let nextCost = capped ? Infinity : game.getLevelUpCost();
+		let target: 'level' | 'special' = 'level';
 
 		for (const [id, upgrade] of Object.entries(game.upgrades)) {
 			if (upgrade.category !== 'special') continue;
@@ -35,12 +35,16 @@
 			}
 		}
 
+		// Capped with every special upgrade bought: a full, calm bar
+		if (capped && !Number.isFinite(nextCost))
+			return { progress: 1, canAfford: false, target, capped };
 		if (!Number.isFinite(nextCost) || nextCost <= 0) return null;
 
 		return {
 			progress: Math.min(exp / nextCost, 1),
 			canAfford: exp >= nextCost,
-			target
+			target,
+			capped
 		};
 	});
 
@@ -59,10 +63,9 @@
 <header>
 	<div class="container">
 		<div class="item">EXP: {Math.floor(game.exp).toLocaleString()}</div>
-		<div class="item">
-			Level: {game.level}{#if game.isAtLevelCap()}<span class="max-label">
-					{MAX_LEVEL_LABEL}
-				</span>{/if}
+		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
+		<div class="item" class:capped={game.isAtLevelCap()}>
+			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'Level'}: {game.level}
 		</div>
 	</div>
 	{#if game.lastSaveError}
@@ -74,7 +77,7 @@
 			<div
 				class="progress-bar"
 				class:special={progressInfo.target === 'special'}
-				class:capped={progressInfo.target === 'capped'}
+				class:capped={progressInfo.capped}
 				class:full={progressInfo.canAfford}
 				class:pulse={pulsing}
 				style="width: {progressInfo.progress * 100}%"
@@ -142,17 +145,13 @@
 		--bar-color: var(--blue);
 	}
 
+	.progress-bar.special.capped,
 	.progress-bar.capped {
-		--bar-color: var(--accent);
+		--bar-color: var(--yellow);
 	}
 
-	.max-label {
-		margin-left: 0.3em;
-		font-size: 0.5em;
-		align-self: center;
-		white-space: nowrap;
-		color: var(--accent);
-		letter-spacing: 0.05em;
+	.item.capped {
+		color: var(--yellow);
 	}
 
 	.save-warning {

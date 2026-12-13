@@ -588,6 +588,8 @@
 	.card {
 		display: flex;
 		min-height: 4rem;
+		/* Lets a narrow card rearrange itself (see the @container rule below) */
+		container-type: inline-size;
 		background-color: var(--alt-bg);
 		border: 2px solid var(--text);
 		border-radius: 10px;
@@ -664,6 +666,22 @@
 		padding: 0.1rem 0.45rem;
 		border-radius: 999px;
 		white-space: nowrap;
+	}
+
+	/* A card under ~180px (phones, and 16px-root desktop columns at ~171px) can't fit a long
+	   name, "Lv 8/10" and a "216.9B EXP" pill side by side: the cost gets its own row and the
+	   name may hyphenate ("Compre-hension"), so nothing spills past the border. */
+	@container (max-width: 178px) {
+		.upgrade-btn {
+			grid-template-areas:
+				'name level'
+				'benefit benefit'
+				'cost cost';
+		}
+
+		.upgrade-name {
+			hyphens: auto;
+		}
 	}
 
 	/* Tap mode: body on top, full-width details strip below */
