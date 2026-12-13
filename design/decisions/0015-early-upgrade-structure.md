@@ -1,6 +1,6 @@
 # 0015: Early upgrade structure
 
-- **Status**: Accepted (operator, 2026-12-13: Variant B)
+- **Status**: Implemented (0.10.0, Variant B; accepted by the operator 2026-12-13). Numbers still to be tuned after playtests
 - **Date**: 2026-12-13
 - **Scope**: `src/lib/config/upgrades.yaml` (the 15 repeatable upgrades), the save migration
   ([0009](0009-save-migrations.md)), `tests/unit/upgrade-manager.test.ts`. Builds on

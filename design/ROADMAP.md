@@ -32,25 +32,24 @@ doc; this page just tracks them.
 
 ## Next
 
-### 1. Foundations: runes, saves and the simulator (in parallel)
+### 1. Foundations: runes, saves and the simulator (done, 0.10.0)
 
-Checkpoint saves at L2, L3 and L4 (just before adventure) are in
-`tests/fixtures/saves/`. Adventure-era saves come later, once adventure mode
-is playable (section 4).
+Closed by the operator on 2026-12-13. Checkpoint saves at L2, L3 and L4 (just
+before adventure) are in `tests/fixtures/saves/`. Adventure-era fixtures move
+to adventure's testing (section 4).
 
 **[0011](decisions/0011-svelte-5-runes.md) Svelte 5 runes migration** (Accepted).
 Performance first: an earlier attempt made the game slower.
 
 - [x] Performance harness (`npm run perf`)
 - [x] Baselines for the L2, L3 and L4 fixture saves (`perf/baselines/`)
-- [ ] Later, with adventure (section 4): an adventure-era save fixture and baseline
-- [ ] Migrate components one at a time, leaves first
+- [x] Migrate components one at a time, leaves first: 8 of 9. The root (`+page.svelte`) stays legacy until the tick-signal bridge (§4 step 1) lands; see Later
 
 **[0009](decisions/0009-save-migrations.md) Save versioning and migrations** (Accepted)
 
 - [x] Versioned save envelope, schema with defaults, failure handling
 - [x] Real saves as test fixtures (L2, L3, L4; add more as new shapes appear)
-- [ ] First migration, 1.0 → 2.0: slimmer saves, and clears the workaround ledger (built; waits on the operator's playtest with a real save)
+- [x] First migration, 1.0 → 2.0: slimmer saves, and clears the workaround ledger (0.10.0; the operator tested it with a real save, import included)
 
 **[0014](decisions/0014-balance-simulator.md) Balance simulator** (Accepted).
 Runs the real game under six player personas and reports time to each milestone.
@@ -75,7 +74,7 @@ notes to himself on how each system works: dry, wry and useful.
 
 - [x] Round 2 tuning (10× per level)
 - [x] First run's level cap: L5, enforced (`levels.cap`), shown as Max level (operator, 2026-12-13) on the Level Up card and in the header; the wording is a placeholder (`MAX_LEVEL_LABEL`). First retreat needs L5 and the four physical stats maxed ([0012](decisions/0012-retreat-and-knowledge.md) §26; the stat target, 25 or 20, is still open)
-- [ ] Upgrades unlocked at the cap, to carry the player into the first retreat
+- [ ] Upgrades unlocked at the cap, to carry the player into the first retreat.
 - [x] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Shipped in 0.10.0 with the 2.0 save migration; the operator checked it with a real save
 - [x] Sim: share of time an upgrade is affordable (0015 decision 6)
 - [ ] Preview of the next level's unlocks (operator, 2026-12-13): from L2, show the upgrades and categories the next level unlocks, greyed, with their level requirement ("Unlocks at Lv 3"), so players can see what's ahead. Next level only, so the staggered unlocks still drip in. A quiet look, not a cue ([0003](decisions/0003-ui-cue-vocabulary.md): green means "act now", one next-goal cue at a time). No save change
@@ -89,6 +88,7 @@ All Draft: ideas roughed in, to be firmed up once the foundations land.
 - [ ] [0007](decisions/0007-bestiary-and-mastery.md) Bestiary and mastery
 - [ ] [0008](decisions/0008-quests.md) Quests (stub)
 - [ ] Combat numbers, sized with simulator v2
+- [ ] Testing: adventure-era save fixtures (e.g. one per zone) and perf baselines, specified in the adventure design doc (moved from 0011, operator 2026-12-13)
 
 ### 5. Retreat and beyond
 
@@ -106,6 +106,7 @@ All Draft.
 
 ## Later (ideas without a design doc yet)
 
+- Runes for the root (`+page.svelte`): needs the tick-signal bridge from [0011](decisions/0011-svelte-5-runes.md) §4 first, which replaces `game = game`.
 - Desktop density: the layout still feels squished on wide, short windows.
 - UI scale setting in Settings, for browser zoom and odd device viewports (no save change).
 - Show nav cues on buttons scrolled out of view.
