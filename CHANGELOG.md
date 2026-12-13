@@ -1,3 +1,15 @@
+# [0.15.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.14.0...v0.15.0) (2026-12-13)
+
+### Bug Fixes
+
+- **ui:** keep capitals for proper names and character voice ([d9b7856](https://github.com/eaglerock1337/tomeclicker/commit/d9b7856788f780ef50e58658e924039563fb1b7b))
+- **ui:** lowercase the nav edge-cue labels from 0.14.0 ([696cfac](https://github.com/eaglerock1337/tomeclicker/commit/696cfac7d1b5e3710176574e19a7fe3ab6fbd6c1))
+- **ui:** only the about credits keep capitals ([e25b7bf](https://github.com/eaglerock1337/tomeclicker/commit/e25b7bf519bfa844def077bcf1489ad57aca3f9a))
+
+### Features
+
+- **ui:** lowercase player-facing text (0016) ([50aace5](https://github.com/eaglerock1337/tomeclicker/commit/50aace5a1c506e921beaa96f7ad03a8a3f52225c))
+
 # [0.14.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.13.0...v0.14.0) (2026-12-13)
 
 ### Features
