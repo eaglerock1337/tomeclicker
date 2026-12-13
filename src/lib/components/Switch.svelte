@@ -1,11 +1,15 @@
 <script lang="ts">
-	export let checked: boolean;
-	export let label: string;
-	/** Called with the new value when the user toggles. The parent owns the state. */
-	export let onchange: (checked: boolean) => void;
+	interface Props {
+		checked: boolean;
+		label: string;
+		/** Called with the new value when the user toggles. The parent owns the state. */
+		onchange: (checked: boolean) => void;
+	}
+
+	let { checked, label, onchange }: Props = $props();
 </script>
 
-<button class="switch" role="switch" aria-checked={checked} on:click={() => onchange(!checked)}>
+<button class="switch" role="switch" aria-checked={checked} onclick={() => onchange(!checked)}>
 	<span class="switch-track" class:on={checked}><span class="switch-thumb"></span></span>
 	<span class="switch-label">{label}</span>
 </button>
