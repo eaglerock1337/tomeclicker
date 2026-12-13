@@ -55,22 +55,119 @@ describe('v1ToV2', () => {
 				v1({
 					...base,
 					upgrades: {
-						'click-power': {
-							id: 'click-power',
-							name: 'Click Power',
+						discipline: {
+							id: 'discipline',
+							name: 'Discipline',
 							currentLevel: 7,
 							baseCost: 50
 						},
-						discipline: { id: 'discipline', currentLevel: 0 },
+						'settled-mind': { id: 'settled-mind', currentLevel: 0 },
 						broken: { id: 'broken' }
 					}
 				})
 			);
-			expect((out.gameState as GameState).upgrades).toEqual({ 'click-power': 7 });
+			expect((out.gameState as GameState).upgrades).toEqual({ discipline: 7 });
 		});
 
 		it('throws on a save with no upgrades object, as the old validator rejected it', () => {
 			expect(() => v1ToV2(v1({ name: 'N', exp: 1, lifetimeExp: 1 }))).toThrow('upgrades');
+		});
+	});
+
+	describe('rescaleUpgradesVariantB (design 0015)', () => {
+		const levels = (upgrades: Record<string, number>) =>
+			(v1ToV2(v1({ ...base, upgrades })).gameState as GameState).upgrades;
+
+		it('divides by 5, 10 and 4 for the 50 -> 10, 50 -> 5 and 20 -> 5 upgrades', () => {
+			expect(levels({ 'click-power': 40, 'critical-clicks': 40, 'click-mastery': 16 })).toEqual({
+				'click-power': 8,
+				'critical-clicks': 4,
+				'click-mastery': 4
+			});
+		});
+
+		it('rounds to the nearest level', () => {
+			// 32 / 5 = 6.4, 33 / 5 = 6.6, 25 / 10 = 2.5, 24 / 10 = 2.4, 9 / 4 = 2.25
+			expect(
+				levels({ 'click-power': 32, 'research-power': 33, 'critical-clicks': 25, 'focus-flow': 24 })
+			).toEqual({ 'click-power': 6, 'research-power': 7, 'critical-clicks': 3, 'focus-flow': 2 });
+			expect(levels({ 'click-mastery': 9 })).toEqual({ 'click-mastery': 2 });
+		});
+
+		it('keeps at least 1 for any level above 0, so a purchase never vanishes', () => {
+			expect(
+				levels({ 'click-power': 1, 'critical-clicks': 4, 'studying-mastery': 1, 'perfect-form': 1 })
+			).toEqual({
+				'click-power': 1,
+				'critical-clicks': 1,
+				'studying-mastery': 1,
+				'perfect-form': 1
+			});
+		});
+
+		it('caps at the new maximum, whatever the old level was', () => {
+			expect(levels({ 'click-power': 50, 'critical-clicks': 9999, 'click-mastery': 20 })).toEqual({
+				'click-power': 10,
+				'critical-clicks': 5,
+				'click-mastery': 5
+			});
+		});
+
+		it('leaves Discipline, Breakthrough, Settled Mind and unknown ids alone', () => {
+			const same = { discipline: 7, breakthrough: 1, 'settled-mind': 1, 'removed-upgrade': 12 };
+			expect(levels(same)).toEqual(same);
+		});
+
+		it('uses its own table, not the live config', () => {
+			// Pinned: every divisor the step applied when it shipped
+			const old: Record<string, number> = {
+				'click-power': 50,
+				'critical-clicks': 50,
+				'devastating-click': 50,
+				'click-mastery': 20,
+				'research-power': 50,
+				'research-speed': 50,
+				'focus-flow': 50,
+				'intense-thoughts': 50,
+				'research-mastery': 20,
+				'studying-power': 50,
+				'studying-speed': 50,
+				'studying-efficiency': 50,
+				'perfect-form': 50,
+				'devastating-studying': 50,
+				'studying-mastery': 20
+			};
+			expect(levels(old)).toEqual({
+				'click-power': 10,
+				'critical-clicks': 5,
+				'devastating-click': 5,
+				'click-mastery': 5,
+				'research-power': 10,
+				'research-speed': 5,
+				'focus-flow': 5,
+				'intense-thoughts': 5,
+				'research-mastery': 5,
+				'studying-power': 10,
+				'studying-speed': 5,
+				'studying-efficiency': 5,
+				'perfect-form': 5,
+				'devastating-studying': 5,
+				'studying-mastery': 5
+			});
+		});
+
+		it('rescales the levels of a real 1.0 save', () => {
+			const out = v1ToV2(fixtureJson('save-level-3.json')).gameState as GameState;
+			expect(out.upgrades).toMatchObject({
+				'click-power': 6, // 32
+				'critical-clicks': 3, // 25
+				'devastating-click': 2, // 23
+				'click-mastery': 2, // 9
+				'research-power': 5, // 23
+				'research-speed': 2, // 18
+				'focus-flow': 2, // 21
+				discipline: 3 // unchanged
+			});
 		});
 	});
 

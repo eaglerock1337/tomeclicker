@@ -228,7 +228,10 @@ export class UpgradeManager {
 		// Preserve current levels from saved upgrades
 		for (const upgradeId in freshUpgrades) {
 			if (savedLevels[upgradeId]) {
-				freshUpgrades[upgradeId].currentLevel = savedLevels[upgradeId];
+				// Defence in depth: a level above the current maximum (a save from
+				// before a rescale, or a hand-edited one) must not buy extra effect
+				const upgrade = freshUpgrades[upgradeId];
+				upgrade.currentLevel = Math.min(savedLevels[upgradeId], upgrade.maxLevel);
 			}
 		}
 

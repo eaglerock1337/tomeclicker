@@ -83,6 +83,57 @@ function slimUpgrades(gameState: RawSave): RawSave {
 }
 
 /**
+ * Design 0015 Variant B: fewer, bigger levels. Each upgrade's level count
+ * shrinks while its per-level effect grows, so the maximum effect is
+ * unchanged. The table is fixed here, not read from the live YAML, because a
+ * shipped step must keep converting old saves the same way when the YAML is
+ * tuned later. `from` is the 1.0 maximum, `to` the 2.0 maximum.
+ *
+ * Divisor = from / to: 5 for 50 -> 10 levels, 10 for 50 -> 5, 4 for 20 -> 5.
+ * Upgrades not listed (Discipline, Breakthrough, Settled Mind, unknown ids)
+ * keep their level.
+ */
+const VARIANT_B_LEVELS: Record<string, { from: number; to: number }> = {
+	'click-power': { from: 50, to: 10 },
+	'critical-clicks': { from: 50, to: 5 },
+	'devastating-click': { from: 50, to: 5 },
+	'click-mastery': { from: 20, to: 5 },
+	'research-power': { from: 50, to: 10 },
+	'research-speed': { from: 50, to: 5 },
+	'focus-flow': { from: 50, to: 5 },
+	'intense-thoughts': { from: 50, to: 5 },
+	'research-mastery': { from: 20, to: 5 },
+	'studying-power': { from: 50, to: 10 },
+	'studying-speed': { from: 50, to: 5 },
+	'studying-efficiency': { from: 50, to: 5 },
+	'perfect-form': { from: 50, to: 5 },
+	'devastating-studying': { from: 50, to: 5 },
+	'studying-mastery': { from: 20, to: 5 }
+};
+
+/**
+ * Rescales saved upgrade levels to Variant B (0015). Rounds to the nearest
+ * level, but a level above 0 never rounds down to 0 (judgement call: a
+ * purchase must not vanish; the player has at most a fraction of a level of
+ * extra effect), and the result is capped at the new maximum. Runs right
+ * after `slimUpgrades`, so levels are plain numbers.
+ */
+function rescaleUpgradesVariantB(gameState: RawSave): RawSave {
+	if (!isRecord(gameState.upgrades)) return gameState;
+	const levels: Record<string, unknown> = {};
+	for (const [id, level] of Object.entries(gameState.upgrades)) {
+		const rule = VARIANT_B_LEVELS[id];
+		if (!rule || typeof level !== 'number' || !(level > 0)) {
+			levels[id] = level;
+			continue;
+		}
+		const scaled = Math.round(level / (rule.from / rule.to));
+		levels[id] = Math.min(rule.to, Math.max(1, scaled));
+	}
+	return { ...gameState, upgrades: levels };
+}
+
+/**
  * The pre-rebrand stat names (ledger #2). Exactly what the old loader did on
  * every load: `agility` falls back to `dexterity`, `willpower` to
  * `intelligence`, `endurance` to `wisdom`. `intelligence` and `wisdom` also
@@ -270,14 +321,15 @@ function dropUnknown(gameState: RawSave): RawSave {
 
 /**
  * The sub-steps of 1.x -> 2.0, in order. They are separate so another can
- * slot in: a step that rewrites upgrade levels belongs right after
- * `slimUpgrades`, where levels are plain numbers.
+ * slot in. `rescaleUpgradesVariantB` sits right after `slimUpgrades`, where
+ * levels are plain numbers.
  */
 export const V1_TO_V2_STEPS: GameStateStep[] = [
 	dropNulls,
 	checkShape,
 	fixLevel,
 	slimUpgrades,
+	rescaleUpgradesVariantB,
 	renameStats,
 	remapActionIds,
 	slimActions,
