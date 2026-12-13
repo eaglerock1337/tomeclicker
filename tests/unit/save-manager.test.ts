@@ -6,29 +6,7 @@ import {
 	type GameState
 } from '../../src/lib/managers/save-manager';
 import type { Stats } from '../../src/lib/game';
-
-/**
- * Mock storage backend for testing
- */
-class MockStorageBackend implements StorageBackend {
-	private storage = new Map<string, string>();
-
-	setItem(key: string, value: string): void {
-		this.storage.set(key, value);
-	}
-
-	getItem(key: string): string | null {
-		return this.storage.get(key) || null;
-	}
-
-	removeItem(key: string): void {
-		this.storage.delete(key);
-	}
-
-	clear(): void {
-		this.storage.clear();
-	}
-}
+import { MemoryStorage } from '../helpers/memory-storage';
 
 /**
  * Test fixture builder for SaveManager
@@ -62,10 +40,14 @@ class SaveManagerBuilder {
 		meditationActions: {},
 		idleExpRate: 0,
 		adventureModeUnlocked: false,
-		meditationUnlocked: false
+		adventureUnlockAttempted: false,
+		meditationUnlocked: false,
+		nameChangeUnlocked: false,
+		nameChanged: false,
+		story: { entryStates: [] }
 	};
 
-	private storage: StorageBackend = new MockStorageBackend();
+	private storage: StorageBackend = new MemoryStorage();
 	private loadedState: GameState | null = null;
 
 	withGameState(state: Partial<GameState>): this {
@@ -90,7 +72,7 @@ class SaveManagerBuilder {
 	}
 
 	withStats(stats: Stats): this {
-		this.gameState.stats = stats;
+		this.gameState.stats = { ...stats };
 		return this;
 	}
 
@@ -149,7 +131,8 @@ describe('SaveManager', () => {
 			expect(saveString).toBeDefined();
 
 			const parsed = JSON.parse(saveString);
-			expect(parsed.version).toBe('0.2.0');
+			expect(parsed.saveVersion).toBe('1.0');
+			expect(parsed.version).toBeUndefined();
 			expect(parsed.timestamp).toBeGreaterThan(0);
 			expect(parsed.gameState.name).toBe('Alice');
 			expect(parsed.gameState.exp).toBe(500);
@@ -160,7 +143,7 @@ describe('SaveManager', () => {
 			const saveString = manager.exportSave();
 			const parsed = JSON.parse(saveString);
 
-			expect(parsed.version).toBeDefined();
+			expect(parsed.saveVersion).toBeDefined();
 			expect(parsed.timestamp).toBeDefined();
 			expect(typeof parsed.timestamp).toBe('number');
 		});
@@ -506,8 +489,8 @@ describe('SaveManager', () => {
 	});
 
 	describe('Storage Backend Implementations', () => {
-		it('should work with MockStorageBackend', () => {
-			const storage = new MockStorageBackend();
+		it('should work with MemoryStorage', () => {
+			const storage = new MemoryStorage();
 			storage.setItem('test', 'value');
 			expect(storage.getItem('test')).toBe('value');
 			storage.removeItem('test');

@@ -25,7 +25,13 @@ import {
 	type TrainingPauseReason
 } from './managers/idle-action-manager';
 import { UpgradeManager, type Upgrade as UpgradeType } from './managers/upgrade-manager';
-import { SaveManager, type GameState } from './managers/save-manager';
+import { version as appVersion } from '$app/env';
+import {
+	SaveManager,
+	type GameState,
+	type SaveInfo,
+	type SaveProblem
+} from './managers/save-manager';
 import { StatsManager } from './managers/stats-manager';
 import {
 	StoryManager,
@@ -196,7 +202,8 @@ export class Game {
 		// Initialize save manager with dependencies
 		this.saveManager = new SaveManager({
 			getGameState: () => this.toGameState(),
-			loadGameState: (state) => this.loadFromGameState(state)
+			loadGameState: (state) => this.loadFromGameState(state),
+			appVersion
 		});
 
 		// Initialize story manager with dependencies
@@ -1280,7 +1287,7 @@ export class Game {
 			critDamage: this.critDamage,
 			studyingCritChance: this.studyingCritChance,
 			upgrades: this.upgradeManager.getUpgrades(),
-			stats: this.stats,
+			stats: { ...this.stats },
 			studyingActions: this.idleActionManager.getStudyingActions(),
 			meditationActions: this.idleActionManager.getMeditationActions(),
 			idleExpRate: this.idleExpRate,
@@ -1297,16 +1304,17 @@ export class Game {
 	 * Load game state from GameState object
 	 */
 	private loadFromGameState(state: GameState): void {
+		// The schema has already filled in every missing field (0009 §3)
 		this.name = state.name;
 		this.exp = state.exp;
 		this.lifetimeExp = state.lifetimeExp;
-		this.level = state.level || 1;
-		this.critChance = state.critChance || 0.0;
-		this.critDamage = state.critDamage || 1.5;
-		this.studyingCritChance = state.studyingCritChance || 0.0;
+		this.level = state.level;
+		this.critChance = state.critChance;
+		this.critDamage = state.critDamage;
+		this.studyingCritChance = state.studyingCritChance;
 
-		// Load stats into StatsManager with migration for v0.1.5+ stat EXP system
-		const loadedStats = state.stats || { strength: 0, dexterity: 0, intelligence: 0, wisdom: 0 };
+		// Load stats into StatsManager, mapping legacy stat names (ledger #2)
+		const loadedStats = state.stats;
 
 		// Migrate old saves: map old stat names to new names, add stat EXP fields if missing
 		const migratedStats: Stats = {
@@ -1334,27 +1342,20 @@ export class Game {
 		this.migrateUpgrades(state.upgrades);
 
 		// Migrate training and meditation actions
-		if (state.studyingActions) {
-			this.migrateStudyingActions(state.studyingActions);
-		}
-		if (state.meditationActions) {
-			this.migrateMeditationActions(state.meditationActions);
-		}
+		this.migrateStudyingActions(state.studyingActions);
+		this.migrateMeditationActions(state.meditationActions);
 
-		this.idleExpRate = state.idleExpRate || 0;
-		this.adventureModeUnlocked = state.adventureModeUnlocked || false;
-		this.adventureUnlockAttempted = state.adventureUnlockAttempted || false;
-		this.meditationUnlocked = state.meditationUnlocked || false;
+		this.idleExpRate = state.idleExpRate;
+		this.adventureModeUnlocked = state.adventureModeUnlocked;
+		this.adventureUnlockAttempted = state.adventureUnlockAttempted;
+		this.meditationUnlocked = state.meditationUnlocked;
 
 		// Load name change state
-		this.nameChangeUnlocked = state.nameChangeUnlocked || false;
-		this.nameChanged = state.nameChanged || false;
+		this.nameChangeUnlocked = state.nameChangeUnlocked;
+		this.nameChanged = state.nameChanged;
 		this.trainingPause = null;
 
-		// Load story state if present (optional for backward compatibility)
-		if (state.story) {
-			this.storyManager.loadState(state.story);
-		}
+		this.storyManager.loadState(state.story);
 
 		// Recalculate derived values
 		this.recalculateClickMultiplier();
@@ -1430,12 +1431,28 @@ export class Game {
 			if (result.error && !result.error.includes('No save data found')) {
 				console.error('Failed to load save from localStorage:', result.error);
 			}
+			// Land on Settings, where the error and Export save live. The nav may
+			// not be unlocked yet in a blank game, so the player can't walk there.
+			if (this.saveManager.getProblem()) this.menu = 'settings';
 			return false;
 		}
 		if (result.warning) {
 			console.warn(result.warning);
 		}
 		return true;
+	}
+
+	/**
+	 * Set when the stored save could not be loaded and was left untouched.
+	 * Saving stays paused until a successful import or a hard reset.
+	 */
+	get saveProblem(): SaveProblem | null {
+		return this.saveManager.getProblem();
+	}
+
+	/** Save version, migration history and pre-migration copies, for Settings */
+	getSaveInfo(): SaveInfo {
+		return this.saveManager.getSaveInfo();
 	}
 
 	/**
@@ -1513,7 +1530,8 @@ export class Game {
 
 		this.saveManager = new SaveManager({
 			getGameState: () => this.toGameState(),
-			loadGameState: (state) => this.loadFromGameState(state)
+			loadGameState: (state) => this.loadFromGameState(state),
+			appVersion
 		});
 
 		this.storyManager = new StoryManager(

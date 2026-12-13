@@ -1,46 +1,19 @@
-import type { Stats } from '../game';
+import {
+	CURRENT_VERSION,
+	ENVELOPE_FIELDS,
+	GAME_STATE_FIELDS,
+	SaveEnvelopeSchema,
+	SAVE_STORAGE_KEY,
+	SAVE_VERSION,
+	compareSaveVersions,
+	parseSaveVersion,
+	premigrationKey,
+	type GameState,
+	type MigrationRecord
+} from './save-schema';
+import { MIGRATIONS, runMigrations, type MigrationStep, type RawSave } from './save-migrations';
 
-/**
- * Serializable game state for save/load operations
- */
-export interface GameState {
-	name: string;
-	exp: number;
-	lifetimeExp: number;
-	level: number;
-	clickMultiplier: number;
-	critChance: number;
-	critDamage: number;
-	studyingCritChance: number;
-	upgrades: Record<string, any>; // Upgrade objects or legacy format
-	stats: Stats;
-	studyingActions: Record<string, any>; // IdleAction objects
-	meditationActions: Record<string, any>; // IdleAction objects
-	idleExpRate: number;
-	adventureModeUnlocked: boolean;
-	adventureUnlockAttempted?: boolean;
-	meditationUnlocked: boolean;
-	nameChangeUnlocked?: boolean;
-	nameChanged?: boolean;
-	story?: {
-		// Optional for backward compatibility with old saves
-		entryStates: Array<{
-			id: string;
-			unlocked: boolean;
-			acknowledged: boolean;
-			timestamp?: number;
-		}>;
-	};
-}
-
-/**
- * Save data format with version and timestamp
- */
-export interface SaveData {
-	version: string;
-	timestamp: number;
-	gameState: GameState;
-}
+export type { GameState } from './save-schema';
 
 /**
  * Dependencies required by SaveManager
@@ -55,6 +28,9 @@ export interface SaveManagerDependencies {
 	 * Load game state from save data
 	 */
 	loadGameState: (state: GameState) => void;
+
+	/** The running build's version, recorded in the envelope and the migration history */
+	appVersion?: string;
 }
 
 /**
@@ -76,13 +52,33 @@ export interface LoadResult {
 }
 
 /**
+ * Why the live save was left alone (0009 §4, §5). While set, nothing writes
+ * the live save key: a failed load must never be followed by an autosave of a
+ * blank game over the player's real save.
+ */
+export interface SaveProblem {
+	kind: 'unreadable' | 'migration-failed' | 'newer-major';
+	message: string;
+}
+
+/** What Settings shows, read-only, so a conversion can be verified in the app */
+export interface SaveInfo {
+	saveVersion: string;
+	appVersion: string;
+	migrations: MigrationRecord[];
+	/** One per old major this build migrates from */
+	premigrationCopies: Array<{ key: string; exists: boolean }>;
+}
+
+const NEWER_MAJOR_MESSAGE = 'This save is from a newer version of TomeClicker. Reload to update.';
+
+/**
  * Storage backend abstraction for testing and future cloud storage
  */
 export interface StorageBackend {
 	setItem(key: string, value: string): void;
 	getItem(key: string): string | null;
 	removeItem(key: string): void;
-	clear(): void;
 }
 
 /**
@@ -102,11 +98,6 @@ export class LocalStorageBackend implements StorageBackend {
 	removeItem(key: string): void {
 		if (typeof localStorage === 'undefined') return;
 		localStorage.removeItem(key);
-	}
-
-	clear(): void {
-		if (typeof localStorage === 'undefined') return;
-		localStorage.clear();
 	}
 }
 
@@ -136,64 +127,79 @@ export class CookieStorageBackend implements StorageBackend {
 		if (typeof document === 'undefined') return;
 		document.cookie = `${key}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 	}
-
-	clear(): void {
-		// Cookies are deprecated, this method does nothing
-		// Hard reset only works with localStorage backend
-	}
 }
 
+/** What a save carries besides `gameState` once the manager has read it */
+interface SaveContext {
+	/** The version the next write claims: never older than the save's own (0009 §1) */
+	saveVersion: string;
+	migrations: MigrationRecord[];
+	/** gameState fields this build doesn't know, written back on every save (0009 §3) */
+	extra: Record<string, unknown>;
+}
+
+type ReadOutcome =
+	| { ok: true; state: GameState; context: SaveContext }
+	| { ok: false; error: string; problem: SaveProblem };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const INVALID_FORMAT =
+	'Invalid save format. Expected JSON with a save version and gameState fields.';
+const VALIDATION_FAILED = 'Save data validation failed. Data may be corrupted.';
+
 /**
- * Manages game save/load operations with support for multiple storage backends
- * Handles serialization and validation
+ * Manages game save/load operations with support for multiple storage backends.
+ * Reads a save in four stages (0009 §4): parse the envelope, migrate if its
+ * major is old, validate against the schema, then hand the state to the game.
  */
 export class SaveManager {
-	private static readonly STORAGE_KEY = 'tomeclicker_save';
-	private static readonly CURRENT_VERSION = '0.2.0';
+	private context: SaveContext = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
+	private problem: SaveProblem | null = null;
+	/** The stored string that failed to load, so Export save can still hand it over */
+	private rawStored: string | null = null;
 
 	constructor(
 		private deps: SaveManagerDependencies,
-		private storage: StorageBackend = new LocalStorageBackend()
+		private storage: StorageBackend = new LocalStorageBackend(),
+		private steps: Record<number, MigrationStep> = MIGRATIONS
 	) {}
 
 	/**
 	 * Export current game state as JSON string
-	 * @returns JSON string containing save data with version and timestamp
+	 * @returns JSON string containing the save envelope
 	 */
 	exportSave(): string {
-		const gameState = this.deps.getGameState();
-		const saveData: SaveData = {
-			version: SaveManager.CURRENT_VERSION,
+		// A save that failed to load is still the player's: export it untouched,
+		// not the blank game that replaced it.
+		if (this.problem && this.rawStored !== null) return this.rawStored;
+
+		const hasExtra = Object.keys(this.context.extra).length > 0;
+		return JSON.stringify({
+			saveVersion: this.context.saveVersion,
+			appVersion: this.deps.appVersion ?? '',
 			timestamp: Date.now(),
-			gameState
-		};
-		return JSON.stringify(saveData);
+			gameState: this.deps.getGameState(),
+			...(hasExtra ? { extra: this.context.extra } : {}),
+			migrations: this.context.migrations
+		});
 	}
 
 	/**
-	 * Import save from JSON string
+	 * Import save from JSON string. Never writes the live save: a bad import
+	 * leaves everything as it was.
 	 * @param saveString - JSON save data
 	 * @returns Load result with success status and optional warning/error
 	 */
 	importSave(saveString: string): LoadResult {
-		try {
-			const parsed = JSON.parse(saveString);
+		const outcome = this.readSave(saveString);
+		if (!outcome.ok) return { success: false, error: outcome.error };
 
-			// Check if it's valid format (has version field and gameState)
-			if (parsed.version && parsed.gameState) {
-				return this.loadNewFormat(parsed);
-			}
-
-			return {
-				success: false,
-				error: 'Invalid save format. Expected JSON with version and gameState fields.'
-			};
-		} catch (error) {
-			return {
-				success: false,
-				error: `Failed to parse save data: ${error}`
-			};
-		}
+		// An explicit import is the player's way out of a locked save
+		this.commit(outcome.context);
+		return { success: true, state: outcome.state };
 	}
 
 	/**
@@ -201,9 +207,14 @@ export class SaveManager {
 	 * @returns Save result with success status
 	 */
 	saveToStorage(): SaveResult {
+		if (this.problem) {
+			return {
+				success: false,
+				error: `Saving is paused so your stored save isn't overwritten. ${this.problem.message}`
+			};
+		}
 		try {
-			const saveString = this.exportSave();
-			this.storage.setItem(SaveManager.STORAGE_KEY, saveString);
+			this.storage.setItem(SAVE_STORAGE_KEY, this.exportSave());
 			return { success: true };
 		} catch (error) {
 			return {
@@ -214,12 +225,14 @@ export class SaveManager {
 	}
 
 	/**
-	 * Load game state from storage backend
+	 * Load game state from storage backend. On any failure the stored save is
+	 * left untouched and saving is paused until an import or a hard reset.
 	 * @returns Load result with success status
 	 */
 	loadFromStorage(): LoadResult {
+		let saveString: string | null = null;
 		try {
-			const saveString = this.storage.getItem(SaveManager.STORAGE_KEY);
+			saveString = this.storage.getItem(SAVE_STORAGE_KEY);
 			if (!saveString) {
 				return {
 					success: false,
@@ -227,12 +240,23 @@ export class SaveManager {
 				};
 			}
 
-			const result = this.importSave(saveString);
-			if (result.success && result.state) {
-				this.deps.loadGameState(result.state);
+			const outcome = this.readSave(saveString);
+			if (!outcome.ok) {
+				this.lock(outcome.problem, saveString);
+				return { success: false, error: outcome.error };
 			}
-			return result;
+
+			this.commit(outcome.context);
+			this.deps.loadGameState(outcome.state);
+			return { success: true, state: outcome.state };
 		} catch (error) {
+			// Hydrating the game threw: the stored string is fine, so keep it that way
+			if (saveString) {
+				this.lock(
+					{ kind: 'unreadable', message: `The save could not be loaded: ${error}` },
+					saveString
+				);
+			}
 			return {
 				success: false,
 				error: `Failed to load from storage: ${error}`
@@ -241,10 +265,15 @@ export class SaveManager {
 	}
 
 	/**
-	 * Clear ALL data from localStorage (full hard reset)
+	 * Remove the live save (hard reset, 0009 §6). Pre-migration copies and
+	 * `tomeclicker_config` are not game state and stay, so a reset can't take
+	 * the safety net with it.
 	 */
 	clearSave(): void {
-		this.storage.clear();
+		this.storage.removeItem(SAVE_STORAGE_KEY);
+		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
+		this.problem = null;
+		this.rawStored = null;
 	}
 
 	/**
@@ -255,38 +284,152 @@ export class SaveManager {
 		this.saveToStorage();
 	}
 
-	// Private helper methods
+	/** Why the stored save was left alone, or null when saving is normal */
+	getProblem(): SaveProblem | null {
+		return this.problem;
+	}
 
-	/**
-	 * Load save data in JSON format
-	 */
-	private loadNewFormat(data: SaveData): LoadResult {
-		if (!this.validateSaveData(data.gameState)) {
-			return {
-				success: false,
-				error: 'Save data validation failed. Data may be corrupted.'
-			};
+	/** Version, migration history and pre-migration copies, for Settings */
+	getSaveInfo(): SaveInfo {
+		const premigrationCopies = [];
+		for (let major = 1; major < CURRENT_VERSION.major; major++) {
+			const key = premigrationKey(major);
+			let exists = false;
+			try {
+				exists = this.storage.getItem(key) !== null;
+			} catch {
+				// unreadable storage reads as "no copy"
+			}
+			premigrationCopies.push({ key, exists });
 		}
-
 		return {
-			success: true,
-			state: data.gameState
+			saveVersion: this.context.saveVersion,
+			appVersion: this.deps.appVersion ?? '',
+			migrations: this.context.migrations,
+			premigrationCopies
 		};
 	}
 
+	// Private helper methods
+
+	private commit(context: SaveContext): void {
+		this.context = context;
+		this.problem = null;
+		this.rawStored = null;
+	}
+
+	private lock(problem: SaveProblem, rawStored: string): void {
+		this.problem = problem;
+		this.rawStored = rawStored;
+	}
+
 	/**
-	 * Validate save data structure
+	 * Parse, migrate and validate a save string. Pure with respect to the live
+	 * save: the only write is the pre-migration copy, made before any step runs.
 	 */
-	private validateSaveData(data: any): boolean {
-		return (
-			typeof data.name === 'string' &&
-			typeof data.exp === 'number' &&
-			typeof data.lifetimeExp === 'number' &&
-			typeof data.clickMultiplier === 'number' &&
-			typeof data.upgrades === 'object' &&
-			data.exp <= data.lifetimeExp && // Integrity check
-			data.exp >= 0 && // Sanity check
-			data.lifetimeExp >= 0 // Sanity check
+	private readSave(saveString: string): ReadOutcome {
+		const fail = (kind: SaveProblem['kind'], error: string): ReadOutcome => ({
+			ok: false,
+			error,
+			problem: { kind, message: error }
+		});
+
+		let parsed: unknown;
+		try {
+			parsed = JSON.parse(saveString);
+		} catch (error) {
+			return fail('unreadable', `Failed to parse save data: ${error}`);
+		}
+		if (!isRecord(parsed) || !isRecord(parsed.gameState)) return fail('unreadable', INVALID_FORMAT);
+
+		// A save with `version: '0.2.0'` and no `saveVersion` predates versioning: it is 1.0.
+		const versionString =
+			parsed.saveVersion !== undefined ? parsed.saveVersion : parsed.version ? '1.0' : undefined;
+		const version = parseSaveVersion(versionString);
+		if (!version || typeof versionString !== 'string') return fail('unreadable', INVALID_FORMAT);
+
+		// Can't interpret a newer major, and must not write one (0009 §5)
+		if (version.major > CURRENT_VERSION.major) {
+			return fail('newer-major', NEWER_MAJOR_MESSAGE);
+		}
+
+		let envelope: RawSave = parsed;
+		let history: MigrationRecord[] = [];
+		const migrating = version.major < CURRENT_VERSION.major;
+		if (migrating) {
+			// The safety net goes down before any step runs. If it can't be
+			// written, don't convert: there'd be no way back.
+			try {
+				this.storage.setItem(premigrationKey(version.major), saveString);
+			} catch (error) {
+				return fail(
+					'migration-failed',
+					`Could not keep a copy of your save before converting it, so nothing was changed: ${error}`
+				);
+			}
+			try {
+				const outcome = runMigrations(
+					structuredClone(parsed),
+					versionString,
+					CURRENT_VERSION.major,
+					this.steps,
+					this.deps.appVersion ?? ''
+				);
+				envelope = outcome.save;
+				history = outcome.history;
+			} catch (error) {
+				const detail = error instanceof Error ? error.message : String(error);
+				return fail(
+					'migration-failed',
+					`Converting your save from version ${versionString} failed: ${detail}`
+				);
+			}
+		}
+
+		const failKind = migrating ? 'migration-failed' : 'unreadable';
+		const gameState = envelope.gameState;
+		if (!isRecord(gameState)) return fail(failKind, VALIDATION_FAILED);
+
+		// Fields a newer build wrote are in `extra`; fold them back in so this
+		// build keeps any it does know, and so the rest survive another round trip.
+		const merged = { ...(isRecord(envelope.extra) ? envelope.extra : {}), ...gameState };
+		const known: Record<string, unknown> = {};
+		const extra: Record<string, unknown> = {};
+		for (const [key, value] of Object.entries(merged)) {
+			(GAME_STATE_FIELDS.includes(key) ? known : extra)[key] = value;
+		}
+
+		// A save with no EXP at all is not a save. Defaulting it would load a blank
+		// game, and the next autosave would overwrite the player's real one.
+		if (typeof known.exp !== 'number' || typeof known.lifetimeExp !== 'number') {
+			return fail(failKind, VALIDATION_FAILED);
+		}
+
+		const envelopeFields = Object.fromEntries(
+			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))
 		);
+		const result = SaveEnvelopeSchema.safeParse({ ...envelopeFields, gameState: known });
+		if (!result.success) {
+			const issue = result.error.issues[0];
+			const where = issue ? ` (${issue.path.join('.') || 'save'}: ${issue.message})` : '';
+			return fail(failKind, `${VALIDATION_FAILED}${where}`);
+		}
+
+		// Same major: keep a newer minor so a save never claims to be older than
+		// its contents. After a migration the save is this build's own version.
+		const effective =
+			!migrating && compareSaveVersions(version, CURRENT_VERSION) > 0
+				? versionString
+				: SAVE_VERSION;
+
+		return {
+			ok: true,
+			state: result.data.gameState,
+			context: {
+				saveVersion: effective,
+				migrations: [...result.data.migrations, ...history],
+				extra
+			}
+		};
 	}
 }
