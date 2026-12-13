@@ -8,6 +8,7 @@
 	import Settings from '#lib/views/settings.svelte';
 	import Retreat from '#lib/views/retreat.svelte';
 	import Journal from '#lib/views/journal.svelte';
+	import Notes from '#lib/views/notes.svelte';
 	import About from '#lib/views/about.svelte';
 
 	import type { Config } from '#lib/config.ts';
@@ -46,11 +47,8 @@
 			<Journal bind:game />
 		{:else if game && game.menu === 'settings'}
 			<Settings bind:config bind:game />
-		{:else if game && game.menu === 'help'}
-			<div class="placeholder">
-				<h1>Help page coming soon...</h1>
-				<p>This will contain guides and tutorials.</p>
-			</div>
+		{:else if game && game.menu === 'notes'}
+			<Notes bind:game />
 		{:else if game && game.menu === 'about'}
 			<About bind:config bind:game />
 		{:else if !game}

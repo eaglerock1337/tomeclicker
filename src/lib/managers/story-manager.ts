@@ -7,7 +7,13 @@
  * @see design/archive/sessions/story-journal-system.md for complete design documentation
  */
 
-import type { Stats } from '#lib/game.ts';
+import {
+	evaluateTrigger,
+	type TriggerCondition,
+	type TriggerDependencies
+} from './trigger-evaluator.ts';
+
+export type { TriggerCondition };
 
 /**
  * Represents a single story entry (blurb)
@@ -23,62 +29,6 @@ export interface StoryEntry {
 	timestamp?: number; // When it was unlocked (for save versioning)
 	order: number; // Order in which entry appears in YAML (for display ordering)
 }
-
-/**
- * Comprehensive trigger condition types supporting all story progression patterns
- * Designed for extensibility - add new types without breaking existing code
- */
-export type TriggerCondition =
-	// Threshold-based (simple comparisons)
-	| { type: 'exp'; threshold: number }
-	| { type: 'lifetimeExp'; threshold: number }
-	| { type: 'level'; threshold: number; operator?: 'gte' | 'eq' }
-
-	// Upgrade-based
-	| { type: 'upgradeOwned'; upgradeId: string }
-	| { type: 'upgradeLevel'; upgradeId: string; level: number }
-
-	// Stat-based
-	| { type: 'statLevel'; stat: keyof Stats; level: number }
-	| { type: 'allStatsLevel'; level: number } // All stats >= level
-	| { type: 'anyStatLevel'; level: number } // Any stat >= level
-	| { type: 'totalStats'; total: number } // Sum of all stats
-
-	// UI/Feature unlocks
-	| { type: 'adventureUnlocked' }
-	| { type: 'adventureUnlockAttempted' } // Player clicked unlock button (stats met)
-	| { type: 'questingUnlocked' }
-	| { type: 'tomesUnlocked' }
-	| { type: 'nameSet' } // Player has set their name
-
-	// Story sequencing
-	| { type: 'storyUnlocked'; entryId: string } // Another story entry has been unlocked
-
-	// Adventure system (future)
-	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
-	| { type: 'chestOpened'; count: number } // Opened nth chest
-	| { type: 'itemDuplicate'; count: number } // Found nth duplicate
-	| { type: 'gearMaxed' } // All gear slots maxed
-
-	// Prestige/Retreat system (future)
-	| { type: 'maxLevelReached'; level: number } // Hit max level for first time
-	| { type: 'retreatAvailable' } // Can perform retreat
-	| { type: 'retreatCompleted'; count: number } // Completed nth retreat
-	| { type: 'previousMaxReached' } // Reached previous max level again
-
-	// Quest system (future)
-	| { type: 'questCompleted'; count: number; questLevel?: number }
-
-	// Tome system (future)
-	| { type: 'tomeChapter'; tomeId: string; chapter: number }
-	| { type: 'tomeCompleted'; tomeId: string }
-
-	// Composite conditions (for complex triggers)
-	| { type: 'all'; conditions: TriggerCondition[] } // AND logic
-	| { type: 'any'; conditions: TriggerCondition[] } // OR logic
-
-	// Manual/testing
-	| { type: 'manual'; eventId?: string }; // Only unlock via explicit call
 
 /**
  * Result of checking for newly unlocked entries
@@ -100,37 +50,7 @@ export interface AcknowledgeResult {
 /**
  * Dependencies required by StoryManager (dependency injection pattern)
  */
-export interface StoryManagerDependencies {
-	// Current game state accessors
-	getCurrentExp: () => number;
-	getLifetimeExp: () => number;
-	getCurrentLevel: () => number;
-	getStats: () => Stats;
-	getUpgrades: () => { [key: string]: any };
-	getPlayerName: () => string;
-
-	// Feature unlock checks
-	areAllStatsUnlocked: () => boolean;
-	isAdventureModeUnlocked: () => boolean;
-	isAdventureUnlockAttempted: () => boolean;
-
-	// Future dependencies (optional - gracefully degrade if not provided)
-	getAdventureCount?: () => number;
-	getChestCount?: () => number;
-	getDuplicateCount?: () => number;
-	isGearMaxed?: () => boolean;
-
-	getRetreatCount?: () => number;
-	canRetreat?: () => boolean;
-	getPreviousMaxLevel?: () => number;
-
-	getQuestCount?: () => number;
-	isQuestingUnlocked?: () => boolean;
-
-	getTomeProgress?: (tomeId: string) => number;
-	isTomeCompleted?: (tomeId: string) => boolean;
-	areTomesUnlocked?: () => boolean;
-}
+export type StoryManagerDependencies = TriggerDependencies;
 
 /**
  * Manages story progression, unlocking, and journal state
@@ -302,117 +222,7 @@ export class StoryManager {
 
 	// Private helper methods
 
-	/**
-	 * Evaluate whether a trigger condition is met
-	 * Uses optional chaining for future dependencies to gracefully degrade
-	 */
 	private evaluateTrigger(trigger: TriggerCondition): boolean {
-		switch (trigger.type) {
-			// Simple thresholds
-			case 'exp':
-				return this.deps.getCurrentExp() >= trigger.threshold;
-			case 'lifetimeExp':
-				return this.deps.getLifetimeExp() >= trigger.threshold;
-			case 'level': {
-				const level = this.deps.getCurrentLevel();
-				if (trigger.operator === 'eq') return level === trigger.threshold;
-				return level >= trigger.threshold; // default: gte
-			}
-
-			// Upgrades
-			case 'upgradeOwned': {
-				const upgrade = this.deps.getUpgrades()[trigger.upgradeId];
-				return upgrade && upgrade.currentLevel > 0;
-			}
-			case 'upgradeLevel': {
-				const upgrade = this.deps.getUpgrades()[trigger.upgradeId];
-				return upgrade && upgrade.currentLevel >= trigger.level;
-			}
-
-			// Stats
-			case 'statLevel': {
-				const stats = this.deps.getStats();
-				return stats[trigger.stat] >= trigger.level;
-			}
-			case 'allStatsLevel': {
-				const stats = this.deps.getStats();
-				const physicalStats: (keyof Stats)[] = ['strength', 'agility', 'willpower', 'endurance'];
-				return physicalStats.every((stat) => stats[stat] >= trigger.level);
-			}
-			case 'anyStatLevel': {
-				const stats = this.deps.getStats();
-				const physicalStats: (keyof Stats)[] = ['strength', 'agility', 'willpower', 'endurance'];
-				return physicalStats.some((stat) => stats[stat] >= trigger.level);
-			}
-			case 'totalStats': {
-				const stats = this.deps.getStats();
-				const total = stats.strength + stats.agility + stats.willpower + stats.endurance;
-				return total >= trigger.total;
-			}
-
-			// Feature unlocks
-			case 'adventureUnlocked':
-				return this.deps.isAdventureModeUnlocked();
-			case 'adventureUnlockAttempted':
-				return this.deps.isAdventureUnlockAttempted();
-			case 'nameSet':
-				return this.deps.getPlayerName() !== '' && this.deps.getPlayerName() !== 'A Stranger';
-
-			// Story sequencing
-			case 'storyUnlocked': {
-				const entry = this.entries.get(trigger.entryId);
-				return entry ? entry.unlocked : false;
-			}
-
-			// Future: Adventure system (graceful degradation)
-			case 'adventureCompleted':
-				return (this.deps.getAdventureCount?.() ?? 0) >= trigger.count;
-			case 'chestOpened':
-				return (this.deps.getChestCount?.() ?? 0) >= trigger.count;
-			case 'itemDuplicate':
-				return (this.deps.getDuplicateCount?.() ?? 0) >= trigger.count;
-			case 'gearMaxed':
-				return this.deps.isGearMaxed?.() ?? false;
-
-			// Future: Retreat/Prestige system
-			case 'maxLevelReached':
-				return this.deps.getCurrentLevel() >= trigger.level;
-			case 'retreatAvailable':
-				return this.deps.canRetreat?.() ?? false;
-			case 'retreatCompleted':
-				return (this.deps.getRetreatCount?.() ?? 0) >= trigger.count;
-			case 'previousMaxReached': {
-				const currentLevel = this.deps.getCurrentLevel();
-				const previousMax = this.deps.getPreviousMaxLevel?.() ?? 0;
-				return previousMax > 0 && currentLevel >= previousMax;
-			}
-
-			// Future: Quest system
-			case 'questCompleted':
-				return (this.deps.getQuestCount?.() ?? 0) >= trigger.count;
-			case 'questingUnlocked':
-				return this.deps.isQuestingUnlocked?.() ?? false;
-
-			// Future: Tome system
-			case 'tomeChapter':
-				return (this.deps.getTomeProgress?.(trigger.tomeId) ?? 0) >= trigger.chapter;
-			case 'tomeCompleted':
-				return this.deps.isTomeCompleted?.(trigger.tomeId) ?? false;
-			case 'tomesUnlocked':
-				return this.deps.areTomesUnlocked?.() ?? false;
-
-			// Composite conditions
-			case 'all':
-				return trigger.conditions.every((c) => this.evaluateTrigger(c));
-			case 'any':
-				return trigger.conditions.some((c) => this.evaluateTrigger(c));
-
-			// Manual unlock
-			case 'manual':
-				return false; // Only via explicit unlockEntry() call
-
-			default:
-				return false;
-		}
+		return evaluateTrigger(trigger, this.deps, (id) => this.entries.get(id)?.unlocked ?? false);
 	}
 }

@@ -149,9 +149,8 @@ The acts (operator, 2026-12-13, from story-boi's proposal):
 
 An act holds several journal chapters. The journal shows only chapters;
 act names appear only in Notes. Chapters can be renumbered freely, since
-saves store entry ids, not chapter numbers. The act split and the
-topic list are being finalised in `design/notes-requests.yaml` (temporary;
-it goes once the text is in the game).
+saves store entry ids, not chapter numbers. The text lives in
+`src/lib/data/notes.yaml`.
 
 ### Retired topics
 
@@ -188,12 +187,18 @@ more than a sentence works against the first goal.
 
 Grimoire layout (operator screenshots, 2026-12-12):
 
-- **Index**: full-width topic buttons stacked in a scrolling list, one
-  label each, under the usual resource header. Retired topics follow in
-  their own section.
-- **Topic page**: the topic's button stays at the top as its header, with
-  the text below it in the body font. Tapping the header returns to the
-  index (Grimoire's behaviour isn't confirmed; check on device).
+- **Layout**: act sections in a scrolling list, under the usual resource
+  header, each holding full-width topic buttons with one label each. Retired
+  topics follow in their own section.
+- **Topics are an accordion inside their act** (operator, 2026-12-13,
+  replacing the earlier index and topic page): each topic is a full-width
+  header button, and tapping it expands its text inline under it in the body
+  font; tapping again collapses it. Topics expand independently, so several
+  can be open, and all start collapsed.
+- **Acts are collapsible too** (operator, 2026-12-13): the act header ("Act I")
+  toggles its topic list. By default the latest unlocked act starts expanded
+  and earlier acts start collapsed; with one act it is expanded. Open/closed
+  state is in memory only (no save change).
 - Mobile first, inside `ViewLayout`, with the bottom fade.
 - **Nav**: placed directly after Journal. Lucide `NotebookTabs` (operator,
   2026-12-12): a ringed notebook from the same pack as Journal's `Book`.

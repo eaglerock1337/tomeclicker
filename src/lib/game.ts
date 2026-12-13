@@ -41,6 +41,9 @@ import {
 	type AcknowledgeResult
 } from './managers/story-manager';
 import { loadStoryEntries } from './data/story-loader';
+import { NotesManager } from './managers/notes-manager';
+import { loadNotes, type NoteAct } from './data/notes-loader';
+import type { TriggerDependencies } from './managers/trigger-evaluator';
 
 // Re-export Upgrade type for external use
 export type { Upgrade } from './managers/upgrade-manager';
@@ -135,6 +138,7 @@ export class Game {
 	private saveManager: SaveManager;
 	private statsManager: StatsManager;
 	private storyManager: StoryManager;
+	private notesManager: NotesManager;
 
 	// Settled Mind (idleFocus) bookkeeping. Transient on purpose: never in
 	// GameState, so no save migration. Worst case after a reload is one cycle
@@ -238,19 +242,11 @@ export class Game {
 
 		// Initialize story manager with dependencies
 		this.storyManager = new StoryManager(
-			{
-				getCurrentExp: () => this.exp,
-				getLifetimeExp: () => this.lifetimeExp,
-				getCurrentLevel: () => this.level,
-				getStats: () => this.stats,
-				getUpgrades: () => this.upgrades,
-				getPlayerName: () => this.name,
-				areAllStatsUnlocked: () => this.areAllStatsUnlocked(),
-				isAdventureModeUnlocked: () => this.adventureModeUnlocked,
-				isAdventureUnlockAttempted: () => this.adventureUnlockAttempted
-			},
+			this.triggerDeps(),
 			loadStoryEntries() // Load story entries from YAML
 		);
+
+		this.notesManager = new NotesManager(this.triggerDeps(), loadNotes());
 
 		this.recalculateClickMultiplier();
 	}
@@ -376,6 +372,30 @@ export class Game {
 	 */
 	getUnreadStoryCount(): number {
 		return this.storyManager.getUnreadCount();
+	}
+
+	/**
+	 * The game state that unlock triggers read (story entries and Notes topics)
+	 */
+	private triggerDeps(): TriggerDependencies {
+		return {
+			getCurrentExp: () => this.exp,
+			getLifetimeExp: () => this.lifetimeExp,
+			getCurrentLevel: () => this.level,
+			getStats: () => this.stats,
+			getUpgrades: () => this.upgrades,
+			getPlayerName: () => this.name,
+			areAllStatsUnlocked: () => this.areAllStatsUnlocked(),
+			isAdventureModeUnlocked: () => this.adventureModeUnlocked,
+			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted
+		};
+	}
+
+	/**
+	 * Gets the Notes acts with only their unlocked topics (derived, never saved)
+	 */
+	getNotesActs(): NoteAct[] {
+		return this.notesManager.getVisibleActs();
 	}
 
 	/**
@@ -1020,6 +1040,14 @@ export class Game {
 	}
 
 	/**
+	 * Determines if the Notes page should be accessible
+	 * @returns True from the same level as the Library
+	 */
+	showNotes(): boolean {
+		return this.level >= TRAINING_UNLOCK_LEVEL;
+	}
+
+	/**
 	 * Determines if Stats page should be accessible
 	 * @returns True if player is Level 3+
 	 */
@@ -1615,17 +1643,7 @@ export class Game {
 		});
 
 		this.storyManager = new StoryManager(
-			{
-				getCurrentExp: () => this.exp,
-				getLifetimeExp: () => this.lifetimeExp,
-				getCurrentLevel: () => this.level,
-				getStats: () => this.stats,
-				getUpgrades: () => this.upgrades,
-				getPlayerName: () => this.name,
-				areAllStatsUnlocked: () => this.areAllStatsUnlocked(),
-				isAdventureModeUnlocked: () => this.adventureModeUnlocked,
-				isAdventureUnlockAttempted: () => this.adventureUnlockAttempted
-			},
+			this.triggerDeps(),
 			loadStoryEntries() // Reload fresh story entries
 		);
 

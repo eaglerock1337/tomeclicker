@@ -1,0 +1,115 @@
+/**
+ * Unit tests for the Notes page data: loader, unlocks and placeholders (design 0004)
+ */
+
+import { describe, it, expect } from 'vitest';
+import {
+	loadNotes,
+	parseNotes,
+	findPlaceholders,
+	renderNoteText,
+	NOTE_PLACEHOLDERS
+} from '#lib/data/notes-loader.ts';
+import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
+import { createGameAtLevel } from '../helpers/gameFactory.ts';
+
+const topic = (over: Record<string, unknown> = {}) => ({
+	id: 't1',
+	title: 'Topic',
+	text: 'Some text',
+	trigger: { type: 'level', threshold: 2 },
+	...over
+});
+const file = (topics: unknown[] = [topic()]) => ({
+	acts: [{ id: 'a1', title: 'Act I', topics }]
+});
+
+describe('notes loader', () => {
+	it('loads a valid file and parses the trigger', () => {
+		const acts = parseNotes(file());
+		expect(acts[0].topics[0].trigger).toEqual({ type: 'level', threshold: 2, operator: 'gte' });
+	});
+
+	it.each([
+		['missing text', file([topic({ text: undefined })])],
+		['empty title', file([topic({ title: '' })])],
+		['unknown trigger type', file([topic({ trigger: { type: 'levle', threshold: 2 } })])],
+		['no trigger', file([topic({ trigger: undefined })])],
+		['act without topics', file([])],
+		['duplicate topic ids', file([topic(), topic()])]
+	])('rejects %s', (_name, data) => {
+		expect(() => parseNotes(data)).toThrow();
+	});
+
+	it('ships Act I with the introduction first', () => {
+		const acts = loadNotes();
+		expect(acts[0].title).toBe('Act I');
+		expect(acts[0].topics[0].title).toBe('Introduction');
+		expect(acts[0].topics.map((t) => t.title)).toEqual([
+			'Introduction',
+			'Practice',
+			'Upgrades',
+			'Special upgrades',
+			'Leveling up',
+			'Library: research and studying',
+			'Stats and training',
+			'Adventure',
+			'Max level and retreating'
+		]);
+	});
+});
+
+describe('notes unlocks', () => {
+	const titles = (level: number) =>
+		createGameAtLevel(level)
+			.getNotesActs()
+			.flatMap((a) => a.topics.map((t) => t.title));
+
+	it('shows nothing and no nav button at level 1', () => {
+		const game = createGameAtLevel(1);
+		expect(game.showNotes()).toBe(false);
+		expect(game.getNotesActs()).toEqual([]); // an act with no topics is hidden
+	});
+
+	it('level 2 opens the first six topics', () => {
+		expect(createGameAtLevel(2).showNotes()).toBe(true);
+		expect(titles(2)).toEqual([
+			'Introduction',
+			'Practice',
+			'Upgrades',
+			'Special upgrades',
+			'Leveling up',
+			'Library: research and studying'
+		]);
+	});
+
+	it('level 3 adds Stats, level 4 Adventure, level 5 Max level', () => {
+		expect(titles(3)).toContain('Stats and training');
+		expect(titles(3)).not.toContain('Adventure');
+		expect(titles(4)).toContain('Adventure');
+		expect(titles(4)).not.toContain('Max level and retreating');
+		expect(titles(5)).toContain('Max level and retreating');
+		expect(titles(5)).toHaveLength(9);
+	});
+});
+
+describe('notes placeholders', () => {
+	it('fills holdRate from the hold interval as a whole number', () => {
+		expect(renderNoteText('{holdRate}/s')).toBe(`${1000 / HOLD_CLICK_INTERVAL_MS}/s`);
+		expect(NOTE_PLACEHOLDERS.holdRate).toMatch(/^\d+$/);
+	});
+
+	it('leaves an unknown placeholder as written', () => {
+		expect(renderNoteText('a {nope} b', { x: '1' })).toBe('a {nope} b');
+	});
+
+	it('every placeholder in the shipped notes is known', () => {
+		for (const act of loadNotes()) {
+			for (const t of act.topics) {
+				for (const key of findPlaceholders(t.text)) {
+					expect(Object.keys(NOTE_PLACEHOLDERS), `${t.id}: {${key}}`).toContain(key);
+				}
+			}
+		}
+	});
+});

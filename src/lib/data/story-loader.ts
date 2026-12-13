@@ -75,7 +75,7 @@ export function loadStoryEntries(): StoryEntry[] {
 /**
  * Convert YAML trigger object to TypeScript TriggerCondition union type
  */
-function parseTrigger(triggerYaml: TriggerYaml): TriggerCondition {
+export function parseTrigger(triggerYaml: TriggerYaml): TriggerCondition {
 	const type = triggerYaml.type;
 
 	switch (type) {
