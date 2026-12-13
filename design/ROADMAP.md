@@ -35,9 +35,10 @@ The groundwork for everything after Act I.
 - **UI cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): what each
   colour and pulse means.
 
-## 2. Finish Act I ✅ Done (0.11.0, 0.12.0)
+## 2. Finish Act I 🚧 In progress
 
 The first run, from the first click to being ready for the first retreat.
+Shipped so far:
 
 - **Retreat page** ([0012](decisions/0012-retreat-and-knowledge.md) §26–28):
   shown at level 5, with the requirements, the rewards (KP greyed until it
@@ -47,21 +48,16 @@ The first run, from the first click to being ready for the first retreat.
   the final stretch.
 - **Next-level preview** ([0002](decisions/0002-act-1-progression.md)):
   greyed upgrades and categories, marked "Unlocks at level N".
+- **Notes** ([0004](decisions/0004-notes-page.md)): the character's notes on
+  how each system works, as collapsible acts and topics that unlock with
+  progress, with a blue unread badge like the Journal's.
 - **Navbar colours** ([0003](decisions/0003-ui-cue-vocabulary.md)): a green
   name badge, a yellow Adventure icon while it waits on a name, and status
   colours that stay on the current page.
 - Meditation's dev-only unlock removed, ahead of its redesign
   ([0013](decisions/0013-meditation.md)).
 
-## 3. Notes page ✅ Done (0.12.0)
-
-- **Notes** ([0004](decisions/0004-notes-page.md)): the character's notes on
-  how each system works. Act I's topics, as collapsible acts and topics,
-  unlocking with progress, with a blue unread badge like the Journal's.
-
-## 4. Save tidy-up ⏭️ Next
-
-A small PR.
+Left: the save tidy-up, a small PR.
 
 - [ ] Settings: the save card shows only the last-saved time and
       Export/Import. Version, migrations and storage keys go behind a
@@ -73,7 +69,7 @@ A small PR.
       retreat, so it is already counting when retreat ships
       ([0012](decisions/0012-retreat-and-knowledge.md) §28).
 
-## 5. Adventure 📝 Designing
+## 3. Adventure 📝 Designing
 
 Zones, combat, gear and adventure points, which carry the player from level 5
 to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
@@ -86,7 +82,7 @@ maxed studying (0012 §26).
 - [ ] Simulator past level 5, to size the stretch to the first retreat with
       adventure's AP rate and Second Wind
 
-## 6. Retreat and beyond 📝 Designing
+## 4. Retreat and beyond 📝 Designing
 
 - [ ] Retreat and knowledge ([0012](decisions/0012-retreat-and-knowledge.md)),
       including the journey EXP and AP gate (§28)
