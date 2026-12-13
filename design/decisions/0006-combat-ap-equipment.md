@@ -220,6 +220,18 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   upgrades. This takes the active/passive role off the KP trees (0012
   §24).
   OUTLINE's "spend AP on stat EXP" is one candidate.
+- **AP upgrade: Discipline toward stat EXP** (operator, 2026-12-13). AP buys
+  a growing share of Discipline's multiplier applied to stat EXP, capped at
+  about **25%**. Discipline itself stays character-EXP only (0012 §27);
+  this is how adventure opens the link, scalably, under AP control.
+  - **Lead recommendation: the share is an exponent**, stat EXP ×
+    Discipline^share. At Discipline level 9 (×512): 10% gives ×1.9, 25%
+    gives ×4.8. A 25% exponent is about ×1.19 per Discipline level, close
+    to gamey-boi's damped ×1.2 proposal. A linear share (1 + share × (D −
+    1)) would give ×129 at 25%, which flattens the stat wall on its own.
+  - AP purchases survive retreat (above), so the share carries into later
+    runs, where Discipline climbs higher.
+  - Size it with the sim, together with Second Wind and the AP rate.
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
