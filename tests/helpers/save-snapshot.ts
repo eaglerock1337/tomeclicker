@@ -32,6 +32,7 @@ export function snapshotGame(game: Game) {
 		level: game.level,
 		exp: game.exp,
 		lifetimeExp: game.lifetimeExp,
+		journeyExp: game.journeyExp,
 		stats: { ...game.stats },
 		upgrades: Object.fromEntries(
 			Object.entries(game.upgrades).map(([id, u]) => [id, u.currentLevel])

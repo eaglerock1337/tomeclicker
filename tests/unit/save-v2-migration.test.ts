@@ -367,6 +367,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// V2_KNOWN is frozen at 2.0. An id added by a later 2.x can't be in a 1.x save,
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
+		gameState: ['journeyExp'],
 		story: ['ch2-max-level', 'ch2-second-wind'],
 		upgrades: ['second-wind']
 	};
@@ -392,7 +393,12 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 		// An id added since 2.0 really is new, not a 2.0 id left off the frozen list
 		for (const id of ADDED_SINCE_2_0.story) expect(V2_KNOWN.story).not.toContain(id);
 		for (const id of ADDED_SINCE_2_0.upgrades) expect(V2_KNOWN.upgrades).not.toContain(id);
-		expect(V2_KNOWN.gameState.slice().sort()).toEqual(Object.keys(state).sort());
+		for (const field of ADDED_SINCE_2_0.gameState) expect(V2_KNOWN.gameState).not.toContain(field);
+		expect(V2_KNOWN.gameState.slice().sort()).toEqual(
+			Object.keys(state)
+				.filter((field) => !ADDED_SINCE_2_0.gameState.includes(field))
+				.sort()
+		);
 	});
 });
 
@@ -582,7 +588,7 @@ describe('loading a 1.0 save', () => {
 		expect(storage.getItem(premigrationKey(1))).toBe(raw);
 
 		const live = JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!);
-		expect(live.saveVersion).toBe('2.0');
+		expect(live.saveVersion).toBe('2.1');
 		expect(live.migrations).toHaveLength(1);
 		expect(live.migrations[0]).toMatchObject({ from: '1.0', to: '2.0' });
 		expect(typeof live.migrations[0].at).toBe('number');
@@ -597,7 +603,7 @@ describe('loading a 1.0 save', () => {
 		const game = new Game();
 		game.loadFromLocalStorage();
 		const info = game.getSaveInfo();
-		expect(info.saveVersion).toBe('2.0');
+		expect(info.saveVersion).toBe('2.1');
 		expect(info.migrations).toHaveLength(1);
 		expect(info.premigrationCopies).toEqual([{ key: premigrationKey(1), exists: true }]);
 
@@ -610,7 +616,7 @@ describe('loading a 1.0 save', () => {
 
 	it('a brand-new game has no history and no copy', () => {
 		const info = new Game().getSaveInfo();
-		expect(info.saveVersion).toBe('2.0');
+		expect(info.saveVersion).toBe('2.1');
 		expect(info.migrations).toEqual([]);
 		expect(info.premigrationCopies).toEqual([{ key: premigrationKey(1), exists: false }]);
 	});

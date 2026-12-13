@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.0';
+export const SAVE_VERSION = '2.1';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
@@ -120,6 +120,12 @@ export const GameStateSchema = z
 		name: z.string().default('A Stranger'),
 		exp: z.number().default(0),
 		lifetimeExp: z.number().default(0),
+		/**
+		 * EXP earned this journey (since the last retreat, 0012 §28). The default 0 is
+		 * for new games only: a save without it is seeded from lifetimeExp in
+		 * save-manager, since a default can't read its sibling.
+		 */
+		journeyExp: z.number().default(0),
 		level: z.number().min(1).default(1),
 		/** upgrade id -> level; ids at level 0 are left out */
 		upgrades: z.record(z.string(), z.number()).default(() => ({})),

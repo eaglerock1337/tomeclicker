@@ -449,6 +449,16 @@ export class SaveManager {
 			return fail(failKind, VALIDATION_FAILED);
 		}
 
+		// journeyExp (2.1): a save without it predates retreats, so its whole history is
+		// one journey. Otherwise clamp into [0, lifetimeExp], since a journey can't have
+		// earned more than the lifetime, and hand edits shouldn't reject the save.
+		known.journeyExp =
+			typeof known.journeyExp === 'number'
+				? Math.min(Math.max(known.journeyExp, 0), Math.max(known.lifetimeExp, 0))
+				: known.journeyExp === undefined
+					? known.lifetimeExp
+					: known.journeyExp;
+
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))
 		);
