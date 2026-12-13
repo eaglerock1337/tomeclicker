@@ -23,7 +23,7 @@ export interface Theme {
 export const THEMES: Record<string, Theme> = {
 	'prussian-blue': {
 		name: 'prussian-blue',
-		displayName: 'Prussian blue',
+		displayName: 'prussian blue',
 		light: {
 			bg: '#97a6c3ff',
 			altBg: '#a4b1cbff',
@@ -115,7 +115,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'van-dyke-brown': {
 		name: 'van-dyke-brown',
-		displayName: 'Van Dyke brown',
+		displayName: 'van dyke brown',
 		light: {
 			bg: '#e8ddd0',
 			altBg: '#d4c4b0',

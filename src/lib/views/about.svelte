@@ -19,7 +19,7 @@
 	<section class="about-section">
 		<div class="section-header">
 			<Info size={24} />
-			<h2>TomeClicker</h2>
+			<h2>tomeclicker</h2>
 		</div>
 		<div class="section-body">
 			<p class="tagline">an incremental RPG clicker game that grows on you.</p>
@@ -29,7 +29,7 @@
 			</div>
 			<div class="info-row">
 				<span class="info-label">license:</span>
-				<span class="info-value">BSD 3-Clause</span>
+				<span class="info-value">bsd 3-clause</span>
 			</div>
 			<div class="info-row">
 				<span class="info-label">hosting:</span>
@@ -40,7 +40,7 @@
 						rel="noopener noreferrer"
 						class="inline-link"
 					>
-						Happy Little Cloud
+						happy little cloud
 					</a>
 				</span>
 			</div>
@@ -61,7 +61,7 @@
 				class="link-item"
 			>
 				<GithubIcon size={20} />
-				<span>GitHub repository</span>
+				<span>github repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a
@@ -81,12 +81,12 @@
 				class="link-item"
 			>
 				<Globe size={20} />
-				<span>test site (GitHub Pages)</span>
+				<span>test site (github pages)</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">
 				<Globe size={20} />
-				<span>EagleRock's website</span>
+				<span>eaglerock's website</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 		</div>
@@ -99,9 +99,9 @@
 		</div>
 		<div class="section-body">
 			<p class="credits-text">
-				created by EagleRock with inspiration from classic incremental games like Cookie Clicker,
+				Created by EagleRock with inspiration from classic incremental games like Cookie Clicker,
 				Antimatter Dimensions, NGU Idle, Idling to Rule the Gods, Grimoire, and countless others in
-				the genre. also inspired by <a
+				the genre. Also inspired by <a
 					href="https://hlc.marks.dev/"
 					target="_blank"
 					rel="noopener noreferrer"
@@ -111,7 +111,7 @@
 				</a> and the joy of happy little accidents.
 			</p>
 			<p class="credits-text">
-				open source and built using <a
+				Open source and built using <a
 					href="https://svelte.dev/docs/kit"
 					target="_blank"
 					rel="noopener noreferrer"

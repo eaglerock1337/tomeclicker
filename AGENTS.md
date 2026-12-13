@@ -91,7 +91,7 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:` …): they drive releases.
 - One concern per manager; views stay thin and call into `Game`/managers.
 - Player-facing text is lowercase, except story, Notes and character-voice
-  lines, proper names and abbreviations:
+  lines, the About credits and abbreviations:
   [0016](design/decisions/0016-capitalization.md).
 - Comments explain _why_. No speculative abstractions.
 - Prior art lives in `design/reference/`. Cite it when borrowing a mechanic
