@@ -27,7 +27,7 @@
 		back stronger when I am ready.
 	</p>
 
-	<h2>What a retreat needs</h2>
+	<h2>Requirements</h2>
 	<!-- Same look as the adventure unlock's requirements (operator, 2026-12-13) -->
 	<div class="requirements-grid">
 		{#each requirements as req, i (req.label)}
