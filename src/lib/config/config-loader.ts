@@ -133,7 +133,6 @@ const BalanceSchema = z
 		crit: z
 			.object({
 				baseDamage: positive,
-				studyingMultiplier: positive,
 				chanceCap: z.number().positive().max(1),
 				damageCap: positive
 			})

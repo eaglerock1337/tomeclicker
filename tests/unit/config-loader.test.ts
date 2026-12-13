@@ -246,7 +246,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				meditationFuture: { cost: 50, duration: 60000 },
 				meditationDisassociate: { cost: 100, duration: 30000 }
 			},
-			crit: { baseDamage: 0.5, studyingMultiplier: 1.5, chanceCap: 0.25, damageCap: 1.5 }
+			crit: { baseDamage: 0.5, chanceCap: 0.25, damageCap: 1.5 }
 		});
 	});
 
