@@ -366,12 +366,19 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 
 	// V2_KNOWN is frozen at 2.0. An id added by a later 2.x can't be in a 1.x save,
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
-	const ADDED_SINCE_2_0 = { story: ['ch2-max-level'] };
+	const ADDED_SINCE_2_0 = {
+		story: ['ch2-max-level', 'ch2-second-wind'],
+		upgrades: ['second-wind']
+	};
 
 	it('knows every id the 2.0 game has, so no real progress is dropped', () => {
 		const g = new Game();
 		const state = JSON.parse(g.exportSave()).gameState;
-		expect(V2_KNOWN.upgrades.slice().sort()).toEqual(Object.keys(g.upgrades).sort());
+		expect(V2_KNOWN.upgrades.slice().sort()).toEqual(
+			Object.keys(g.upgrades)
+				.filter((id) => !ADDED_SINCE_2_0.upgrades.includes(id))
+				.sort()
+		);
 		expect(V2_KNOWN.studyingActions.slice().sort()).toEqual(Object.keys(g.studyingActions).sort());
 		expect(V2_KNOWN.meditationActions.slice().sort()).toEqual(
 			Object.keys(g.meditationActions).sort()
@@ -384,6 +391,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 		);
 		// An id added since 2.0 really is new, not a 2.0 id left off the frozen list
 		for (const id of ADDED_SINCE_2_0.story) expect(V2_KNOWN.story).not.toContain(id);
+		for (const id of ADDED_SINCE_2_0.upgrades) expect(V2_KNOWN.upgrades).not.toContain(id);
 		expect(V2_KNOWN.gameState.slice().sort()).toEqual(Object.keys(state).sort());
 	});
 });

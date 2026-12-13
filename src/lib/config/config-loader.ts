@@ -31,6 +31,7 @@ const UpgradeConfigSchema = z.object({
 		'studyingEfficiency',
 		'statGain',
 		'statGainPercent',
+		'statGainMultiplier',
 		'studyingCrit',
 		'studyingCritDamage',
 		'levelUp',

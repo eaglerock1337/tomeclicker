@@ -23,7 +23,8 @@ export function getTotalEffectValue(
 	upgrade: Pick<UpgradeDisplayInput, 'effectType' | 'effectValue'>,
 	level: number
 ): number {
-	if (upgrade.effectType === 'discipline') return Math.pow(upgrade.effectValue, level);
+	if (upgrade.effectType === 'discipline' || upgrade.effectType === 'statGainMultiplier')
+		return Math.pow(upgrade.effectValue, level);
 	return upgrade.effectValue * level;
 }
 
@@ -59,6 +60,8 @@ export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
 			return `-${num(v * 100, 0)}% training cost`;
 		case 'discipline':
 			return `×${num(v)} EXP`;
+		case 'statGainMultiplier':
+			return `×${num(v)} stat EXP`;
 		default:
 			return upgrade.effect ?? '';
 	}
@@ -89,6 +92,7 @@ export function getTotalLabel(upgrade: UpgradeDisplayInput): string | null {
 		case 'studyingEfficiency':
 			return `-${num(total * 100, 0)}% total`;
 		case 'discipline':
+		case 'statGainMultiplier':
 			return `×${num(total)} total`;
 		default:
 			return null;

@@ -38,6 +38,7 @@ export interface Upgrade {
 		| 'studyingEfficiency'
 		| 'statGain'
 		| 'statGainPercent'
+		| 'statGainMultiplier'
 		| 'studyingCrit'
 		| 'studyingCritDamage'
 		| 'levelUp'

@@ -1097,6 +1097,49 @@ describe('Game', () => {
 		});
 	});
 
+	describe('Second Wind (0012 §27)', () => {
+		it('multiplies stat EXP once owned', () => {
+			const without = new GameBuilder().withLevel(5).build();
+			const owned = new GameBuilder().withLevel(5).withUpgrade('second-wind', 1).build();
+			const factor = owned.upgrades['second-wind'].effectValue;
+			expect(factor).toBeGreaterThan(1);
+			expect(owned.getStatGainMultiplierPercent()).toBeCloseTo(
+				without.getStatGainMultiplierPercent() * factor
+			);
+		});
+
+		it('stacks on top of the additive stat EXP bonuses', () => {
+			const game = new GameBuilder()
+				.withLevel(5)
+				.withUpgrade('studying-mastery', 4)
+				.withUpgrade('second-wind', 1)
+				.build();
+			const additive = new GameBuilder()
+				.withLevel(5)
+				.withUpgrade('studying-mastery', 4)
+				.build()
+				.getStatGainMultiplierPercent();
+			expect(game.getStatGainMultiplierPercent()).toBeCloseTo(
+				additive * game.upgrades['second-wind'].effectValue
+			);
+		});
+
+		it('is a level 5 special upgrade', () => {
+			const sw = new GameBuilder().build().upgrades['second-wind'];
+			expect(sw.category).toBe('special');
+			expect(sw.minLevel).toBe(5);
+			expect(sw.maxLevel).toBe(1);
+		});
+
+		it('loads a save from before Second Wind with it at level 0', () => {
+			const save = JSON.parse(new GameBuilder().withLevel(5).build().exportSave());
+			delete save.gameState.upgrades['second-wind'];
+			const game = createTestGame();
+			expect(game.importSave(JSON.stringify(save)).success).toBe(true);
+			expect(game.upgrades['second-wind'].currentLevel).toBe(0);
+		});
+	});
+
 	describe('Settled Mind (idleFocus top-up)', () => {
 		beforeEach(() => vi.useFakeTimers());
 		afterEach(() => vi.useRealTimers());

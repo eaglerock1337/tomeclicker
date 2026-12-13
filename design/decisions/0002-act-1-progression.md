@@ -1,6 +1,6 @@
 # 0002: Act I canonical progression curve (levels 1–5)
 
-- **Status**: Accepted (levels 1–5 shipped in 0.10.0; level 5's additions are in progress, ROADMAP § 2)
+- **Status**: Accepted (levels 1–5 shipped in 0.10.0; level 5's additions shipped in 0.11.0 and 0.12.0)
 - **Date**: 2026-12-10
 - **Scope**: `src/lib/constants/game.ts`, `src/lib/config/upgrades.yaml`, `game.ts`, stats/upgrade managers, `design/OUTLINE.md`
 

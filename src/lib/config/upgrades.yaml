@@ -255,3 +255,19 @@ settled-mind:
   effectType: idleFocus
   effectValue: 2 # the "2x" in effect above must match
   minLevel: 3
+
+# Level 5's final-stretch boost toward the first retreat (0012 §27).
+# Multiplies stat EXP from every source. Cost = Discipline level 10, so the two
+# compete for the same EXP; about 7-15 min of L5 income (gamey-boi, 0012 §27).
+second-wind:
+  id: second-wind
+  name: Second Wind
+  description: The going gets tough, but I get tougher.
+  effect: 2x stat EXP gain
+  baseCost: 10000000000000
+  costMultiplier: 10
+  maxLevel: 1
+  category: special
+  effectType: statGainMultiplier
+  effectValue: 2 # the "2x" in effect above must match
+  minLevel: 5

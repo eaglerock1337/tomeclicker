@@ -982,7 +982,22 @@ change:
   included, by about **×2–2.5** (operator, 2026-12-13), enough to feel
   helpful on the final stretch to 25. It also gives character EXP a use
   once levels stop. Like other special upgrades it stays hidden until it
-  unlocks. Exact factor and price set with the simulator.
+  unlocks. **Built (2026-12-13):** ×2, multiplying on top of the additive
+  stat EXP bonuses, for 10T (1e13) character EXP. The operator suggested
+  about 500M and asked gamey-boi to recommend; numbers below are gamey-boi's,
+  approved by the operator (2026-12-13).
+  - 500M is effectively free: L5 income is about 1e10 EXP/s, and every
+    persona but Holder has more banked on reaching L5.
+  - 1e13 equals Discipline level 10, so the two compete for the same EXP.
+    Time to afford after L5 (sim run past L5, greedy policy): fast and
+    casual-watching about 7 min, 10-minute check-ins 12–15 min, 30-minute
+    check-ins at the next visit. That matches Breakthrough's 4–28 min at L3.
+    1e14 would take 40–75 min, a third of the ~3 h stretch.
+  - ×2, not ×2.5: adventure starts at 2.5× maxed studying (§26), and a
+    one-off upgrade shouldn't outshine it. Bought about 10 min in, it halves
+    the remaining ~170 min. Its journal entry is
+    `ch2-second-wind`. Any future stat EXP source (adventure) must go through
+    `calculateStatGainMultiplierPercent` to get it.
 - **Text** (operator, 2026-12-13):
   - Retreat page name: "Retreat".
   - Retreat page intro: "My progress is slowing to a crawl. Maybe this is a

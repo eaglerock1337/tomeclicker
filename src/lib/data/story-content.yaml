@@ -85,6 +85,12 @@ chapters:
           type: level
           threshold: 5
 
+      - id: ch2-second-wind
+        text: "The going keeps getting harder. I feel a second wind coming on right in the nick of time. I'm not giving up that easily."
+        trigger:
+          type: upgradeOwned
+          upgradeId: second-wind
+
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented
 

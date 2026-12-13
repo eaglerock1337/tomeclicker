@@ -599,6 +599,14 @@ export function calculateStatGainMultiplierPercent(upgrades: { [key: string]: Up
 		}
 	}
 
+	// Multiplicative boosts (Second Wind) apply on top of the additive sum.
+	// Every stat EXP source must go through this function (0012 §27: adventure too).
+	for (const upgrade of Object.values(upgrades)) {
+		if (upgrade.effectType === 'statGainMultiplier' && upgrade.currentLevel > 0) {
+			multiplier *= Math.pow(upgrade.effectValue, upgrade.currentLevel);
+		}
+	}
+
 	return multiplier;
 }
 

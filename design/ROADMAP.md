@@ -35,21 +35,20 @@ The groundwork for everything after Act I.
 - **UI cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): what each
   colour and pulse means.
 
-## 2. Finish Act I 🚧 Waiting on adventure
+## 2. Finish Act I ✅ Done
 
 The first run, from the first click to being ready for the first retreat
 ([0002](decisions/0002-act-1-progression.md),
-[0012](decisions/0012-retreat-and-knowledge.md) §26–28). Most of it shipped in
-0.11.0; the rest needs adventure first.
+[0012](decisions/0012-retreat-and-knowledge.md) §26–28). Shipped in 0.11.0 and
+0.12.0. The stretch from level 5 to the first retreat waits on adventure.
 
 - [x] **Retreat page** at level 5: requirements, rewards and the KP preview,
       with the Retreat button greyed out until retreating exists
 - [x] **Level 5 journal entry**: reaching your peak
 - [x] **Next-level preview**: upcoming upgrades, greyed, with their level
 - [x] Remove Meditation's dev-only unlock
-- [ ] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
+- [x] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
       final stretch
-- [ ] **Simulator past level 5**, to size the stretch to the first retreat
 
 ## 3. Notes page ✅ Done
 
@@ -85,6 +84,8 @@ maxed studying (0012 §26).
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
 - [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))
 - [ ] Quests ([0008](decisions/0008-quests.md))
+- [ ] Simulator past level 5, to size the stretch to the first retreat with
+      adventure's AP rate and Second Wind
 
 ## 6. Retreat and beyond 📝 Designing
 
