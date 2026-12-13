@@ -4,7 +4,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { loadUpgrades, loadUpgradesFromData } from '#lib/config/config-loader.ts';
+import {
+	loadBalance,
+	loadBalanceFromData,
+	loadUpgrades,
+	loadUpgradesFromData
+} from '#lib/config/config-loader.ts';
+import { ACT_1, PERSONAS, runPersona } from '#lib/sim/index.ts';
 
 describe('Config Loader', () => {
 	describe('loadUpgrades', () => {
@@ -203,5 +209,62 @@ describe('Config Loader', () => {
 			const result = loadUpgradesFromData(validData);
 			expect(result['test-upgrade'].minLevel).toBe(5);
 		});
+	});
+});
+
+describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
+	// Pins every balance number: changing balance.yaml on purpose means
+	// updating this snapshot in the same commit, so drift is never silent.
+	it('loads the pinned Act I numbers', () => {
+		expect(loadBalance()).toEqual({
+			unlocks: { header: 10, menu: 50, upgrades: 50 },
+			levels: { baseCost: 1000, costMultiplier: 1000, powerMultiplier: 10 },
+			stats: {
+				baseCost: 100,
+				costMultiplier: 1.5,
+				adventureRequirement: 5,
+				expBase: 100,
+				expGrowth: 1.5,
+				studyingCostBase: 100000,
+				studyingCostExponent: 1.3,
+				levelsPerCharacterLevel: 5,
+				minCharacterLevel: 3
+			},
+			actions: {
+				studying: { baseCost: 10, reward: 25, baseDuration: 15000 },
+				ruminate: { baseReward: 10, baseDuration: 15000 },
+				meditationFuture: { cost: 50, duration: 60000 },
+				meditationDisassociate: { cost: 100, duration: 30000 }
+			},
+			crit: { baseDamage: 0.5, studyingMultiplier: 1.5, chanceCap: 0.25, damageCap: 1.5 }
+		});
+	});
+
+	it('pins a seeded sim result so a balance drift fails here', () => {
+		const holder = PERSONAS.find((p) => p.id === 'holder')!;
+		const r = runPersona(holder, ACT_1, { until: (g) => g.level >= 2, maxSeconds: 600 });
+		expect(r.endReason).toBe('done');
+		expect(r.milestones['level:2'].seconds).toBe(71);
+	});
+
+	it('names the bad path when a value is invalid', () => {
+		const bad = structuredClone(loadBalance());
+		bad.levels.baseCost = -1;
+		expect(() => loadBalanceFromData(bad)).toThrow(
+			/Invalid balance configuration: levels\.baseCost/
+		);
+	});
+
+	it('rejects missing sections and unknown keys', () => {
+		const { crit: _crit, ...missing } = loadBalance();
+		expect(() => loadBalanceFromData(missing)).toThrow(/crit/);
+		const extra = { ...loadBalance(), typo: 1 };
+		expect(() => loadBalanceFromData(extra)).toThrow(/typo|Unrecognized/);
+	});
+
+	it('rejects a crit chance cap above 1', () => {
+		const bad = structuredClone(loadBalance());
+		bad.crit.chanceCap = 2;
+		expect(() => loadBalanceFromData(bad)).toThrow(/crit\.chanceCap/);
 	});
 });

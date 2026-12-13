@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import balanceYaml from './balance.yaml';
 import upgradesYaml from './upgrades.yaml';
 
 // Zod schema for upgrade definitions
@@ -80,4 +81,70 @@ export function loadUpgradesFromData(yamlData: unknown): Record<string, UpgradeC
  */
 export function loadUpgrades(): Record<string, UpgradeConfig> {
 	return loadUpgradesFromData(upgradesYaml);
+}
+
+const positive = z.number().positive();
+const positiveInt = z.number().int().positive();
+
+// strict() so a typo'd key fails loudly instead of silently using nothing
+const BalanceSchema = z
+	.object({
+		unlocks: z.object({ header: positive, menu: positive, upgrades: positive }).strict(),
+		levels: z
+			.object({ baseCost: positive, costMultiplier: positive, powerMultiplier: positive })
+			.strict(),
+		stats: z
+			.object({
+				baseCost: positive,
+				costMultiplier: positive,
+				adventureRequirement: positiveInt,
+				expBase: positive,
+				expGrowth: positive,
+				studyingCostBase: positive,
+				studyingCostExponent: positive,
+				levelsPerCharacterLevel: positiveInt,
+				minCharacterLevel: positiveInt
+			})
+			.strict(),
+		actions: z
+			.object({
+				studying: z
+					.object({ baseCost: positive, reward: positive, baseDuration: positive })
+					.strict(),
+				ruminate: z.object({ baseReward: positive, baseDuration: positive }).strict(),
+				meditationFuture: z.object({ cost: positive, duration: positive }).strict(),
+				meditationDisassociate: z.object({ cost: positive, duration: positive }).strict()
+			})
+			.strict(),
+		crit: z
+			.object({
+				baseDamage: positive,
+				studyingMultiplier: positive,
+				chanceCap: z.number().positive().max(1),
+				damageCap: positive
+			})
+			.strict()
+	})
+	.strict();
+
+export type BalanceConfig = z.infer<typeof BalanceSchema>;
+
+/**
+ * Validates parsed balance YAML
+ * @throws {Error} naming each bad path if validation fails
+ */
+export function loadBalanceFromData(yamlData: unknown): BalanceConfig {
+	const result = BalanceSchema.safeParse(yamlData);
+	if (!result.success) {
+		throw new Error(
+			`Invalid balance configuration: ${result.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+			{ cause: result.error }
+		);
+	}
+	return result.data;
+}
+
+/** Loads the bundled balance.yaml */
+export function loadBalance(): BalanceConfig {
+	return loadBalanceFromData(balanceYaml);
 }

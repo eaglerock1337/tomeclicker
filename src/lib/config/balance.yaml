@@ -1,0 +1,58 @@
+# Act I balance numbers (design 0002 rollout step 1, 0014 section 6).
+# Validated by BalanceSchema in config-loader.ts; surfaced through the
+# constants in src/lib/constants/game.ts. Upgrade costs/effects (including the
+# Discipline and Breakthrough all-EXP factors) live in upgrades.yaml.
+# Engine and UI constants (tick rate, hold interval, hold tip) stay in code.
+
+# Lifetime EXP that reveals each piece of UI
+unlocks:
+  header: 10
+  menu: 50
+  upgrades: 50
+
+# Level-up cost = baseCost * costMultiplier^(level-1)
+levels:
+  baseCost: 1000
+  costMultiplier: 1000
+  # EXP multiplier per character level above 1 (click, idle, Research reward)
+  powerMultiplier: 10
+
+# Stat training
+stats:
+  # Cost of a stat level = baseCost * costMultiplier^(level-1)
+  baseCost: 100
+  costMultiplier: 1.5
+  # Stat level every physical stat needs for the adventure unlock
+  adventureRequirement: 5
+  # Stat EXP curve: expBase * expGrowth^level, rounded to nearest 5
+  expBase: 100
+  expGrowth: 1.5
+  # Character EXP to study a stat: studyingCostBase * level^studyingCostExponent
+  studyingCostBase: 100000
+  studyingCostExponent: 1.3
+  # Stat levels allowed per character level; none below minCharacterLevel
+  levelsPerCharacterLevel: 5
+  minCharacterLevel: 3
+
+# Actions: durations in ms, rewards and costs in EXP
+actions:
+  studying:
+    baseCost: 10
+    reward: 25
+    baseDuration: 15000
+  ruminate:
+    baseReward: 10
+    baseDuration: 15000
+  meditationFuture:
+    cost: 50
+    duration: 60000
+  meditationDisassociate:
+    cost: 100
+    duration: 30000
+
+# Crits
+crit:
+  baseDamage: 0.5
+  studyingMultiplier: 1.5
+  chanceCap: 0.25
+  damageCap: 1.5
