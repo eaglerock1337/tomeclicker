@@ -10,6 +10,7 @@ import {
 	loadUpgrades,
 	loadUpgradesFromData
 } from '#lib/config/config-loader.ts';
+import { LEVEL_CAP } from '#lib/constants/game.ts';
 import { ACT_1, PERSONAS, runPersona } from '#lib/sim/index.ts';
 
 describe('Config Loader', () => {
@@ -227,7 +228,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				adventureGoalLevel: 4,
 				meditationStatLevel: 5
 			},
-			levels: { baseCost: 1000, costMultiplier: 1000, powerMultiplier: 10 },
+			levels: { baseCost: 1000, costMultiplier: 1000, powerMultiplier: 10, cap: 5 },
 			stats: {
 				baseCost: 100,
 				costMultiplier: 1.5,
@@ -274,6 +275,19 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 		expect(() => loadBalanceFromData(extra)).toThrow(
 			'Invalid balance configuration: (root): Unrecognized key: "typo"'
 		);
+	});
+
+	it('rejects a level cap that is not a positive whole number', () => {
+		for (const cap of [0, -1, 2.5]) {
+			const bad = structuredClone(loadBalance());
+			bad.levels.cap = cap;
+			expect(() => loadBalanceFromData(bad)).toThrow(/levels\.cap/);
+		}
+	});
+
+	it('feeds the act-1 sim phase its level cap from the same constant', () => {
+		expect(ACT_1.levelCap).toBe(LEVEL_CAP);
+		expect(LEVEL_CAP).toBe(loadBalance().levels.cap);
 	});
 
 	it('rejects a crit chance cap above 1', () => {

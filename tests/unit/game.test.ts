@@ -7,7 +7,7 @@ import {
 	createRichGame,
 	getExpectedUpgradeCost
 } from '../helpers/gameFactory';
-import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
+import { LEVEL_CAP, LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
 
 describe('Game', () => {
 	describe('Constructor', () => {
@@ -647,6 +647,57 @@ describe('Game', () => {
 					.build();
 
 				expect(game.canLevelUp()).toBe(true);
+			});
+		});
+
+		// First run's hard level cap (design 0002, operator 2026-12-13)
+		describe('level cap', () => {
+			it('is L5', () => {
+				expect(LEVEL_CAP).toBe(5);
+			});
+
+			it('can still level up one below the cap', () => {
+				const game = new GameBuilder()
+					.withLevel(LEVEL_CAP - 1)
+					.withExp(Number.MAX_VALUE)
+					.build();
+				expect(game.isAtLevelCap()).toBe(false);
+				expect(game.canLevelUp()).toBe(true);
+			});
+
+			it('cannot level up at the cap, however much EXP there is', () => {
+				const game = new GameBuilder().withLevel(LEVEL_CAP).withExp(Number.MAX_VALUE).build();
+				expect(game.isAtLevelCap()).toBe(true);
+				expect(game.canLevelUp()).toBe(false);
+				expect(game.levelUp()).toBe(false);
+				expect(game.level).toBe(LEVEL_CAP);
+			});
+
+			it('reaches the cap by levelling, then stops', () => {
+				const game = new GameBuilder()
+					.withLevel(LEVEL_CAP - 1)
+					.withExp(Number.MAX_VALUE)
+					.build();
+				expect(game.levelUp()).toBe(true);
+				expect(game.isAtLevelCap()).toBe(true);
+				expect(game.levelUp()).toBe(false);
+			});
+
+			it('keeps the level of a save already above the cap, and just cannot level further', () => {
+				const game = new GameBuilder()
+					.withLevel(LEVEL_CAP + 2)
+					.withExp(Number.MAX_VALUE)
+					.build();
+				const loaded = new Game();
+				expect(loaded.importSave(game.exportSave()).success).toBe(true);
+				expect(loaded.level).toBe(LEVEL_CAP + 2);
+				expect(loaded.isAtLevelCap()).toBe(true);
+				expect(loaded.canLevelUp()).toBe(false);
+			});
+
+			it('does not advertise a level-up at the cap', () => {
+				const game = new GameBuilder().withLevel(LEVEL_CAP).withExp(Number.MAX_VALUE).build();
+				expect(game.updateClickText()).not.toBe('level up available');
 			});
 		});
 

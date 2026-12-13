@@ -21,6 +21,9 @@ unlocks:
 levels:
   baseCost: 1000
   costMultiplier: 1000
+  # First run's hard level cap: shown as "Max level" (design 0002, operator
+  # 2026-12-13). A save already above it keeps its level but can't level further.
+  cap: 5
   # EXP multiplier per character level above 1 (click, idle, Research reward)
   powerMultiplier: 10
 

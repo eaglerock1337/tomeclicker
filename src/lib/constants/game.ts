@@ -56,6 +56,12 @@ export const BASE_LEVEL_COST = balance.levels.baseCost;
  */
 export const LEVEL_COST_MULTIPLIER = balance.levels.costMultiplier;
 
+/**
+ * The first run's hard level cap (design 0002: L5, shown as "Max level").
+ * The sim's act-1 phase reads it too, so there is one number.
+ */
+export const LEVEL_CAP = balance.levels.cap;
+
 // ============================================================================
 // STAT STUDYING SYSTEM
 // ============================================================================
