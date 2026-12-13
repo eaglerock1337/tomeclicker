@@ -60,8 +60,10 @@ Shipped so far:
 Left: the save tidy-up, a small PR.
 
 - [x] Settings: the save card shows only the last-saved time and
-      Export/Import. Version, migrations and storage keys go behind a
-      "Save details" toggle, which opens on its own if a save failed.
+      Export/Import. A "Save details" toggle, which opens on its own if a
+      save failed, shows the save version, saved time and name. Migration
+      history and storage keys stay hidden until real save management
+      (0010) (operator, 2026-12-13).
 - [x] Guard against two open tabs: only one tab autosaves, and the other
       says the game is open elsewhere. Two tabs in one browser overwrote each
       other's saves (operator, 2026-12-13).
