@@ -67,7 +67,8 @@ Facts from code (gamey-boi, 2026-12-12):
   **Revisit (2026-12-13):** the first retreat now needs stats at 25
   ([0012](0012-retreat-and-knowledge.md) §26), which needs roughly 200×
   (AP rate and AP upgrades together) for a retreat about 3 h after L5, or a
-  longer L5-to-retreat stretch. The operator sets the intended length.
+  longer L5-to-retreat stretch. The operator set it to a few hours for a
+  player checking in about every 10 minutes (0012 §26).
 
 **Stat rules from OUTLINE stand** (operator, 2026-12-12):
 

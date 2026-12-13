@@ -33,6 +33,9 @@ archived 0.1.5 session give way to.
   - Stat training should start slow but compound, as in Antimatter Dimensions.
   - Act I must have enough depth (new decisions, not just longer waits) to
     stay interesting before the adventure unlock.
+  - Operator (2026-12-13): players who check in less often may take longer
+    than the target (the sim's 30-minute check-in persona reaches adventure
+    in about 5.5 h). Not ideal, but acceptable: they still make progress.
 - Non-goal: adventure, equipment, or retreat numbers (later docs). This doc
   only fixes the hand-off point and the first-run cap they build on.
 
