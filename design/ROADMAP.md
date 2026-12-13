@@ -35,32 +35,35 @@ The groundwork for everything after Act I.
 - **UI cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): what each
   colour and pulse means.
 
-## 2. Finish Act I 🚧 In progress
+## 2. Finish Act I 🚧 Waiting on adventure
 
 The first run, from the first click to being ready for the first retreat
 ([0002](decisions/0002-act-1-progression.md),
-[0012](decisions/0012-retreat-and-knowledge.md) §26–27).
+[0012](decisions/0012-retreat-and-knowledge.md) §26–28). Most of it shipped in
+0.11.0; the rest needs adventure first.
 
-- [x] **Retreat page** at level 5: "maybe I should go back home", and what a
-      retreat needs
-- [ ] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
-      final stretch
+- [x] **Retreat page** at level 5: requirements, rewards and the KP preview,
+      with the Retreat button greyed out until retreating exists
 - [x] **Level 5 journal entry**: reaching your peak
 - [x] **Next-level preview**: upcoming upgrades, greyed, with their level
-- [ ] **Simulator past level 5**, to size the stretch to the first retreat
-      once adventure exists
 - [x] Remove Meditation's dev-only unlock
+- [ ] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
+      final stretch
+- [ ] **Simulator past level 5**, to size the stretch to the first retreat
 
-## 3. Notes page ⏭️ Next
+## 3. Notes page ✅ Done
 
 The character's notes to himself on how each system works
-([0004](decisions/0004-notes-page.md)).
+([0004](decisions/0004-notes-page.md)): Act I's topics, as collapsible acts
+and topics.
 
 - [x] Page, navigation and placeholder text
-- [x] The operator writes the topics (Act I done)
+- [x] The operator writes the topics (Act I)
 - [ ] "New note" cue
 
-### Then: save tidy-up (small PR after Notes)
+## 4. Save tidy-up ⏭️ Next
+
+A small PR.
 
 - [ ] Settings: the save card shows only the last-saved time and
       Export/Import. Version, migrations and storage keys go behind a
@@ -72,20 +75,23 @@ The character's notes to himself on how each system works
       retreat, so it is already counting when retreat ships
       ([0012](decisions/0012-retreat-and-knowledge.md) §28).
 
-## 4. Adventure 📝 Designing
+## 5. Adventure 📝 Designing
 
 Zones, combat, gear and adventure points, which carry the player from level 5
-to the first retreat.
+to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
+maxed studying (0012 §26).
 
 - [ ] World: 10 zones of 5 areas ([0005](decisions/0005-adventure-mode.md))
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
 - [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))
 - [ ] Quests ([0008](decisions/0008-quests.md))
 
-## 5. Retreat and beyond 📝 Designing
+## 6. Retreat and beyond 📝 Designing
 
-- [ ] Retreat and knowledge ([0012](decisions/0012-retreat-and-knowledge.md))
-- [ ] Meditation, at the first or second retreat ([0013](decisions/0013-meditation.md))
+- [ ] Retreat and knowledge ([0012](decisions/0012-retreat-and-knowledge.md)),
+      including the journey EXP and AP gate (§28)
+- [ ] Meditation, at the first or second retreat, redesigned as a Progress
+      Knight-style list ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
 - [ ] Number display setting: suffixes, scientific, engineering
 
@@ -100,7 +106,10 @@ Ideas without a design doc yet.
 - Training momentum: stat training that starts slow and compounds
 - Delete the dead double-tap guard, unless iOS zooms on fast taps
 - Achievements
+- Antimatter Dimensions-style one-level upgrade cards: a plain sentence and
+  the benefit value ([0002](decisions/0002-act-1-progression.md))
 - Tomes and tiers as game data (Act III)
-- Late-game "amnesia" prestige
+- The big "dream" reset, where even the story restarts (Act IV,
+  [0004](decisions/0004-notes-page.md) acts; 0012 §28's all-time scope)
 - Cloud saves
 - HLC mk3: a GitHub App instead of the expiring deploy token
