@@ -86,7 +86,7 @@ knows (see `V2_KNOWN` in `save-migrations.ts`).
 migration: old saves just lack it and it starts at its default. Leave
 `V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
 `tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
-files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`
+files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `second-wind` and `ch2-second-wind`
 (2026-12-13).
 
 `gameState`, where every field has a schema default:

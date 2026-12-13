@@ -35,7 +35,8 @@
 		"studying-mastery": 0,
 		"discipline": 3,
 		"breakthrough": 0,
-		"settled-mind": 0
+		"settled-mind": 0,
+		"second-wind": 0
 	},
 	"studyingActions": {
 		"study-research": {
@@ -136,6 +137,11 @@
 			},
 			{
 				"id": "ch2-max-level",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch2-second-wind",
 				"unlocked": false,
 				"acknowledged": false
 			}

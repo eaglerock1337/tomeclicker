@@ -845,6 +845,21 @@ describe('StoryManager', () => {
 			expect(ids.indexOf('ch2-adventure-unlock')).toBeLessThan(ids.indexOf('ch2-max-level'));
 		});
 
+		it('adds the Second Wind entry to chapter 2 once it is bought', () => {
+			const manager = new StoryManager(deps, loadStoryEntries());
+			deps.getCurrentLevel = () => 5;
+			manager.checkForNewUnlocks();
+			expect(manager.getEntry('ch2-second-wind')?.unlocked).toBe(false);
+
+			deps.getUpgrades = () =>
+				({ 'second-wind': { currentLevel: 1 } }) as unknown as ReturnType<
+					StoryManagerDependencies['getUpgrades']
+				>;
+			manager.checkForNewUnlocks();
+			expect(manager.getEntry('ch2-second-wind')?.unlocked).toBe(true);
+			expect(entryIds(manager, 2)).toContain('ch2-second-wind');
+		});
+
 		it('does not unlock the level 5 entry at level 4', () => {
 			const manager = new StoryManager(deps, loadStoryEntries());
 			deps.getCurrentLevel = () => 4;
