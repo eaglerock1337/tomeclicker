@@ -192,11 +192,17 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
 - **Next-level preview** (operator, 2026-12-13):
   - From L2, show the upgrades and categories the **next** level unlocks,
     greyed, with their level requirement, so players can see what's ahead.
-    Label (operator text): "Unlocks at Lv {level}", under the upgrade's
-    name.
+    Label (operator text): "Unlocks at level {level}", under the upgrade's
+    name (spelled out, operator 2026-12-13: it fits without wrapping).
   - A whole category that first appears at the next level shows as a
-    greyed header: its name and "Unlocks at Lv {level}", with no
+    greyed header: its name and "Unlocks at level {level}", with no
     description and no cards (operator, 2026-12-13).
+  - **One-level upgrades stay simple** (operator, 2026-12-13), in the
+    Antimatter Dimensions style: say what it does and what it costs, with no
+    stats block. Today the card already drops the level badge and the
+    "total"; the details panel still lists Effect, Cost and a Status row.
+    Proposed: drop the Status row (the button already says OWNED) and keep
+    description, effect and cost. Not built yet.
   - **Normal upgrades only.** Special upgrades (Discipline, Breakthrough,
     Settled Mind, Second Wind and later ones) stay hidden until they
     unlock, as surprises.
