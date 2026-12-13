@@ -914,10 +914,45 @@ day it adds about +0.1 per day.
 - **Magic stats are not required.** Intelligence and Wisdom come later,
   with the tomes or meditation, so they can't gate a retreat that happens
   before either exists.
-- **Open: the stat target.** Maxed means 25 (the L5 stat cap, 5 × level)
-  or 20. The operator leans toward 25, expecting adventure EXP to make the
-  grind easier, but could be swayed to 20 (2026-12-13). Measure time-to-retreat with the simulator when retreat is built, before
-  choosing.
+- **The stat target is the run's stat cap** (operator, 2026-12-13, resolving
+  the open question): 25 on the first run (5 × level 5). This is §1's
+  original "every stat at the run's stat cap" rule, so it carries to later
+  runs with no table: run 2 caps at level 6 with stats at 30, run 3 at 7
+  and 35, and so on up to 100 stats at level 20 in the endgame. The stat
+  cap stays 5 × level; the run's top level adds headroom like any other.
+- **Adventure carries the player there.** Adventure points (AP) unlock
+  upgrades that speed up stat growth, so 25 is reachable in reasonable
+  time. Studying alone can't: from L5 with every Act I study upgrade
+  maxed, the four stats need about 20M stat EXP, roughly 650 h at the Act
+  I rate (gamey-boi, 2026-12-13).
+- **Conflict to resolve in [0006](0006-combat-ap-equipment.md):** its "AP
+  earns stat EXP at 20–50× the Act I rate" was sized for a lower target.
+  A retreat about 3 h after L5 needs roughly 200× once AP upgrades are
+  counted. Either the AP rate and AP upgrades together reach that, or the
+  L5-to-retreat stretch is meant to be longer. The operator sets the
+  intended length; adventure's numbers follow.
+- No save changes: L5 saves with stats at 21–25 are already valid.
+- **Open: stat EXP past the cap.** Whether §3's overflow-to-KP counts stat
+  EXP earned beyond the cap. The operator isn't sure it still applies
+  (2026-12-13).
+
+### 27. Level 5 additions (operator, 2026-12-13)
+
+L5 adds no new training system (studying is meant to fade, per
+mechanical obsolescence). It adds two small things, neither needing a save
+change:
+
+- **Ready to Retreat**: a goal shown from L5. A checklist (Max level ✓,
+  Strength x/25, …) and a preview of the KP a retreat would give now. It
+  teaches what a retreat is before it's available. Prior art: Grimoire's
+  retire preview, AD's milestone previews. It's the single next-goal cue
+  [0003](0003-ui-cue-vocabulary.md) allows.
+- **Second Wind** (name approved): a special upgrade bought with character
+  EXP that multiplies stat EXP from every source, adventure included. It
+  gives character EXP a use once levels stop. Rough shape from gamey-boi:
+  ×2 per level, about 3 levels, priced from around 10¹³ EXP; sized with the
+  simulator before shipping. Like other special upgrades it stays hidden
+  until it unlocks.
 
 ## Alternatives considered
 
