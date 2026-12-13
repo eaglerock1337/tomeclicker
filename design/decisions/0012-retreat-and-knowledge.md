@@ -1036,6 +1036,23 @@ simulator ([0014](0014-balance-simulator.md)) to check run lengths across retrea
   multipliers compound.
 - **The first retreat's stat target**: 25 or 20 (§26). Decided by the
   simulator's time-to-retreat once retreat is built.
+- **An effort gate for later retreats** (operator, 2026-12-13, for later
+  planning): beyond the level and stat requirements (§26), something like
+  EXP earned this run, or AP earned this run, that forces a set amount of
+  play before each retreat and scales up with every retreat. Staffy-boi's
+  first thoughts, not decided:
+  - Count what was earned this run, not the current balance: EXP is
+    spent, so a balance gate would punish buying upgrades.
+  - On early runs the level and stat requirements already force this much
+    play, so a second gate only does something once knowledge upgrades
+    make runs short. It works as a floor on run length.
+  - AP earned this run is the stronger choice: it makes every run include
+    adventure, which levels and stats alone don't guarantee.
+  - It conflicts with §19 (short runs push), since a rising floor takes
+    away the fast-retreat strategy. Option: the floor scales with retreat
+    count, and knowledge upgrades can lower it.
+  - Needs a saved per-run counter, which is a save change. The same
+    counter would serve §3's overflow (EXP earned past the cap).
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
