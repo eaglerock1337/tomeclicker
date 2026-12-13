@@ -411,6 +411,21 @@ their own from attack, attack speed, defense and HP. The player picks the
 area and the run type, and adventure stays an idle action that runs
 alongside Practice clicking (OUTLINE).
 
+**Range and movesets** (operator, 2026-12-13, an idea to shape, not
+final):
+
+- **Every creature has a moveset of attacks**, each **short range or
+  long range**. Normal creatures have **2–3 attacks**; a boss can have
+  more (zone 5's Yeti has about 5, 0005 §5).
+- **Fights have a range posture.** The two sides move, and a creature
+  that is better at long range tries to keep its distance, while a
+  short-range one closes in. How the player's side picks its posture
+  (gear, stats, a setting) is open.
+- **Candidate range vocabulary:** the Tomes already tag attack spells
+  with a `subtype` of melee, short-range, long-range or area
+  (`tomes-2.0.yaml`, e.g. Tome 10 ch. 3–7). Reusing it for creature
+  attacks would let the Tome spells drop into the same combat later.
+
 _Pending gamey-boi:_
 
 - the combat formula (damage, attack speed → ticks, defense mitigation)
