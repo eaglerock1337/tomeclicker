@@ -1,3 +1,9 @@
+## [0.12.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.12.0...v0.12.1) (2026-12-13)
+
+### Bug Fixes
+
+- **settings:** make the colour theme picker apply and save the theme ([1cf32a5](https://github.com/eaglerock1337/tomeclicker/commit/1cf32a5cd45e2f7b54abdde5934e233c4d84b684))
+
 # [0.12.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.11.0...v0.12.0) (2026-12-13)
 
 ### Bug Fixes
