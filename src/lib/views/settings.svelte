@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download, Upload, TriangleAlert, CircleCheck, ChevronDown } from '@lucide/svelte';
+	import { Download, Upload, TriangleAlert, CircleCheck } from '@lucide/svelte';
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
@@ -30,10 +30,6 @@
 	// save management (0010) (operator, 2026-12-13).
 	const saveInfo = $derived(game.getSaveInfo());
 	const saveProblem = $derived(game.saveProblem);
-
-	// Collapsed unless something is wrong; the player can still toggle it either way
-	let detailsToggled = $state<boolean | null>(null);
-	const detailsOpen = $derived(detailsToggled ?? (!!saveProblem || !!game.lastSaveError));
 
 	// Game isn't reactive on its own, so poll the last-saved time while this page is open
 	let lastSavedAt = $state<number | null>(game.lastSavedAt);
@@ -357,14 +353,6 @@
 		<div class="settings-column">
 			<section class="settings-card export-card">
 				<h2>export save</h2>
-				<div class="save-info">
-					<div class="info-row">
-						<span class="label">Last saved:</span>
-						<span class="value">
-							{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString() : 'never'}
-						</span>
-					</div>
-				</div>
 				<p class="description">Download your save file to backup or transfer between devices.</p>
 				<button class="export-btn" onclick={exportSaveData}>
 					<Download size={20} /> Export Save
@@ -372,46 +360,34 @@
 			</section>
 
 			<section class="settings-card export-card">
-				<button
-					class="details-toggle"
-					aria-expanded={detailsOpen}
-					aria-controls="save-details"
-					onclick={() => (detailsToggled = !detailsOpen)}
-				>
-					<span>Save details</span>
-					<span class="chevron" class:open={detailsOpen}><ChevronDown size={20} /></span>
-				</button>
-				{#if detailsOpen}
-					<div id="save-details" class="details-body">
-						<div class="save-info stacked">
-							<div class="info-row">
-								<span class="label">Save version:</span>
-								<span class="value">{saveInfo.saveVersion}</span>
-							</div>
-							{#if game.lastSaveError}
-								<div class="info-row">
-									<span class="label">Last save failed:</span>
-									<span class="value">{game.lastSaveError}</span>
-								</div>
-							{/if}
-							<div class="info-row">
-								<span class="label">Saved:</span>
-								<span class="value">
-									{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
-								</span>
-							</div>
-							<div class="info-row">
-								<span class="label">Character:</span>
-								<span class="value">{game.name}</span>
-							</div>
-							<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
-							<div class="info-row">
-								<span class="label">Storage key:</span>
-								<span class="value">{saveInfo.liveKey}</span>
-							</div>
-						</div>
+				<h2>save details</h2>
+				<div class="save-info stacked">
+					<div class="info-row">
+						<span class="label">Save version:</span>
+						<span class="value">{saveInfo.saveVersion}</span>
 					</div>
-				{/if}
+					{#if game.lastSaveError}
+						<div class="info-row">
+							<span class="label">Last save failed:</span>
+							<span class="value">{game.lastSaveError}</span>
+						</div>
+					{/if}
+					<div class="info-row">
+						<span class="label">Saved:</span>
+						<span class="value">
+							{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
+						</span>
+					</div>
+					<div class="info-row">
+						<span class="label">Character:</span>
+						<span class="value">{game.name}</span>
+					</div>
+					<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
+					<div class="info-row">
+						<span class="label">Storage key:</span>
+						<span class="value">{saveInfo.liveKey}</span>
+					</div>
+				</div>
 			</section>
 		</div>
 
@@ -609,37 +585,6 @@
 		text-align: right;
 		font-weight: 500;
 		word-break: break-word;
-	}
-
-	/* Save details toggle: a full-width header button */
-	.details-toggle {
-		justify-content: space-between;
-		margin-top: 0;
-		background-color: transparent;
-		color: var(--text);
-		border-color: transparent;
-		padding: 0;
-		font-size: 1.2rem;
-		font-family: Lato, sans-serif;
-		font-weight: 300;
-	}
-
-	.details-toggle:focus-visible {
-		outline: 2px solid var(--blue);
-		outline-offset: 2px;
-	}
-
-	.chevron {
-		display: inline-flex;
-		transition: transform 0.2s ease;
-	}
-
-	.chevron.open {
-		transform: rotate(180deg);
-	}
-
-	.details-body {
-		margin-top: 1rem;
 	}
 
 	/* Import/Danger cards in right column */
