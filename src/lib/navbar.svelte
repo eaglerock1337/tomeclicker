@@ -370,7 +370,7 @@
 		{#if leftId}
 			<button
 				class="edge-cue left {leftCue}"
-				aria-label="Scroll to {leftId}, which needs a look"
+				aria-label="scroll to {leftId}, which needs a look"
 				onclick={() => revealButton(leftId)}
 			>
 				<ChevronLeft size={18} aria-hidden="true" />
@@ -379,7 +379,7 @@
 		{#if rightId}
 			<button
 				class="edge-cue right {rightCue}"
-				aria-label="Scroll to {rightId}, which needs a look"
+				aria-label="scroll to {rightId}, which needs a look"
 				onclick={() => revealButton(rightId)}
 			>
 				<ChevronRight size={18} aria-hidden="true" />
