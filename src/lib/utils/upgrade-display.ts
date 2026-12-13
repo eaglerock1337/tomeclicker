@@ -166,3 +166,80 @@ export function getLevelCardState(atCap: boolean, canLevelUp: boolean): LevelCar
 	if (atCap) return 'capped';
 	return canLevelUp ? 'affordable' : 'unaffordable';
 }
+
+/** The slice of an upgrade the next-level preview needs. */
+export interface PreviewableUpgrade {
+	id: string;
+	name: string;
+	category: string;
+	minLevel?: number;
+}
+
+export interface PreviewCategory {
+	category: string;
+	level: number;
+}
+
+/**
+ * The level whose unlocks to preview, or null: below `startLevel` there is no
+ * preview, and at the cap there is no next level (design 0002, round 3).
+ */
+export function getPreviewLevel(level: number, cap: number, startLevel: number): number | null {
+	if (level < startLevel || level >= cap) return null;
+	return level + 1;
+}
+
+/** Whether `category` already has an upgrade the player can see at `level`. */
+function isCategoryVisible(
+	upgrades: readonly PreviewableUpgrade[],
+	category: string,
+	level: number
+) {
+	return upgrades.some((u) => u.category === category && (u.minLevel ?? 0) <= level);
+}
+
+/**
+ * Normal upgrades the next level unlocks inside a category that is already
+ * visible. Special upgrades are never previewed, and only the next level counts,
+ * so the staggered unlocks still drip in.
+ */
+export function getPreviewUpgrades<T extends PreviewableUpgrade>(
+	upgrades: readonly T[],
+	level: number,
+	cap: number,
+	startLevel: number
+): T[] {
+	const next = getPreviewLevel(level, cap, startLevel);
+	if (next === null) return [];
+	return upgrades.filter(
+		(u) =>
+			u.category !== 'special' &&
+			u.minLevel === next &&
+			isCategoryVisible(upgrades, u.category, level)
+	);
+}
+
+/** Normal categories whose first upgrade arrives at the next level, in first-seen order. */
+export function getPreviewCategories(
+	upgrades: readonly PreviewableUpgrade[],
+	level: number,
+	cap: number,
+	startLevel: number
+): PreviewCategory[] {
+	const next = getPreviewLevel(level, cap, startLevel);
+	if (next === null) return [];
+	const found: PreviewCategory[] = [];
+	for (const u of upgrades) {
+		if (u.category === 'special' || u.minLevel !== next) continue;
+		if (found.some((c) => c.category === u.category)) continue;
+		if (!isCategoryVisible(upgrades, u.category, level)) {
+			found.push({ category: u.category, level: next });
+		}
+	}
+	return found;
+}
+
+/** Label under a previewed upgrade or category name. */
+export function getUnlockLabel(level: number): string {
+	return `Unlocks at Lv ${level}`;
+}

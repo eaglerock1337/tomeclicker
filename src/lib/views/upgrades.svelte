@@ -6,7 +6,7 @@
 	import { formatCompact } from '#lib/utils/format.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import { Lock } from '@lucide/svelte';
-	import { LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
+	import { LEVEL_POWER_MULTIPLIER, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL } from '#lib/constants/game.ts';
 	import {
 		getLevelLabel,
 		getPerLevelLabel,
@@ -17,7 +17,10 @@
 		isCategoryExpanded,
 		toggleCollapsed,
 		MAX_LEVEL_LABEL,
-		getLevelCardState
+		getLevelCardState,
+		getPreviewUpgrades,
+		getPreviewCategories,
+		getUnlockLabel
 	} from '#lib/utils/upgrade-display.ts';
 
 	interface Props {
@@ -225,6 +228,14 @@
 			.filter((u) => !isHiddenAsOwned(u, config.showOwned))
 	);
 
+	// Next level's greyed look-ahead: normal upgrades only, none at the cap (design 0002 round 3)
+	const previewUpgrades = $derived(
+		getPreviewUpgrades(Object.values(game.upgrades), game.level, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL)
+	);
+	const previewCategories = $derived(
+		getPreviewCategories(Object.values(game.upgrades), game.level, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL)
+	);
+
 	// Persist the categories the player collapsed: anything not in the set is expanded,
 	// so newly unlocked categories arrive open (operator, 2026-12-12)
 	const COLLAPSED_KEY = 'tomeclicker-upgrade-collapsed';
@@ -329,6 +340,16 @@
 				tap for details
 			</button>
 		{/if}
+	</div>
+{/snippet}
+
+{#snippet previewCard(name: string, level: number)}
+	<!-- Not a button: nothing to buy or select, just a look ahead -->
+	<div class="card preview">
+		<div class="preview-body">
+			<span class="upgrade-name">{name}</span>
+			<span class="preview-label">{getUnlockLabel(level)}</span>
+		</div>
 	</div>
 {/snippet}
 
@@ -500,10 +521,25 @@
 								{#each shownUpgrades as upgrade (upgrade.id)}
 									{@render card(upgradeCard(upgrade))}
 								{/each}
+								{#each previewUpgrades.filter((u) => u.category === category) as upgrade (upgrade.id)}
+									{@render previewCard(upgrade.name, upgrade.minLevel ?? 0)}
+								{/each}
 							</div>
 						{/if}
 					</div>
 				{/if}
+			{/each}
+
+			<!-- A category that first appears at the next level: header only, no cards -->
+			{#each previewCategories as preview (preview.category)}
+				<div class="category-section locked preview-category">
+					<div class="category-header">
+						<div class="category-info">
+							<div class="category-name">{getCategoryDisplayName(preview.category)}</div>
+							<div class="lock-reason">{getUnlockLabel(preview.level)}</div>
+						</div>
+					</div>
+				</div>
 			{/each}
 		</div>
 	</div>
@@ -749,6 +785,37 @@
 	.capped-badge {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+
+	/* Next-level preview: greyed and inert, no green, no pulse (0003) */
+	.card.preview {
+		border-style: dashed;
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	.preview-body {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 0.25rem;
+		padding: 0.5rem 0.55rem;
+		font-family:
+			JetBrains Mono,
+			monospace;
+		font-weight: 300;
+	}
+
+	.preview-label {
+		font-size: 0.7em;
+		opacity: 0.8;
+	}
+
+	.preview-category {
+		border-style: dashed;
+		opacity: 0.6;
 	}
 
 	.card.selected {
