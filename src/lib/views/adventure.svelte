@@ -236,15 +236,24 @@
 		text-align: center;
 	}
 
+	/* The grid follows its own width, not the viewport's: stacked on phones,
+	   two columns once a box has room for its label and value (operator, 2026-12-13) */
 	.requirements-section {
 		margin-top: 1rem;
+		container-type: inline-size;
 	}
 
 	.requirements-grid {
 		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.75rem;
 		margin-bottom: 1rem;
+	}
+
+	@container (min-width: 30rem) {
+		.requirements-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.identity-requirement {
@@ -393,10 +402,6 @@
 
 	/* Mobile optimizations */
 	@media (max-width: 768px) {
-		.requirements-grid {
-			grid-template-columns: 1fr;
-		}
-
 		.locked-content {
 			padding: 1rem;
 		}

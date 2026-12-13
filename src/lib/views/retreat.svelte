@@ -36,34 +36,38 @@
 	</p>
 
 	<h2>Requirements</h2>
-	<!-- Same look as the adventure unlock's requirements (operator, 2026-12-13) -->
-	<div class="requirements-grid">
-		{#each requirements as req, i (req.label)}
-			<div class="requirement-item" class:met={req.met} class:wide={i === 0}>
-				<span class="requirement-label">{req.label}:</span>
-				<span class="requirement-value">
-					{req.current} / {req.required}
-					{#if req.met}✓{/if}
-				</span>
-				<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>
-			</div>
-		{/each}
+	<!-- Same colours as the adventure unlock's requirements (operator, 2026-12-13) -->
+	<div class="requirements">
+		<div class="requirements-grid">
+			{#each requirements as req, i (req.label)}
+				<div class="requirement-item" class:met={req.met} class:wide={i === 0}>
+					<span class="requirement-label">{req.label}:</span>
+					<span class="requirement-value">
+						{req.current} / {req.required}
+						{#if req.met}✓{/if}
+					</span>
+					<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>
+				</div>
+			{/each}
+		</div>
 	</div>
 
 	<h2>Rewards</h2>
 	<div class="rewards">
-		{#each rewards as reward (reward.label)}
-			<div class="reward-item" class:placeholder={reward.placeholder}>
-				<span class="requirement-label">{reward.label}:</span>
-				<span class="requirement-value">{reward.value}</span>
-			</div>
-		{/each}
+		<div class="rewards-grid">
+			{#each rewards as reward (reward.label)}
+				<div class="reward-item" class:placeholder={reward.placeholder}>
+					<span class="requirement-label">{reward.label}:</span>
+					<span class="requirement-value">{reward.value}</span>
+				</div>
+			{/each}
+		</div>
 	</div>
 	<!-- Operator's wording (2026-12-13); the numbers are still in flux (0012) -->
-	<p class="kp-blurb">
-		Knowledge points (KP) can be spent to unlock powerful new upgrades. Your lifetime KP also gives
-		a passive bonus to EXP gain.
-	</p>
+	<div class="kp-blurb">
+		<p>Knowledge points (KP) can be spent to unlock powerful new upgrades.</p>
+		<p>Your lifetime KP also gives a passive bonus to EXP gain.</p>
+	</div>
 
 	<div class="retreat-action">
 		<button class="retreat-btn" disabled>Retreat</button>
@@ -86,12 +90,24 @@
 		margin: 0 0 0.75rem;
 	}
 
+	/* The grid follows its own width, not the viewport's: stacked on phones,
+	   two columns once a box has room for its label and value (operator, 2026-12-13) */
+	.requirements {
+		container-type: inline-size;
+		margin: 0 0 2rem;
+	}
+
 	.requirements-grid {
 		display: grid;
-		/* minmax(0, …): the nowrap values mustn't push the grid past a phone's edge */
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.75rem;
-		margin: 0 0 2rem;
+	}
+
+	@container (min-width: 30rem) {
+		.requirements-grid {
+			/* minmax(0, …): the nowrap values mustn't push the grid past its edge */
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	/* Max level spans the row, like adventure's identity requirement */
@@ -136,12 +152,24 @@
 		color: var(--green);
 	}
 
-	/* Rewards: same boxes as the requirements, one per row, never green (nothing to act on) */
+	/* Rewards: same boxes as the requirements, never green (nothing to act on) */
+	/* Same snapping as the requirements: stacked on phones, 2×2 when wide
+	   (operator, 2026-12-13). Real rewards fill the top row, KP the bottom. */
 	.rewards {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		container-type: inline-size;
 		margin: 0 0 1rem;
+	}
+
+	.rewards-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	@container (min-width: 30rem) {
+		.rewards-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.kp-blurb {
@@ -150,6 +178,10 @@
 		line-height: 1.5;
 		opacity: 0.85;
 		margin: 0 0 2rem;
+	}
+
+	.kp-blurb p {
+		margin: 0 0 0.5rem;
 	}
 
 	.reward-item {
