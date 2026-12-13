@@ -88,6 +88,15 @@ that page-based help misses.
 Each topic gets a "must cover" checklist. The operator writes it in his voice
 and adds jokes freely, as long as every item on its list is still there.
 
+**Shipped (operator, 2026-12-13):** Act I's intro plus Practice, Upgrades,
+Special upgrades, Leveling up, Library, Stats and training, Adventure, and
+Max level and retreating (new). The live list is `src/lib/data/notes.yaml`.
+The operator cut **How the numbers stack**, **Reading the signs** (he wants
+the visual cues to speak for themselves) and **Your name and the Journal**.
+**Saving** waits for save management ([0010](0010-profiles-and-backups.md)).
+Combat and AP topics come with adventure. The list below is the original
+plan, kept for its must-cover items.
+
 1. **Practice** (there when Notes opens)
    - A press earns EXP. EXP shows in the header, and lifetime EXP unlocks things.
    - Crits: a chance to hit for extra (crit chance, crit damage).
@@ -232,4 +241,4 @@ no save is touched.
 - Resolved (operator, 2026-12-12): the saving topic unlocks with Settings;
   the framing is notes to yourself, mechanics only (the Journal keeps the
   story).
-- The saving topic's name (the operator's).
+- The saving topic's name (the operator's), once save management lands.
