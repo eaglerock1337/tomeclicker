@@ -19,6 +19,8 @@ import {
 	BASE_CRIT_DAMAGE,
 	STAT_EXP_BASE,
 	STAT_EXP_GROWTH,
+	STAT_EXP_ROUNDING,
+	RUMINATE_MIN_DURATION,
 	STAT_STUDYING_COST_BASE,
 	STAT_STUDYING_COST_EXPONENT,
 	STAT_LEVELS_PER_CHARACTER_LEVEL,
@@ -226,7 +228,7 @@ export function calculateRuminateSpeedMultiplier(upgrades: { [key: string]: Upgr
 			// Convert seconds reduction to speed multiplier
 			const secondsReduced = upgrade.effectValue * upgrade.currentLevel; // 0.1s * level
 			const baseDuration = RUMINATE_BASE_DURATION / 1000;
-			const newDuration = Math.max(0.1, baseDuration - secondsReduced); // Min 0.1 second
+			const newDuration = Math.max(RUMINATE_MIN_DURATION / 1000, baseDuration - secondsReduced);
 			multiplier *= baseDuration / newDuration; // Speed multiplier (higher = faster)
 		}
 	}
@@ -251,7 +253,7 @@ export function calculateRuminateSpeedMultiplier(upgrades: { [key: string]: Upgr
  * calculateStatExpRequired(10) // 5,830 (Level 10 → 11)
  */
 export function calculateStatExpRequired(currentStatLevel: number): number {
-	// Special case: Level 0 → 1 requires 100 EXP to unlock
+	// Level 0 → 1 costs the curve's base (expBase in balance.yaml), unrounded
 	if (currentStatLevel === 0) {
 		return STAT_EXP_BASE;
 	}
@@ -259,8 +261,7 @@ export function calculateStatExpRequired(currentStatLevel: number): number {
 	// Level 1+: Exponential scaling with base 1.5
 	// Level 1 → 2: 150, Level 2 → 3: 225, Level 3 → 4: 340, etc.
 	const rawCost = STAT_EXP_BASE * Math.pow(STAT_EXP_GROWTH, currentStatLevel);
-	// Round to nearest 5 as specified in design document
-	return Math.round(rawCost / 5) * 5;
+	return Math.round(rawCost / STAT_EXP_ROUNDING) * STAT_EXP_ROUNDING;
 }
 
 /**
@@ -366,7 +367,7 @@ export function calculateStudyingCritChance(upgrades: { [key: string]: Upgrade }
 		}
 	}
 
-	return Math.min(CRIT_CHANCE_CAP, critChance); // Cap at 25%
+	return Math.min(CRIT_CHANCE_CAP, critChance);
 }
 
 /**
@@ -395,7 +396,7 @@ export function calculateClickCritChance(upgrades: { [key: string]: Upgrade }): 
 		}
 	}
 
-	return Math.min(CRIT_CHANCE_CAP, critChance); // Cap at 25%
+	return Math.min(CRIT_CHANCE_CAP, critChance);
 }
 
 /**
@@ -415,7 +416,7 @@ export function calculateClickCritChance(upgrades: { [key: string]: Upgrade }): 
  * })
  */
 export function calculateClickCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE; // Base 50% bonus (1.5x damage)
+	let critDamage = BASE_CRIT_DAMAGE;
 
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'clickCritDamage') {
@@ -424,7 +425,7 @@ export function calculateClickCritDamage(upgrades: { [key: string]: Upgrade }): 
 		}
 	}
 
-	return Math.min(CRIT_DAMAGE_CAP, critDamage); // Cap at 150% bonus (2.5x damage)
+	return Math.min(CRIT_DAMAGE_CAP, critDamage);
 }
 
 /**
@@ -453,7 +454,7 @@ export function calculateRuminateCritChance(upgrades: { [key: string]: Upgrade }
 		}
 	}
 
-	return Math.min(CRIT_CHANCE_CAP, critChance); // Cap at 25%
+	return Math.min(CRIT_CHANCE_CAP, critChance);
 }
 
 /**
@@ -473,7 +474,7 @@ export function calculateRuminateCritChance(upgrades: { [key: string]: Upgrade }
  * })
  */
 export function calculateRuminateCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE; // Base 50% bonus (1.5x EXP)
+	let critDamage = BASE_CRIT_DAMAGE;
 
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'researchCritDamage') {
@@ -482,7 +483,7 @@ export function calculateRuminateCritDamage(upgrades: { [key: string]: Upgrade }
 		}
 	}
 
-	return Math.min(CRIT_DAMAGE_CAP, critDamage); // Cap at 150% bonus (2.5x EXP)
+	return Math.min(CRIT_DAMAGE_CAP, critDamage);
 }
 
 /**
@@ -502,7 +503,7 @@ export function calculateRuminateCritDamage(upgrades: { [key: string]: Upgrade }
  * })
  */
 export function calculateStudyingCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE; // Base 50% bonus (1.5x stat EXP)
+	let critDamage = BASE_CRIT_DAMAGE;
 
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'studyingCritDamage') {
@@ -511,7 +512,7 @@ export function calculateStudyingCritDamage(upgrades: { [key: string]: Upgrade }
 		}
 	}
 
-	return Math.min(CRIT_DAMAGE_CAP, critDamage); // Cap at 150% bonus (2.5x stat EXP)
+	return Math.min(CRIT_DAMAGE_CAP, critDamage);
 }
 
 /**

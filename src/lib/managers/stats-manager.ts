@@ -181,7 +181,9 @@ export class StatsManager {
 		_stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
 	): number {
 		if (!this.deps?.getCharacterLevel) {
-			return 100; // Fallback for when no character level dependency
+			// Not a balance value: only managers built without a Game (unit tests)
+			// get here, and they want stats effectively uncapped.
+			return 100;
 		}
 		return calculateMaxStatLevel(this.deps.getCharacterLevel());
 	}
