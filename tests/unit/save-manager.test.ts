@@ -17,7 +17,6 @@ class SaveManagerBuilder {
 		exp: 100,
 		lifetimeExp: 100,
 		level: 1,
-		clickMultiplier: 1.0,
 		critChance: 0.0,
 		critDamage: 1.5,
 		studyingCritChance: 0.0,
@@ -38,13 +37,14 @@ class SaveManagerBuilder {
 		},
 		studyingActions: {},
 		meditationActions: {},
-		idleExpRate: 0,
 		adventureModeUnlocked: false,
 		adventureUnlockAttempted: false,
 		meditationUnlocked: false,
 		nameChangeUnlocked: false,
 		nameChanged: false,
-		story: { entryStates: [] }
+		story: { entryStates: [] },
+		playTimeMs: 0,
+		seenNotes: []
 	};
 
 	private storage: StorageBackend = new MemoryStorage();
@@ -131,7 +131,7 @@ describe('SaveManager', () => {
 			expect(saveString).toBeDefined();
 
 			const parsed = JSON.parse(saveString);
-			expect(parsed.saveVersion).toBe('1.0');
+			expect(parsed.saveVersion).toBe('2.0');
 			expect(parsed.version).toBeUndefined();
 			expect(parsed.timestamp).toBeGreaterThan(0);
 			expect(parsed.gameState.name).toBe('Alice');

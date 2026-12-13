@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
 	UpgradeManager,
-	type UpgradeManagerDependencies,
-	type Upgrade
+	type UpgradeManagerDependencies
 } from '../../src/lib/managers/upgrade-manager';
 
 /**
@@ -325,53 +324,19 @@ describe('UpgradeManager', () => {
 	});
 
 	describe('Migration', () => {
-		it('should migrate upgrades and preserve levels', () => {
-			const savedUpgrades: { [key: string]: Upgrade } = {
-				'click-power': {
-					id: 'click-power',
-					name: 'Old Name',
-					description: 'Old description',
-					effect: 'Old effect',
-					baseCost: 999, // Old balance
-					costMultiplier: 2.0,
-					maxLevel: 50,
-					currentLevel: 25, // Progress to preserve
-					effectType: 'clickMultiplier',
-					effectValue: 2.0,
-					minLevel: 1,
-					category: 'click'
-				}
-			};
-
-			manager.migrateUpgrades(savedUpgrades);
+		it('should restore saved levels onto the current definitions', () => {
+			manager.migrateUpgrades({ 'click-power': 25 });
 
 			const upgrade = manager.getUpgrade('click-power');
 			expect(upgrade?.currentLevel).toBe(25); // Preserved from save
-			expect(upgrade?.name).toBe('Click Power'); // Updated to new definition
-			expect(upgrade?.baseCost).toBe(50); // Updated to new balance
-			expect(upgrade?.maxLevel).toBe(50); // Updated to new balance
+			expect(upgrade?.name).toBe('Click Power'); // Definition comes from config
+			expect(upgrade?.baseCost).toBe(50); // Balance comes from config, not the save
+			expect(upgrade?.maxLevel).toBe(50);
 		});
 
 		it('should add new upgrades during migration', () => {
-			const savedUpgrades: { [key: string]: Upgrade } = {
-				'click-power': {
-					id: 'click-power',
-					name: 'Click Power',
-					description: 'Desc',
-					effect: 'Effect',
-					baseCost: 100,
-					costMultiplier: 1.5,
-					maxLevel: 50,
-					currentLevel: 10,
-					effectType: 'clickMultiplier',
-					effectValue: 1.0,
-					minLevel: 2,
-					category: 'click'
-				}
-				// Note: saved game doesn't have 'critical-clicks' yet
-			};
-
-			manager.migrateUpgrades(savedUpgrades);
+			// Note: saved game doesn't have 'critical-clicks' yet
+			manager.migrateUpgrades({ 'click-power': 10 });
 
 			const upgrades = manager.getUpgrades();
 			expect(upgrades['click-power'].currentLevel).toBe(10); // Preserved
@@ -388,20 +353,23 @@ describe('UpgradeManager', () => {
 			expect(upgrades['discipline'].currentLevel).toBe(0);
 		});
 
-		it('should preserve all upgrade levels during migration', () => {
-			const savedUpgrades = manager.getUpgrades();
+		it('should ignore saved ids the game no longer has', () => {
+			manager.migrateUpgrades({ 'click-power': 3, 'long-gone': 9 });
+			expect(manager.getUpgrade('long-gone')).toBeUndefined();
+			expect(manager.getUpgrade('click-power')?.currentLevel).toBe(3);
+		});
 
-			// Set some levels
-			savedUpgrades['click-power'].currentLevel = 15;
-			savedUpgrades['critical-clicks'].currentLevel = 8;
-			savedUpgrades['discipline'].currentLevel = 2;
+		it('should round-trip levels through serialize', () => {
+			manager.migrateUpgrades({ 'click-power': 15, 'critical-clicks': 8, discipline: 2 });
+			const saved = manager.serialize();
+			expect(saved).toEqual({ 'click-power': 15, 'critical-clicks': 8, discipline: 2 });
 
-			manager.migrateUpgrades(savedUpgrades);
+			manager.migrateUpgrades(saved);
+			expect(manager.serialize()).toEqual(saved);
+		});
 
-			const upgrades = manager.getUpgrades();
-			expect(upgrades['click-power'].currentLevel).toBe(15);
-			expect(upgrades['critical-clicks'].currentLevel).toBe(8);
-			expect(upgrades['discipline'].currentLevel).toBe(2);
+		it('should leave unowned upgrades out of the save', () => {
+			expect(manager.serialize()).toEqual({});
 		});
 	});
 

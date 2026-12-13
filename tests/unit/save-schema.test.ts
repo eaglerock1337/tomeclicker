@@ -32,7 +32,6 @@ describe('save schema (0009 §1)', () => {
 			    "exp",
 			    "lifetimeExp",
 			    "level",
-			    "clickMultiplier",
 			    "critChance",
 			    "critDamage",
 			    "studyingCritChance",
@@ -40,15 +39,16 @@ describe('save schema (0009 §1)', () => {
 			    "stats",
 			    "studyingActions",
 			    "meditationActions",
-			    "idleExpRate",
 			    "adventureModeUnlocked",
 			    "adventureUnlockAttempted",
 			    "meditationUnlocked",
 			    "nameChangeUnlocked",
 			    "nameChanged",
 			    "story",
+			    "playTimeMs",
+			    "seenNotes",
 			  ],
-			  "saveVersion": "1.0",
+			  "saveVersion": "2.0",
 			}
 		`);
 	});
