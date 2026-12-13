@@ -61,7 +61,8 @@ Left: the save tidy-up, a small PR.
 
 - [x] Settings: the save card shows only the last-saved time and
       Export/Import. A "Save details" toggle, which opens on its own if a
-      save failed, shows the save version, saved time and name. Migration
+      save failed, shows the save version, saved time, character name and save (its
+      storage key). Migration
       history and storage keys stay hidden until real save management
       (0010) (operator, 2026-12-13).
 - [x] Guard against two open tabs: only one tab autosaves, and the other

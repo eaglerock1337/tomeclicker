@@ -401,8 +401,13 @@
 								</span>
 							</div>
 							<div class="info-row">
-								<span class="label">Name:</span>
+								<span class="label">Character:</span>
 								<span class="value">{game.name}</span>
+							</div>
+							<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
+							<div class="info-row">
+								<span class="label">Save:</span>
+								<span class="value">{saveInfo.liveKey}</span>
 							</div>
 						</div>
 					</div>
