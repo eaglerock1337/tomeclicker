@@ -1146,6 +1146,9 @@ export class Game {
 		if (!this.canLevelUp()) return false;
 		this.exp -= this.getLevelUpCost();
 		this.level++;
+		// Click value includes the level power, so it must follow the new level
+		// at once, not at the next upgrade purchase or load.
+		this.recalculateClickMultiplier();
 
 		// Check for story entries that may have unlocked
 		this.storyManager.checkForNewUnlocks();
