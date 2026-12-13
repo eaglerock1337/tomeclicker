@@ -59,6 +59,12 @@
 		game.nameChangeUnlocked && !game.nameChanged && !game.adventureModeUnlocked
 	);
 
+	// Adventure unlock clicked, but it waits on a name: yellow, progress has stalled
+	// (operator, 2026-12-13, 0003). The Settings badge is the green "act here".
+	const isAdventureWaitingOnName = $derived(
+		game.adventureUnlockAttempted && !game.nameChanged && !game.adventureModeUnlocked
+	);
+
 	// Check if adventure is ready to progress (green badge)
 	// Ready when stats are met but adventure is not yet unlocked
 	const isAdventureReadyToProgress = $derived(
@@ -179,7 +185,12 @@
 					class:pulse={pulsingGoal === 'adventure'}
 					onclick={() => goTo('adventure')}
 				>
-					<p class:green={game.menu !== 'adventure' && isAdventureReadyToProgress}>
+					<p
+						class:green={game.menu !== 'adventure' &&
+							isAdventureReadyToProgress &&
+							!isAdventureWaitingOnName}
+						class:yellow={game.menu !== 'adventure' && isAdventureWaitingOnName}
+					>
 						<Compass size={24} />
 					</p>
 				</button>
@@ -409,6 +420,11 @@
 		transition:
 			color 1s cubic-bezier(0, 0.5, 0, 1),
 			background-color 1s cubic-bezier(0, 0.5, 0, 1);
+	}
+
+	.yellow {
+		color: var(--yellow);
+		font-weight: 700;
 	}
 
 	.notification-badge {
