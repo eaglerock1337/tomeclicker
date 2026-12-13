@@ -152,6 +152,20 @@ What changed in this session's design (0012 §17–18):
   meditations added later.
 - **Each meditation improves a different part of the game.**
 
+### 8. Operator direction (2026-12-13): unlock and the first meditations
+
+- **Meditation unlocks at the first or the second retreat**, not at L5
+  (L5 adds the Retreat page and Second Wind instead, 0012 §27). Which of
+  the two is still open. §7's "probably the second retreat" stands until
+  it's decided.
+- **The unlock opens a few basic meditations:**
+  - **Disassociate**, for offline time (§7)
+  - meditations that boost a style of play: **click** (active),
+    **passive** (idle), and the different skill types (studying, stat
+    training, adventure)
+- This matches §7's "each meditation improves a different part of the
+  game" and its categories from the start.
+
 ## Alternatives considered
 
 | Option                                            | Pros                          | Cons                                             | Why not                                        |
