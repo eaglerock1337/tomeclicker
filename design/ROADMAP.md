@@ -77,7 +77,7 @@ notes to himself on how each system works: dry, wry and useful.
 - [ ] Upgrades unlocked at the cap, to carry the player into the first retreat. Not Meditation: it stays at the second retreat, per OUTLINE's focus page and [0013](decisions/0013-meditation.md) §7 (operator, 2026-12-13)
 - [x] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Shipped in 0.10.0 with the 2.0 save migration; the operator checked it with a real save
 - [x] Sim: share of time an upgrade is affordable (0015 decision 6)
-- [ ] Preview of the next level's unlocks (operator, 2026-12-13): from L2, show the upgrades and categories the next level unlocks, greyed, with their level requirement ("Unlocks at Lv 3"), so players can see what's ahead. Next level only, so the staggered unlocks still drip in. A quiet look, not a cue ([0003](decisions/0003-ui-cue-vocabulary.md): green means "act now", one next-goal cue at a time). No save change
+- [ ] Preview of the next level's unlocks (operator, 2026-12-13): from L2, show the upgrades and categories the next level unlocks, greyed, with their level requirement ("Unlocks at Lv 3"), so players can see what's ahead. Normal upgrades only: special upgrades (Discipline, Breakthrough, Settled Mind, and later ones such as Second Wind) stay hidden until they unlock, as surprises (operator, 2026-12-13). Next level only, so the staggered unlocks still drip in. A quiet look, not a cue ([0003](decisions/0003-ui-cue-vocabulary.md): green means "act now", one next-goal cue at a time). No save change
 
 ### 4. Adventure
 
