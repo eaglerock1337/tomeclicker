@@ -134,7 +134,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   (§8a). Once the player is strong enough, they can **farm the bosses**
   for them.
 - Drop tables live in YAML with the zone and enemy data (hard rule 3).
-- **Every creature has an item, and a run's drop follows who you fought**
+- **Every creature has its items (two per regular enemy, §8a), and a
+  run's drop follows who you fought**
   (operator, 2026-12-13). A completed run's drop is drawn in proportion
   to the enemies in it: if 6 of the run's 12 were one creature, its item
   has a 50% share of the drop. **Every completed run drops exactly one
@@ -199,8 +200,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   is a **list of every item found**, each with its level and ceiling. The
   player picks what to equip from it. A duplicate drop raises the ceiling.
 - No loot filters, no "inventory full", no trash.
-- **Equipment slots**: head, chest, legs, feet, weapon, offhand, plus
-  **1 amulet and 1 ring** to start.
+- **Equipment slots** (operator, 2026-12-13, adding gauntlets): **5
+  armor slots** (helm, gauntlets, breastplate, legs, boots), **weapon**
+  and **offhand**, plus **1 amulet and 1 ring** to start.
 - **More jewelry slots unlock over time**, up to about **10–12 rings** and
   **3–4 amulets**. **Achievements unlock the extra slots** (operator),
   which gates when each one arrives. **Deferred**: extra slots aren't
@@ -278,23 +280,33 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   - **Purpose:** a fresh character at the adventure unlock (every
     physical stat at 5, `balance.yaml` `adventureRequirement`) can beat
     one or two enemies but not finish a run, so they keep training.
-  - The operator's starting figure is **5–6 enemies** per zone pool. That
-    is close to 0007 §3's assumption of 6 per zone (60 adventure
-    records, +2% each), so round 6's +0.8% per record no longer applies.
-  - **Open, for gamey-boi and the sim:** the pool size per zone and the
-    weight table per area.
+  - The pool holds the zone's **5 regular enemies** (gear set below).
+    With the two bosses that is 7 bestiary records per zone, 70 across
+    adventure. **The bestiary keeps +2% per record** (operator,
+    2026-12-13), and its cap is whatever that gives, about ×6.2 under
+    0007 §3's formula, not a ×5.7 target.
+  - **Open, for gamey-boi and the sim:** the weight table per area.
 - **5 areas per zone stays** (operator, 2026-12-13), 50 areas in all.
   The 5th area holds the zone boss.
 - **Each zone is one gear set** (operator, 2026-12-13, replacing the
   same day's "pair shares jewelry, stronger second boss"):
-  - **Each regular enemy in the zone drops one item**, and the zone's
-    enemies together drop the whole loadout set, weapons and armor. The
-    number of regular enemies is the number of set items. With §6's six
-    gear slots that is about 6 enemies per zone, in line with the 5–6
-    pool above and 0007 §3's 6 per zone.
+  - **5 regular enemies per zone, each dropping two items: one hand item
+    and one armor piece** (operator, 2026-12-13, replacing a same-day "10
+    enemies, one item each"). Across the 5 enemies the hand items are **3
+    weapons and 2 shields** (shields count as arm loadout), and the armor
+    pieces cover the **5 armor slots** (§6). So each zone is a set of 10.
+  - **A run's drop picks one of the enemy's two items at random**
+    (operator, 2026-12-13). The split is data: 50/50 to start, or one
+    group (hand items or armor) made rarer to balance, tuned with the
+    sim.
   - **Each zone has two bosses** (operator, 2026-12-13), and both drop
-    rare special items: one each of the zone's **two jewelry pieces**
-    (§7).
+    rare special items: the zone's **jewelry** (§7).
+    - **Zone boss: an amulet. Roaming boss: a ring.**
+    - **A rare third piece**, more powerful, can drop at a low chance
+      from either boss, so **3 jewelry pieces per zone**. It is a
+      long-term chase item: once leveled, its power rewards long play.
+      **Ring or amulet is open**, leaning ring, since more ring slots
+      unlock than amulet slots (§6).
     - **The zone boss** is the tougher one and sits at the end of area 5.
     - **The roaming boss** can turn up at random in any area, in place of
       any single fight, except the area-5 boss fight: the zone boss
