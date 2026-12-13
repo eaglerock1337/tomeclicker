@@ -74,7 +74,7 @@ export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
 			value: `${input.statCapAt(input.levelCap)} → ${input.statCapAt(nextCap)}`,
 			placeholder: false
 		},
-		{ label: 'Knowledge points', value: '+?', placeholder: true },
-		{ label: 'Lifetime KP', value: '?', placeholder: true }
+		{ label: 'Knowledge points', value: '0 → 2', placeholder: true },
+		{ label: 'Lifetime KP', value: '0 → 2', placeholder: true }
 	];
 }
