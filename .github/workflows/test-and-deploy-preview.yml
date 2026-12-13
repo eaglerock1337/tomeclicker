@@ -181,16 +181,22 @@ jobs:
         if: steps.recheck.outputs.proceed == 'true' && needs.gate.outputs.ref == 'main'
         run: npm run check && npm run test:run
 
-      - name: Set version to git SHA
+      # A PR checkout is GitHub's merge commit, whose SHA isn't on the branch.
+      # Show the PR's head commit instead, as GitHub does (main: HEAD).
+      - name: Set version SHA
         if: steps.recheck.outputs.proceed == 'true'
         id: version
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sha="${HEAD_SHA:-$(git rev-parse HEAD)}"
+          echo "sha_short=${sha:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Build for GitHub Pages
         if: steps.recheck.outputs.proceed == 'true'
         env:
           GITHUB_PAGES: 'true'
-          APP_VERSION: ${{ steps.version.outputs.sha_short }}
+          APP_SHA: ${{ steps.version.outputs.sha_short }}
         run: npm run build
 
       - name: Verify build output
