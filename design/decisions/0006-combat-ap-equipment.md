@@ -64,6 +64,10 @@ Facts from code (gamey-boi, 2026-12-12):
   `STAT_COST_MULTIPLIER` 1.5). Going 0→20 costs about 504× going 0→5.
 - **AP must earn stat EXP at roughly 20–50× the Act I training rate**, or
   run 1 stalls. This is the most important number in this doc.
+  **Revisit (2026-12-13):** the first retreat now needs stats at 25
+  ([0012](0012-retreat-and-knowledge.md) §26), which needs roughly 200×
+  (AP rate and AP upgrades together) for a retreat about 3 h after L5, or a
+  longer L5-to-retreat stretch. The operator sets the intended length.
 
 **Stat rules from OUTLINE stand** (operator, 2026-12-12):
 
