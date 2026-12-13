@@ -19,5 +19,5 @@ node_modules
 # Agent worktrees (Claude Code isolation)
 .claude/worktrees/
 
-# Perf harness output (perf/baseline.json is committed)
+# Perf harness output (perf/baselines/*.json are committed)
 /perf/latest.json
