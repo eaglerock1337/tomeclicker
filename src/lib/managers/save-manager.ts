@@ -292,9 +292,20 @@ export class SaveManager {
 	clearSave(): void {
 		this.storage.removeItem(SAVE_STORAGE_KEY);
 		// An older key left behind would be converted again on the next load and
-		// bring the pre-reset progress back
+		// bring the pre-reset progress back. But it may be the only original: if
+		// the copy was never written, write it now, and if that fails keep the key.
 		for (let major = 1; major < CURRENT_VERSION.major; major++) {
-			this.storage.removeItem(liveKey(major));
+			const key = liveKey(major);
+			try {
+				const raw = this.storage.getItem(key);
+				if (raw !== null) {
+					const copy = premigrationKey(major);
+					if (this.storage.getItem(copy) === null) this.storage.setItem(copy, raw);
+				}
+			} catch {
+				continue; // no safe copy, so the older save stays where it is
+			}
+			this.storage.removeItem(key);
 		}
 		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
 		this.problem = null;
@@ -305,8 +316,8 @@ export class SaveManager {
 	 * Auto-save current game state
 	 * Called periodically by game loop
 	 */
-	autoSave(): void {
-		this.saveToStorage();
+	autoSave(): SaveResult {
+		return this.saveToStorage();
 	}
 
 	/** Why the stored save was left alone, or null when saving is normal */

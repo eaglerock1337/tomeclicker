@@ -380,6 +380,12 @@
 						<span class="label">Save version:</span>
 						<span class="value">{saveInfo.saveVersion}</span>
 					</div>
+					{#if game.lastSaveError}
+						<div class="info-row">
+							<span class="label">Last save failed:</span>
+							<span class="value">{game.lastSaveError}</span>
+						</div>
+					{/if}
 					{#each saveInfo.migrations as migration, i (i)}
 						<div class="info-row">
 							<span class="label">Converted {migration.from} → {migration.to}:</span>
@@ -401,7 +407,9 @@
 					</div>
 					{#each saveInfo.legacySaves as legacy (legacy.key)}
 						<div class="info-row">
-							<span class="label key">{legacy.key} (older format, never written):</span>
+							<span class="label key">
+								{legacy.key} (older format; not read once a 2.0 save exists):
+							</span>
 							<span class="value">{legacy.exists ? 'present' : 'none'}</span>
 						</div>
 					{/each}
@@ -477,8 +485,8 @@
 					</p>
 				{/if}
 				<p>
-					Your settings and the kept pre-migration copies of old saves are not deleted, but tips
-					will show again.
+					Your settings are not deleted, and a copy of any older save is kept, but tips will show
+					again.
 				</p>
 				<p><strong>This action cannot be undone!</strong></p>
 				<div class="modal-buttons">
