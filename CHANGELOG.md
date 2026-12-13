@@ -1,3 +1,15 @@
+# [0.12.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.11.0...v0.12.0) (2026-12-13)
+
+### Bug Fixes
+
+- **adventure:** show the missing name in yellow with a red cross ([3175220](https://github.com/eaglerock1337/tomeclicker/commit/31752206adfaef8b7626047a08e9568d4d25b427))
+
+### Features
+
+- **notes:** add the notes page with act i text ([36a609d](https://github.com/eaglerock1337/tomeclicker/commit/36a609d580b330d6b66f7cf1fae2a2a93681ea33))
+- **notes:** show a new-note badge like the journal's ([ddb7845](https://github.com/eaglerock1337/tomeclicker/commit/ddb784570ec2332ad9fd067b8016deb262ff0a89))
+- **upgrades:** add second wind, the level 5 stat exp boost ([1aa2233](https://github.com/eaglerock1337/tomeclicker/commit/1aa223375c9a3dc39689591f2116fea9c7001dbf))
+
 # [0.11.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.3...v0.11.0) (2026-12-13)
 
 ### Bug Fixes
