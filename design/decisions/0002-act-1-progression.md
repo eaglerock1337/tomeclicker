@@ -184,6 +184,11 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
   entry about reaching one's peak. The detail is in
   [0012](0012-retreat-and-knowledge.md) §26–27. Meditation is not an L5
   unlock ([0013](0013-meditation.md) §8).
+- **The L5 journal entry** (`ch2-max-level`) sits in chapter 2 (Adventure)
+  with a plain level-5 trigger (operator, 2026-12-13). A player who reaches L5
+  before adventure sees chapter 2 open early with only this entry; the
+  chapter's title then nudges them toward adventure. The entry sorts after
+  `ch2-adventure-unlock`, so the usual player reads them in order.
 - **Next-level preview** (operator, 2026-12-13):
   - From L2, show the upgrades and categories the **next** level unlocks,
     greyed, with their level requirement ("Unlocks at Lv 3"), so players

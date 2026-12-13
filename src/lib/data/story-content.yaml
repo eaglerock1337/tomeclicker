@@ -75,6 +75,16 @@ chapters:
         text: 'My practice and study have paid off and I finally feel ready for adventure. I head out, ready to fight with nothing but my bare hands. My destiny awaits.'
         trigger:
           type: adventureUnlocked
+
+      # A plain level trigger on purpose (0002 round 3): a player who reaches L5
+      # before adventure sees chapter 2 open early with only this entry, which
+      # nudges them toward adventure. It sorts after ch2-adventure-unlock.
+      - id: ch2-max-level
+        text: 'I keep advancing and getting stronger, but am starting to feel my limits. Despite my body, however, my mind wants more. I keep going.'
+        trigger:
+          type: level
+          threshold: 5
+
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented
 
@@ -98,12 +108,6 @@ chapters:
 #       trigger:
 #         type: itemDuplicate
 #         count: 1
-#
-#     - id: ch2-max-level
-#       text: "You keep advancing and getting stronger, but are starting to feel your limits. Despite your body, however, your mind wants more. You keep going."
-#       trigger:
-#         type: maxLevelReached
-#         level: 4
 #
 #     - id: ch2-retreat-available
 #       text: "You're finally hitting roadblocks and can't seem to progress further. It's time to retreat for home, reflect on your adventures, and start fresh."
