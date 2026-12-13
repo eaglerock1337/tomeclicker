@@ -64,15 +64,15 @@ operator answered the open questions the same day.
 
 ### Cue vocabulary
 
-| Cue        | Meaning                                       | Examples                                                         |
-| ---------- | --------------------------------------------- | ---------------------------------------------------------------- |
-| **Green**  | You can act here                              | Upgrade affordable, training startable, adventure ready          |
-| **Blue**   | Something new to read                         | Unread journal, name-change opportunity, newly unlocked system   |
-| **Yellow** | Needs attention: progress has stalled         | Studying blocked, name change blocking the story                 |
-| **Red**    | Error or destructive                          | Hard reset, failed save import. Never a navigation cue           |
-| **Accent** | Next goal: where the game wants you to head   | Adventure before it is unlocked                                  |
-| **Pulse**  | A modifier, not a colour: "this just changed" | Applied to green, blue, yellow or accent when the state turns on |
-| Neutral    | You are here                                  | Current page: 3px bottom bar, full-contrast icon, `aria-current` |
+| Cue        | Meaning                                       | Examples                                                                       |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Green**  | You can act here                              | Upgrade affordable, training startable, adventure ready, name change available |
+| **Blue**   | Something new to read                         | Unread journal, newly unlocked system                                          |
+| **Yellow** | Needs attention: progress has stalled         | Studying blocked, name change blocking the story                               |
+| **Red**    | Error or destructive                          | Hard reset, failed save import. Never a navigation cue                         |
+| **Accent** | Next goal: where the game wants you to head   | Adventure before it is unlocked                                                |
+| **Pulse**  | A modifier, not a colour: "this just changed" | Applied to green, blue, yellow or accent when the state turns on               |
+| Neutral    | You are here                                  | Current page: 3px bottom bar, full-contrast icon, `aria-current`               |
 
 Rules:
 
@@ -198,6 +198,10 @@ needed.
 - **Hard reset** also resets the hints, so a fresh game re-teaches.
 - Settings gets a **"Show tips again"** button that resets the hints without
   touching the game.
+
+- **Name-change badge is green** (operator, 2026-12-13): setting your
+  name is something you can do, so its "!" badge on Settings is green, not
+  blue. It stays yellow once it blocks the story (after adventure unlocks).
 
 ## Alternatives considered
 
