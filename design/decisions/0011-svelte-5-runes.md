@@ -1,6 +1,6 @@
 # 0011: Svelte 5 runes migration, performance first
 
-- **Status**: Accepted (operator, 2026-12-12)
+- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12). The root page stays legacy until the tick-signal bridge (§4 step 1) lands: see ROADMAP § Later
 - **Date**: 2026-12-12
 - **Scope**: every `.svelte` file in `src/lib` and `src/routes`, a new
   reactivity bridge module, a Playwright performance harness. `src/lib/game.ts`

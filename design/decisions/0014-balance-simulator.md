@@ -1,6 +1,6 @@
 # 0014: Headless balance simulator
 
-- **Status**: Accepted (operator, 2026-12-12)
+- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12)
 - **Date**: 2026-12-12
 - **Scope**: a new `src/lib/sim/` module, `npm run sim`, `src/lib/game.ts`, `src/lib/views/practice.svelte`
   (click logic moves out), `src/lib/utils/calculations.ts`,

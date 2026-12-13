@@ -1,6 +1,6 @@
 # 0009: Save format versioning and migrations
 
-- **Status**: Accepted (operator, 2026-12-12; the open questions are deferred to rollout step 4)
+- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12, real-save playtest passed 2026-12-13)
 - **Date**: 2026-12-12
 - **Scope**: `src/lib/managers/save-manager.ts`, `Game.loadFromGameState`
   and `toGameState` in `src/lib/game.ts`, a new save schema module, a
