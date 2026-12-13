@@ -5,6 +5,13 @@
  * Centralizing these values makes game balance tuning easier and documents intent.
  */
 
+import { loadBalance } from '#lib/config/config-loader.ts';
+
+// Balance numbers come from src/lib/config/balance.yaml (design 0002/0014).
+// Names stay exported from here so call sites don't change. Engine and UI
+// constants (tick rate, hold interval, hold tip) are plain code below.
+const balance = loadBalance();
+
 /**
  * Interval between auto-clicks while Practice is held (200ms = 5 clicks/s).
  * A fixed cap so holding can't outscale idle income; see design/decisions/0003.
@@ -19,19 +26,19 @@ export const HOLD_CLICK_INTERVAL_MS = 200;
  * Lifetime EXP required to unlock the game header (level/exp display)
  * First UI element to appear after the player makes initial clicks
  */
-export const HEADER_UNLOCK_THRESHOLD = 10;
+export const HEADER_UNLOCK_THRESHOLD = balance.unlocks.header;
 
 /**
  * Lifetime EXP required to unlock the navigation menu and upgrades page
  * Major progression gate that opens up the game's meta-progression
  */
-export const MENU_UNLOCK_THRESHOLD = 50;
+export const MENU_UNLOCK_THRESHOLD = balance.unlocks.menu;
 
 /**
  * Lifetime EXP required to access the upgrades page
  * Currently same as menu unlock (they appear together)
  */
-export const UPGRADES_UNLOCK_THRESHOLD = 50;
+export const UPGRADES_UNLOCK_THRESHOLD = balance.unlocks.upgrades;
 
 // ============================================================================
 // LEVEL SYSTEM
@@ -41,13 +48,13 @@ export const UPGRADES_UNLOCK_THRESHOLD = 50;
  * Base EXP cost for the first level up (Level 1 → Level 2)
  * Scaling formula: BASE_LEVEL_COST * LEVEL_COST_MULTIPLIER^(currentLevel-1)
  */
-export const BASE_LEVEL_COST = 1000;
+export const BASE_LEVEL_COST = balance.levels.baseCost;
 
 /**
  * Exponential multiplier for level up costs
  * Results in: 1k, 1M, 1B, 1T... (1000x per level)
  */
-export const LEVEL_COST_MULTIPLIER = 1000;
+export const LEVEL_COST_MULTIPLIER = balance.levels.costMultiplier;
 
 // ============================================================================
 // STAT STUDYING SYSTEM
@@ -57,43 +64,43 @@ export const LEVEL_COST_MULTIPLIER = 1000;
  * Base EXP cost for the first stat level (Strength/Dex/Int/Wis 1 → 2)
  * Scaling formula: STAT_BASE_COST * STAT_COST_MULTIPLIER^(currentLevel-1)
  */
-export const STAT_BASE_COST = 100;
+export const STAT_BASE_COST = balance.stats.baseCost;
 
 /**
  * Exponential multiplier for stat studying costs
  * Results in: 100, 150, 225, 337... (1.5x per level)
  */
-export const STAT_COST_MULTIPLIER = 1.5;
+export const STAT_COST_MULTIPLIER = balance.stats.costMultiplier;
 
 /**
  * Base EXP cost to start a stat studying session
  * Paid upfront before studying begins
  */
-export const STUDYING_BASE_COST = 10;
+export const STUDYING_BASE_COST = balance.actions.studying.baseCost;
 
 /**
  * EXP reward for completing a stat studying session
  * Modified by crit chance for +50% bonus
  */
-export const STUDYING_REWARD = 25;
+export const STUDYING_REWARD = balance.actions.studying.reward;
 
 /**
  * EXP multiplier applied per character level above 1 (click, idle and
  * Research reward). One value so the displayed rate matches what is paid.
  */
-export const LEVEL_POWER_MULTIPLIER = 10;
+export const LEVEL_POWER_MULTIPLIER = balance.levels.powerMultiplier;
 
 /**
  * Base EXP gained per ruminate cycle completion
  * Modified by ruminate upgrade bonuses
  */
-export const RUMINATE_BASE_REWARD = 10;
+export const RUMINATE_BASE_REWARD = balance.actions.ruminate.baseReward;
 
 /**
  * Stat level every physical stat needs for the adventure unlock. The Library
  * marks a stat "goal reached" here; training keeps going past it.
  */
-export const ADVENTURE_STAT_REQUIREMENT = 5;
+export const ADVENTURE_STAT_REQUIREMENT = balance.stats.adventureRequirement;
 
 // ============================================================================
 // COMBAT & CRITICAL HITS
@@ -104,13 +111,13 @@ export const ADVENTURE_STAT_REQUIREMENT = 5;
  * 0.5 = +50% damage (1.5x total when crit lands)
  * Modified by critical damage upgrades
  */
-export const BASE_CRIT_DAMAGE = 0.5;
+export const BASE_CRIT_DAMAGE = balance.crit.baseDamage;
 
 /**
  * Critical hit damage multiplier for studying rewards
  * Used when determining EXP bonus from crit hits during studying
  */
-export const STUDYING_CRIT_MULTIPLIER = 1.5;
+export const STUDYING_CRIT_MULTIPLIER = balance.crit.studyingMultiplier;
 
 // ============================================================================
 // GAME TIMING
@@ -127,42 +134,42 @@ export const GAME_TICK_RATE = 1000;
  * Studying actions include: Strength, Dex, Int, Wis studying
  * Modified by studying speed upgrades and global idle speed
  */
-export const STUDYING_BASE_DURATION = 15000;
+export const STUDYING_BASE_DURATION = balance.actions.studying.baseDuration;
 
 /**
  * Base duration for ruminate action in milliseconds
  * Ruminate is the free idle action available early game
  * Modified by ruminate speed and global idle speed upgrades
  */
-export const RUMINATE_BASE_DURATION = 15000;
+export const RUMINATE_BASE_DURATION = balance.actions.ruminate.baseDuration;
 
 /**
  * Base duration for "Meditate on Your Future" action in milliseconds
  * One-time meditation that unlocks adventure mode
  */
-export const MEDITATION_FUTURE_DURATION = 60000;
+export const MEDITATION_FUTURE_DURATION = balance.actions.meditationFuture.duration;
 
 /**
  * Base duration for "Disassociate" meditation in milliseconds
  * Increases offline progress time per level
  */
-export const MEDITATION_DISASSOCIATE_DURATION = 30000;
+export const MEDITATION_DISASSOCIATE_DURATION = balance.actions.meditationDisassociate.duration;
 
 /**
  * EXP cost to start "Meditate on Your Future" meditation
  */
-export const MEDITATION_FUTURE_COST = 50;
+export const MEDITATION_FUTURE_COST = balance.actions.meditationFuture.cost;
 
 /**
  * EXP cost to start "Disassociate" meditation
  */
-export const MEDITATION_DISASSOCIATE_COST = 100;
+export const MEDITATION_DISASSOCIATE_COST = balance.actions.meditationDisassociate.cost;
 
 // ============================================================================
 // UPGRADE ECONOMICS & LEVEL CAPS
 // ============================================================================
-// NOTE: All upgrade costs, multipliers, and max levels are now defined in
-// src/lib/config/upgrades.yaml for easier game balance tuning
+// NOTE: All upgrade costs, multipliers, max levels and the Discipline-type
+// all-EXP factors are defined in src/lib/config/upgrades.yaml
 
 // ============================================================================
 // PRESS-AND-HOLD TIP (design/decisions/0003-ui-cue-vocabulary.md)
@@ -185,3 +192,13 @@ export const HOLD_TIP_IGNORE_MS = 30000;
 
 /** Maximum times the tip is ever shown (first trigger, then once after the next level-up) */
 export const HOLD_TIP_MAX_SHOWS = 2;
+
+// Crit and stat-curve numbers that calculations.ts used to hardcode
+export const CRIT_CHANCE_CAP = balance.crit.chanceCap;
+export const CRIT_DAMAGE_CAP = balance.crit.damageCap;
+export const STAT_EXP_BASE = balance.stats.expBase;
+export const STAT_EXP_GROWTH = balance.stats.expGrowth;
+export const STAT_STUDYING_COST_BASE = balance.stats.studyingCostBase;
+export const STAT_STUDYING_COST_EXPONENT = balance.stats.studyingCostExponent;
+export const STAT_LEVELS_PER_CHARACTER_LEVEL = balance.stats.levelsPerCharacterLevel;
+export const STAT_MIN_CHARACTER_LEVEL = balance.stats.minCharacterLevel;

@@ -265,6 +265,23 @@ Decisions the doc left open:
 - **0002 round 2 comparison** (step 3): delivered in the PR description for the
   operator, for information only.
 
+## Implementation notes (rollout step 4, 2026-12-13)
+
+Constants moved to `src/lib/config/balance.yaml`, validated by a strict zod
+schema (`loadBalance`). `constants/game.ts` re-exports them under the old
+names, so call sites are unchanged. Split:
+
+- **Moved (balance)**: unlock thresholds, level and stat cost curves, level
+  power multiplier, adventure stat requirement, studying/Research/meditation
+  costs, rewards and durations, crit base/caps, and the stat EXP, studying
+  cost and stat-cap-per-level curves that `calculations.ts` hardcoded.
+- **Kept in code (engine/UI)**: `GAME_TICK_RATE`, `HOLD_CLICK_INTERVAL_MS`
+  and the hold-tip constants.
+- **Discipline factors** already live in `upgrades.yaml` as `effectValue`;
+  the level power was already one constant. Nothing hardcoded was left.
+- Verified: `npm run sim` milestones identical before and after (only
+  `wallMs` differs); `config-loader.test.ts` pins the values.
+
 ## Open questions
 
 - Resolved (operator, 2026-12-12): the fast clicker taps at 8/s.
