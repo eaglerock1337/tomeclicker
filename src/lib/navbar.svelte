@@ -9,7 +9,8 @@
 		TrendingUp,
 		Library,
 		Brain,
-		Compass
+		Compass,
+		House
 	} from '@lucide/svelte';
 
 	import { onMount, tick, untrack } from 'svelte';
@@ -180,6 +181,15 @@
 					<p class:green={game.menu !== 'adventure' && isAdventureReadyToProgress}>
 						<Compass size={24} />
 					</p>
+				</button>
+			{/if}
+			{#if game.showRetreat()}
+				<button
+					class:current={game.menu === 'retreat'}
+					aria-current={game.menu === 'retreat' ? 'page' : undefined}
+					onclick={() => goTo('retreat')}
+				>
+					<p><House size={24} /></p>
 				</button>
 			{/if}
 			<button

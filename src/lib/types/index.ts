@@ -20,6 +20,7 @@ export type MenuView =
 	| 'training'
 	| 'meditation'
 	| 'adventure'
+	| 'retreat'
 	| 'story'
 	| 'help'
 	| 'stats'
