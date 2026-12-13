@@ -49,8 +49,9 @@ What the UI does today (survey, 2026-12-13):
 Everything player-facing is lowercase: page and card headings, modal titles,
 nav labels, buttons, field labels, toasts, tooltips, aria-labels and visually
 hidden `ViewLayout` titles, the loading screen, upgrade names and
-descriptions, stat names in UI text, empty and locked-state messages, and the
-game's name (`tomeclicker`). Sentences in UI chrome are lowercase too.
+descriptions, stat names in UI text, empty and locked-state messages, and
+error messages (developer-facing ones included). Sentences in UI chrome are
+lowercase too.
 
 Exceptions that keep their capitalization:
 
@@ -60,10 +61,20 @@ Exceptions that keep their capitalization:
    titles are headings, so they are lowercase.
 3. Abbreviations stay uppercase: EXP, STR, AGI, WIL, END, AP, KP, HP, RPG,
    and the number suffixes (K, M, B, ...) from the number formatter.
+   Roman numerals count too (`act I`).
 4. The player's own name is data, shown exactly as typed.
+5. Proper names keep their capitals, even in headings: `TomeClicker`, the
+   Tomes, GitHub, EagleRock, Happy Little Cloud, Bob Ross, SvelteKit, the
+   games in the credits, `BSD 3-Clause`, and proper adjectives in theme names
+   (`Prussian blue`, `Van Dyke brown`) (operator, 2026-12-13).
+6. Character-voice and narrative lines outside the journal and Notes keep
+   normal capitalization: the Adventure and Retreat flavour text, and
+   first-person upgrade descriptions such as "Ideas sink in when I stop
+   pushing them." (operator, 2026-12-13).
 
 Applied in the source, never with CSS `text-transform`. Code identifiers,
-ids, CSS and console or log text players never see are untouched.
+ids, CSS and console or log text players never see are untouched. Messages
+that come from libraries (zod's validation text) are left as they are.
 
 ## Alternatives considered
 

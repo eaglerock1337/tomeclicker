@@ -130,7 +130,7 @@ describe('Config Loader', () => {
 				}
 			};
 
-			expect(() => loadUpgradesFromData(invalidData)).toThrow(/Invalid upgrade configuration/);
+			expect(() => loadUpgradesFromData(invalidData)).toThrow(/invalid upgrade configuration/);
 		});
 
 		it('should reject invalid upgrade data (wrong type)', () => {
@@ -149,7 +149,7 @@ describe('Config Loader', () => {
 				}
 			};
 
-			expect(() => loadUpgradesFromData(invalidData)).toThrow(/Invalid upgrade configuration/);
+			expect(() => loadUpgradesFromData(invalidData)).toThrow(/invalid upgrade configuration/);
 		});
 
 		it('should reject invalid category', () => {
@@ -168,7 +168,7 @@ describe('Config Loader', () => {
 				}
 			};
 
-			expect(() => loadUpgradesFromData(invalidData)).toThrow(/Invalid upgrade configuration/);
+			expect(() => loadUpgradesFromData(invalidData)).toThrow(/invalid upgrade configuration/);
 		});
 
 		it('should reject invalid effectType', () => {
@@ -187,7 +187,7 @@ describe('Config Loader', () => {
 				}
 			};
 
-			expect(() => loadUpgradesFromData(invalidData)).toThrow(/Invalid upgrade configuration/);
+			expect(() => loadUpgradesFromData(invalidData)).toThrow(/invalid upgrade configuration/);
 		});
 
 		it('should accept optional minLevel field', () => {
@@ -268,18 +268,18 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 		const bad = structuredClone(loadBalance());
 		bad.levels.baseCost = -1;
 		expect(() => loadBalanceFromData(bad)).toThrow(
-			/Invalid balance configuration: levels\.baseCost/
+			/invalid balance configuration: levels\.baseCost/
 		);
 	});
 
 	it('rejects missing sections and unknown keys', () => {
 		const { crit: _crit, ...missing } = loadBalance();
 		expect(() => loadBalanceFromData(missing)).toThrow(
-			'Invalid balance configuration: crit: Invalid input: expected object'
+			'invalid balance configuration: crit: Invalid input: expected object'
 		);
 		const extra = { ...loadBalance(), typo: 1 };
 		expect(() => loadBalanceFromData(extra)).toThrow(
-			'Invalid balance configuration: (root): Unrecognized key: "typo"'
+			'invalid balance configuration: (root): Unrecognized key: "typo"'
 		);
 	});
 

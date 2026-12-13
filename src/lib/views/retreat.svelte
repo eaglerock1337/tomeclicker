@@ -31,8 +31,8 @@
 
 <ViewLayout title="retreat">
 	<p class="intro">
-		my progress is slowing to a crawl. maybe this is a sign i should head home and rest. i can head
-		back stronger when i am ready.
+		My progress is slowing to a crawl. Maybe this is a sign I should head home and rest. I can head
+		back stronger when I am ready.
 	</p>
 
 	<h2>requirements</h2>

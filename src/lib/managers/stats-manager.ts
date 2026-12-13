@@ -107,7 +107,7 @@ export class StatsManager {
 				success: false,
 				newLevel: this.stats[stat],
 				expCost: 0,
-				error: 'Cannot increase stat by negative amount'
+				error: 'cannot increase stat by negative amount'
 			};
 		}
 
@@ -225,7 +225,7 @@ export class StatsManager {
 				leveledUp: false,
 				newLevel: currentLevel,
 				newStatExp: currentExp,
-				error: 'Stat is at maximum level for current character level'
+				error: 'stat is at maximum level for current character level'
 			};
 		}
 
