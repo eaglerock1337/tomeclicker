@@ -1,6 +1,6 @@
 # 0002: Act I canonical progression curve (levels 1–5)
 
-- **Status**: Draft
+- **Status**: Accepted (levels 1–5 shipped in 0.10.0; level 5's additions are in progress, ROADMAP § 2)
 - **Date**: 2026-12-10
 - **Scope**: `src/lib/constants/game.ts`, `src/lib/config/upgrades.yaml`, `game.ts`, stats/upgrade managers, `design/OUTLINE.md`
 
@@ -175,6 +175,26 @@ its top-up. It is the idle player's upgrade, as intended.
 The first stat level takes about 27 s for an active player, and a full stat
 to 5 about 4.5 min. Reward values alone can't produce "start slow, then
 compound"; that needs a mechanic. See ROADMAP: training momentum.
+
+### Decision (round 3, 2026-12-13): what fills level 5, and the unlock preview
+
+- **The first run caps at L5**, shown as "Max level: 5" (see Open questions).
+- **L5 adds** a Retreat page (what a retreat needs), **Second Wind** (a
+  special upgrade, about ×2–2.5 stat EXP from every source) and a journal
+  entry about reaching one's peak. The detail is in
+  [0012](0012-retreat-and-knowledge.md) §26–27. Meditation is not an L5
+  unlock ([0013](0013-meditation.md) §8).
+- **Next-level preview** (operator, 2026-12-13):
+  - From L2, show the upgrades and categories the **next** level unlocks,
+    greyed, with their level requirement ("Unlocks at Lv 3"), so players
+    can see what's ahead.
+  - **Normal upgrades only.** Special upgrades (Discipline, Breakthrough,
+    Settled Mind, Second Wind and later ones) stay hidden until they
+    unlock, as surprises.
+  - Next level only, so the staggered unlocks still drip in.
+  - A quiet look, not a cue ([0003](0003-ui-cue-vocabulary.md): green means
+    "act now", one next-goal cue at a time).
+  - No save change.
 
 ### Name bank
 

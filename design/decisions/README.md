@@ -19,7 +19,7 @@ accepted doc don't need one.
 | #                                       | Title                                       | Status      |
 | --------------------------------------- | ------------------------------------------- | ----------- |
 | [0001](0001-agent-workflow.md)          | Agent workflow and docs layout              | Accepted    |
-| [0002](0002-act-1-progression.md)       | Act I canonical progression curve           | Draft       |
+| [0002](0002-act-1-progression.md)       | Act I canonical progression curve           | Accepted    |
 | [0003](0003-ui-cue-vocabulary.md)       | UI cue vocabulary and next goal             | Implemented |
 | [0004](0004-notes-page.md)              | Notes, the in-character help page           | Accepted    |
 | [0005](0005-adventure-mode.md)          | World and progression structure             | Draft       |
