@@ -12,11 +12,17 @@
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 
-	export let config: Config;
-	export let game: Game;
+	interface Props {
+		config: Config;
+		game: Game;
+	}
 
-	// Reactive variable to track menu changes
-	$: currentMenu = game?.menu;
+	// Bindable: this only forwards `bind:` to the pages and the legacy root still binds to it,
+	// so every page's `game = game` reaches the root (0011 §4).
+	let { config = $bindable(), game = $bindable() }: Props = $props();
+
+	// A primitive: the {#key} remounts the page only when the menu changes, not every tick
+	const currentMenu = $derived(game?.menu);
 </script>
 
 <div class="view">
