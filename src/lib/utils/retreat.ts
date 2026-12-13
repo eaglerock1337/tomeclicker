@@ -62,7 +62,7 @@ export interface RetreatRewardInput {
 
 /**
  * What the next run gains: a higher max level and stat cap, then knowledge
- * (not built yet). Lifetime KP drives the passive multiplier (0012), so it's
+ * (not built yet). All-time KP drives the passive multiplier (0012), so it's
  * shown too, to point players at it.
  */
 export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
@@ -75,6 +75,6 @@ export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
 			placeholder: false
 		},
 		{ label: 'Knowledge points', value: '0 → 2', placeholder: true },
-		{ label: 'Lifetime KP', value: '0 → 2', placeholder: true }
+		{ label: 'All-time KP', value: '0 → 2', placeholder: true }
 	];
 }

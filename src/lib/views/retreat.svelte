@@ -69,7 +69,7 @@
 			Knowledge points (KP) can be spent to unlock powerful new upgrades that persist after a
 			retreat.
 		</p>
-		<p>Your lifetime KP also gives a passive bonus to EXP gain.</p>
+		<p>Your all-time KP also gives a passive bonus to EXP gain.</p>
 	</div>
 
 	<div class="retreat-action">
