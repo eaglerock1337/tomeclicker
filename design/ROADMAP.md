@@ -105,7 +105,6 @@ Ideas without a design doc yet.
   0.11 (fixed in 0.12.1). Only unit tests exist today.
 - TypeScript 7, once SvelteKit supports it
 - Desktop density, and a UI scale setting
-- Nav cues on buttons scrolled out of view
 - Training momentum: stat training that starts slow and compounds
 - Delete the dead double-tap guard, unless iOS zooms on fast taps
 - Achievements

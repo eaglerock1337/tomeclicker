@@ -11,7 +11,9 @@
 		Brain,
 		Compass,
 		House,
-		NotebookTabs
+		NotebookTabs,
+		ChevronLeft,
+		ChevronRight
 	} from '@lucide/svelte';
 
 	import { onMount, tick, untrack } from 'svelte';
@@ -19,6 +21,7 @@
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+	import { pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
 
 	interface Props {
 		game: Game;
@@ -112,11 +115,99 @@
 				moreRight = right;
 			}
 		});
+		observer = new IntersectionObserver(onIntersect, { root: menu, threshold: [0, 0.5, 1] });
+		for (const t of tracked) observer.observe(t.node);
 		return () => {
+			observer?.disconnect();
+			observer = undefined;
 			scroller?.destroy();
 			scroller = undefined;
 		};
 	});
+
+	// Edge indicators for cues on buttons scrolled out of view. Each button's cue is derived
+	// from the primitives above, so this only recomputes when a cue really changes.
+	const navCues = $derived<Record<string, NavCue | undefined>>({
+		upgrades: hasAvailableUpgrades ? 'green' : undefined,
+		library: hasBlockedStudying ? 'yellow' : nudgeStatTraining ? 'green' : undefined,
+		adventure: isAdventureWaitingOnName
+			? 'yellow'
+			: isAdventureReadyToProgress
+				? 'green'
+				: nextGoal === 'adventure' && currentMenu !== 'adventure'
+					? 'accent'
+					: undefined,
+		journal: hasUnreadJournalEntries ? 'blue' : undefined,
+		notes: unreadNotes > 0 ? 'blue' : undefined,
+		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
+	});
+
+	// Which buttons the scroller clips, and past which edge. An IntersectionObserver rooted at
+	// the scroller sees through the track's transform. Buttons register via the `navButton`
+	// action, since several only exist once unlocked.
+	let hiddenSides = $state.raw<Record<string, NavSide>>({});
+	const tracked: { node: HTMLElement; id: string }[] = [];
+	let observer: IntersectionObserver | undefined;
+
+	function onIntersect(entries: IntersectionObserverEntry[]) {
+		const next = { ...hiddenSides };
+		for (const e of entries) {
+			const id = tracked.find((t) => t.node === e.target)?.id;
+			if (!id) continue;
+			// Mostly clipped counts as out of view; a sliver of a cue is no cue
+			if (e.intersectionRatio >= 0.5) delete next[id];
+			else {
+				const root = e.rootBounds;
+				const r = e.boundingClientRect;
+				const rootMid = root ? root.left + root.width / 2 : 0;
+				next[id] = r.left + r.width / 2 < rootMid ? 'left' : 'right';
+			}
+		}
+		hiddenSides = next;
+	}
+
+	function navButton(node: HTMLElement, id: string) {
+		tracked.push({ node, id });
+		observer?.observe(node);
+		return {
+			destroy() {
+				tracked.splice(
+					tracked.findIndex((t) => t.node === node),
+					1
+				);
+				observer?.unobserve(node);
+				if (id in hiddenSides) {
+					const next = { ...hiddenSides };
+					delete next[id];
+					hiddenSides = next;
+				}
+			}
+		};
+	}
+
+	const NAV_ORDER = [
+		'practice',
+		'upgrades',
+		'library',
+		'meditation',
+		'adventure',
+		'retreat',
+		'journal',
+		'notes',
+		'stats',
+		'settings',
+		'about'
+	];
+	const edgeCues = $derived(pickEdgeCues(NAV_ORDER, navCues, hiddenSides));
+	const leftId = $derived(edgeCues.left?.id);
+	const leftCue = $derived(edgeCues.left?.cue);
+	const rightId = $derived(edgeCues.right?.id);
+	const rightCue = $derived(edgeCues.right?.cue);
+
+	function revealButton(id: string | undefined) {
+		const button = tracked.find((t) => t.id === id)?.node;
+		if (scroller && button) scroller.reveal(button);
+	}
 
 	// Only when the page changes. `game` is invalidated on every tick, so this keys on the
 	// derived `currentMenu`, not on `game`, or it would keep yanking the nav back to the current button
@@ -137,132 +228,163 @@
 	<div class="page-name">
 		<span>{game.menu}</span>
 	</div>
-	<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
-		<div class="track">
-			<button
-				class:current={game.menu === 'practice'}
-				aria-current={game.menu === 'practice' ? 'page' : undefined}
-				onclick={() => goTo('practice')}
-			>
-				<p><MousePointer size={24} /></p>
-			</button>
-			{#if game.showUpgrades()}
+	<div class="menu-wrap">
+		<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
+			<div class="track">
 				<button
-					class:current={game.menu === 'upgrades'}
-					aria-current={game.menu === 'upgrades' ? 'page' : undefined}
-					onclick={() => goTo('upgrades')}
+					use:navButton={'practice'}
+					class:current={game.menu === 'practice'}
+					aria-current={game.menu === 'practice' ? 'page' : undefined}
+					onclick={() => goTo('practice')}
 				>
-					<p class:green={hasAvailableUpgrades}>
-						<TrendingUp size={24} />
-					</p>
+					<p><MousePointer size={24} /></p>
 				</button>
-			{/if}
-			{#if game.showTraining()}
-				<button
-					class:current={game.menu === 'library'}
-					aria-current={game.menu === 'library' ? 'page' : undefined}
-					onclick={() => goTo('library')}
-				>
-					<p class:green={nudgeStatTraining}>
-						<Library size={24} />
-						{#if hasBlockedStudying}
-							<span class="notification-badge">!</span>
-						{/if}
-					</p>
-				</button>
-			{/if}
-			{#if game.showMeditation()}
-				<button
-					class:current={game.menu === 'meditation'}
-					aria-current={game.menu === 'meditation' ? 'page' : undefined}
-					onclick={() => goTo('meditation')}
-				>
-					<p><Brain size={24} /></p>
-				</button>
-			{/if}
-			{#if game.showAdventure()}
-				<button
-					class:current={game.menu === 'adventure'}
-					aria-current={game.menu === 'adventure' ? 'page' : undefined}
-					class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
-					class:cue-ring={nextGoal === 'adventure' && game.menu !== 'adventure'}
-					class:pulse={pulsingGoal === 'adventure'}
-					onclick={() => goTo('adventure')}
-				>
-					<p
-						class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName}
-						class:yellow={isAdventureWaitingOnName}
+				{#if game.showUpgrades()}
+					<button
+						use:navButton={'upgrades'}
+						class:current={game.menu === 'upgrades'}
+						aria-current={game.menu === 'upgrades' ? 'page' : undefined}
+						onclick={() => goTo('upgrades')}
 					>
-						<Compass size={24} />
-					</p>
-				</button>
-			{/if}
-			{#if game.showRetreat()}
+						<p class:green={hasAvailableUpgrades}>
+							<TrendingUp size={24} />
+						</p>
+					</button>
+				{/if}
+				{#if game.showTraining()}
+					<button
+						use:navButton={'library'}
+						class:current={game.menu === 'library'}
+						aria-current={game.menu === 'library' ? 'page' : undefined}
+						onclick={() => goTo('library')}
+					>
+						<p class:green={nudgeStatTraining}>
+							<Library size={24} />
+							{#if hasBlockedStudying}
+								<span class="notification-badge">!</span>
+							{/if}
+						</p>
+					</button>
+				{/if}
+				{#if game.showMeditation()}
+					<button
+						use:navButton={'meditation'}
+						class:current={game.menu === 'meditation'}
+						aria-current={game.menu === 'meditation' ? 'page' : undefined}
+						onclick={() => goTo('meditation')}
+					>
+						<p><Brain size={24} /></p>
+					</button>
+				{/if}
+				{#if game.showAdventure()}
+					<button
+						use:navButton={'adventure'}
+						class:current={game.menu === 'adventure'}
+						aria-current={game.menu === 'adventure' ? 'page' : undefined}
+						class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
+						class:cue-ring={nextGoal === 'adventure' && game.menu !== 'adventure'}
+						class:pulse={pulsingGoal === 'adventure'}
+						onclick={() => goTo('adventure')}
+					>
+						<p
+							class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName}
+							class:yellow={isAdventureWaitingOnName}
+						>
+							<Compass size={24} />
+						</p>
+					</button>
+				{/if}
+				{#if game.showRetreat()}
+					<button
+						use:navButton={'retreat'}
+						class:current={game.menu === 'retreat'}
+						aria-current={game.menu === 'retreat' ? 'page' : undefined}
+						onclick={() => goTo('retreat')}
+					>
+						<p><House size={24} /></p>
+					</button>
+				{/if}
 				<button
-					class:current={game.menu === 'retreat'}
-					aria-current={game.menu === 'retreat' ? 'page' : undefined}
-					onclick={() => goTo('retreat')}
-				>
-					<p><House size={24} /></p>
-				</button>
-			{/if}
-			<button
-				class:current={game.menu === 'journal'}
-				aria-current={game.menu === 'journal' ? 'page' : undefined}
-				onclick={() => goTo('journal')}
-			>
-				<p>
-					<Book size={24} />
-					{#if hasUnreadJournalEntries}
-						<span class="notification-badge journal-badge">{game.getUnreadStoryCount()}</span>
-					{/if}
-				</p>
-			</button>
-			{#if game.showNotes()}
-				<button
-					class:current={game.menu === 'notes'}
-					aria-current={game.menu === 'notes' ? 'page' : undefined}
-					onclick={() => goTo('notes')}
+					use:navButton={'journal'}
+					class:current={game.menu === 'journal'}
+					aria-current={game.menu === 'journal' ? 'page' : undefined}
+					onclick={() => goTo('journal')}
 				>
 					<p>
-						<NotebookTabs size={24} />
-						{#if unreadNotes > 0}
-							<span class="notification-badge journal-badge">{unreadNotes}</span>
+						<Book size={24} />
+						{#if hasUnreadJournalEntries}
+							<span class="notification-badge journal-badge">{game.getUnreadStoryCount()}</span>
 						{/if}
 					</p>
 				</button>
-			{/if}
-			{#if game.showStats()}
+				{#if game.showNotes()}
+					<button
+						use:navButton={'notes'}
+						class:current={game.menu === 'notes'}
+						aria-current={game.menu === 'notes' ? 'page' : undefined}
+						onclick={() => goTo('notes')}
+					>
+						<p>
+							<NotebookTabs size={24} />
+							{#if unreadNotes > 0}
+								<span class="notification-badge journal-badge">{unreadNotes}</span>
+							{/if}
+						</p>
+					</button>
+				{/if}
+				{#if game.showStats()}
+					<button
+						use:navButton={'stats'}
+						class:current={game.menu === 'stats'}
+						aria-current={game.menu === 'stats' ? 'page' : undefined}
+						onclick={() => goTo('stats')}
+					>
+						<p><BarChart3 size={24} /></p>
+					</button>
+				{/if}
 				<button
-					class:current={game.menu === 'stats'}
-					aria-current={game.menu === 'stats' ? 'page' : undefined}
-					onclick={() => goTo('stats')}
+					use:navButton={'settings'}
+					class:current={game.menu === 'settings'}
+					aria-current={game.menu === 'settings' ? 'page' : undefined}
+					onclick={() => goTo('settings')}
 				>
-					<p><BarChart3 size={24} /></p>
+					<p>
+						<Settings size={24} />
+						{#if isNameChangeBlocking}
+							<span class="notification-badge">!</span>
+						{:else if hasNameChangeOpportunity}
+							<span class="notification-badge action-badge">!</span>
+						{/if}
+					</p>
 				</button>
-			{/if}
-			<button
-				class:current={game.menu === 'settings'}
-				aria-current={game.menu === 'settings' ? 'page' : undefined}
-				onclick={() => goTo('settings')}
-			>
-				<p>
-					<Settings size={24} />
-					{#if isNameChangeBlocking}
-						<span class="notification-badge">!</span>
-					{:else if hasNameChangeOpportunity}
-						<span class="notification-badge action-badge">!</span>
-					{/if}
-				</p>
-			</button>
-			<button
-				class:current={game.menu === 'about'}
-				aria-current={game.menu === 'about' ? 'page' : undefined}
-				onclick={() => goTo('about')}
-			>
-				<p><Info size={24} /></p>
-			</button>
+				<button
+					use:navButton={'about'}
+					class:current={game.menu === 'about'}
+					aria-current={game.menu === 'about' ? 'page' : undefined}
+					onclick={() => goTo('about')}
+				>
+					<p><Info size={24} /></p>
+				</button>
+			</div>
 		</div>
+		{#if leftId}
+			<button
+				class="edge-cue left {leftCue}"
+				aria-label="Scroll to {leftId}, which needs a look"
+				onclick={() => revealButton(leftId)}
+			>
+				<ChevronLeft size={18} aria-hidden="true" />
+			</button>
+		{/if}
+		{#if rightId}
+			<button
+				class="edge-cue right {rightCue}"
+				aria-label="Scroll to {rightId}, which needs a look"
+				onclick={() => revealButton(rightId)}
+			>
+				<ChevronRight size={18} aria-hidden="true" />
+			</button>
+		{/if}
 	</div>
 </div>
 
@@ -274,6 +396,12 @@
 		background-color: var(--bg);
 		border-top: 1px solid var(--text);
 		width: 100%;
+	}
+
+	/* Positioning context for the edge indicators; they overlay the scroller, so showing
+	   or hiding one never moves anything. */
+	.menu-wrap {
+		position: relative;
 	}
 
 	.menu {
@@ -463,5 +591,55 @@
 	.action-badge {
 		background-color: var(--green);
 		color: var(--bg);
+	}
+
+	/* Cue for a button scrolled out of view: a chevron in the cue's colour on the edge it
+	   is hidden past. Shape plus colour (0003 rule 5). No animation, so nothing to reduce
+	   under prefers-reduced-motion. */
+	.edge-cue {
+		position: absolute;
+		top: calc(50% + 2px);
+		transform: translateY(-50%);
+		width: 28px;
+		height: 44px;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--bg);
+		border: 2px solid var(--cue-color, var(--text));
+		color: var(--cue-color, var(--text));
+		cursor: pointer;
+		z-index: 1;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+
+	.edge-cue.left {
+		left: 0;
+		border-left: none;
+		border-radius: 0 5px 5px 0;
+	}
+
+	.edge-cue.right {
+		right: 0;
+		border-right: none;
+		border-radius: 5px 0 0 5px;
+	}
+
+	.edge-cue.yellow {
+		--cue-color: var(--yellow);
+	}
+
+	.edge-cue.green {
+		--cue-color: var(--green);
+	}
+
+	.edge-cue.blue {
+		--cue-color: var(--blue);
+	}
+
+	.edge-cue.accent {
+		--cue-color: var(--accent);
 	}
 </style>

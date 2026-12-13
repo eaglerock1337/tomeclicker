@@ -212,6 +212,11 @@ needed.
   that page, since the state is still true. Only the next-goal ring turns
   off there ("go here" is done). The underline stays the only current-page
   marker; a neutral background tint is an option if it proves unclear.
+- **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is
+  scrolled out of view, a chevron in that cue's colour appears on the edge it
+  is hidden past; tapping it scrolls the button into view. With several, the
+  highest priority wins (yellow, green, blue, accent; ties to the nearest).
+  No new colours or motion.
 
 ## Alternatives considered
 
