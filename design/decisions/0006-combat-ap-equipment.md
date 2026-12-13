@@ -149,9 +149,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     items in the chest (for example a chance at a second, later a
     third). What raises them (AP, KP or milestone upgrades) and the
     numbers are open, for gamey-boi and the sim.
-  - **Dying loses the run's loot** (operator, 2026-12-13): no chest, and
-    the items that dropped during the run are lost too, along with the
-    run's EXP and entry cost (§8a, §8b). This is what discourages
+  - **Dying loses the run's loot** (operator, 2026-12-13): the player loses
+    everything from the run, meaning the chest and the items that dropped
+    during the run, along with the run's EXP and entry cost (§8a, §8b). This is what discourages
     fighting above the character's level.
   - **First encounters are special** (operator, 2026-12-13): the first
     time a creature is defeated, it **drops one of its two items,
@@ -336,8 +336,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     - **A rare third piece**, more powerful, can drop at a low chance
       from either boss, so **3 jewelry pieces per zone**. It is a
       long-term chase item: once leveled, its power rewards long play.
-      **Ring or amulet is open**, leaning ring, since more ring slots
-      unlock than amulet slots (§6).
+      The rare third piece is a **ring in some zones and an amulet in
+      others**, set per zone in data, with more rings than amulets because
+      more ring slots unlock (§6) (operator, 2026-12-13).
     - **The zone boss** is the tougher one and sits at the end of area 5.
     - **The roaming boss** can turn up at random in any area, in place of
       any single fight, except the area-5 boss fight: the zone boss
