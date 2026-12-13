@@ -1,3 +1,10 @@
+## [0.10.3](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.2...v0.10.3) (2026-12-13)
+
+### Bug Fixes
+
+- **library:** give stat card badges their own row so they sit side by side ([c5cd2c0](https://github.com/eaglerock1337/tomeclicker/commit/c5cd2c09b70d03be6c417d1cdc9270275523aa7d))
+- **ui:** label stat exp with its stat and drop the total on one-level upgrades ([dd6ef8d](https://github.com/eaglerock1337/tomeclicker/commit/dd6ef8d26041c42682ddd944efb9ebe563ae3486))
+
 ## [0.10.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.1...v0.10.2) (2026-12-13)
 
 ### Bug Fixes
