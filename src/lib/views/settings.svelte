@@ -406,7 +406,7 @@
 							</div>
 							<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
 							<div class="info-row">
-								<span class="label">Save:</span>
+								<span class="label">Storage key:</span>
 								<span class="value">{saveInfo.liveKey}</span>
 							</div>
 						</div>
