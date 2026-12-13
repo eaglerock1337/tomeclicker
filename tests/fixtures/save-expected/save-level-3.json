@@ -18,13 +18,13 @@
 		"wisdomExp": 0
 	},
 	"upgrades": {
-		"click-power": 32,
-		"critical-clicks": 25,
-		"devastating-click": 23,
-		"click-mastery": 9,
-		"research-power": 23,
-		"research-speed": 18,
-		"focus-flow": 21,
+		"click-power": 6,
+		"critical-clicks": 3,
+		"devastating-click": 2,
+		"click-mastery": 2,
+		"research-power": 5,
+		"research-speed": 2,
+		"focus-flow": 2,
 		"intense-thoughts": 0,
 		"research-mastery": 0,
 		"studying-power": 0,
@@ -42,7 +42,7 @@
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797116759962,
-			"duration": 13199
+			"duration": 14800
 		},
 		"study-athletics": {
 			"progress": 0,
@@ -149,10 +149,10 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 38280,
+		"clickMultiplier": 6160.000000000001,
 		"idleExpRate": 8000,
-		"critChance": 0.125,
-		"critDamage": 0.96,
+		"critChance": 0.015,
+		"critDamage": 0.54,
 		"studyingCritChance": 0
 	}
 }

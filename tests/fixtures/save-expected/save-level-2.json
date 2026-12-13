@@ -18,8 +18,8 @@
 		"wisdomExp": 0
 	},
 	"upgrades": {
-		"click-power": 7,
-		"critical-clicks": 2,
+		"click-power": 1,
+		"critical-clicks": 1,
 		"devastating-click": 0,
 		"click-mastery": 0,
 		"research-power": 0,
@@ -146,9 +146,9 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 80,
+		"clickMultiplier": 20,
 		"idleExpRate": 100,
-		"critChance": 0.01,
+		"critChance": 0.005,
 		"critDamage": 0.5,
 		"studyingCritChance": 0
 	}

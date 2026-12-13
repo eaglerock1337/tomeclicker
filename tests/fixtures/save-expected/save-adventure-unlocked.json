@@ -18,21 +18,21 @@
 		"wisdomExp": 0
 	},
 	"upgrades": {
-		"click-power": 50,
-		"critical-clicks": 46,
-		"devastating-click": 42,
-		"click-mastery": 19,
-		"research-power": 44,
-		"research-speed": 40,
-		"focus-flow": 41,
-		"intense-thoughts": 37,
-		"research-mastery": 17,
-		"studying-power": 41,
-		"studying-speed": 40,
-		"studying-efficiency": 38,
-		"perfect-form": 32,
-		"devastating-studying": 33,
-		"studying-mastery": 17,
+		"click-power": 10,
+		"critical-clicks": 5,
+		"devastating-click": 4,
+		"click-mastery": 5,
+		"research-power": 9,
+		"research-speed": 4,
+		"focus-flow": 4,
+		"intense-thoughts": 4,
+		"research-mastery": 4,
+		"studying-power": 8,
+		"studying-speed": 4,
+		"studying-efficiency": 4,
+		"perfect-form": 3,
+		"devastating-studying": 3,
+		"studying-mastery": 4,
 		"discipline": 7,
 		"breakthrough": 1,
 		"settled-mind": 1
@@ -42,31 +42,31 @@
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120137001,
-			"duration": 11000
+			"duration": 14599
 		},
 		"study-athletics": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797119868261,
-			"duration": 11000
+			"duration": 14599
 		},
 		"study-kinetics": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120111776,
-			"duration": 11000
+			"duration": 14599
 		},
 		"study-selfdefense": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120313289,
-			"duration": 11000
+			"duration": 14599
 		},
 		"study-fitness": {
 			"progress": 0.10009090909090909,
 			"isActive": true,
 			"lastUpdate": 1797120536430,
-			"duration": 11000
+			"duration": 14599
 		}
 	},
 	"meditationActions": {
@@ -152,10 +152,10 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 38188800,
-		"idleExpRate": 16896000,
-		"critChance": 0.23,
-		"critDamage": 1.3399999999999999,
-		"studyingCritChance": 0.16
+		"clickMultiplier": 5280000,
+		"idleExpRate": 6912000,
+		"critChance": 0.025,
+		"critDamage": 0.58,
+		"studyingCritChance": 0.015
 	}
 }

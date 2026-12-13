@@ -353,6 +353,16 @@ describe('UpgradeManager', () => {
 			expect(upgrades['discipline'].currentLevel).toBe(0);
 		});
 
+		it('should cap a saved level above the current maximum', () => {
+			// Defence in depth: the 2.0 rescale (0015) should already have done this
+			const max = manager.getUpgrade('click-power')!.maxLevel;
+			manager.migrateUpgrades({ 'click-power': max + 40, discipline: 1000 });
+			expect(manager.getUpgrade('click-power')?.currentLevel).toBe(max);
+			expect(manager.getUpgrade('discipline')?.currentLevel).toBe(
+				manager.getUpgrade('discipline')!.maxLevel
+			);
+		});
+
 		it('should ignore saved ids the game no longer has', () => {
 			manager.migrateUpgrades({ 'click-power': 3, 'long-gone': 9 });
 			expect(manager.getUpgrade('long-gone')).toBeUndefined();
