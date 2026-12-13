@@ -11,10 +11,8 @@ COPY . .
 
 # Accept version as build arg (defaults to package.json version)
 ARG APP_VERSION
-ARG APP_SHA
 ENV NODE_ENV=production
 ENV APP_VERSION=${APP_VERSION}
-ENV APP_SHA=${APP_SHA}
 
 RUN npm run prepare
 RUN npm run build

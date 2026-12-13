@@ -187,16 +187,26 @@ jobs:
         if: steps.recheck.outputs.proceed == 'true'
         id: version
         env:
+          GATE_REF: ${{ needs.gate.outputs.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          sha="${HEAD_SHA:-$(git rev-parse HEAD)}"
+          # The gate sets a ref only when deploying main (a push, or a restore
+          # after a preview PR closes); a preview builds the PR's merge ref.
+          if [[ -n "$GATE_REF" ]]; then
+            sha="$(git rev-parse HEAD)"; branch=main
+          else
+            sha="$HEAD_SHA"; branch="$HEAD_REF"
+          fi
           echo "sha_short=${sha:0:7}" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
       - name: Build for GitHub Pages
         if: steps.recheck.outputs.proceed == 'true'
         env:
           GITHUB_PAGES: 'true'
           APP_SHA: ${{ steps.version.outputs.sha_short }}
+          APP_BRANCH: ${{ steps.version.outputs.branch }}
         run: npm run build
 
       - name: Verify build output
