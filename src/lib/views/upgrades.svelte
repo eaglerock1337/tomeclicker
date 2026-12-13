@@ -172,7 +172,7 @@
 			id: 'level-up',
 			name: 'Level Up',
 			level: capped ? `Lv ${game.level}` : `Lv ${game.level}→${game.level + 1}`,
-			effect: capped ? MAX_LEVEL_LABEL : `×${LEVEL_POWER_MULTIPLIER} all EXP`,
+			effect: `×${LEVEL_POWER_MULTIPLIER} all EXP`,
 			total: null,
 			cost,
 			affordable: state === 'affordable',
@@ -716,6 +716,13 @@
 		border-color: var(--yellow);
 	}
 
+	.max-badge {
+		background-color: transparent;
+		color: var(--text);
+		border: 1px solid var(--yellow);
+		letter-spacing: 0.05em;
+	}
+
 	/* Level cap: accent, not the yellow of a maxed upgrade, so "can't go higher" reads apart */
 	.card.capped {
 		border-color: var(--accent);
@@ -724,13 +731,6 @@
 	.capped-badge {
 		border-color: var(--accent);
 		color: var(--accent);
-	}
-
-	.max-badge {
-		background-color: transparent;
-		color: var(--text);
-		border: 1px solid var(--yellow);
-		letter-spacing: 0.05em;
 	}
 
 	.card.selected {

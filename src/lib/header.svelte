@@ -147,9 +147,10 @@
 	}
 
 	.max-label {
-		margin-left: 0.5em;
-		font-size: 0.7em;
+		margin-left: 0.3em;
+		font-size: 0.5em;
 		align-self: center;
+		white-space: nowrap;
 		color: var(--accent);
 		letter-spacing: 0.05em;
 	}
