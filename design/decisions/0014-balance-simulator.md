@@ -286,6 +286,20 @@ names, so call sites are unchanged. Split:
 - Verified: `npm run sim` milestones identical before and after (only
   `wallMs` differs); `config-loader.test.ts` pins the values.
 
+## Implementation notes (rollout step 5, 2026-12-13)
+
+- `.github/workflows/balance-sim.yml` runs on PRs labelled `persona`: on the
+  label being added, and on every push while it's on. It runs `npm run sim` on
+  the PR and on its base, then `scripts/sim-compare.mjs` writes one markdown
+  table with the change per milestone. Changes of 10% or more are bold; that
+  is a highlight, not a target (§5).
+- The report goes to the job summary and to one PR comment, updated in place.
+  A fork PR's token can't comment, so there the summary is the only copy.
+  Both JSON reports are uploaded as an artifact.
+- The job never fails on numbers. It fails only if the sim itself breaks.
+- It uses `pull_request`, not `pull_request_target`, so a fork's code never
+  runs with a write token.
+
 ## Open questions
 
 - Resolved (operator, 2026-12-12): the fast clicker taps at 8/s.

@@ -1,3 +1,4 @@
+import { getMilestone } from '#lib/sim/milestones.ts';
 import { IDLE_TICK_MS, STEP_SECONDS, runPersona, type RunOptions } from '#lib/sim/loop.ts';
 import { getPhase } from '#lib/sim/phases.ts';
 import { personasForPhase } from '#lib/sim/personas.ts';
@@ -16,6 +17,7 @@ export function runPhase(phaseId: string, opts: RunOptions = {}): SimReport {
 		version: 1,
 		phase: phaseId,
 		settings: { stepSeconds: STEP_SECONDS, idleTickMs: opts.idleTickMs ?? IDLE_TICK_MS },
+		labels: Object.fromEntries(phase.milestones.map((id) => [id, getMilestone(id).label])),
 		results
 	};
 }
