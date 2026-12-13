@@ -161,17 +161,14 @@ describe('Game', () => {
 				expect(game.lifetimeExp).toBe(15000);
 			});
 
-			it('should update level which affects future multiplier calculations', () => {
+			it('applies the new level power to clicks at once', () => {
 				const game = new GameBuilder().withExp(10000).build();
 
-				expect(game.level).toBe(1);
+				expect(game.getClickValue()).toBe(1);
 				game.levelUp();
 				expect(game.level).toBe(2);
-
-				// Note: levelUp doesn't auto-recalculate multipliers
-				// Multipliers are recalculated on next upgrade purchase or manual call
-				game.recalculateClickMultiplier();
-				expect(game.clickMultiplier).toBe(LEVEL_POWER_MULTIPLIER); // Level 2
+				// No upgrade purchase or reload needed (it used to wait for one)
+				expect(game.getClickValue()).toBe(LEVEL_POWER_MULTIPLIER);
 			});
 
 			it('should fail if insufficient exp', () => {
