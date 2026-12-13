@@ -133,10 +133,35 @@ sizes are an upper bound. It also ignores studying upgrades until L4, which infl
    The step ships with a fixture save and a test that loads an old save. If B is approved before
    2.0 ships, fold the step into the 1.0 → 2.0 migration (the SAVE-MIGRATIONS.md batching policy).
 
+   **As built** (`rescaleUpgradesVariantB` in `save-migrations.ts`, right after `slimUpgrades`):
+   - It divides by an explicit old → new level table inside the step, not by the live YAML, so
+     later tuning can't change what a shipped step does.
+   - **Rounding: to the nearest level, but any level above 0 keeps at least 1** (judgement call,
+     not in the operator's decisions). A purchase must never vanish: without the floor, levels 1–4
+     of a ÷10 upgrade (1–2 of a ÷5 one, 1 of a ÷4 one) would round to 0 and the player would lose the
+     upgrade and what they paid for it. Cost of the floor: a player with a fraction of a level
+     gets a whole level's effect. That's at most +5% crit chance, +20% crit damage, −1 s, −10% study
+     cost, or one step of a flat or mastery bonus, and it is capped at the new maximum.
+     Rounding half up (`Math.round`) means 2.5 → 3.
+   - Apart from the floor, rounding moves a saved level by at most half a level in the new unit,
+     up or down, so a migrated player can land a little above or below their old effect. The
+     effect at max level is unchanged.
+   - `migrateUpgrades` now also caps a saved level at the current `maxLevel` (defence in depth).
+
 3. **YAML change**: the appendix numbers and the `effect` texts, plus updated assertions in
    `upgrade-manager.test.ts`. `npm run validate` must pass.
 4. **Verification**: `npm run sim` must reproduce the two tables above within rounding. Then the
    operator playtests on a Pages preview.
+
+   **Checked 2026-12-13** against the implementation: all six personas reproduce the pacing table
+   to the 0.1 min, and the cadence table's counts (27 / 42 buys and a burst of 7 for the Holder,
+   10 / 19 and 2 for Casual) and median gains (5.8% and 11.1%, over buys that raise income). The
+   sim also reports the share of time an upgrade is affordable (decision 6): 86–99% across the six
+   personas, up to the adventure unlock (Fast clicker 93%, Holder 91%, Casual watching 86%, Idle
+   watching 95%, Casual check-ins 96%, Idle check-ins 99%). So the cue is lit almost all the time. Not yet
+   investigated why; the greedy policy's wait-plus-payback scoring (which can skip an affordable upgrade) is a
+   suspect, not a finding.
+
 5. **Rollback**: revert the YAML. Saves that were already migrated would need the inverse step, so
    rollback is only clean before release.
 
