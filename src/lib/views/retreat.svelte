@@ -65,7 +65,10 @@
 	</div>
 	<!-- Operator's wording (2026-12-13); the numbers are still in flux (0012) -->
 	<div class="kp-blurb">
-		<p>Knowledge points (KP) can be spent to unlock powerful new upgrades.</p>
+		<p>
+			Knowledge points (KP) can be spent to unlock powerful new upgrades that persist after a
+			retreat.
+		</p>
 		<p>Your lifetime KP also gives a passive bonus to EXP gain.</p>
 	</div>
 
