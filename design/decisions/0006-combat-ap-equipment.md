@@ -69,6 +69,9 @@ Facts from code (gamey-boi, 2026-12-12):
   (AP rate and AP upgrades together) for a retreat about 3 h after L5, or a
   longer L5-to-retreat stretch. The operator set it to a few hours for a
   player checking in about every 10 minutes (0012 §26).
+  **Operator, 2026-12-13:** adventure starts at about **2.5×** the stat
+  EXP rate of fully maxed studying (not the base Act I rate), and AP
+  upgrades take it far beyond that. Resize this section's numbers to match.
 
 **Stat rules from OUTLINE stand** (operator, 2026-12-12):
 

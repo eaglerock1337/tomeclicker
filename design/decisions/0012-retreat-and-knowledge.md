@@ -928,16 +928,17 @@ day it adds about +0.1 per day.
 - **Conflict to resolve in [0006](0006-combat-ap-equipment.md):** its "AP
   earns stat EXP at 20–50× the Act I rate" was sized for a lower target.
   A retreat about 3 h after L5 needs roughly 200× once AP upgrades are
-  counted. Either the AP rate and AP upgrades together reach that, or the
-  L5-to-retreat stretch is meant to be longer.
+  counted. **Operator, 2026-12-13:** adventure starts at about **2.5×**
+  the stat EXP rate of fully maxed studying, and AP upgrades grow it far
+  beyond that over the stretch. 0006's numbers get resized to match.
 - **The L5-to-retreat stretch: a few hours** (operator, 2026-12-13) for a
   player checking in about every 10 minutes. The retreat should feel like a
   big lead-up. Adventure's AP rate, the AP upgrades and Second Wind are
   sized together to hit it.
 - No save changes: L5 saves with stats at 21–25 are already valid.
-- **Open: stat EXP past the cap.** Whether §3's overflow-to-KP counts stat
-  EXP earned beyond the cap. The operator isn't sure it still applies
-  (2026-12-13).
+- **Stat EXP past the cap: yes, as an option** (operator, 2026-12-13).
+  §3's overflow-to-KP counts stat EXP earned beyond the cap. Whether it
+  ships, and how much it pays, is settled during adventure balancing.
 
 ### 27. Level 5 additions (operator, 2026-12-13)
 

@@ -53,7 +53,8 @@
 		game.adventureModeUnlocked && game.nameChangeUnlocked && !game.nameChanged
 	);
 
-	// Check if name change is available but not blocking (blue badge: new to read)
+	// Name change available but not blocking: green badge, something you can do
+	// (operator, 2026-12-13, 0003)
 	const hasNameChangeOpportunity = $derived(
 		game.nameChangeUnlocked && !game.nameChanged && !game.adventureModeUnlocked
 	);
@@ -231,7 +232,7 @@
 					{#if isNameChangeBlocking}
 						<span class="notification-badge">!</span>
 					{:else if hasNameChangeOpportunity}
-						<span class="notification-badge new-badge">!</span>
+						<span class="notification-badge action-badge">!</span>
 					{/if}
 				</p>
 			</button>
@@ -427,10 +428,15 @@
 		border: 2px solid var(--bg);
 	}
 
-	/* Blue = something new to read (journal entries, name-change opportunity) */
-	.journal-badge,
-	.new-badge {
+	/* Blue = something new to read (journal entries) */
+	.journal-badge {
 		background-color: var(--blue);
+		color: var(--bg);
+	}
+
+	/* Green = something you can do (setting your name) */
+	.action-badge {
+		background-color: var(--green);
 		color: var(--bg);
 	}
 </style>

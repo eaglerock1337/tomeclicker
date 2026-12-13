@@ -76,6 +76,9 @@ to the first retreat.
 - [ ] Meditation, at the first or second retreat ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
 - [ ] Number display setting: suffixes, scientific, engineering
+- [ ] Guard against two open tabs: only one tab autosaves, and the other
+      says the game is open elsewhere. Two tabs in one browser overwrote each
+      other's saves (operator, 2026-12-13).
 
 ## Later
 
