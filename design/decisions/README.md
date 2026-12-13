@@ -32,4 +32,4 @@ accepted doc don't need one.
 | [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       |
 | [0013](0013-meditation.md)              | Meditation                                  | Draft       |
 | [0014](0014-balance-simulator.md)       | Headless balance simulator                  | Accepted    |
-| [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Draft       |
+| [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Accepted    |
