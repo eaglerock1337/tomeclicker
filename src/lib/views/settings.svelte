@@ -395,36 +395,34 @@
 									: ''}
 							</span>
 						</div>
-					{:else}
-						<div class="info-row">
-							<span class="label">Converted:</span>
-							<span class="value">never</span>
-						</div>
 					{/each}
 					<div class="info-row">
 						<span class="label key">Live save:</span>
 						<span class="value">{saveInfo.liveKey}</span>
 					</div>
-					{#each saveInfo.legacySaves as legacy (legacy.key)}
+					<!-- Only what this browser actually holds: an absent key is not worth a row -->
+					{#each saveInfo.legacySaves.filter((s) => s.exists) as legacy (legacy.key)}
 						<div class="info-row">
 							<span class="label key">
 								{legacy.key} (older format; not read once a 2.0 save exists):
 							</span>
-							<span class="value">{legacy.exists ? 'present' : 'none'}</span>
+							<span class="value">present</span>
 						</div>
 					{/each}
-					{#each saveInfo.premigrationCopies as copy (copy.key)}
+					{#each saveInfo.premigrationCopies.filter((c) => c.exists) as copy (copy.key)}
 						<div class="info-row">
 							<span class="label key">{copy.key}:</span>
-							<span class="value">{copy.exists ? 'kept' : 'none'}</span>
+							<span class="value">kept</span>
 						</div>
 					{/each}
 				</div>
-				<p class="description">
-					A new save format is written under a new key and your old save is left as it was, so an
-					older version of the game still finds it. A copy of the original is also kept until a hard
-					reset.
-				</p>
+				{#if saveInfo.legacySaves.some((s) => s.exists) || saveInfo.premigrationCopies.some((c) => c.exists)}
+					<p class="description">
+						A new save format is written under a new key and your old save is left as it was, so an
+						older version of the game still finds it. A copy of the original is also kept until a
+						hard reset.
+					</p>
+				{/if}
 			</section>
 		</div>
 
