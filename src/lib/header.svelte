@@ -59,10 +59,9 @@
 <header>
 	<div class="container">
 		<div class="item">EXP: {Math.floor(game.exp).toLocaleString()}</div>
-		<div class="item">
-			Level: {game.level}{#if game.isAtLevelCap()}<span class="max-label">
-					{MAX_LEVEL_LABEL}
-				</span>{/if}
+		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
+		<div class="item" class:capped={game.isAtLevelCap()}>
+			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'Level'}: {game.level}
 		</div>
 	</div>
 	{#if game.lastSaveError}
@@ -146,13 +145,8 @@
 		--bar-color: var(--accent);
 	}
 
-	.max-label {
-		margin-left: 0.3em;
-		font-size: 0.5em;
-		align-self: center;
-		white-space: nowrap;
-		color: var(--accent);
-		letter-spacing: 0.05em;
+	.item.capped {
+		color: var(--yellow);
 	}
 
 	.save-warning {
