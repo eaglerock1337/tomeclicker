@@ -74,7 +74,7 @@ notes to himself on how each system works: dry, wry and useful.
 
 - [x] Round 2 tuning (10× per level)
 - [x] First run's level cap: L5, enforced (`levels.cap`), shown as Max level (operator, 2026-12-13) on the Level Up card and in the header; the wording is a placeholder (`MAX_LEVEL_LABEL`). First retreat needs L5 and the four physical stats maxed ([0012](decisions/0012-retreat-and-knowledge.md) §26; the stat target, 25 or 20, is still open)
-- [ ] Upgrades unlocked at the cap, to carry the player into the first retreat.
+- [ ] Upgrades unlocked at the cap, to carry the player into the first retreat. Not Meditation: it stays at the second retreat, per OUTLINE's focus page and [0013](decisions/0013-meditation.md) §7 (operator, 2026-12-13)
 - [x] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Shipped in 0.10.0 with the 2.0 save migration; the operator checked it with a real save
 - [x] Sim: share of time an upgrade is affordable (0015 decision 6)
 - [ ] Preview of the next level's unlocks (operator, 2026-12-13): from L2, show the upgrades and categories the next level unlocks, greyed, with their level requirement ("Unlocks at Lv 3"), so players can see what's ahead. Next level only, so the staggered unlocks still drip in. A quiet look, not a cue ([0003](decisions/0003-ui-cue-vocabulary.md): green means "act now", one next-goal cue at a time). No save change
