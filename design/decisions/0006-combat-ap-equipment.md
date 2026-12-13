@@ -279,6 +279,25 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   and switch back when it's ready. An "auto-return to the boss when ready"
   option is the natural QoL for this.
 
+### 8b. Adventure pays back character EXP (operator, 2026-12-13)
+
+- **Going on an adventure costs character EXP**, and **winning pays EXP
+  back**. A successful run that doesn't take too long returns more EXP than
+  it cost, so adventure is a net gain when played well, on top of AP and
+  drops.
+- This keeps character EXP useful after the level cap, alongside Second
+  Wind ([0012](0012-retreat-and-knowledge.md) §27), and fits the stall
+  rule (0012 §23): with no EXP, the player can't set out.
+- **Open, for gamey-boi and the sim:**
+  - the entry cost and the reward, per area (§8a's ×1.6 per area is the
+    natural scale)
+  - what "doesn't take too long" means: a reward that shrinks with fight
+    time, a par time, or simply that slow runs earn less per minute
+  - how it combines with the death penalty above (losing the run's EXP):
+    whether a death also forfeits the entry cost
+  - whether the reward counts toward the next character level, or only
+    toward purchases once the player is at the cap
+
 ### 9. Combat and pacing
 
 **Operator's direction (2026-12-12), to ideate later:** combat power is
