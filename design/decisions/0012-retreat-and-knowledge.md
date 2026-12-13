@@ -1004,37 +1004,38 @@ change:
   adventure is meant to carry it, and the player adventures before the
   first retreat anyway. Nothing is scaled in the meantime.
 
-### 28. Effort gate: run EXP and run AP (operator, 2026-12-13)
+### 28. Effort gate: journey EXP and journey AP (operator, 2026-12-13)
 
-- **Every retreat also requires EXP earned this run and AP earned this
-  run**, on top of §26's level and stats. Both thresholds scale up with
+- **Every retreat also requires EXP earned this journey and AP earned
+  this journey**, on top of §26's level and stats. Both thresholds scale up with
   each retreat.
 - **Why both:** EXP alone rarely binds, since reaching the level cap
   already takes that much. Together they stop a player from farming one
-  system to retreat fast. Even a quick run has to touch every mechanic,
+  system to retreat fast. Even a quick journey has to touch every mechanic,
   adventure included.
 - **Count earnings, not balances:** EXP is spent on upgrades, so the
-  gate counts what was earned this run. Spending never sets a player back.
-- **Save change approved** (operator, 2026-12-13): two per-run counters
+  gate counts what was earned this journey. Spending never sets a player back.
+- **Save change approved** (operator, 2026-12-13): two journey counters
   that reset on retreat. Additive, so a 2.x id addition (see
-  SAVE-MIGRATIONS.md). The run-EXP counter also serves §3's overflow (EXP
+  SAVE-MIGRATIONS.md). The journey-EXP counter also serves §3's overflow (EXP
   earned past the cap).
 - **Naming: three scopes** (operator, 2026-12-13). Tracked totals (EXP,
   AP, KP, kills, …) use these scopes:
 
-  | Scope            | Counts since       | Resets on     |
-  | ---------------- | ------------------ | ------------- |
-  | (run: name open) | the last retreat   | every retreat |
-  | Lifetime         | the last big reset | the big reset |
-  | All-time         | the first click    | never         |
+  | Scope    | Counts since       | Resets on     |
+  | -------- | ------------------ | ------------- |
+  | Journey  | the last retreat   | every retreat |
+  | Lifetime | the last big reset | the big reset |
+  | All-time | the first click    | never         |
 
   "Lifetime" persists across retreats: it is the same life. The big reset
   is expected to be dream-like, where even the story restarts (Act III's
   end); all-time survives it. So the passive multiplier runs on
-  **lifetime KP**, and the retreat gate uses the per-run EXP and AP.
-  Unspent KP is just "KP": inside a run only the amount you hold matters.
-  The per-run scope needs a name ("run" is a placeholder). Add a counter
-  only when something uses it: run EXP now, the others when a mechanic or
+  **lifetime KP**, and the retreat gate uses **journey EXP** and **journey AP**.
+  Unspent KP is just "KP": inside a journey only the amount you hold matters.
+  A journey runs from setting out to retreating home (name: operator,
+  2026-12-13). Add a counter
+  only when something uses it: journey EXP now, the others when a mechanic or
   the stats page needs them.
 
 - The game's `lifetimeExp` (shown as "Lifetime EXP") already fits:
@@ -1073,11 +1074,8 @@ simulator ([0014](0014-balance-simulator.md)) to check run lengths across retrea
 - **The global multiplier from all-time KP**: how big it is, and how it
   stacks with achievements and the bestiary (0007). Three global
   multipliers compound.
-- **The first retreat's stat target**: 25 or 20 (§26). Decided by the
-  simulator's time-to-retreat once retreat is built.
-- **Effort-gate numbers** (§28): how much run EXP and run AP each retreat
-  needs, how fast that grows with retreat count, and whether knowledge
-  upgrades lower it. Sized with the simulator once adventure exists.
+- Resolved: the first retreat's stat target is the run's stat cap, 25
+  (§26).
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
