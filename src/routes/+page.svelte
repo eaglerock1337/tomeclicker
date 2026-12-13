@@ -3,6 +3,7 @@
 
 	import { Config } from '#lib/config.ts';
 	import { Game } from '#lib/game.ts';
+	import { tick } from '#lib/game-tick.svelte.ts';
 
 	import Header from '#lib/header.svelte';
 	import Navbar from '#lib/navbar.svelte';
@@ -159,6 +160,7 @@
 			}
 			loadedOnce = true;
 			game = game; // Force reactivity
+			tick.bump(); // Runes bridge (0011 §1); outlives the Game swap above
 		};
 
 		tabLock = createTabLock((state) => {
@@ -203,6 +205,7 @@
 			if (game && tabLock?.canWrite) {
 				game.updateIdleActions();
 				game = game; // Force Svelte reactivity
+				tick.bump(); // Runes bridge (0011 §1), next to the legacy invalidation
 
 				// Check for story unlocks
 				checkStoryUnlocks();

@@ -1,6 +1,6 @@
 # 0011: Svelte 5 runes migration, performance first
 
-- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12). The root page stays legacy until the tick-signal bridge (§4 step 1) lands: see ROADMAP § Later
+- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12). The tick-signal bridge (§4 step 1) has landed alongside `game = game`; the root page stays legacy until the leaves are migrated: see ROADMAP § Later
 - **Date**: 2026-12-12
 - **Scope**: every `.svelte` file in `src/lib` and `src/routes`, a new
   reactivity bridge module, a Playwright performance harness. `src/lib/game.ts`
@@ -262,7 +262,28 @@ Rollback: each step is one commit. Revert it.
 
 ## Open questions
 
-- **`createSubscriber` or a plain `$state` counter** for the bridge?
-  Decide by prototype and measurement.
+- ~~**`createSubscriber` or a plain `$state` counter** for the bridge?~~
+  **Resolved: a plain `$state(0)` counter** (lead, 2026-12-13, pending
+  operator review), in `src/lib/game-tick.svelte.ts`. Decided from the
+  Svelte 5.60.2 sources and JSDoc in `node_modules/svelte` (svelte.dev
+  wasn't reachable), not by timing: the two cost the same per tick, so a
+  prototype couldn't separate them.
+  - `createSubscriber` exists for an external _event source_ that Svelte
+    should start listening to only while something reads it ("`start` will
+    only be called once as long as the effects are active"). Our source is
+    the root's own 100 ms loop, which always runs and which we call; there
+    is nothing to start or stop.
+  - Its tracking happens only when `effect_tracking()` is true, and it
+    creates a `render_effect` per tracked read. A counter adds no effect,
+    and reads outside an effect (tests, event handlers) are plain.
+  - Teardown increments the version after a microtask when the last reader
+    goes, which is churn we'd have to reason about for no gain.
+  - The counter is module-level, not per `Game`, so it survives the tab
+    lock swapping in a `new Game()`: the root bumps after each load and
+    tick regardless of instance.
+  - `Game` itself doesn't hold a version (§1 sketched one): that would
+    leave `game.ts` unable to bump without importing a rune. The caller
+    that mutates bumps instead, which for now is the root.
+  - Revisit only if §5 shows the bridge matters (it shouldn't: one signal).
 - **The hybrid story check** (§6): adopt it only if the harness shows the
   cheaper check isn't enough?
