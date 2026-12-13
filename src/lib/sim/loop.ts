@@ -51,6 +51,9 @@ export function runPersona(persona: Persona, phase: Phase, opts: RunOptions = {}
 
 		let t = 0;
 		let clickCarry = 0;
+		// Seconds the upgrade cue was lit, and the tally when adventure unlocked
+		let litSeconds = 0;
+		let atAdventure: { lit: number; t: number } | null = null;
 		record(t);
 		while (t < maxSeconds && !isDone(game)) {
 			// 1-2. advance the clock and run the real tick
@@ -74,7 +77,11 @@ export function runPersona(persona: Persona, phase: Phase, opts: RunOptions = {}
 					levelCap: phase.levelCap
 				});
 			}
+			if (game.hasAvailableUpgrades()) litSeconds += STEP_SECONDS;
 			record(t);
+			if (!atAdventure && hits['adventure:unlocked']?.seconds === t) {
+				atAdventure = { lit: litSeconds, t };
+			}
 		}
 
 		return {
@@ -85,11 +92,24 @@ export function runPersona(persona: Persona, phase: Phase, opts: RunOptions = {}
 			endReason: isDone(game) ? 'done' : 'time-limit',
 			endSeconds: t,
 			milestones: hits,
-			deadAir: longestDeadAir(phase, hits, isDone(game) ? null : t)
+			deadAir: longestDeadAir(phase, hits, isDone(game) ? null : t),
+			upgradeAvailable: availability(atAdventure ?? { lit: litSeconds, t }, !!atAdventure)
 		};
 	} finally {
 		vi.useRealTimers();
 	}
+}
+
+function availability(
+	window: { lit: number; t: number },
+	atAdventure: boolean
+): RunResult['upgradeAvailable'] {
+	return {
+		fraction: window.t > 0 ? window.lit / window.t : 0,
+		seconds: window.lit,
+		windowSeconds: window.t,
+		upTo: atAdventure ? 'adventure' : 'end'
+	};
 }
 
 /**

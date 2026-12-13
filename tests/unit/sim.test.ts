@@ -40,6 +40,55 @@ describe('balance sim smoke (design 0014)', () => {
 		expect(a).toEqual(b);
 	});
 
+	// Design 0015 decision 6: how much of the time the upgrade cue is lit
+	describe('upgrade availability', () => {
+		it('covers the run up to adventure, as a fraction of that window', () => {
+			const r = runPersona(holder, ACT_1);
+			const a = r.upgradeAvailable;
+			expect(a.upTo).toBe('adventure');
+			expect(a.windowSeconds).toBe(r.milestones['adventure:unlocked'].seconds);
+			expect(a.seconds).toBeGreaterThan(0);
+			expect(a.seconds).toBeLessThanOrEqual(a.windowSeconds);
+			expect(a.fraction).toBeCloseTo(a.seconds / a.windowSeconds, 12);
+		});
+
+		it('covers the whole run when adventure is not reached', () => {
+			const r = runPersona(holder, ACT_1, toL2);
+			expect(r.upgradeAvailable.upTo).toBe('end');
+			expect(r.upgradeAvailable.windowSeconds).toBe(r.endSeconds);
+		});
+
+		it('is 0 before anything is affordable, and for an empty window', () => {
+			const r = runPersona(holder, ACT_1, { maxSeconds: 2 });
+			expect(r.upgradeAvailable).toEqual({
+				fraction: 0,
+				seconds: 0,
+				windowSeconds: 2,
+				upTo: 'end'
+			});
+			expect(runPersona(holder, ACT_1, { maxSeconds: 0 }).upgradeAvailable.fraction).toBe(0);
+		});
+
+		it('is higher for a check-in persona, who cannot act while away', () => {
+			const watching = PERSONAS.find((p) => p.id === 'casual-watching')!;
+			const checkins = PERSONAS.find((p) => p.id === 'casual-checkins-10m')!;
+			const opts = { maxSeconds: 1800 };
+			expect(runPersona(checkins, ACT_1, opts).upgradeAvailable.fraction).toBeGreaterThan(
+				runPersona(watching, ACT_1, opts).upgradeAvailable.fraction
+			);
+		});
+
+		it('is in the JSON report and the table', () => {
+			const report = runPhase('act-1', { maxSeconds: 300 });
+			for (const r of report.results) {
+				expect(r.upgradeAvailable.fraction).toBeGreaterThanOrEqual(0);
+				expect(r.upgradeAvailable.fraction).toBeLessThanOrEqual(1);
+			}
+			expect(formatTable(report)).toContain('Upg ready');
+			expect(JSON.parse(JSON.stringify(report))).toEqual(report);
+		});
+	});
+
 	it('restores real timers after a run', () => {
 		const before = Date.now();
 		runPersona(holder, ACT_1, { maxSeconds: 3 });

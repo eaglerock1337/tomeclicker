@@ -10,7 +10,8 @@ import { pathToFileURL } from 'node:url';
 /**
  * The parts of the sim's JSON report (src/lib/sim/report.ts) this script reads.
  * @typedef {{ seconds: number | null }} Hit
- * @typedef {{ personaId: string, personaName: string, endReason: string, milestones: Record<string, Hit> }} Result
+ * @typedef {{ fraction: number, upTo: string }} Availability
+ * @typedef {{ personaId: string, personaName: string, endReason: string, milestones: Record<string, Hit>, upgradeAvailable?: Availability }} Result
  * @typedef {{ phase: string, settings: { stepSeconds: number, idleTickMs: number }, labels?: Record<string, string>, wallMs?: number, results: Result[] }} Report
  */
 
@@ -50,6 +51,21 @@ export function cell(head, base) {
 }
 
 /**
+ * The upgrade-ready share (0015 decision 6) as a whole percent, with the change
+ * against base in percentage points when it moved. Reports from before the
+ * metric existed have none, shown as "-".
+ * @param {Availability | undefined} head
+ * @param {Availability | undefined | null} base null when there is no base run
+ */
+export function readyCell(head, base) {
+	if (!head) return '-';
+	const pct = Math.round(head.fraction * 100);
+	if (!base) return `${pct}%`;
+	const delta = pct - Math.round(base.fraction * 100);
+	return delta === 0 ? `${pct}%` : `${pct}% (${delta > 0 ? '+' : ''}${delta} pp)`;
+}
+
+/**
  * Markdown for the PR comment. `pacingIds` defaults to the milestones the
  * report has for its first persona; the sim reports milestones in phase order.
  * @param {Report} head
@@ -67,8 +83,8 @@ export function compare(head, base, pacingIds) {
 			? 'Minutes of game time on this PR, with the change against the base branch in brackets. Bold: a change of 10% or more.'
 			: 'Minutes of game time on this PR. The base branch has no sim report to compare with.',
 		'',
-		`| Persona | ${ids.map((id) => head.labels?.[id] ?? label(id)).join(' | ')} | Ended |`,
-		`| --- | ${ids.map(() => '---:').join(' | ')} | --- |`
+		`| Persona | ${ids.map((id) => head.labels?.[id] ?? label(id)).join(' | ')} | Upgrade ready | Ended |`,
+		`| --- | ${ids.map(() => '---:').join(' | ')} | ---: | --- |`
 	];
 	let changed = 0;
 	for (const r of head.results) {
@@ -80,8 +96,13 @@ export function compare(head, base, pacingIds) {
 			return cell(h, was);
 		});
 		const ended = r.endReason === 'done' ? 'done' : '**time limit**';
-		lines.push(`| ${r.personaName} | ${cells.join(' | ')} | ${ended} |`);
+		const ready = readyCell(r.upgradeAvailable, b?.upgradeAvailable);
+		lines.push(`| ${r.personaName} | ${cells.join(' | ')} | ${ready} | ${ended} |`);
 	}
+	lines.push(
+		'',
+		'Upgrade ready: the share of game time, up to the adventure unlock, with at least one upgrade affordable (the navbar cue).'
+	);
 	lines.push('');
 	if (base) {
 		lines.push(

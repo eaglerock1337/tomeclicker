@@ -23,6 +23,7 @@ export function formatTable(report: SimReport): string {
 		...ids.map((id) => getMilestone(id).label),
 		'Stat seg',
 		'Dead air',
+		'Upg ready',
 		'Ended',
 		'Seed'
 	];
@@ -38,6 +39,7 @@ export function formatTable(report: SimReport): string {
 			...ids.map((id) => minutes(r.milestones[id].seconds)),
 			minutes(seg),
 			air,
+			`${Math.round(r.upgradeAvailable.fraction * 100)}%`,
 			r.endReason === 'done' ? 'done' : 'TIME LIMIT',
 			String(r.seed)
 		];
@@ -47,6 +49,7 @@ export function formatTable(report: SimReport): string {
 		row.map((c, i) => (i === 0 ? c.padEnd(widths[i]) : c.padStart(widths[i]))).join('  ');
 	return [
 		`Phase ${report.phase}: minutes of game time (- = not reached)`,
+		'Upg ready: share of time to adventure (or the end) with an upgrade affordable',
 		fmt(header),
 		widths.map((w) => '-'.repeat(w)).join('  '),
 		...rows.map(fmt)

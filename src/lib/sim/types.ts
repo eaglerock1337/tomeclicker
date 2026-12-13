@@ -92,4 +92,24 @@ export interface RunResult {
 	milestones: Record<string, MilestoneHit>;
 	/** Longest gap between consecutive pacing milestones, up to adventure. */
 	deadAir: { seconds: number; from: string; to: string } | null;
+	/** How much of the run the upgrade cue was lit (design 0015 decision 6). */
+	upgradeAvailable: UpgradeAvailability;
+}
+
+/**
+ * The fraction of game time during which at least one upgrade (or the
+ * level-up) was affordable, i.e. `Game.hasAvailableUpgrades()`, the navbar
+ * cue. Sampled once per step, after the persona has acted, so a persona who
+ * is present and buys what it can doesn't count the moments it just cleared;
+ * what is left lit is what it chose to wait on, or couldn't act on while away.
+ * The window runs up to the adventure unlock, or to the end of the run if
+ * adventure wasn't reached.
+ */
+export interface UpgradeAvailability {
+	/** `seconds / windowSeconds`, 0 for an empty window. */
+	fraction: number;
+	/** Game seconds in the window with the cue lit. */
+	seconds: number;
+	windowSeconds: number;
+	upTo: 'adventure' | 'end';
 }
