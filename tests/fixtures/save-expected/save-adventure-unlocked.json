@@ -42,31 +42,31 @@
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120137001,
-			"duration": 14599
+			"duration": 11000
 		},
 		"study-athletics": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797119868261,
-			"duration": 14599
+			"duration": 11000
 		},
 		"study-kinetics": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120111776,
-			"duration": 14599
+			"duration": 11000
 		},
 		"study-selfdefense": {
 			"progress": 0,
 			"isActive": false,
 			"lastUpdate": 1797120313289,
-			"duration": 14599
+			"duration": 11000
 		},
 		"study-fitness": {
 			"progress": 0.10009090909090909,
 			"isActive": true,
 			"lastUpdate": 1797120536430,
-			"duration": 14599
+			"duration": 11000
 		}
 	},
 	"meditationActions": {
@@ -152,10 +152,10 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 5280000,
-		"idleExpRate": 6912000,
-		"critChance": 0.025,
-		"critDamage": 0.58,
-		"studyingCritChance": 0.015
+		"clickMultiplier": 39168000,
+		"idleExpRate": 16128000,
+		"critChance": 0.25,
+		"critDamage": 1.3,
+		"studyingCritChance": 0.15000000000000002
 	}
 }

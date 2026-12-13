@@ -146,9 +146,9 @@
 		"nameChanged": false
 	},
 	"derived": {
-		"clickMultiplier": 20,
+		"clickMultiplier": 60,
 		"idleExpRate": 100,
-		"critChance": 0.005,
+		"critChance": 0.05,
 		"critDamage": 0.5,
 		"studyingCritChance": 0
 	}
