@@ -335,20 +335,24 @@ export class IdleActionManager {
 	 */
 	private speedAdjustedDuration(action: IdleAction): number {
 		const globalSpeed = this.deps.getGlobalIdleSpeedMultiplier();
+		let duration: number;
 		if (action.id === 'study-research') {
 			// Research gets both Research-specific and global idle speed
-			return Math.floor(
+			duration = Math.floor(
 				action.baseDuration / (this.deps.getRuminateSpeedMultiplier() * globalSpeed)
 			);
-		}
-		if (action.trainsStat) {
+		} else if (action.trainsStat) {
 			// Stat studying gets studying speed and global idle speed
-			return Math.floor(
+			duration = Math.floor(
 				action.baseDuration / (this.deps.getStudyingSpeedMultiplier() * globalSpeed)
 			);
+		} else {
+			// Other idle actions just get global speed
+			duration = Math.floor(action.baseDuration / globalSpeed);
 		}
-		// Other idle actions just get global speed
-		return Math.floor(action.baseDuration / globalSpeed);
+		// A duration of 0 makes progress += elapsed / 0 infinite or NaN, and a NaN
+		// would be written to the save as null and lock it on the next load.
+		return Number.isFinite(duration) ? Math.max(1, duration) : action.baseDuration;
 	}
 
 	/**

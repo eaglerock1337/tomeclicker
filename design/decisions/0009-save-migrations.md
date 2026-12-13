@@ -310,13 +310,48 @@ These refine the sections above where they differ.
 - Unknown `gameState` fields go in the envelope's `extra`. When a later build
   learns a field, it picks it back up from `extra`. A new top-level envelope
   field needs a major bump, or goes inside `gameState`.
-- Importing a save writes the pre-migration copy the same way a stored save
-  does, so importing an old file replaces the copy slot for its major.
+- An import writes no pre-migration copy: the imported file is already the
+  player's backup, and a junk file must not be able to replace the real copy.
 - §5's offer to play the matching pre-migration copy is not built. A newer-major
   save is refused and left alone, and the error says to reload.
+- In `v1ToV2`, a section that is present but the wrong type (`upgrades`,
+  `stats`, either actions map), or a missing `name` or `upgrades`, throws, so
+  the load locks. Nulls count as absent, as the old loader treated them, and
+  a level of 0 becomes 1.
+- If the game throws while hydrating an import, saving is paused too.
 - A save with no `exp` or `lifetimeExp` is rejected rather than defaulted:
   defaulting it would load a blank game, and the next autosave would overwrite
   the player's real save.
+
+## Lead decision, 2026-12-13 (pending operator review): a live key per major
+
+Review found a total-loss path in the single-key design. A 2.x build migrates
+`tomeclicker_save`. An older 1.x build on the same origin (Pages restoring
+main when a preview ends, another preview PR, a prod rollback, a cached
+`index.html`) rejects the 2.0 envelope, starts blank, and its 15 s autosave
+writes a blank 1.0 save over the key. The next 2.x load then migrated that
+blank save and copied it over `premigration_v1` as well.
+
+So **2.0 lives under a new key, `tomeclicker_save_v2`**, and a 2.x build never
+writes or deletes `tomeclicker_save` except on a hard reset:
+
+- Load order: the v2 key if present. Otherwise the 1.0 key, converted in
+  memory, then the v2 key is written once the game has loaded it. The 1.0 key
+  is not touched.
+- An older build finds its own intact 1.0 save (stale, never blank) and can't
+  see the v2 key.
+- The untouched 1.0 key is effectively the pre-migration copy. The
+  `premigration_v{major}` slot is kept anyway, because a hard reset removes
+  the 1.0 key and the copy survives it. It is written after the conversion
+  succeeds and is **write-once**: never replaced, so nothing later can
+  overwrite the original.
+- A hard reset removes the v2 key and the older live keys, and keeps the
+  copies and `tomeclicker_config`. Removing only the v2 key would let the
+  next load convert the old save again and resurrect pre-reset progress.
+- Settings' save-format card shows the live key and whether an older save is
+  present.
+- Deploy hazard: any pre-2.0 build served on the same origin now simply plays
+  the old 1.0 save, and what it earns there never reaches 2.0.
 
 ## Open questions
 

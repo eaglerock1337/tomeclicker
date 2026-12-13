@@ -6,6 +6,7 @@ import {
 	SAVE_STORAGE_KEY,
 	SAVE_VERSION,
 	compareSaveVersions,
+	liveKey,
 	parseSaveVersion,
 	premigrationKey,
 	type GameState,
@@ -66,6 +67,10 @@ export interface SaveInfo {
 	saveVersion: string;
 	appVersion: string;
 	migrations: MigrationRecord[];
+	/** The key this build reads and writes */
+	liveKey: string;
+	/** The live key of each older major, which this build never writes (0009, "As built") */
+	legacySaves: Array<{ key: string; exists: boolean }>;
 	/** One per old major this build migrates from */
 	premigrationCopies: Array<{ key: string; exists: boolean }>;
 }
@@ -139,7 +144,7 @@ interface SaveContext {
 }
 
 type ReadOutcome =
-	| { ok: true; state: GameState; context: SaveContext }
+	| { ok: true; state: GameState; context: SaveContext; migratedFrom: number | null }
 	| { ok: false; error: string; problem: SaveProblem };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -225,14 +230,23 @@ export class SaveManager {
 	}
 
 	/**
-	 * Load game state from storage backend. On any failure the stored save is
-	 * left untouched and saving is paused until an import or a hard reset.
+	 * Load game state from storage backend. Reads this build's live key; if it
+	 * has none, reads an older major's key, converts it in memory and then
+	 * writes the new live key. The older key is never written or deleted, so an
+	 * older build on the same origin still finds its own save. On any failure
+	 * the stored save is left untouched and saving is paused until an import or
+	 * a hard reset.
 	 * @returns Load result with success status
 	 */
 	loadFromStorage(): LoadResult {
 		let saveString: string | null = null;
 		try {
 			saveString = this.storage.getItem(SAVE_STORAGE_KEY);
+			let fromOlderKey = false;
+			for (let major = CURRENT_VERSION.major - 1; !saveString && major >= 1; major--) {
+				saveString = this.storage.getItem(liveKey(major));
+				fromOlderKey = saveString !== null;
+			}
 			if (!saveString) {
 				return {
 					success: false,
@@ -247,16 +261,14 @@ export class SaveManager {
 			}
 
 			this.commit(outcome.context);
+			if (outcome.migratedFrom !== null) this.keepOriginal(outcome.migratedFrom, saveString);
 			this.deps.loadGameState(outcome.state);
+			// The converted save goes to the new key only once the game has loaded it
+			if (fromOlderKey) this.saveToStorage();
 			return { success: true, state: outcome.state };
 		} catch (error) {
 			// Hydrating the game threw: the stored string is fine, so keep it that way
-			if (saveString) {
-				this.lock(
-					{ kind: 'unreadable', message: `The save could not be loaded: ${error}` },
-					saveString
-				);
-			}
+			if (saveString) this.pauseAfterFailedLoad(saveString, error);
 			return {
 				success: false,
 				error: `Failed to load from storage: ${error}`
@@ -265,12 +277,25 @@ export class SaveManager {
 	}
 
 	/**
-	 * Remove the live save (hard reset, 0009 §6). Pre-migration copies and
+	 * The game threw while loading a save the manager had accepted. Pause saving
+	 * so a half-loaded game can't autosave over the player's save.
+	 */
+	pauseAfterFailedLoad(raw: string, error: unknown): void {
+		this.lock({ kind: 'unreadable', message: `The save could not be loaded: ${error}` }, raw);
+	}
+
+	/**
+	 * Remove the live save and the older majors' live saves (hard reset, 0009 §6). Pre-migration copies and
 	 * `tomeclicker_config` are not game state and stay, so a reset can't take
 	 * the safety net with it.
 	 */
 	clearSave(): void {
 		this.storage.removeItem(SAVE_STORAGE_KEY);
+		// An older key left behind would be converted again on the next load and
+		// bring the pre-reset progress back
+		for (let major = 1; major < CURRENT_VERSION.major; major++) {
+			this.storage.removeItem(liveKey(major));
+		}
 		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {} };
 		this.problem = null;
 		this.rawStored = null;
@@ -291,21 +316,28 @@ export class SaveManager {
 
 	/** Version, migration history and pre-migration copies, for Settings */
 	getSaveInfo(): SaveInfo {
-		const premigrationCopies = [];
-		for (let major = 1; major < CURRENT_VERSION.major; major++) {
-			const key = premigrationKey(major);
-			let exists = false;
+		const present = (key: string) => {
 			try {
-				exists = this.storage.getItem(key) !== null;
+				return this.storage.getItem(key) !== null;
 			} catch {
-				// unreadable storage reads as "no copy"
+				return false; // unreadable storage reads as "not there"
 			}
-			premigrationCopies.push({ key, exists });
+		};
+		const premigrationCopies = [];
+		const legacySaves = [];
+		for (let major = 1; major < CURRENT_VERSION.major; major++) {
+			premigrationCopies.push({
+				key: premigrationKey(major),
+				exists: present(premigrationKey(major))
+			});
+			legacySaves.push({ key: liveKey(major), exists: present(liveKey(major)) });
 		}
 		return {
 			saveVersion: this.context.saveVersion,
 			appVersion: this.deps.appVersion ?? '',
 			migrations: this.context.migrations,
+			liveKey: SAVE_STORAGE_KEY,
+			legacySaves,
 			premigrationCopies
 		};
 	}
@@ -318,14 +350,24 @@ export class SaveManager {
 		this.rawStored = null;
 	}
 
+	/** Write-once: the first copy of a major's save is the original, so nothing replaces it */
+	private keepOriginal(major: number, raw: string): void {
+		const key = premigrationKey(major);
+		try {
+			if (this.storage.getItem(key) === null) this.storage.setItem(key, raw);
+		} catch {
+			// The older live key is untouched and is itself an intact copy
+		}
+	}
+
 	private lock(problem: SaveProblem, rawStored: string): void {
 		this.problem = problem;
 		this.rawStored = rawStored;
 	}
 
 	/**
-	 * Parse, migrate and validate a save string. Pure with respect to the live
-	 * save: the only write is the pre-migration copy, made before any step runs.
+	 * Parse, migrate and validate a save string. Writes nothing: steps are pure,
+	 * so a save that fails anywhere leaves storage exactly as it was.
 	 */
 	private readSave(saveString: string): ReadOutcome {
 		const fail = (kind: SaveProblem['kind'], error: string): ReadOutcome => ({
@@ -357,16 +399,6 @@ export class SaveManager {
 		let history: MigrationRecord[] = [];
 		const migrating = version.major < CURRENT_VERSION.major;
 		if (migrating) {
-			// The safety net goes down before any step runs. If it can't be
-			// written, don't convert: there'd be no way back.
-			try {
-				this.storage.setItem(premigrationKey(version.major), saveString);
-			} catch (error) {
-				return fail(
-					'migration-failed',
-					`Could not keep a copy of your save before converting it, so nothing was changed: ${error}`
-				);
-			}
 			try {
 				const outcome = runMigrations(
 					structuredClone(parsed),
@@ -425,6 +457,7 @@ export class SaveManager {
 		return {
 			ok: true,
 			state: result.data.gameState,
+			migratedFrom: migrating ? version.major : null,
 			context: {
 				saveVersion: effective,
 				migrations: [...result.data.migrations, ...history],

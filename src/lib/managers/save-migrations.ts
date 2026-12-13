@@ -30,11 +30,50 @@ function isRecord(value: unknown): value is RawSave {
 // ---------------------------------------------------------------------------
 
 /**
+ * The old loader treated null like a missing field (`||`, `??`), so a 1.x save
+ * with a null in it loaded fine. Drop nulls so the schema default applies.
+ */
+function dropNulls(gameState: RawSave): RawSave {
+	const clean = (value: unknown): unknown => {
+		if (Array.isArray(value)) return value.map(clean);
+		if (!isRecord(value)) return value;
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(([, v]) => v !== null)
+				.map(([k, v]) => [k, clean(v)])
+		);
+	};
+	return clean(gameState) as RawSave;
+}
+
+/**
+ * What the old validator rejected: no `name` string, no `upgrades` object. A
+ * section that is present but the wrong type is a damaged save and throws, so
+ * the load locks instead of defaulting it away and autosaving over the real
+ * one. Absent sections just take their defaults.
+ */
+function checkShape(gameState: RawSave): RawSave {
+	if (typeof gameState.name !== 'string') throw new Error('the save has no name');
+	if (!isRecord(gameState.upgrades)) throw new Error('the save has no upgrades');
+	for (const section of ['stats', 'studyingActions', 'meditationActions']) {
+		if (gameState[section] !== undefined && !isRecord(gameState[section])) {
+			throw new Error(`the save's ${section} is not an object`);
+		}
+	}
+	return gameState;
+}
+
+/** The old loader read `level || 1`, so a level of 0 meant 1 */
+function fixLevel(gameState: RawSave): RawSave {
+	return gameState.level === 0 ? { ...gameState, level: 1 } : gameState;
+}
+
+/**
  * Upgrades were saved as their full definitions and only `currentLevel` was
  * ever read. Keep `{ id: level }`, and leave out ids at level 0 (0009 §7).
  */
 function slimUpgrades(gameState: RawSave): RawSave {
-	const upgrades = isRecord(gameState.upgrades) ? gameState.upgrades : {};
+	const upgrades = gameState.upgrades as RawSave; // checkShape has run
 	const levels: Record<string, number> = {};
 	for (const [id, upgrade] of Object.entries(upgrades)) {
 		const level = isRecord(upgrade) ? upgrade.currentLevel : upgrade;
@@ -134,6 +173,9 @@ function dropDerived(gameState: RawSave): RawSave {
  * `slimUpgrades`, where levels are plain numbers.
  */
 export const V1_TO_V2_STEPS: GameStateStep[] = [
+	dropNulls,
+	checkShape,
+	fixLevel,
 	slimUpgrades,
 	renameStats,
 	remapActionIds,
