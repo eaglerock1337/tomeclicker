@@ -110,7 +110,10 @@
 		background: none;
 		border: none;
 		border-bottom: 2px solid var(--text);
-		font-size: 1.4rem;
+		/* Headings in monospace for a reference-manual feel; the notes stay in
+		   Lato for easy reading (operator, 2026-12-13) */
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 1.25rem;
 		font-weight: 700;
 	}
 
@@ -130,7 +133,8 @@
 		padding: 0.75rem 1rem;
 		background-color: var(--alt-bg);
 		border: none;
-		font-size: 1.05rem;
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 1rem;
 		font-weight: 400;
 	}
 

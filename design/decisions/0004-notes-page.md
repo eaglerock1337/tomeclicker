@@ -208,6 +208,9 @@ Grimoire layout (operator screenshots, 2026-12-12):
   toggles its topic list. By default the latest unlocked act starts expanded
   and earlier acts start collapsed; with one act it is expanded. Open/closed
   state is in memory only (no save change).
+- **Fonts** (operator, 2026-12-13): act and topic headings in JetBrains Mono,
+  for a reference-manual feel; the note text stays in Lato, which reads
+  better in paragraphs and suits the character's own voice.
 - Mobile first, inside `ViewLayout`, with the bottom fade.
 - **Nav**: placed directly after Journal. Lucide `NotebookTabs` (operator,
   2026-12-12): a ringed notebook from the same pack as Journal's `Book`.
