@@ -15,6 +15,17 @@ permissions:
   id-token: write
   pull-requests: read # list open PRs labelled `preview`
 
+# One run per PR at a time: a new push (or label) cancels the PR's run still in
+# progress, since only the newest commit matters. Pushes to main fall back to
+# the unique run id, so they never share a group or cancel anything. A close or
+# unlabel run doesn't cancel a running one: it skips the tests, and a skipped
+# job reports "Success" to required checks, so it queues behind the test run
+# instead (which also keeps a main restore after a preview deploy). As with any
+# concurrency group, a newly queued run still replaces one that is only pending.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.action != 'unlabeled' }}
+
 jobs:
   test:
     name: Test & Validate
