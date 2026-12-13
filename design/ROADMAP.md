@@ -35,10 +35,9 @@ The groundwork for everything after Act I.
 - **UI cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): what each
   colour and pulse means.
 
-## 2. Finish Act I 🚧 In progress
+## 2. Finish Act I ✅ Done (0.15.0)
 
 The first run, from the first click to being ready for the first retreat.
-Shipped so far:
 
 - **Retreat page** ([0012](decisions/0012-retreat-and-knowledge.md) §26–28):
   shown at level 5, with the requirements, the rewards (KP greyed until it
@@ -54,24 +53,25 @@ Shipped so far:
 - **Navbar colours** ([0003](decisions/0003-ui-cue-vocabulary.md)): a green
   name badge, a yellow Adventure icon while it waits on a name, and status
   colours that stay on the current page.
-- **Lowercase UI** ([0016](decisions/0016-capitalization.md)): all
-  player-facing text is lowercase except story and notes prose and
-  abbreviations (operator, 2026-12-13).
-- Meditation's dev-only unlock removed, ahead of its redesign
+- **Off-screen nav cues** ([0003](decisions/0003-ui-cue-vocabulary.md)): a
+  chevron at the navbar's edge, in the cue's colour, points to a cued button
+  that's scrolled out of view.
+- **Journal arrows** ([0003](decisions/0003-ui-cue-vocabulary.md)): a chapter
+  arrow glows blue toward unread entries.
+- **Save format 2.1** ([0012](decisions/0012-retreat-and-knowledge.md) §28,
+  [0009](decisions/0009-save-migrations.md)): a journey EXP counter, seeded
+  from lifetime EXP on existing saves, ready for retreat.
+- **One tab at a time** ([SAVE-MIGRATIONS](SAVE-MIGRATIONS.md)): a second tab
+  is read-only until the first closes, so two tabs can't overwrite each
+  other's saves.
+- **Save details** ([0010](decisions/0010-profiles-and-backups.md)): Settings
+  shows the save version, saved time, character and storage key; migration
+  history waits for real save management.
+- **Lowercase UI** ([0016](decisions/0016-capitalization.md)): player-facing
+  text is lowercase, except story, Notes and character-voice lines, the About
+  credits and abbreviations.
+- **Meditation unlock**: the dev-only unlock is removed, ahead of its redesign
   ([0013](decisions/0013-meditation.md)).
-
-Left: the save tidy-up, a small PR.
-
-- [x] Settings: Export and Import cards, plus an always-open "save
-      details" card with the save version, saved time, character name and
-      storage key. Migration history and old-format keys stay hidden until
-      real save management (0010) (operator, 2026-12-13).
-- [x] Guard against two open tabs: only one tab autosaves, and the other
-      says the game is open elsewhere. Two tabs in one browser overwrote each
-      other's saves (operator, 2026-12-13).
-- [x] Journey EXP: a saved counter of EXP earned this journey, reset on
-      retreat, so it is already counting when retreat ships
-      ([0012](decisions/0012-retreat-and-knowledge.md) §28).
 
 ## 3. Adventure 📝 Designing
 
@@ -123,8 +123,9 @@ Ideas without a design doc yet.
 - Stats for nerds: replace the Statistics page's upgrade list with the
   formulas and live calculations behind each rate (click, research, study,
   crits), maybe with upgrades owned out of total (operator, 2026-12-13)
-
-- Runes for the root page (needs 0011's tick-signal bridge)
+- Runes for the root page: the tick-signal bridge landed in 0.14.0
+  ([0011](decisions/0011-svelte-5-runes.md) §4 step 1); the remaining steps
+  migrate the root and legacy components
 - Svelte component tests (e.g. `@testing-library/svelte`), starting with a
   regression test for the Settings theme picker, which broke silently in
   0.11 (fixed in 0.12.1). Only unit tests exist today.
