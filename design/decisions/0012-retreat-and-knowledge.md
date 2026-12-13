@@ -966,7 +966,8 @@ change:
     players know to look at its passive multiplier (§ Goals: all-time KP
     gives a steady passive multiplier).
     A two-paragraph note under the rewards (operator, 2026-12-13): "Knowledge
-    points (KP) can be spent to unlock powerful new upgrades. Your lifetime
+    points (KP) can be spent to unlock powerful new upgrades that persist
+    after a retreat. Your lifetime
     KP also gives a passive bonus to EXP gain."
   - **Nav**: a navbar button after Adventure and before Journal.
   - **Checklist look** (operator, 2026-12-13): the same colours as the
@@ -1018,9 +1019,24 @@ change:
   that reset on retreat. Additive, so a 2.x id addition (see
   SAVE-MIGRATIONS.md). The run-EXP counter also serves §3's overflow (EXP
   earned past the cap).
-- **Naming:** "lifetime" already means across retreats (lifetime KP), so
-  these are called **run EXP** and **run AP** ("EXP this run") to avoid a
-  clash. Working names; the operator decides.
+- **Naming: three scopes, one pattern** (operator, 2026-12-13, names
+  proposed by staffy-boi and still open). Every tracked total (EXP, AP,
+  KP, kills, …) gets up to three counters:
+
+  | Scope    | Counts since                               | Resets on     |
+  | -------- | ------------------------------------------ | ------------- |
+  | Run      | the last retreat                           | every retreat |
+  | Lifetime | the last second-tier reset (Act III's end) | that reset    |
+  | All-time | the first click                            | never         |
+
+  So the gate uses **run EXP** and **run AP**, and "lifetime KP" keeps
+  its current meaning (across retreats). The second-tier reset ends a
+  "life" (Act IV's draft names, "The Forgetting"/"Unlearning", fit this).
+  Add a counter only when something uses it: run EXP now, the others when
+  a mechanic or the stats page needs them. Open: whether the global
+  multiplier (§ Goals) runs on lifetime or all-time KP. Today they are
+  the same thing, since no second-tier reset exists.
+
 - The numbers are open (see Open questions).
 
 ## Alternatives considered
