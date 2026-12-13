@@ -131,6 +131,15 @@ and adds jokes freely, as long as every item on its list is still there.
 Later systems (equipment, retreat/knowledge, tomes) each add a topic with
 their own design doc.
 
+### Acts (operator, 2026-12-13)
+
+Topics are grouped under **Act I, Act II and Act III**. Each act opens with
+a one-paragraph introduction: what this part of the game is about, so a
+player gets the gist without reading the whole story. It is the one place
+Notes touches the story, and it stays a summary. The act split and the
+topic list are being finalised in `design/notes-requests.yaml` (temporary;
+it goes once the text is in the game).
+
 ### Retired topics
 
 When a system is superseded (mechanical obsolescence), its topic moves to a
