@@ -96,6 +96,9 @@ maxed studying (0012 §26).
 Ideas without a design doc yet.
 
 - Runes for the root page (needs 0011's tick-signal bridge)
+- Svelte component tests (e.g. `@testing-library/svelte`), starting with a
+  regression test for the Settings theme picker, which broke silently in
+  0.11 (fixed in 0.12.1). Only unit tests exist today.
 - TypeScript 7, once SvelteKit supports it
 - Desktop density, and a UI scale setting
 - Nav cues on buttons scrolled out of view
