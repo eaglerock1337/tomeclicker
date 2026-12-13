@@ -66,7 +66,8 @@ export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
 
 /** Live total next to the per-level line, e.g. "×8 total". Null at level 0 or for unknown types. */
 export function getTotalLabel(upgrade: UpgradeDisplayInput): string | null {
-	if (upgrade.currentLevel <= 0) return null;
+	// A one-level upgrade's total is its effect, so it would only repeat it (operator)
+	if (upgrade.currentLevel <= 0 || upgrade.maxLevel === 1) return null;
 	const total = getTotalEffectValue(upgrade, upgrade.currentLevel);
 	switch (upgrade.effectType) {
 		case 'clickMultiplier':

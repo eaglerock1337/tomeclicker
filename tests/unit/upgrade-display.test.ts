@@ -27,6 +27,13 @@ describe('upgrade-display', () => {
 		expect(getTotalLabel(base)).toBeNull();
 	});
 
+	it('shows no total for a one-level upgrade, since it would repeat the effect', () => {
+		// Breakthrough: one level of ×3
+		expect(
+			getTotalLabel({ maxLevel: 1, currentLevel: 1, effectType: 'discipline', effectValue: 3 })
+		).toBeNull();
+	});
+
 	it('formats totals per effect type', () => {
 		expect(getTotalLabel({ ...base, currentLevel: 3 })).toBe('+6 total');
 		expect(

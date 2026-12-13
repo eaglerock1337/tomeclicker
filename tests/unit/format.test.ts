@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+	statExpLabel,
 	formatNumber,
 	formatCompact,
 	formatPercent,
@@ -517,5 +518,12 @@ describe('Upgrade Effect Formatting', () => {
 				expect(levelEffect).toBe('Effect: 1');
 			});
 		});
+	});
+});
+
+describe('Stat EXP label', () => {
+	it('names the stat, so bare EXP can always mean character EXP', () => {
+		expect(statExpLabel('agility')).toBe('AGI EXP');
+		expect(statExpLabel('strength')).toBe('STR EXP');
 	});
 });

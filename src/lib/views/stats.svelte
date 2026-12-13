@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatNumber, formatCompact } from '#lib/utils/format.ts';
+	import { formatNumber, formatCompact, statExpLabel } from '#lib/utils/format.ts';
 
 	interface Props {
 		game: Game;
@@ -202,7 +202,8 @@
 								<span class="progress-text locked-text">Unlock at Level 3</span>
 							{:else if stat.isLocked}
 								<span class="progress-text locked-text">
-									Train to unlock (0 / {formatNumber(stat.requiredExp)} EXP)
+									Train to unlock (0 / {formatNumber(stat.requiredExp)}
+									{statExpLabel(stat.id)})
 								</span>
 							{:else if stat.atCap}
 								<span class="progress-text capped-text">
@@ -210,7 +211,8 @@
 								</span>
 							{:else}
 								<span class="progress-text">
-									{formatNumber(stat.currentExp)} / {formatNumber(stat.requiredExp)} EXP
+									{formatNumber(stat.currentExp)} / {formatNumber(stat.requiredExp)}
+									{statExpLabel(stat.id)}
 								</span>
 								<span class="progress-cost">Training: {formatNumber(stat.trainingCost)} EXP</span>
 							{/if}
