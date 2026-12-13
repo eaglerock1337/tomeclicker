@@ -153,6 +153,16 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     the items that dropped during the run are lost too, along with the
     run's EXP and entry cost (§8a, §8b). This is what discourages
     fighting above the character's level.
+  - **First encounters are special** (operator, 2026-12-13): the first
+    time a creature is defeated, it **drops one of its two items,
+    guaranteed**, at random, and enters the bestiary (0007 §1). Both are
+    banked only when the run completes. If the player dies, they are lost
+    with the run, and the guarantee carries over to the next run's first
+    fight with that creature until a run is completed with it. This is
+    the big jump on entering a new area.
+  - **A later upgrade biases the split** between an enemy's two items,
+    raising or setting the chance of the one the player wants. What
+    unlocks it, and how far it goes, is open.
   - **Bosses: the first kill always drops the boss's item.** After that,
     boss jewelry is random like everything else: a per-kill drop chance
     during the run, and a share of the chest.
