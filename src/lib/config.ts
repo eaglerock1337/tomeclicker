@@ -46,6 +46,25 @@ export class Config {
 		this.theme = isValidTheme(theme) ? theme : 'prussian-blue';
 	}
 
+	/**
+	 * Back to a fresh install's settings, and forget the stored copy. Touches
+	 * only `tomeclicker_config`, never the game save.
+	 */
+	resetToDefaults(): void {
+		const fresh = new Config();
+		this.theme = fresh.theme;
+		this.displayMode = fresh.displayMode;
+		this.tapToBuy = fresh.tapToBuy;
+		this.showOwned = fresh.showOwned;
+		this.hints = fresh.hints;
+		if (typeof localStorage === 'undefined') return;
+		try {
+			localStorage.removeItem('tomeclicker_config');
+		} catch (error) {
+			console.error('Failed to clear config from localStorage:', error);
+		}
+	}
+
 	/** Makes every tip eligible to show again. */
 	resetHints(): void {
 		this.hints = { ...DEFAULT_HINTS };
