@@ -53,6 +53,7 @@ import {
 	HEADER_UNLOCK_THRESHOLD,
 	MENU_UNLOCK_THRESHOLD,
 	UPGRADES_UNLOCK_THRESHOLD,
+	LEVEL_CAP,
 	LEVEL_POWER_MULTIPLIER,
 	RUMINATE_BASE_REWARD,
 	ADVENTURE_STAT_REQUIREMENT,
@@ -1190,11 +1191,19 @@ export class Game {
 	}
 
 	/**
-	 * Checks if player has enough EXP to level up
+	 * Whether the character is at the first run's level cap (LEVEL_CAP).
+	 * A save loaded above the cap stays at its level and reads as capped.
+	 */
+	isAtLevelCap(): boolean {
+		return this.level >= LEVEL_CAP;
+	}
+
+	/**
+	 * Checks if player has enough EXP to level up. Never true at the level cap.
 	 * @returns True if level up is affordable
 	 */
 	canLevelUp(): boolean {
-		return this.exp >= this.getLevelUpCost();
+		return !this.isAtLevelCap() && this.exp >= this.getLevelUpCost();
 	}
 
 	/**

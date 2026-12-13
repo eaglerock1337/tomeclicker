@@ -102,7 +102,12 @@ const BalanceSchema = z
 			})
 			.strict(),
 		levels: z
-			.object({ baseCost: positive, costMultiplier: positive, powerMultiplier: positive })
+			.object({
+				baseCost: positive,
+				costMultiplier: positive,
+				powerMultiplier: positive,
+				cap: positiveInt
+			})
 			.strict(),
 		stats: z
 			.object({

@@ -1,3 +1,4 @@
+import { LEVEL_CAP } from '#lib/constants/game.ts';
 import type { Phase } from '#lib/sim/types.ts';
 
 /** Act I: a fresh save through to the first-run level cap (0002: L5). */
@@ -16,10 +17,10 @@ export const ACT_1: Phase = {
 		'upgrade:click-mastery',
 		'upgrade:research-mastery'
 	],
-	levelCap: 5,
+	levelCap: LEVEL_CAP,
 	// 24 h of game time. Slowest 0002 profile finishes in ~6.5 h.
 	maxSeconds: 24 * 3600,
-	isDone: (g) => g.level >= 5
+	isDone: (g) => g.level >= LEVEL_CAP
 };
 
 const PHASES: Phase[] = [ACT_1];
