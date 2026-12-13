@@ -41,15 +41,15 @@ The first run, from the first click to being ready for the first retreat
 ([0002](decisions/0002-act-1-progression.md),
 [0012](decisions/0012-retreat-and-knowledge.md) §26–27).
 
-- [ ] **Retreat page** at level 5: "maybe I should go back home", and what a
+- [x] **Retreat page** at level 5: "maybe I should go back home", and what a
       retreat needs
 - [ ] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
       final stretch
 - [x] **Level 5 journal entry**: reaching your peak
-- [ ] **Next-level preview**: upcoming upgrades, greyed, with their level
+- [x] **Next-level preview**: upcoming upgrades, greyed, with their level
 - [ ] **Simulator past level 5**, to size the stretch to the first retreat
       once adventure exists
-- [ ] Remove Meditation's dev-only unlock
+- [x] Remove Meditation's dev-only unlock
 
 ## 3. Notes page ⏭️ Next
 
