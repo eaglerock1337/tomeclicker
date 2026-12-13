@@ -1,3 +1,23 @@
+# [0.10.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.9.2...v0.10.0) (2026-12-13)
+
+### Bug Fixes
+
+- **save:** give 2.0 its own live key and close the data-loss paths found in review ([555b105](https://github.com/eaglerock1337/tomeclicker/commit/555b1058907bc1d87c44364d413f31f5b58f78f5)), closes [#6](https://github.com/eaglerock1337/tomeclicker/issues/6)
+- **save:** keep the only original on hard reset, surface write failures, fix labels ([c468731](https://github.com/eaglerock1337/tomeclicker/commit/c4687312079f27661d9a608a83422cce2f908be0))
+- **ui:** tidy the max level card and header label ([2151744](https://github.com/eaglerock1337/tomeclicker/commit/21517443e8400d76a333b1b6b29cf15240bf9f03))
+
+### Features
+
+- **balance:** apply design 0015 variant b upgrade numbers ([8f21d6c](https://github.com/eaglerock1337/tomeclicker/commit/8f21d6c0c75dad7f2311a3bf0cf5f286384574eb))
+- **game:** cap the first run at level 5 ([dda0028](https://github.com/eaglerock1337/tomeclicker/commit/dda00280129609da7991e2b40371b1264d04f9f2))
+- **save:** add the 1.0 to 2.0 save migration ([d630da8](https://github.com/eaglerock1337/tomeclicker/commit/d630da8b4b3865bd209ad43ff7edcab56408b53e)), closes [#2](https://github.com/eaglerock1337/tomeclicker/issues/2) [#4](https://github.com/eaglerock1337/tomeclicker/issues/4)
+- **save:** add the versioned save envelope and migration machinery ([3e2a48e](https://github.com/eaglerock1337/tomeclicker/commit/3e2a48e943d1a3b4deead521be0d4dd228013d61)), closes [#1](https://github.com/eaglerock1337/tomeclicker/issues/1) [#3](https://github.com/eaglerock1337/tomeclicker/issues/3)
+- **save:** rescale upgrade levels in the 2.0 migration for variant b ([527382c](https://github.com/eaglerock1337/tomeclicker/commit/527382c86fc8ec304319a6392df7040fba11f9ca))
+- **save:** unknown-value policy, drop the crit fields, hard reset deletes every version ([5328c23](https://github.com/eaglerock1337/tomeclicker/commit/5328c23aa93123ca91f693a569cbe995c7c603fd)), closes [#6](https://github.com/eaglerock1337/tomeclicker/issues/6)
+- **settings:** show the save format, report a failed load, split the resets ([45b6487](https://github.com/eaglerock1337/tomeclicker/commit/45b6487d35228d25230122e3fdf3e8b01288776d))
+- **sim:** report the share of time an upgrade is affordable ([14c5819](https://github.com/eaglerock1337/tomeclicker/commit/14c581913fcddcb5cc3a35363e2745dfad25267a))
+- **ui:** show max level state on the level up card ([1cd6c98](https://github.com/eaglerock1337/tomeclicker/commit/1cd6c980606617fbeb8603afbf89e8c3f7aade16))
+
 ## [0.9.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.9.1...v0.9.2) (2026-12-13)
 
 ## [0.9.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.9.0...v0.9.1) (2026-12-13)
