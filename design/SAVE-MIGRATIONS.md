@@ -82,6 +82,13 @@ envelope fields included, so a field or id can be deleted in a major. Every
 future `vNToVN+1` does this with a frozen snapshot of what the target major
 knows (see `V2_KNOWN` in `save-migrations.ts`).
 
+**Adding an id within 2.x** (a story entry, upgrade or action) needs no
+migration: old saves just lack it and it starts at its default. Leave
+`V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
+`tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
+files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`
+(2026-12-13).
+
 `gameState`, where every field has a schema default:
 
 | Field                                                                     | Meaning                                                                   | Notes                                                                                                                                                                |

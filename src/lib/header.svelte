@@ -70,7 +70,7 @@
 	</div>
 	{#if game.lastSaveError}
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
-		<div class="save-warning" role="alert">Save failed: export your save in Settings</div>
+		<div class="save-warning" role="alert">Save failed: go to Settings to back up your save</div>
 	{/if}
 	{#if progressInfo}
 		<div class="progress-container">

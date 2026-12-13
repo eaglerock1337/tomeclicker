@@ -10,6 +10,7 @@ import {
 	type StoryEntry,
 	type StoryManagerDependencies
 } from '#lib/managers/story-manager.ts';
+import { loadStoryEntries } from '#lib/data/story-loader.ts';
 
 describe('StoryManager', () => {
 	// Test fixtures
@@ -813,6 +814,77 @@ describe('StoryManager', () => {
 			deps.getCurrentLevel = () => 5;
 			result = manager.checkForNewUnlocks();
 			expect(result.newlyUnlocked).toHaveLength(1);
+		});
+	});
+
+	describe('Shipped story: the level 5 entry (0002 round 3)', () => {
+		const entryIds = (manager: StoryManager, chapter: number) =>
+			manager.getChapterEntries(chapter).map((e) => e.id);
+
+		it('opens chapter 2 with only the level 5 entry when L5 comes before adventure', () => {
+			const manager = new StoryManager(deps, loadStoryEntries());
+			deps.getCurrentLevel = () => 5;
+			manager.checkForNewUnlocks();
+
+			expect(manager.getUnlockedChapters()).toContain(2);
+			const unlockedCh2 = manager
+				.getChapterEntries(2)
+				.filter((e) => e.unlocked)
+				.map((e) => e.id);
+			expect(unlockedCh2).toEqual(['ch2-max-level']);
+		});
+
+		it('lists the adventure entry first once adventure unlocks, whatever the unlock order', () => {
+			const manager = new StoryManager(deps, loadStoryEntries());
+			deps.getCurrentLevel = () => 5;
+			manager.checkForNewUnlocks();
+			deps.isAdventureModeUnlocked = () => true;
+			manager.checkForNewUnlocks();
+
+			const ids = entryIds(manager, 2);
+			expect(ids.indexOf('ch2-adventure-unlock')).toBeLessThan(ids.indexOf('ch2-max-level'));
+		});
+
+		it('does not unlock the level 5 entry at level 4', () => {
+			const manager = new StoryManager(deps, loadStoryEntries());
+			deps.getCurrentLevel = () => 4;
+			manager.checkForNewUnlocks();
+
+			expect(manager.getEntry('ch2-max-level')?.unlocked).toBe(false);
+		});
+	});
+
+	describe('Trigger Evaluation - storyUnlocked', () => {
+		it('unlocks only after the referenced entry has unlocked', () => {
+			const first: StoryEntry = {
+				id: 'first',
+				chapter: 1,
+				title: 'Awakening',
+				text: '',
+				trigger: { type: 'level', threshold: 2 },
+				unlocked: false,
+				acknowledged: false,
+				order: 0
+			};
+			const second: StoryEntry = {
+				id: 'second',
+				chapter: 1,
+				title: 'Awakening',
+				text: '',
+				trigger: { type: 'storyUnlocked', entryId: 'first' },
+				unlocked: false,
+				acknowledged: false,
+				order: 1
+			};
+			const manager = new StoryManager(deps, [second, first]);
+
+			expect(manager.checkForNewUnlocks().newlyUnlocked).toHaveLength(0);
+
+			deps.getCurrentLevel = () => 2;
+			manager.checkForNewUnlocks();
+			// 'second' is listed before 'first', so it may need one more pass
+			manager.checkForNewUnlocks();
+			expect(manager.getEntry('second')?.unlocked).toBe(true);
 		});
 	});
 });

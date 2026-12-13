@@ -1,5 +1,10 @@
 # Text for the operator to write (2026-12-13).
 #
+# Done and moved into the game: the L5 journal entry (ch2-max-level),
+# Discipline's and Settled Mind's descriptions, and the save-failed warning.
+# The lines still below are approved and wait for their features (Retreat
+# page, Second Wind, next-level preview); they move in with those PRs.
+#
 # Replace each `text: TODO` with your own words, then commit. Agents move the
 # finished lines into the game's data files (story-content.yaml,
 # upgrades.yaml, the views) and delete them from here. Only `text` is yours to
@@ -7,19 +12,6 @@
 # Keep the quotes if your text has a colon or starts with a quote.
 
 requests:
-  - id: ch1-level5
-    where: src/lib/data/story-content.yaml, a new journal entry (trigger level 5)
-    brief: >-
-      Reaching your peak. Hint that it's time to go back home and retreat
-      soon. Shown once, when the player first reaches level 5 (Max level).
-    style_reference: >-
-      ch1-level4 reads "I keep seeing the progress in myself. A world of
-      adventure is out there waiting for me, as soon as I am ready. I need to
-      focus and keep studying."
-    text: >-
-      I keep advancing and getting stronger, but am starting to feel my limits.
-      Despite my body, however, my mind wants more. I keep going.
-
   - id: retreat-page-name
     where: Navbar label and page title for the Retreat page (unlocks at L5)
     brief: The page's name. "Retreat" is the working name.
@@ -45,11 +37,6 @@ requests:
       Settled Mind: "Ideas sink in when I stop pushing them."
     text: The going gets tough, but I get tougher.
 
-  - id: settled-mind-description
-    brief: Too complex now and doesn't match other upgrade descriptions
-    text: Ideas sink in when I stop pushing them.
-    note: It has a whole paragraph, it should just be this text.
-
   - id: second-wind-journal
     where: >-
       Optional. src/lib/data/story-content.yaml, a journal entry when Second
@@ -58,15 +45,6 @@ requests:
     text: >-
       The going keeps getting harder. I feel a second wind coming on right
       in the nick of time. I'm not giving up that easily.
-
-  - id: discipline-description
-    where: src/lib/config/upgrades.yaml, Discipline's description (details panel)
-    brief: >-
-      The current line, "Unified focus accelerates ALL forms of progress",
-      overstates it: Discipline boosts character EXP, not stat EXP. Reword it,
-      or write `keep` to leave it as it is.
-    current: Unified focus accelerates ALL forms of progress
-    text: Unified focus accelerates all character EXP
 
   # NOTE: we should clean up all the EXP references because most upgrades
   # refer to character EXP as just "EXP". Need a system for handling the
@@ -79,11 +57,3 @@ requests:
       "Unlocks at Lv 3". Use {level} where the number goes.
     text: Unlocks at Lv {level}
     note: The name of the upgrade still appears above this label.
-
-  - id: save-failed-warning
-    where: src/lib/header.svelte, the small red line shown when a save fails
-    brief: >-
-      Shown until the next save succeeds. It has to tell the player to export
-      their save from Settings.
-    current: 'Save failed: export your save in Settings'
-    text: 'Save failed: go to Settings to back up your save'
