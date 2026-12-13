@@ -59,6 +59,11 @@
 			</div>
 		{/each}
 	</div>
+	<!-- Operator's wording (2026-12-13); the numbers are still in flux (0012) -->
+	<p class="kp-blurb">
+		Knowledge points (KP) can be spent to unlock powerful new upgrades. Your lifetime KP also gives
+		a passive bonus to EXP gain.
+	</p>
 
 	<div class="retreat-action">
 		<button class="retreat-btn" disabled>Retreat</button>
@@ -136,6 +141,14 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
+		margin: 0 0 1rem;
+	}
+
+	.kp-blurb {
+		font-family: Lato, sans-serif;
+		font-size: 0.9rem;
+		line-height: 1.5;
+		opacity: 0.85;
 		margin: 0 0 2rem;
 	}
 

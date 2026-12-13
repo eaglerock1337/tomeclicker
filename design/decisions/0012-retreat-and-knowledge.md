@@ -959,10 +959,15 @@ change:
     "Coming soon".
   - **Rewards** (operator, 2026-12-13), between the requirements and the
     button: the next run's max level (5 → 6, from `levels.retreatCapGain`)
-    and stat cap (25 → 30), then knowledge points ("+?") and lifetime KP
-    ("?") as dashed placeholders until KP exists. Lifetime KP is there so
+    and stat cap (25 → 30), then knowledge points and lifetime KP as
+    dashed, dimmed placeholders until KP exists. They use the same
+    before → after arrow, with the example "0 → 2"; the greyed style marks
+    them as not real yet. Lifetime KP is there so
     players know to look at its passive multiplier (§ Goals: all-time KP
     gives a steady passive multiplier).
+    A two-sentence note under the rewards (operator, 2026-12-13): "Knowledge
+    points (KP) can be spent to unlock powerful new upgrades. Your lifetime
+    KP also gives a passive bonus to EXP gain."
   - **Nav**: a navbar button after Adventure and before Journal.
   - **Checklist look** (operator, 2026-12-13): the same as the adventure
     unlock's requirements. Met items turn green, with a ✓.
