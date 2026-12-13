@@ -68,16 +68,33 @@ hands" gets revised to fit. The operator owns the text.
 
 ### 3. Adventure zone ladder
 
-| #   | Zone                 | Register               | Notes                                      |
-| --- | -------------------- | ---------------------- | ------------------------------------------ |
-| 1   | The Subway           | Satire                 | Boss: giant Penn Station sewer rat         |
-| 2   | NJ Transit           | Satire                 |                                            |
-| 3   | Interstate rest stop | Satire, first glimpses | Glimpses begin in zone 3 or 4              |
-| 4   | State park           | Satire, glimpses       |                                            |
-| 5   | The Mountains        | Turning point          |                                            |
-| 6   | _open_               | Transitional           |                                            |
-| 7–9 | _open_               | Mythic edge            | Map pieces                                 |
-| 10  | _open_               | Mythic edge            | Final boss: holds the key piece of the map |
+| #   | Zone                 | Register                 | Notes                                      |
+| --- | -------------------- | ------------------------ | ------------------------------------------ |
+| 1   | The Subway           | Satire                   | Pair 1. Boss: giant Penn Station sewer rat |
+| 2   | NJ Transit           | Satire                   | Pair 1                                     |
+| 3   | Interstate rest stop | Satire, first glimpses   | Pair 2. Glimpses begin in zone 3 or 4      |
+| 4   | State park           | Satire, glimpses         | Pair 2                                     |
+| 5   | The Mountains        | Turning point            | Special zone; first clear: map piece 1     |
+| 6–7 | _open_               | Serious, magical, snarky | Pair 3                                     |
+| 8–9 | _open_               | Serious, magical, snarky | Pair 4                                     |
+| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2     |
+
+**Zone layout: pairs and special zones** (operator, 2026-12-13):
+
+- **Zones 1–4 are two pairs**, then **zone 5 is a special zone**, the
+  turning point. **Zones 6–9 are two more pairs**, then **zone 10 is the
+  final special zone**.
+- **Both zones of a pair share one tone.** Every zone, paired or
+  special, is one gear set with a zone boss and a roaming boss
+  ([0006](0006-combat-ap-equipment.md) §8a).
+- **The tone turns at zone 5** (operator, 2026-12-13): pairs 1–2 (zones
+  1–4) are satire, and pairs 3–4 (zones 6–9) are more serious, magical
+  and snarky. The register column above follows this (operator,
+  2026-12-13, replacing the earlier "zone 6 transitional" sketch).
+- **Special zones have 5 areas like the others**, and their area-5 boss
+  is a big one: the adventure's midpoint boss in zone 5 and its final
+  boss in zone 10 (operator, 2026-12-13). Like every zone, they also have
+  a roaming boss (0006 §8a).
 
 **Real place names** (operator): start with the real names (Penn Station,
 NJ Transit), falling back to obvious near-names if needed. The world drifts
@@ -90,8 +107,9 @@ structure inside an area is in 0006 §8a.
 
 ### 4. The map (STORY.md's "cryptic map")
 
-- The map is assembled piece by piece from the late adventure zones.
-- Zone 10's final boss holds the **most important piece**, the one that
+- **The map has two pieces** (operator, 2026-12-13, replacing pieces
+  from zones 7–9): one for **beating zone 5 for the first time** and one
+  for **beating zone 10 for the first time**. Zone 10's is the piece that
   "puts it all together". Completing the map unlocks quest mode.
 - Zone 10 is deliberately hard. It needs **max character level** (OUTLINE's
   "level 20"), which needs several prestiges, and gear well into its
@@ -143,9 +161,9 @@ later learn and use in their loadout.
 
 ## Open questions
 
-- **Which zones give map pieces**: 7–9 plus the key piece from zone 10, or
-  one from every zone?
-- **Zone themes**: adventure zones 6–10.
+- **Zone and area themes**: adventure zones 6–10, and the 5 areas inside
+  each of the 10 zones (for example the Subway's 5 areas, all in its
+  theme). The operator will name them in a later session (2026-12-13).
 - **Is the apartment home?** This decides what "retreat home" means, and its
   tie to the amnesia arc.
 - **STORY.md text** to bring in line (the operator's): the "bare hands"
