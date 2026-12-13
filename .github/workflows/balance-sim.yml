@@ -1,0 +1,96 @@
+name: Balance sim
+
+# Design 0014 rollout step 5: label a PR `persona` to run the balance sim on
+# it and on its base, and post the milestone times as a PR comment. Report
+# only: pacing targets are deferred (0014 §5), so this never fails on numbers.
+on:
+  pull_request:
+    branches: ['**']
+    types: [labeled, opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write # post or update the report comment
+
+concurrency:
+  group: balance-sim-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sim:
+    name: Run personas
+    runs-on: ubuntu-latest
+    # Only PRs with the label; on a `labeled` event, only when it's this label.
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'persona') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'persona')
+
+    steps:
+      - name: Check out the PR
+        uses: actions/checkout@v4
+        with:
+          path: head
+
+      - name: Check out the base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            head/package-lock.json
+            base/package-lock.json
+
+      - name: Run the sim on the PR
+        working-directory: head
+        run: |
+          npm ci
+          npm run sim
+
+      # A base from before the sim existed just gets no comparison.
+      - name: Run the sim on the base
+        working-directory: base
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.sim ? 0 : 1)"; then
+            npm ci
+            npm run sim
+          else
+            echo "The base has no sim; reporting the PR's numbers only."
+          fi
+
+      - name: Build the report
+        run: |
+          node head/scripts/sim-compare.mjs head/sim-report/act-1.json base/sim-report/act-1.json > sim-report.md
+          cat sim-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the JSON reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-report
+          path: |
+            head/sim-report/
+            base/sim-report/
+          if-no-files-found: ignore
+
+      # One comment per PR, updated in place. A fork PR's token is read-only,
+      # so the comment can fail there; the job summary above still has it.
+      - name: Post or update the PR comment
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker=$(node -e "import('./head/scripts/sim-compare.mjs').then(m => console.log(m.MARKER))")
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@sim-report.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@sim-report.md > /dev/null
+          fi

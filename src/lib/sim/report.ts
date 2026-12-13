@@ -6,6 +6,8 @@ export interface SimReport {
 	phase: string;
 	/** Run settings, so a number can be traced back to how it was measured. */
 	settings: { stepSeconds: number; idleTickMs: number };
+	/** Milestone id → column label, so readers of the JSON needn't know the registry. */
+	labels: Record<string, string>;
 	/** Wall time for the whole run; the only field that varies between replays. */
 	wallMs?: number;
 	results: RunResult[];
