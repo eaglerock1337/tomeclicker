@@ -164,6 +164,12 @@
 		tabLock = createTabLock((state) => {
 			tabState = state;
 			const writer = state === 'active';
+			if (writer && loadedOnce) {
+				// This tab was blocked and only read the save. Start from a fresh game,
+				// not the stale one in memory: if the other tab hard-reset (or never
+				// saved), loading finds nothing and the old state would be written back.
+				game = new Game();
+			}
 			game.setSavePaused(!writer);
 			config.writesPaused = !writer;
 			if (writer) {
