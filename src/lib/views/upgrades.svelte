@@ -18,11 +18,19 @@
 		toggleCollapsed
 	} from '#lib/utils/upgrade-display.ts';
 
-	export let game: Game;
-	export let config: Config;
+	interface Props {
+		game: Game;
+		config: Config;
+	}
 
-	let selectedUpgrade: Upgrade | null = null;
-	let isLevelUpSelected = false;
+	// Bindable: the legacy parent passes `bind:game`/`bind:config`, and the handlers re-signal
+	// them (`game = game`, `config = config`) so the root autosaves and re-renders (0011 §4).
+	let { game = $bindable(), config = $bindable() }: Props = $props();
+
+	// The id, not the Upgrade: the object is the same reference every tick, so a plain read of
+	// `selectedUpgrade.currentLevel` would have no signal behind it. `details` below re-reads it.
+	let selectedId = $state<string | null>(null);
+	let isLevelUpSelected = $state(false);
 
 	// Selecting the already-selected card deselects it: on desktop the details
 	// panel has no close button, so this is the only way to clear it
@@ -32,12 +40,12 @@
 	}
 
 	function selectUpgrade(upgrade: Upgrade) {
-		selectedUpgrade = selectedUpgrade?.id === upgrade.id ? null : upgrade;
+		selectedId = selectedId === upgrade.id ? null : upgrade.id;
 		isLevelUpSelected = false;
 	}
 
 	function selectLevelUp() {
-		selectedUpgrade = null;
+		selectedId = null;
 		isLevelUpSelected = !isLevelUpSelected;
 	}
 
@@ -48,9 +56,7 @@
 				game = game; // Force reactive update across all components
 				game.autoSave();
 			}
-		} else if (selectedUpgrade && game.purchaseUpgrade(selectedUpgrade.id)) {
-			// Refresh the selected upgrade data
-			selectedUpgrade = game.upgrades[selectedUpgrade.id];
+		} else if (selectedId && game.purchaseUpgrade(selectedId)) {
 			game = game; // Force reactive update across all components
 			// Save progress
 			game.autoSave();
@@ -58,7 +64,7 @@
 	}
 
 	// Id of the card that was just bought via tap-to-buy (drives the brief flash)
-	let flashId: string | null = null;
+	let flashId = $state<string | null>(null);
 	let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function flash(id: string) {
@@ -78,10 +84,34 @@
 		config = config; // Force Svelte reactivity (page persists it)
 	}
 
-	// Close the details panel when the selected upgrade drops out of the list (e.g. just bought)
-	$: if (selectedUpgrade && isHiddenAsOwned(game.upgrades[selectedUpgrade.id], config.showOwned)) {
-		selectedUpgrade = null;
-	}
+	// Close the details panel when the selected upgrade drops out of the list (e.g. just bought).
+	// Runs before render, and only writes when the selection actually changes. It stays a one-way
+	// close (not a derived mask) so toggling "Show owned" back on doesn't reopen a stale panel.
+	$effect.pre(() => {
+		if (selectedId && isHiddenAsOwned(game.upgrades[selectedId], config.showOwned)) {
+			selectedId = null;
+		}
+	});
+
+	// What the details panel shows, as primitives read through `game` every tick (0011 §2): the
+	// upgrade object itself never changes identity, so the template can't track its fields.
+	const details = $derived.by(() => {
+		const u = selectedId ? game.upgrades[selectedId] : undefined;
+		if (!u) return null;
+		return {
+			name: u.name,
+			description: u.description,
+			effect: u.effect,
+			maxLevel: u.maxLevel,
+			perLevel: getPerLevelLabel(u),
+			total: getTotalLabel(u)?.replace(/ total$/, '') ?? 'none yet',
+			cost: formatCost(game.getUpgradeCost(u.id)),
+			status: u.maxLevel === 1 ? getLevelLabel(u) : `${u.currentLevel}/${u.maxLevel}`,
+			owned: u.currentLevel >= u.maxLevel,
+			canPurchase: game.canPurchaseUpgrade(u.id),
+			canAfford: game.canAffordUpgrade(u.id)
+		};
+	});
 
 	// Everything a card needs to render, so Level Up and upgrades share one template
 	interface CardModel {
@@ -118,8 +148,8 @@
 				if (game.purchaseUpgrade(upgrade.id)) {
 					// With a sidebar, show what was just bought (operator). On mobile it
 					// would open the popup, so only refresh an already-open selection
-					if (hasSidebar() || selectedUpgrade?.id === upgrade.id) {
-						selectedUpgrade = game.upgrades[upgrade.id];
+					if (hasSidebar() || selectedId === upgrade.id) {
+						selectedId = upgrade.id;
 						isLevelUpSelected = false;
 					}
 					game = game; // Force reactive update across all components
@@ -130,8 +160,7 @@
 		};
 	}
 
-	// Takes game explicitly: in legacy mode a template call only re-runs when an argument changes
-	function levelUpCard(_game: Game): CardModel {
+	function levelUpCard(): CardModel {
 		const cost = formatCost(game.getLevelUpCost());
 		return {
 			id: 'level-up',
@@ -147,7 +176,7 @@
 			onBuy: () => {
 				if (game.levelUp()) {
 					if (hasSidebar()) {
-						selectedUpgrade = null;
+						selectedId = null;
 						isLevelUpSelected = true;
 					}
 					game = game; // Force reactive update across all components
@@ -166,30 +195,35 @@
 	}
 
 	function isSelected(id: string): boolean {
-		return id === 'level-up' ? isLevelUpSelected : selectedUpgrade?.id === id;
+		return id === 'level-up' ? isLevelUpSelected : selectedId === id;
 	}
 
 	function formatCost(cost: number): string {
 		return formatCompact(cost, 1);
 	}
 
-	$: visibleCategories = game.getVisibleUpgradeCategories();
-	// Reactive statement, so it re-runs whenever game is reassigned (EXP ticks, purchases)
-	$: affordableCounts = game.getAffordableCountByCategory();
-	$: discipline = game.upgrades['discipline'];
+	const visibleCategories = $derived(game.getVisibleUpgradeCategories());
+	// Derived through `game`, so it re-runs whenever game is re-signalled (EXP ticks, purchases)
+	const affordableCounts = $derived(game.getAffordableCountByCategory());
+	// The upgrade object is the same reference every tick; read through `game` so ownership changes land
+	const discipline = $derived(game.upgrades['discipline']);
+	const disciplineHidden = $derived(isHiddenAsOwned(game.upgrades['discipline'], config.showOwned));
 	// Other special upgrades (Breakthrough, Settled Mind, ...) sit beside Level Up and Discipline
-	$: topRowSpecials = game
-		.getUpgradesByCategory('special')
-		.filter((u) => u.id !== 'discipline' && (!u.minLevel || u.minLevel <= game.level))
-		.filter((u) => !isHiddenAsOwned(u, config.showOwned));
+	const topRowSpecials = $derived(
+		game
+			.getUpgradesByCategory('special')
+			.filter((u) => u.id !== 'discipline' && (!u.minLevel || u.minLevel <= game.level))
+			.filter((u) => !isHiddenAsOwned(u, config.showOwned))
+	);
 
 	// Persist the categories the player collapsed: anything not in the set is expanded,
 	// so newly unlocked categories arrive open (operator, 2026-12-12)
 	const COLLAPSED_KEY = 'tomeclicker-upgrade-collapsed';
 	// The old key stored the expanded set instead, which left new categories closed
 	const LEGACY_ACCORDION_KEY = 'tomeclicker-upgrade-accordion';
-	let collapsedCategories: Set<string> = new Set();
-	let accordionStateLoaded = false;
+	// Replaced, never mutated (toggleCollapsed returns a new Set), so no proxy
+	let collapsedCategories = $state.raw<Set<string>>(new Set());
+	let accordionStateLoaded = $state(false);
 
 	onMount(() => {
 		try {
@@ -202,13 +236,14 @@
 		accordionStateLoaded = true;
 	});
 
-	$: if (accordionStateLoaded) {
+	$effect(() => {
+		if (!accordionStateLoaded) return;
 		try {
 			localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedCategories]));
 		} catch (e) {
 			console.warn('Failed to save accordion state:', e);
 		}
-	}
+	});
 
 	function toggleCategory(category: string) {
 		collapsedCategories = toggleCollapsed(collapsedCategories, category);
@@ -258,7 +293,7 @@
 		<button
 			class="upgrade-btn"
 			class:inert={config.tapToBuy && !c.affordable}
-			on:click={() => handleCardTap(c)}
+			onclick={() => handleCardTap(c)}
 			aria-disabled={config.tapToBuy && !c.affordable ? 'true' : undefined}
 			aria-label={!config.tapToBuy
 				? `Details for ${c.label}. ${c.effect}`
@@ -278,7 +313,7 @@
 			{/if}
 		</button>
 		{#if config.tapToBuy}
-			<button class="details-strip" on:click={c.onSelect} aria-label="Details for {c.name}">
+			<button class="details-strip" onclick={c.onSelect} aria-label="Details for {c.name}">
 				tap for details
 			</button>
 		{/if}
@@ -286,7 +321,7 @@
 {/snippet}
 
 <ViewLayout title="Upgrades" maxWidth="66.67rem" bottomFade>
-	<div class="upgrades-layout" class:details-open={selectedUpgrade || isLevelUpSelected}>
+	<div class="upgrades-layout" class:details-open={selectedId || isLevelUpSelected}>
 		<!-- Toggles + details share a column: above the grid on mobile (details is a
              popup there), a sticky sidebar on desktop so the cards start at the top -->
 		<aside class="side-column">
@@ -300,7 +335,7 @@
 						<h2>Level Up</h2>
 						<button
 							class="close-btn"
-							on:click={() => (isLevelUpSelected = false)}
+							onclick={() => (isLevelUpSelected = false)}
 							aria-label="Close"
 						>
 							×
@@ -319,11 +354,7 @@
 						</div>
 
 						<div class="details-actions">
-							<button
-								class="purchase-btn"
-								disabled={!game.canLevelUp()}
-								on:click={purchaseSelected}
-							>
+							<button class="purchase-btn" disabled={!game.canLevelUp()} onclick={purchaseSelected}>
 								{#if !game.canLevelUp()}
 									CANNOT AFFORD
 								{:else}
@@ -332,50 +363,48 @@
 							</button>
 						</div>
 					</div>
-				{:else if selectedUpgrade}
+				{:else if details}
 					<div class="details-header">
-						<h2>{selectedUpgrade.name}</h2>
-						<button class="close-btn" on:click={() => (selectedUpgrade = null)} aria-label="Close">
+						<h2>{details.name}</h2>
+						<button class="close-btn" onclick={() => (selectedId = null)} aria-label="Close">
 							×
 						</button>
 					</div>
 
 					<div class="details-body">
 						<div class="details-content">
-							<p class="description">{selectedUpgrade.description}</p>
-							<p class="effect"><strong>Effect:</strong> {selectedUpgrade.effect}</p>
-							{#if selectedUpgrade.maxLevel > 1}
+							<p class="description">{details.description}</p>
+							<p class="effect"><strong>Effect:</strong> {details.effect}</p>
+							{#if details.maxLevel > 1}
 								<!-- Same numbers as the card, which the panel covers on mobile -->
 								<p class="effect">
 									<strong>Per level:</strong>
-									{getPerLevelLabel(selectedUpgrade)}
+									{details.perLevel}
 								</p>
 								<p class="effect">
 									<strong>Total:</strong>
-									{getTotalLabel(selectedUpgrade)?.replace(/ total$/, '') ?? 'none yet'}
+									{details.total}
 								</p>
 							{/if}
 							<p class="cost">
 								<strong>Cost:</strong>
-								{formatCost(game.getUpgradeCost(selectedUpgrade.id))} EXP
+								{details.cost} EXP
 							</p>
 							<p class="level">
-								<strong>{selectedUpgrade.maxLevel === 1 ? 'Status' : 'Level'}:</strong>
-								{selectedUpgrade.maxLevel === 1
-									? getLevelLabel(selectedUpgrade)
-									: `${selectedUpgrade.currentLevel}/${selectedUpgrade.maxLevel}`}
+								<strong>{details.maxLevel === 1 ? 'Status' : 'Level'}:</strong>
+								{details.status}
 							</p>
 						</div>
 
 						<div class="details-actions">
 							<button
 								class="purchase-btn"
-								disabled={!game.canPurchaseUpgrade(selectedUpgrade.id)}
-								on:click={purchaseSelected}
+								disabled={!details.canPurchase}
+								onclick={purchaseSelected}
 							>
-								{#if selectedUpgrade.currentLevel >= selectedUpgrade.maxLevel}
-									{selectedUpgrade.maxLevel === 1 ? 'OWNED' : 'MAX LEVEL'}
-								{:else if !game.canAffordUpgrade(selectedUpgrade.id)}
+								{#if details.owned}
+									{details.maxLevel === 1 ? 'OWNED' : 'MAX LEVEL'}
+								{:else if !details.canAfford}
 									CANNOT AFFORD
 								{:else}
 									PURCHASE
@@ -390,8 +419,8 @@
 		</aside>
 
 		<div class="upgrade-grid">
-			{@render card(levelUpCard(game))}
-			{#if !isHiddenAsOwned(discipline, config.showOwned)}
+			{@render card(levelUpCard())}
+			{#if !disciplineHidden}
 				{@render card(upgradeCard(discipline))}
 			{/if}
 			{#each topRowSpecials as upgrade (upgrade.id)}
@@ -426,7 +455,7 @@
 						<button
 							class="category-header"
 							class:expanded={isCategoryExpanded(collapsedCategories, category)}
-							on:click={() => toggleCategory(category)}
+							onclick={() => toggleCategory(category)}
 						>
 							<div class="category-info">
 								<div class="category-name">
