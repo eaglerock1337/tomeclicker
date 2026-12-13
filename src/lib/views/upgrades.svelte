@@ -344,6 +344,17 @@
 						<div class="details-content">
 							<p class="description">{selectedUpgrade.description}</p>
 							<p class="effect"><strong>Effect:</strong> {selectedUpgrade.effect}</p>
+							{#if selectedUpgrade.maxLevel > 1}
+								<!-- Same numbers as the card, which the panel covers on mobile -->
+								<p class="effect">
+									<strong>Per level:</strong>
+									{getPerLevelLabel(selectedUpgrade)}
+								</p>
+								<p class="effect">
+									<strong>Total:</strong>
+									{getTotalLabel(selectedUpgrade)?.replace(/ total$/, '') ?? 'none yet'}
+								</p>
+							{/if}
 							<p class="cost">
 								<strong>Cost:</strong>
 								{formatCost(game.getUpgradeCost(selectedUpgrade.id))} EXP
