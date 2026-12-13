@@ -12,84 +12,89 @@
 		Compass
 	} from '@lucide/svelte';
 
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
-	export let game: Game;
+	interface Props {
+		game: Game;
+	}
+
+	// Bindable: the legacy parent passes `bind:game`, and goTo re-signals it so the page
+	// changes at once instead of on the next 100 ms tick (0011 §4).
+	let { game = $bindable() }: Props = $props();
+
+	function goTo(view: string) {
+		game.menu = view;
+		game = game;
+	}
+
+	// Each badge is derived from a primitive, so a tick that changes nothing stops here and
+	// doesn't touch the DOM (0011 §2). Reading `game` is what ties them to the tick.
 
 	// Check if any unlocked upgrades are affordable or level up is available
-	// Force re-evaluation by accessing game properties directly
-	$: hasAvailableUpgrades = game && game.exp >= 0 && game.hasAvailableUpgrades();
+	const hasAvailableUpgrades = $derived(game.hasAvailableUpgrades());
 
 	// Check if active studying is blocked (at cap or can't afford)
-	// Force re-evaluation by accessing game properties directly
-	$: hasBlockedStudying = game && game.exp >= 0 && game.hasBlockedStudying();
+	const hasBlockedStudying = $derived(game.hasBlockedStudying());
 
 	// First stat training is available but never started: point the player at the Library
-	$: nudgeStatTraining = game && game.exp >= 0 && game.shouldNudgeStatTraining();
+	const nudgeStatTraining = $derived(game.shouldNudgeStatTraining());
 
 	// Check if there are unread journal entries
-	// Force re-evaluation by accessing game properties directly
-	$: hasUnreadJournalEntries = game && game.exp >= 0 && game.getUnreadStoryCount() > 0;
+	const hasUnreadJournalEntries = $derived(game.getUnreadStoryCount() > 0);
 
 	// Check if name change is blocking progression (yellow badge: needs attention)
 	// When adventure is unlocked but name hasn't been set, it's blocking story progression
-	// Force re-evaluation by accessing game properties directly
-	$: isNameChangeBlocking =
-		game &&
-		game.exp >= 0 &&
-		game.adventureModeUnlocked &&
-		game.nameChangeUnlocked &&
-		!game.nameChanged;
+	const isNameChangeBlocking = $derived(
+		game.adventureModeUnlocked && game.nameChangeUnlocked && !game.nameChanged
+	);
 
 	// Check if name change is available but not blocking (blue badge: new to read)
-	// Force re-evaluation by accessing game properties directly
-	$: hasNameChangeOpportunity =
-		game &&
-		game.exp >= 0 &&
-		game.nameChangeUnlocked &&
-		!game.nameChanged &&
-		!game.adventureModeUnlocked;
+	const hasNameChangeOpportunity = $derived(
+		game.nameChangeUnlocked && !game.nameChanged && !game.adventureModeUnlocked
+	);
 
 	// Check if adventure is ready to progress (green badge)
 	// Ready when stats are met but adventure is not yet unlocked
-	// Force re-evaluation by accessing game properties directly
-	$: isAdventureReadyToProgress =
-		game &&
-		game.exp >= 0 &&
+	const isAdventureReadyToProgress = $derived(
 		game.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
-		game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
-		game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
-		game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
-		!game.adventureModeUnlocked;
+			game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
+			game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
+			game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
+			!game.adventureModeUnlocked
+	);
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
-	$: nextGoal = game && game.exp >= 0 ? game.nextGoal() : null;
+	const nextGoal = $derived(game.nextGoal());
+	// The current page as a primitive, so the effects below re-run only when it changes
+	const currentMenu = $derived(game.menu);
 
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
 	// the steady .cue-ring. Visiting the target ends the pulse for that goal.
-	let lastGoal: MenuView | null | undefined = undefined;
-	let pulsingGoal: MenuView | null = null;
-	$: if (nextGoal !== lastGoal) {
-		// eslint-disable-next-line no-useless-assignment -- read on the next $: run
-		lastGoal = nextGoal;
-		pulsingGoal = nextGoal;
-	}
-	$: if (game && game.menu === pulsingGoal) pulsingGoal = null;
+	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads it
+	let pulsingGoal = $state<MenuView | null>(null);
+	// Depends on two primitives, so it runs on a goal or page change, not every tick
+	$effect.pre(() => {
+		if (nextGoal !== lastGoal) {
+			lastGoal = nextGoal;
+			pulsingGoal = nextGoal;
+		}
+		if (currentMenu === untrack(() => pulsingGoal)) pulsingGoal = null;
+	});
 
 	// The nav scrolls sideways instead of wrapping (more pages are coming), with
 	// iOS-style momentum and rubber band (utils/elastic-scroll). Edge fades show which
 	// side has hidden buttons; the current page is kept in view.
-	let menu: HTMLDivElement;
-	let scroller: ElasticScrollApi | undefined;
-	let moreLeft = false;
-	let moreRight = false;
+	let menu = $state<HTMLDivElement>();
+	let scroller = $state.raw<ElasticScrollApi>();
+	let moreLeft = $state(false);
+	let moreRight = $state(false);
 
 	onMount(() => {
-		scroller = createElasticScroll(menu, {
+		scroller = createElasticScroll(menu!, {
 			onEdges: (left, right) => {
 				moreLeft = left;
 				moreRight = right;
@@ -101,8 +106,8 @@
 		};
 	});
 
-	// Only when the page changes. `game` is invalidated on every tick, so keying this
-	// on `game` alone would keep yanking the nav back to the current button
+	// Only when the page changes. `game` is invalidated on every tick, so this keys on the
+	// derived `currentMenu`, not on `game`, or it would keep yanking the nav back to the current button
 	let revealedMenu: string | undefined;
 	async function revealCurrent(view: string) {
 		if (view === revealedMenu) return;
@@ -111,7 +116,9 @@
 		const button = menu?.querySelector<HTMLElement>('button.current');
 		if (scroller && button) scroller.reveal(button);
 	}
-	$: if (scroller && game) revealCurrent(game.menu);
+	$effect(() => {
+		if (scroller) revealCurrent(currentMenu);
+	});
 </script>
 
 <div class="navbar">
@@ -123,7 +130,7 @@
 			<button
 				class:current={game.menu === 'practice'}
 				aria-current={game.menu === 'practice' ? 'page' : undefined}
-				on:click={() => (game.menu = 'practice')}
+				onclick={() => goTo('practice')}
 			>
 				<p><MousePointer size={24} /></p>
 			</button>
@@ -131,7 +138,7 @@
 				<button
 					class:current={game.menu === 'upgrades'}
 					aria-current={game.menu === 'upgrades' ? 'page' : undefined}
-					on:click={() => (game.menu = 'upgrades')}
+					onclick={() => goTo('upgrades')}
 				>
 					<p class:green={game.menu !== 'upgrades' && hasAvailableUpgrades}>
 						<TrendingUp size={24} />
@@ -142,7 +149,7 @@
 				<button
 					class:current={game.menu === 'library'}
 					aria-current={game.menu === 'library' ? 'page' : undefined}
-					on:click={() => (game.menu = 'library')}
+					onclick={() => goTo('library')}
 				>
 					<p class:green={game.menu !== 'library' && nudgeStatTraining}>
 						<Library size={24} />
@@ -156,7 +163,7 @@
 				<button
 					class:current={game.menu === 'meditation'}
 					aria-current={game.menu === 'meditation' ? 'page' : undefined}
-					on:click={() => (game.menu = 'meditation')}
+					onclick={() => goTo('meditation')}
 				>
 					<p><Brain size={24} /></p>
 				</button>
@@ -168,7 +175,7 @@
 					class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
 					class:cue-ring={nextGoal === 'adventure' && game.menu !== 'adventure'}
 					class:pulse={pulsingGoal === 'adventure'}
-					on:click={() => (game.menu = 'adventure')}
+					onclick={() => goTo('adventure')}
 				>
 					<p class:green={game.menu !== 'adventure' && isAdventureReadyToProgress}>
 						<Compass size={24} />
@@ -178,7 +185,7 @@
 			<button
 				class:current={game.menu === 'journal'}
 				aria-current={game.menu === 'journal' ? 'page' : undefined}
-				on:click={() => (game.menu = 'journal')}
+				onclick={() => goTo('journal')}
 			>
 				<p>
 					<Book size={24} />
@@ -199,7 +206,7 @@
 				<button
 					class:current={game.menu === 'stats'}
 					aria-current={game.menu === 'stats' ? 'page' : undefined}
-					on:click={() => (game.menu = 'stats')}
+					onclick={() => goTo('stats')}
 				>
 					<p><BarChart3 size={24} /></p>
 				</button>
@@ -207,7 +214,7 @@
 			<button
 				class:current={game.menu === 'settings'}
 				aria-current={game.menu === 'settings' ? 'page' : undefined}
-				on:click={() => (game.menu = 'settings')}
+				onclick={() => goTo('settings')}
 			>
 				<p>
 					<Settings size={24} />
@@ -221,7 +228,7 @@
 			<button
 				class:current={game.menu === 'about'}
 				aria-current={game.menu === 'about' ? 'page' : undefined}
-				on:click={() => (game.menu = 'about')}
+				onclick={() => goTo('about')}
 			>
 				<p><Info size={24} /></p>
 			</button>
