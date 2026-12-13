@@ -77,7 +77,8 @@ Left: the save tidy-up, a small PR.
 
 Zones, combat, gear and adventure points, which carry the player from level 5
 to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
-maxed studying (0012 §26).
+maxed studying (0012 §26). Open questions, being answered through
+`/ideate`: [drafts/adventure-gaps.md](drafts/adventure-gaps.md).
 
 - [ ] World: 10 zones of 5 areas ([0005](decisions/0005-adventure-mode.md))
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
