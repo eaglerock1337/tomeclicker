@@ -148,7 +148,7 @@
 					aria-current={game.menu === 'upgrades' ? 'page' : undefined}
 					onclick={() => goTo('upgrades')}
 				>
-					<p class:green={game.menu !== 'upgrades' && hasAvailableUpgrades}>
+					<p class:green={hasAvailableUpgrades}>
 						<TrendingUp size={24} />
 					</p>
 				</button>
@@ -159,7 +159,7 @@
 					aria-current={game.menu === 'library' ? 'page' : undefined}
 					onclick={() => goTo('library')}
 				>
-					<p class:green={game.menu !== 'library' && nudgeStatTraining}>
+					<p class:green={nudgeStatTraining}>
 						<Library size={24} />
 						{#if hasBlockedStudying}
 							<span class="notification-badge">!</span>
@@ -186,10 +186,8 @@
 					onclick={() => goTo('adventure')}
 				>
 					<p
-						class:green={game.menu !== 'adventure' &&
-							isAdventureReadyToProgress &&
-							!isAdventureWaitingOnName}
-						class:yellow={game.menu !== 'adventure' && isAdventureWaitingOnName}
+						class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName}
+						class:yellow={isAdventureWaitingOnName}
 					>
 						<Compass size={24} />
 					</p>
@@ -392,7 +390,8 @@
 		position: relative;
 	}
 
-	/* Neutral "you are here" marker: bar + aria-current, no cue colour. Instant, not the 1s theme fade. */
+	/* Neutral "you are here" marker: bar + aria-current, no cue colour. Instant, not the 1s theme fade.
+	   Status colours stay on the current page; only the goal ring turns off there (operator, 2026-12-13). */
 	.menu button.current {
 		position: relative;
 		transition: none;
