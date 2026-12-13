@@ -21,11 +21,16 @@ Make sure nothing decided in this session lives only in the chat.
 3. **Write.** Delegate the edits to `docy-boi` in Claude Code. In other tools, make them yourself.
    - `design/ROADMAP.md`: update status, add next steps. Keep the two
      section shapes (operator, 2026-12-13):
-     - **Unfinished sections** are a checklist of tasks (`- [ ]` / `- [x]`).
+     - **Unfinished sections** are a checklist of the tasks left
+       (`- [ ]`). Work already shipped in that section is summarized above
+       the checklist, as below, instead of ticked boxes.
      - **Finished sections** become a short summary, like section 1: a
-       heading with ✅ Done and the release, then one bold line per feature
-       or change, each linking its design doc. No checkboxes, and keep it
-       light: the detail lives in the design docs.
+       heading with ✅ Done and only the release that finished it (one
+       version, not a list), then one bold line per feature or change, each
+       linking its design doc. No checkboxes, and keep it light: the detail
+       lives in the design docs.
+     - Group by milestone (e.g. everything Act I needs is one section), not
+       by PR, and renumber the sections after merging or splitting them.
    - `design/decisions/*.md`: update `Status:` and the decision sections.
    - `design/reference/*.md`: add prior-art notes the session produced.
    - `AGENTS.md`: only when the workflow, agents, skills, or rules changed.
