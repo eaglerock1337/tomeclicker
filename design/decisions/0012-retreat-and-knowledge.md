@@ -955,9 +955,12 @@ change:
   retreat and KP exist.
   - **Shape** (operator, 2026-12-13): an information page like Grimoire's,
     showing what a retreat needs and, once those systems exist, what it
-    gives. Only implemented things appear; nothing is mocked up for unbuilt
-    systems. Until retreating exists, the Retreat button is greyed out with
+    gives. Until retreating exists, the Retreat button is greyed out with
     "Coming soon".
+  - **Rewards** (operator, 2026-12-13), between the requirements and the
+    button: the next run's max level (5 → 6, from `levels.retreatCapGain`)
+    and stat cap (25 → 30), then knowledge points as a dashed "+?, coming
+    soon" placeholder, to show the layout until KP exists.
   - **Nav**: a navbar button after Adventure and before Journal.
   - **Checklist look** (operator, 2026-12-13): the same as the adventure
     unlock's requirements. Met items turn green, with a ✓.

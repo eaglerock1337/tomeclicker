@@ -43,3 +43,33 @@ export function getRetreatRequirements(input: RetreatInput): RetreatRequirement[
 	}
 	return list;
 }
+
+export interface RetreatReward {
+	label: string;
+	/** e.g. "5 → 6", or "+?" while the reward isn't built */
+	value: string;
+	/** Shown as a mock until the system exists (operator, 2026-12-13) */
+	placeholder: boolean;
+}
+
+export interface RetreatRewardInput {
+	levelCap: number;
+	/** Max level a retreat adds (balance.yaml levels.retreatCapGain) */
+	capGain: number;
+	/** Stat cap at a given character level; comes from calculateMaxStatLevel */
+	statCapAt: (level: number) => number;
+}
+
+/** What the next run gains: a higher max level and stat cap, then knowledge (not built yet). */
+export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
+	const nextCap = input.levelCap + input.capGain;
+	return [
+		{ label: 'Max level', value: `${input.levelCap} → ${nextCap}`, placeholder: false },
+		{
+			label: 'Stat cap',
+			value: `${input.statCapAt(input.levelCap)} → ${input.statCapAt(nextCap)}`,
+			placeholder: false
+		},
+		{ label: 'Knowledge points', value: '+?', placeholder: true }
+	];
+}

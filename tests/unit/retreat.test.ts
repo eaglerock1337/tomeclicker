@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getRetreatRequirements } from '#lib/utils/retreat.ts';
+import { getRetreatRequirements, getRetreatRewards } from '#lib/utils/retreat.ts';
+import { calculateMaxStatLevel } from '#lib/utils/calculations.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { LEVEL_CAP } from '#lib/constants/game.ts';
 
@@ -44,5 +45,20 @@ describe('Game.showRetreat', () => {
 				.showRetreat()
 		).toBe(false);
 		expect(new GameBuilder().withLevel(LEVEL_CAP).build().showRetreat()).toBe(true);
+	});
+});
+
+describe('getRetreatRewards', () => {
+	it("shows the next run's max level and stat cap, then knowledge as a placeholder", () => {
+		const rewards = getRetreatRewards({
+			levelCap: 5,
+			capGain: 1,
+			statCapAt: calculateMaxStatLevel
+		});
+		expect(rewards).toEqual([
+			{ label: 'Max level', value: '5 → 6', placeholder: false },
+			{ label: 'Stat cap', value: '25 → 30', placeholder: false },
+			{ label: 'Knowledge points', value: '+?', placeholder: true }
+		]);
 	});
 });
