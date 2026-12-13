@@ -1558,6 +1558,7 @@ export class Game {
 		if (result.warning) {
 			console.warn(result.warning);
 		}
+		if (result.savedAt !== undefined) this.lastSavedAt = result.savedAt;
 		return true;
 	}
 
@@ -1588,7 +1589,7 @@ export class Game {
 	 */
 	public lastSaveError: string | null = null;
 
-	/** When this session last wrote the save (ms epoch), or null before the first write. Not persisted. */
+	/** When the save was last written (ms epoch): the loaded save's timestamp, then each write. Null for a new game. */
 	public lastSavedAt: number | null = null;
 
 	/**

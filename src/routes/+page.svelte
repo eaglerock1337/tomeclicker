@@ -169,6 +169,10 @@
 				// not the stale one in memory: if the other tab hard-reset (or never
 				// saved), loading finds nothing and the old state would be written back.
 				game = new Game();
+				// Story the old game queued while blocked belongs to it, not the new one
+				currentStory = null;
+				storyQueue = [];
+				if (import.meta.env.DEV) (window as any).game = game;
 			}
 			game.setSavePaused(!writer);
 			config.writesPaused = !writer;
@@ -251,7 +255,7 @@
 <div class="app {theme}">
 	<!-- display: contents keeps the flex layout; inert takes the game out of reach of
 	     keyboard and screen readers while another tab owns the save -->
-	<div class="game-layer" inert={tabState === 'blocked'}>
+	<div class="game-layer" inert={tabState !== 'active'}>
 		{#if game}
 			{#if game.showHeader()}
 				<Header {game} />
