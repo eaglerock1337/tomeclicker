@@ -1050,6 +1050,14 @@ export class Game {
 	}
 
 	/**
+	 * Determines if the Retreat page should be accessible
+	 * @returns True once the character reaches the first run's level cap
+	 */
+	showRetreat(): boolean {
+		return this.isAtLevelCap();
+	}
+
+	/**
 	 * Determines if Adventure page should be accessible
 	 * Requires: Level 4+
 	 * @returns True if player meets requirements to see the adventure page
