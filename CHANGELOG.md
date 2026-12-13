@@ -1,3 +1,19 @@
+# [0.8.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.7.1...v0.8.0) (2026-12-13)
+
+### Bug Fixes
+
+- **about:** sha only on branches, version (sha) on main, version in prod ([4c4f821](https://github.com/eaglerock1337/tomeclicker/commit/4c4f821ee662cfd98f667195cbf95cd529d08831))
+- **library:** stop the research duration truncating on wide layouts ([dcc2000](https://github.com/eaglerock1337/tomeclicker/commit/dcc20001a21c2569c1ca21e62df086d3211e4aec))
+- **library:** wrap the studying crit value instead of truncating it ([bd6d13e](https://github.com/eaglerock1337/tomeclicker/commit/bd6d13e4e8df76eb2a70e0bd51dcb0f876b825c2))
+- **upgrades:** give the mobile details popup room for the new lines ([2a5600a](https://github.com/eaglerock1337/tomeclicker/commit/2a5600a3bccbf379180db6b3d4eaffcef3636f67))
+- **upgrades:** show per-level and total effect in the details panel ([2e5db0e](https://github.com/eaglerock1337/tomeclicker/commit/2e5db0e18da21a7923d32bfc7537207370b75d56))
+
+### Features
+
+- **about:** show the version as "0.8.0 (sha)" with the commit GitHub shows ([21b884e](https://github.com/eaglerock1337/tomeclicker/commit/21b884ed78233b3e4c51a2b3dc7312fcd901c5a5))
+- **perf:** add the runes performance harness ([62ee6ab](https://github.com/eaglerock1337/tomeclicker/commit/62ee6ab996690c3f83e6fbe9445fa292954397a9))
+- **sim:** seedable rng with named streams, and Game.click() ([01e6f33](https://github.com/eaglerock1337/tomeclicker/commit/01e6f337d439c462e74dced5dfcfcf3b914220f4))
+
 ## [0.7.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.7.0...v0.7.1) (2026-12-12)
 
 ### Bug Fixes
