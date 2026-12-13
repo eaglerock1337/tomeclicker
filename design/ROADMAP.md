@@ -45,7 +45,7 @@ The first run, from the first click to being ready for the first retreat
       retreat needs
 - [ ] **Second Wind**: the level 5 special upgrade, a stat EXP boost for the
       final stretch
-- [ ] **Level 5 journal entry**: reaching your peak (the operator writes it)
+- [x] **Level 5 journal entry**: reaching your peak
 - [ ] **Next-level preview**: upcoming upgrades, greyed, with their level
 - [ ] **Simulator past level 5**, to size the stretch to the first retreat
 - [ ] Remove Meditation's dev-only unlock
