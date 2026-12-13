@@ -113,9 +113,14 @@ describe('v1ToV2', () => {
 			});
 		});
 
-		it('leaves Discipline, Breakthrough, Settled Mind and unknown ids alone', () => {
-			const same = { discipline: 7, breakthrough: 1, 'settled-mind': 1, 'removed-upgrade': 12 };
+		it('leaves Discipline, Breakthrough and Settled Mind alone', () => {
+			const same = { discipline: 7, breakthrough: 1, 'settled-mind': 1 };
 			expect(levels(same)).toEqual(same);
+		});
+
+		it('does not rescale unknown ids; the major migration drops them afterwards', () => {
+			// 0009 unknown-value policy: a major migration clears unknown ids
+			expect(levels({ discipline: 7, 'removed-upgrade': 12 })).toEqual({ discipline: 7 });
 		});
 
 		it('uses its own table, not the live config', () => {
@@ -342,7 +347,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 				critDamage: 1,
 				studyingCritChance: 0.1,
 				mysteryField: 1,
-				upgrades: { 'click-power': { currentLevel: 2 }, 'removed-upgrade': { currentLevel: 4 } },
+				upgrades: { discipline: { currentLevel: 2 }, 'removed-upgrade': { currentLevel: 4 } },
 				story: { entryStates: [{ id: 'ch1-awakening', unlocked: true }, { id: 'ch9-gone' }] }
 			}
 		});
@@ -352,7 +357,8 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 		expect(gs).not.toHaveProperty('critChance');
 		expect(gs).not.toHaveProperty('critDamage');
 		expect(gs).not.toHaveProperty('studyingCritChance');
-		expect(gs.upgrades).toEqual({ 'click-power': 2 });
+		// Discipline is not rescaled by Variant B, so its level passes through unchanged
+		expect(gs.upgrades).toEqual({ discipline: 2 });
 		expect((gs.story as { entryStates: { id: string }[] }).entryStates.map((e) => e.id)).toEqual([
 			'ch1-awakening'
 		]);

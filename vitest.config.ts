@@ -25,8 +25,8 @@ export default defineConfig({
 				lines: 87,
 				functions: 86,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
-				branches: 75,
-				statements: 84,
+				branches: 78,
+				statements: 86,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}
 		},
