@@ -4,6 +4,8 @@ import yaml from '@rollup/plugin-yaml';
 
 export default defineConfig({
 	plugins: [sveltekit(), yaml()],
+	// Resolve svelte to its client build so runes (effects, flushSync) run in unit tests of .svelte.ts modules
+	resolve: { conditions: ['browser'] },
 	test: {
 		include: ['tests/**/*.{test,spec}.{js,ts}'],
 		environment: 'happy-dom',
