@@ -13,7 +13,7 @@ import { BASE_CRIT_DAMAGE } from '../constants/game';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '1.0';
+export const SAVE_VERSION = '2.0';
 
 /** The live save. Hard reset removes only this key (0009 §6). */
 export const SAVE_STORAGE_KEY = 'tomeclicker_save';
@@ -61,6 +61,34 @@ const StoryEntryStateSchema = z.object({
 });
 
 /**
+ * An idle action's progress. The definition (name, duration, cost) comes from
+ * the game, so balance changes apply to existing saves (0009 §7).
+ */
+const SavedActionSchema = z.object({
+	progress: z.number().default(0),
+	isActive: z.boolean().default(false),
+	// Offline progress is measured from here, so "now" is the only safe default
+	lastUpdate: z.number().default(() => Date.now()),
+	// Absent until a one-time action finishes; the loader only copies it when set
+	completed: z.boolean().optional()
+});
+
+const StatsSchema = z.object({
+	strength: z.number().default(0),
+	agility: z.number().default(0),
+	willpower: z.number().default(0),
+	endurance: z.number().default(0),
+	intelligence: z.number().default(0),
+	wisdom: z.number().default(0),
+	strengthExp: z.number().default(0),
+	agilityExp: z.number().default(0),
+	willpowerExp: z.number().default(0),
+	enduranceExp: z.number().default(0),
+	intelligenceExp: z.number().default(0),
+	wisdomExp: z.number().default(0)
+});
+
+/**
  * Everything the save persists. Fields are listed in the order they appear in
  * the file. `.default()` takes a function for objects so parses never share a
  * mutable default.
@@ -71,15 +99,16 @@ export const GameStateSchema = z
 		exp: z.number().default(0),
 		lifetimeExp: z.number().default(0),
 		level: z.number().default(1),
-		clickMultiplier: z.number().default(1),
+		// The three crit fields are recalculated from upgrades on load; they stay
+		// in the save for now (see SAVE-MIGRATIONS.md, "Derived fields")
 		critChance: z.number().default(0),
 		critDamage: z.number().default(BASE_CRIT_DAMAGE),
 		studyingCritChance: z.number().default(0),
-		upgrades: z.record(z.string(), z.any()).default(() => ({})),
-		stats: z.record(z.string(), z.number()).default(() => ({})),
-		studyingActions: z.record(z.string(), z.any()).default(() => ({})),
-		meditationActions: z.record(z.string(), z.any()).default(() => ({})),
-		idleExpRate: z.number().default(0),
+		/** upgrade id -> level; ids at level 0 are left out */
+		upgrades: z.record(z.string(), z.number()).default(() => ({})),
+		stats: StatsSchema.default(() => StatsSchema.parse({})),
+		studyingActions: z.record(z.string(), SavedActionSchema).default(() => ({})),
+		meditationActions: z.record(z.string(), SavedActionSchema).default(() => ({})),
 		adventureModeUnlocked: z.boolean().default(false),
 		adventureUnlockAttempted: z.boolean().default(false),
 		meditationUnlocked: z.boolean().default(false),
@@ -87,7 +116,11 @@ export const GameStateSchema = z
 		nameChanged: z.boolean().default(false),
 		story: z
 			.object({ entryStates: z.array(StoryEntryStateSchema).default(() => []) })
-			.default(() => ({ entryStates: [] }))
+			.default(() => ({ entryStates: [] })),
+		/** Active play time in ms, not offline time (0010 §3) */
+		playTimeMs: z.number().default(0),
+		/** Ids of Notes topics the player has seen (0004). The Notes page doesn't exist yet. */
+		seenNotes: z.array(z.string()).default(() => [])
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {

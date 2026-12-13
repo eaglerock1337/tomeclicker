@@ -67,10 +67,9 @@ describe('Idle action durations follow speed upgrades', () => {
 		source.startIdleAction('studying', 'study-research');
 		const expected = source.getStudyingDuration('study-research');
 
-		// Simulate a save written before durations were refreshed: base duration stored
+		// A save stores progress only, never durations, so they come from the upgrades
 		const save = JSON.parse(source.exportSave());
-		const stored = save.gameState.studyingActions['study-research'];
-		stored.duration = stored.baseDuration;
+		expect(save.gameState.studyingActions['study-research'].duration).toBeUndefined();
 
 		const loaded = new Game();
 		expect(loaded.importSave(JSON.stringify(save)).success).toBe(true);

@@ -130,6 +130,13 @@ export const STUDYING_CRIT_MULTIPLIER = balance.crit.studyingMultiplier;
 export const GAME_TICK_RATE = 1000;
 
 /**
+ * The most one tick adds to play time, in ms. The page ticks every 100 ms, so
+ * a tick this late means the timer was throttled (backgrounded tab) or the
+ * machine slept, and that gap isn't active play. Not a balance number.
+ */
+export const PLAY_TIME_TICK_CAP_MS = 500;
+
+/**
  * Base duration for stat studying actions in milliseconds
  * Studying actions include: Strength, Dex, Int, Wis studying
  * Modified by studying speed upgrades and global idle speed

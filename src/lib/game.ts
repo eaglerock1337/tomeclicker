@@ -21,6 +21,7 @@ import {
 import {
 	IdleActionManager,
 	type IdleAction,
+	type SavedAction,
 	type TrainableStat,
 	type TrainingPauseReason
 } from './managers/idle-action-manager';
@@ -47,6 +48,7 @@ import type { MenuView } from './types';
 import { mathRandomRng, type Rng } from './utils/rng';
 import {
 	GAME_TICK_RATE,
+	PLAY_TIME_TICK_CAP_MS,
 	BASE_CRIT_DAMAGE,
 	HEADER_UNLOCK_THRESHOLD,
 	MENU_UNLOCK_THRESHOLD,
@@ -111,6 +113,10 @@ export class Game {
 	public meditationUnlocked: boolean;
 	public nameChangeUnlocked: boolean;
 	public nameChanged: boolean;
+	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
+	public playTimeMs: number;
+	/** Ids of Notes topics the player has seen. Persisted; the Notes page comes later (0004). */
+	public seenNotes: string[];
 
 	// Managers
 	private idleActionManager: IdleActionManager;
@@ -130,6 +136,9 @@ export class Game {
 
 	/** All game randomness goes through here; the simulator swaps in a seeded one (0014). */
 	public rng: Rng = mathRandomRng;
+
+	/** When the last tick ran, for play time. Transient: a load never counts the gap before it. */
+	private lastTickAt: number | null = null;
 
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
@@ -161,6 +170,8 @@ export class Game {
 		this.meditationUnlocked = false;
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
+		this.playTimeMs = 0;
+		this.seenNotes = [];
 
 		// Initialize stats manager with character level dependency
 		this.statsManager = new StatsManager(undefined, {
@@ -763,9 +774,9 @@ export class Game {
 	/**
 	 * Migrates saved upgrade data to current upgrade definitions
 	 * Preserves progress while allowing upgrade balance changes
-	 * @param savedUpgrades - Upgrade data from a saved game
+	 * @param savedUpgrades - Upgrade id to level, from a saved game
 	 */
-	migrateUpgrades(savedUpgrades: { [key: string]: UpgradeType }): void {
+	migrateUpgrades(savedUpgrades: { [key: string]: number }): void {
 		this.upgradeManager.migrateUpgrades(savedUpgrades);
 	}
 
@@ -774,7 +785,7 @@ export class Game {
 	 * Preserves progress and active state while adding new actions
 	 * @param savedActions - Training action data from a saved game
 	 */
-	migrateStudyingActions(savedActions: { [key: string]: IdleAction }): void {
+	migrateStudyingActions(savedActions: { [key: string]: SavedAction }): void {
 		this.idleActionManager.migrateStudyingActions(savedActions);
 	}
 
@@ -783,7 +794,7 @@ export class Game {
 	 * Preserves progress and active state while adding new actions
 	 * @param savedActions - Meditation action data from a saved game
 	 */
-	migrateMeditationActions(savedActions: { [key: string]: IdleAction }): void {
+	migrateMeditationActions(savedActions: { [key: string]: SavedAction }): void {
 		this.idleActionManager.migrateMeditationActions(savedActions);
 	}
 
@@ -826,6 +837,7 @@ export class Game {
 	 * Should be called regularly (e.g., from game loop)
 	 */
 	updateIdleActions(): void {
+		this.accumulatePlayTime();
 		const results = this.idleActionManager.updateIdleActions();
 
 		let anyStatLeveledUp = false;
@@ -876,6 +888,21 @@ export class Game {
 			// Check for story entries that may have unlocked (e.g., first stat level)
 			this.storyManager.checkForNewUnlocks();
 		}
+	}
+
+	/**
+	 * Adds the time since the last tick to play time. Active play only: the gap
+	 * is capped per tick, so a backgrounded tab (browsers throttle its timers to
+	 * a second or far worse) and a closed laptop count for at most one cap, not
+	 * the whole gap. Offline progress is a separate thing and doesn't count
+	 * (0010 §3).
+	 */
+	private accumulatePlayTime(): void {
+		const now = Date.now();
+		if (this.lastTickAt !== null) {
+			this.playTimeMs += Math.min(Math.max(now - this.lastTickAt, 0), PLAY_TIME_TICK_CAP_MS);
+		}
+		this.lastTickAt = now;
 	}
 
 	/**
@@ -1282,21 +1309,21 @@ export class Game {
 			exp: this.exp,
 			lifetimeExp: this.lifetimeExp,
 			level: this.level,
-			clickMultiplier: this.clickMultiplier,
 			critChance: this.critChance,
 			critDamage: this.critDamage,
 			studyingCritChance: this.studyingCritChance,
-			upgrades: this.upgradeManager.getUpgrades(),
+			upgrades: this.upgradeManager.serialize(),
 			stats: { ...this.stats },
-			studyingActions: this.idleActionManager.getStudyingActions(),
-			meditationActions: this.idleActionManager.getMeditationActions(),
-			idleExpRate: this.idleExpRate,
+			studyingActions: this.idleActionManager.serializeStudying(),
+			meditationActions: this.idleActionManager.serializeMeditation(),
 			adventureModeUnlocked: this.adventureModeUnlocked,
 			adventureUnlockAttempted: this.adventureUnlockAttempted,
 			meditationUnlocked: this.meditationUnlocked,
 			nameChangeUnlocked: this.nameChangeUnlocked,
 			nameChanged: this.nameChanged,
-			story: this.storyManager.serialize()
+			story: this.storyManager.serialize(),
+			playTimeMs: this.playTimeMs,
+			seenNotes: [...this.seenNotes]
 		};
 	}
 
@@ -1313,30 +1340,7 @@ export class Game {
 		this.critDamage = state.critDamage;
 		this.studyingCritChance = state.studyingCritChance;
 
-		// Load stats into StatsManager, mapping legacy stat names (ledger #2)
-		const loadedStats = state.stats;
-
-		// Migrate old saves: map old stat names to new names, add stat EXP fields if missing
-		const migratedStats: Stats = {
-			// Physical stats (map old names to new names for backwards compatibility)
-			strength: loadedStats.strength ?? 0,
-			agility: (loadedStats as any).agility ?? (loadedStats as any).dexterity ?? 0,
-			willpower: (loadedStats as any).willpower ?? (loadedStats as any).intelligence ?? 0,
-			endurance: (loadedStats as any).endurance ?? (loadedStats as any).wisdom ?? 0,
-			// Magic stats (will be unlocked later)
-			intelligence: (loadedStats as any).intelligence ?? 0,
-			wisdom: (loadedStats as any).wisdom ?? 0,
-			// Physical stat EXP (default to 0 for migrated saves)
-			strengthExp: (loadedStats as any).strengthExp ?? 0,
-			agilityExp: (loadedStats as any).agilityExp ?? (loadedStats as any).dexterityExp ?? 0,
-			willpowerExp: (loadedStats as any).willpowerExp ?? (loadedStats as any).intelligenceExp ?? 0,
-			enduranceExp: (loadedStats as any).enduranceExp ?? (loadedStats as any).wisdomExp ?? 0,
-			// Magic stat EXP (default to 0)
-			intelligenceExp: (loadedStats as any).intelligenceExp ?? 0,
-			wisdomExp: (loadedStats as any).wisdomExp ?? 0
-		};
-
-		this.statsManager.setStats(migratedStats);
+		this.statsManager.setStats({ ...state.stats });
 
 		// Migrate upgrades: preserve levels but update definitions
 		this.migrateUpgrades(state.upgrades);
@@ -1345,7 +1349,6 @@ export class Game {
 		this.migrateStudyingActions(state.studyingActions);
 		this.migrateMeditationActions(state.meditationActions);
 
-		this.idleExpRate = state.idleExpRate;
 		this.adventureModeUnlocked = state.adventureModeUnlocked;
 		this.adventureUnlockAttempted = state.adventureUnlockAttempted;
 		this.meditationUnlocked = state.meditationUnlocked;
@@ -1354,10 +1357,14 @@ export class Game {
 		this.nameChangeUnlocked = state.nameChangeUnlocked;
 		this.nameChanged = state.nameChanged;
 		this.trainingPause = null;
+		this.playTimeMs = state.playTimeMs;
+		this.seenNotes = [...state.seenNotes];
+		this.lastTickAt = null;
 
 		this.storyManager.loadState(state.story);
 
-		// Recalculate derived values
+		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
+		// are never saved or read from a save
 		this.recalculateClickMultiplier();
 	}
 
@@ -1491,6 +1498,9 @@ export class Game {
 		this.meditationUnlocked = false;
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
+		this.playTimeMs = 0;
+		this.seenNotes = [];
+		this.lastTickAt = null;
 		this.trainingPause = null;
 
 		// Reinitialize managers

@@ -217,21 +217,33 @@ export class UpgradeManager {
 	}
 
 	/**
-	 * Migrates saved upgrade data to current upgrade definitions
+	 * Restores saved upgrade levels onto the current upgrade definitions
 	 * Preserves progress while allowing upgrade balance changes
-	 * @param savedUpgrades - Upgrade data from a saved game
+	 * @param savedLevels - Upgrade id to level, from a saved game
 	 */
-	migrateUpgrades(savedUpgrades: { [key: string]: Upgrade }): void {
+	migrateUpgrades(savedLevels: { [key: string]: number }): void {
 		// Get fresh upgrade definitions
 		const freshUpgrades = this.initializeUpgrades();
 
 		// Preserve current levels from saved upgrades
 		for (const upgradeId in freshUpgrades) {
-			if (savedUpgrades[upgradeId]) {
-				freshUpgrades[upgradeId].currentLevel = savedUpgrades[upgradeId].currentLevel;
+			if (savedLevels[upgradeId]) {
+				freshUpgrades[upgradeId].currentLevel = savedLevels[upgradeId];
 			}
 		}
 
 		this.upgrades = freshUpgrades;
+	}
+
+	/**
+	 * Progress only, as a save stores it (0009 §7): upgrade id to level, with
+	 * unowned upgrades left out
+	 */
+	serialize(): { [key: string]: number } {
+		const levels: { [key: string]: number } = {};
+		for (const [id, upgrade] of Object.entries(this.upgrades)) {
+			if (upgrade.currentLevel > 0) levels[id] = upgrade.currentLevel;
+		}
+		return levels;
 	}
 }

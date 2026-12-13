@@ -594,6 +594,45 @@ describe('IdleActionManager', () => {
 		});
 	});
 
+	describe('Saving progress only (0009 §7)', () => {
+		it('serializes progress, active state and lastUpdate, not definitions', () => {
+			manager.migrateStudyingActions({
+				'study-research': { progress: 0.25, isActive: true, lastUpdate: 777 }
+			});
+			const saved = manager.serializeStudying();
+			expect(saved['study-research']).toEqual({ progress: 0.25, isActive: true, lastUpdate: 777 });
+			expect(Object.keys(saved['study-research']).sort()).toEqual([
+				'isActive',
+				'lastUpdate',
+				'progress'
+			]);
+		});
+
+		it('writes completed only once it is set', () => {
+			manager.migrateMeditationActions({
+				disassociate: { progress: 0, isActive: false, lastUpdate: 1, completed: true }
+			});
+			expect(manager.serializeMeditation().disassociate.completed).toBe(true);
+			expect(manager.serializeStudying()['study-research']).not.toHaveProperty('completed');
+		});
+
+		it('round-trips through migrate', () => {
+			manager.migrateStudyingActions({
+				'study-kinetics': { progress: 0.6, isActive: false, lastUpdate: 42 }
+			});
+			const saved = manager.serializeStudying();
+			manager.migrateStudyingActions(saved);
+			expect(manager.serializeStudying()).toEqual(saved);
+		});
+
+		it('no longer remaps pre-rebrand ids: the 2.0 migration does that once', () => {
+			manager.migrateStudyingActions({
+				'practice-ruminate': { progress: 0.9, isActive: true, lastUpdate: 1 }
+			});
+			expect(manager.getStudyingAction('study-research')?.progress).toBe(0);
+		});
+	});
+
 	describe('Edge Cases', () => {
 		it('should handle zero duration gracefully', () => {
 			const manager = new IdleActionManagerBuilder()

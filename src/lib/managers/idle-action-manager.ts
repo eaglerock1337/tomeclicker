@@ -46,6 +46,12 @@ export interface IdleAction {
 }
 
 /**
+ * The part of an action that is progress, not definition. This is all a save
+ * stores (0009 §7); everything else comes from the game's own config.
+ */
+export type SavedAction = Pick<IdleAction, 'progress' | 'isActive' | 'lastUpdate' | 'completed'>;
+
+/**
  * Result of completing an idle action
  */
 export interface ActionCompletionResult {
@@ -264,30 +270,51 @@ export class IdleActionManager {
 	}
 
 	/**
-	 * Migrates saved training actions to the latest definitions
+	 * Restores saved studying progress onto the latest definitions
+	 * Preserves progress and active state while adding new actions. Legacy
+	 * action ids were renamed once, by the 1.0 -> 2.0 save migration.
+	 */
+	migrateStudyingActions(savedActions: { [key: string]: SavedAction }): void {
+		this.studyingActions = this.restore(this.initializeStudyingActions(), savedActions);
+	}
+
+	/**
+	 * Restores saved meditation progress onto the latest definitions
 	 * Preserves progress and active state while adding new actions
 	 */
-	migrateStudyingActions(savedActions: { [key: string]: IdleAction }): void {
-		const freshActions = this.initializeStudyingActions();
+	migrateMeditationActions(savedActions: { [key: string]: SavedAction }): void {
+		this.meditationActions = this.restore(this.initializeMeditationActions(), savedActions);
+	}
 
-		// Migration map for renamed actions (Training → Study rebrand)
-		const migrationMap: { [oldId: string]: string } = {
-			'practice-ruminate': 'study-research',
-			'train-strength': 'study-athletics',
-			'train-agility': 'study-kinetics',
-			'train-willpower': 'study-selfdefense',
-			'train-endurance': 'study-fitness'
-		};
+	/** Progress only, as a save stores it (0009 §7) */
+	serializeStudying(): { [key: string]: SavedAction } {
+		return this.serialize(this.studyingActions);
+	}
 
-		// Preserve progress and state from saved actions
+	/** Progress only, as a save stores it (0009 §7) */
+	serializeMeditation(): { [key: string]: SavedAction } {
+		return this.serialize(this.meditationActions);
+	}
+
+	private serialize(actions: { [key: string]: IdleAction }): { [key: string]: SavedAction } {
+		const saved: { [key: string]: SavedAction } = {};
+		for (const [id, action] of Object.entries(actions)) {
+			saved[id] = {
+				progress: action.progress,
+				isActive: action.isActive,
+				lastUpdate: action.lastUpdate,
+				...(action.completed !== undefined ? { completed: action.completed } : {})
+			};
+		}
+		return saved;
+	}
+
+	private restore(
+		freshActions: { [key: string]: IdleAction },
+		savedActions: { [key: string]: SavedAction }
+	): { [key: string]: IdleAction } {
 		for (const actionId in freshActions) {
-			// Check both new ID and old ID (for migration)
-			const savedAction =
-				savedActions[actionId] ||
-				savedActions[
-					Object.keys(migrationMap).find((oldId) => migrationMap[oldId] === actionId) || ''
-				];
-
+			const savedAction = savedActions[actionId];
 			if (savedAction) {
 				freshActions[actionId].progress = savedAction.progress;
 				freshActions[actionId].isActive = savedAction.isActive;
@@ -300,32 +327,7 @@ export class IdleActionManager {
 
 		// Rebuilt actions start at base duration; bring them in line with upgrades
 		for (const action of Object.values(freshActions)) this.applySpeed(action);
-
-		this.studyingActions = freshActions;
-	}
-
-	/**
-	 * Migrates saved meditation actions to the latest definitions
-	 * Preserves progress and active state while adding new actions
-	 */
-	migrateMeditationActions(savedActions: { [key: string]: IdleAction }): void {
-		const freshActions = this.initializeMeditationActions();
-
-		// Preserve progress and state from saved actions
-		for (const actionId in freshActions) {
-			if (savedActions[actionId]) {
-				freshActions[actionId].progress = savedActions[actionId].progress;
-				freshActions[actionId].isActive = savedActions[actionId].isActive;
-				freshActions[actionId].lastUpdate = savedActions[actionId].lastUpdate;
-				if (savedActions[actionId].completed !== undefined) {
-					freshActions[actionId].completed = savedActions[actionId].completed;
-				}
-			}
-		}
-
-		for (const action of Object.values(freshActions)) this.applySpeed(action);
-
-		this.meditationActions = freshActions;
+		return freshActions;
 	}
 
 	/**
