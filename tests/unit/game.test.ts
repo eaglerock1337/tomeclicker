@@ -830,84 +830,13 @@ describe('Game', () => {
 		});
 
 		describe('showMeditation', () => {
-			it('should return false when stats < 5', () => {
+			// 0013 §8: hidden until its retreat unlock exists; the old stat unlock is gone
+			it('stays hidden even with every physical stat high', () => {
 				const game = new GameBuilder()
-					.withStats({
-						strength: 4,
-						agility: 4,
-						willpower: 4,
-						endurance: 4,
-						intelligence: 1,
-						wisdom: 1,
-						strengthExp: 0,
-						agilityExp: 0,
-						willpowerExp: 0,
-						enduranceExp: 0,
-						intelligenceExp: 0,
-						wisdomExp: 0
-					})
+					.withLevel(5)
+					.withStats({ strength: 25, agility: 25, willpower: 25, endurance: 25 })
 					.build();
 				expect(game.showMeditation()).toBe(false);
-			});
-
-			it('should return false when only some stats >= 5', () => {
-				const game = new GameBuilder()
-					.withStats({
-						strength: 5,
-						agility: 5,
-						willpower: 4,
-						endurance: 3,
-						intelligence: 1,
-						wisdom: 1,
-						strengthExp: 0,
-						agilityExp: 0,
-						willpowerExp: 0,
-						enduranceExp: 0,
-						intelligenceExp: 0,
-						wisdomExp: 0
-					})
-					.build();
-				expect(game.showMeditation()).toBe(false);
-			});
-
-			it('should return true when all stats >= 5', () => {
-				const game = new GameBuilder()
-					.withStats({
-						strength: 5,
-						agility: 5,
-						willpower: 5,
-						endurance: 5,
-						intelligence: 1,
-						wisdom: 1,
-						strengthExp: 0,
-						agilityExp: 0,
-						willpowerExp: 0,
-						enduranceExp: 0,
-						intelligenceExp: 0,
-						wisdomExp: 0
-					})
-					.build();
-				expect(game.showMeditation()).toBe(true);
-			});
-
-			it('should return true when all stats > 5', () => {
-				const game = new GameBuilder()
-					.withStats({
-						strength: 10,
-						agility: 8,
-						willpower: 6,
-						endurance: 5,
-						intelligence: 1,
-						wisdom: 1,
-						strengthExp: 0,
-						agilityExp: 0,
-						willpowerExp: 0,
-						enduranceExp: 0,
-						intelligenceExp: 0,
-						wisdomExp: 0
-					})
-					.build();
-				expect(game.showMeditation()).toBe(true);
 			});
 		});
 
