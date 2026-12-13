@@ -7,23 +7,30 @@ import { readFileSync } from 'node:fs';
 
 const isGitHubPages = process.env.GITHUB_PAGES === 'true';
 
-// Shown on the About page as "0.8.0 (deadbee)": the release version plus the
-// commit, matching the 7-character SHA GitHub shows. CI passes APP_SHA, since a
-// PR checkout is GitHub's merge commit and Docker builds have no .git.
-function commitSha() {
-	if (process.env.APP_SHA) return process.env.APP_SHA.slice(0, 7);
+// The About page version (operator, 2026-12-13):
+// - production release (APP_VERSION set by the Docker build): "0.8.0"
+// - main, locally or on the Pages test site: "0.8.0 (deadbee)"
+// - any other branch, including PR previews: "deadbee", since there's no release yet
+// The SHA is the 7-character one GitHub shows. CI passes APP_SHA and APP_BRANCH,
+// because a PR checkout is GitHub's merge commit on a detached HEAD.
+/** @param {string} args */
+function git(args) {
 	try {
-		return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+		return execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] })
 			.toString()
 			.trim();
 	} catch {
 		return '';
 	}
 }
-const baseVersion =
-	process.env.APP_VERSION || JSON.parse(readFileSync('./package.json', 'utf8')).version;
-const sha = commitSha();
-const appVersion = sha ? `${baseVersion} (${sha})` : baseVersion;
+function appVersion() {
+	if (process.env.APP_VERSION) return process.env.APP_VERSION;
+	const version = JSON.parse(readFileSync('./package.json', 'utf8')).version;
+	const sha = (process.env.APP_SHA || git('rev-parse HEAD')).slice(0, 7);
+	const branch = process.env.APP_BRANCH || git('rev-parse --abbrev-ref HEAD');
+	if (!sha) return version;
+	return branch === 'main' ? `${version} (${sha})` : sha;
+}
 
 /** @type {import('vite').UserConfig} */
 const config = {
@@ -38,7 +45,7 @@ const config = {
 			}),
 			paths: { base: '' },
 			version: {
-				name: appVersion,
+				name: appVersion(),
 				// Kit 3 polls for new deployments hourly by default. Nothing reads
 				// `updated`, so keep 2.x behaviour: no polling.
 				pollInterval: 0
