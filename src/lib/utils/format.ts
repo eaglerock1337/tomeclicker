@@ -93,3 +93,11 @@ export function formatUpgradeEffect(
 	}
 	return `Effect: ${effectValue}`;
 }
+
+/**
+ * Names a stat's EXP, e.g. "STR EXP". Bare "EXP" always means character EXP;
+ * stat EXP always carries its stat (operator, 2026-12-13).
+ */
+export function statExpLabel(stat: string): string {
+	return `${stat.slice(0, 3).toUpperCase()} EXP`;
+}

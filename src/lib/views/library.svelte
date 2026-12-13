@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatNumber, formatDuration, formatCompact } from '#lib/utils/format.ts';
+	import { formatNumber, formatDuration, formatCompact, statExpLabel } from '#lib/utils/format.ts';
 	import { onDestroy } from 'svelte';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 	import type { TrainingPauseReason } from '#lib/managers/idle-action-manager.ts';
@@ -149,7 +149,8 @@
 							></div>
 						</div>
 						<div class="stat-exp-text">
-							{formatNumber(currentStatExp)} / {formatNumber(requiredStatExp)} EXP
+							{formatNumber(currentStatExp)} / {formatNumber(requiredStatExp)}
+							{statExpLabel(action.trainsStat)}
 						</div>
 					</div>
 				{:else if atCap}
@@ -192,7 +193,7 @@
 							{:else if action.trainsStat && !game.isStatLocked(action.trainsStat)}
 								<span class="detail-value reward-value">
 									+{formatCompact(statExpGain, 1)}
-									{action.trainsStat.toUpperCase().slice(0, 3)} EXP
+									{statExpLabel(action.trainsStat)}
 								</span>
 							{:else if action.trainsStat}
 								<span class="detail-value reward-value mystery"> ??? </span>
