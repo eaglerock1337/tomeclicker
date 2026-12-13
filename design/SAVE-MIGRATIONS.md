@@ -129,6 +129,17 @@ write-once copy is made on the first conversion and never replaced.
 Backups of old versions are meant to be files (0010), not localStorage.
 `tomeclicker_config` (settings) is a separate key that a hard reset keeps.
 
+**One writer per browser (operator, 2026-12-13).** Two tabs on one origin
+share these keys, and each autosave overwrote the other's progress. Only the
+tab holding the Web Lock `tomeclicker_game` (`src/lib/utils/tab-lock.ts`) may
+tick, autosave or write settings (`tomeclicker_config`). Any other tab shows a
+blocking overlay, stays read-only and has no takeover button. When the lock
+frees (the other tab closed) it reloads the save from storage, since its memory
+is stale, and takes over. Where `navigator.locks` is missing or throws (old
+browser, insecure context) there is no guard, as before. Any new write path
+must go through `Game`/`SaveManager`/`Config`, which honor the pause. Builds
+before this one don't take the lock, so they can still overwrite a save.
+
 **Deploy hazard.** Any pre-2.0 build still served on the same origin (a
 Pages preview restoring main, a cached `index.html`, a production rollback)
 will play the old 1.0 save, not the 2.0 one. Worse, a pre-2.0 build's Hard

@@ -40,6 +40,8 @@ export interface SaveManagerDependencies {
 export interface SaveResult {
 	success: boolean;
 	error?: string;
+	/** Nothing was written because this tab isn't the writer (setWritesPaused); not a failure to report */
+	skipped?: boolean;
 }
 
 /**
@@ -162,6 +164,12 @@ const VALIDATION_FAILED = 'Save data validation failed. Data may be corrupted.';
  * Reads a save in four stages (0009 §4): parse the envelope, migrate if its
  * major is old, validate against the schema, then hand the state to the game.
  */
+const PAUSED_RESULT: SaveResult = {
+	success: false,
+	skipped: true,
+	error: 'Not saved: TomeClicker is open in another tab'
+};
+
 export class SaveManager {
 	private context: SaveContext = {
 		saveVersion: SAVE_VERSION,
@@ -172,6 +180,8 @@ export class SaveManager {
 	private problem: SaveProblem | null = null;
 	/** The stored string that failed to load, so Export save can still hand it over */
 	private rawStored: string | null = null;
+	/** Set while another tab holds the single-writer lock */
+	private writesPaused = false;
 
 	constructor(
 		private deps: SaveManagerDependencies,
@@ -221,6 +231,7 @@ export class SaveManager {
 	 * @returns Save result with success status
 	 */
 	saveToStorage(): SaveResult {
+		if (this.writesPaused) return PAUSED_RESULT;
 		if (this.problem) {
 			return {
 				success: false,
@@ -299,6 +310,7 @@ export class SaveManager {
 	 * `tomeclicker_config` stays: it is settings, not a save.
 	 */
 	clearSave(): void {
+		if (this.writesPaused) return;
 		this.storage.removeItem(SAVE_STORAGE_KEY);
 		// An older key left behind would be converted again on the next load and
 		// bring the pre-reset progress back. The pre-migration copies go too:
@@ -319,6 +331,14 @@ export class SaveManager {
 	 */
 	autoSave(): SaveResult {
 		return this.saveToStorage();
+	}
+
+	/**
+	 * Stops every write to storage (save, clear, pre-migration copy) while another
+	 * tab owns the save (utils/tab-lock.ts). Reads and in-memory loads still work.
+	 */
+	setWritesPaused(paused: boolean): void {
+		this.writesPaused = paused;
 	}
 
 	/** Why the stored save was left alone, or null when saving is normal */
@@ -364,6 +384,7 @@ export class SaveManager {
 
 	/** Write-once: the first copy of a major's save is the original, so nothing replaces it */
 	private keepOriginal(major: number, raw: string): void {
+		if (this.writesPaused) return;
 		const key = premigrationKey(major);
 		try {
 			if (this.storage.getItem(key) === null) this.storage.setItem(key, raw);
