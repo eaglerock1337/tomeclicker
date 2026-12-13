@@ -1,3 +1,4 @@
+import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 import type { Milestone } from '#lib/sim/types.ts';
 
 /**
@@ -33,7 +34,7 @@ registerMilestone({
 	label: 'Stats 5',
 	kind: 'info',
 	// Same goal the game uses for the adventure unlock
-	check: (g) => PHYSICAL_STATS.every((s) => g.stats[s] >= 5)
+	check: (g) => PHYSICAL_STATS.every((s) => g.stats[s] >= ADVENTURE_STAT_REQUIREMENT)
 });
 
 registerMilestone({
