@@ -5,7 +5,7 @@
 -->
 <div class="tab-lock" role="alertdialog" aria-modal="true" aria-labelledby="tab-lock-text">
 	<p id="tab-lock-text">
-		tomeclicker is open in another tab. this tab is paused and won't save. close the other tab to
+		TomeClicker is open in another tab. this tab is paused and won't save. close the other tab to
 		play here.
 	</p>
 </div>

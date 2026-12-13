@@ -67,11 +67,11 @@ export function loadUpgradesFromData(yamlData: unknown): Record<string, UpgradeC
 	} catch (error) {
 		if (error instanceof z.ZodError) {
 			throw new Error(
-				`Invalid upgrade configuration: ${error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+				`invalid upgrade configuration: ${error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
 				{ cause: error }
 			);
 		}
-		throw new Error(`Failed to load upgrades: ${error}`, { cause: error });
+		throw new Error(`failed to load upgrades: ${error}`, { cause: error });
 	}
 }
 
@@ -157,7 +157,7 @@ export function loadBalanceFromData(yamlData: unknown): BalanceConfig {
 	const result = BalanceSchema.safeParse(yamlData);
 	if (!result.success) {
 		throw new Error(
-			`Invalid balance configuration: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
+			`invalid balance configuration: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
 			{ cause: result.error }
 		);
 	}

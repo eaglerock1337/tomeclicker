@@ -4,7 +4,7 @@
 
 acts:
   - id: act-1
-    title: 'act i'
+    title: 'act I'
     topics:
       - id: act-1-intro
         title: 'introduction'

@@ -65,7 +65,7 @@
 		<!-- Locked State -->
 		<div class="locked-content">
 			<p class="locked-message">
-				there's a whole world out there for you to explore, but you still don't feel like you're
+				There's a whole world out there for you to explore, but you still don't feel like you're
 				ready for action.
 			</p>
 
@@ -126,7 +126,7 @@
 					<div class="unlock-ready">
 						<p>
 							<em>
-								your training has finally paid off. you know it's time to fulfill your destiny.
+								Your training has finally paid off. You know it's time to fulfill your destiny.
 							</em>
 						</p>
 						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
@@ -135,7 +135,7 @@
 					<div class="training-hint">
 						<p>
 							<em>
-								check it. i need a handle, man. i mean, i don't have an identity until i have a
+								Check it. I need a handle, man. I mean, I don't have an identity until I have a
 								handle.
 							</em>
 						</p>
@@ -144,7 +144,7 @@
 					<div class="unlock-ready">
 						<p>
 							<em>
-								your training has finally paid off. you know it's time to fulfill your destiny.
+								Your training has finally paid off. You know it's time to fulfill your destiny.
 							</em>
 						</p>
 						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
@@ -152,7 +152,7 @@
 				{:else}
 					<div class="training-hint">
 						<p>
-							<em>you really want to get out there, but know it's best to keep training.</em>
+							<em>You really want to get out there, but know it's best to keep training.</em>
 						</p>
 					</div>
 				{/if}
@@ -161,7 +161,7 @@
 	{:else}
 		<!-- Unlocked State -->
 		<div class="unlocked-content">
-			<h2>tomeclicker demo complete!</h2>
+			<h2>TomeClicker demo complete!</h2>
 			<div class="demo-message">
 				<p>you're finally ready for adventure, but unfortunately, the developer isn't.</p>
 
@@ -184,7 +184,7 @@
 
 				<p class="thank-you">
 					thank you for playing! keep an eye on
-					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">github</a>
+					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">GitHub</a>
 					for updates.
 				</p>
 
@@ -194,7 +194,7 @@
 						<li>idle combat and adventure zones</li>
 						<li>adventure points and treasures</li>
 						<li>equipment and gear system</li>
-						<li>the mystery of the tomes are still out there...</li>
+						<li>the mystery of the Tomes are still out there...</li>
 					</ul>
 				</div>
 			</div>

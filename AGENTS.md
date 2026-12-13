@@ -90,8 +90,9 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 - Tabs + Prettier config as committed; run `npm run format` rather than hand-formatting.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:` …): they drive releases.
 - One concern per manager; views stay thin and call into `Game`/managers.
-- Player-facing text is lowercase except story/notes prose and abbreviations:
-  design/decisions/0016.
+- Player-facing text is lowercase, except story, Notes and character-voice
+  lines, proper names and abbreviations:
+  [0016](design/decisions/0016-capitalization.md).
 - Comments explain _why_. No speculative abstractions.
 - Prior art lives in `design/reference/`. Cite it when borrowing a mechanic
   ("AD-style milestone preview"), and borrow ideas, not assets.

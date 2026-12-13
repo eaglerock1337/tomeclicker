@@ -43,7 +43,7 @@ describe('notes loader', () => {
 
 	it('ships Act I with the introduction first', () => {
 		const acts = loadNotes();
-		expect(acts[0].title).toBe('act i');
+		expect(acts[0].title).toBe('act I');
 		expect(acts[0].topics[0].title).toBe('introduction');
 		expect(acts[0].topics.map((t) => t.title)).toEqual([
 			'introduction',

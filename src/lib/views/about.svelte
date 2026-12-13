@@ -19,7 +19,7 @@
 	<section class="about-section">
 		<div class="section-header">
 			<Info size={24} />
-			<h2>tomeclicker</h2>
+			<h2>TomeClicker</h2>
 		</div>
 		<div class="section-body">
 			<p class="tagline">an incremental RPG clicker game that grows on you.</p>
@@ -29,7 +29,7 @@
 			</div>
 			<div class="info-row">
 				<span class="info-label">license:</span>
-				<span class="info-value">bsd 3-clause</span>
+				<span class="info-value">BSD 3-Clause</span>
 			</div>
 			<div class="info-row">
 				<span class="info-label">hosting:</span>
@@ -40,7 +40,7 @@
 						rel="noopener noreferrer"
 						class="inline-link"
 					>
-						happy little cloud
+						Happy Little Cloud
 					</a>
 				</span>
 			</div>
@@ -61,7 +61,7 @@
 				class="link-item"
 			>
 				<GithubIcon size={20} />
-				<span>github repository</span>
+				<span>GitHub repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a
@@ -81,12 +81,12 @@
 				class="link-item"
 			>
 				<Globe size={20} />
-				<span>test site (github pages)</span>
+				<span>test site (GitHub Pages)</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">
 				<Globe size={20} />
-				<span>eaglerock's website</span>
+				<span>EagleRock's website</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 		</div>
@@ -99,15 +99,15 @@
 		</div>
 		<div class="section-body">
 			<p class="credits-text">
-				created by eaglerock with inspiration from classic incremental games like cookie clicker,
-				antimatter dimensions, ngu idle, idling to rule the gods, grimoire, and countless others in
+				created by EagleRock with inspiration from classic incremental games like Cookie Clicker,
+				Antimatter Dimensions, NGU Idle, Idling to Rule the Gods, Grimoire, and countless others in
 				the genre. also inspired by <a
 					href="https://hlc.marks.dev/"
 					target="_blank"
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					bob ross
+					Bob Ross
 				</a> and the joy of happy little accidents.
 			</p>
 			<p class="credits-text">
@@ -117,7 +117,7 @@
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					sveltekit
+					SvelteKit
 				</a>
 				and the
 				<a
@@ -126,7 +126,7 @@
 					rel="noopener noreferrer"
 					class="inline-link"
 				>
-					boi squad
+					Boi Squad
 				</a>.
 			</p>
 		</div>
