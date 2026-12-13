@@ -133,10 +133,23 @@ their own design doc.
 
 ### Acts (operator, 2026-12-13)
 
-Topics are grouped under **Act I, Act II and Act III**. Each act opens with
-a one-paragraph introduction: what this part of the game is about, so a
-player gets the gist without reading the whole story. It is the one place
-Notes touches the story, and it stays a summary. The act split and the
+Topics are grouped by act. Each act opens with a one-paragraph introduction,
+shown as its own topic at the top of the act: what this part of the game is
+about, so a player gets the gist without reading the whole story. It is the
+one place Notes touches the story, and it stays a summary.
+
+The acts (operator, 2026-12-13, from story-boi's proposal):
+
+| Act | From                                 | To                                   |
+| --- | ------------------------------------ | ------------------------------------ |
+| I   | the first click                      | the first retreat                    |
+| II  | the first retreat (the retreat loop) | the first level-20 quest (the Tomes) |
+| III | the Tomes                            | the second-tier reset                |
+| IV  | the second-tier reset (name to come) | open                                 |
+
+An act holds several journal chapters. The journal shows only chapters;
+act names appear only in Notes. Chapters can be renumbered freely, since
+saves store entry ids, not chapter numbers. The act split and the
 topic list are being finalised in `design/notes-requests.yaml` (temporary;
 it goes once the text is in the game).
 

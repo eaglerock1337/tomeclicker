@@ -47,11 +47,11 @@ acts:
           - Press-and-hold auto-presses at {holdRate}/s.
         text: >-
           Well, I have to start somewhere, right? Before I face the world, I need
-          feel ready to do so. Practicing gives me experience points that help me
+          to feel ready to do so. Practicing gives me experience points that help me
           level up and become stronger for the challenges ahead. Clicking earns me
           experience points. I can spend that EXP on upgrades that make clicking more
-          effective and even give me changes at critical hits. I can also hold the
-          icon to auto-click <number> times per second instead of clicking manually.
+          effective and even give me chances at critical hits. I can also hold the
+          icon to auto-click {holdRate} times per second instead of clicking manually.
 
       - id: upgrades
         title: Upgrades
@@ -87,7 +87,7 @@ acts:
           I always know how close I am.
 
       - id: levelling-up
-        title: Levelling up
+        title: Leveling up
         status: live
         unlocks: there when Notes opens
         must_cover:
@@ -162,7 +162,7 @@ acts:
           I'm itching to get out there, but know I need to be ready before I set out for my
           adventure. If I'm going to be ready, I need to train my stats well enough to at least
           have a shot at surviving. If I'm heading out there, even if I don't remember who I was,
-          I at least need to give myself a name today. I'm going to keep make a list of what I
+          I at least need to give myself a name today. I'm going to make a list of what I
           still need to do before I'm ready to depart so I can stay on track.
 
       - id: name-and-journal
