@@ -1,3 +1,14 @@
+# [0.9.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.8.0...v0.9.0) (2026-12-13)
+
+### Bug Fixes
+
+- **game:** apply the new level's power to clicks right after a level-up ([fa6b9f7](https://github.com/eaglerock1337/tomeclicker/commit/fa6b9f710f915c6823d5ee6272d6651772f10d66))
+- **sim:** address review: shared stat goal, deeper smoke test, dead air to the limit ([cf0f955](https://github.com/eaglerock1337/tomeclicker/commit/cf0f955e137cf13228c5cf29727cee7bcaac391b))
+
+### Features
+
+- **sim:** add the balance simulator core, act-1 phase and six personas ([51df1d8](https://github.com/eaglerock1337/tomeclicker/commit/51df1d823848b2e781aa98164727bef52eb49f55))
+
 # [0.8.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.7.1...v0.8.0) (2026-12-13)
 
 ### Bug Fixes
