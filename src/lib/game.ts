@@ -1588,6 +1588,9 @@ export class Game {
 	 */
 	public lastSaveError: string | null = null;
 
+	/** When this session last wrote the save (ms epoch), or null before the first write. Not persisted. */
+	public lastSavedAt: number | null = null;
+
 	/**
 	 * Pauses or resumes every write to storage while another tab owns the save
 	 * (utils/tab-lock.ts). The caller reloads the save before resuming.
@@ -1598,8 +1601,11 @@ export class Game {
 
 	private recordSaveResult(result: { success: boolean; error?: string; skipped?: boolean }): void {
 		if (result.skipped) return;
-		if (result.success) this.lastSaveError = null;
-		else if (!this.saveManager.getProblem()) this.lastSaveError = result.error ?? 'Failed to save';
+		if (result.success) {
+			this.lastSaveError = null;
+			this.lastSavedAt = Date.now();
+		} else if (!this.saveManager.getProblem())
+			this.lastSaveError = result.error ?? 'Failed to save';
 	}
 
 	/**
