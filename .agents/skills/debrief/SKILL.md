@@ -19,7 +19,13 @@ Make sure nothing decided in this session lives only in the chat.
 
 2. **Confirm.** Show the list to the operator in a few lines and fix anything they correct.
 3. **Write.** Delegate the edits to `docy-boi` in Claude Code. In other tools, make them yourself.
-   - `design/ROADMAP.md`: update status, add next steps.
+   - `design/ROADMAP.md`: update status, add next steps. Keep the two
+     section shapes (operator, 2026-12-13):
+     - **Unfinished sections** are a checklist of tasks (`- [ ]` / `- [x]`).
+     - **Finished sections** become a short summary, like section 1: a
+       heading with ✅ Done and the release, then one bold line per feature
+       or change, each linking its design doc. No checkboxes, and keep it
+       light: the detail lives in the design docs.
    - `design/decisions/*.md`: update `Status:` and the decision sections.
    - `design/reference/*.md`: add prior-art notes the session produced.
    - `AGENTS.md`: only when the workflow, agents, skills, or rules changed.
