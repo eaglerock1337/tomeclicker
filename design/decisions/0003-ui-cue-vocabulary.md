@@ -202,6 +202,9 @@ needed.
 - **Name-change badge is green** (operator, 2026-12-13): setting your
   name is something you can do, so its "!" badge on Settings is green, not
   blue. It stays yellow once it blocks the story (after adventure unlocks).
+- **Adventure waits on a name: yellow** (operator, 2026-12-13): after the
+  first unlock click, until a name is set, the Adventure icon is yellow
+  (stalled) instead of green. The green Settings badge shows where to act.
 
 ## Alternatives considered
 
