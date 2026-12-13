@@ -259,6 +259,11 @@ Decisions the doc left open:
 - **Studying upgrades** have no EXP payback, so they are valued by the
   stat-training time they save (a heuristic). Stat training starts when the
   Adventure goal appears (L4), since the idle slot earns nothing while training.
+- **Check-ins assume an open tab**: while a check-in persona is away, the idle
+  tick keeps running every 100 ms, as in a tab left open. These are not offline
+  numbers; offline catch-up is a separate question (ROADMAP).
+- **0002 round 2 comparison** (step 3): delivered in the PR description for the
+  operator, for information only.
 
 ## Open questions
 

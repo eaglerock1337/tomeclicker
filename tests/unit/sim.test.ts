@@ -28,17 +28,30 @@ describe('balance sim smoke (design 0014)', () => {
 		expect(a).toEqual(b);
 	});
 
+	// Long enough to exercise the purchase loop, idle actions and crit rolls
+	it('is deterministic through the purchase loop (fast clicker to L3)', () => {
+		const fast = PERSONAS.find((p) => p.id === 'fast-clicker')!;
+		const toL3 = { until: (g: Game) => g.level >= 3, maxSeconds: 1800 };
+		const a = runPersona(fast, ACT_1, toL3);
+		const b = runPersona(fast, ACT_1, toL3);
+		expect(a.endReason).toBe('done');
+		expect(a.milestones['level:3'].seconds).toBeGreaterThan(a.milestones['level:2'].seconds!);
+		expect(a.milestones['upgrade:discipline'].seconds).not.toBeNull();
+		expect(a).toEqual(b);
+	});
+
 	it('restores real timers after a run', () => {
 		const before = Date.now();
 		runPersona(holder, ACT_1, { maxSeconds: 3 });
 		expect(Math.abs(Date.now() - before)).toBeLessThan(60_000);
 	});
 
-	it('reports a time-limit end and no dead air when nothing happens', () => {
+	it('reports a time-limit end, counting dead air up to the limit', () => {
 		const r = runPersona(holder, ACT_1, { maxSeconds: 2 });
 		expect(r.endReason).toBe('time-limit');
 		expect(r.endSeconds).toBe(2);
 		expect(r.milestones['level:2'].seconds).toBeNull();
+		expect(r.deadAir).toEqual({ seconds: 2, from: 'start', to: 'time-limit' });
 	});
 
 	it('runs every persona for a short horizon and formats the table', () => {

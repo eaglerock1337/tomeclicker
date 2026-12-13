@@ -85,20 +85,29 @@ export function runPersona(persona: Persona, phase: Phase, opts: RunOptions = {}
 			endReason: isDone(game) ? 'done' : 'time-limit',
 			endSeconds: t,
 			milestones: hits,
-			deadAir: longestDeadAir(phase, hits)
+			deadAir: longestDeadAir(phase, hits, isDone(game) ? null : t)
 		};
 	} finally {
 		vi.useRealTimers();
 	}
 }
 
-/** Longest gap between consecutive pacing milestones, from t=0 up to adventure. */
-function longestDeadAir(phase: Phase, hits: Record<string, MilestoneHit>): RunResult['deadAir'] {
+/**
+ * Longest gap between consecutive pacing milestones, from t=0 up to adventure.
+ * A run that hit the time limit before adventure also counts the gap to its
+ * end, so a stalled run doesn't under-report its dead air.
+ */
+function longestDeadAir(
+	phase: Phase,
+	hits: Record<string, MilestoneHit>,
+	timeLimitAt: number | null
+): RunResult['deadAir'] {
 	const events = phase.milestones
 		.filter((id) => getMilestone(id).kind === 'pacing' && hits[id].seconds !== null)
 		.map((id) => ({ id, t: hits[id].seconds as number }))
 		.sort((a, b) => a.t - b.t);
 	const adventure = hits['adventure:unlocked']?.seconds ?? null;
+	if (timeLimitAt !== null && adventure === null) events.push({ id: 'time-limit', t: timeLimitAt });
 	let prev = { id: 'start', t: 0 };
 	let best: RunResult['deadAir'] = null;
 	for (const e of events) {
