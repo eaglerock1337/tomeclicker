@@ -59,7 +59,7 @@ Shipped so far:
 
 Left: the save tidy-up, a small PR.
 
-- [ ] Settings: the save card shows only the last-saved time and
+- [x] Settings: the save card shows only the last-saved time and
       Export/Import. Version, migrations and storage keys go behind a
       "Save details" toggle, which opens on its own if a save failed.
 - [x] Guard against two open tabs: only one tab autosaves, and the other
