@@ -236,6 +236,30 @@ Each step is one PR, with `npm run validate` green.
 No save change. The sim only reads saves, and only once checkpoint
 scenarios exist.
 
+## Implementation notes (rollout steps 2-3, 2026-12-13)
+
+Decisions the doc left open:
+
+- **Wiring**: `npm run sim` is `vitest run --config vitest.sim.config.ts`. That
+  config only includes `tests/sim/**/*.sim.ts`, which the default config's
+  `*.test.ts` glob never matches, so the full run stays out of `validate`. The
+  table prints to the terminal and the JSON goes to `sim-report/act-1.json`
+  (gitignored).
+- **Idle tick**: the sim step is 1 s, but the real tick (`updateIdleActions`)
+  runs every 100 ms inside it, as `+page.svelte` does. At 1 s per call, idle
+  actions finish up to a second late and drop the overshoot, which skews every
+  speed upgrade.
+- **Opening clicks**: nothing earns EXP at level 1 (Research opens at L2), so
+  idle personas click at the casual rate until L2. A casual check-in visit lasts
+  60 s.
+- **Greedy scoring**: candidates (level-up and each upgrade) are ranked by
+  wait + payback and bought once affordable, rather than "affordable with the
+  shortest payback". The shortest-payback rule lets cheap upgrades keep eating
+  the EXP a 1000x level-up needs.
+- **Studying upgrades** have no EXP payback, so they are valued by the
+  stat-training time they save (a heuristic). Stat training starts when the
+  Adventure goal appears (L4), since the idle slot earns nothing while training.
+
 ## Open questions
 
 - Resolved (operator, 2026-12-12): the fast clicker taps at 8/s.
