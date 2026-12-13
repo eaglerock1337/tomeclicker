@@ -13,14 +13,17 @@
 	 * - No game pause (modal is non-blocking)
 	 */
 
-	// Props
-	export let entry: StoryEntry;
-	export let playerName: string = 'A Stranger';
-	export let onAcknowledge: (entryId: string) => void;
+	interface Props {
+		entry: StoryEntry;
+		playerName?: string;
+		onAcknowledge: (entryId: string) => void;
+	}
+
+	let { entry, playerName = 'A Stranger', onAcknowledge }: Props = $props();
 
 	// State
-	let showButton = false;
-	let modalElement: HTMLDivElement;
+	let showButton = $state(false);
+	let modalElement = $state<HTMLDivElement>();
 
 	// Button delay timer (3 seconds)
 	const BUTTON_DELAY_MS = 3000;
@@ -79,7 +82,7 @@
 	aria-describedby="story-text"
 	bind:this={modalElement}
 	tabindex="-1"
-	on:keydown={handleKeydown}
+	onkeydown={handleKeydown}
 >
 	<!-- Modal Card -->
 	<div class="modal-card">
@@ -93,7 +96,7 @@
 		<!-- Button container - always reserves space -->
 		<div class="button-container">
 			{#if showButton}
-				<button class="dismiss-button" on:click={handleDismiss} transition:fade>
+				<button class="dismiss-button" onclick={handleDismiss} transition:fade>
 					Add to Journal
 				</button>
 			{/if}
