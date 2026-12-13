@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
+	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 
 	interface Props {
 		game: Game;
@@ -15,10 +16,13 @@
 	const progressInfo = $derived.by(() => {
 		if (game.level < 2) return null;
 
+		// At the cap there is no level-up target: a full, calm bar instead of "can afford"
+		if (game.isAtLevelCap()) return { progress: 1, canAfford: false, target: 'capped' as const };
+
 		const exp = game.exp;
 
 		let nextCost = game.getLevelUpCost();
-		let target: 'level' | 'special' = 'level';
+		let target: 'level' | 'special' | 'capped' = 'level';
 
 		for (const [id, upgrade] of Object.entries(game.upgrades)) {
 			if (upgrade.category !== 'special') continue;
@@ -55,13 +59,22 @@
 <header>
 	<div class="container">
 		<div class="item">EXP: {Math.floor(game.exp).toLocaleString()}</div>
-		<div class="item">Level: {game.level}</div>
+		<div class="item">
+			Level: {game.level}{#if game.isAtLevelCap()}<span class="max-label">
+					{MAX_LEVEL_LABEL}
+				</span>{/if}
+		</div>
 	</div>
+	{#if game.lastSaveError}
+		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
+		<div class="save-warning" role="alert">Save failed: export your save in Settings</div>
+	{/if}
 	{#if progressInfo}
 		<div class="progress-container">
 			<div
 				class="progress-bar"
 				class:special={progressInfo.target === 'special'}
+				class:capped={progressInfo.target === 'capped'}
 				class:full={progressInfo.canAfford}
 				class:pulse={pulsing}
 				style="width: {progressInfo.progress * 100}%"
@@ -127,6 +140,24 @@
 
 	.progress-bar.special {
 		--bar-color: var(--blue);
+	}
+
+	.progress-bar.capped {
+		--bar-color: var(--accent);
+	}
+
+	.max-label {
+		margin-left: 0.5em;
+		font-size: 0.7em;
+		align-self: center;
+		color: var(--accent);
+		letter-spacing: 0.05em;
+	}
+
+	.save-warning {
+		font-size: 0.65em;
+		color: var(--red);
+		padding: 0 5px 3px;
 	}
 
 	/* Affordable: solid glow. The shared .pulse (app.css) fires once on the edge. */
