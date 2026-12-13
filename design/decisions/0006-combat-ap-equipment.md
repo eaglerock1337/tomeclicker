@@ -122,19 +122,27 @@ Numbers for gamey-boi:
 
 - superseded by §5 (100 item levels)
 - the size of the item bonus and the slot bonus
-- whether the slot bonus is additive per mastered item, or the best item
-  wins
 - how it stacks with the bestiary bonus (0007)
 
 ### 4. Drops: per-enemy tables, bosses farmable (operator, 2026-12-12)
 
 From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
-- **Each zone has its own set of enemies**, and **each enemy has fixed
-  drop rates** for items from that zone's table.
-- **Some items drop only from the boss.** Once the player is strong enough,
-  they can **farm the boss** for those items.
+- **Each zone has its own set of enemies**, and each enemy drops one
+  item (2026-12-13, below, replacing per-enemy drop-rate tables).
+- **Some items drop only from bosses**: each zone's two jewelry pieces
+  (§8a). Once the player is strong enough, they can **farm the bosses**
+  for them.
 - Drop tables live in YAML with the zone and enemy data (hard rule 3).
+- **Every creature has an item, and a run's drop follows who you fought**
+  (operator, 2026-12-13). A completed run's drop is drawn in proportion
+  to the enemies in it: if 6 of the run's 12 were one creature, its item
+  has a 50% share of the drop. **Every completed run drops exactly one
+  item** (operator, 2026-12-13), so item ceilings (§5) set the pace, not
+  luck.
+- **Focus runs are how a player levels a specific item or ring** they
+  care about (operator, 2026-12-13), and they need the whole zone
+  unlocked first (the focus page in §8a).
 
 ### 5. Item levels: drops set the ceiling, item EXP fills it (operator, 2026-12-12)
 
@@ -152,12 +160,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   level 5.
 - **Item EXP raises the item's level** up to that ceiling, and with it the
   item's stats. **Equipped items earn item EXP** from fighting (operator).
-- **How item EXP is split across equipped items is open.** Options include
-  splitting by enemy or by fighting style, a random item, focusing on one,
-  or spreading it evenly. The operator wants a Pokémon-style choice, where
-  the player decides which items get it.
-  - **Gamey-boi's proposal (not approved): "Lead + share".** One pinned
-    Lead item takes 50% of item EXP, and the rest split the other 50%.
+- **Item EXP split: the player chooses the mode** (operator, 2026-12-13):
+  **Lead + share** or **even split**.
+  - **Lead + share** (gamey-boi's proposal): one pinned Lead item takes
+    50% of item EXP, and the rest split the other 50%.
+  - **Even split**: every equipped item gets the same share.
   - An item at its ceiling passes its share on, so the choice only
     changes the order items level in, never the total. No choice is a
     trap.
@@ -179,8 +186,12 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   The re-found item has its base stats and has to be leveled again up to
   its ceiling.
 - This **replaces the "~100 copies" mastery in §3** with a concrete
-  mechanic. Whether the **slot bonus** from §3 survives alongside it is an
-  open question.
+  mechanic.
+- **The slot bonus from §3 stays, and it is cumulative** (operator,
+  2026-12-13): every mastered item adds to its slot's bonus, so mastering
+  every weapon keeps paying, not just the best one. Gamey-boi flagged
+  additive-per-item as the biggest runaway risk of the options; the sim
+  sizes the per-item amount so it can't flatten zone 10 on its own.
 
 ### 6. Inventory and slots (operator, 2026-12-12)
 
@@ -213,9 +224,10 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **No NGU-style boosts.** Kills award **adventure points (AP)** instead.
 - **AP purchases don't reset at retreat** (operator, 2026-12-12, revising
   the earlier "AP resets"). The AP tree carries over, and **the player
-  can choose to respec it**. Whether _unspent_ AP also carries over is
-  open. The earlier idea of keeping a growing percentage of AP only
-  matters if unspent AP resets.
+  can choose to respec it**.
+- **Unspent AP resets at retreat** (operator, 2026-12-13). Later upgrades
+  let the player carry some of it over (the earlier "keep a growing
+  percentage of AP" idea). Which tree they sit in, and how much, is open.
 - **An AP upgrade page**, or a section of Upgrades, where AP buys run
   improvements and **unlocks abilities**. What exactly it buys is open.
 - **The AP upgrades form their own tree with an active vs passive split**,
@@ -241,10 +253,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Zones are played in short runs** (operator, 2026-12-12).
   - **The first run is a mixed run**: about 12 random enemies from the
     zone's pool, then the boss.
-  - **About 25 completions of the previous run unlock the next one.** The
-    next run focuses one enemy: about 12 of that enemy, then a chance at
-    an item. The unlocks go weakest enemy first, then the next, and so
-    on, with **the boss last**.
+  - **Focus runs** fight one enemy: about 12 of it, then a chance at an
+    item. They unlock through the focus page below (2026-12-13): a
+    zone-wide gate first, then a 25-run chain per enemy.
   - The unlock counts are their own completion counts, **not bestiary
     kills**. All thresholds are data, tuned with the sim.
 - **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
@@ -255,12 +266,67 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
-- **Operator decision on areas (2026-12-12), replacing gamey-boi's 3:**
-  - **5 areas per zone. The 5th area holds the zone boss.**
-  - **Each area unlocks after 10 completions** of the one before it.
-  - **Focus runs** (one enemy type) **unlock afterwards, at 25 completions
-    each**.
-- **Gamey-boi round 6 layout for 5 areas (not approved):**
+- **Each area unlocks after 10 completions** of the one before it
+  (operator, 2026-12-12). That day's focus rule is replaced by the
+  2026-12-13 focus page below.
+- **Enemies are a zone pool, weighted per area** (operator, 2026-12-13,
+  replacing round 6's fixed 3 enemies per area below). Each zone has a
+  graded pool of enemies, weakest to strongest, and each area draws from
+  it with its own spawn weights. Area 1 is mostly the weakest and
+  second-weakest, with a low chance of the third. Area 2 shifts toward
+  the second and third, with less of the first, and so on up the pool.
+  - **Purpose:** a fresh character at the adventure unlock (every
+    physical stat at 5, `balance.yaml` `adventureRequirement`) can beat
+    one or two enemies but not finish a run, so they keep training.
+  - The operator's starting figure is **5–6 enemies** per zone pool. That
+    is close to 0007 §3's assumption of 6 per zone (60 adventure
+    records, +2% each), so round 6's +0.8% per record no longer applies.
+  - **Open, for gamey-boi and the sim:** the pool size per zone and the
+    weight table per area.
+- **5 areas per zone stays** (operator, 2026-12-13), 50 areas in all.
+  The 5th area holds the zone boss.
+- **Each zone is one gear set** (operator, 2026-12-13, replacing the
+  same day's "pair shares jewelry, stronger second boss"):
+  - **Each regular enemy in the zone drops one item**, and the zone's
+    enemies together drop the whole loadout set, weapons and armor. The
+    number of regular enemies is the number of set items. With §6's six
+    gear slots that is about 6 enemies per zone, in line with the 5–6
+    pool above and 0007 §3's 6 per zone.
+  - **Each zone has two bosses** (operator, 2026-12-13), and both drop
+    rare special items: one each of the zone's **two jewelry pieces**
+    (§7).
+    - **The zone boss** is the tougher one and sits at the end of area 5.
+    - **The roaming boss** can turn up at random in any area, in place of
+      any single fight, except the area-5 boss fight: the zone boss
+      always takes precedence there.
+    - **It starts roaming once the zone boss has been beaten once**
+      (operator, 2026-12-13). Its appearance chance is data, tuned with
+      the sim.
+  - Areas may also lean toward bonuses for particular stats (an idea,
+    not yet decided).
+- **Pairs are a tone grouping** (0005 §3): zones 1–4 and 6–9 are four
+  pairs that share a tone, and zones 5 and 10 are special zones, each
+  giving a map piece on its first clear. Special zones have 5 areas and a
+  big area-5 boss, and follow the same set and boss rules.
+- **The Light Golem stays in Quest 1** (operator, 2026-12-13), as 0005 §5
+  and 0008 §1 have it. Adventure's final boss is someone else.
+- **Focus page, per zone** (operator, 2026-12-13): **10 successful runs
+  in each of the zone's 5 areas, 50 in all, unlock focus on the zone's
+  first enemy**, on **its own focus training page**, an alternative to
+  the area runs.
+  - **About 25 focus runs of each enemy unlock the next**, weakest first.
+    Both numbers are data, tuned with the sim.
+  - **Both bosses join the end of the chain** (operator, 2026-12-13):
+    the zone boss, then the roaming boss, each on a respawn cooldown, so
+    the jewelry can be farmed on purpose.
+  - **Unlocking a focus page gives a completion bonus** (for example
+    completion points or a stat bonus). Its form is open, and it has to
+    fit 0007's open stacking rule.
+  - The threshold (10 per area) is data, tuned with the sim.
+- **Combat auto-resolves** (operator, 2026-12-13): see §9.
+- **Gamey-boi round 6 layout for 5 areas (not approved; its 3-enemy
+  areas and focus thresholds are superseded by the zone pool and the
+  focus page above):**
   - **Areas 1–4** have 3 enemies each, and a mixed run is 12 random ones.
   - **Area 5** has 2 enemies plus the zone boss, and its mixed run ends
     with the boss. **The first zone-boss kill opens the next zone.**
@@ -311,12 +377,13 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   less or about breaks even. A cheaper, lower area cleared quickly, at 2–3
   hits per foe, earns the most. So EXP farming rewards picking an area
   you can beat comfortably, not the hardest one you can survive.
+- **Mechanism: a fixed reward per run** (operator, 2026-12-13). Slow
+  runs simply earn less per minute; there is no hidden penalty for hits
+  taken or time spent.
+- **Death forfeits the entry cost** (operator, 2026-12-13), along with
+  the run's EXP (§8a). Drops are kept. This makes picking an area you
+  beat comfortably the clear best play.
 - **Open, for gamey-boi and the sim:**
-  - the mechanism: a per-run reward that shrinks with fight length or hits
-    taken, or a fixed reward where slow runs simply earn less per minute.
-    Either way it has to produce the shape above
-  - how it combines with the death penalty above (losing the run's EXP):
-    whether a death also forfeits the entry cost
   - whether the reward counts toward the next character level, or only
     toward purchases once the player is at the cap
 
@@ -327,9 +394,14 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 purchases, which KP in turn boosts. Each of these is one multiplicative
 layer.
 
+**Fights auto-resolve** (operator, 2026-12-13), NGU-style. They tick on
+their own from attack, attack speed, defense and HP. The player picks the
+area and the run type, and adventure stays an idle action that runs
+alongside Practice clicking (OUTLINE).
+
 _Pending gamey-boi:_
 
-- how combat resolves (NGU-style idle vs manual moves is the reference)
+- the combat formula (damage, attack speed → ticks, defense mitigation)
 - the AP rate and what it buys
 - drop rates by enemy and boss
 - the item-level and jewelry curves
@@ -350,7 +422,6 @@ pacing targets into tests.
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?).
-- Is the slot bonus per mastered item, or for the best item?
 - Big numbers: decided (operator, 2026-12-12). Plain JS doubles: exact
   integers stop at 2^53 ≈ 9e15 (MDN `Number.MAX_SAFE_INTEGER`), but
   doubles keep about 15–16 significant digits up to ≈1.8e308
