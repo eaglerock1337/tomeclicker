@@ -1,3 +1,27 @@
+# [0.11.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.3...v0.11.0) (2026-12-13)
+
+### Bug Fixes
+
+- **navbar:** keep status colours on the current page ([7bd7c2f](https://github.com/eaglerock1337/tomeclicker/commit/7bd7c2fec51677f834e3c994098a971c02e52722))
+- **navbar:** show adventure in yellow while it waits on a name ([d38d296](https://github.com/eaglerock1337/tomeclicker/commit/d38d296a202a8c47e9aac1690c189ae010ba7f89))
+- **navbar:** show the name-change badge in green ([64a6acc](https://github.com/eaglerock1337/tomeclicker/commit/64a6acc3039e8520f04f2946ffe02e8adb509e33))
+- **retreat:** add a knowledge points note and example arrow values ([60c9a09](https://github.com/eaglerock1337/tomeclicker/commit/60c9a094fb6fcad6862c043929ccadae15082b1f))
+- **retreat:** call the passive kp total all-time kp ([ee02e34](https://github.com/eaglerock1337/tomeclicker/commit/ee02e348864a97c2a0fbe8565904dd211c593138))
+- **retreat:** drop "coming soon" from the rewards and add lifetime kp ([0aebc2b](https://github.com/eaglerock1337/tomeclicker/commit/0aebc2bee00e6dc2b8f9f57921d386132a9b10ae))
+- **retreat:** go back to lifetime kp, which persists across retreats ([ce21e82](https://github.com/eaglerock1337/tomeclicker/commit/ce21e825b44dcdf28e4b95e7a5797e58e69f88d7))
+- **retreat:** say knowledge upgrades persist after a retreat ([1465f0d](https://github.com/eaglerock1337/tomeclicker/commit/1465f0d2d6211b71e6d14e1f0a8fc3544fdfd6fc))
+- **retreat:** stack the checklist and rewards on phones, 2x2 when wide ([6adc505](https://github.com/eaglerock1337/tomeclicker/commit/6adc5058dca1e995945e7b00408a6f283d709778))
+- **retreat:** style the checklist like the adventure unlock, with met items green ([25e7522](https://github.com/eaglerock1337/tomeclicker/commit/25e75226db8f4363a6abb57787a545aa4da6fcbc))
+- **retreat:** title the checklist requirements ([7a00382](https://github.com/eaglerock1337/tomeclicker/commit/7a00382ec0902ff63894dfbcad7f5dd593fd9894))
+- **upgrades:** keep a finished category visible while the next level adds to it ([094bad7](https://github.com/eaglerock1337/tomeclicker/commit/094bad76662ab529717a8ed0ddedad523fbcbc32))
+- **upgrades:** spell out "unlocks at level n" in the preview ([8431550](https://github.com/eaglerock1337/tomeclicker/commit/8431550246e6b1a718787d17aa2562b67500d257))
+
+### Features
+
+- **retreat:** add the retreat page with requirements and a coming-soon button ([eca23ac](https://github.com/eaglerock1337/tomeclicker/commit/eca23acf806e9cc77e498e69775cfb61a7a322d9))
+- **retreat:** show what a retreat gives, with knowledge as a placeholder ([56f852a](https://github.com/eaglerock1337/tomeclicker/commit/56f852adf2f10e0d5dc60532210b46ce45f3860e))
+- **upgrades:** preview next-level upgrades and categories, greyed ([82a31b4](https://github.com/eaglerock1337/tomeclicker/commit/82a31b43a9a95df4a66aed605d23ad2ba8cb7b04))
+
 ## [0.10.3](https://github.com/eaglerock1337/tomeclicker/compare/v0.10.2...v0.10.3) (2026-12-13)
 
 ### Bug Fixes
