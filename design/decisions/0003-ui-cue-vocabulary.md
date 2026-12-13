@@ -205,6 +205,11 @@ needed.
 - **Adventure waits on a name: yellow** (operator, 2026-12-13): after the
   first unlock click, until a name is set, the Adventure icon is yellow
   (stalled) instead of green. The green Settings badge shows where to act.
+- **Status colours stay on the current page** (operator, 2026-12-13):
+  green and yellow icons and the badges no longer disappear when you open
+  that page, since the state is still true. Only the next-goal ring turns
+  off there ("go here" is done). The underline stays the only current-page
+  marker; a neutral background tint is an option if it proves unclear.
 
 ## Alternatives considered
 
