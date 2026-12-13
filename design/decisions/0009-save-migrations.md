@@ -262,10 +262,67 @@ To roll back: reverting the code is enough for an additive change, because
 older builds keep the new fields. A breaking step can't be undone by
 reverting the code, so the pre-migration copy is the rollback.
 
+## Operator decisions, 2026-12-13
+
+These refine the sections above where they differ.
+
+1. **No conversion notice yet** (changes §4, "On success"). The notice text
+   waits for the profiles and settings work ([0010](0010-profiles-and-backups.md)).
+   Instead the save records its own history: the envelope has
+   `migrations: [{ from, to, at, appVersion }]`, and each step appends one
+   entry. **Settings shows it**, read-only: the save version, the migration
+   history, and whether a pre-migration copy exists (by key name), so a
+   conversion can be checked in the app or in `localStorage`. The failure
+   path is unchanged: a visible error with an **Export save** button.
+2. **Hard reset is game-only** (§6): it removes the live save and keeps the
+   pre-migration copies and `tomeclicker_config`. A separate **Reset
+   settings** button clears only `tomeclicker_config` and applies the
+   defaults. Each has its own confirm. Nothing calls `localStorage.clear()`.
+3. **Everything owed goes into 2.0**, which clears the ledger:
+   - §7 slim saves: upgrades are `{ [id]: level }`, actions are progress only
+   - the legacy stat renames and the study action id remap happen once, in
+     `v1ToV2`, and the inline aliasing and `migrationMap` are deleted
+   - falsy defaults are schema defaults, and `seenNotes` is a field
+     defaulting to `[]` (the Notes page doesn't exist yet)
+   - `playTimeMs` counts active play only: it accumulates real elapsed time
+     per tick, capped per tick so a backgrounded tab's timer gap and offline
+     time don't count
+   - `clickMultiplier` is dropped (derived)
+   - `idleExpRate` is dropped too: it is derivable. The load always ends by
+     recalculating it from upgrades, level and stats, and nothing reads the
+     saved value before then
+   - `adventureViewed` is not needed: [0003](0003-ui-cue-vocabulary.md)
+     replaced it with `Game.nextGoal()`, derived from save state
+4. **A seam for the next migration step.** `v1ToV2` is a list of small named
+   sub-steps (`slimUpgrades`, `renameStats`, `remapActionIds`, `slimActions`,
+   `dropDerived`), so the upgrade-level rescale planned for the same release
+   slots in right after `slimUpgrades`, where levels are plain numbers.
+5. The unused `STUDYING_CRIT_MULTIPLIER` constant and its
+   `crit.studyingMultiplier` config key are deleted.
+
+**As built**, where 0009 left the detail open:
+
+- A load that fails (corrupt JSON, failed validation, a failed step, a newer
+  major) pauses saving: nothing writes the live save key until a successful
+  import or a hard reset. Export save then returns the stored string as it
+  was, not the blank game that replaced it. The game opens on Settings, since
+  a blank game may not have the nav unlocked yet.
+- Unknown `gameState` fields go in the envelope's `extra`. When a later build
+  learns a field, it picks it back up from `extra`. A new top-level envelope
+  field needs a major bump, or goes inside `gameState`.
+- Importing a save writes the pre-migration copy the same way a stored save
+  does, so importing an old file replaces the copy slot for its major.
+- §5's offer to play the matching pre-migration copy is not built. A newer-major
+  save is refused and left alone, and the error says to reload.
+- A save with no `exp` or `lifetimeExp` is rejected rather than defaulted:
+  defaulting it would load a blank game, and the next autosave would overwrite
+  the player's real save.
+
 ## Open questions
 
 - **Notice text** (the operator's), and whether it is a toast or a
-  StoryModal-style dialog.
+  StoryModal-style dialog. Deferred to the profiles and settings work
+  (2026-12-13 decision 1).
 - **Where the changelog lives**: SAVE-MIGRATIONS.md now has a "Save format
   reference" that documents 1.0 field by field and sketches 2.0. Should a
   player-facing page come later (for example in Notes, 0004)?
