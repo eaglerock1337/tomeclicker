@@ -360,7 +360,7 @@
 					<div class="info-row">
 						<span class="label">Last saved:</span>
 						<span class="value">
-							{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString() : 'not yet this session'}
+							{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString() : 'never'}
 						</span>
 					</div>
 				</div>

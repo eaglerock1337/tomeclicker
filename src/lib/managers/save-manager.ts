@@ -52,6 +52,8 @@ export interface LoadResult {
 	state?: GameState;
 	error?: string;
 	warning?: string;
+	/** When the loaded save was written (its envelope timestamp, ms epoch) */
+	savedAt?: number;
 }
 
 /**
@@ -148,7 +150,13 @@ interface SaveContext {
 }
 
 type ReadOutcome =
-	| { ok: true; state: GameState; context: SaveContext; migratedFrom: number | null }
+	| {
+			ok: true;
+			state: GameState;
+			context: SaveContext;
+			migratedFrom: number | null;
+			savedAt: number;
+	  }
 	| { ok: false; error: string; problem: SaveProblem };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -285,7 +293,7 @@ export class SaveManager {
 			this.deps.loadGameState(outcome.state);
 			// The converted save goes to the new key only once the game has loaded it
 			if (fromOlderKey) this.saveToStorage();
-			return { success: true, state: outcome.state };
+			return { success: true, state: outcome.state, savedAt: outcome.savedAt };
 		} catch (error) {
 			// Hydrating the game threw: the stored string is fine, so keep it that way
 			if (saveString) this.pauseAfterFailedLoad(saveString, error);
@@ -472,7 +480,8 @@ export class SaveManager {
 
 		// journeyExp (2.1): a save without it predates retreats, so its whole history is
 		// one journey. Otherwise clamp into [0, lifetimeExp], since a journey can't have
-		// earned more than the lifetime, and hand edits shouldn't reject the save.
+		// earned more than the lifetime, so a numeric hand edit is clamped. A
+		// non-number still fails validation, like exp and lifetimeExp.
 		known.journeyExp =
 			typeof known.journeyExp === 'number'
 				? Math.min(Math.max(known.journeyExp, 0), Math.max(known.lifetimeExp, 0))
@@ -506,6 +515,7 @@ export class SaveManager {
 			ok: true,
 			state: result.data.gameState,
 			migratedFrom: migrating ? version.major : null,
+			savedAt: result.data.timestamp,
 			context: {
 				saveVersion: effective,
 				migrations: [...result.data.migrations, ...history],

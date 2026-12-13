@@ -136,8 +136,10 @@ tick, autosave or write settings (`tomeclicker_config`). Any other tab shows a
 blocking overlay, stays read-only and has no takeover button. When the lock
 frees (the other tab closed) it reloads the save from storage, since its memory
 is stale, and takes over. Where `navigator.locks` is missing or throws (old
-browser, insecure context) there is no guard, as before. Any new write path
-must go through `Game`/`SaveManager`/`Config`, which honor the pause. Builds
+browser, insecure context) there is no guard, as before. Any new write path to the
+save or settings must go through `Game`/`SaveManager`/`Config`, which honor
+the pause. (UI preferences under their own keys, such as the Upgrades page's
+collapsed categories, write directly; the game is inert while blocked.) Builds
 before this one don't take the lock, so they can still overwrite a save.
 
 **Deploy hazard.** Any pre-2.0 build still served on the same origin (a
@@ -153,9 +155,9 @@ operational rule: never serve a pre-2.0 build on an origin where 2.0 has run. Pr
 Additive ([0009](decisions/0009-save-migrations.md) §1): everything in 2.0, plus
 one `gameState` field.
 
-| Field        | Meaning                                          | Notes                                                                                                                                                                                                                                          |
-| ------------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `journeyExp` | EXP earned this journey (since the last retreat) | Counts earnings, not balance. New games start at 0. A save without it is seeded with `lifetimeExp` on load (`save-manager.ts`; a schema default can't read a sibling). Clamped into 0 to `lifetimeExp` on load. A retreat resets it (0012 §28) |
+| Field        | Meaning                                          | Notes                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `journeyExp` | EXP earned this journey (since the last retreat) | Counts earnings, not balance. New games start at 0. A save without it is seeded with `lifetimeExp` on load (`save-manager.ts`; a schema default can't read a sibling). Clamped into 0 to `lifetimeExp` on load. A retreat resets it (0012 §28). Accepted gap: a 2.0 build playing a 2.1 save keeps the value in `extra` without adding to it, so it lags by what that build earned (2.0 never shipped) |
 
 Planned 2.x additions:
 
