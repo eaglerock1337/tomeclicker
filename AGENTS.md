@@ -89,6 +89,9 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 
 - Tabs + Prettier config as committed; run `npm run format` rather than hand-formatting.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:` …): they drive releases.
+  Commit messages use normal capitalization (0016's lowercase rule is for
+  player-facing text only), except that commitlint wants the subject's first
+  word lowercase.
 - One concern per manager; views stay thin and call into `Game`/managers.
 - Player-facing text is lowercase, except story, Notes and character-voice
   lines, the About credits and abbreviations:

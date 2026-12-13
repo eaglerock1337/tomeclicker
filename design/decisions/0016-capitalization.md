@@ -40,7 +40,10 @@ What the UI does today (survey, 2026-12-13):
   Conventions, so it can't get lost with tooling again.
 - Non-goal: rewording. This is case only; the story and tome text stay the
   operator's.
-- Non-goal: code identifiers, commit messages and design docs.
+- Non-goal: code identifiers, commit messages, PR text and design docs.
+  They keep normal capitalization, for a readable history (operator,
+  2026-12-13). commitlint's `subject-case` rule still wants the first word
+  of a commit subject lowercase (`feat(ui): show …`).
 
 ## Decision
 
