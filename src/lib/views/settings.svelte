@@ -26,7 +26,8 @@
 	let showResetConfirm = $state(false);
 	let showSettingsResetConfirm = $state(false);
 
-	// Read-only: the save version, its migration history and the pre-migration copy
+	// Read-only save details. Migration history and storage keys stay hidden until real
+	// save management (0010) (operator, 2026-12-13).
 	const saveInfo = $derived(game.getSaveInfo());
 	const saveProblem = $derived(game.saveProblem);
 
@@ -393,43 +394,17 @@
 									<span class="value">{game.lastSaveError}</span>
 								</div>
 							{/if}
-							{#each saveInfo.migrations as migration, i (i)}
-								<div class="info-row">
-									<span class="label">Converted {migration.from} → {migration.to}:</span>
-									<span class="value">
-										{new Date(migration.at).toLocaleString()}{migration.appVersion
-											? ` (${migration.appVersion})`
-											: ''}
-									</span>
-								</div>
-							{/each}
 							<div class="info-row">
-								<span class="label key">Live save:</span>
-								<span class="value">{saveInfo.liveKey}</span>
+								<span class="label">Saved:</span>
+								<span class="value">
+									{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
+								</span>
 							</div>
-							<!-- Only what this browser actually holds: an absent key is not worth a row -->
-							{#each saveInfo.legacySaves.filter((s) => s.exists) as legacy (legacy.key)}
-								<div class="info-row">
-									<span class="label key">
-										{legacy.key} (older format; not read once a 2.0 save exists):
-									</span>
-									<span class="value">present</span>
-								</div>
-							{/each}
-							{#each saveInfo.premigrationCopies.filter((c) => c.exists) as copy (copy.key)}
-								<div class="info-row">
-									<span class="label key">{copy.key}:</span>
-									<span class="value">kept</span>
-								</div>
-							{/each}
+							<div class="info-row">
+								<span class="label">Name:</span>
+								<span class="value">{game.name}</span>
+							</div>
 						</div>
-						{#if saveInfo.legacySaves.some((s) => s.exists) || saveInfo.premigrationCopies.some((c) => c.exists)}
-							<p class="description">
-								A new save format is written under a new key and your old save is left as it was, so
-								an older version of the game still finds it. A copy of the original is also kept
-								until a hard reset.
-							</p>
-						{/if}
 					</div>
 				{/if}
 			</section>
@@ -623,10 +598,6 @@
 
 	.stacked .info-row .value {
 		text-align: left;
-	}
-
-	.info-row .label.key {
-		word-break: break-all;
 	}
 
 	.info-row .value {
