@@ -74,9 +74,10 @@ notes to himself on how each system works: dry, wry and useful.
 **[0002](decisions/0002-act-1-progression.md) Act I progression** (Draft)
 
 - [x] Round 2 tuning (10× per level)
-- [ ] First run's level cap: 4 (stats up to 20) or 5 (up to 25), decided with the simulator
+- [x] First run's level cap: L5, enforced (`levels.cap`), shown as Max level (operator, 2026-12-13). The "Max level" look on the level card waits on the runes migration. First retreat needs L5 and the four physical stats maxed ([0012](decisions/0012-retreat-and-knowledge.md) §26; the stat target, 25 or 20, is still open)
 - [ ] Upgrades unlocked at the cap, to carry the player into the first retreat
-- [ ] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Ships with the 2.0 save migration
+- [x] [0015](decisions/0015-early-upgrade-structure.md) Early upgrade structure (Accepted, Variant B): fewer, bigger levels, priced at unlock. Implemented with the 2.0 save migration (stack PR #6); the playtest on a Pages preview is still to do
+- [x] Sim: share of time an upgrade is affordable (0015 decision 6)
 
 ### 4. Adventure
 

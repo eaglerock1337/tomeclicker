@@ -60,6 +60,8 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
 - Because retreat needs max stats, an accidental early retreat (at zone 1,
   for 1 KP) can't happen. No separate guard is needed beyond a
   confirmation.
+- **The first retreat's gate is set in §26** (operator, 2026-12-13): L5 and
+  the four physical stats maxed. This narrows "every stat" above.
 
 ### 2. What a retreat resets and keeps (operator)
 
@@ -904,6 +906,18 @@ day it adds about +0.1 per day.
 - **OUTLINE stays as a snapshot** of the original ideas and isn't edited.
   The design docs supersede it, and the ROADMAP says so.
 
+### 26. The first retreat's requirement (operator, 2026-12-13)
+
+- **The first retreat requires level 5 (the first run's cap, shown as
+  "Max level", [0002](0002-act-1-progression.md)) and the four physical
+  stats maxed**: Strength, Agility, Willpower and Endurance.
+- **Magic stats are not required.** Intelligence and Wisdom come later,
+  with the tomes or meditation, so they can't gate a retreat that happens
+  before either exists.
+- **Open: the stat target.** Maxed means 25 (the L5 stat cap, 5 × level) or 20. The operator leans 25, expecting adventure EXP to ease the grind.
+  Measure time-to-retreat with the simulator when retreat is built, before
+  choosing.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
@@ -935,6 +949,8 @@ simulator ([0014](0014-balance-simulator.md)) to check run lengths across retrea
 - **The global multiplier from all-time KP**: how big it is, and how it
   stacks with achievements and the bestiary (0007). Three global
   multipliers compound.
+- **The first retreat's stat target**: 25 or 20 (§26). Decided by the
+  simulator's time-to-retreat once retreat is built.
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,

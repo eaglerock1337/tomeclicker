@@ -11,16 +11,16 @@ is what players actually get. This doc picks one canon, moves its numbers
 into data (hard rule 3), and becomes the reference that OUTLINE.md and the
 archived 0.1.5 session give way to.
 
-| Topic                       | OUTLINE.md               | 0.1.5 session (archived)       | MVP.md (archived)               | Code (0.3.0)                                                                                                                       |
-| --------------------------- | ------------------------ | ------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Level-up cost               | L2 ≈ 1k, then ~10×/level | 100 → 10k → 1M (100×)          | —                               | 1k × 1000^(L−1): 1k, 1M, 1B (`constants/game.ts:38-44`)                                                                            |
-| Per-level power multiplier  | —                        | —                              | —                               | 8^(L−1) on click and idle, hardcoded (`game.ts:371,399,468`)                                                                       |
-| Discipline                  | —                        | 5× all EXP                     | "satisfying mid-level upgrade"  | 2^level (`game.ts:377,405,449`)                                                                                                    |
-| Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                                                                                                     |
-| Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)                                                                                 |
-| Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | L4 to see the page (`game.ts:887`), STR/AGI/WIL/END ≥ 5 (`game.ts:896`), and a name set in `adventure.svelte`. No meditation step. |
-| First-run level cap         | 5                        | 4                              | —                               | none (5 decided 2026-12-12)                                                                                                        |
-| Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                                                                                             |
+| Topic                       | OUTLINE.md               | 0.1.5 session (archived)       | MVP.md (archived)               | Code (0.3.0)                                                                                                                            |
+| --------------------------- | ------------------------ | ------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Level-up cost               | L2 ≈ 1k, then ~10×/level | 100 → 10k → 1M (100×)          | —                               | 1k × 1000^(L−1): 1k, 1M, 1B (`constants/game.ts:38-44`)                                                                                 |
+| Per-level power multiplier  | —                        | —                              | —                               | 8^(L−1) on click and idle, hardcoded (`game.ts:371,399,468`). **10^(L−1) since round 2**, as `levels.powerMultiplier` in `balance.yaml` |
+| Discipline                  | —                        | 5× all EXP                     | "satisfying mid-level upgrade"  | 2^level (`game.ts:377,405,449`)                                                                                                         |
+| Stats trainable in Act I    | all 6                    | STR/AGI/WIL/END; INT/WIS later | —                               | INT/WIS locked, matching 0.1.5                                                                                                          |
+| Stat cap by character level | 5 × level, from level 1  | 0 until L3, then 5 × level     | —                               | 0 until L3, then 5 × level (`calculations.ts:289`)                                                                                      |
+| Adventure gate              | every stat at 1          | —                              | L3 + all stats ≥ 5 → meditation | L4 to see the page (`game.ts:887`), STR/AGI/WIL/END ≥ 5 (`game.ts:896`), and a name set in `adventure.svelte`. No meditation step.      |
+| First-run level cap         | 5                        | 4                              | —                               | none at 0.3.0. **L5, enforced since 2026-12-13** (`levels.cap`)                                                                         |
+| Upgrades page unlock        | 50 EXP (and "Level 2")   | —                              | —                               | 50 EXP                                                                                                                                  |
 
 ## Goals / Non-goals
 
@@ -55,14 +55,14 @@ formulas and leaves stats out. The numbers are estimates.
 | 2 clicks/s + research | 4.6 min | 19.9 min | **77 min**   |
 
 - **The wall is L3→L4, about 75% of the time to L4.** The level cost rises
-  1000× per level against an 8× level multiplier, and Discipline gives 2×
+  1000× per level against an 8× level multiplier (10× since round 2), and Discipline gives 2×
   for 10× its cost. Both work out to an EXP rate of about spend^0.3. By L3
   the flat upgrades are used up, and nothing new arrives.
 - **Stat training is a pure sink in Act I.** It costs EXP, takes the only
   idle slot away from Research, and feeds nothing back.
 - **Bugs**, confirmed in the code:
   - Research completion pays `10^(L−1)` (`idle-action-manager.ts:504`),
-    while the displayed rate uses `8^(L−1)` (`game.ts:468`).
+    while the displayed rate used `8^(L−1)` (`game.ts:468`). Fixed in round 2: both use `LEVEL_POWER_MULTIPLIER` (now 10).
   - The Research speed calc assumes a 10 s base (`calculations.ts:214`),
     but `RUMINATE_BASE_DURATION` is 15 s.
 
@@ -187,8 +187,8 @@ Studious Solitude, Patient Study.
 
 ## Rollout & verification
 
-1. Move the chosen numbers into YAML (incl. the hardcoded 8^(L−1) and
-   discipline factors).
+1. Move the chosen numbers into YAML (incl. the level power, `10^(L−1)`
+   since round 2, and the discipline factors). Done: `balance.yaml`.
 2. Save migration, if any persisted field changes.
 3. Verify the pacing with the simulator (design 0003), then playtest on the Pages preview.
 
@@ -213,3 +213,10 @@ Studious Solitude, Patient Study.
   (20 at L4, 25 at L5). The operator leans toward 20 as the first run's
   ceiling, which leaves more room to scale up; that reopens a first-run
   level cap of 4 versus 5. The simulator decides.
+  **Resolved (operator, 2026-12-13): the first run's level cap is L5, shown
+  as "Max level".** `levels.cap: 5` in `balance.yaml`; `Game.canLevelUp()` is
+  false at the cap, and a save already above it keeps its level but can't
+  level further. The stat cap is 25 at L5. The first retreat needs L5 and the
+  four physical stats maxed ([0012](0012-retreat-and-knowledge.md) §26).
+  The "Max level" look on the level card is a UI task after the runes
+  migration.
