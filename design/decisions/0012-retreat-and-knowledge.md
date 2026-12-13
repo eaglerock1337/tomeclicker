@@ -959,8 +959,10 @@ change:
     "Coming soon".
   - **Rewards** (operator, 2026-12-13), between the requirements and the
     button: the next run's max level (5 → 6, from `levels.retreatCapGain`)
-    and stat cap (25 → 30), then knowledge points as a dashed "+?, coming
-    soon" placeholder, to show the layout until KP exists.
+    and stat cap (25 → 30), then knowledge points ("+?") and lifetime KP
+    ("?") as dashed placeholders until KP exists. Lifetime KP is there so
+    players know to look at its passive multiplier (§ Goals: all-time KP
+    gives a steady passive multiplier).
   - **Nav**: a navbar button after Adventure and before Journal.
   - **Checklist look** (operator, 2026-12-13): the same as the adventure
     unlock's requirements. Met items turn green, with a ✓.
