@@ -79,7 +79,7 @@ export interface SaveInfo {
 	premigrationCopies: Array<{ key: string; exists: boolean }>;
 }
 
-const NEWER_MAJOR_MESSAGE = 'this save is from a newer version of TomeClicker. reload to update.';
+const NEWER_MAJOR_MESSAGE = 'this save is from a newer version of tomeclicker. reload to update.';
 
 /**
  * Storage backend abstraction for testing and future cloud storage
@@ -175,7 +175,7 @@ const VALIDATION_FAILED = 'save data validation failed. data may be corrupted.';
 const PAUSED_RESULT: SaveResult = {
 	success: false,
 	skipped: true,
-	error: 'not saved: TomeClicker is open in another tab'
+	error: 'not saved: tomeclicker is open in another tab'
 };
 
 export class SaveManager {

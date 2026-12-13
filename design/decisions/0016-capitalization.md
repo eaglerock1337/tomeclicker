@@ -63,10 +63,11 @@ Exceptions that keep their capitalization:
    and the number suffixes (K, M, B, ...) from the number formatter.
    Roman numerals count too (`act I`).
 4. The player's own name is data, shown exactly as typed.
-5. Proper names keep their capitals, even in headings: `TomeClicker`, the
-   Tomes, GitHub, EagleRock, Happy Little Cloud, Bob Ross, SvelteKit, the
-   games in the credits, `BSD 3-Clause`, and proper adjectives in theme names
-   (`Prussian blue`, `Van Dyke brown`) (operator, 2026-12-13).
+5. The About page's credits paragraphs keep normal capitalization, proper
+   names included (EagleRock, Cookie Clicker, Bob Ross, SvelteKit, …). Their
+   `credits` heading is lowercase. Everywhere else proper names are
+   lowercase too: `tomeclicker`, the tomes, `github`, theme names
+   (operator, 2026-12-13, replacing an earlier proper-names exception).
 6. Character-voice and narrative lines outside the journal and Notes keep
    normal capitalization: the Adventure and Retreat flavour text, and
    first-person upgrade descriptions such as "Ideas sink in when I stop

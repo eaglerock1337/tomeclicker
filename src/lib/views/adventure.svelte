@@ -161,7 +161,7 @@
 	{:else}
 		<!-- Unlocked State -->
 		<div class="unlocked-content">
-			<h2>TomeClicker demo complete!</h2>
+			<h2>tomeclicker demo complete!</h2>
 			<div class="demo-message">
 				<p>you're finally ready for adventure, but unfortunately, the developer isn't.</p>
 
@@ -184,7 +184,7 @@
 
 				<p class="thank-you">
 					thank you for playing! keep an eye on
-					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">GitHub</a>
+					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">github</a>
 					for updates.
 				</p>
 
@@ -194,7 +194,7 @@
 						<li>idle combat and adventure zones</li>
 						<li>adventure points and treasures</li>
 						<li>equipment and gear system</li>
-						<li>the mystery of the Tomes are still out there...</li>
+						<li>the mystery of the tomes are still out there...</li>
 					</ul>
 				</div>
 			</div>
