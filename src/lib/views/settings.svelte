@@ -260,7 +260,17 @@
 				{/if}
 
 				<h2 style="margin-top: {game.nameChangeUnlocked ? '1.5rem' : '0'};">color theme</h2>
-				<select id="theme-select" class="theme-select" bind:value={config.theme}>
+				<!-- Not bind:value: mutating config in place doesn't reach the legacy root page, which
+				     applies and saves the theme. Reassign config like the other settings do. -->
+				<select
+					id="theme-select"
+					class="theme-select"
+					value={config.theme}
+					onchange={(e) => {
+						config.setTheme(e.currentTarget.value);
+						config = config; // Force Svelte reactivity
+					}}
+				>
 					{#each availableThemes as themeName (themeName)}
 						<option value={themeName}>
 							{getThemeDisplayName(themeName)}
