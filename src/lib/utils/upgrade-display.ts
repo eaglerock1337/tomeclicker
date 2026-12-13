@@ -241,5 +241,5 @@ export function getPreviewCategories(
 
 /** Label under a previewed upgrade or category name. */
 export function getUnlockLabel(level: number): string {
-	return `Unlocks at Lv ${level}`;
+	return `Unlocks at level ${level}`;
 }

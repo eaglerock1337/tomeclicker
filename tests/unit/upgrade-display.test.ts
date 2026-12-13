@@ -218,6 +218,6 @@ describe('next-level preview', () => {
 	});
 
 	it('labels the unlock level', () => {
-		expect(getUnlockLabel(3)).toBe('Unlocks at Lv 3');
+		expect(getUnlockLabel(3)).toBe('Unlocks at level 3');
 	});
 });
