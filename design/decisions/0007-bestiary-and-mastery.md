@@ -56,7 +56,8 @@ quests. Records unlock in tiers by defeat count:
     else.
   - **First defeat**: at the end of the run in which the player first
     defeats it, the entry gets its first blurb and its drops, and the
-    player gets one of its two items, guaranteed (0006 §4). Dying in that
+    player gets one of its two items, guaranteed (0006 §4), and 1 KP
+    (0012 §29). Dying in that
     run defers this to the next completed run.
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.

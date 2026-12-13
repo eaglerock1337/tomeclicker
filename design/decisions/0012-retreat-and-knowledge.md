@@ -1077,8 +1077,22 @@ needs to know:
 - **Zones 5 and 10 are special zones** (the turning point and the final
   zone). §22's KP rule covers them as written: zone 5 pays 1 KP like
   zones 1–9, and zone 10 pays ×2.
-- **Open:** whether the roaming boss's first kill also pays KP, and
-  whether zone 5 should pay more than a regular zone.
+- **The roaming boss pays no KP** (operator, 2026-12-13). Each zone's zone
+  boss pays its 1 KP, collected at retreat, as §22 has it (zone 10 ×2).
+  Zone 5 pays like the others.
+- **New KP source: 1 KP per creature, paid immediately on its first
+  successful encounter** (operator, 2026-12-13, replacing the same day's
+  "paid at retreat for each creature seen"). The first defeat, banked
+  when that run completes (0007 §1), pays 1 KP at once. It is a big boon
+  early in play.
+- **Open, for gamey-boi:**
+  - this adds up to about 70 KP across adventure (70 bestiary records,
+    #001–#070, 0007 §1), on top of §7's ~25-KP budget, so the KP budget
+    and tree costs need re-sizing with the sim;
+- **KP can be spent at once** (operator, 2026-12-13): KP earned before
+  the first retreat goes straight into the KP trees for an immediate
+  boost, and those purchases persist through retreats, with respecs
+  allowed.
 
 ## Alternatives considered
 

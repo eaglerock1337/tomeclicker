@@ -79,9 +79,28 @@ Zones, combat, gear and adventure points, which carry the player from level 5
 to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
 maxed studying (0012 §26).
 
-- [ ] World: 10 zones of 5 areas: two pairs, a turning-point zone, two
-      more pairs and a big final zone, each zone with a zone boss and a
-      roaming boss ([0005](decisions/0005-adventure-mode.md))
+Settled (operator, 2026-12-13):
+
+- **World**: 10 zones of 5 areas. Two pairs, zone 5 as the turning point,
+  two more pairs, zone 10 final. The tone turns at zone 5, and the
+  two-piece map comes from the first clears of zones 5 and 10
+  ([0005](decisions/0005-adventure-mode.md)).
+- **Gear**: each zone is a gear set. Its 5 regular enemies each carry a hand
+  item and an armor piece. The zone boss and roaming boss drop 3 jewelry pieces
+  between them ([0006](decisions/0006-combat-ap-equipment.md) §4, §8a).
+- **Combat**: auto-resolved, with range-based movesets (0006 §9).
+- **Runs**: an end-of-run treasure chest; dying loses everything from the
+  run. Focus runs farm one enemy (0006 §4, §8a).
+- **Bestiary**: Pokédex-numbered, #001–#070 for adventure
+  ([0007](decisions/0007-bestiary-and-mastery.md) §1).
+
+- [ ] Name the zones and each zone's 5 areas (the operator's; zones 6–10
+      still unnamed)
+- [ ] Zone, enemy and item YAML schema with a zod loader and tests
+- [ ] Numbers from gamey-boi and the sim: combat formula, spawn weights per
+      area, drop and boss rates, focus thresholds, per-zone EXP/AP/cost
+      scaling, and the KP budget with per-creature KP
+      ([0012](decisions/0012-retreat-and-knowledge.md) §29)
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
 - [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))
 - [ ] Quests ([0008](decisions/0008-quests.md))
