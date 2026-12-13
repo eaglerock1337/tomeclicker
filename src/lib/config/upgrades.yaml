@@ -221,7 +221,7 @@ discipline:
   id: discipline
   name: Discipline
   description: Unified focus accelerates ALL forms of progress
-  effect: 2x all EXP gain per level
+  effect: 2x character EXP gain per level
   baseCost: 10000
   costMultiplier: 10
   maxLevel: 100
@@ -234,7 +234,7 @@ breakthrough:
   id: breakthrough
   name: Breakthrough
   description: Everything falls into place at once.
-  effect: 3x all EXP gain
+  effect: 3x character EXP gain
   baseCost: 100000000
   costMultiplier: 10
   maxLevel: 1

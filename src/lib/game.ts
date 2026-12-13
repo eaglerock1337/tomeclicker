@@ -493,7 +493,7 @@ export class Game {
 	 * Gets the all-EXP multiplier: the product over every upgrade with
 	 * effectType 'discipline' (Discipline, Breakthrough, ...) of
 	 * effectValue^currentLevel
-	 * @returns Multiplier applied to all EXP gains (1 when none owned)
+	 * @returns Multiplier applied to character EXP gains, not stat EXP (1 when none owned)
 	 */
 	getDisciplineMultiplier(): number {
 		let multiplier = 1.0;

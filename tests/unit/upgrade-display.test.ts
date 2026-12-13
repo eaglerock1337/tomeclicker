@@ -49,7 +49,7 @@ describe('upgrade-display', () => {
 	});
 
 	it('formats the per-level line', () => {
-		expect(getPerLevelLabel({ ...base, effectType: 'discipline' })).toBe('×2 all EXP');
+		expect(getPerLevelLabel({ ...base, effectType: 'discipline' })).toBe('×2 EXP');
 		expect(getPerLevelLabel({ ...base, effectType: 'studyingEfficiency', effectValue: 0.05 })).toBe(
 			'-5% training cost'
 		);
