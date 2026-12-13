@@ -3,12 +3,17 @@
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatNumber, formatCompact } from '#lib/utils/format.ts';
 
-	export let game: Game;
+	interface Props {
+		game: Game;
+	}
+
+	// Bindable only because the legacy parent still passes `bind:game` (0011 §4).
+	let { game = $bindable() }: Props = $props();
 
 	// Define all 4 physical stats with their effects (v0.1.5+ stat system)
 	// Magic stats (INT/WIS) will be unlocked later through meditation
 	interface StatDisplay {
-		id: keyof Pick<typeof game.stats, 'strength' | 'agility' | 'willpower' | 'endurance'>;
+		id: keyof Pick<Game['stats'], 'strength' | 'agility' | 'willpower' | 'endurance'>;
 		name: string;
 		shortName: string;
 		level: number;
@@ -23,68 +28,72 @@
 		isLocked: boolean;
 	}
 
-	$: rpgStats = [
-		{
-			id: 'strength' as const,
-			name: game.isStatLocked('strength') ? '???' : 'Strength',
-			shortName: game.isStatLocked('strength') ? '???' : 'STR',
-			level: game.stats.strength,
-			currentExp: game.getStatExp('strength'),
-			requiredExp: game.getStatExpRequired('strength'),
-			maxLevel: game.getMaxStatLevel('strength'),
-			trainingCost: game.getStatStudyingCost('strength'),
-			effect: game.isStatLocked('strength') ? '???' : 'Attack',
-			color: 'var(--stat-str)',
-			available: game.level >= 3,
-			atCap: game.stats.strength >= game.getMaxStatLevel('strength'),
-			isLocked: game.isStatLocked('strength')
-		},
-		{
-			id: 'agility' as const,
-			name: game.isStatLocked('agility') ? '???' : 'Agility',
-			shortName: game.isStatLocked('agility') ? '???' : 'AGI',
-			level: game.stats.agility,
-			currentExp: game.getStatExp('agility'),
-			requiredExp: game.getStatExpRequired('agility'),
-			maxLevel: game.getMaxStatLevel('agility'),
-			trainingCost: game.getStatStudyingCost('agility'),
-			effect: game.isStatLocked('agility') ? '???' : 'Attack Speed',
-			color: 'var(--stat-agi)',
-			available: game.level >= 3,
-			atCap: game.stats.agility >= game.getMaxStatLevel('agility'),
-			isLocked: game.isStatLocked('agility')
-		},
-		{
-			id: 'willpower' as const,
-			name: game.isStatLocked('willpower') ? '???' : 'Willpower',
-			shortName: game.isStatLocked('willpower') ? '???' : 'WIL',
-			level: game.stats.willpower,
-			currentExp: game.getStatExp('willpower'),
-			requiredExp: game.getStatExpRequired('willpower'),
-			maxLevel: game.getMaxStatLevel('willpower'),
-			trainingCost: game.getStatStudyingCost('willpower'),
-			effect: game.isStatLocked('willpower') ? '???' : 'Defense',
-			color: 'var(--stat-wil)',
-			available: game.level >= 3,
-			atCap: game.stats.willpower >= game.getMaxStatLevel('willpower'),
-			isLocked: game.isStatLocked('willpower')
-		},
-		{
-			id: 'endurance' as const,
-			name: game.isStatLocked('endurance') ? '???' : 'Endurance',
-			shortName: game.isStatLocked('endurance') ? '???' : 'END',
-			level: game.stats.endurance,
-			currentExp: game.getStatExp('endurance'),
-			requiredExp: game.getStatExpRequired('endurance'),
-			maxLevel: game.getMaxStatLevel('endurance'),
-			trainingCost: game.getStatStudyingCost('endurance'),
-			effect: game.isStatLocked('endurance') ? '???' : 'HP',
-			color: 'var(--stat-end)',
-			available: game.level >= 3,
-			atCap: game.stats.endurance >= game.getMaxStatLevel('endurance'),
-			isLocked: game.isStatLocked('endurance')
-		}
-	] as StatDisplay[];
+	// Re-runs when the root's per-tick `game = game` re-signals the prop.
+	const rpgStats = $derived.by(
+		() =>
+			[
+				{
+					id: 'strength' as const,
+					name: game.isStatLocked('strength') ? '???' : 'Strength',
+					shortName: game.isStatLocked('strength') ? '???' : 'STR',
+					level: game.stats.strength,
+					currentExp: game.getStatExp('strength'),
+					requiredExp: game.getStatExpRequired('strength'),
+					maxLevel: game.getMaxStatLevel('strength'),
+					trainingCost: game.getStatStudyingCost('strength'),
+					effect: game.isStatLocked('strength') ? '???' : 'Attack',
+					color: 'var(--stat-str)',
+					available: game.level >= 3,
+					atCap: game.stats.strength >= game.getMaxStatLevel('strength'),
+					isLocked: game.isStatLocked('strength')
+				},
+				{
+					id: 'agility' as const,
+					name: game.isStatLocked('agility') ? '???' : 'Agility',
+					shortName: game.isStatLocked('agility') ? '???' : 'AGI',
+					level: game.stats.agility,
+					currentExp: game.getStatExp('agility'),
+					requiredExp: game.getStatExpRequired('agility'),
+					maxLevel: game.getMaxStatLevel('agility'),
+					trainingCost: game.getStatStudyingCost('agility'),
+					effect: game.isStatLocked('agility') ? '???' : 'Attack Speed',
+					color: 'var(--stat-agi)',
+					available: game.level >= 3,
+					atCap: game.stats.agility >= game.getMaxStatLevel('agility'),
+					isLocked: game.isStatLocked('agility')
+				},
+				{
+					id: 'willpower' as const,
+					name: game.isStatLocked('willpower') ? '???' : 'Willpower',
+					shortName: game.isStatLocked('willpower') ? '???' : 'WIL',
+					level: game.stats.willpower,
+					currentExp: game.getStatExp('willpower'),
+					requiredExp: game.getStatExpRequired('willpower'),
+					maxLevel: game.getMaxStatLevel('willpower'),
+					trainingCost: game.getStatStudyingCost('willpower'),
+					effect: game.isStatLocked('willpower') ? '???' : 'Defense',
+					color: 'var(--stat-wil)',
+					available: game.level >= 3,
+					atCap: game.stats.willpower >= game.getMaxStatLevel('willpower'),
+					isLocked: game.isStatLocked('willpower')
+				},
+				{
+					id: 'endurance' as const,
+					name: game.isStatLocked('endurance') ? '???' : 'Endurance',
+					shortName: game.isStatLocked('endurance') ? '???' : 'END',
+					level: game.stats.endurance,
+					currentExp: game.getStatExp('endurance'),
+					requiredExp: game.getStatExpRequired('endurance'),
+					maxLevel: game.getMaxStatLevel('endurance'),
+					trainingCost: game.getStatStudyingCost('endurance'),
+					effect: game.isStatLocked('endurance') ? '???' : 'HP',
+					color: 'var(--stat-end)',
+					available: game.level >= 3,
+					atCap: game.stats.endurance >= game.getMaxStatLevel('endurance'),
+					isLocked: game.isStatLocked('endurance')
+				}
+			] as StatDisplay[]
+	);
 </script>
 
 <ViewLayout title="Statistics" maxWidth="38.89rem">
