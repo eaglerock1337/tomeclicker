@@ -2,9 +2,14 @@
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 
-	export let game: Game;
+	interface Props {
+		game: Game;
+	}
 
-	let selectedAction = 'disassociate';
+	// Bindable: the legacy parent passes `bind:game`, and the handlers re-signal it (0011 §4).
+	let { game = $bindable() }: Props = $props();
+
+	let selectedAction = $state('disassociate');
 
 	function startMeditation() {
 		if (game.startIdleAction('meditation', selectedAction)) {
@@ -17,15 +22,23 @@
 		game = game;
 	}
 
-	// Reactive values
-	$: availableActions = Object.values(game.meditationActions).filter(
-		(action) => !action.oneTime || !action.completed
+	// Each derived reads through `game`, not through another derived's action object: that object
+	// is the same reference every tick, so a derived-of-a-derived would never re-run (0011 §1).
+	const availableActions = $derived(
+		Object.values(game.meditationActions).filter((action) => !action.oneTime || !action.completed)
 	);
-	$: currentAction = game.meditationActions[selectedAction];
-	$: isActive = currentAction?.isActive || false;
-	$: progress = currentAction?.progress || 0;
-	$: canAfford = currentAction ? game.exp >= currentAction.expCost : false;
-	$: isCompleted = currentAction?.oneTime && currentAction?.completed;
+	const currentAction = $derived(game.meditationActions[selectedAction]);
+	const isActive = $derived(game.meditationActions[selectedAction]?.isActive || false);
+	const progress = $derived(game.meditationActions[selectedAction]?.progress || 0);
+	const canAfford = $derived(
+		game.meditationActions[selectedAction]
+			? game.exp >= game.meditationActions[selectedAction].expCost
+			: false
+	);
+	const isCompleted = $derived(
+		game.meditationActions[selectedAction]?.oneTime &&
+			game.meditationActions[selectedAction]?.completed
+	);
 </script>
 
 <ViewLayout title="Meditation" maxWidth="44.44rem">
@@ -81,9 +94,9 @@
 				<!-- Action Button -->
 				<div class="action-buttons">
 					{#if isActive}
-						<button class="stop-button" on:click={stopMeditation}> Stop Meditating </button>
+						<button class="stop-button" onclick={stopMeditation}> Stop Meditating </button>
 					{:else}
-						<button class="start-button" on:click={startMeditation} disabled={!canAfford}>
+						<button class="start-button" onclick={startMeditation} disabled={!canAfford}>
 							Begin Meditation
 						</button>
 					{/if}
