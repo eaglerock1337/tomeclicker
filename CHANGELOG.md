@@ -1,3 +1,11 @@
+# [0.14.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.13.0...v0.14.0) (2026-12-13)
+
+### Features
+
+- **journal:** chapter arrows glow toward unread entries ([b854d88](https://github.com/eaglerock1337/tomeclicker/commit/b854d88a4d59ae4de0d8217cb2cfddebde68fc21))
+- **nav:** show cues for nav buttons scrolled out of view ([1389108](https://github.com/eaglerock1337/tomeclicker/commit/138910814702fbe183dac6805927fd1fb7d9ba3f))
+- **runes:** add the tick signal bridge ([b90976d](https://github.com/eaglerock1337/tomeclicker/commit/b90976deb3703afbfd1f68a65a994a9421b4a46d))
+
 # [0.13.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.12.1...v0.13.0) (2026-12-13)
 
 ### Bug Fixes
