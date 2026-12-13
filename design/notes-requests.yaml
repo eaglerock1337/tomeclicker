@@ -30,7 +30,11 @@ acts:
       The first run: clicking, upgrades, levelling up, the Library and stats,
       unlocking adventure and fighting in it, up to being ready for the first
       retreat at max level.
-    intro: TODO
+    note: I want the intro to be its own subsection under Act I (like the other topics)
+    intro: >-
+      I wake up not knowing who or where I am. I start practicing, like I am destined
+      to do so, but I'm not sure what for yet. I don't remember any of this, but yet
+      it all feels familiar to me.
 
     topics:
       - id: practice
@@ -41,7 +45,13 @@ acts:
           - A press earns EXP. EXP shows in the header; lifetime EXP unlocks things.
           - 'Crits: a chance to hit for extra (crit chance, crit damage).'
           - Press-and-hold auto-presses at {holdRate}/s.
-        text: TODO
+        text: >-
+          Well, I have to start somewhere, right? Before I face the world, I need
+          feel ready to do so. Practicing gives me experience points that help me
+          level up and become stronger for the challenges ahead. Clicking earns me
+          experience points. I can spend that EXP on upgrades that make clicking more
+          effective and even give me changes at critical hits. I can also hold the
+          icon to auto-click <number> times per second instead of clicking manually.
 
       - id: upgrades
         title: Upgrades
@@ -52,18 +62,29 @@ acts:
           - Categories, the "· N" affordable count, and level caps (Lv x/50).
           - The Tap to buy and Show owned toggles.
           - Greyed upgrades show what the next level unlocks.
-        text: TODO
+        text: >-
+          All this clicking had better pay off. I can buy upgrades with the EXP I earn
+          to gain even more EXP by clicking. Upgrades are organized into categories:
+          Click Power increases active EXP gain, Research increases idle EXP gain,
+          and Studying lets me improve my stat training. Special upgrades always appear
+          on top and are more powerful than the other upgrades. I can use the options
+          to filter out owned upgrades or enable tap to buy to purchase them quickly.
 
       - id: special-upgrades
         title: Special upgrades
         status: live
-        unlocks: first special upgrade appears (Discipline)
+        unlocks: there when Notes opens
         must_cover:
           - One-off or rare upgrades that change the rules (Discipline,
             Breakthrough, Settled Mind).
           - They aren't previewed; they turn up when you're ready.
         note: New topic, not in 0004's list. Cut it or fold it into Upgrades if you prefer.
-        text: TODO
+        text: >-
+          Every once in a while my progress jumps when I get a special upgrade. Being
+          able to level up or improve my discipline gives me bursts of progress and power.
+          Special upgrades are the key to being ready for the challenges that lie ahead.
+          Thankfully, the header shows my progress toward the next special upgrade, so
+          I always know how close I am.
 
       - id: levelling-up
         title: Levelling up
@@ -73,7 +94,11 @@ acts:
           - Level Up multiplies EXP and is the gate for new pages (Library at
             L2, Stats at L3, Adventure at L4).
           - It is the main "what next" lever, so save up for it.
-        text: TODO
+        text: >-
+          Leveling up is how I become stronger. After leveling up, I receive a huge
+          boost to my EXP gain and often have something new to do or upgrades to buy.
+          The progress bar turns green when I have a level up to look forward to, so
+          I should keep that in mind as I plan my upgrades.
 
       - id: how-the-numbers-stack
         title: How the numbers stack
@@ -84,7 +109,7 @@ acts:
             Level Up, the "total" line on cards).
           - A rule of thumb for which to buy next (gamey-boi checks it).
           - Plain "EXP" is character EXP; stat EXP always names its stat (STR EXP).
-        text: TODO
+        text: N/A - don't need this I don't think
 
       - id: reading-the-signs
         title: Reading the signs
@@ -94,7 +119,7 @@ acts:
           - 'Green: you can act. Blue: something new to read. Yellow: progress
             has stalled. Accent ring: where to head next. Pulse: it just
             changed (0003).'
-        text: TODO
+        text: N/A - I'm more covering game mechanics than visual cues. I'd rather the visuals be natural.
 
       - id: library
         title: 'Library: research and studying'
@@ -104,7 +129,12 @@ acts:
           - Idle actions run on their own, and what they cost.
           - Why studying pauses (yellow "!"), and how to unpause it.
           - The studying upgrades (speed, cost, crit).
-        text: TODO
+        text: >-
+          I'm no bookworm, but if I'm going to get ready for adventure, I need to start somewhere.
+          I can study in the Library and passively earn EXP over time. There are also texts I can read
+          which help me improve my stats. I can also practice at the same time I am in the library, so
+          apparently whoever I am can multitask. That means I should always make sure my idle action
+          is doing something productive, even while I am actively practicing.
 
       - id: stats
         title: Stats and training
@@ -113,7 +143,13 @@ acts:
         must_cover:
           - What each stat does today (only what's implemented).
           - How to raise each stat, and the stat cap (5 × your level).
-        text: TODO
+        text: >-
+          If I am ever going to be ready for adventure, I need to improve my physical fitness and
+          capabilities. My Strength lets me attack harder, while my Agility lets me attack faster.
+          My Willpower helps me resist damage, while my Endurance lets me take more hits. My max
+          level of a stat is determined by my character level, so I need to keep leveling up to
+          keep increasing my potential. I can focus my training based on my style of combat,
+          but need a certain amount of each stat to be effective.
 
       - id: adventure
         title: Adventure
@@ -122,7 +158,12 @@ acts:
         must_cover:
           - 'Requirement: every stat at least {adventureStat}. What unlocking it does.'
           - Grows into combat once that ships (see combat below).
-        text: TODO
+        text: >-
+          I'm itching to get out there, but know I need to be ready before I set out for my
+          adventure. If I'm going to be ready, I need to train my stats well enough to at least
+          have a shot at surviving. If I'm heading out there, even if I don't remember who I was,
+          I at least need to give myself a name today. I'm going to keep make a list of what I
+          still need to do before I'm ready to depart so I can stay on track.
 
       - id: name-and-journal
         title: Your name and the Journal
@@ -130,17 +171,17 @@ acts:
         unlocks: name change unlocks
         must_cover:
           - Why the name matters (it blocks the story once adventure unlocks).
-        text: TODO
+        text: N/A
 
       - id: saving
-        title: TODO # 0004 left this name to you; "Saving" is the working title
+        title: XXX skip this # 0004 left this name to you; "Saving" is the working title
         status: live
         unlocks: with Settings
         must_cover:
           - Autosave, export and import, the theme picker.
           - Hard reset is permanent.
           - Back up your save.
-        text: TODO
+        text: Let's skip this one for now. I'm going to want to fill this in later once we get save management going.
 
       - id: max-level
         title: Max level and retreating
@@ -151,7 +192,12 @@ acts:
           - What a retreat needs (max level, every stat at 25) and where to see
             it (the Retreat page).
         note: New topic, not in 0004's list.
-        text: TODO
+        text: >-
+          I won't be able to keep leveling up like this forever. Eventually I'm going to hit a limit that
+          I can't surpass without taking time to retreat, recover, and come back stronger. I can keep
+          going even when I hit max level, but I will eventually need to start over if I am going to
+          get past this roadblock. Retreating will increase my max level by one, allowing me to
+          get farther every time I try again.
 
       - id: combat
         title: Combat
@@ -160,7 +206,7 @@ acts:
         must_cover:
           - How a fight works, and that fast clears (2–3 hits per foe) pay best.
           - Adventure costs EXP to enter and pays it back (0006 §8b).
-        text: TODO
+        text: Placeholder for now, we can write later.
 
       - id: action-points
         title: Action points and their upgrades
@@ -168,7 +214,7 @@ acts:
         unlocks: first AP earned
         must_cover:
           - Where AP comes from and what AP upgrades buy (0006).
-        text: TODO
+        text: Placeholder for now.
 
   - id: act-2
     title: 'Act II'
