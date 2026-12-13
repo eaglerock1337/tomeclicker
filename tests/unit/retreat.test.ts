@@ -58,7 +58,8 @@ describe('getRetreatRewards', () => {
 		expect(rewards).toEqual([
 			{ label: 'Max level', value: '5 → 6', placeholder: false },
 			{ label: 'Stat cap', value: '25 → 30', placeholder: false },
-			{ label: 'Knowledge points', value: '+?', placeholder: true }
+			{ label: 'Knowledge points', value: '+?', placeholder: true },
+			{ label: 'Lifetime KP', value: '?', placeholder: true }
 		]);
 	});
 });

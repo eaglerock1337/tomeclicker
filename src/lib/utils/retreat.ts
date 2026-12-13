@@ -46,7 +46,7 @@ export function getRetreatRequirements(input: RetreatInput): RetreatRequirement[
 
 export interface RetreatReward {
 	label: string;
-	/** e.g. "5 → 6", or "+?" while the reward isn't built */
+	/** e.g. "5 → 6", or "?" while the reward isn't built */
 	value: string;
 	/** Shown as a mock until the system exists (operator, 2026-12-13) */
 	placeholder: boolean;
@@ -60,7 +60,11 @@ export interface RetreatRewardInput {
 	statCapAt: (level: number) => number;
 }
 
-/** What the next run gains: a higher max level and stat cap, then knowledge (not built yet). */
+/**
+ * What the next run gains: a higher max level and stat cap, then knowledge
+ * (not built yet). Lifetime KP drives the passive multiplier (0012), so it's
+ * shown too, to point players at it.
+ */
 export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
 	const nextCap = input.levelCap + input.capGain;
 	return [
@@ -70,6 +74,7 @@ export function getRetreatRewards(input: RetreatRewardInput): RetreatReward[] {
 			value: `${input.statCapAt(input.levelCap)} → ${input.statCapAt(nextCap)}`,
 			placeholder: false
 		},
-		{ label: 'Knowledge points', value: '+?', placeholder: true }
+		{ label: 'Knowledge points', value: '+?', placeholder: true },
+		{ label: 'Lifetime KP', value: '?', placeholder: true }
 	];
 }

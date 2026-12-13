@@ -56,7 +56,6 @@
 			<div class="reward-item" class:placeholder={reward.placeholder}>
 				<span class="requirement-label">{reward.label}:</span>
 				<span class="requirement-value">{reward.value}</span>
-				{#if reward.placeholder}<span class="reward-soon">coming soon</span>{/if}
 			</div>
 		{/each}
 	</div>
@@ -160,13 +159,6 @@
 	.reward-item.placeholder {
 		border-style: dashed;
 		opacity: 0.6;
-	}
-
-	.reward-soon {
-		flex-basis: 100%;
-		font-size: 0.8rem;
-		font-style: italic;
-		text-align: right;
 	}
 
 	.retreat-action {
