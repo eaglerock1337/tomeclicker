@@ -959,15 +959,15 @@ change:
     "Coming soon".
   - **Rewards** (operator, 2026-12-13), between the requirements and the
     button: the next run's max level (5 → 6, from `levels.retreatCapGain`)
-    and stat cap (25 → 30), then knowledge points and lifetime KP as
+    and stat cap (25 → 30), then knowledge points and all-time KP as
     dashed, dimmed placeholders until KP exists. They use the same
     before → after arrow, with the example "0 → 2"; the greyed style marks
-    them as not real yet. Lifetime KP is there so
+    them as not real yet. All-time KP is there so
     players know to look at its passive multiplier (§ Goals: all-time KP
     gives a steady passive multiplier).
     A two-paragraph note under the rewards (operator, 2026-12-13): "Knowledge
     points (KP) can be spent to unlock powerful new upgrades that persist
-    after a retreat. Your lifetime
+    after a retreat. Your all-time
     KP also gives a passive bonus to EXP gain."
   - **Nav**: a navbar button after Adventure and before Journal.
   - **Checklist look** (operator, 2026-12-13): the same colours as the
@@ -1019,23 +1019,28 @@ change:
   that reset on retreat. Additive, so a 2.x id addition (see
   SAVE-MIGRATIONS.md). The run-EXP counter also serves §3's overflow (EXP
   earned past the cap).
-- **Naming: three scopes, one pattern** (operator, 2026-12-13, names
-  proposed by staffy-boi and still open). Every tracked total (EXP, AP,
-  KP, kills, …) gets up to three counters:
+- **Naming: run and all-time** (operator, 2026-12-13). Tracked totals
+  (EXP, AP, KP, kills, …) use these scopes:
 
-  | Scope    | Counts since                               | Resets on     |
-  | -------- | ------------------------------------------ | ------------- |
-  | Run      | the last retreat                           | every retreat |
-  | Lifetime | the last second-tier reset (Act III's end) | that reset    |
-  | All-time | the first click                            | never         |
+  | Scope    | Counts since     | Resets on     |
+  | -------- | ---------------- | ------------- |
+  | Run      | the last retreat | every retreat |
+  | All-time | the first click  | never         |
 
-  So the gate uses **run EXP** and **run AP**, and "lifetime KP" keeps
-  its current meaning (across retreats). The second-tier reset ends a
-  "life" (Act IV's draft names, "The Forgetting"/"Unlearning", fit this).
-  Add a counter only when something uses it: run EXP now, the others when
-  a mechanic or the stats page needs them. Open: whether the global
-  multiplier (§ Goals) runs on lifetime or all-time KP. Today they are
-  the same thing, since no second-tier reset exists.
+  So the gate uses **run EXP** and **run AP**, and the passive multiplier
+  runs on **all-time KP** (this replaces "lifetime KP"). Unspent KP is
+  just "KP": inside a run only the amount you hold matters, so it has no
+  run counter. "Lifetime" is not used, because it read as per-run. The
+  second-tier reset (Act III's end) may need a scope in between; it gets
+  named when that reset is designed. Add a counter only when something
+  uses it: run EXP now, the others when a mechanic or the stats page
+  needs them.
+
+- **Existing name to reconcile:** the game's `lifetimeExp` is already
+  all-time EXP (it never resets, and the early UI unlocks read it). The
+  Stats page and the adventure unlock show it as "Lifetime EXP". To
+  match, the label could become "All-time EXP"; the save field keeps its
+  name. Not changed yet.
 
 - The numbers are open (see Open questions).
 
