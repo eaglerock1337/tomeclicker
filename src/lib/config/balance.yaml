@@ -16,6 +16,8 @@ unlocks:
   adventureGoalLevel: 4 # Adventure page and its stat goal
   # Every physical stat at this level opens Meditation (dev builds only)
   meditationStatLevel: 5
+  # From this character level, the next level's upgrades show greyed (design 0002 round 3)
+  upgradePreviewLevel: 2
 
 # Level-up cost = baseCost * costMultiplier^(level-1)
 levels:

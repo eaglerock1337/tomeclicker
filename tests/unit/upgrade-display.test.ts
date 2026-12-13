@@ -9,7 +9,11 @@ import {
 	isHiddenAsOwned,
 	isCategoryDone,
 	isCategoryExpanded,
-	toggleCollapsed
+	toggleCollapsed,
+	getPreviewLevel,
+	getPreviewUpgrades,
+	getPreviewCategories,
+	getUnlockLabel
 } from '#lib/utils/upgrade-display.ts';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -154,5 +158,66 @@ describe('getLevelCardState', () => {
 	it('otherwise follows affordability', () => {
 		expect(getLevelCardState(false, true)).toBe('affordable');
 		expect(getLevelCardState(false, false)).toBe('unaffordable');
+	});
+});
+
+describe('next-level preview', () => {
+	const up = (id: string, category: string, minLevel?: number) => ({
+		id,
+		name: id,
+		category,
+		minLevel
+	});
+	const all = [
+		up('c1', 'click', 1),
+		up('c2', 'click', 2),
+		up('c3', 'click', 3),
+		up('c4', 'click', 4),
+		up('r2', 'research', 2),
+		up('r3', 'research', 3),
+		up('s3', 'studying', 3),
+		up('s4', 'studying', 4),
+		up('disc', 'special', 1),
+		up('sp3', 'special', 3),
+		up('sp4', 'special', 4)
+	];
+	const ids = (l: number) => getPreviewUpgrades(all, l, 5, 2).map((u) => u.id);
+
+	it('previews nothing below the start level', () => {
+		expect(getPreviewLevel(1, 5, 2)).toBeNull();
+		expect(ids(1)).toEqual([]);
+		expect(getPreviewCategories(all, 1, 5, 2)).toEqual([]);
+	});
+
+	it('previews the next level only, in already-visible categories', () => {
+		// L2: study (s3) is a whole new category, so only click and research cards show
+		expect(ids(2)).toEqual(['c3', 'r3']);
+		expect(ids(3)).toEqual(['c4', 's4']);
+	});
+
+	it('never previews special upgrades', () => {
+		expect(ids(2)).not.toContain('sp3');
+		expect(ids(3)).not.toContain('sp4');
+	});
+
+	it('previews a whole new category as a header, not as cards', () => {
+		expect(getPreviewCategories(all, 2, 5, 2)).toEqual([{ category: 'studying', level: 3 }]);
+		expect(getPreviewCategories(all, 3, 5, 2)).toEqual([]);
+	});
+
+	it('does not preview a special-only category', () => {
+		const onlySpecial = [up('a', 'click', 1), up('sp', 'special', 3)];
+		expect(getPreviewCategories(onlySpecial, 2, 5, 2)).toEqual([]);
+	});
+
+	it('previews nothing at or above the cap', () => {
+		expect(getPreviewLevel(5, 5, 2)).toBeNull();
+		expect(getPreviewLevel(7, 5, 2)).toBeNull();
+		expect(getPreviewUpgrades(all, 5, 5, 2)).toEqual([]);
+		expect(getPreviewCategories(all, 5, 5, 2)).toEqual([]);
+	});
+
+	it('labels the unlock level', () => {
+		expect(getUnlockLabel(3)).toBe('Unlocks at Lv 3');
 	});
 });
