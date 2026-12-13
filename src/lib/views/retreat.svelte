@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Check, Circle } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { LEVEL_CAP } from '#lib/constants/game.ts';
@@ -29,18 +28,19 @@
 	</p>
 
 	<h2>What a retreat needs</h2>
-	<ul class="requirements">
-		{#each requirements as req (req.label)}
-			<li class:met={req.met}>
-				<span class="mark" aria-hidden="true">
-					{#if req.met}<Check size={18} />{:else}<Circle size={18} />{/if}
+	<!-- Same look as the adventure unlock's requirements (operator, 2026-12-13) -->
+	<div class="requirements-grid">
+		{#each requirements as req, i (req.label)}
+			<div class="requirement-item" class:met={req.met} class:wide={i === 0}>
+				<span class="requirement-label">{req.label}:</span>
+				<span class="requirement-value">
+					{req.current} / {req.required}
+					{#if req.met}✓{/if}
 				</span>
-				<span class="label">{req.label}</span>
-				<span class="progress">{req.current}/{req.required}</span>
 				<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>
-			</li>
+			</div>
 		{/each}
-	</ul>
+	</div>
 
 	<div class="retreat-action">
 		<button class="retreat-btn" disabled>Retreat</button>
@@ -63,47 +63,54 @@
 		margin: 0 0 0.75rem;
 	}
 
-	.requirements {
-		list-style: none;
+	.requirements-grid {
+		display: grid;
+		/* minmax(0, …): the nowrap values mustn't push the grid past a phone's edge */
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
 		margin: 0 0 2rem;
-		padding: 0;
+	}
+
+	/* Max level spans the row, like adventure's identity requirement */
+	.requirement-item.wide {
+		grid-column: 1 / -1;
+	}
+
+	.requirement-item {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap; /* on very narrow phones the value drops under its label */
+		justify-content: space-between;
 		gap: 0.5rem;
-	}
-
-	/* Neutral, not green: green means "you can act here" (0003). The tick shape plus
-	   full contrast says "done"; unmet items are an empty circle and dimmed. */
-	.requirements li {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.6rem 0.8rem;
-		background-color: var(--alt-bg);
-		border: 1px solid var(--text);
-		border-radius: 8px;
-		opacity: 0.6;
-	}
-
-	.requirements li.met {
-		opacity: 1;
-	}
-
-	.mark {
-		display: flex;
-		flex-shrink: 0;
-	}
-
-	.label {
-		flex: 1 1 auto;
-		font-family: Lato, sans-serif;
-	}
-
-	.progress {
-		font-family: 'JetBrains Mono', monospace;
-		font-weight: 600;
+		padding: 0.5rem;
+		background: var(--bg);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+		transition: border-color 0.3s;
 		font-size: 0.9rem;
+	}
+
+	/* Met requirements are green, as on the adventure unlock (operator, 2026-12-13) */
+	.requirement-item.met {
+		border-color: var(--green);
+	}
+
+	.requirement-label {
+		min-width: 0;
+		color: var(--text);
+		font-family: Lato, sans-serif;
+		font-weight: 400;
+	}
+
+	.requirement-value {
+		color: var(--text);
+		font-family: 'JetBrains Mono', monospace;
+		font-weight: 700;
 		white-space: nowrap;
+		margin-left: auto;
+	}
+
+	.requirement-item.met .requirement-value {
+		color: var(--green);
 	}
 
 	.retreat-action {
