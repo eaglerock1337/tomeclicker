@@ -45,6 +45,10 @@ quests. Records unlock in tiers by defeat count:
 | 10      | Basic stats, the mid-level snark note         |
 | 100     | Full stats, full info (a **complete** record) |
 
+- **First encounter** (operator, 2026-12-13): a creature's entry is
+  added when the player completes a run in which they defeated it, along
+  with a guaranteed item (0006 §4). Dying in that run defers both to the
+  next completed run.
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
