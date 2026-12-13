@@ -959,6 +959,8 @@ change:
     systems. Until retreating exists, the Retreat button is greyed out with
     "Coming soon".
   - **Nav**: a navbar button after Adventure and before Journal.
+  - **Checklist look** (operator, 2026-12-13): the same as the adventure
+    unlock's requirements. Met items turn green, with a ✓.
 - **Second Wind** (name approved): the special unlock at L5, bought with
   character EXP. It multiplies stat EXP from every source, adventure
   included, by about **×2–2.5** (operator, 2026-12-13), enough to feel
