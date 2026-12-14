@@ -1,3 +1,10 @@
+# [0.16.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.15.0...v0.16.0) (2026-12-14)
+
+### Features
+
+- **settings:** number format as full-width rows ([8871ae4](https://github.com/eaglerock1337/tomeclicker/commit/8871ae4bcbf5e8ae6335c58e134674fa66561fbf))
+- **settings:** number notation setting ([5451593](https://github.com/eaglerock1337/tomeclicker/commit/545159393d005cbeb0c328fb4139eb6c29b90000))
+
 # [0.15.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.14.0...v0.15.0) (2026-12-13)
 
 ### Bug Fixes
