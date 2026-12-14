@@ -303,6 +303,11 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   but keeps the stat EXP from each creature already beaten that run. The
   idle slot then **goes back to Research** (operator, 2026-12-14,
   replacing "random training in the previous zone").
+  **Reopened (operator, 2026-12-14):** what a death does to the idle slot
+  is open again; adventure may simply stop. v1 keeps "back to Research"
+  in one place, so it is a one-line change when he decides. **There will
+  likely be more than one idle slot later**, so adventure must not
+  assume it owns the only one.
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
@@ -535,6 +540,10 @@ From the operator's answers to the adventure gap list (2026-12-14).
   upgrades. The "from studying" upgrades are not on that list.
 - **The "few hours" stretch is timed from the adventure unlock**, not
   from L5 (0012 §26).
+- **A reload resumes the run in progress** (operator, 2026-12-14): the
+  save keeps the run's seed and how far it got, and the same seed replays
+  the same fights, so a reload loses nothing. Closing the game pauses the
+  run (v1 has no offline, §9a).
 - **Runs auto-repeat while idle** until a death (§8a). The zone and
   roaming bosses are idle-friendly too, on a respawn cooldown.
 - **Character EXP**: zone 1's first area starts about level with
