@@ -519,10 +519,12 @@ The goal is the basic workflow first, refined later.
 
 From the operator's answers to the adventure gap list (2026-12-14).
 
-- **Stat EXP comes straight from kills**, not by converting AP. Each zone
-  favours one or two stats, set in the zone data, for variety. **Zones 5
-  and 10 give all four.** Retreat needs all four at the cap (0012 §26),
-  so a run mixes zones.
+- **Stat EXP comes straight from kills**, not by converting AP. **Within
+  each zone, areas 1–4 each favour one or two stats** and between them
+  cover all four; **area 5, the boss area, gives all four** (operator,
+  2026-12-14, correcting the earlier "each zone favours one or two
+  stats; zones 5 and 10 give all four", a zone/area mix-up). Retreat
+  needs all four at the cap (0012 §26), so a run mixes areas.
 - **Stat EXP per kill grows with the enemy**, so deeper zones pay much
   more. Gamey-boi's caution stands: if it grows like the ×1.6-per-area
   rewards, depth alone can overshoot the stretch, so the sim sizes it
@@ -571,6 +573,35 @@ From the operator's answers to the adventure gap list (2026-12-14).
 
 To be written once §9 has numbers. It needs a sim ([0014](0014-balance-simulator.md)) to turn
 pacing targets into tests.
+
+### 11. Scaling-pass anchors (operator, 2026-12-14)
+
+The targets gamey-boi's scaling pass (ROADMAP §3) works back from.
+
+- **The stretch from the adventure unlock to the first retreat: about
+  1 h for a very active player, 2–3 h for most players** (the
+  10-minute check-in). This refines 0012 §26's "a few hours".
+- **Run 1 ends short of clearing zone 1, or just dipping into zone 2.**
+  Boss KP mostly comes after the first retreat (0012 §29). Tunable.
+- **Levels get significantly harder each time, and each zone is a much
+  bigger jump that should feel punishing**: something to reach for.
+  Moving up a zone needs the previous zone's gear and more levels.
+  About ×10 per zone (§8b) is a ballpark, and the sim may change it.
+- **Zones 5 and 10 are like the others**, except for their special
+  bosses (0005 §5); they may be harder or scale up more.
+- **Agility matters for attack speed**: more Agility, more attacks.
+  Rescaling §9a's speed thresholds or Agility's speed per level is
+  fine. **Agility also shortens the travel cooldown** before a run
+  reaches its area.
+- **A run starts slow and gets faster**: about 3–5 minutes for a
+  12-fight run (with travel) at the start of zone 1, falling to about
+  a minute once the player is strong there. Run time follows from
+  attack, attack speed, enemy HP and travel.
+- **12 fights per run for now**; later runs or zones may add enemies.
+- **Basic stat blocks for enemies for now.**
+- **Act I numbers (studying, Second Wind) may change too** if the
+  targets need it, as long as the balance is checked with the sim.
+- Numbers from the pass are proposals until the operator accepts them.
 
 ## Open questions
 

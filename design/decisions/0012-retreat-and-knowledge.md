@@ -473,6 +473,8 @@ that showed this rested on the old area-23 layout and was removed on
   player checking in about every 10 minutes. The retreat should feel like a
   big lead-up. Adventure's AP rate, the AP upgrades and Second Wind are
   sized together to hit it.
+  **Refined (operator, 2026-12-14):** about 1 h for a very active
+  player and 2–3 h for most players (0006 §11).
 - No save changes: L5 saves with stats at 21–25 are already valid.
 - **Stat EXP past the cap: yes, as an option** (operator, 2026-12-13).
   §3's overflow-to-KP counts stat EXP earned beyond the cap. Whether it
@@ -622,8 +624,10 @@ needs to know:
   "the roaming boss pays no KP"). Both of a zone's bosses pay, and **the
   amount scales up by zone**: 1 KP in zone 1, rising to the most in zone 10. The exact numbers come from playtesting. Like other first defeats,
   it is banked when the run completes (0007 §1).
-  - KP isn't meant to flow heavily until several retreats in: run 1 gets
-    1–2 KP from the zone 1 and 2 bosses.
+  - KP isn't meant to flow heavily until several retreats in. **Run 1
+    ends short of clearing zone 1, or just dipping into zone 2**, so boss
+    KP mostly starts after the first retreat (operator, 2026-12-14,
+    replacing "run 1 gets 1–2 KP from the zone 1 and 2 bosses"; 0006 §11).
   - This replaces §22's flat "zone 10 pays ×2" with a curve that peaks
     in zone 10.
   - **Open, for gamey-boi:** the per-zone curve, and re-sizing the KP
