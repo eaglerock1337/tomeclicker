@@ -1,3 +1,9 @@
+## [0.16.3](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.2...v0.16.3) (2026-12-14)
+
+### Bug Fixes
+
+- capitalize BSD 3-Clause and Happy Little Cloud on about page ([5978543](https://github.com/eaglerock1337/tomeclicker/commit/597854398d5dcf85899376f2c264ef6435ab0e17))
+
 ## [0.16.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.1...v0.16.2) (2026-12-14)
 
 ## [0.16.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.0...v0.16.1) (2026-12-14)
