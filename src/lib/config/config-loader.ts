@@ -204,7 +204,21 @@ const AdventureSchema = z
 			})
 			.strict(),
 		run: z.object({ fights: positiveInt }).strict(),
-		estimate: z.object({ runs: positiveInt }).strict()
+		estimate: z.object({ runs: positiveInt }).strict(),
+		// Run time (0006 §11), read by src/lib/adventure/time.ts
+		time: z
+			.object({
+				travel: z
+					.object({
+						baseSeconds: z.number().min(0),
+						agilityHalvesAt: positive,
+						minSeconds: z.number().min(0)
+					})
+					.strict(),
+				secondsPerRound: positive,
+				secondsPerFight: z.number().min(0)
+			})
+			.strict()
 	})
 	.strict();
 

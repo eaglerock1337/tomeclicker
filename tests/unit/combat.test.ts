@@ -41,7 +41,12 @@ describe('adventure config (0006 §9a)', () => {
 				roundCap: 100
 			},
 			run: { fights: 12 },
-			estimate: { runs: 500 }
+			estimate: { runs: 500 },
+			time: {
+				travel: { baseSeconds: 120, agilityHalvesAt: 10, minSeconds: 10 },
+				secondsPerRound: 1.5,
+				secondsPerFight: 2
+			}
 		});
 	});
 

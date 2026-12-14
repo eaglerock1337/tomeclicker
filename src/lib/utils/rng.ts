@@ -7,8 +7,10 @@
  */
 
 // crit: click and idle crits. combat: fight rolls (extra actions, 0006 §9a).
-// drops: loot rolls (0006 §4), reserved for the drop tables.
-export type RngStream = 'crit' | 'combat' | 'drops';
+// drops: loot rolls (0006 §4), reserved for the drop tables. spawns: which
+// enemies a run meets (0006 §8a spawn weights), kept apart from combat so a
+// change to the spawn table doesn't shift the fight rolls.
+export type RngStream = 'crit' | 'combat' | 'drops' | 'spawns';
 
 export interface Rng {
 	/** A number in [0, 1) from the named stream. */

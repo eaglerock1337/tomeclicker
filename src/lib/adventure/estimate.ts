@@ -1,0 +1,89 @@
+/**
+ * Seeded Monte Carlo of an area's economy (design 0006 §9a, §11; 0014): win
+ * rate, run time, and what the runs pay per run and per hour. The sibling of
+ * combat.ts's expectedRun, with time and rewards on top; for the same seed,
+ * lineup and run count its combat numbers match expectedRun's exactly.
+ */
+
+import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import {
+	combatantFromStats,
+	resolveRun,
+	type PhysicalStats,
+	type RunEstimate
+} from '#lib/adventure/combat.ts';
+import {
+	addRewards,
+	emptyRewards,
+	runRewards,
+	type Enemy,
+	type RunRewards
+} from '#lib/adventure/rewards.ts';
+import { runTimeFromEstimate, type RunTime } from '#lib/adventure/time.ts';
+import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
+
+/** A run's enemies: fixed, or drawn per run (spawns.ts). */
+export type EnemyLineup = readonly Enemy[] | ((rng: Rng) => readonly Enemy[]);
+
+export interface AdventureEstimate extends RunEstimate, RunTime {
+	/** Mean payout per run started, deaths included */
+	perRun: RunRewards;
+	/**
+	 * Payout per hour of repeated runs: mean per run × runs per hour, the
+	 * long-run rate (total paid / total time). Ignores what happens after a
+	 * death (0006 §8a sends the idle slot back to Research).
+	 */
+	perHour: RunRewards;
+}
+
+export interface EstimateOptions {
+	runs?: number;
+	/** Character EXP paid to set out (0006 §8b); forfeited on a death */
+	entryCharExp?: number;
+}
+
+export function estimateAdventure(
+	stats: PhysicalStats,
+	lineup: EnemyLineup,
+	seed: number,
+	adventure: AdventureConfig,
+	options: EstimateOptions = {}
+): AdventureEstimate {
+	const runs = options.runs ?? adventure.estimate.runs;
+	if (!Number.isInteger(runs) || runs < 1) {
+		throw new RangeError(`estimateAdventure needs a positive whole number of runs, got ${runs}`);
+	}
+	const player = combatantFromStats(stats, adventure.combat);
+	const rng = createSeededRng(seed);
+	const total = emptyRewards();
+	let wins = 0;
+	let fightsWon = 0;
+	let rounds = 0;
+	let hpOnWin = 0;
+	for (let i = 0; i < runs; i++) {
+		const enemies = typeof lineup === 'function' ? lineup(rng) : lineup;
+		const run = resolveRun(player, enemies, rng, adventure, { log: false });
+		addRewards(total, runRewards(enemies, run, options.entryCharExp));
+		fightsWon += run.fightsWon;
+		rounds += run.rounds;
+		if (run.won) {
+			wins++;
+			hpOnWin += run.hpLeft;
+		}
+	}
+	const estimate: RunEstimate = {
+		runs,
+		winRate: wins / runs,
+		meanFightsWon: fightsWon / runs,
+		meanRounds: rounds / runs,
+		meanHpLeftOnWin: wins ? hpOnWin / wins : 0
+	};
+	const time = runTimeFromEstimate(estimate, stats.agility, adventure.time);
+	const perRun = addRewards(emptyRewards(), total, 1 / runs);
+	return {
+		...estimate,
+		...time,
+		perRun,
+		perHour: addRewards(emptyRewards(), perRun, time.runsPerHour)
+	};
+}
