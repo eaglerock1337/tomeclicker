@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
+	import { formatNumber } from '#lib/utils/format.ts';
 
 	interface Props {
 		game: Game;
@@ -62,7 +63,7 @@
 
 <header>
 	<div class="container">
-		<div class="item">EXP: {Math.floor(game.exp).toLocaleString()}</div>
+		<div class="item">EXP: {formatNumber(game.exp)}</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}

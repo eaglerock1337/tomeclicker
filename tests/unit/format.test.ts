@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import {
 	statExpLabel,
 	formatNumber,
@@ -6,7 +6,10 @@ import {
 	formatPercent,
 	formatDuration,
 	formatMultiplier,
-	formatUpgradeEffect
+	formatUpgradeEffect,
+	setNumberNotation,
+	getNumberNotation,
+	isNumberNotation
 } from '#lib/utils/format.ts';
 
 describe('Number Formatting', () => {
@@ -525,5 +528,83 @@ describe('Stat EXP label', () => {
 	it('names the stat, so bare EXP can always mean character EXP', () => {
 		expect(statExpLabel('agility')).toBe('AGI EXP');
 		expect(statExpLabel('strength')).toBe('STR EXP');
+	});
+});
+
+describe('number notation', () => {
+	afterEach(() => setNumberNotation('suffix'));
+
+	it('defaults to suffix', () => {
+		expect(getNumberNotation()).toBe('suffix');
+	});
+
+	it('recognises only the three notations', () => {
+		expect(isNumberNotation('suffix')).toBe(true);
+		expect(isNumberNotation('scientific')).toBe(true);
+		expect(isNumberNotation('engineering')).toBe(true);
+		expect(isNumberNotation('roman')).toBe(false);
+		expect(isNumberNotation(undefined)).toBe(false);
+	});
+
+	describe('suffix', () => {
+		it('rounds up into the next suffix instead of showing 1000.0K', () => {
+			expect(formatCompact(999_960)).toBe('1.0M');
+			expect(formatCompact(999_999_999)).toBe('1.0B');
+		});
+
+		it('keeps exact counts comma-separated at any size', () => {
+			expect(formatNumber(12_345_678)).toBe('12,345,678');
+		});
+	});
+
+	describe('scientific', () => {
+		it('writes compact values as mantissa and exponent', () => {
+			setNumberNotation('scientific');
+			expect(formatCompact(1500)).toBe('1.5e3');
+			expect(formatCompact(12_345_678)).toBe('1.2e7');
+			expect(formatCompact(1e15)).toBe('1.0e15');
+		});
+
+		it('carries a rounded-up mantissa into the exponent', () => {
+			setNumberNotation('scientific');
+			expect(formatCompact(9_960_000)).toBe('1.0e7');
+		});
+
+		it('leaves values under 1000 alone', () => {
+			setNumberNotation('scientific');
+			expect(formatCompact(999)).toBe('999');
+		});
+
+		it('keeps exact counts below a million comma-separated', () => {
+			setNumberNotation('scientific');
+			expect(formatNumber(999_999)).toBe('999,999');
+			expect(formatNumber(1_000_000)).toBe('1.00e6');
+			expect(formatNumber(12_345_678.9)).toBe('1.23e7');
+		});
+
+		it('keeps the sign', () => {
+			setNumberNotation('scientific');
+			expect(formatNumber(-12_345_678)).toBe('-1.23e7');
+		});
+	});
+
+	describe('engineering', () => {
+		it('uses exponents in steps of three', () => {
+			setNumberNotation('engineering');
+			expect(formatCompact(1500)).toBe('1.5e3');
+			expect(formatCompact(12_345_678)).toBe('12.3e6');
+			expect(formatCompact(123_456_789)).toBe('123.5e6');
+		});
+
+		it('carries 999.96e3 into 1.0e6', () => {
+			setNumberNotation('engineering');
+			expect(formatCompact(999_960)).toBe('1.0e6');
+		});
+
+		it('writes exact counts from a million up', () => {
+			setNumberNotation('engineering');
+			expect(formatNumber(999_999)).toBe('999,999');
+			expect(formatNumber(12_345_678)).toBe('12.35e6');
+		});
 	});
 });

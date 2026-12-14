@@ -3,6 +3,21 @@
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
+	import { NUMBER_NOTATIONS, type NumberNotation } from '#lib/utils/format.ts';
+
+	/** Short button labels: "engineering" doesn't fit three across on a phone */
+	const NOTATION_LABELS: Record<NumberNotation, string> = {
+		suffix: 'suffix',
+		scientific: 'sci',
+		engineering: 'eng'
+	};
+
+	/** 12,345,678 in each notation. Static, so the example can't lag the setting. */
+	const NOTATION_EXAMPLES: Record<NumberNotation, string> = {
+		suffix: '12.3M',
+		scientific: '1.2e7',
+		engineering: '12.3e6'
+	};
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 
@@ -303,6 +318,26 @@
 						config = config; // Force Svelte reactivity
 					}}
 				/>
+
+				<h2 style="margin-top: 1.5rem;">number format</h2>
+				<div class="mode-selector">
+					{#each NUMBER_NOTATIONS as notation (notation)}
+						<button
+							class="mode-btn"
+							class:active={config.numberNotation === notation}
+							onclick={() => {
+								config.numberNotation = notation;
+								config = config; // Force Svelte reactivity
+							}}
+							aria-label="{notation} notation"
+						>
+							{NOTATION_LABELS[notation]}
+						</button>
+					{/each}
+				</div>
+				<p class="description">
+					{config.numberNotation}: 12,345,678 shows as {NOTATION_EXAMPLES[config.numberNotation]}
+				</p>
 
 				<h2 style="margin-top: 1.5rem;">tips</h2>
 				<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>
