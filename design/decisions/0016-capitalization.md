@@ -1,6 +1,6 @@
 # 0016: Capitalization standard
 
-- **Status**: Accepted
+- **Status**: Implemented (0.15.0; punctuation rule added 2026-12-14)
 - **Date**: 2026-12-13
 - **Scope**: every player-facing string: Svelte views and components,
   `upgrades.yaml`, `story-content.yaml`, Notes, toasts and modals. No code
@@ -76,6 +76,19 @@ Exceptions that keep their capitalization:
    first-person upgrade descriptions such as "Ideas sink in when I stop
    pushing them." (operator, 2026-12-13).
 
+### Punctuation (operator, 2026-12-14)
+
+Same scope as the capitalization rule: UI text, not story, Notes or
+character-voice lines, which keep whatever punctuation the operator writes.
+
+- **No exclamation marks.** The UI speaks calmly, even for a success:
+  "name changed successfully.", "this action cannot be undone."
+- **Ellipsis is three dots**, `...`, never the single `…` character:
+  "loading...", "paste your save data here...".
+- **Messages end with a period**: toasts, status and error messages, and
+  body sentences. Labels, headings, buttons, list items, placeholders and the
+  one-line description under a title or on a card don't.
+
 Applied in the source, never with CSS `text-transform`. Code identifiers,
 ids, CSS and console or log text players never see are untouched. Messages
 that come from libraries (zod's validation text) are left as they are.
@@ -95,13 +108,13 @@ that come from libraries (zod's validation text) are left as they are.
 3. Done: one sweep PR: views, components, YAML names and titles, Notes, modals.
    Verify with Playwright screenshots of every page at 390px and 1440px,
    and `npm run validate`. Tests that assert on visible text change with it.
-4. Optional: a small lint check for `<h2>`/`<h3>` text with capitals, if
+4. Done: punctuation sweep (2026-12-14): the Settings toasts and the reset
+   warning lost their `!` and gained periods. Every UI ellipsis was already
+   three dots.
+5. Optional: a small lint check for `<h2>`/`<h3>` text with capitals, if
    regressions recur.
 
 ## Open questions
 
-Resolved by the rule above: buttons, modal titles, stat names and
-abbreviations, and Notes and story text.
-
-- Punctuation (trailing `!` in toasts, `...` vs the ellipsis character) is
-  unchanged by the sweep. Still unresolved.
+- None. Buttons, modal titles, stat names and abbreviations, Notes and story
+  text are covered by the rule, and punctuation by its section above.

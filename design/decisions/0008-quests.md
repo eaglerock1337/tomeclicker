@@ -1,6 +1,6 @@
 # 0008: Quests
 
-- **Status**: Draft (stub)
+- **Status**: Draft (outline; §1a settled 2026-12-14)
 - **Date**: 2026-12-12
 - **Scope**: the quest page, quest zone data, Quest 1 (the path to the
   Tomes), the template for later quests

@@ -95,7 +95,8 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 - One concern per manager; views stay thin and call into `Game`/managers.
 - Player-facing text is lowercase, except story, Notes and character-voice
   lines, the About credits and abbreviations:
-  [0016](design/decisions/0016-capitalization.md).
+  [0016](design/decisions/0016-capitalization.md). UI text has no `!`, uses
+  `...` for an ellipsis, and ends messages with a period.
 - Comments explain _why_. No speculative abstractions.
 - Prior art lives in `design/reference/`. Cite it when borrowing a mechanic
   ("AD-style milestone preview"), and borrow ideas, not assets.

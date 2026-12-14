@@ -107,11 +107,15 @@ Settled (operator, 2026-12-14), from the gap list:
   boss (still to be chosen). Act III starts with Quest 1's Light Golem
   (0008 §1a).
 
-Next: a scaling session on costs, the power curve and how multipliers
-compound (0006 Open questions).
-
+- [ ] Scaling session: entry cost and reward, the stat power curve, and how
+      the big multipliers compound (0006 Open questions)
 - [ ] Name the zones and each zone's 5 areas (the operator's; zones 6–10
       still unnamed)
+- [ ] Bring STORY.md in line with the adventure docs, and decide whether
+      the apartment is home (the operator's; 0005 Open questions)
+- [ ] Adventure nav colours while a run is going (fronty-boi and gamey-boi
+      to propose; [0003](decisions/0003-ui-cue-vocabulary.md), 0006 Open
+      questions)
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
 - [ ] Numbers from gamey-boi and the sim: combat formula, spawn weights per
       area, drop and boss rates, focus thresholds, per-zone EXP/AP/cost
@@ -125,13 +129,17 @@ compound (0006 Open questions).
 
 ## 4. Retreat and beyond 📝 Designing
 
+Shipped so far:
+
+- **Number display** (0.16.0): suffix, scientific or engineering notation,
+  in Settings. A config preference, so no save change. It covers the big
+  numbers that plain doubles allow (0006 Open questions).
+
 - [ ] Retreat and knowledge ([0012](decisions/0012-retreat-and-knowledge.md)),
       including the journey EXP and AP gate (§28)
 - [ ] Meditation, at the first or second retreat, redesigned as a Progress
       Knight-style list ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
-- [x] Number display setting: suffix, scientific or engineering notation, in
-      Settings (a config preference, so no save migration)
 
 ## Later
 
@@ -153,9 +161,11 @@ Ideas without a design doc yet.
 - Training momentum: stat training that starts slow and compounds
 - Achievements
 - Antimatter Dimensions-style one-level upgrade cards: a plain sentence and
-  the benefit value ([0002](decisions/0002-act-1-progression.md))
+  the benefit value ([0002](decisions/0002-act-1-progression.md) round 3)
 - Tomes and tiers as game data (Act III)
 - The big "dream" reset, where even the story restarts (Act IV,
   [0004](decisions/0004-notes-page.md) acts; 0012 §28's all-time scope)
+- Offline progress: the meditation redesign leaves it to its own decision
+  ([0013](decisions/0013-meditation.md))
 - Cloud saves
 - HLC mk3: a GitHub App instead of the expiring deploy token

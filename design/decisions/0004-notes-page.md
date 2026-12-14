@@ -1,6 +1,6 @@
 # 0004: Notes, the in-character help page
 
-- **Status**: Accepted (2026-12-12; the operator approved the topic list and layout)
+- **Status**: Implemented (0.12.0; the operator approved the topic list and layout 2026-12-12)
 - **Date**: 2026-12-12
 - **Scope**: new Notes view and nav button, a notes YAML file + zod loader, `game.ts`
   unlock checks. No save change in v1.

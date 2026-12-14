@@ -1,6 +1,6 @@
 # 0006: Combat, AP and equipment
 
-- **Status**: Draft (stub; numbers pending gamey-boi)
+- **Status**: Draft (structure settled 2026-12-13/14; numbers wait on the scaling session, Open questions)
 - **Date**: 2026-12-12
 - **Scope**: adventure manager, combat resolution, AP, equipment and drop
   tables (YAML), the stats manager (AP → stat EXP), save format (equipped
@@ -541,7 +541,7 @@ pacing targets into tests.
   integers stop at 2^53 ≈ 9e15 (MDN `Number.MAX_SAFE_INTEGER`), but
   doubles keep about 15–16 significant digits up to ≈1.8e308
   (`Number.MAX_VALUE`), which covers L20 at about 1e57. Only display
-  formats are needed (ROADMAP, number display).
+  formats are needed: the number notation setting shipped in 0.16.0.
 - Retreat signal: players need a before/after preview of retreating.
 - **Scaling session** (operator, 2026-12-14: "glad to ideate on the
   proper scaling"):
