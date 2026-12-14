@@ -603,6 +603,31 @@ The targets gamey-boi's scaling pass (ROADMAP §3) works back from.
   targets need it, as long as the balance is checked with the sim.
 - Numbers from the pass are proposals until the operator accepts them.
 
+### 12. Answers to gamey-boi's round 1 (operator, 2026-12-14)
+
+From the operator's answers to the queued questions in
+`design/drafts/adventure-scaling.md` (round 1, otherwise still a proposal).
+
+- **Active lever: Concentration.** Clicking in the adventure view
+  during a run powers Concentration, a buff that multiplies the
+  player's combat stats; the faster the clicking, the bigger the
+  multiplier, and upgrades raise it further. This is how a very active
+  player reaches about 1 h (§11) while v1 combat stays otherwise idle.
+  (It replaces gamey-boi's "cheer" on Practice. The operator first
+  thought of "Focus", which focus runs, §8a, already use.)
+- **Discipline multiplies adventure's character-EXP payback, and the
+  entry cost scales with it.**
+- **The decaying boss bonus multiplies adventure stat EXP and AP** (§9a
+  left this to gamey-boi; its option B).
+- **What multiplies adventure stat EXP**: mostly AP upgrades, plus some
+  KP upgrades (and Second Wind, §10). The studying % upgrades still
+  don't apply.
+- **Offline split**: AP upgrades buy the share and KP upgrades buy the
+  duration, as gamey-boi's option A proposes. Fine for now.
+- **The AP tree's shape is deferred** to a later session.
+- **The 10-minute check-in pace (about 1.7–2.2 h to the first retreat)
+  looks about right.**
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
