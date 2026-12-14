@@ -197,6 +197,10 @@ has the first-retreat blurbs.
 - **When KP is spent:** retreating pays KP, the player allocates it, and
   the purchases apply to the next run. Every tree purchase needs a
   retreat to take effect.
+  **Reconciled with §29 (operator, 2026-12-14):** KP from a boss's first
+  defeat is the one exception: it can be spent at once and takes effect
+  in the same run, once per boss. All other KP comes only from
+  retreating (0006 §13).
 - **The Tomes don't cost KP** (§4).
 - **Overflow: undecided.** If it's kept, it needs a save field and a
   migration (0009).
@@ -642,6 +646,9 @@ needs to know:
   the first retreat goes straight into the KP trees for an immediate
   boost, and those purchases persist through retreats, with respecs
   allowed.
+  **Narrowed (operator, 2026-12-14):** this covers the KP from a boss's
+  first defeat only, which takes effect in the same run; all other KP
+  comes from retreating (§9, 0006 §13).
 
 ## Alternatives considered
 

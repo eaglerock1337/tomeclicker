@@ -1,4 +1,453 @@
-# gamey-boi round 2 — proposal, not approved
+# Adventure scaling: gamey-boi rounds 2–3 (proposal, not approved)
+
+# Round 3 (2026-12-14): proposal, not approved
+
+Round 3 resizes Concentration to the operator's momentum shape (0006 §12,
+2026-12-14), updates the §9 pacing for it, reconciles the §16.4 run-time
+gap buildy-boi found, makes 0012 §8's KP resize concrete, and updates the
+open questions. **Everything here is a proposal.** Round 2 follows below,
+and each superseded part there is marked.
+
+**Sources of the numbers.** The per-area thresholds at each Concentration
+multiplier (R3.1) are **sim**: the real combat core, run through the
+harness's `thresholdTable` at the multipliers below (seeded, as `npm run
+sim`). The §3 time check (R3.3) is **sim**. The pacing (R3.2) is still
+**analytic, not sim**: it interpolates round 2's scratch-model personas
+by their Concentration multiplier. Phase B's persona harness (R3.6) has
+to confirm it.
+
+**Round 3 in one paragraph.** Concentration becomes a draining momentum
+bar whose steady state is the player's smoothed click rate, mapped to a
+multiplier that is linear up to the 5/s hold and logarithmic above it
+(concave, no cap on the curve). At base, holding gives ×1.25 and tapping
+8/s gives ×1.72. With run 1's two cheap AP nodes, those become ×1.35 and
+×1.94. Run 1 then ends at about 83–90 min for a holder (zone-2/area-1)
+and about 1 h for an 8/s tapper (zone-2/area-2). The 10-minute
+check-in's 1.7–2.2 h is unchanged, and idle still beats the zone-1 boss.
+Even with every later upgrade, a 10/s tapper sits about one zone ahead
+of an idle player, and a 15/s tapper about 1.2 zones.
+
+## R3.1 Concentration: momentum (replaces §8)
+
+### Fill and drain
+
+```
+each counted click:   c ← c + 1
+continuously:         dc/dt = −c / τ           (exponential drain)
+momentum:             m = c / τ                (clicks/s, smoothed)
+steady state at a sustained r clicks/s:  m = r
+x = m / r₀,  r₀ = 5 /s                        (the hold rate, 0003)
+
+M(m) = 1 + β_h · min(x, 1) + β_f · ln(max(x, 1))     (×M on attack, defense, speed)
+```
+
+- **The bar is the player's click rate, averaged.** With exponential
+  drain, m is an exponentially weighted moving average of clicks/s with
+  time constant τ. So "a higher multiplier needs a higher sustained click
+  rate" holds exactly: the steady state is the rate itself, and the
+  multiplier is a fixed curve of it. The bar can show m against a mark
+  at 5/s ("hold").
+- **τ = 3 s.** From empty, the bar reaches 95% of its steady state in 3τ
+  = 9 s, which is about 5% of a 3-minute run. When the clicking stops, m
+  halves every τ · ln 2 ≈ 2.1 s, so only a present player keeps it.
+- **Two terms, two levers.** β_h is the hold term, reached in full at 5/s.
+  β_f is the fast-tap term, and it only starts above 5/s. Its ln has slope
+  1 at x = 1 and falls off as 1/x, so **each extra click/s above the hold
+  is worth less than the one before**, and the curve has no cap: it is the
+  operator's softening curve.
+- **Below 5/s the slope is gentler (β_h < β_f), by design.** Holding is
+  free, so any present player is at x ≥ 1. Rates below 5/s only occur
+  briefly, as the bar ramps up or drains. On [5/s, ∞), which is the range
+  players actually choose from, M is concave as asked.
+- **Counting rules:**
+  - A hold supplies 5 counted clicks/s (0003's 200 ms tick).
+  - Taps made while a hold is active don't add to it (no hold-plus-tap
+    stacking). A two-finger hold counts once.
+  - **Counting ceiling: 15/s.** A click less than 67 ms after the last
+    counted one is ignored. Click-test sites put one-finger tapping at
+    about 5–7/s, "very fast" at 8–10, and jitter clicking at 10–14, all in
+    5–10 s tests that run higher than longer ones. These are click-test
+    sites, not peer-reviewed measurements. On those figures, no human
+    sustains more than about 15/s across a 2–4 minute run. The ceiling
+    therefore binds only on scripts. It is a hard cap on input, though,
+    so it is listed as a conflict (R3.5).
+  - A background tab gets nothing: holds stop on `visibilitychange`
+    (0003's input hardening), and the adventure view has to be open.
+
+### Sizing
+
+| Setting                       | β_h  | β_f  | How it's reached                                         |
+| ----------------------------- | ---- | ---- | -------------------------------------------------------- |
+| Base                          | 0.25 | 1.0  | at the adventure unlock                                  |
+| Run 1, typical active         | 0.35 | 1.25 | AP: Steady ×2 (84 AP), Fervour ×2 (116 AP)               |
+| Full (later runs, every node) | 0.5  | 1.5  | AP Steady to 0.4, Fervour to 1.25; Vanguard KP adds rest |
+
+Steady state M by sustained rate:
+
+| Clicks/s               | 1     | 3     | 5 (hold) | 8         | 10    | 15    | 20              |
+| ---------------------- | ----- | ----- | -------- | --------- | ----- | ----- | --------------- |
+| x                      | 0.2   | 0.6   | 1        | 1.6       | 2     | 3     | 4 (counts as 3) |
+| M, base                | ×1.05 | ×1.15 | ×1.25    | ×1.72     | ×1.94 | ×2.35 | ×2.35 (ceiling) |
+| M, run 1 (0.35 / 1.25) | ×1.07 | ×1.21 | ×1.35    | **×1.94** | ×2.22 | ×2.72 | ×2.72 (ceiling) |
+| M, full (0.5 / 1.5)    | ×1.10 | ×1.30 | ×1.50    | ×2.21     | ×2.54 | ×3.15 | ×3.15 (ceiling) |
+
+- **Diminishing returns, at base:** each extra click/s is worth +0.05
+  below the hold, +0.16 from 5 to 8/s, +0.11 from 8 to 10/s, +0.08 from
+  10 to 15/s, and nothing past the counting ceiling.
+- **The hold sits in the operator's guide**: ×1.25 at base, ×1.35 in run
+  1, and ×1.5 with every node ("about ×1.2 at base and up to about ×1.5").
+- **The fast tapper is worth about 3× the hold's bonus** at 8/s (+0.72
+  against +0.25 at base). That is the "reward the fastest clickers
+  further" ask, and it is what pays for the 1 h anchor (R3.2).
+- **The fast-tap persona is 8/s.** It is the top of the click-test sites'
+  "fast" band and sits below jitter technique. A dedicated player can
+  plausibly keep it through a 2–4 minute run by alternating fingers or
+  thumbs, but it's tiring, which is why 10/s is shown as an upper case
+  and not as the anchor. One-finger tappers at 6–7/s get ×1.43–1.59 at
+  base.
+
+### Upgrade levers
+
+| Node (proposal)    | Currency     | Effect                           | Cost / levels                      | Who it helps             |
+| ------------------ | ------------ | -------------------------------- | ---------------------------------- | ------------------------ |
+| Steady             | AP           | β_h +0.05 a level                | 30 · 1.8ⁿ, 3 levels (30, 54, 97)   | holders and tappers      |
+| Fervour            | AP           | β_f +0.125 a level               | 40 · 1.9ⁿ, 2 levels (40, 76)       | tappers only             |
+| Vanguard: Momentum | KP           | β_h +0.1, β_f +0.25 (total, max) | on the Vanguard page               | both                     |
+| Composure          | AP or KP     | τ 3 → 6 s (no change at steady)  | later                              | bursty tappers who pause |
+| Steady Hands       | KP (Scholar) | hold rate 5 → 8/s, +1/s a level  | late, and only if R3.5 Q7 says yes | holders, mobile          |
+
+- **Hold baseline against the fast-tap curve.** Steady and Vanguard's β_h
+  raise what holding gives. Fervour and Vanguard's β_f raise only the
+  curve above 5/s. Composure changes neither steady state; it makes
+  pauses cheaper. Steady Hands moves a holder up the fast curve without
+  any tapping: at 8/s and the full setting, holding would give ×2.21.
+  That is the accessibility lever for players who can't tap fast.
+- **Normalization stays at r₀ = 5/s** even if Steady Hands raises the
+  hold rate, so the hold doesn't drag the curve with it.
+- **AP in run 1:** a tapper spends 200 AP on Steady ×2 and Fervour ×2,
+  and a holder 84 AP on Steady ×2. A check-in player buys neither. All of
+  this sits inside §5's ≤ 300 AP of side purchases, and replaces round
+  2's 181 AP Concentration node.
+
+### Depth (sim thresholds, no gear)
+
+The first uniform stat level at which each area's run win rate reaches
+90%, from `thresholdTable` at the multipliers in the table above:
+
+| Persona, run 1          | M           | z1/a5 (boss) | z2/a1 | z2/a2 | z2/a3 | z2/a4 | Farthest at 90% by stat 25 |
+| ----------------------- | ----------- | ------------ | ----- | ----- | ----- | ----- | -------------------------- |
+| Idle / check-in         | ×1.0        | 19           | 32    | 37    | 42    | 45    | zone-1 boss                |
+| Holder                  | ×1.25→×1.35 | 16→15        | 27→25 | 30→29 | 35→33 | 39→37 | **zone-2/area-1** (just)   |
+| Tapper 8/s (anchor)     | ×1.72→×1.94 | 13→12        | 21→19 | 24→22 | 28→26 | 31→29 | **zone-2/area-2**          |
+| Tapper 10/s             | ×1.94→×2.22 | 12→11        | 19→18 | 22→20 | 26→23 | 29→26 | zone-2/area-3              |
+| Full nodes, hold / 10/s | ×1.5 / 2.54 | 14 / 10      | 23/16 | 26/18 | 31/21 | 35/24 | (later runs)               |
+
+- **Idle reaches the zone-1 boss on run 1** (19 ≤ 25), as the operator
+  kept.
+- **Zone 2 opens to farming** (zone-2/area-1 at 90%) at about stat 25 for
+  a holder, 19–21 for the 8/s tapper and 18–19 at 10/s. 87% of run 1's
+  stat cost lies above stat 20 (§1), so a tapper spends most of the
+  expensive stretch on zone 2's ×10 rewards, and a holder very little of
+  it. That gap, not the run speed, is most of the difference in pacing.
+- §5's assumed zone-1 gear (≈ +4 stat levels, unverified) moves each
+  persona about one area deeper. The 10-completion area chain then stops
+  the tapper around zone-2/area-2 (round 2's §9 finding), whatever its
+  power allows.
+
+### About one zone ahead, not more (§11)
+
+Zone bosses step ×2.6 a zone in effective power (§11), so a constant
+multiplier M over an idle player is a lead of **ln M / ln 2.6 zones**:
+
+| Player            | Base                                  | Run 1        | Full nodes   |
+| ----------------- | ------------------------------------- | ------------ | ------------ |
+| Hold              | ×1.25 → 0.23                          | ×1.35 → 0.31 | ×1.50 → 0.42 |
+| 8/s               | ×1.72 → 0.57                          | ×1.94 → 0.69 | ×2.21 → 0.83 |
+| 10/s              | ×1.94 → 0.69                          | ×2.22 → 0.83 | ×2.54 → 0.98 |
+| 15/s (ceiling)    | ×2.35 → 0.89                          | ×2.72 → 1.05 | ×3.15 → 1.20 |
+| Script at 1,000/s | counts as 15/s: same as the row above |              |              |
+
+A realistic tapper stays within one zone, and only the ceiling rate
+reaches 1.2. The check is also a budget: **any later Concentration
+source (Vanguard levels, gear affixes, Tome spells) has to keep M at 10/s
+≤ ×2.6** (1.0 zone), or the counting ceiling has to come down. Phase B
+checks this per run, since a deeper run 1 also brings more KP and could
+compound (R3.6).
+
+### Mobile, autoclickers, readout
+
+- **Mobile:** press-and-hold gives the full hold value, so touch players
+  get the baseline without effort. Two-thumb tapping reaches the 8/s band
+  on a phone, and the counting rules are per input, not per pointer type.
+- **No in-game autoclicker** (operator). External autoclickers are
+  bounded by the 15/s counting ceiling: they get what a 15/s human gets.
+- **0003's hold-rate rule** ("a fixed 5/s cap keeps clicking from
+  outscaling idle income") was written for Practice and still holds
+  there. The operator's 2026-12-14 refinement lifts it for Concentration
+  on purpose. Concentration multiplies combat stats, not income
+  directly, and the area chain throttles what depth buys.
+- **Readout:** the run estimate shows the win chance idle, at hold, and
+  at the current momentum.
+- **Prior art:** NGU Idle's Infinity Cube counts an excess past its
+  softcap as only its square root (`design/reference/ngu-idle.md`). Here,
+  clicks past the hold count logarithmically, which is the same "excess
+  counts less" idea, made a little stronger. ITRTG's Might
+  (`design/reference/itrtg.md`) is the precedent for an active layer of
+  timed combat multipliers. The draining momentum bar itself is the
+  operator's shape. None of `design/reference/` has a click-rate meter.
+
+## R3.2 Pacing (analytic, not sim; replaces §9's columns)
+
+Minutes from the adventure unlock. **Method:** round 2's scratch-model
+personas, re-mapped by their Concentration multiplier:
+
+- Round 2's "active, half uptime" was modelled as M ×1.25 → ×1.35 for the
+  whole stretch, which is exactly R3.1's holder, so the holder column
+  re-uses it.
+- The tapper columns interpolate round 2's "very active" (×1.75 →
+  ×2.05, 61–62 min) and "half uptime" (86 min) on ln M. Across that range
+  the total fits T ≈ 102 − 66 · ln M̄ min, where M̄ is the stretch's
+  geometric-mean M. Above ×2 the area chain flattens the gain, so the 10/s
+  column is a range.
+- The check-in columns are unchanged: no Concentration.
+
+The scratch model isn't committed, so **none of this is verified**. The
+harness's greedy run stalls in zone-1/area-5 at 349 min, which is a
+harness artefact. Phase B decides.
+
+| Milestone                        | Tapper 10/s | **Tapper 8/s** | Holder     | Check-in, bold | Check-in, cautious | 30-min check-in |
+| -------------------------------- | ----------- | -------------- | ---------- | -------------- | ------------------ | --------------- |
+| M over the stretch               | ×1.94→2.22  | ×1.72→1.94     | ×1.25→1.35 | ×1             | ×1                 | ×1              |
+| First clear, zone-1/area-1       | 2           | 2              | 4–10       | 4–33           | 32                 | not modelled    |
+| L5                               | 13–14       | 15–16          | 19–26      | 43–53          | 62–63              |                 |
+| Second Wind bought               | 20–22       | 23–25          | 29–37      | 52–72          | 83                 |                 |
+| First clear, zone-1/area-3       | 21–22       | 24–25          | 29–35      | 43–72          | 72–73              |                 |
+| All four stats at 20             | 33          | 37–38          | 46–52      | 65–94          | 94–95              |                 |
+| Zone-1 boss (zone 2 opens)       | 42–43       | 47–48          | 57–63      | 84–114         | 113–114            |                 |
+| First zone-2/area-1 clear        | 44          | 49             | 61–67      | not reached    | not reached        |                 |
+| First zone-2/area-2 clear        | 56–58       | 62–65          | 83–90      | not reached    | not reached        |                 |
+| **All stats 25 = retreat-ready** | **56–60**   | **62–65**      | **83–90**  | **102–130**    | **131–132**        | **≈ 180–210**   |
+
+- **Against 0006 §11:** the 8/s tapper is at about 1 h (62–65 min), and
+  10/s is a little under. "Most players" (the 10-minute check-in) sit at
+  1.7–2.2 h, which the operator already accepted. The holder sits between
+  them, at about 1.5 h.
+- **A mixed player** who taps 8/s for half of each run and holds for the
+  rest averages about ×1.5 at base and ×1.65 in run 1: **about 72–76 min**.
+- **Idle-only** (visits hours apart) isn't modelled. Each area unlock
+  and boss attempt needs a visit until Pathfinder's auto-advance, so its
+  time is set by the visit interval more than by the numbers. The
+  30-minute check-in stays round 2's unmodelled guess of about 3–3.5 h.
+- **The holder doesn't reach 1 h, and that is deliberate.** Holding alone
+  at 1 h would need M ≈ ×1.9 at the hold (round 2's sizing). That is
+  above the operator's ×1.2–1.5 guide, and the 8/s tapper on top would
+  then be at ×2.6–2.8 in run 1, more than a zone ahead at full nodes.
+  This is R3.5 Q1.
+
+## R3.3 The §16.4 run-time discrepancy, reconciled
+
+**Cause: round 2's stat-sensitivity table was computed at 2.0 s a round,
+a stale round-1 time constant, not the 2.5 s of §2.2.** The per-area
+table (§3) used 2.5 s, which is why it matched the sim.
+
+The check, against the real core: re-running each sensitivity cell
+through `estimateAdventure` (2,000 runs, the scenario's seed) and
+re-pricing its mean rounds at 2.0 s a round reproduces every one of
+round 2's ten run times within 2 s:
+
+| Cell (area / all stats) | Sim at 2.5 s/round | Same rounds at 2.0 s | Round 2's table |
+| ----------------------- | ------------------ | -------------------- | --------------- |
+| area-3 / 13, base       | 56%, 188 s         | 157 s                | 59%, 158 s      |
+| +3 Str                  | 84%, 170 s         | 143 s                | 85%, 142 s      |
+| +3 Agi                  | 79%, 168 s         | 140 s                | 83%, 141 s      |
+| +3 Wil                  | 94%, 212 s         | 176 s                | 96%, 175 s      |
+| +3 End                  | 81%, 202 s         | 168 s                | 84%, 169 s      |
+| area-5 / 18, base       | 13%, 265 s         | 219 s                | 17%, 220 s      |
+| +3 Str                  | 91%, 240 s         | 199 s                | 92%, 200 s      |
+| +3 Agi                  | 88%, 241 s         | 200 s                | 92%, 200 s      |
+| +3 Wil                  | 92%, 275 s         | 228 s                | 92%, 228 s      |
+| +3 End                  | 84%, 275 s         | 227 s                | 85%, 228 s      |
+
+- **The sim's times (2.5 s) are the right ones**, and they replace §3's
+  sensitivity table. The win rates agree within 4 points at 2,000 runs
+  (buildy-boi's 8 points was at 500 runs, ±2–3 points of noise each).
+- **The conclusions stand**, since they rank rounds, not seconds: Agility
+  and Strength give the shortest runs, and Willpower is best for
+  survival.
+- **Other ways it could have differed, ruled out:** it isn't wins-only
+  against all runs. At area-3/13, won runs average 194 s and lost runs
+  181 s, because the fatal fight is long. It isn't round-cap draws
+  either: none at either cell.
+- **§3's per-area times and §9's pacing aren't affected,** as far as can
+  be told. The per-area table matched the sim at 2.5 s, and §9 drew on
+  the same per-area model. That is an inference: the scratch model isn't
+  committed, so it can't be re-run.
+- **A measure for Phase B to report next to the mean:** seconds per
+  clear (mean seconds ÷ win rate). At area-5/18 it is 2,103 s against a
+  265 s mean, and that is the number that drives a check-in player's pace.
+
+## R3.4 KP per retreat: the concrete resize of 0012 §8
+
+Replaces §8's "KP formula" block, its payout expectations and its
+multiplier. It keeps §22's overflow curve (approved in direction) and
+§29's boss KP.
+
+```
+KP(run n) = round( B(n) · O(t) )  +  first-defeat boss KP (§11's curve)
+B(n)      = max(1, floor(1.6^(n − 2)))
+O(t)      = 0012 §22's overflow curve: ×1 at retreat-ready, ×1.5 at 1 h idled,
+            ×2 at 2.5 h, ×3 at 5.5 h, ×4 at 11 h, ×4.8 at 24 h
+round     = half up
+```
+
+1. **Base term:** B(n) replaces §8's floor(levelCap / 2), which paid 2 at
+   run 1 regardless of effort.
+2. **Overflow: §22's time-based curve replaces §8's 2.5 · √(overflow /
+   C(n)).** It multiplies B only, and boss KP is never multiplied.
+   **Rounding half up, not floor,** so a 1 h push in run 1 shows: B = 1
+   × 1.5 rounds to 2. A floor would hide overflow until B ≥ 2 (run 4).
+   That is §3's "a long run pays a couple of extra points": +1 for 1 h,
+   +2 for 5.5 h and +4 for a day's idle in run 1.
+3. **Tree prices: §8's 600-KP, six-page template is retired** (0012 §11:
+   trees of "thousands to tens of thousands"). Use §12's fixed price
+   ladder as is: root 1 → 15 (53 KP), about 33,000 KP a tree, a
+   first-super-upgrade path of 1,181 and a capstone path of about 26,900.
+   Run 1's 2–4 KP buys the first level of two to four roots, at 1 KP
+   each. That is the "run 2 feels significantly faster" purchase (§4).
+4. **Lifetime-KP multiplier: +1% per lifetime KP, additive** (§12's
+   Cookie Clicker rule), not §8's +10%. Since B grows ×1.6 a retreat,
+   once lifetime KP passes about 150 (retreat 10–11), the multiplier
+   itself grows about ×1.4–1.6 a retreat. That is the share of §12's slice
+   budget it was meant to carry.
+
+| Retreat | B(n)  | Boss KP | KP, retreat at once | Cumulative (no overflow) | Cumulative (typical, O ≈ ×1.5) | Lifetime multiplier (typical) |
+| ------- | ----- | ------- | ------------------- | ------------------------ | ------------------------------ | ----------------------------- |
+| 1       | 1     | 1–2     | 2–3                 | 2–3                      | 3–4                            | ×1.04                         |
+| 2       | 1     | 1       | 2                   | 5                        | 7                              | ×1.07                         |
+| 3       | 1     | 2       | 3                   | 8                        | 11                             | ×1.11                         |
+| 5       | 4     | 6       | 10                  | 25                       | 31                             | ×1.31                         |
+| 10      | 42    | 11      | 53                  | 161                      | 217                            | ×3.2                          |
+| 14      | 281   | 0       | 281                 | 820                      | 1,194                          | ×12.9                         |
+| 15      | 450   | 30      | 480                 | 1,300                    | 1,899                          | ×20                           |
+| 20      | 4,722 | 0       | 4,722               | 12,700                   | 19,000                         | ×191                          |
+| 21      | 7,555 | 0       | 7,555               | 20,200                   | 30,300                         | ×304                          |
+
+The boss schedule follows §11's "target run that clears it": zone z's
+boss and roaming boss land in the run that table names.
+
+- **Against the operator's targets:**
+  - "About 2 KP" at the first retreat (§3): 2–3. ✓
+  - "Sparse over the first few runs, rising later" (§29): 2–3 KP a run
+    through retreat 3. ✓
+  - "2–3 trees by retreat 15" (§9): 1,900 KP buys one tree's
+    first-super-upgrade path (1,181), a second tree's root and T2 (about 265) and a third root. ✓
+  - "First capstone about retreat 20" (§13): **retreat 21 typical, 22
+    without overflow.** One retreat late.
+- **If retreat 20 is firm:** grow B by ×1.65 instead of ×1.6. That gives
+  31,400 typical by retreat 20 and 2,660 by retreat 15, with the early
+  runs unchanged. Raising B's growth is cleaner than cutting §12's
+  prices, because a growth rate can be tuned later and prices are
+  something players see.
+- **Conflict inside 0012:** §29 says KP "can be spent at once" for an
+  immediate boost, and §9 says "every tree purchase needs a retreat to
+  take effect". R3.4 works either way, but the two need reconciling
+  (R3.5).
+- **Needs:** no new save state beyond §28's journey counters. Overflow
+  time at the cap is derivable from journey EXP past the cap, but only if
+  overflow is measured in EXP. If it is measured in time idled at the
+  cap, as §22's table is written, that is a new field (0009).
+
+## R3.5 Open questions (replaces §15)
+
+> **Answered by the operator, 2026-12-14** (0006 §13): the very active
+> player taps about 10/s; Q2–Q4 and Q8–Q9 as recommended (a hold counts
+> as a tap every 200 ms, so taps during it add nothing); Q5, the hold
+> rate becomes upgradable, for Concentration, Practice or both as
+> balancing decides; Q6 ×1.6 stands, open to balancing; Q7, KP from a
+> boss's first defeat is spendable at once and takes effect in the same
+> run; all other KP comes only from retreating.
+
+**Answered by the operator and dropped:** whether tapping above 5/s should
+beat holding (yes, momentum; 0006 §12).
+
+1. **Who is 0006 §11's "very active player": the 8/s tapper, or the
+   holder?** _Recommend the tapper._ Then the holder runs at about 83–90
+   min, inside ×1.2–1.5. Making holding alone hit 1 h needs about ×1.9 at
+   the hold, above the guide, and pushes a tapper past one zone ahead
+   (R3.2).
+2. **Run 1's depth for active players:** the holder ends at zone-2/area-1
+   and the 8/s tapper at zone-2/area-2, with the area chain as the brake.
+   Is that still "just dipping into zone 2"? _Recommend yes._ It matches
+   "being active stretches which areas and bosses the player can beat"
+   (0006 §12). If it's too deep, the lever is zone 2's entry λ, not
+   Concentration.
+3. **The 15/s counting ceiling against "no hard cap".** The curve has no
+   cap; the ceiling is on input. _Recommend keeping it_: it binds only on
+   scripts and bounds an autoclicker at 1.2 zones ahead. Without it, a
+   100/s script gets ×6.0 at full nodes (1.9 zones ahead), and a 1,000/s
+   one ×9.4 (2.3 zones).
+4. **Renown from a fixed area 5** (§13). _Recommend yes_, unchanged from
+   round 2.
+5. **B(n) at ×1.6 or ×1.65** (R3.4): the first capstone at retreat 21 or 20. _Recommend ×1.6_ for now and decide after Phase B's KP readout.
+   The early runs are the same either way.
+6. **0012 §29 "spend KP at once" against §9 "applies next run".**
+   _Recommend §29_ (the later decision). It makes run 1's 2–4 KP visible
+   at once, which is a better first impression.
+7. **Steady Hands (an upgradable hold rate).** If it also speeds up
+   Practice's hold, it changes Act I's balance (0003 kept 5/s fixed for
+   that reason). _Recommend: it raises only Concentration's hold input_,
+   it's a late KP node, and it's capped at 8/s.
+8. **The journey gate's numbers** (§14 item 5). Still open: _recommend
+   journey AP ≥ 1,000 and journey EXP ≥ 1e13 for retreat 1, then ×10 AP
+   and ×1,000 EXP per retreat_. Every modelled persona clears them.
+9. **No hold-plus-tap stacking** (R3.1). _Recommend no stacking_; this is
+   a small call, and it is listed only so that it isn't decided silently.
+
+## R3.6 Phase B sim needs (the persona stretch harness)
+
+1. **The momentum meter, event-level:** fill +1 a counted click, drain
+   with τ, the 15/s counting ceiling, no hold-plus-tap stacking, and the
+   ramp from empty at each run start. Not a fixed ×M per run.
+2. **Click personas:**
+   - hold (5/s)
+   - 8/s and 10/s tappers
+   - mixed (8/s for half of each run, holding the rest)
+   - a 15/s stress persona standing in for a script
+   - the 10- and 30-minute check-ins (no clicks)
+   - an idle-only persona with visits hours apart
+
+   Fatigue (a duty cycle under 1) is a parameter, not a constant.
+
+3. **Steady and Fervour AP nodes** bought greedily per persona at R3.1's
+   prices; a check-in never buys them.
+4. **Fix the greedy stall** (zone-1/area-5 at 349 min): character level
+   gating entry costs, Research while dead or absent, the 10-completion
+   area chain, Discipline and Second Wind from the payback. Report where
+   each persona waits and why.
+5. **Gear:** either model §5's zone-1 set and item levels, or measure the
+   stat-level equivalent. R3.1's depth claims assume +4 levels, and that
+   is unverified.
+6. **Report R3.2's milestones per persona**, with seconds per clear next
+   to the mean run time (R3.3).
+7. **Depth and lead, runs 1–5:** the farthest area per persona, and the
+   lead in zones (ln of the effective-power ratio over ln 2.6). Pass: a
+   human persona ≤ 1.0 zone, the 15/s stress persona ≤ 1.2, with no
+   compounding across runs.
+8. **KP per retreat, runs 1–5:** R3.4's formula with round-half-up
+   overflow.
+9. **Seed variance** for the check-ins (§16 item 10) and for the
+   tappers' depth.
+10. Confirm adventure stat EXP takes Second Wind and not the studying %
+    bonuses (§10).
+
+---
+
+# Round 2 (2026-12-14): proposal, not approved
+
+Superseded by round 3 where marked: §3's sensitivity table (R3.3), §5's
+Concentration node (R3.1), §8 (R3.1), §9's persona columns (R3.2), §11's
+Concentration bullet (R3.1), §12's resize list (R3.4), §15 (R3.5), and
+§16 items 5 and 7 (R3.6).
 
 Adventure scaling pass, round 2 (ROADMAP §3). It works back from the
 anchors in [0006 §11](../decisions/0006-combat-ap-equipment.md) and folds
@@ -201,7 +650,9 @@ which the area's run win rate reaches them. Run times include travel.
     run 1's cap of 25 plus zone-1 gear (≈ +4), zone-2/area-1 is a **50–65%
     run**: the player can dip in, but can't farm it. Inside zone 2 the
     steps are +3 to +9 levels per area.
-- **Every stat matters.** Starting from all stats equal, +3 in one stat:
+- **Every stat matters.** Starting from all stats equal, +3 in one stat
+  (_superseded: these run times used 2.0 s a round; R3.3 has the sim's
+  2.5 s figures_):
 
   | Start point    | Base       | +3 Str     | +3 Agi         | +3 Wil         | +3 End     |
   | -------------- | ---------- | ---------- | -------------- | -------------- | ---------- |
@@ -305,7 +756,8 @@ The operator sets these per zone as he designs its enemies.
 - Run 1 earns **≈ 2,300 AP** (check-in) to **≈ 3,000 AP** (active: it
   reaches zone 2, §9), and these two nodes take about 2,000. Everything
   else bought with AP in run 1 should total ≤ 300 AP for the check-in
-  player: Concentration's node (181 AP for 3 levels, §8), the offline
+  player: Concentration's node (181 AP for 3 levels, §8; _superseded by
+  R3.1's Steady and Fervour, 84–200 AP_), the offline
   unlock and travel speed. The rest of the AP tree is deferred (0006 §12).
 - The AP tree survives retreat (0006 §8), so run 2 starts at about ×9 ×
   2.5. That is part of why run 2 is faster (0012 §4).
@@ -363,6 +815,8 @@ boss bonus = 1 + Σ_b (m_b − 1)
 
 ## 8. Concentration (the active lever)
 
+> **Superseded by R3.1** (momentum, no cap at the hold rate).
+
 Clicking or holding in the adventure view while a run is going fills a
 meter, and the meter multiplies the player's combat stats (0006 §12).
 
@@ -415,6 +869,9 @@ c_max = 5 · τ = 15          the steady state of a 5/s hold (0003)
   hold-rate cap is ours (0003).
 
 ## 9. Pacing (analytic, not sim)
+
+> **Persona columns superseded by R3.2.** The check-in columns carry over
+> unchanged.
 
 Minutes **from the adventure unlock**, seeds 7 and 99. The active
 personas start from the fast clicker's state at the unlock, the
@@ -512,7 +969,8 @@ time. The template stays the same, which §2's scale-freedom allows.
   6% per stat level above 25, ×80 at stat 100) and gear, bestiary, AP
   nodes and the boss bonus (about ×10 together) give the rest: 3.3 × 80
   × 10 ≈ 2,600.
-- Concentration's ×2 (more with Vanguard) sits on top for active
+- (_Superseded by R3.1's lead table: M at 10/s stays ≤ ×2.6, one zone._)
+  Concentration's ×2 (more with Vanguard) sits on top for active
   players, so they run about one zone ahead of this table. That is the
   intended active edge; the sim checks that it doesn't compound past one
   zone.
@@ -550,7 +1008,8 @@ B(n)      = max(1, floor(1.6^(n − 2)))
   base of 1 floors to 1).
 - Boss KP totals 108 over the whole of adventure. It matters most in
   runs 3–7 and fades behind B(n) after that (B(15) = 452).
-- **What 0012 §8 (round 2, not approved) needs resized:**
+- **What 0012 §8 (round 2, not approved) needs resized** (_superseded by
+  R3.4's concrete proposal_):
   - its base term floor(levelCap / 2) pays 2 at run 1; B(n) replaces it
   - its "about 2 KP at the unlock, +2 for a 1.5 h push" and "about 116 KP
     by retreat 15" no longer hold. B(n) gives about 1,200 by retreat 15
@@ -595,6 +1054,8 @@ journey rather than maxing early.
 
 ## 15. Still open (operator)
 
+> **Superseded by R3.5.**
+
 1. **Is zone-2/area-2 for a very active run 1 still "just dipping into
    zone 2"?** If not, the fix is zone 2's entry, not Concentration (§9).
 2. **Should tapping above 5/s beat holding?** As proposed it can't (0003's
@@ -615,7 +1076,7 @@ journey rather than maxing early.
 3. **Scale-freedom test:** every stat on both sides ×10 leaves win rate
    and rounds unchanged on the same seed.
 4. §3's stat-sensitivity table: +3 per stat at area-3/13 and area-5/18.
-5. **Concentration in the harness:** a per-persona hold-uptime parameter
+5. (_Superseded by R3.6 items 1–3._) **Concentration in the harness:** a per-persona hold-uptime parameter
    (1.0 for very active, 0.5 for half, 0 for check-ins), applied as ×M
    to attack, defense and speed, and no Practice clicks during held runs.
    Report §9's milestones for the fast clicker, the holder, the 10-minute
@@ -625,7 +1086,7 @@ journey rather than maxing early.
    for absent players, the two AP stat nodes and Concentration's node
    bought greedily, Second Wind and Discipline from the payback, the
    Discipline share, the boss bonus and §5's gear budget.
-7. **Depth check:** confirm the very active run 1 stops at zone-2/area-2,
+7. (_Superseded by R3.6 item 7._) **Depth check:** confirm the very active run 1 stops at zone-2/area-2,
    held by the area chain, and that Concentration keeps active players
    about one zone ahead in later runs, not more (§11).
 8. KP per run for runs 1–5 (§12) once retreats are in the harness.
