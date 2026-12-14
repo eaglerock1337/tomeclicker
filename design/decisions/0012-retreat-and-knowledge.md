@@ -347,7 +347,8 @@ This replaces §18's "what short and long runs are for".
   play style.
 - **Short-run KP is paid at retreat for each zone cleared in the run.**
   Harder content pays more: for example a boss area or zone 10 pays 2 KP,
-  and **quests pay even more**.
+  and **quests pay even more**. (Superseded by §29: bosses pay on first
+  defeat, on a per-zone curve.)
 - **Long-run overflow is a soft limit of about ×5**, reached at about
   **one day of idling**. **Once a day is the idle target.** Past that,
   returns are tiny but never zero, so leaving the game running for days
@@ -361,7 +362,7 @@ This replaces §18's "what short and long runs are for".
   / Hermit, Vanguard / Bulwark and Pathfinder / Collector.
 - **Renown**, including the name.
 - **KP per zone, paid for beating the zone boss.** Zones 1–9 pay 1 KP and
-  zone 10 pays ×2.
+  zone 10 pays ×2. (Superseded by §29's per-zone curve, 2026-12-14.)
 - **The overflow curve** as proposed: about ×4.8 at 24 h, plus a small
   tail.
 - The numbers themselves stay proposals until the sim checks them.
@@ -380,22 +381,13 @@ each with a push tree for short runs and a farm tree for long runs.
 The rejected options were themes by system (nobody specializes) and
 themes by abstract strategy (nothing visible in the game).
 
-**Short-run KP.** Each zone cleared this run pays 1 KP, zone 10 pays 2,
-and quests pay 3 or more.
+**Short-run KP** is superseded by §29: each boss pays on its first
+defeat, on a per-zone curve.
 
-- Everything is multiplied by **Renown**: **+20% compounding for each area
-  beyond area 23**, the end of run 1, so 1.2^(areas past 23). That makes
-  it the farthest-area reward from §19.
-- Renown is capped at area 50 (about ×137).
-- This replaces round 4's 2·1.6^(n−1). Staffy spot-checked the Renown
-  figures.
-
-| Retreat | Farthest area | Renown | KP this retreat | Cumulative |
-| ------- | ------------- | ------ | --------------- | ---------- |
-| 1       | 23            | ×1     | 4               | 4          |
-| 5       | 31            | ×4.3   | 26              | 62         |
-| 10      | 41            | ×27    | 213             | 594        |
-| 15      | 50            | ×137   | 1,511           | 4,655      |
+**Renown** multiplies short-run rewards by +20%, compounding, for each
+area beyond run 1's farthest, capped at area 50. Its figures were sized
+for an old layout where run 1 reached area 23, so the scaling pass
+resizes them.
 
 **Long-run overflow curve** (time idled at the cap, before any Hermit
 speedups):
@@ -407,16 +399,10 @@ speedups):
 Each further multiple takes about twice as long as the last. After a
 day it adds about +0.1 per day.
 
-**A week of each strategy**, starting at retreat 8:
-
-- The **short-run player**, doing 2 runs a day, earns about 13,600 KP and
-  reaches max level on day 4.
-- The **once-a-day idler** earns about 14,100 KP and farms gear every
-  night, but reaches max level only at the end of the week.
-- After the climb they earn about 6,000 vs 7,200 KP a day.
-- **Neither dominates.** Short runs give progress; idling gives gear.
-- Every pacing figure rests on round 6's guesses: run 1 reaches about
-  area 23, then about 2 new areas per retreat.
+**The goal**: neither short runs nor once-a-day idling dominates. Short
+runs give progress, and idling gives gear. (The week-long comparison
+that showed this rested on the old area-23 layout and was removed on
+2026-12-14; the scaling pass redoes it.)
 
 ### 23. Idle actions stall when EXP runs out (operator, 2026-12-12)
 
@@ -675,16 +661,18 @@ simulator ([0014](0014-balance-simulator.md)) to check run lengths across retrea
   pays on its first defeat, on a curve that rises to zone 10; Renown; the
   overflow curve). Still open: the per-zone numbers and the KP budget,
   sized with the simulator (§29).
-- **The global multiplier from all-time KP**: how big it is, and how it
-  stacks with achievements and the bestiary (0007). Three global
-  multipliers compound.
+- **The global multiplier from all-time KP**: how big it is. How it
+  stacks is settled (operator, 2026-12-14): it multiplies with the other
+  sources, bonuses inside each source add, and certain upgrades may
+  stack on top on purpose (0006 Open questions).
 - Resolved: the first retreat's stat target is the run's stat cap, 25
   (§26).
 - **The level curve**: how hard training stalls, and where adventure
   takes over. To be sized with the simulator ([0014](0014-balance-simulator.md)).
 - Resolved: OUTLINE vs now. OUTLINE is a snapshot (operator,
   2026-12-12); §24 moves active vs passive to the AP tree.
-- **Quest progress across retreats** (0008).
+- Resolved (operator, 2026-12-14): quest progress across retreats
+  follows adventure's rules in §2 (0008).
 - Resolved: big numbers. Plain doubles reach ≈1.8e308, and L20 costs
   about 1e57 (operator, 2026-12-12). The number notation setting shipped in 0.16.0.
 

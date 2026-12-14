@@ -1,6 +1,8 @@
 # 0006: Combat, AP and equipment
 
-- **Status**: Draft (structure settled 2026-12-13/14; numbers wait on the scaling session, Open questions)
+- **Status**: Draft. Design settled 2026-12-13/14, including the combat
+  model, offline rule and scaling directions (§8b, §9a); the numbers wait
+  on gamey-boi's scaling pass
 - **Date**: 2026-12-12
 - **Scope**: adventure manager, combat resolution, AP, equipment and drop
   tables (YAML), the stats manager (AP → stat EXP), save format (equipped
@@ -306,7 +308,7 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   (operator, 2026-12-12). That day's focus rule is replaced by the
   2026-12-13 focus page below.
 - **Enemies are a zone pool, weighted per area** (operator, 2026-12-13,
-  replacing round 6's fixed 3 enemies per area below). Each zone has a
+  replacing gamey-boi's earlier fixed 3 enemies per area). Each zone has a
   graded pool of enemies, weakest to strongest, and each area draws from
   it with its own spawn weights. Area 1 is mostly the weakest and
   second-weakest, with a low chance of the third. Area 2 shifts toward
@@ -322,7 +324,7 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   - **Open, for gamey-boi and the sim:** the weight table per area.
 - **5 areas per zone stays** (operator, 2026-12-13), 50 areas in all.
   The 5th area holds the zone boss. **The first zone-boss kill opens the
-  next zone** (operator, 2026-12-13, confirming round 6 below): the
+  next zone** (operator, 2026-12-13, confirming gamey-boi's earlier proposal): the
   previous zone must always be beaten once. A newly opened zone can still
   be too hard at first, so zones are gated by that kill and by
   difficulty.
@@ -360,7 +362,7 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   giving a map piece on its first clear. Special zones have 5 areas and a
   big area-5 boss, and follow the same set and boss rules.
 - **The Light Golem stays in Quest 1** (operator, 2026-12-13), as 0005 §5
-  and 0008 §1 have it. Adventure's final boss is someone else.
+  and 0008 §1 have it. Adventure's final boss is the Hydra (0005 §5).
 - **Focus page, per zone** (operator, 2026-12-13): **10 successful runs
   in each of the zone's 5 areas, 50 in all, unlock focus on the zone's
   first enemy**, on **its own focus training page**, an alternative to
@@ -375,37 +377,6 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     fit 0007's open stacking rule.
   - The threshold (10 per area) is data, tuned with the sim.
 - **Combat auto-resolves** (operator, 2026-12-13): see §9.
-- **Gamey-boi round 6 layout for 5 areas (not approved; its 3-enemy
-  areas and focus thresholds are superseded by the zone pool and the
-  focus page above):**
-  - **Areas 1–4** have 3 enemies each, and a mixed run is 12 random ones.
-  - **Area 5** has 2 enemies plus the zone boss, and its mixed run ends
-    with the boss. **The first zone-boss kill opens the next zone.**
-  - **A run counts once the 12 are cleared.**
-  - **Focus runs unlock at 25 completions each.** They are optional
-    farming, never needed to progress.
-  - **Pacing**, assuming about 2.5 s per fight:
-    - run 1 completes about 23 of the 50 areas, ending partway into
-      zone 5
-    - after that, about **2 areas per retreat**, reaching zone 10 around
-      retreat 15
-    - rewards grow **×1.6 per area**, about ×10 per zone
-  - **Bestiary:** 15 enemies per zone, 150 in all. To keep 0007's ~×5.7
-    cap, the bonus would drop from +2% to **+0.8% per record**.
-- **Gamey-boi round 5 proposal (not approved; the area count and thresholds
-  are superseded above):**
-  - **Layout:** 3 areas per zone, plus a fourth in zone 10 for the map
-    boss, 31 in all. Each area has 3 regular enemies and an **area
-    boss**. The zone boss is the last area's boss.
-  - **Run completion:** a run counts once its 12 enemies are cleared. The
-    boss is a bonus fight with an extra drop chance, and its **first kill
-    opens the next area**. Losing to the boss keeps the run's EXP. The
-    death penalty above applies only during the 12.
-  - **Focus thresholds:** 25 for the first focus unlock, then 10 for each
-    one after, because the unlocks reset every retreat. That's about 55
-    runs, roughly 40 minutes, per area.
-  - **Pacing:** run 1 reaches about zone 5 (15 areas). After that the
-    player gains about **one new area per retreat**.
 - **Once the boss can be focused, it respawns on a cooldown.** While it
   runs, the player can
   **wait on the boss** (idle) or **fight other enemies for EXP and drops**
@@ -421,10 +392,10 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - This keeps character EXP useful after the level cap, alongside Second
   Wind ([0012](0012-retreat-and-knowledge.md) §27), and fits the stall
   rule (0012 §23): with no EXP, the player can't set out.
-- **Scaling** (operator, 2026-12-13): the entry cost and the reward both
-  grow ×1.6 per area, like §8a's rewards (about ×10 per zone). **Each
-  zone gives more AP and EXP than the one before, and costs more**
-  (operator, 2026-12-13); the AP growth rate is for the sim.
+- **Scaling** (operator, 2026-12-13): **each zone gives more AP and EXP
+  than the one before, and costs more**, about ×10 per zone. The AP
+  growth rate is for the sim. (The first proposal, ×1.6 per area on its
+  own, fell behind income; the level scaling below closes the gap.)
 - **"Doesn't take too long"** (operator, 2026-12-13): an area at the edge of
   the player's strength, where each fight is a long back-and-forth, earns
   less or about breaks even. A cheaper, lower area cleared quickly, at 2–3
@@ -436,9 +407,15 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **Death forfeits the entry cost** (operator, 2026-12-13), along with
   the run's EXP and loot (§4, §8a). This makes picking an area you beat
   comfortably the clear best play.
-- **Open, for gamey-boi and the sim:**
-  - whether the reward counts toward the next character level, or only
-    toward purchases once the player is at the cap
+- **Level-scaled** (operator, 2026-12-14): the entry cost and the reward
+  are also multiplied by `powerMultiplier^(level−1)` (`balance.yaml`,
+  ×10 per character level), the same factor as click, idle and Research.
+  The zone's ×10 sits on top. This replaces the ×1.6-per-area curve
+  alone, which fell behind income (about 2 new areas per retreat against
+  ×10 per level). The per-area step inside a zone is for the sim.
+- **The payback is ordinary character EXP** (operator, 2026-12-14). It
+  counts toward the next level like clicks and Research, so there is no
+  second pool and no save change.
 
 ### 9. Combat and pacing
 
@@ -470,13 +447,73 @@ final):
 
 _Pending gamey-boi:_
 
-- the combat formula (damage, attack speed → ticks, defense mitigation)
+- the combat constants for §9a's model (damage, speed, mitigation)
 - the AP rate and what it buys
 - drop rates by enemy and boss
 - the item-level and jewelry curves
 - set bonuses
 - a time-to-zone pacing table for active, idle and mixed play under the
   0005 structure
+
+### 9a. Combat model, active layer, offline and preview (operator, 2026-12-14)
+
+Combat takes after Idling to Rule the Gods and NGU Idle, fully idle for
+now ([itrtg.md](../reference/itrtg.md), [ngu-idle.md](../reference/ngu-idle.md)).
+The goal is the basic workflow first, refined later.
+
+- **Fights resolve in rounds, ITRTG pet-dungeon style.** Each round
+  every combatant acts once, and speed adds a chance of a 2nd and then
+  3rd action, capped at 3. Agility gives speed, Strength attack,
+  Willpower defense and Endurance HP (§1). ITRTG's damage, (attack −
+  defense/2) × (1 − D/(D+200)), is the starting shape. Gamey-boi tunes
+  the constants, and the round structure makes a fight log easy to show.
+- **The later active layer is Unleash-style buffs**: a few timed buffs
+  on cooldowns (for example a heal, an attack boost, a second breath)
+  that extend or speed up a run when the player is active. An Auto
+  toggle casts them at a lower rate for idle players. **v1 ships fully
+  idle**, with only a buff hook in the combat round so the buffs drop in
+  later without reworking the loop.
+- **Three kinds of play** (operator, 2026-12-14): **active** is clicking
+  in Practice or interacting with adventure; **idle** is the game open
+  and left alone; **offline** is idle with the game closed. Runs
+  auto-repeat while idle at full rate; only offline is reduced.
+- **Offline adventure starts at nothing and is bought with upgrades**
+  (operator, 2026-12-14). At first, closing the game pauses adventure.
+  Upgrades then pay **a share of the online rewards** (for example 15%
+  or 25%) **for a capped time**, and later upgrades raise the share and
+  the time, **up to about 24 hours by the late game**. Quests follow the
+  same rule (0008). Which tree sells these upgrades, and their steps,
+  is a balancing call: **both AP and KP add to it**, for example part of
+  the duration from each (operator, 2026-12-14). Gamey-boi proposes the
+  split (Open questions).
+  - **Mechanism: expected value.** On load, the game estimates runs per
+    hour and the win rate from the same combat code, pays that share of
+    the average for the time allowed, and replays no fights. A likely
+    death stops the repeats, as it does online (§10).
+- **Each area shows a win-chance readout** (safe, risky or deadly, or a
+  percentage), from the combat code the simulator uses
+  ([0014](0014-balance-simulator.md)). It backs §8b's "farm what you beat
+  comfortably". ITRTG's full SIM button was set aside for now.
+- **Run length is fixed per zone in data**, 12 fights to start, and may
+  be rebalanced per zone later. It is never a player choice.
+- **Elements and alignments belong to magic enemies**, and their
+  weaknesses apply. Adventure shows only a glimpse of this, in its two
+  big bosses (the Yeti, frost, and the Hydra, fire; 0005 §5). **Their
+  attacks are Tome spells, but the player can't resist or counter magic
+  yet, so in adventure they play as a unique special-attack loadout.**
+  The player learns later that these are the spells in the Tomes.
+  **Elements and alignments start to matter in combat with quests**
+  (0008), and are designed there.
+- **Bosses pay a decaying compounding bonus**, after ITRTG's Ultimate
+  Beings: each kill multiplies a bonus, by less each time, down to a
+  small permanent × per kill. It is one more source under the stacking
+  rule (Open questions). **Gamey-boi decides what it multiplies**
+  (global, adventure only or something else), as a pacing lever, and the
+  sim sets its rates (operator, 2026-12-14).
+- **Fight view: the upgrade-details split again.** Standard play shows
+  HP bars only. On desktop, a details panel with a short fight log and
+  all combat stats stays open at the side, like the upgrade details. On
+  mobile it opens on demand.
 
 ### 10. Stat EXP, runs and stances (operator, 2026-12-14)
 
@@ -509,7 +546,8 @@ From the operator's answers to the adventure gap list (2026-12-14).
 - **The AP tree's active branch speeds up Practice clicking, and its
   passive branch speeds up Research** (0012 §24). Further upgrades speed
   up stat growth.
-- **In-run status**: fights done out of 12, and an HP bar.
+- **In-run status**: fights done out of 12, and an HP bar (details in
+  §9a's fight view).
 - **Number directions** (gamey-boi proposes, playtests decide):
   - damage formula and Agility → attack speed: gamey-boi's call, then
     playtested
@@ -536,22 +574,35 @@ pacing targets into tests.
 
 ## Open questions
 
-- The late-game cap raise: when it comes, and how big (double?).
+- The late-game cap raise: when it comes, and how big (double?). Decide
+  later (operator, 2026-12-14): not before Tome work starts, and probably
+  a late-game unlock of new power. Tying it to Tome tiers is a candidate.
 - Big numbers: decided (operator, 2026-12-12). Plain JS doubles: exact
   integers stop at 2^53 ≈ 9e15 (MDN `Number.MAX_SAFE_INTEGER`), but
   doubles keep about 15–16 significant digits up to ≈1.8e308
   (`Number.MAX_VALUE`), which covers L20 at about 1e57. Only display
   formats are needed: the number notation setting shipped in 0.16.0.
-- Retreat signal: players need a before/after preview of retreating.
-- **Scaling session** (operator, 2026-12-14: "glad to ideate on the
-  proper scaling"):
-  - entry cost and reward: §8b's ×1.6 per area can't keep up with ×10
-    income per level (gamey-boi); the operator wants it to keep feeling
-    like large numbers, maybe with more upgrades
-  - the stat power curve: exponential growth at higher stat levels,
-    perhaps unlocked by KP upgrades
-  - the big multipliers (bestiary, gear mastery, achievements, lifetime
-    KP) compound on purpose, to overcome the ×1000 cost per level
-    (`balance.yaml`); the exact rule is open (0007, 0012)
+- Retreat signal (operator, 2026-12-14): the Retreat page previews
+  **KP gained, the next run's level cap, and the new global multiplier**,
+  each as now → after (AD-style). Kept and lost items aren't listed.
+- **Scaling session**, directions settled (operator, 2026-12-14); the
+  numbers are for gamey-boi and the sim:
+  - entry cost and reward: level-scaled (§8b)
+  - **the stat power curve: linear at first, and a KP upgrade turns on
+    exponential growth**, ×(1+r) per stat level above a threshold. Early
+    combat stays readable, and retreats bring the spike. r and the
+    threshold are for the sim.
+  - **the big multipliers** (bestiary, gear mastery, achievements,
+    lifetime KP, the boss bonus) compound on purpose: **they are the
+    intended source of scaling against the ×1000 cost per level**
+    (`balance.yaml`), with adventure helping (operator, 2026-12-14).
+    Gamey-boi balances them together. **Bonuses add within one source, and the
+    sources multiply.** Certain upgrades may deliberately stack on top
+    within a group, for example a KP upgrade that fixes an extra ×
+    to some growth, as long as each one is sized so it can be balanced.
+- **Offline upgrades** (§9a): both AP and KP add to them (operator,
+  2026-12-14). Open: the split between the AP tree and the KP pages
+  (the Hermit page fits, 0012 §25), and the share and duration steps up
+  to about 24 hours.
 - **Adventure nav colours while adventure runs** (0003): the operator left
   them to fronty-boi and gamey-boi to propose.

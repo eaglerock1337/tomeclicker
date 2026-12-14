@@ -1,6 +1,7 @@
 # 0005: World and progression structure
 
-- **Status**: Draft
+- **Status**: Draft. Structure settled 2026-12-13/14 (zones, map, bosses
+  including the Yeti and Hydra); zone and area names are the operator's
 - **Date**: 2026-12-12
 - **Scope**: the shape of adventure and quests, their tone, and how the
   player reaches the Tomes. The mechanics live in
@@ -63,8 +64,9 @@ street. The only way to adventure is to leave the city, and the first leg
 is the subway. Operator's framing: "I thought this was going to be this
 epic thing, but I literally just am in the city."
 
-The STORY.md blurb "I head out, ready to fight with nothing but my bare
-hands" gets revised to fit. The operator owns the text.
+STORY.md is archival (operator, 2026-12-14), so its "bare hands" blurb
+stays as it is. The in-game text is written fresh, and the operator owns
+it.
 
 ### 3. Adventure zone ladder
 
@@ -77,7 +79,7 @@ hands" gets revised to fit. The operator owns the text.
 | 5   | The Mountains        | Turning point            | Special zone; first clear: map piece 1. Boss pencilled in: the Yeti |
 | 6–7 | _open_               | Serious, magical, snarky | Pair 3                                                              |
 | 8–9 | _open_               | Serious, magical, snarky | Pair 4                                                              |
-| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2                              |
+| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2. Boss: the Hydra             |
 
 **Zone layout: pairs and special zones** (operator, 2026-12-13):
 
@@ -112,8 +114,7 @@ structure inside an area is in 0006 §8a.
   for **beating zone 10 for the first time**. Zone 10's is the piece that
   "puts it all together". Completing the map unlocks quest mode.
 - **Quests are a new chapter within Act II** (operator, 2026-12-14): zone
-  10's final boss, still to be chosen (the Light Golem stays in Quest 1),
-  opens it. Act III begins only with the Light Golem (0008 §1a).
+  10's final boss, **the Hydra** (operator, 2026-12-14; §5), opens it. Act III begins only with the Light Golem (0008 §1a).
 - Zone 10 is deliberately hard. It needs **max character level** (OUTLINE's
   "level 20"), which needs several prestiges, and gear well into its
   mastery (0006, 0007). The player doesn't need every item mastered, but
@@ -161,6 +162,15 @@ later learn and use in their loadout.
     on an orb also multiply every spell made from it**, one more way for
     multipliers to compound. A glimpse of the Yeti can show it forming
     the orb before it throws.
+- **Zone 10's final boss: the Hydra** (operator, 2026-12-14). It is
+  Tome 36 (Great Fire Magic, tier 9), chapter 9, an `animate` spell, and
+  the fire twin of the Yeti, which is Tome 37 (Great Frost Magic)
+  chapter 9. So both map pieces come from a matched pair of Great-tome
+  creatures, and the golems stay for the quests.
+  - **Its moveset follows the Yeti's rule: the five attack spells of the
+    Tome of Fire Magic, Tome 9** (ch. 3–7: Fire Hand, Fire Ball, Fire
+    Burst, Fire Schrapnel, Blaze), covering melee, short, long and area
+    range.
 - Glimpses grow more frequent along the way: from a rare background event
   in adventure, to a bestiary entry ("Unidentified. Possibly a
   hallucination."), to open magic in Quest 1.
@@ -196,10 +206,9 @@ later learn and use in their loadout.
 - **Zone and area themes**: adventure zones 6–10, and the 5 areas inside
   each of the 10 zones (for example the Subway's 5 areas, all in its
   theme). The operator will name them in a later session (2026-12-13).
-- **Is the apartment home?** This decides what "retreat home" means, and its
-  tie to the amnesia arc.
-- **STORY.md text** to bring in line (the operator's): the "bare hands"
-  opening, "the cave riddled with magical creatures", the two-piece map
-  (STORY.md still says only "a cryptic map") and the zone 5 Yeti fight.
+- Resolved (operator, 2026-12-14): **the apartment is home.** "Retreat
+  home" means returning to the apartment.
+- Resolved (operator, 2026-12-14): **STORY.md is archival**, so it isn't
+  brought in line with these docs.
 - Resolved (operator, 2026-12-14): **text drafting**. Zones 1–2 ship with
   placeholders that are easy for the operator to fill in.

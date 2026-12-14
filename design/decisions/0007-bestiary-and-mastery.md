@@ -1,6 +1,7 @@
 # 0007: Bestiary and mastery
 
-- **Status**: Draft
+- **Status**: Draft. Scope and stacking settled 2026-12-14 (adventure-only
+  bonus, quests share it); numbers wait on the scaling pass
 - **Date**: 2026-12-12
 - **Scope**: a new Bestiary view (its own tab), enemy text in YAML, defeat
   counts and mastery state in the save, the bonus calculation
@@ -125,9 +126,12 @@ quests. Records unlock in tiers by defeat count:
 
 - Resolved: thresholds start at gamey-boi's rank values (§3; operator,
   2026-12-14).
-- Should the bonus be scoped to adventure or global? The operator defers to
-  the pacing analysis.
-- How do zone completion, gear mastery and achievements stack? They
-  compound on purpose (operator, 2026-12-14); the exact rule is for the
-  scaling session (0006 Open questions).
-- Do quest zones share the bestiary's bonus, or have their own?
+- Resolved (operator, 2026-12-14): **the bonus is scoped to adventure**
+  (combat, drops, AP), not global. It can't make early zones the best EXP
+  farm for the whole game, and it stays out of the global multipliers.
+- Resolved (operator, 2026-12-14): stacking. Bonuses add within one
+  source and the sources multiply, with deliberate exceptions such as a
+  KP upgrade that adds an extra × (0006 Open questions).
+- Resolved (operator, 2026-12-14): **quest creatures add records to the
+  same bestiary bonus**, so collecting stays one system and the cap grows
+  with each quest (0008).

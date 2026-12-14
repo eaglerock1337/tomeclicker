@@ -5,17 +5,17 @@ doc that holds the detail; this page stays short.
 
 ## Where things live
 
-| File                                     | What it is                                                                       |
-| ---------------------------------------- | -------------------------------------------------------------------------------- |
-| [OUTLINE.md](OUTLINE.md)                 | The operator's original ideas. Historical; design docs win.                      |
-| [STORY.md](STORY.md)                     | The story and lore (the operator's).                                             |
-| [decisions/](decisions/README.md)        | Design docs, one per mechanic or technical decision, with all the detail.        |
-| [reference/](reference/README.md)        | Notes on prior art (Antimatter Dimensions, Grimoire, NGU Idle, Progress Knight). |
-| [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) | The save format and the workarounds waiting for the next migration.              |
-| `tomes*.yaml`, `tiers*.yaml`             | The operator's Tomes of Magic and tier data.                                     |
-| [archive/](archive/README.md)            | Pre-2026 design material, for history only.                                      |
-| [../AGENTS.md](../AGENTS.md)             | Stack, commands and hard rules for anyone working on the code.                   |
-| [../DEPLOYMENT.md](../DEPLOYMENT.md)     | How the preview and production sites are built and deployed.                     |
+| File                                     | What it is                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| [OUTLINE.md](OUTLINE.md)                 | The operator's original ideas. Historical; design docs win.               |
+| [STORY.md](STORY.md)                     | The original story and lore (the operator's). Archival.                   |
+| [decisions/](decisions/README.md)        | Design docs, one per mechanic or technical decision, with all the detail. |
+| [reference/](reference/README.md)        | Notes on prior art (Antimatter Dimensions, NGU Idle, ITRTG and others).   |
+| [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) | The save format and the workarounds waiting for the next migration.       |
+| `tomes*.yaml`, `tiers*.yaml`             | The operator's Tomes of Magic and tier data.                              |
+| [archive/](archive/README.md)            | Pre-2026 design material, for history only.                               |
+| [../AGENTS.md](../AGENTS.md)             | Stack, commands and hard rules for anyone working on the code.            |
+| [../DEPLOYMENT.md](../DEPLOYMENT.md)     | How the preview and production sites are built and deployed.              |
 
 ## 1. Foundations ✅ Done (0.10.0)
 
@@ -73,59 +73,62 @@ The first run, from the first click to being ready for the first retreat.
 - **Meditation unlock**: the dev-only unlock is removed, ahead of its redesign
   ([0013](decisions/0013-meditation.md)).
 
-## 3. Adventure 📝 Designing
+## 3. Adventure 📝 Designed, numbers next
 
 Zones, combat, gear and adventure points, which carry the player from level 5
-to the first retreat. Adventure starts at about 2.5× the stat EXP rate of
-maxed studying (0012 §26).
+to the first retreat and on to the Tomes. The design was settled with the
+operator on 2026-12-13/14; the numbers come next, then the build. Combat
+takes after Idling to Rule the Gods and NGU Idle
+([reference](reference/README.md)).
 
-Settled (operator, 2026-12-13):
+- **World** ([0005](decisions/0005-adventure-mode.md)): 10 zones of 5
+  areas, in two pairs, the turning-point zone 5, two more pairs and the
+  final zone 10. The apartment is home.
+- **Bosses**: each zone has a zone boss and a roaming boss. Zone 5's Yeti
+  and zone 10's Hydra are Great-tome creatures that fight with Tome
+  spells, and each gives a piece of the map (0005 §3–5).
+- **Combat** ([0006](decisions/0006-combat-ap-equipment.md) §9a):
+  auto-resolved rounds, ITRTG-style, with stances and range-based
+  movesets. Fully idle in v1, with a hook for later Unleash-style buffs.
+  Each area shows a win chance, and the fight log sits in a details panel.
+- **Runs** (0006 §8a, §10): 12 fights that auto-repeat, ending in a
+  treasure chest. Death loses the run's AP and loot but keeps its stat
+  EXP. Focus runs farm a single enemy.
+- **Rewards**: stat EXP straight from kills, character EXP paid back on
+  a level-scaled curve (0006 §8b), and KP from each boss's first defeat
+  ([0012](decisions/0012-retreat-and-knowledge.md) §29).
+- **Gear**: each zone is a gear set, with jewelry from its bosses (0006
+  §4, §8a).
+- **Bestiary** ([0007](decisions/0007-bestiary-and-mastery.md)):
+  Pokédex-numbered, #001–#070, with an adventure-only bonus.
+- **Scaling**: compounding multipliers are the intended answer to the
+  ×1000 cost per level. They add within a source and multiply across
+  sources, and stats grow linearly until a KP upgrade makes them
+  exponential (0006 Open questions).
+- **Active, idle and offline** (0006 §9a): runs repeat at full rate
+  while the game is open. Offline (the game closed) pays nothing at
+  first; AP and KP upgrades buy a share of the rewards for a growing
+  time, up to about 24 hours.
+- **Quests** ([0008](decisions/0008-quests.md)): a new chapter of Act II,
+  opened by the Hydra. Quest 1 ends at the Light Golem with the first
+  Tomes, which starts Act III; later quests are radiant.
 
-- **World**: 10 zones of 5 areas. Two pairs, zone 5 as the turning point,
-  two more pairs, zone 10 final. The tone turns at zone 5, and the
-  two-piece map comes from the first clears of zones 5 and 10
-  ([0005](decisions/0005-adventure-mode.md)).
-- **Gear**: each zone is a gear set. Its 5 regular enemies each carry a hand
-  item and an armor piece. The zone boss and roaming boss drop 3 jewelry pieces
-  between them ([0006](decisions/0006-combat-ap-equipment.md) §4, §8a).
-- **Combat**: auto-resolved, with range-based movesets (0006 §9).
-- **Runs**: an end-of-run treasure chest; dying loses everything from the
-  run. Focus runs farm one enemy (0006 §4, §8a).
-- **Bestiary**: Pokédex-numbered, #001–#070 for adventure
-  ([0007](decisions/0007-bestiary-and-mastery.md) §1).
+Next:
 
-Settled (operator, 2026-12-14), from the gap list:
-
-- **Run 1** gets through zone 1 and partway into zone 2.
-- **Stat EXP** comes straight from kills; each zone favours one or two
-  stats, and zones 5 and 10 give all four (0006 §10).
-- **Death** keeps the run's stat EXP, loses its AP, and sends the idle
-  slot back to Research (0006 §8a).
-- **KP**: each boss pays on its first defeat, 1 KP in zone 1 and scaling
-  up to the most in zone 10; numbers from playtesting (0012 §29).
-- **Acts**: quests are a new chapter of Act II, opened by zone 10's final
-  boss (still to be chosen). Act III starts with Quest 1's Light Golem
-  (0008 §1a).
-
-- [ ] Scaling session: entry cost and reward, the stat power curve, and how
-      the big multipliers compound (0006 Open questions)
-- [ ] Name the zones and each zone's 5 areas (the operator's; zones 6–10
-      still unnamed)
-- [ ] Bring STORY.md in line with the adventure docs, and decide whether
-      the apartment is home (the operator's; 0005 Open questions)
-- [ ] Adventure nav colours while a run is going (fronty-boi and gamey-boi
-      to propose; [0003](decisions/0003-ui-cue-vocabulary.md), 0006 Open
-      questions)
+- [ ] **Scaling pass** (gamey-boi and the sim, its own ticket): combat
+      constants, per-zone EXP/AP/cost steps, spawn weights, drop and boss
+      rates, focus thresholds, the boss KP curve, the decaying boss bonus,
+      offline steps, and the stretch from level 5 to the first retreat
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
-- [ ] Numbers from gamey-boi and the sim: combat formula, spawn weights per
-      area, drop and boss rates, focus thresholds, per-zone EXP/AP/cost
-      scaling, and the per-zone boss KP curve
-      ([0012](decisions/0012-retreat-and-knowledge.md) §29)
-- [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
-- [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))
-- [ ] Quests ([0008](decisions/0008-quests.md))
-- [ ] Simulator past level 5, to size the stretch to the first retreat with
-      adventure's AP rate and Second Wind
+- [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
+      Rollout)
+- [ ] Bestiary tab and mastery (0007)
+- [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
+- [ ] The map and Quest 1, once retreats exist (0008)
+- [ ] Adventure nav colours while a run is going (fronty-boi and gamey-boi
+      to propose; [0003](decisions/0003-ui-cue-vocabulary.md))
+- [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest
+      1's zones
 
 ## 4. Retreat and beyond 📝 Designing
 
@@ -165,7 +168,8 @@ Ideas without a design doc yet.
 - Tomes and tiers as game data (Act III)
 - The big "dream" reset, where even the story restarts (Act IV,
   [0004](decisions/0004-notes-page.md) acts; 0012 §28's all-time scope)
-- Offline progress: the meditation redesign leaves it to its own decision
-  ([0013](decisions/0013-meditation.md))
+- Offline progress outside adventure: the meditation redesign leaves it
+  to its own decision ([0013](decisions/0013-meditation.md)); adventure
+  and quests have theirs (0006 §9a)
 - Cloud saves
 - HLC mk3: a GitHub App instead of the expiring deploy token

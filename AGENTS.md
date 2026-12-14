@@ -2,7 +2,7 @@
 
 Canonical context for any AI agent (Claude Code, Codex, …) working in this repo.
 Status and goals: [design/ROADMAP.md](design/ROADMAP.md). Game vision:
-[design/OUTLINE.md](design/OUTLINE.md). Story: [design/STORY.md](design/STORY.md).
+[design/OUTLINE.md](design/OUTLINE.md). Story (archival): [design/STORY.md](design/STORY.md).
 
 ## What this is
 
