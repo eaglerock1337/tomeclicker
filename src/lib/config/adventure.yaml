@@ -44,3 +44,19 @@ estimate:
   # PLACEHOLDER: Monte Carlo runs behind the win-rate readout and offline EV
   # (0006 §9a). More runs, less noise, more CPU.
   runs: 500
+
+# Run time (0006 §11: "Run time follows from attack, attack speed, enemy HP
+# and travel"; Agility shortens travel). Read by src/lib/adventure/time.ts.
+# PLACEHOLDER: every number in this block is invented for the scaling pass
+# to replace; see 0006 §11 for the targets (about 3-5 min for a 12-fight run
+# at the start of zone 1, falling to about 1 min).
+#
+# run seconds = travel + rounds × secondsPerRound + fights fought × secondsPerFight
+# travel      = max(minSeconds, baseSeconds × agilityHalvesAt / (agilityHalvesAt + Agility))
+time:
+  travel:
+    baseSeconds: 120 # PLACEHOLDER: travel at Agility 0
+    agilityHalvesAt: 10 # PLACEHOLDER: the Agility level that halves travel
+    minSeconds: 10 # PLACEHOLDER: travel never drops below this
+  secondsPerRound: 1.5 # PLACEHOLDER: one combat round on screen
+  secondsPerFight: 2 # PLACEHOLDER: overhead per fight (enemy walks in)

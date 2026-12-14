@@ -1,0 +1,156 @@
+# Adventure sim scenario (design 0014; tuning input for 0006 §11's scaling pass).
+# Validated by src/lib/sim/adventure/scenario.ts; run with `npm run sim`.
+#
+# NOT game content. Zones, areas and enemies are placeholder ids with basic
+# stat blocks (0006 §11) so the sim has something to fight; names, lore,
+# spawn tables and drops are the operator's (0006 §8a, §10). The combat,
+# run-time and reward rules come from the game code and adventure.yaml.
+#
+# PLACEHOLDER: every number below is invented to make the harness run. None is
+# tuned or proposed; gamey-boi's scaling pass replaces them.
+
+# One seed for every number the sim prints
+seed: 1
+# Fixed character level: sets the stat cap (5 × level, 0006 §1); 5 is run 1's cap
+characterLevel: 5
+
+rules:
+  areaUnlockCompletions: 10 # (doc) 0006 §8a: 10 completions open the next area
+
+# Per-area table: Monte Carlo runs per profile × area cell
+table:
+  runs: 400
+
+# Greedy progression from the adventure unlock
+progression:
+  startProfiles: [unlock]
+  winRateThreshold: 0.8 # farm the deepest area won at least this often
+  runsPerDecision: 5 # real runs between decisions (sooner if a stat levels)
+  estimateRuns: 200 # Monte Carlo runs behind each win rate the policy reads
+  maxHours: 8
+
+# Player stat profiles (stat levels). `unlock` is every physical stat at 5,
+# the adventure unlock (balance.yaml adventureRequirement).
+profiles:
+  - id: unlock
+    stats: { strength: 5, agility: 5, willpower: 5, endurance: 5 }
+  - id: mid
+    stats: { strength: 15, agility: 15, willpower: 15, endurance: 15 }
+  - id: capped
+    stats: { strength: 25, agility: 25, willpower: 25, endurance: 25 }
+
+# Each zone: a graded enemy pool (weakest first), a boss that ends area 5's
+# run, and 5 areas. An area's spawns are enemy id → weight. An enemy's
+# rewards.statExp is per kill, split evenly over the area's favouredStats
+# (areas 1-4: one or two stats; area 5: all four, 0006 §10). charExp and AP
+# are paid only on a won run; entryCharExp is lost on a death (0006 §8b).
+zones:
+  - id: zone-1
+    enemies:
+      enemy-1:
+        maxHp: 8
+        attack: 4
+        defense: 1
+        speed: 2
+        rewards: { statExp: 100, charExp: 100, ap: 1 }
+      enemy-2:
+        maxHp: 12
+        attack: 5
+        defense: 2
+        speed: 3
+        rewards: { statExp: 150, charExp: 150, ap: 1 }
+      enemy-3:
+        maxHp: 18
+        attack: 7
+        defense: 3
+        speed: 4
+        rewards: { statExp: 220, charExp: 220, ap: 2 }
+      enemy-4:
+        maxHp: 26
+        attack: 9
+        defense: 5
+        speed: 5
+        rewards: { statExp: 330, charExp: 330, ap: 2 }
+      enemy-5:
+        maxHp: 36
+        attack: 12
+        defense: 7
+        speed: 6
+        rewards: { statExp: 500, charExp: 500, ap: 3 }
+    boss:
+      maxHp: 120
+      attack: 16
+      defense: 10
+      speed: 8
+      rewards: { statExp: 2000, charExp: 2000, ap: 20 }
+    areas:
+      - id: area-1
+        favouredStats: [strength, endurance]
+        spawns: { enemy-1: 60, enemy-2: 30, enemy-3: 10 }
+      - id: area-2
+        favouredStats: [agility, willpower]
+        spawns: { enemy-1: 20, enemy-2: 50, enemy-3: 30 }
+      - id: area-3
+        favouredStats: [endurance, willpower]
+        spawns: { enemy-2: 20, enemy-3: 50, enemy-4: 30 }
+      - id: area-4
+        favouredStats: [strength, agility]
+        spawns: { enemy-3: 20, enemy-4: 50, enemy-5: 30 }
+      - id: area-5
+        favouredStats: [strength, agility, willpower, endurance]
+        spawns: { enemy-3: 10, enemy-4: 40, enemy-5: 50 }
+
+  - id: zone-2
+    enemies:
+      enemy-1:
+        maxHp: 80
+        attack: 30
+        defense: 15
+        speed: 15
+        rewards: { statExp: 1000, charExp: 1000, ap: 5 }
+      enemy-2:
+        maxHp: 110
+        attack: 36
+        defense: 18
+        speed: 18
+        rewards: { statExp: 1500, charExp: 1500, ap: 6 }
+      enemy-3:
+        maxHp: 150
+        attack: 42
+        defense: 22
+        speed: 21
+        rewards: { statExp: 2200, charExp: 2200, ap: 8 }
+      enemy-4:
+        maxHp: 200
+        attack: 50
+        defense: 27
+        speed: 25
+        rewards: { statExp: 3300, charExp: 3300, ap: 10 }
+      enemy-5:
+        maxHp: 270
+        attack: 60
+        defense: 33
+        speed: 30
+        rewards: { statExp: 5000, charExp: 5000, ap: 13 }
+    boss:
+      maxHp: 900
+      attack: 80
+      defense: 45
+      speed: 40
+      rewards: { statExp: 20000, charExp: 20000, ap: 100 }
+    areas:
+      - id: area-1
+        favouredStats: [endurance]
+        spawns: { enemy-1: 60, enemy-2: 30, enemy-3: 10 }
+      - id: area-2
+        favouredStats: [willpower]
+        spawns: { enemy-1: 20, enemy-2: 50, enemy-3: 30 }
+      - id: area-3
+        favouredStats: [strength, agility]
+        spawns: { enemy-2: 20, enemy-3: 50, enemy-4: 30 }
+      - id: area-4
+        favouredStats: [willpower, endurance]
+        spawns: { enemy-3: 20, enemy-4: 50, enemy-5: 30 }
+      - id: area-5
+        favouredStats: [strength, agility, willpower, endurance]
+        spawns: { enemy-3: 10, enemy-4: 40, enemy-5: 50 }
