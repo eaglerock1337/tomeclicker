@@ -300,14 +300,13 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   zone gets much faster.
 - **Dying loses the EXP of the current 12-enemy run**, not just the
   current fight. The player also loses the run's loot (§4) and its AP,
-  but keeps the stat EXP from each creature already beaten that run. The
-  idle slot then **goes back to Research** (operator, 2026-12-14,
-  replacing "random training in the previous zone").
-  **Reopened (operator, 2026-12-14):** what a death does to the idle slot
-  is open again; adventure may simply stop. v1 keeps "back to Research"
-  in one place, so it is a one-line change when he decides. **There will
-  likely be more than one idle slot later**, so adventure must not
-  assume it owns the only one.
+  but keeps the stat EXP from each creature already beaten that run. A
+  death **just stops the run** and nothing takes the idle slot: the
+  player is idle and must pick an area or a Library action again
+  (operator, 2026-12-14, replacing "back to Research" and, before it,
+  "random training in the previous zone"). An unaffordable entry still
+  hands the slot back to Research. **There will likely be more than one
+  idle slot later**, so adventure must not assume it owns the only one.
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.

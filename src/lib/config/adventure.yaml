@@ -48,6 +48,10 @@ estimate:
   # PLACEHOLDER: Monte Carlo runs behind the win-rate readout and offline EV
   # (0006 §9a). More runs, less noise, more CPU.
   runs: 500
+  # PLACEHOLDER: runs behind the per-area win-chance readout, which the view
+  # reads every tick and which is memoized per area and combat block. Fewer
+  # than `runs` keeps a ten-area list cheap; 100 runs is about +-5 points.
+  winChanceRuns: 100
 
 # Run time (0006 §11: "Run time follows from attack, attack speed, enemy HP
 # and travel"; Agility shortens travel). Read by src/lib/adventure/time.ts.

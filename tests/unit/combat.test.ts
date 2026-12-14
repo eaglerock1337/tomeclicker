@@ -42,7 +42,7 @@ describe('adventure config (0006 §9a)', () => {
 				roundCap: 50
 			},
 			run: { fights: 12 },
-			estimate: { runs: 500 },
+			estimate: { runs: 500, winChanceRuns: 100 },
 			time: {
 				travel: { baseSeconds: 45, maxSpeedRatio: 3 },
 				secondsPerRound: 2.5,

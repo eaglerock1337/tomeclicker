@@ -307,7 +307,7 @@ export class Game {
 	 * @returns false if the area is locked or its entry cost unaffordable
 	 */
 	startAdventure(areaKey: string): boolean {
-		if (!this.adventureModeUnlocked || !this.adventureManager.canStart(areaKey)) return false;
+		if (!this.canStartAdventure(areaKey)) return false;
 		for (const [id, action] of Object.entries(this.studyingActions)) {
 			if (action.isActive) this.idleActionManager.stopIdleAction('studying', id);
 		}
@@ -316,19 +316,26 @@ export class Game {
 		return this.adventureManager.start(areaKey);
 	}
 
+	/** Whether startAdventure(areaKey) would succeed now: mode unlocked, area open, entry affordable */
+	canStartAdventure(areaKey: string): boolean {
+		return this.adventureModeUnlocked && this.adventureManager.canStart(areaKey);
+	}
+
 	/** Stops adventure runs; the run in progress is abandoned with its entry cost */
 	stopAdventure(): void {
 		this.adventureManager.stop();
 	}
 
 	/**
-	 * Runs stopped repeating on their own: the idle slot goes back to Research
-	 * (0006 §8a). The operator may change a death to just stop (reopened
-	 * 2026-12-14); this is the one place to do it.
+	 * Runs stopped repeating on their own. A death just stops: nothing takes
+	 * the idle slot, and the player picks an area or a Library action again
+	 * (operator, 2026-12-14, 0006 §8a). An unaffordable entry hands the slot
+	 * back to Research. `adventureStop` says why, for the view.
 	 */
 	private onAdventureStopped(reason: AdventureStopReason): void {
 		this.adventureStop = reason;
-		this.idleActionManager.startIdleAction('studying', 'study-research');
+		if (reason === 'unaffordable')
+			this.idleActionManager.startIdleAction('studying', 'study-research');
 	}
 
 	/** Plays adventure for the real time since the last tick, capped (no offline in v1, 0006 §9a) */

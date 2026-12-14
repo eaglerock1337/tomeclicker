@@ -18,8 +18,10 @@ import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { ZonesConfig } from '#lib/config/zones.ts';
 import {
 	combatantFromStats,
+	expectedRun,
 	resolveRun,
 	type Combatant,
+	type LogEntry,
 	type PhysicalStats,
 	type RunResult
 } from '#lib/adventure/combat.ts';
@@ -106,6 +108,20 @@ export interface RunStatus {
 	maxHp: number;
 }
 
+/** One finished fight of the run in progress, for the fight log. */
+export interface RunLogFight {
+	/** Position in the run, from 0 */
+	index: number;
+	enemy: AreaEnemy;
+	/** 'none' when the round cap ended it (counts as a death for the run) */
+	winner: 'player' | 'enemy' | 'none';
+	rounds: number;
+	/** Player HP after the fight */
+	hp: number;
+	/** The action by action record: who hit, for how much, the target's HP after */
+	log: readonly LogEntry[];
+}
+
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
@@ -113,6 +129,8 @@ export class AdventureManager {
 	private active: ActiveRun | null = null;
 	/** A saved run in an area this build doesn't know: kept and written back untouched */
 	private unknownRun: SavedRun | null = null;
+	/** Win chance per area, kept while the player's combat block is unchanged */
+	private readonly winChances = new Map<string, { player: string; chance: number }>();
 
 	constructor(
 		private readonly world: ZonesConfig,
@@ -234,6 +252,52 @@ export class AdventureManager {
 			hp: last ? last.playerHp : run.saved.player.maxHp,
 			maxHp: run.saved.player.maxHp
 		};
+	}
+
+	/**
+	 * The fights of the run in progress that have finished, oldest first; empty
+	 * with no run. Only fights whose end time has passed, so a view never
+	 * shows the outcome of the fight still being played.
+	 */
+	getRunLog(): RunLogFight[] {
+		const run = this.active;
+		if (!run) return [];
+		const done = run.fightEnds.filter((end) => end <= run.saved.elapsedSeconds).length;
+		return run.result.fights.slice(0, done).map((fight, index) => ({
+			index,
+			enemy: run.enemies[index],
+			winner: fight.winner,
+			rounds: fight.rounds,
+			hp: fight.playerHp,
+			log: fight.log
+		}));
+	}
+
+	/**
+	 * Chance (0 to 1) that a run here is won with the player's current stats:
+	 * a seeded Monte Carlo of adventure.estimate.winChanceRuns runs from the
+	 * same combat code the simulator uses (0006 §9a). Memoized per area on the
+	 * player's combat block, so a view may call it every tick and it only
+	 * recomputes after a stat changes. 0 for an unknown area.
+	 */
+	getWinChance(key: string): number {
+		const area = this.byKey.get(key);
+		if (!area) return 0;
+		const player = combatantFromStats(this.deps.getStats(), this.adventure.combat);
+		const id = JSON.stringify(player);
+		const cached = this.winChances.get(key);
+		if (cached?.player === id) return cached.chance;
+		// A fixed seed per area keeps the readout steady between recomputes
+		const seed = this.areas.indexOf(area) + 1;
+		const { winRate } = expectedRun(
+			player,
+			areaLineup(area, this.adventure.run.fights),
+			seed,
+			this.adventure,
+			this.adventure.estimate.winChanceRuns
+		);
+		this.winChances.set(key, { player: id, chance: winRate });
+		return winRate;
 	}
 
 	/**

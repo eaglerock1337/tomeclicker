@@ -32,7 +32,7 @@ export interface AdventureEstimate extends RunEstimate, RunTime {
 	/**
 	 * Payout per hour of repeated runs: mean per run × runs per hour, the
 	 * long-run rate (total paid / total time). Ignores what happens after a
-	 * death (0006 §8a sends the idle slot back to Research).
+	 * death (0006 §8a: a death stops the run).
 	 */
 	perHour: RunRewards;
 }
