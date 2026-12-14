@@ -6,6 +6,16 @@ in the operator's answers to round 1 (0006 §12, 0012 §29). It covers
 zones 1–2 in full, plus a curve sketch for zones 3–10. Every number here
 is a proposal. Nothing in it is accepted.
 
+> **Superseded in part, 2026-12-14 (after round 2).** The operator
+> refined Concentration in 0006 §12: press-and-hold (5 clicks/s) is the
+> baseline active boost (about ×1.2, up to about ×1.5), and **tapping
+> faster than the hold rate gives more**, with upgrades raising that
+> ceiling. §8's cap at the hold rate no longer holds. Idle stays the
+> primary way to play, and this round's pacing (the zone 1 boss on run 1)
+> stands for now. **Next:** buildy-boi's sim check (§16), then a round 3
+> that resizes Concentration so holding alone gets a very active player
+> to about 1 h.
+
 **Settled by the operator since round 1** (0006 §12, 0012 §29), and used
 throughout: Concentration is the active lever (§8); Discipline multiplies
 the character-EXP payback and the entry cost scales with it (§4.1); the
