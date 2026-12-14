@@ -27,7 +27,11 @@ export function areaTable(scenario: Scenario, adventure: AdventureConfig): AreaR
 				areaLineup(area, adventure.run.fights),
 				scenario.seed,
 				adventure,
-				{ runs: scenario.table.runs, entryCharExp: area.entryCharExp }
+				{
+					runs: scenario.table.runs,
+					entryCharExp: area.entryCharExp,
+					meanEnemySpeed: area.meanEnemySpeed
+				}
 			);
 			return {
 				profile: profile.id,

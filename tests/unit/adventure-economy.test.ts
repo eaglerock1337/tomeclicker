@@ -8,7 +8,12 @@ import {
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import { addRewards, emptyRewards, runRewards, type Enemy } from '#lib/adventure/rewards.ts';
 import { drawLineup, pickWeighted } from '#lib/adventure/spawns.ts';
-import { runSeconds, runTimeFromEstimate, travelSeconds } from '#lib/adventure/time.ts';
+import {
+	meanEnemySpeed,
+	runSeconds,
+	runTimeFromEstimate,
+	travelSeconds
+} from '#lib/adventure/time.ts';
 import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
@@ -47,25 +52,49 @@ describe('run time (0006 §11)', () => {
 		expect(() => loadAdventureFromData(extra)).toThrow(/invalid adventure configuration/);
 	});
 
-	it('travel is the base at Agility 0, halves at agilityHalvesAt, and keeps falling', () => {
-		const t = time.travel;
-		expect(travelSeconds(0, time)).toBe(Math.max(t.minSeconds, t.baseSeconds));
-		expect(travelSeconds(t.agilityHalvesAt, time)).toBeCloseTo(
-			Math.max(t.minSeconds, t.baseSeconds / 2),
-			10
+	it('travel is base / clamp(player speed / area mean enemy speed, 1, maxSpeedRatio)', () => {
+		const { baseSeconds, maxSpeedRatio } = time.travel;
+		const at = (player: number, enemyMean: number) => travelSeconds({ player, enemyMean }, time);
+		// Equal or slower than the area: no saving
+		expect(at(10, 10)).toBe(baseSeconds);
+		expect(at(2, 10)).toBe(baseSeconds);
+		// Twice the area's speed halves the trip
+		expect(at(20, 10)).toBeCloseTo(baseSeconds / 2, 12);
+		// Past maxSpeedRatio nothing more is saved
+		expect(at(30, 10)).toBeCloseTo(baseSeconds / maxSpeedRatio, 12);
+		expect(at(1e9, 10)).toBeCloseTo(baseSeconds / maxSpeedRatio, 12);
+	});
+
+	it('travel is scale-free and guards zero and negative speeds', () => {
+		const { baseSeconds, maxSpeedRatio } = time.travel;
+		expect(travelSeconds({ player: 250, enemyMean: 100 }, time)).toBeCloseTo(
+			travelSeconds({ player: 2.5, enemyMean: 1 }, time),
+			12
 		);
-		expect(travelSeconds(20, time)).toBeLessThan(travelSeconds(10, time));
+		// A zero-speed area counts as the largest ratio; a zero or negative player as 1
+		expect(travelSeconds({ player: 5, enemyMean: 0 }, time)).toBeCloseTo(
+			baseSeconds / maxSpeedRatio,
+			12
+		);
+		expect(travelSeconds({ player: 0, enemyMean: 0 }, time)).toBe(baseSeconds);
+		expect(travelSeconds({ player: -5, enemyMean: 10 }, time)).toBe(baseSeconds);
 	});
 
-	it('travel never drops below minSeconds, and negative Agility counts as 0', () => {
-		expect(travelSeconds(1e9, time)).toBe(time.travel.minSeconds);
-		expect(travelSeconds(-5, time)).toBe(travelSeconds(0, time));
+	it('meanEnemySpeed is the spawn-weighted mean', () => {
+		const spawns = [
+			{ value: { speed: 2 }, weight: 1 },
+			{ value: { speed: 6 }, weight: 3 }
+		];
+		// (1 × 2 + 3 × 6) / 4
+		expect(meanEnemySpeed(spawns)).toBe(5);
+		expect(() => meanEnemySpeed([{ value: { speed: 2 }, weight: 0 }])).toThrow(RangeError);
 	});
 
-	it('a run is travel + rounds × secondsPerRound + fights × secondsPerFight', () => {
-		const s = runSeconds({ rounds: 30, fightsFought: 12 }, 5, time);
+	it('a run is travel + rounds × secondsPerRound + fights × secondsBetweenFights', () => {
+		const speeds = { player: 5, enemyMean: 4 };
+		const s = runSeconds({ rounds: 30, fightsFought: 12 }, speeds, time);
 		expect(s).toBeCloseTo(
-			travelSeconds(5, time) + 30 * time.secondsPerRound + 12 * time.secondsPerFight,
+			travelSeconds(speeds, time) + 30 * time.secondsPerRound + 12 * time.secondsBetweenFights,
 			10
 		);
 	});
@@ -73,10 +102,11 @@ describe('run time (0006 §11)', () => {
 	it('mean time counts the fatal fight of lost runs, and runs/hour is its inverse', () => {
 		// Half the runs won all 12; half died in their 5th fight (4 won)
 		const estimate = { meanRounds: 20, winRate: 0.5, meanFightsWon: (12 + 4) / 2 };
-		const t = runTimeFromEstimate(estimate, 5, time);
+		const speeds = { player: 5, enemyMean: 4 };
+		const t = runTimeFromEstimate(estimate, speeds, time);
 		const expected =
-			(runSeconds({ rounds: 20, fightsFought: 12 }, 5, time) +
-				runSeconds({ rounds: 20, fightsFought: 5 }, 5, time)) /
+			(runSeconds({ rounds: 20, fightsFought: 12 }, speeds, time) +
+				runSeconds({ rounds: 20, fightsFought: 5 }, speeds, time)) /
 			2;
 		expect(t.meanSeconds).toBeCloseTo(expected, 10);
 		expect(t.runsPerHour).toBeCloseTo(3600 / expected, 10);
@@ -150,17 +180,27 @@ describe('estimateAdventure', () => {
 		{ value: foe({ maxHp: 20, attack: 6 }), weight: 1 }
 	];
 	const draw = (rng: Rng) => drawLineup(pool, fights, rng);
+	// pool's spawn-weighted mean speed: both enemies are speed 2
+	const drawn = { meanEnemySpeed: 2 };
 
 	it('matches expectedRun exactly for the same seed and lineup', () => {
 		const stats = at(8);
-		const e = estimateAdventure(stats, draw, 7, adventure, { runs: 200 });
+		const e = estimateAdventure(stats, draw, 7, adventure, { runs: 200, ...drawn });
 		const r = expectedRun(combatantFromStats(stats, adventure.combat), draw, 7, adventure, 200);
 		expect(e).toMatchObject(r);
 	});
 
 	it('replays exactly for a seed and adds time and rewards', () => {
-		const a = estimateAdventure(at(8), draw, 3, adventure, { runs: 100, entryCharExp: 10 });
-		const b = estimateAdventure(at(8), draw, 3, adventure, { runs: 100, entryCharExp: 10 });
+		const a = estimateAdventure(at(8), draw, 3, adventure, {
+			runs: 100,
+			entryCharExp: 10,
+			...drawn
+		});
+		const b = estimateAdventure(at(8), draw, 3, adventure, {
+			runs: 100,
+			entryCharExp: 10,
+			...drawn
+		});
 		expect(a).toEqual(b);
 		expect(a.runsPerHour).toBeCloseTo(3600 / a.meanSeconds, 10);
 		expect(a.perHour.ap).toBeCloseTo(a.perRun.ap * a.runsPerHour, 8);
@@ -173,6 +213,32 @@ describe('estimateAdventure', () => {
 		expect(e.winRate).toBe(1);
 		expect(e.perRun.ap).toBe(2 * fights);
 		expect(e.perRun.charExp).toBe(100 * fights);
+	});
+
+	it('takes the mean enemy speed from a fixed lineup, and needs it for a drawn one', () => {
+		const lineup = Array.from({ length: fights }, () => foe());
+		const fixed = estimateAdventure(at(50), lineup, 1, adventure, { runs: 10 });
+		const given = estimateAdventure(at(50), lineup, 1, adventure, {
+			runs: 10,
+			meanEnemySpeed: foe().speed
+		});
+		expect(fixed).toEqual(given);
+		expect(() => estimateAdventure(at(50), draw, 1, adventure, { runs: 10 })).toThrow(RangeError);
+	});
+
+	it('plays a player override instead of the stat-derived block, travel included', () => {
+		const lineup = Array.from({ length: fights }, () => foe());
+		const stats = at(4);
+		const base = combatantFromStats(stats, adventure.combat);
+		const plain = estimateAdventure(stats, lineup, 1, adventure, { runs: 20 });
+		const same = estimateAdventure(stats, lineup, 1, adventure, { runs: 20, player: base });
+		expect(same).toEqual(plain);
+		// Attack 4 against 10 HP and 1 defense takes 3 hits; ×5 attack takes 1
+		const boosted = estimateAdventure(stats, lineup, 1, adventure, {
+			runs: 20,
+			player: { ...base, attack: base.attack * 5 }
+		});
+		expect(boosted.meanRounds).toBeLessThan(plain.meanRounds);
 	});
 
 	it('defaults to adventure.estimate.runs and rejects a bad run count', () => {
