@@ -59,9 +59,6 @@ actions:
     baseDuration: 15000
     # Research speed upgrades can't push a cycle below this
     minDuration: 100
-  meditationFuture:
-    cost: 50
-    duration: 60000
   meditationDisassociate:
     cost: 100
     duration: 30000
