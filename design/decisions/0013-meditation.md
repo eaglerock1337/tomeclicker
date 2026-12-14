@@ -19,7 +19,8 @@ What exists today (read 2026-12-12):
   says it "increases offline progress time", but nothing reads it, and
   offline progress doesn't exist yet (ROADMAP "Later").
 - `MEDITATION_FUTURE_*` constants ("Meditate on Your Future", a one-time
-  meditation that unlocks adventure) exist, but no action uses them.
+  meditation that unlocks adventure) existed, but no action used them.
+  Removed 2026-12-14 (operator); the idea is kept in §5.
 - `Game.meditationUnlocked` is initialised to `false` and loaded from
   saves, but nothing sets it to `true`. There's a view,
   `views/meditation.svelte`.
@@ -118,6 +119,10 @@ What changed in this session's design (0012 §17–18):
   - a meditation that **speeds up item EXP**, for long, farming runs
   - one that **raises KP per retreat**
   - one that **raises AP gain**
+  - **Meditate on Your Future** (operator, 2026-12-14: a possible later
+    meditation). It was once planned as a one-time meditation that
+    unlocked adventure, costing 50 EXP and taking 60 s; its constants
+    were removed from the code until it's designed
 
 ### 6. Numbers (pending gamey-boi)
 
@@ -210,7 +215,7 @@ additive, so older builds ignore them (0009 minor-version rule).
   else?
 - The idle-slot milestone schedule, by retreat count.
 - Disassociate depends on the offline-progress design (ROADMAP "Later"):
-  its level could set the offline cap or the catch-up rate. The unused
-  "Meditate on Your Future" constants: repurpose them or remove them?
-  Removing them needs operator approval.
+  its level could set the offline cap or the catch-up rate.
+- Resolved (operator, 2026-12-14): the unused "Meditate on Your Future"
+  constants are removed; the meditation stays an idea in §5.
 - Do spells (Act III) share the exact same bar model, or a variant?

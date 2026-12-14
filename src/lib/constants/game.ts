@@ -154,21 +154,10 @@ export const STUDYING_BASE_DURATION = balance.actions.studying.baseDuration;
 export const RUMINATE_BASE_DURATION = balance.actions.ruminate.baseDuration;
 
 /**
- * Base duration for "Meditate on Your Future" action in milliseconds
- * One-time meditation that unlocks adventure mode
- */
-export const MEDITATION_FUTURE_DURATION = balance.actions.meditationFuture.duration;
-
-/**
  * Base duration for "Disassociate" meditation in milliseconds
  * Increases offline progress time per level
  */
 export const MEDITATION_DISASSOCIATE_DURATION = balance.actions.meditationDisassociate.duration;
-
-/**
- * EXP cost to start "Meditate on Your Future" meditation
- */
-export const MEDITATION_FUTURE_COST = balance.actions.meditationFuture.cost;
 
 /**
  * EXP cost to start "Disassociate" meditation

@@ -133,7 +133,6 @@ const BalanceSchema = z
 				ruminate: z
 					.object({ baseReward: positive, baseDuration: positive, minDuration: positive })
 					.strict(),
-				meditationFuture: z.object({ cost: positive, duration: positive }).strict(),
 				meditationDisassociate: z.object({ cost: positive, duration: positive }).strict()
 			})
 			.strict(),
