@@ -42,8 +42,8 @@
 			game = game;
 
 			// Manually show the story modal
-			if (typeof window !== 'undefined' && (window as any).showStory) {
-				(window as any).showStory('ch1-stats-unlocked');
+			if (typeof window !== 'undefined' && window.showStory) {
+				window.showStory('ch1-stats-unlocked');
 			}
 
 			return;

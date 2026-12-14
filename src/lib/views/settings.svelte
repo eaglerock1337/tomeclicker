@@ -212,8 +212,8 @@
 
 		if (nameSetStory && nameSetStory.unlocked) {
 			// Manually show the story modal
-			if (typeof window !== 'undefined' && (window as any).showStory) {
-				(window as any).showStory('ch1-name-set');
+			if (typeof window !== 'undefined' && window.showStory) {
+				window.showStory('ch1-name-set');
 			}
 		}
 

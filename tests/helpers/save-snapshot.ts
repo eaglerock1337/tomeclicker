@@ -14,7 +14,7 @@ type ActionMap = Record<
  * 2.0 migration existed), so a match proves the new chain loads the same game.
  */
 export function snapshotGame(game: Game) {
-	const actions = (map: Record<string, any>): ActionMap =>
+	const actions = (map: ActionMap): ActionMap =>
 		Object.fromEntries(
 			Object.entries(map).map(([id, a]) => [
 				id,
