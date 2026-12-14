@@ -29,7 +29,7 @@
 			</div>
 			<div class="info-row">
 				<span class="info-label">license:</span>
-				<span class="info-value">bsd 3-clause</span>
+				<span class="info-value">BSD 3-Clause</span>
 			</div>
 			<div class="info-row">
 				<span class="info-label">hosting:</span>
@@ -40,7 +40,7 @@
 						rel="noopener noreferrer"
 						class="inline-link"
 					>
-						happy little cloud
+						Happy Little Cloud
 					</a>
 				</span>
 			</div>
