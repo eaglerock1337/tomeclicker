@@ -142,8 +142,8 @@ Next:
   - Done (2026-12-14): the adventure manager and save format 2.2
     (`src/lib/managers/adventure-manager.ts`). Runs auto-repeat in the
     idle slot and replay from a saved seed, so a reload resumes them;
-    closing the game pauses them. A death or an unaffordable entry hands
-    the slot back to Research
+    closing the game pauses them. An unaffordable entry hands the slot
+    back to Research; a death just stops the run
   - Next: the adventure view (area list with win chances, run status,
     fight log), then a Pages preview and an adventure-era save fixture
 - [ ] Bestiary tab and mastery (0007)

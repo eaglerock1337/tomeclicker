@@ -281,6 +281,55 @@ describe('AdventureManager: saves (format 2.2)', () => {
 	});
 });
 
+describe('AdventureManager: win chance and run log (view API)', () => {
+	it('reads a win chance per area from the stats, 0 for an unknown area', () => {
+		const strong = harness(uniform(60)).manager;
+		const weak = harness(uniform(5)).manager;
+		expect(strong.getWinChance(A1)).toBeGreaterThan(0.9);
+		expect(weak.getWinChance(A1)).toBeLessThan(0.1);
+		expect(strong.getWinChance('zone-9/area-1')).toBe(0);
+	});
+
+	it('follows the stats: a changed combat block recomputes, the same one repeats', () => {
+		let stats = uniform(60);
+		const manager = new AdventureManager(world, adventure, {
+			getStats: () => stats,
+			getCharacterExp: () => 1e12,
+			spendCharacterExp: () => undefined,
+			addCharacterExp: () => undefined,
+			addStatExp: () => undefined,
+			getCharExpMultiplier: () => 1,
+			getStatExpMultiplier: () => 1,
+			onStopped: () => undefined,
+			rng: createSeededRng(1)
+		});
+		const strong = manager.getWinChance(A1);
+		expect(manager.getWinChance(A1)).toBe(strong);
+		stats = uniform(5);
+		expect(manager.getWinChance(A1)).toBeLessThan(strong);
+		stats = uniform(60);
+		expect(manager.getWinChance(A1)).toBe(strong);
+	});
+
+	it('logs only finished fights of the run, with their rounds', () => {
+		const { manager } = harness(uniform(60));
+		expect(manager.getRunLog()).toEqual([]);
+		manager.start(A1);
+		expect(manager.getRunLog()).toEqual([]);
+		manager.advance(manager.getRunStatus()!.totalSeconds / 2);
+		const status = manager.getRunStatus()!;
+		const log = manager.getRunLog();
+		expect(log).toHaveLength(status.fightsDone);
+		expect(log.length).toBeGreaterThan(0);
+		expect(log[0].index).toBe(0);
+		expect(log.every((f) => f.winner === 'player')).toBe(true);
+		expect(log[0].log.length).toBeGreaterThan(0);
+		expect(log[log.length - 1].hp).toBe(status.hp);
+		manager.stop();
+		expect(manager.getRunLog()).toEqual([]);
+	});
+});
+
 describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 	afterEach(() => {
 		vi.useRealTimers();
@@ -296,7 +345,9 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 
 	it('needs adventure unlocked', () => {
 		const game = ready();
+		expect(game.canStartAdventure(A1)).toBe(true);
 		game.adventureModeUnlocked = false;
+		expect(game.canStartAdventure(A1)).toBe(false);
 		expect(game.startAdventure(A1)).toBe(false);
 	});
 
@@ -341,7 +392,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.adventure.getCompletions(A1) - completions).toBeLessThanOrEqual(1);
 	});
 
-	it('goes back to Research after a death (0006 §8a)', () => {
+	it('just stops after a death: nothing takes the idle slot (0006 §8a)', () => {
 		vi.useFakeTimers();
 		const game = ready(5);
 		game.startAdventure(A1);
@@ -352,7 +403,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		}
 		expect(game.adventure.isRunning()).toBe(false);
 		expect(game.adventureStop).toBe('death');
-		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		expect(Object.values(game.studyingActions).some((a) => a.isActive)).toBe(false);
 		// The kills before the death kept their stat EXP
 		const s = game.stats;
 		expect(s.strengthExp + s.agilityExp + s.willpowerExp + s.enduranceExp).toBeGreaterThan(0);

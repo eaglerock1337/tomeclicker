@@ -205,7 +205,7 @@ const AdventureSchema = z
 			})
 			.strict(),
 		run: z.object({ fights: positiveInt }).strict(),
-		estimate: z.object({ runs: positiveInt }).strict(),
+		estimate: z.object({ runs: positiveInt, winChanceRuns: positiveInt }).strict(),
 		// Run time (0006 §11), read by src/lib/adventure/time.ts
 		time: z
 			.object({
