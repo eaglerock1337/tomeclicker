@@ -83,7 +83,7 @@ describe('Config', () => {
 		});
 
 		it('should fallback to prussian-blue for null-like theme', () => {
-			const config = new Config(undefined as any);
+			const config = new Config(undefined as unknown as string);
 			expect(config.theme).toBe('prussian-blue');
 		});
 	});
@@ -213,14 +213,14 @@ describe('Config', () => {
 
 		it('should return false for null-like theme', () => {
 			const config = new Config();
-			const result = config.setTheme(null as any);
+			const result = config.setTheme(null as unknown as string);
 			expect(result).toBe(false);
 			expect(config.theme).toBe('prussian-blue');
 		});
 
 		it('should return false for undefined theme', () => {
 			const config = new Config();
-			const result = config.setTheme(undefined as any);
+			const result = config.setTheme(undefined as unknown as string);
 			expect(result).toBe(false);
 			expect(config.theme).toBe('prussian-blue');
 		});
@@ -502,7 +502,7 @@ describe('Config', () => {
 			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 			// Make setItem throw
-			(localStorage.setItem as any).mockImplementation(() => {
+			vi.mocked(localStorage.setItem).mockImplementation(() => {
 				throw new Error('Storage full');
 			});
 

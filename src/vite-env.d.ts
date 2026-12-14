@@ -3,6 +3,7 @@
 
 // Declaration for YAML imports via @rollup/plugin-yaml
 declare module '*.yaml' {
-	const content: Record<string, any>;
+	// Untyped until a loader's zod schema (or cast) checks it
+	const content: unknown;
 	export default content;
 }

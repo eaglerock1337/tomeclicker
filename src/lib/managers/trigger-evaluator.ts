@@ -72,7 +72,8 @@ export interface TriggerDependencies {
 	getLifetimeExp: () => number;
 	getCurrentLevel: () => number;
 	getStats: () => Stats;
-	getUpgrades: () => { [key: string]: any };
+	// Triggers only read an upgrade's level
+	getUpgrades: () => { [key: string]: { currentLevel: number } };
 	getPlayerName: () => string;
 
 	// Feature unlock checks

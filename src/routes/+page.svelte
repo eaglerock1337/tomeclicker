@@ -138,9 +138,9 @@
 
 		// Expose game to console for debugging (development only)
 		if (import.meta.env.DEV) {
-			(window as any).game = game;
-			(window as any).checkStoryUnlocks = checkStoryUnlocks;
-			(window as any).showStory = (entryId: string) => {
+			window.game = game;
+			window.checkStoryUnlocks = checkStoryUnlocks;
+			window.showStory = (entryId: string) => {
 				const entry = game.getStoryEntry(entryId);
 				if (entry) {
 					currentStory = entry;
@@ -175,7 +175,7 @@
 				// Story the old game queued while blocked belongs to it, not the new one
 				currentStory = null;
 				storyQueue = [];
-				if (import.meta.env.DEV) (window as any).game = game;
+				if (import.meta.env.DEV) window.game = game;
 			}
 			game.setSavePaused(!writer);
 			config.writesPaused = !writer;

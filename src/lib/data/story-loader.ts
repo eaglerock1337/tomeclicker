@@ -29,6 +29,8 @@ interface EntryYaml {
 	title?: string;
 }
 
+// Trigger fields vary by type; parseTrigger maps each type's fields explicitly
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type TriggerYaml = Record<string, any>;
 
 /**
