@@ -628,6 +628,12 @@ needs to know:
     ends short of clearing zone 1, or just dipping into zone 2**, so boss
     KP mostly starts after the first retreat (operator, 2026-12-14,
     replacing "run 1 gets 1–2 KP from the zone 1 and 2 bosses"; 0006 §11).
+  - **Every retreat pays at least 1 KP** for meeting the retreat
+    requirements, scaling higher later, **plus** the first-defeat boss KP
+    above (operator, 2026-12-14). Boss KP adds to the base award; it
+    doesn't replace it. The per-zone curve in gamey-boi's round-1 draft
+    (zone boss z KP, roaming ⌈z/2⌉, zones 5 and 10 ×2) is fine for now,
+    but **KP stays sparse over the first few runs and rises later**.
   - This replaces §22's flat "zone 10 pays ×2" with a curve that peaks
     in zone 10.
   - **Open, for gamey-boi:** the per-zone curve, and re-sizing the KP
