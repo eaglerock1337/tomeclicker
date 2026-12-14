@@ -60,9 +60,9 @@
 			const saveData = game.exportSave();
 			navigator.clipboard.writeText(saveData);
 			downloadFile(saveData, 'tomeclicker-save.json');
-			showMessageFor('save exported and copied to clipboard!', 'success');
+			showMessageFor('save exported and copied to clipboard.', 'success');
 		} catch {
-			showMessageFor('failed to export save', 'error');
+			showMessageFor('failed to export save.', 'error');
 		}
 	}
 
@@ -80,7 +80,7 @@
 
 	function importSave() {
 		if (!importText.trim()) {
-			showMessageFor('please paste save data first', 'error');
+			showMessageFor('please paste save data first.', 'error');
 			return;
 		}
 
@@ -88,14 +88,14 @@
 
 		if (result.success) {
 			showMessageFor(
-				result.warning || 'save imported successfully!',
+				result.warning || 'save imported successfully.',
 				result.warning ? 'warning' : 'success'
 			);
 			importText = '';
 			game = game; // Force reactivity to update UI
 			game.autoSave(); // Auto-save after successful import
 		} else {
-			showMessageFor(result.error || 'failed to import save', 'error');
+			showMessageFor(result.error || 'failed to import save.', 'error');
 		}
 	}
 
@@ -115,18 +115,18 @@
 
 				if (result.success) {
 					showMessageFor(
-						result.warning || 'save file imported successfully!',
+						result.warning || 'save file imported successfully.',
 						result.warning ? 'warning' : 'success'
 					);
 					game = game; // Force reactivity to update UI
 					game.autoSave(); // Auto-save after successful import
 				} else {
-					showMessageFor(result.error || 'failed to import save file', 'error');
+					showMessageFor(result.error || 'failed to import save file.', 'error');
 				}
 			}
 		};
 		reader.onerror = () => {
-			showMessageFor('failed to read file', 'error');
+			showMessageFor('failed to read file.', 'error');
 		};
 		reader.readAsText(file);
 
@@ -156,9 +156,9 @@
 			game = game;
 
 			showResetConfirm = false;
-			showMessageFor('game has been completely reset!', 'success');
+			showMessageFor('game has been completely reset.', 'success');
 		} catch {
-			showMessageFor('failed to reset game', 'error');
+			showMessageFor('failed to reset game.', 'error');
 		}
 	}
 
@@ -175,20 +175,20 @@
 		config.resetToDefaults();
 		config = config; // Force Svelte reactivity
 		showSettingsResetConfirm = false;
-		showMessageFor('settings reset to their defaults', 'success');
+		showMessageFor('settings reset to their defaults.', 'success');
 	}
 
 	function showTipsAgain() {
 		config.resetHints();
 		config.saveToLocalStorage();
 		config = config; // Force Svelte reactivity
-		showMessageFor('tips will show again', 'success');
+		showMessageFor('tips will show again.', 'success');
 	}
 
 	function handleNameChange() {
 		const trimmedName = newName.trim();
 		if (!trimmedName || trimmedName === game.name) {
-			showMessageFor('please enter a different name', 'error');
+			showMessageFor('please enter a different name.', 'error');
 			return;
 		}
 
@@ -217,7 +217,7 @@
 			}
 		}
 
-		showMessageFor('name changed successfully!', 'success');
+		showMessageFor('name changed successfully.', 'success');
 	}
 </script>
 
@@ -482,7 +482,7 @@
 					browser. your settings are kept, but tips will show again. to keep a copy, use export save
 					first.
 				</p>
-				<p><strong>this action cannot be undone!</strong></p>
+				<p><strong>this action cannot be undone.</strong></p>
 				<div class="modal-buttons">
 					<button class="cancel-btn" onclick={cancelReset}>cancel</button>
 					<button class="confirm-reset-btn" onclick={performHardReset}>

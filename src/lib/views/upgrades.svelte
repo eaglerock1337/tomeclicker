@@ -111,7 +111,8 @@
 			perLevel: getPerLevelLabel(u),
 			total: getTotalLabel(u)?.replace(/ total$/, '') ?? 'none yet',
 			cost: formatCost(game.getUpgradeCost(u.id)),
-			status: u.maxLevel === 1 ? getLevelLabel(u) : `${u.currentLevel}/${u.maxLevel}`,
+			// Shown only for multi-level upgrades
+			status: `${u.currentLevel}/${u.maxLevel}`,
 			owned: u.currentLevel >= u.maxLevel,
 			canPurchase: game.canPurchaseUpgrade(u.id),
 			canAfford: game.canAffordUpgrade(u.id)
@@ -429,10 +430,13 @@
 								<strong>cost:</strong>
 								{details.cost} EXP
 							</p>
-							<p class="level">
-								<strong>{details.maxLevel === 1 ? 'status' : 'level'}:</strong>
-								{details.status}
-							</p>
+							<!-- One-level upgrades skip the status row: the button already says owned (0002) -->
+							{#if details.maxLevel > 1}
+								<p class="level">
+									<strong>level:</strong>
+									{details.status}
+								</p>
+							{/if}
 						</div>
 
 						<div class="details-actions">
