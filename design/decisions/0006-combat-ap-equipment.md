@@ -622,6 +622,17 @@ From the operator's answers to the queued questions in
   faster than the hold rate gives more still**, and upgrades raise that
   ceiling. There is no separate autoclicker. This replaces round 2's cap
   of Concentration at the hold rate.
+  **Sizing left to gamey-boi (operator, 2026-12-14):** the intent is to
+  reward active play of any kind, with holding as a solid baseline, and
+  to reward the fastest clickers further. Gamey-boi picks the hold and
+  fast-tap multipliers in round 3; the ×1.2–1.5 figures above are a
+  guide, not fixed.
+  **Shape: momentum (operator, 2026-12-14).** Clicking fills a
+  multiplier bar, and the faster the clicking, the higher it fills. The
+  bar drains, so holding a higher multiplier takes a higher sustained
+  click rate. Balance around 5 clicks/s (tap and hold) as the solid
+  baseline. Above it, returns diminish the faster the player goes: a
+  softening curve, not a hard cap.
 - **Idle is the primary way to play** (operator, 2026-12-14): a fully
   idle player still progresses; being active stretches which areas and
   bosses the player can beat. Gamey-boi's round-2 pacing (the zone 1
@@ -639,6 +650,36 @@ From the operator's answers to the queued questions in
 - **The AP tree's shape is deferred** to a later session.
 - **The 10-minute check-in pace (about 1.7–2.2 h to the first retreat)
   looks about right.**
+
+### 13. Answers to gamey-boi's round 3 (operator, 2026-12-14)
+
+From the operator's answers to round 3's open questions in
+`design/drafts/adventure-scaling.md` (R3.5; the rest of round 3 is still
+a proposal).
+
+- **The "very active player" (§11's 1 h anchor) taps about 10/s.** The
+  holder sits between that and the check-ins (round 3: about 83–90 min).
+- **Run 1's depth for active players** (a holder at zone-2/area-1, a
+  fast tapper at zone-2/area-2 or 3, braked by the area chain) **is fine**:
+  it still reads as dipping into zone 2.
+- **Clicks count up to 15/s.** Faster input is ignored. The multiplier
+  curve itself has no cap; this limit on input binds only on scripts.
+- **Hold and taps don't stack.** A hold counts as one tap every 200 ms,
+  as on Practice now, so tapping during a hold gains nothing.
+- **The hold rate becomes upgradable later**, so that holding gets
+  faster. Whether an upgrade speeds up Concentration's hold, Practice's
+  hold or both is deferred to balancing; some upgrades may do one and
+  some both.
+- **KP:** B(n)'s growth (×1.6 a retreat, from run 3) is fine, and open
+  to whatever balancing needs. **A boss's first defeat pays KP that can
+  be spent at once and takes effect in the same run:** a one-off shot in
+  the arm, once per boss, and the only way to gain KP mid-run. All other
+  KP comes from retreating, and only after the retreat (0012 §9 and §29,
+  reconciled there).
+- **Renown counts from a fixed area 5** (the zone-1 boss), at round 3's
+  +11.5% per area capped at area 50 (0012 §22, draft §13).
+- **The journey gate** (0012 §28): journey AP ≥ 1,000 and journey EXP ≥
+  1e13 for the first retreat, then ×10 AP and ×1,000 EXP per retreat.
 
 ## Open questions
 

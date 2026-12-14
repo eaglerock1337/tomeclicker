@@ -124,8 +124,12 @@ Next:
     answers (0006 §11–12, 0012 §29), and gamey-boi's rounds 1–2 in
     [design/drafts/adventure-scaling.md](drafts/adventure-scaling.md)
     (proposal, analytic, not sim)
-  - Next: the sim check of round 2 (the draft's §16), then round 3
-    (Concentration's fast-tap tier, 0012 §8's KP resize)
+  - Done (2026-12-14): round 2's combat changes in the core and its
+    sim check (the per-area table holds within one stat level), and
+    round 3 (Concentration as momentum, the KP resize), with the
+    operator's answers in 0006 §13
+  - Next: Phase B, the persona stretch in the harness (the draft's
+    R3.6), to verify round 3's pacing
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
 - [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
       Rollout)
