@@ -23,7 +23,7 @@ export interface Theme {
 export const THEMES: Record<string, Theme> = {
 	'prussian-blue': {
 		name: 'prussian-blue',
-		displayName: 'prussian blue',
+		displayName: 'Prussian Blue',
 		light: {
 			bg: '#97a6c3ff',
 			altBg: '#a4b1cbff',
@@ -46,7 +46,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'alizarin-crimson': {
 		name: 'alizarin-crimson',
-		displayName: 'alizarin crimson',
+		displayName: 'Alizarin Crimson',
 		light: {
 			bg: '#f4d9d9',
 			altBg: '#e8b8b8',
@@ -69,7 +69,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'sap-green': {
 		name: 'sap-green',
-		displayName: 'sap green',
+		displayName: 'Sap Green',
 		light: {
 			bg: '#dde8d5',
 			altBg: '#c5d9b8',
@@ -92,7 +92,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'titanium-white': {
 		name: 'titanium-white',
-		displayName: 'titanium white',
+		displayName: 'Titanium White',
 		light: {
 			bg: '#f8f9fa',
 			altBg: '#e9ecef',
@@ -115,7 +115,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'van-dyke-brown': {
 		name: 'van-dyke-brown',
-		displayName: 'van dyke brown',
+		displayName: 'Van Dyke Brown',
 		light: {
 			bg: '#e8ddd0',
 			altBg: '#d4c4b0',
@@ -138,7 +138,7 @@ export const THEMES: Record<string, Theme> = {
 
 	'midnight-black': {
 		name: 'midnight-black',
-		displayName: 'midnight black',
+		displayName: 'Midnight Black',
 		light: {
 			bg: '#c5cbd5',
 			altBg: '#9ca5b3',

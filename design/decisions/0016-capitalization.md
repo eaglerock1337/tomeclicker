@@ -71,7 +71,9 @@ Exceptions that keep their capitalization:
    2026-12-14, replacing 2026-12-13's "proper names are lowercase too"):
    place, product and people's names in labels, links, body text and game
    content, for example GitHub, GitHub Pages, EagleRock, Penn Station and NJ
-   Transit ("giant Penn Station sewer rat"). The lowercase rule is mainly
+   Transit ("giant Penn Station sewer rat"), theme names (Prussian Blue)
+   and the Tomes. The game's own name is the exception: `tomeclicker`,
+   lowercase everywhere. The lowercase rule is mainly
    for headings and UI chrome. The About page's credits paragraphs keep
    normal capitalization throughout.
 6. Character-voice and narrative lines outside the journal and Notes keep
@@ -121,11 +123,10 @@ that come from libraries (zod's validation text) are left as they are.
 
 - Buttons, modal titles, stat names and abbreviations, Notes and story text
   are covered by the rule, and punctuation by its section above.
-- **Edges of the proper-names rule** (2026-12-14, for the operator), left
-  lowercase until he decides:
-  - the game's own name: `tomeclicker` in headings, the browser title and
-    the loading screen, and in the tab-lock message's body text
-  - a proper name inside a heading, for example a zone name used as a card
-    title
-  - theme names (`prussian blue`, `van dyke brown`): Bob Ross paint colours
-  - the Tomes (`tomes-2.0.yaml` names) once they reach the UI
+- Resolved (operator, 2026-12-14), the edges of the proper-names rule:
+  - **the game's own name stays lowercase** everywhere: `tomeclicker`
+  - **theme names are capitalized**: they are Bob Ross paint colours
+    (Prussian Blue, Van Dyke Brown)
+  - **the Tomes stay capitalized**
+  - a proper name inside a heading is decided case by case, if it ever
+    comes up
