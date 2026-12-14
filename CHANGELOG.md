@@ -1,3 +1,5 @@
+## [0.16.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.1...v0.16.2) (2026-12-14)
+
 ## [0.16.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.0...v0.16.1) (2026-12-14)
 
 # [0.16.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.15.0...v0.16.0) (2026-12-14)
