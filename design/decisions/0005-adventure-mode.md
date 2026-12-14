@@ -1,7 +1,8 @@
 # 0005: World and progression structure
 
-- **Status**: Draft. Structure settled 2026-12-13/14 (zones, map, bosses
-  including the Yeti and Hydra); zone and area names are the operator's
+- **Status**: Accepted (operator, 2026-12-14) for what is settled: the
+  structure (zones, map, bosses including the Yeti and Hydra). Zone and
+  area names are the operator's
 - **Date**: 2026-12-12
 - **Scope**: the shape of adventure and quests, their tone, and how the
   player reaches the Tomes. The mechanics live in
@@ -197,6 +198,11 @@ later learn and use in their loadout.
    (`tests/fixtures/saves/`, with migration tests), and perf baselines for
    them ([0011](0011-svelte-5-runes.md) §5). Moved here from 0011 (operator,
    2026-12-13).
+   **Scope (operator, 2026-12-14):** zones 1 and 2, for balancing. Left
+   out of v1: Concentration, and anything not needed for the basic loop
+   (gear and drops, the AP tree, focus runs, the roaming boss, stances,
+   offline, the bestiary, boss KP until retreats exist). Numbers are
+   placeholders from the scaling draft.
 5. **Bestiary tab and mastery.**
 6. **Glimpses**, from zone 3 or 4, tied to Tome data.
 7. **The map and Quest 1** (0008), once retreats exist (their own doc).

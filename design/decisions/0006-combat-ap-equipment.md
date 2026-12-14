@@ -1,8 +1,10 @@
 # 0006: Combat, AP and equipment
 
-- **Status**: Draft. Design settled 2026-12-13/14, including the combat
-  model, offline rule and scaling directions (§8b, §9a); the numbers wait
-  on gamey-boi's scaling pass
+- **Status**: Accepted (operator, 2026-12-14) for the design settled
+  2026-12-13/14, including the combat model, offline rule and scaling
+  directions (§8b, §9a). The numbers stay provisional: they come from
+  gamey-boi's scaling pass (`design/drafts/adventure-scaling.md`) and
+  are tuned later
 - **Date**: 2026-12-12
 - **Scope**: adventure manager, combat resolution, AP, equipment and drop
   tables (YAML), the stats manager (AP → stat EXP), save format (equipped

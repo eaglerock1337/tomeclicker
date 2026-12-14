@@ -33,9 +33,9 @@ part already built) landed; the doc's own Status line has the detail.
 | [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Implemented | 0.10.0                        |
 | [0016](0016-capitalization.md)          | Capitalization standard                     | Implemented | 0.15.0                        |
 | **Adventure (Act II)**                  |                                             |             |                               |
-| [0005](0005-adventure-mode.md)          | World and progression structure             | Draft       | structure settled             |
-| [0006](0006-combat-ap-equipment.md)     | Combat, AP and equipment                    | Draft       | design settled; numbers next  |
-| [0007](0007-bestiary-and-mastery.md)    | Bestiary and mastery                        | Draft       | design settled; numbers next  |
+| [0005](0005-adventure-mode.md)          | World and progression structure             | Accepted    | names still to come           |
+| [0006](0006-combat-ap-equipment.md)     | Combat, AP and equipment                    | Accepted    | numbers provisional           |
+| [0007](0007-bestiary-and-mastery.md)    | Bestiary and mastery                        | Accepted    | numbers provisional           |
 | [0008](0008-quests.md)                  | Quests                                      | Draft       | outline and direction         |
 | **Retreat and beyond**                  |                                             |             |                               |
 | [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       | §26–28 in 0.11.0–0.13.0       |

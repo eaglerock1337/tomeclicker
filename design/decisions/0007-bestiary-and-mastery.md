@@ -1,7 +1,8 @@
 # 0007: Bestiary and mastery
 
-- **Status**: Draft. Scope and stacking settled 2026-12-14 (adventure-only
-  bonus, quests share it); numbers wait on the scaling pass
+- **Status**: Accepted (operator, 2026-12-14) for the scope and stacking
+  settled 2026-12-14 (adventure-only bonus, quests share it). The numbers
+  stay provisional, for the scaling pass
 - **Date**: 2026-12-12
 - **Scope**: a new Bestiary view (its own tab), enemy text in YAML, defeat
   counts and mastery state in the save, the bonus calculation
