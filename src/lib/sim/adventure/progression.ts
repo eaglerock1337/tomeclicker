@@ -8,7 +8,7 @@
  * and the kills' stat EXP levels its stats through the game's own
  * StatsManager and stat EXP curve. It reports when each milestone falls.
  *
- * Not simulated yet (TODO, each waits on game code that doesn't exist):
+ * Not simulated yet (TODO, ROADMAP §3 Scaling pass; each waits on game code that doesn't exist):
  * - character levels: the level is fixed at the scenario's characterLevel,
  *   which sets the stat cap; character EXP is only totalled
  * - AP spending: AP is only totalled, no AP tree exists yet (0006 §8)

@@ -14,6 +14,12 @@ export interface Weighted<T> {
 
 /** Picks one entry with probability proportional to its weight. */
 export function pickWeighted<T>(entries: readonly Weighted<T>[], rng: Rng): T {
+	for (const e of entries) {
+		// A negative weight could still leave a positive total and skew every roll
+		if (!Number.isFinite(e.weight) || e.weight < 0) {
+			throw new RangeError(`pickWeighted needs finite weights >= 0, got ${e.weight}`);
+		}
+	}
 	const total = entries.reduce((sum, e) => sum + e.weight, 0);
 	if (!(total > 0)) throw new RangeError('pickWeighted needs at least one positive weight');
 	let roll = rng.next('spawns') * total;
@@ -35,6 +41,9 @@ export function drawLineup<T>(
 	rng: Rng,
 	boss?: T
 ): T[] {
+	if (!Number.isInteger(fights) || fights < 1) {
+		throw new RangeError(`drawLineup needs at least 1 fight, got ${fights}`);
+	}
 	const draws = boss === undefined ? fights : fights - 1;
 	const lineup = Array.from({ length: draws }, () => pickWeighted(spawns, rng));
 	if (boss !== undefined) lineup.push(boss);

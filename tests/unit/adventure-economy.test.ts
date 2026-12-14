@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { expectedRun, combatantFromStats, type PhysicalStats } from '#lib/adventure/combat.ts';
+import {
+	expectedRun,
+	combatantFromStats,
+	resolveFight,
+	type PhysicalStats
+} from '#lib/adventure/combat.ts';
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import { addRewards, emptyRewards, runRewards, type Enemy } from '#lib/adventure/rewards.ts';
 import { drawLineup, pickWeighted } from '#lib/adventure/spawns.ts';
 import { runSeconds, runTimeFromEstimate, travelSeconds } from '#lib/adventure/time.ts';
 import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
-import type { Rng } from '#lib/utils/rng.ts';
+import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 const adventure = loadAdventure();
 const time = adventure.time;
@@ -181,5 +186,31 @@ describe('estimateAdventure', () => {
 		const slow = estimateAdventure({ ...at(50), agility: 0 }, lineup, 1, adventure, { runs: 20 });
 		const fast = estimateAdventure(at(50), lineup, 1, adventure, { runs: 20 });
 		expect(fast.meanSeconds).toBeLessThan(slow.meanSeconds);
+	});
+});
+
+describe('input guards', () => {
+	it('drawLineup rejects fewer than 1 fight', () => {
+		const rng = createSeededRng(1);
+		expect(() => drawLineup([{ value: 'a', weight: 1 }], 0, rng, 'boss')).toThrow(RangeError);
+	});
+	it('pickWeighted rejects negative weights even when the total is positive', () => {
+		const rng = createSeededRng(1);
+		const entries = [
+			{ value: 'a', weight: 2 },
+			{ value: 'b', weight: -1 }
+		];
+		expect(() => pickWeighted(entries, rng)).toThrow(RangeError);
+	});
+	it('a player who starts at 0 HP loses without acting', () => {
+		const combat = loadAdventure().combat;
+		const p = combatantFromStats(
+			{ strength: 10, agility: 10, willpower: 10, endurance: 10 },
+			combat
+		);
+		const e = { ...p, maxHp: 1 };
+		const fight = resolveFight(p, e, createSeededRng(1), combat, { playerHp: 0 });
+		expect(fight.winner).toBe('enemy');
+		expect(fight.rounds).toBe(0);
 	});
 });
