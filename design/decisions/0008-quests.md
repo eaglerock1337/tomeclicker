@@ -1,6 +1,7 @@
 # 0008: Quests
 
-- **Status**: Draft (outline; §1a settled 2026-12-14)
+- **Status**: Draft (outline). §1a, §2's direction and the retreat and
+  offline rules settled 2026-12-14
 - **Date**: 2026-12-12
 - **Scope**: the quest page, quest zone data, Quest 1 (the path to the
   Tomes), the template for later quests
@@ -52,16 +53,38 @@ zone, and that is kept (0005 §4).
 
 ### 2. Later quests
 
-_To shape_: new regions in pursuit of the remaining Tomes, each a chapter
-on the Quest 1 template.
+Direction (operator, 2026-12-14; details to shape):
+
+- **Quest 1's reward is the first group of Tomes**: the ones the former
+  adventurer found, plus his journal of notes that explains them
+  (STORY.md's cave chapter).
+- **Later quests are radiant, Skyrim-style.** The player unlocks quests
+  that open new areas of the quest world, and beating a quest pays that
+  section's reward.
+- **Areas of the quest world have a chance to hold particular Tomes.**
+  Earlier quests give lower-tier Tomes, and later, harder quests open
+  access to higher tiers.
+- **Map pieces spawn new quests**: completing a map opens another quest,
+  as adventure's two-piece map opens Quest 1 (0005 §4).
+- **After the amnesia prestige, quests replay**, again as radiant
+  quests. **Quest 1 is always the same** and always gives the first
+  Tomes.
 
 ## Open questions
 
 - Quest 1's ten zone themes (the operator's).
 - Resolved (operator, 2026-12-14): quests reuse adventure's engine and AP
   (§1a).
-- How quests interact with retreats: does quest progress survive a
-  retreat?
-- How later quests relate to the Tomes: one Tome or tier per quest?
-- The amnesia prestige (ROADMAP Later) scatters the Tomes again. Do quests
-  replay, or do new ones appear?
+- Resolved (operator, 2026-12-14): **quests follow adventure's retreat
+  rules** (0012 §2). Zone progress within the run resets; item mastery
+  and bestiary records are kept. Quest creatures feed the one bestiary
+  bonus (0007).
+- **Elements and alignments in combat** (operator, 2026-12-14): they
+  start to matter with quests, so their rules (weakness cycle, how the
+  player gets elemental attacks or resistances) are designed here.
+  Adventure only glimpses them in the Yeti and Hydra (0006 §9a).
+- Resolved (operator, 2026-12-14): **offline quest progress** follows
+  adventure's rule: none at first, then a share of the online rewards
+  for a time that upgrades extend (0006 §9a).
+- Resolved (operator, 2026-12-14): later quests and the Tomes, and
+  quests after the amnesia prestige (§2).
