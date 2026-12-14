@@ -5,13 +5,6 @@
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
 	import { NUMBER_NOTATIONS, type NumberNotation } from '#lib/utils/format.ts';
 
-	/** Short button labels: "engineering" doesn't fit three across on a phone */
-	const NOTATION_LABELS: Record<NumberNotation, string> = {
-		suffix: 'suffix',
-		scientific: 'sci',
-		engineering: 'eng'
-	};
-
 	/** 12,345,678 in each notation. Static, so the example can't lag the setting. */
 	const NOTATION_EXAMPLES: Record<NumberNotation, string> = {
 		suffix: '12.3M',
@@ -320,24 +313,25 @@
 				/>
 
 				<h2 style="margin-top: 1.5rem;">number format</h2>
-				<div class="mode-selector">
+				<!-- One row per notation, full width: the name on the left, what 12,345,678
+				     looks like on the right, so the choice explains itself (operator, 2026-12-14) -->
+				<div class="mode-selector notation-selector">
 					{#each NUMBER_NOTATIONS as notation (notation)}
 						<button
-							class="mode-btn"
+							class="mode-btn notation-btn"
 							class:active={config.numberNotation === notation}
+							aria-pressed={config.numberNotation === notation}
 							onclick={() => {
 								config.numberNotation = notation;
 								config = config; // Force Svelte reactivity
 							}}
 							aria-label="{notation} notation"
 						>
-							{NOTATION_LABELS[notation]}
+							<span>{notation}</span>
+							<span>{NOTATION_EXAMPLES[notation]}</span>
 						</button>
 					{/each}
 				</div>
-				<p class="description">
-					{config.numberNotation}: 12,345,678 shows as {NOTATION_EXAMPLES[config.numberNotation]}
-				</p>
 
 				<h2 style="margin-top: 1.5rem;">tips</h2>
 				<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>
@@ -708,6 +702,18 @@
 		min-width: 70px;
 		line-height: 1; /* Match text size */
 		flex: 1; /* Equal width buttons */
+	}
+
+	/* Number format: stacked full-width rows instead of three across */
+	.notation-selector {
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.notation-btn {
+		display: flex;
+		justify-content: space-between;
+		text-align: left;
 	}
 
 	.mode-btn:hover {
