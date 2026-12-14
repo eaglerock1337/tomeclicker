@@ -1,6 +1,6 @@
 # 0001: Agent workflow and docs layout
 
-- **Status**: Accepted
+- **Status**: Implemented (2026-12-10)
 - **Date**: 2026-12-10
 - **Scope**: `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, `design/`
 

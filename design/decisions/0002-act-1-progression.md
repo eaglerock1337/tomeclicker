@@ -1,6 +1,6 @@
 # 0002: Act I canonical progression curve (levels 1–5)
 
-- **Status**: Accepted (levels 1–5 shipped in 0.10.0; level 5's additions shipped in 0.11.0 and 0.12.0)
+- **Status**: Implemented (levels 1–5 in 0.10.0; the next-level preview in 0.11.0 and level 5's additions in 0.12.0). Still open: the Antimatter Dimensions-style card sentences (Decision round 3)
 - **Date**: 2026-12-10
 - **Scope**: `src/lib/constants/game.ts`, `src/lib/config/upgrades.yaml`, `game.ts`, stats/upgrade managers, `design/OUTLINE.md`
 
@@ -201,8 +201,8 @@ compound"; that needs a mechanic. See ROADMAP: training momentum.
     Antimatter Dimensions style: say what it does and what it costs, with no
     stats block. Today the card already drops the level badge and the
     "total"; the details panel still lists Effect, Cost and a Status row.
-    Proposed: drop the Status row (the button already says OWNED) and keep
-    description, effect and cost. Not built yet.
+    Done (2026-12-14): the Status row is gone (the button already says
+    owned), leaving description, effect and cost.
   - **Later polish: Antimatter Dimensions-style cards** (operator,
     2026-12-13). Each one-level card speaks in a plain sentence about what
     it does (for example "Triples character EXP"), and still shows its
@@ -226,15 +226,14 @@ Studious Solitude, Patient Study.
 
 ## Alternatives considered
 
-| Option | Pros | Cons | Why not |
-| ------ | ---- | ---- | ------- |
+The brainstorm and rounds 1–2 above record the curves that were tried.
 
 ## Rollout & verification
 
 1. Move the chosen numbers into YAML (incl. the level power, `10^(L−1)`
    since round 2, and the discipline factors). Done: `balance.yaml`.
 2. Save migration, if any persisted field changes.
-3. Verify the pacing with the simulator (design 0003), then playtest on the Pages preview.
+3. Verify the pacing with the simulator ([0014](0014-balance-simulator.md)), then playtest on the Pages preview.
 
 ## Open questions
 
@@ -262,5 +261,4 @@ Studious Solitude, Patient Study.
   false at the cap, and a save already above it keeps its level but can't
   level further. The stat cap is 25 at L5. The first retreat needs L5 and the
   four physical stats maxed ([0012](0012-retreat-and-knowledge.md) §26).
-  The "Max level" look on the level card is a UI task after the runes
-  migration.
+  The level card shows "Max level" at the cap.

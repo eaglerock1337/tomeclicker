@@ -7,7 +7,10 @@ Svelte 5 runes migration, cloud saves. Routine fixes and tuning within an
 accepted doc don't need one.
 
 - File name: `NNNN-short-slug.md`. Copy [TEMPLATE.md](TEMPLATE.md), or run `/design-doc <slug>`.
-- Status lifecycle: `Draft` → `Accepted` → `Implemented`, or `Rejected`, or `Superseded by NNNN`.
+- Status lifecycle: `Draft` → `Accepted` → `Implemented`, or `Rejected`, or
+  `Superseded by NNNN`. The operator moves a doc to Accepted. A Draft whose
+  parts have shipped stays Draft and says which parts in its Status line.
+- Numbers are never reused; the index below groups docs by area, not number.
 - Keep it short. It records a decision and its reasons. Tasks belong in the
   plan or PR, not here.
 - Mechanics state their **pacing target** (time to each milestone under
@@ -16,21 +19,29 @@ accepted doc don't need one.
 
 ## Index
 
-| #                                       | Title                                       | Status      |
-| --------------------------------------- | ------------------------------------------- | ----------- |
-| [0001](0001-agent-workflow.md)          | Agent workflow and docs layout              | Accepted    |
-| [0002](0002-act-1-progression.md)       | Act I canonical progression curve           | Accepted    |
-| [0003](0003-ui-cue-vocabulary.md)       | UI cue vocabulary and next goal             | Implemented |
-| [0004](0004-notes-page.md)              | Notes, the in-character help page           | Accepted    |
-| [0005](0005-adventure-mode.md)          | World and progression structure             | Draft       |
-| [0006](0006-combat-ap-equipment.md)     | Combat, AP and equipment                    | Draft       |
-| [0007](0007-bestiary-and-mastery.md)    | Bestiary and mastery                        | Draft       |
-| [0008](0008-quests.md)                  | Quests                                      | Draft       |
-| [0009](0009-save-migrations.md)         | Save format versioning and migrations       | Implemented |
-| [0010](0010-profiles-and-backups.md)    | Save profiles and backups                   | Draft       |
-| [0011](0011-svelte-5-runes.md)          | Svelte 5 runes migration, performance first | Implemented |
-| [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       |
-| [0013](0013-meditation.md)              | Meditation                                  | Draft       |
-| [0014](0014-balance-simulator.md)       | Headless balance simulator                  | Implemented |
-| [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Implemented |
-| [0016](0016-capitalization.md)          | Capitalization standard                     | Draft       |
+Grouped by area. "Shipped" names the release where the decision (or the
+part already built) landed; the doc's own Status line has the detail.
+
+| #                                       | Title                                       | Status      | Shipped                       |
+| --------------------------------------- | ------------------------------------------- | ----------- | ----------------------------- |
+| **Workflow**                            |                                             |             |                               |
+| [0001](0001-agent-workflow.md)          | Agent workflow and docs layout              | Implemented | n/a                           |
+| **Act I**                               |                                             |             |                               |
+| [0002](0002-act-1-progression.md)       | Act I canonical progression curve           | Implemented | 0.10.0–0.12.0                 |
+| [0003](0003-ui-cue-vocabulary.md)       | UI cue vocabulary and next goal             | Implemented | 0.4.2–0.14.0                  |
+| [0004](0004-notes-page.md)              | Notes, the in-character help page           | Implemented | 0.12.0                        |
+| [0015](0015-early-upgrade-structure.md) | Early upgrade structure                     | Implemented | 0.10.0                        |
+| [0016](0016-capitalization.md)          | Capitalization standard                     | Implemented | 0.15.0                        |
+| **Adventure (Act II)**                  |                                             |             |                               |
+| [0005](0005-adventure-mode.md)          | World and progression structure             | Draft       |                               |
+| [0006](0006-combat-ap-equipment.md)     | Combat, AP and equipment                    | Draft       |                               |
+| [0007](0007-bestiary-and-mastery.md)    | Bestiary and mastery                        | Draft       |                               |
+| [0008](0008-quests.md)                  | Quests                                      | Draft       |                               |
+| **Retreat and beyond**                  |                                             |             |                               |
+| [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       | §26–28 in 0.11.0–0.13.0       |
+| [0013](0013-meditation.md)              | Meditation                                  | Draft       |                               |
+| **Technical**                           |                                             |             |                               |
+| [0009](0009-save-migrations.md)         | Save format versioning and migrations       | Implemented | 0.10.0 (2.0), 0.13.0 (2.1)    |
+| [0010](0010-profiles-and-backups.md)    | Save profiles and backups                   | Draft       | save details in 0.13.0        |
+| [0011](0011-svelte-5-runes.md)          | Svelte 5 runes migration, performance first | Implemented | 0.10.0, tick bridge in 0.14.0 |
+| [0014](0014-balance-simulator.md)       | Headless balance simulator                  | Implemented | 0.10.0                        |

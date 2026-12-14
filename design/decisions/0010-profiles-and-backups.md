@@ -1,6 +1,6 @@
 # 0010: Save profiles and backups
 
-- **Status**: Draft (later; not needed for the first migration)
+- **Status**: Draft (later). Save details in Settings shipped in 0.13.0; profiles and backups are not built
 - **Date**: 2026-12-12
 - **Scope**: the storage layout (profile keys), a backup scheduler, a
   Settings → Saves UI, and possibly a backup folder on disk. Builds on
