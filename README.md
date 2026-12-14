@@ -23,33 +23,12 @@ TomeClicker is an incremental game with RPG progression mechanics where players 
 
 ## roadmap
 
-### current status
+See [design/ROADMAP.md](design/ROADMAP.md) for the current status and what's next. The major milestones:
 
-- ✅ Basic clicking and upgrade mechanics
-- ✅ Level system with exponential scaling
-- ✅ Local save/load system
-- ✅ Theme customization
-- ✅ Hard reset functionality
-
-### phase 1: MVP (minimum viable product)
-
-- First sections of game complete
-- Basic clicking and upgrade mechanics
-- First idle actions and upgrades
-- RPG Stats and training
-- Storyline beginnings
-- 30+ minutes of active gameplay, 2+ hours of idle gameplay
-- Refactor project with proper design principles
-- Cleanup other technical debt
-
-### future: full game features
-
-- Stats system (Strength, Agility, Willpower, etc.)
-- Adventure zones with combat
-- Equipment and loot system
-- Retreat/prestige mechanics
-- Questing and higher-order prestige
-- Learn about the Tomes and unlock endgame content
+1. **Foundations** ✅ done (0.10.0)
+2. **Finish Act I** ✅ done (0.15.0)
+3. **Adventure** 📝 designing
+4. **Retreat and beyond** 📝 designing
 
 ## development
 
@@ -116,10 +95,10 @@ ls docs/  # Output in docs/ directory
 ## technology stack
 
 - **Framework**: SvelteKit 3.x with Svelte 5.x
-- **Language**: TypeScript 5.x
-- **Build Tool**: Vite 7.x
+- **Language**: TypeScript 6.x
+- **Build Tool**: Vite 8.x
 - **Deployment**: Static adapter for GitHub Pages
-- **Icons**: lucide-svelte
+- **Icons**: @lucide/svelte
 - **Styling**: CSS with custom properties for theming
 - **CI/CD**: GitHub Actions and ArgoCD
 - **Infrastructure**: Docker on Kubernetes
