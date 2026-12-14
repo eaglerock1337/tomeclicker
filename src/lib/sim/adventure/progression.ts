@@ -153,7 +153,8 @@ export function runProgression(
 		let rate = winRates.get(key);
 		if (rate === undefined) {
 			rate = estimateAdventure(stats, lineups[i], scenario.seed, adventure, {
-				runs: policy.estimateRuns
+				runs: policy.estimateRuns,
+				meanEnemySpeed: areas[i].meanEnemySpeed
 			}).winRate;
 			winRates.set(key, rate);
 		}
@@ -185,7 +186,7 @@ export function runProgression(
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
 			const seconds = runSeconds(
 				{ rounds: run.rounds, fightsFought: run.won ? run.fightsWon : run.fightsWon + 1 },
-				stats.agility,
+				{ player: player.speed, enemyMean: area.meanEnemySpeed },
 				adventure.time
 			);
 			t += seconds;

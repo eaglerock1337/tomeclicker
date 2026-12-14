@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+	actionChances,
 	actionsThisRound,
 	combatantFromStats,
 	damage,
@@ -27,7 +28,7 @@ function lineup(enemy: Combatant): Combatant[] {
 }
 
 describe('adventure config (0006 §9a)', () => {
-	it('loads the placeholder combat constants', () => {
+	it('loads the round 2 proposal constants (placeholders, not approved)', () => {
 		expect(adventure).toEqual({
 			combat: {
 				stats: {
@@ -36,16 +37,16 @@ describe('adventure config (0006 §9a)', () => {
 					defensePerWillpower: 1,
 					hpPerEndurance: 5
 				},
-				damage: { defenseFactor: 0.5, mitigation: 200, minDamage: 1 },
-				speed: { secondActionFullAt: 500, thirdActionFullAt: 1500 },
-				roundCap: 100
+				damage: { defenseFactor: 0.5, minDamageShare: 0.1 },
+				speed: { secondActionFullAt: 1, thirdActionFullAt: 2 },
+				roundCap: 50
 			},
 			run: { fights: 12 },
 			estimate: { runs: 500 },
 			time: {
-				travel: { baseSeconds: 120, agilityHalvesAt: 10, minSeconds: 10 },
-				secondsPerRound: 1.5,
-				secondsPerFight: 2
+				travel: { baseSeconds: 45, maxSpeedRatio: 3 },
+				secondsPerRound: 2.5,
+				secondsBetweenFights: 1
 			}
 		});
 	});
@@ -58,8 +59,15 @@ describe('adventure config (0006 §9a)', () => {
 		bad.run.fights = 0;
 		expect(() => loadAdventureFromData(bad)).toThrow(/run\.fights/);
 		const inverted = structuredClone(adventure);
-		inverted.combat.speed.thirdActionFullAt = 100;
+		// Below secondActionFullAt (1)
+		inverted.combat.speed.thirdActionFullAt = 0.5;
 		expect(() => loadAdventureFromData(inverted)).toThrow(/thirdActionFullAt/);
+		const floor = structuredClone(adventure);
+		floor.combat.damage.minDamageShare = 1.5;
+		expect(() => loadAdventureFromData(floor)).toThrow(/minDamageShare/);
+		const travel = structuredClone(adventure);
+		travel.time.travel.maxSpeedRatio = 0.5;
+		expect(() => loadAdventureFromData(travel)).toThrow(/maxSpeedRatio/);
 	});
 });
 
@@ -71,38 +79,81 @@ describe('combatantFromStats (0006 §1)', () => {
 	});
 });
 
-describe('damage (ITRTG shape)', () => {
-	it('is (attack − defense/2) × (1 − D/(D+200))', () => {
-		expect(damage(10, 4, combat)).toBeCloseTo(8 * (200 / 204), 12);
+describe('damage (draft adventure-scaling §2.1)', () => {
+	it('is attack − defense/2, with no mitigation term', () => {
+		// 10 − 4 × 0.5 = 8; the old ×(1 − 4/204) factor is gone
+		expect(damage(10, 4, combat)).toBe(8);
 		expect(damage(100, 0, combat)).toBe(100);
-		expect(damage(300, 200, combat)).toBeCloseTo(200 * 0.5, 12);
+		// 300 − 200 × 0.5 = 200, above the floor of 0.1 × 300 = 30
+		expect(damage(300, 200, combat)).toBe(200);
 	});
 
-	it('floors at minDamage when defense outweighs attack', () => {
-		expect(damage(1, 10, combat)).toBe(combat.damage.minDamage);
+	it('floors at minDamageShare of the attacker’s attack, so the floor scales with it', () => {
+		// 1 − 10 × 0.5 < 0, so the floor 0.1 × 1 applies
+		expect(damage(1, 10, combat)).toBeCloseTo(combat.damage.minDamageShare * 1, 12);
+		expect(damage(100, 1000, combat)).toBeCloseTo(10, 12);
+		expect(damage(0, 10, combat)).toBe(0);
+	});
+
+	it('is homogeneous of degree 1', () => {
+		for (const [a, d] of [
+			[10, 4],
+			[1, 10],
+			[7.5, 3.3]
+		]) {
+			expect(damage(a * 10, d * 10, combat)).toBeCloseTo(10 * damage(a, d, combat), 10);
+		}
 	});
 });
 
-describe('actionsThisRound (speed → extra actions)', () => {
-	it('gives a 2nd action with chance speed/500', () => {
-		expect(actionsThisRound(250, fixedRng(0.49), combat)).toBe(2);
-		expect(actionsThisRound(250, fixedRng(0.51), combat)).toBe(1);
-		expect(actionsThisRound(0, fixedRng(0), combat)).toBe(1);
+describe('actionsThisRound (speed ratio → extra actions)', () => {
+	it('gives a 2nd action with chance own/opponent − 1, up to 2× the opponent', () => {
+		// ratio 1.5: x = 0.5, so the 2nd-action chance is 0.5
+		expect(actionsThisRound(15, 10, fixedRng(0.49), combat)).toBe(2);
+		expect(actionsThisRound(15, 10, fixedRng(0.51), combat)).toBe(1);
+		// equal or slower: x = 0, never a 2nd action
+		expect(actionsThisRound(10, 10, fixedRng(0), combat)).toBe(1);
+		expect(actionsThisRound(0, 10, fixedRng(0), combat)).toBe(1);
+		// ratio 2: the 2nd action is certain, the 3rd has chance 0
+		expect(actionsThisRound(20, 10, fixedRng(0), combat)).toBe(2);
+		expect(actionsThisRound(20, 10, fixedRng(0.999), combat)).toBe(2);
 	});
 
-	it('gives a 3rd action from speed 500, certain at 1500', () => {
-		expect(actionsThisRound(500, fixedRng(0), combat)).toBe(2);
-		expect(actionsThisRound(1000, fixedRng(0.49), combat)).toBe(3);
-		expect(actionsThisRound(1000, fixedRng(0.51), combat)).toBe(2);
+	it('gives a 3rd action between 2× and 3× the opponent, certain at 3×', () => {
+		// ratio 2.5: x = 1.5, so the 2nd is certain and the 3rd has chance 0.5
+		expect(actionsThisRound(25, 10, fixedRng(0.49), combat)).toBe(3);
+		expect(actionsThisRound(25, 10, fixedRng(0.51), combat)).toBe(2);
+		expect(actionsThisRound(30, 10, fixedRng(0.999), combat)).toBe(3);
+	});
+
+	it('expects clamp(speed ratio, 1, 3) actions', () => {
+		// E = 1 + p2 + p2 × p3, and p3 > 0 only once p2 = 1, so E = 1 + p2 + p3
+		for (const ratio of [0, 0.5, 1, 1.25, 1.5, 2, 2.4, 3, 5, 100]) {
+			const { second, third } = actionChances(ratio * 7, 7, combat);
+			expect(1 + second + second * third).toBeCloseTo(Math.min(3, Math.max(1, ratio)), 12);
+		}
+	});
+
+	it('is scale-free: the same ratio gives the same chances at any magnitude', () => {
+		expect(actionChances(2400, 1000, combat)).toEqual(actionChances(24, 10, combat));
+	});
+
+	it('guards a zero opponent speed: infinitely fast, or equal when both are 0', () => {
+		expect(actionsThisRound(5, 0, fixedRng(0), combat)).toBe(MAX_ACTIONS_PER_ROUND);
+		expect(actionsThisRound(0, 0, fixedRng(0), combat)).toBe(1);
+		expect(actionChances(0, 0, combat)).toEqual({ second: 0, third: 0 });
+		expect(actionChances(-3, -1, combat)).toEqual({ second: 0, third: 0 });
 	});
 
 	it('never exceeds 3 actions, however fast', () => {
-		expect(actionsThisRound(1e9, fixedRng(0), combat)).toBe(MAX_ACTIONS_PER_ROUND);
+		expect(actionsThisRound(1e9, 1, fixedRng(0), combat)).toBe(MAX_ACTIONS_PER_ROUND);
 		const fast: Combatant = { maxHp: 1e9, attack: 1, defense: 0, speed: 1e9 };
-		const fight = resolveFight(fast, fast, fixedRng(0), combat);
+		const slow: Combatant = { ...fast, speed: 1 };
+		const fight = resolveFight(fast, slow, fixedRng(0), combat);
 		const roundOne = fight.log.filter((e) => e.round === 1);
 		expect(roundOne.filter((e) => e.actor === 'player')).toHaveLength(3);
-		expect(roundOne.filter((e) => e.actor === 'enemy')).toHaveLength(3);
+		// The slow side never gets a 2nd action: ratio 1e-9 is below 1
+		expect(roundOne.filter((e) => e.actor === 'enemy')).toHaveLength(1);
 	});
 
 	it('always draws two combat rolls, whatever the outcome', () => {
@@ -114,8 +165,68 @@ describe('actionsThisRound (speed → extra actions)', () => {
 				return 0.99;
 			}
 		};
-		actionsThisRound(0, counting, combat);
+		actionsThisRound(0, 1, counting, combat);
 		expect(draws).toBe(2);
+	});
+});
+
+describe('scale-freedom (draft adventure-scaling §2.1, §16.3)', () => {
+	const scale = (c: Combatant, k: number): Combatant => ({
+		maxHp: c.maxHp * k,
+		attack: c.attack * k,
+		defense: c.defense * k,
+		speed: c.speed * k
+	});
+	// A mix of speed ratios. Whole-number blocks whose damage is never floor-bound, so
+	// ×10 is exact in floating point (the floor's 0.1 × attack is not).
+	const wholePool: Combatant[] = [
+		{ maxHp: 45, attack: 10, defense: 4, speed: 3 },
+		{ maxHp: 91, attack: 10, defense: 6, speed: 6 },
+		{ maxHp: 168, attack: 11, defense: 10, speed: 11 },
+		{ maxHp: 364, attack: 12, defense: 10, speed: 12 }
+	];
+	// The draft's fractional λ blocks (§3): λ 3.2, 6.5, 12 regular, λ 13 boss
+	const draftPool: Combatant[] = [
+		{ maxHp: 14 * 3.2, attack: 0.75 * 3.2, defense: 0.8 * 3.2, speed: 0.9 * 3.2 },
+		{ maxHp: 14 * 6.5, attack: 0.75 * 6.5, defense: 0.8 * 6.5, speed: 0.9 * 6.5 },
+		{ maxHp: 14 * 12, attack: 0.75 * 12, defense: 0.8 * 12, speed: 0.9 * 12 },
+		{ maxHp: 28 * 13, attack: 0.85 * 13, defense: 0.8 * 13, speed: 0.9 * 13 }
+	];
+	const stats = (n: number) => ({ strength: n, agility: n, willpower: n, endurance: n });
+
+	function compare(pool: Combatant[], k: number) {
+		for (const level of [8, 13, 18]) {
+			const player = combatantFromStats(stats(level), combat);
+			const draw = (factor: number) => (rng: Rng) =>
+				Array.from({ length: adventure.run.fights }, () =>
+					scale(pool[Math.floor(rng.next('spawns') * pool.length)], factor)
+				);
+			const base = expectedRun(player, draw(1), 5, adventure, 300);
+			const big = expectedRun(scale(player, k), draw(k), 5, adventure, 300);
+			expect(big.winRate).toBe(base.winRate);
+			expect(big.meanRounds).toBe(base.meanRounds);
+			expect(big.meanFightsWon).toBe(base.meanFightsWon);
+		}
+	}
+
+	it('multiplying every stat on both sides by 10 leaves win rate and rounds unchanged on the same seed', () => {
+		compare(wholePool, 10);
+	});
+
+	// ×10 on fractional blocks can leave 1e-13 of HP where the unscaled run lands on exactly 0
+	// (one run in 300 flips at level 18), which is rounding, not the formulas; a power of two
+	// scales exactly, so the draft's own blocks must match bit for bit.
+	it('the draft’s fractional blocks scale exactly by a power of two', () => {
+		compare(draftPool, 16);
+	});
+
+	it('a single seeded fight plays out the same round by round', () => {
+		const player = combatantFromStats(stats(13), combat);
+		const a = resolveFight(player, wholePool[1], createSeededRng(9), combat);
+		const b = resolveFight(scale(player, 10), scale(wholePool[1], 10), createSeededRng(9), combat);
+		expect(b.winner).toBe(a.winner);
+		expect(b.rounds).toBe(a.rounds);
+		expect(b.log.map((e) => e.actor)).toEqual(a.log.map((e) => e.actor));
 	});
 });
 

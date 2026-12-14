@@ -186,12 +186,13 @@ const AdventureSchema = z
 				damage: z
 					.object({
 						defenseFactor: z.number().min(0),
-						mitigation: positive,
-						minDamage: positive
+						// A share of the attacker's attack, so the floor scales with it
+						minDamageShare: positive.max(1)
 					})
 					.strict(),
 				speed: z
 					.object({
+						// Excess speed ratio (own / opponent − 1) at which the chance is 100%
 						secondActionFullAt: positive,
 						thirdActionFullAt: positive
 					})
@@ -211,12 +212,12 @@ const AdventureSchema = z
 				travel: z
 					.object({
 						baseSeconds: z.number().min(0),
-						agilityHalvesAt: positive,
-						minSeconds: z.number().min(0)
+						// Travel = base / clamp(player speed / area's mean enemy speed, 1, this)
+						maxSpeedRatio: z.number().min(1)
 					})
 					.strict(),
 				secondsPerRound: positive,
-				secondsPerFight: z.number().min(0)
+				secondsBetweenFights: z.number().min(0)
 			})
 			.strict()
 	})

@@ -6,6 +6,9 @@
 # pass (0006 §9a, "Gamey-boi tunes the constants"; ROADMAP §3 "Scaling pass").
 # None of them is tuned. Values marked "(doc)" are taken from a design doc
 # rather than invented, but are still open to the same pass.
+# Values marked "(r2)" are gamey-boi's round 2 proposal from
+# design/drafts/adventure-scaling.md §2: a proposal, NOT approved, there to be
+# verified by the sim (§16).
 # Zone, enemy and item content (names, stats, spawn weights, drops) is not
 # here: it needs the operator and its own schema (ROADMAP §3).
 
@@ -16,24 +19,25 @@ combat:
     speedPerAgility: 1 # (doc) Agility gives attack speed: its level
     defensePerWillpower: 1 # (doc) Willpower gives defense: its level
     hpPerEndurance: 5 # (doc) Endurance gives HP: 5 × level
-  # Damage = max(minDamage, (attack − defense × defenseFactor) × (1 − D/(D + mitigation)))
-  # with D the defender's defense: ITRTG's dungeon shape (design/reference/itrtg.md)
+  # Damage = max(minDamageShare × attack, attack − defense × defenseFactor).
+  # ITRTG's subtractive shape (design/reference/itrtg.md) with no fixed
+  # D/(D+200) mitigation and no faster-attacker bonus, so scaling every combat
+  # stat on both sides by k leaves fights unchanged (draft §2.1, scale-freedom).
   damage:
     defenseFactor: 0.5 # (doc) ITRTG's defense/2
-    mitigation: 200 # (doc) ITRTG's D/(D+200)
-    # PLACEHOLDER, not from ITRTG: a floor so a defense wall can't stall
-    # every fight to the round cap
-    minDamage: 1
+    minDamageShare: 0.1 # (r2) floor as a share of the attacker's attack
   # Speed → extra actions per round, capped at 3 actions (0006 §9a).
-  # The 2nd-action chance is speed / secondActionFullAt (100% there); the
-  # 3rd-action chance then climbs from 0 at secondActionFullAt to 100% at
-  # thirdActionFullAt. ITRTG: (speed/5)% to 500, then ((speed−500)/10)% to 1500.
+  # Speed is a ratio against the opponent: x = max(0, own / opponent − 1). The
+  # 2nd-action chance is x / secondActionFullAt (100% there); the 3rd-action
+  # chance then climbs from 0 at secondActionFullAt to 100% at
+  # thirdActionFullAt. At 1 and 2 the expected actions are clamp(ratio, 1, 3):
+  # twice the opponent's speed is two actions a round, three times is three.
   speed:
-    secondActionFullAt: 500 # (doc) ITRTG
-    thirdActionFullAt: 1500 # (doc) ITRTG
+    secondActionFullAt: 1 # (r2) excess ratio: 2× the opponent's speed
+    thirdActionFullAt: 2 # (r2) excess ratio: 3× the opponent's speed
   # PLACEHOLDER: a fight still going after this many rounds ends with no
   # winner, which counts as a loss for the run
-  roundCap: 100
+  roundCap: 50 # (r2)
 
 run:
   # Fights per run, fixed per zone in data (0006 §9a: "12 fights to start").
@@ -47,16 +51,15 @@ estimate:
 
 # Run time (0006 §11: "Run time follows from attack, attack speed, enemy HP
 # and travel"; Agility shortens travel). Read by src/lib/adventure/time.ts.
-# PLACEHOLDER: every number in this block is invented for the scaling pass
-# to replace; see 0006 §11 for the targets (about 3-5 min for a 12-fight run
-# at the start of zone 1, falling to about 1 min).
+# PLACEHOLDER: every number in this block is a (r2) proposal for the scaling
+# pass (0006 §11 targets: about 3-5 min for a 12-fight run at the start of
+# zone 1, falling to about 1 min).
 #
-# run seconds = travel + rounds × secondsPerRound + fights fought × secondsPerFight
-# travel      = max(minSeconds, baseSeconds × agilityHalvesAt / (agilityHalvesAt + Agility))
+# run seconds = travel + rounds × secondsPerRound + fights fought × secondsBetweenFights
+# travel      = baseSeconds / clamp(player speed / area's mean enemy speed, 1, maxSpeedRatio)
 time:
   travel:
-    baseSeconds: 120 # PLACEHOLDER: travel at Agility 0
-    agilityHalvesAt: 10 # PLACEHOLDER: the Agility level that halves travel
-    minSeconds: 10 # PLACEHOLDER: travel never drops below this
-  secondsPerRound: 1.5 # PLACEHOLDER: one combat round on screen
-  secondsPerFight: 2 # PLACEHOLDER: overhead per fight (enemy walks in)
+    baseSeconds: 45 # (r2) travel at a speed ratio of 1 or less (per zone in data later)
+    maxSpeedRatio: 3 # (r2) 3× the area's mean enemy speed cuts travel to a third
+  secondsPerRound: 2.5 # (r2) one combat round on screen
+  secondsBetweenFights: 1 # (r2) respawn and walk-up

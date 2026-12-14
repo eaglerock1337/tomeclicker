@@ -7,8 +7,8 @@
  * fights through this one module, so they can't drift apart.
  *
  * Fights resolve in ITRTG pet-dungeon rounds (design/reference/itrtg.md):
- * each round every combatant acts once, and speed adds a chance of a 2nd and
- * then a 3rd action. Constants come from adventure.yaml (all placeholders).
+ * each round every combatant acts once, and the speed ratio against the
+ * opponent adds a chance of a 2nd and then a 3rd action. Constants come from adventure.yaml (all placeholders).
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
@@ -109,14 +109,15 @@ export function combatantFromStats(stats: PhysicalStats, constants: CombatConsta
 }
 
 /**
- * ITRTG damage shape: (attack − defense × factor) × (1 − D/(D + mitigation)),
- * floored at minDamage. D is the defender's defense.
+ * Damage = max(minDamageShare × attack, attack − defense × defenseFactor): the
+ * ITRTG subtractive shape without its fixed D/(D+200) mitigation, with a floor
+ * that is a share of the attacker's attack instead of a flat 1. Homogeneous of
+ * degree 1, so scaling every stat on both sides by k scales damage by k (draft
+ * adventure-scaling §2.1: scale-freedom).
  */
 export function damage(attack: number, defense: number, constants: CombatConstants): number {
 	const d = constants.damage;
-	const raw = Math.max(0, attack - defense * d.defenseFactor);
-	const mitigated = raw * (1 - defense / (defense + d.mitigation));
-	return Math.max(d.minDamage, mitigated);
+	return Math.max(d.minDamageShare * attack, attack - defense * d.defenseFactor);
 }
 
 function clamp01(x: number): number {
@@ -124,16 +125,42 @@ function clamp01(x: number): number {
 }
 
 /**
- * Actions this round: 1, plus a speed-scaled chance of a 2nd, then a 3rd.
+ * Chances of a 2nd and a 3rd action this round. Speed is a ratio against the
+ * opponent's: with x = max(0, own / opponent − 1), the 2nd-action chance is
+ * x / secondActionFullAt and the 3rd climbs from secondActionFullAt to
+ * thirdActionFullAt, both clamped to [0, 1]. With the proposed 1 and 2 the
+ * expected actions are clamp(own / opponent, 1, 3). A zero or negative
+ * opponent speed counts as infinitely slow (3 actions), unless we are at 0
+ * too, which counts as equal.
+ */
+export function actionChances(
+	speed: number,
+	opponentSpeed: number,
+	constants: CombatConstants
+): { second: number; third: number } {
+	const { secondActionFullAt, thirdActionFullAt } = constants.speed;
+	const ratio = opponentSpeed > 0 ? speed / opponentSpeed : speed > 0 ? Infinity : 1;
+	const x = Math.max(0, ratio - 1);
+	return {
+		second: clamp01(x / secondActionFullAt),
+		third: clamp01((x - secondActionFullAt) / (thirdActionFullAt - secondActionFullAt))
+	};
+}
+
+/**
+ * Actions this round: 1, plus a speed-ratio chance of a 2nd, then a 3rd.
  * Always draws exactly two rolls so the stream's position doesn't depend on
  * the outcome, which keeps seeded comparisons between builds aligned.
  */
-export function actionsThisRound(speed: number, rng: Rng, constants: CombatConstants): number {
-	const { secondActionFullAt, thirdActionFullAt } = constants.speed;
-	const second = rng.next('combat') < clamp01(speed / secondActionFullAt);
-	const third =
-		rng.next('combat') <
-		clamp01((speed - secondActionFullAt) / (thirdActionFullAt - secondActionFullAt));
+export function actionsThisRound(
+	speed: number,
+	opponentSpeed: number,
+	rng: Rng,
+	constants: CombatConstants
+): number {
+	const chances = actionChances(speed, opponentSpeed, constants);
+	const second = rng.next('combat') < chances.second;
+	const third = rng.next('combat') < chances.third;
 	if (!second) return 1;
 	return third ? 3 : 2;
 }
@@ -180,8 +207,8 @@ export function resolveFight(
 			enemy: { attack: enemy.attack, defense: enemy.defense }
 		};
 		const actions: Record<Side, number> = {
-			player: actionsThisRound(player.speed, rng, constants),
-			enemy: actionsThisRound(enemy.speed, rng, constants)
+			player: actionsThisRound(player.speed, enemy.speed, rng, constants),
+			enemy: actionsThisRound(enemy.speed, player.speed, rng, constants)
 		};
 
 		for (let i = 0; i < MAX_ACTIONS_PER_ROUND; i++) {

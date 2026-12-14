@@ -9,6 +9,7 @@ import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import {
 	combatantFromStats,
 	resolveRun,
+	type Combatant,
 	type PhysicalStats,
 	type RunEstimate
 } from '#lib/adventure/combat.ts';
@@ -19,7 +20,7 @@ import {
 	type Enemy,
 	type RunRewards
 } from '#lib/adventure/rewards.ts';
-import { runTimeFromEstimate, type RunTime } from '#lib/adventure/time.ts';
+import { meanEnemySpeed, runTimeFromEstimate, type RunTime } from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 /** A run's enemies: fixed, or drawn per run (spawns.ts). */
@@ -40,6 +41,17 @@ export interface EstimateOptions {
 	runs?: number;
 	/** Character EXP paid to set out (0006 §8b); forfeited on a death */
 	entryCharExp?: number;
+	/**
+	 * The area's spawn-weighted mean enemy speed, which travel time divides the
+	 * player's speed by. Defaults to the plain mean of a fixed lineup; a drawn
+	 * lineup has to pass it (see meanEnemySpeed in time.ts).
+	 */
+	meanEnemySpeed?: number;
+	/**
+	 * Replaces the stat-derived player block. A sim hook (the Concentration
+	 * multiplier, draft §8): the game never passes it.
+	 */
+	player?: Combatant;
 }
 
 export function estimateAdventure(
@@ -53,7 +65,15 @@ export function estimateAdventure(
 	if (!Number.isInteger(runs) || runs < 1) {
 		throw new RangeError(`estimateAdventure needs a positive whole number of runs, got ${runs}`);
 	}
-	const player = combatantFromStats(stats, adventure.combat);
+	const player = options.player ?? combatantFromStats(stats, adventure.combat);
+	const enemyMean =
+		options.meanEnemySpeed ??
+		(typeof lineup === 'function'
+			? undefined
+			: meanEnemySpeed(lineup.map((value) => ({ value, weight: 1 }))));
+	if (enemyMean === undefined) {
+		throw new RangeError('estimateAdventure needs meanEnemySpeed for a drawn lineup');
+	}
 	const rng = createSeededRng(seed);
 	const total = emptyRewards();
 	let wins = 0;
@@ -78,7 +98,7 @@ export function estimateAdventure(
 		meanRounds: rounds / runs,
 		meanHpLeftOnWin: wins ? hpOnWin / wins : 0
 	};
-	const time = runTimeFromEstimate(estimate, stats.agility, adventure.time);
+	const time = runTimeFromEstimate(estimate, { player: player.speed, enemyMean }, adventure.time);
 	const perRun = addRewards(emptyRewards(), total, 1 / runs);
 	return {
 		...estimate,
