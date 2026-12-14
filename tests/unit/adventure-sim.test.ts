@@ -5,9 +5,10 @@ import {
 	loadScenario,
 	profileStats,
 	simAreas,
-	toEnemy,
 	type Scenario
 } from '#lib/sim/adventure/scenario.ts';
+import { toEnemy } from '#lib/adventure/areas.ts';
+import { loadZones } from '#lib/config/zones.ts';
 import { areaTable, compact, formatAreaTable } from '#lib/sim/adventure/table.ts';
 import { formatProgression, runProgression } from '#lib/sim/adventure/progression.ts';
 import {
@@ -47,72 +48,27 @@ describe('adventure scenario (design 0014, 0006 §11)', () => {
 		expect(() => profileStats(scenario, 'nobody')).toThrow(/unknown profile/);
 	});
 
-	it('rejects names, bad area layouts and unknown references, naming the path', () => {
-		const named = structuredClone(scenario) as unknown as { zones: { id: string }[] };
-		named.zones[0].id = 'subway';
-		expect(() => loadScenario(named)).toThrow(/zones\.0\.id/);
+	it('rejects an unknown start profile, naming the path', () => {
+		const raw = structuredClone(scenarioYaml) as { progression: { startProfiles: string[] } };
+		raw.progression.startProfiles = ['nobody'];
+		expect(() => loadScenario(raw)).toThrow(/unknown profile nobody/);
+	});
 
-		const outOfOrder = structuredClone(scenario);
-		outOfOrder.zones[1].id = 'zone-3';
-		expect(() => loadScenario(outOfOrder)).toThrow(/expected zone-2/);
-
-		const swapped = structuredClone(scenario);
-		swapped.zones[0].areas[0].id = 'area-2';
-		expect(() => loadScenario(swapped)).toThrow(/expected area-1/);
-
-		const bossArea = structuredClone(scenario);
-		bossArea.zones[0].areas[4].favouredStats = ['strength'];
-		expect(() => loadScenario(bossArea)).toThrow(/area 5 favours all four/);
-
-		const wide = structuredClone(scenario);
-		wide.zones[0].areas[0].favouredStats = ['strength', 'agility', 'willpower'];
-		expect(() => loadScenario(wide)).toThrow(/one or two stats/);
-
-		const dup = structuredClone(scenario);
-		dup.zones[0].areas[0].favouredStats = ['strength', 'strength'];
-		expect(() => loadScenario(dup)).toThrow(/duplicate stat/);
-
-		const unknown = structuredClone(scenario);
-		unknown.zones[0].areas[0].spawns = { 'enemy-9': 1 };
-		expect(() => loadScenario(unknown)).toThrow(/unknown enemy enemy-9/);
-
-		const start = structuredClone(scenario);
-		start.progression.startProfiles = ['nobody'];
-		expect(() => loadScenario(start)).toThrow(/unknown profile nobody/);
+	it('runs in the world it is given, the game’s zones by default', () => {
+		expect(scenario.zones).toEqual(loadZones().zones);
+		const world = loadZones();
+		world.zones = world.zones.slice(0, 1);
+		expect(simAreas(loadScenario(scenarioYaml, world))).toHaveLength(5);
 	});
 
 	it('splits an enemy’s stat EXP evenly over the area’s favoured stats', () => {
-		const enemy = toEnemy(scenario.zones[0].enemies['enemy-1'], ['strength', 'endurance']);
+		const enemy = toEnemy('enemy-1', scenario.zones[0].enemies['enemy-1'], [
+			'strength',
+			'endurance'
+		]);
 		const per = scenario.zones[0].enemies['enemy-1'].rewards.statExp / 2;
 		expect(enemy.rewards.statExp).toEqual({ strength: per, endurance: per });
 		expect(enemy).not.toHaveProperty('rewards.statExp.agility');
-	});
-
-	it('resolves λ blocks against the templates (draft §3)', () => {
-		const e1 = scenario.zones[0].enemies['enemy-1'];
-		// λ 3.2 regular: 14 λ HP, 0.75 λ attack, 0.8 λ defense, 0.9 λ speed
-		expect(e1.maxHp).toBeCloseTo(44.8, 10);
-		expect(e1.attack).toBeCloseTo(2.4, 10);
-		expect(e1.defense).toBeCloseTo(2.56, 10);
-		expect(e1.speed).toBeCloseTo(2.88, 10);
-		// λ 38 boss: 28 λ HP = 1,064 and 0.85 λ attack = 32.3
-		const boss = scenario.zones[1].boss;
-		expect(boss.maxHp).toBeCloseTo(1064, 10);
-		expect(boss.attack).toBeCloseTo(32.3, 10);
-	});
-
-	it('takes explicit stat blocks as they are', () => {
-		const raw = structuredClone(scenarioYaml) as unknown as {
-			zones: { enemies: Record<string, unknown> }[];
-		};
-		raw.zones[0].enemies['enemy-1'] = {
-			maxHp: 8,
-			attack: 4,
-			defense: 1,
-			speed: 2,
-			rewards: { statExp: 1, charExp: 1, ap: 1 }
-		};
-		expect(loadScenario(raw).zones[0].enemies['enemy-1']).toMatchObject({ maxHp: 8, speed: 2 });
 	});
 
 	it('gives the favoured stats their share of stat EXP and the others the rest (draft §4.3)', () => {

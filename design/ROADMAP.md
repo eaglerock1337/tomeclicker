@@ -130,7 +130,12 @@ Next:
     operator's answers in 0006 §13
   - Next: Phase B, the persona stretch in the harness (the draft's
     R3.6), to verify round 3's pacing
-- [ ] Zone, enemy and item YAML schema with a zod loader and tests
+- [x] Zone, enemy and item YAML schema with a zod loader and tests
+  - Done (2026-12-14): `src/lib/config/zones.yaml` holds zones 1–2
+    (placeholder names, round 2's numbers, each zone's gear set and boss
+    jewelry as names and slots), validated by `zones.ts` against the
+    settled structure. Ids are structural (`zone-1/area-3`) so saves can
+    key on them. The sim now fights these zones instead of its own copy
 - [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
       Rollout, with v1's scope). 0005–0007 accepted 2026-12-14 for the
       settled design; numbers stay provisional

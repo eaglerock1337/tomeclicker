@@ -9,8 +9,8 @@
 # Values marked "(r2)" are gamey-boi's round 2 proposal from
 # design/drafts/adventure-scaling.md §2: a proposal, NOT approved, there to be
 # verified by the sim (§16).
-# Zone, enemy and item content (names, stats, spawn weights, drops) is not
-# here: it needs the operator and its own schema (ROADMAP §3).
+# Zone, enemy and item content (names, stat blocks, rewards, spawn weights,
+# gear) lives in zones.yaml.
 
 combat:
   # Stat → combat value per stat level (0006 §1 table)

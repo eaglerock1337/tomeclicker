@@ -1,31 +1,16 @@
 # Adventure sim scenario (design 0014; tuning input for 0006 §11's scaling pass).
 # Validated by src/lib/sim/adventure/scenario.ts; run with `npm run sim`.
 #
-# NOT game content. Zones, areas and enemies are placeholder ids with basic
-# stat blocks (0006 §11) so the sim has something to fight; names, lore,
-# spawn tables and drops are the operator's (0006 §8a, §10). The combat,
-# run-time and reward rules come from the game code and adventure.yaml.
-#
-# PLACEHOLDER: every number below is gamey-boi's round 2 proposal from
-# design/drafts/adventure-scaling.md (§3 stat blocks, §4.1/§4.2 rewards, §4.3
-# stat favour, §4.4 spawn weights): a proposal, NOT approved. The sim exists
-# to verify it (§16). Not modelled: the roaming boss, the boss bonus, gear.
-# Reward numbers are base values (character EXP before the 10^(L-1) and
-# M_char factors, AP before the boss bonus).
+# The sim's own knobs only: seed, player profiles, the sweeps and the greedy
+# policy. The world it fights in is the game's: zones, enemies, rewards, spawn
+# weights and the area rules are in src/lib/config/zones.yaml, and the combat,
+# run-time constants in src/lib/config/adventure.yaml. Tune the game there.
+# Not modelled: the roaming boss, the boss bonus, gear.
 
 # One seed for every number the sim prints
 seed: 1
 # Fixed character level: sets the stat cap (5 × level, 0006 §1); 5 is run 1's cap
 characterLevel: 5
-
-rules:
-  areaUnlockCompletions: 10 # (doc) 0006 §8a: 10 completions open the next area
-  favouredShare: 0.8 # (r2) draft §4.3: favoured stats share 80%, the others 20%
-
-# Draft §3: each enemy is one λ times a template (per λ: HP, attack, defense, speed)
-templates:
-  regular: { maxHp: 14, attack: 0.75, defense: 0.8, speed: 0.9 }
-  boss: { maxHp: 28, attack: 0.85, defense: 0.8, speed: 0.9 }
 
 # Per-area table: Monte Carlo runs per profile × area cell (and per sweep step)
 table:
@@ -64,83 +49,3 @@ profiles:
     stats: { strength: 15, agility: 15, willpower: 15, endurance: 15 }
   - id: capped
     stats: { strength: 25, agility: 25, willpower: 25, endurance: 25 }
-
-# Each zone: a graded enemy pool (weakest first), a boss that ends area 5's
-# run, and 5 areas. An enemy is `lambda` + `template` (above) or an explicit
-# stat block (maxHp, attack, defense, speed). An area's spawns are enemy id →
-# weight. An enemy's rewards.statExp is per kill, split by rules.favouredShare
-# over the area's favouredStats and the rest (areas 1-4: one or two stats;
-# area 5: all four, 0006 §10). charExp and AP are paid only on a won run;
-# entryCharExp is lost on a death (0006 §8b).
-zones:
-  - id: zone-1
-    enemies:
-      enemy-1: # draft e1, rho 1
-        { lambda: 3.2, template: regular, rewards: { statExp: 400, charExp: 15000, ap: 1 } }
-      enemy-2: # draft e2, rho 1.5
-        { lambda: 4.3, template: regular, rewards: { statExp: 600, charExp: 22500, ap: 1.5 } }
-      enemy-3: # draft e3, rho 2.25
-        { lambda: 6.5, template: regular, rewards: { statExp: 900, charExp: 33750, ap: 2.25 } }
-      enemy-4: # draft e4, rho 3.375
-        { lambda: 9, template: regular, rewards: { statExp: 1350, charExp: 50625, ap: 3.375 } }
-      enemy-5: # draft e5, rho 5.0625
-        { lambda: 12, template: regular, rewards: { statExp: 2025, charExp: 75937.5, ap: 5.0625 } }
-    boss: # 5 × rho(e5)
-      { lambda: 13, template: boss, rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 } }
-    areas:
-      - id: area-1
-        favouredStats: [strength, endurance]
-        entryCharExp: 111375 # 0.5 × 15000 × 14.9 (expected run rho)
-        spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
-      - id: area-2
-        favouredStats: [agility, willpower]
-        entryCharExp: 154688 # 0.5 × 15000 × 20.6 (expected run rho)
-        spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
-      - id: area-3
-        favouredStats: [strength, agility]
-        entryCharExp: 232031 # 0.5 × 15000 × 30.9 (expected run rho)
-        spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
-      - id: area-4
-        favouredStats: [willpower, endurance]
-        entryCharExp: 336656 # 0.5 × 15000 × 44.9 (expected run rho)
-        spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
-      - id: area-5
-        favouredStats: [strength, agility, willpower, endurance]
-        entryCharExp: 565734 # 0.5 × 15000 × 75.4 (expected run rho)
-        spawns: { enemy-4: 30, enemy-5: 70 }
-
-  - id: zone-2
-    enemies:
-      enemy-1: # draft e1, rho 10
-        { lambda: 18, template: regular, rewards: { statExp: 4000, charExp: 150000, ap: 10 } }
-      enemy-2: # draft e2, rho 15
-        { lambda: 21, template: regular, rewards: { statExp: 6000, charExp: 225000, ap: 15 } }
-      enemy-3: # draft e3, rho 22.5
-        { lambda: 24.5, template: regular, rewards: { statExp: 9000, charExp: 337500, ap: 22.5 } }
-      enemy-4: # draft e4, rho 33.75
-        { lambda: 28.5, template: regular, rewards: { statExp: 13500, charExp: 506250, ap: 33.75 } }
-      enemy-5: # draft e5, rho 50.625
-        { lambda: 33, template: regular, rewards: { statExp: 20250, charExp: 759375, ap: 50.625 } }
-    boss: # 5 × rho(e5)
-      { lambda: 38, template: boss, rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 } }
-    areas:
-      - id: area-1
-        favouredStats: [strength, endurance]
-        entryCharExp: 1113750 # 0.5 × 15000 × 148.5 (expected run rho)
-        spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
-      - id: area-2
-        favouredStats: [agility, willpower]
-        entryCharExp: 1546875 # 0.5 × 15000 × 206.2 (expected run rho)
-        spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
-      - id: area-3
-        favouredStats: [strength, agility]
-        entryCharExp: 2320312 # 0.5 × 15000 × 309.4 (expected run rho)
-        spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
-      - id: area-4
-        favouredStats: [willpower, endurance]
-        entryCharExp: 3366562 # 0.5 × 15000 × 448.9 (expected run rho)
-        spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
-      - id: area-5
-        favouredStats: [strength, agility, willpower, endurance]
-        entryCharExp: 5657344 # 0.5 × 15000 × 754.3 (expected run rho)
-        spawns: { enemy-4: 30, enemy-5: 70 }
