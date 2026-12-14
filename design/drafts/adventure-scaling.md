@@ -1,22 +1,32 @@
-# gamey-boi round 1 — proposal, not approved
+# gamey-boi round 2 — proposal, not approved
 
-Adventure scaling pass, round 1 (ROADMAP §3). It works back from the
-anchors in [0006 §11](../decisions/0006-combat-ap-equipment.md) and covers
-zones 1–2 in full, plus a curve sketch for zones 3–10. Every number here is
-a proposal. Nothing in it is accepted.
+Adventure scaling pass, round 2 (ROADMAP §3). It works back from the
+anchors in [0006 §11](../decisions/0006-combat-ap-equipment.md) and folds
+in the operator's answers to round 1 (0006 §12, 0012 §29). It covers
+zones 1–2 in full, plus a curve sketch for zones 3–10. Every number here
+is a proposal. Nothing in it is accepted.
 
-**How the numbers were made.** There are no sim numbers yet:
-buildy-boi's adventure harness is being built in parallel. The figures come
-from a scratch model (not committed) with two parts:
+**Settled by the operator since round 1** (0006 §12, 0012 §29), and used
+throughout: Concentration is the active lever (§8); Discipline multiplies
+the character-EXP payback and the entry cost scales with it (§4.1); the
+boss bonus multiplies adventure stat EXP and AP (§6); boss KP follows the
+per-zone curve, on top of a base award of at least 1 KP per retreat
+(§12); offline is AP for the share, KP for the duration; the AP tree's
+shape is deferred; the check-in pace of 1.7–2.2 h stands.
 
-- a JavaScript re-implementation of `src/lib/adventure/combat.ts` with
-  the formula changes proposed in §2, run as seeded Monte Carlo per area
-- an expected-value progression model of the stretch from the adventure
-  unlock to retreat-ready. It covers area unlocks, deaths, AP purchases,
-  Second Wind, Discipline and gear.
+**Offline split (0006 §12, option A).** An AP node unlocks offline
+adventure at 15% for 1 h (≈ 150 AP, affordable in run 1). AP levels give
++5% share up to 35% and +1 h up to 4 h. Hermit (KP) adds +15% share, to
+50%, and +2 h a level, up to 24 h.
 
-Every pacing figure is labelled **analytic, not sim**. §11 lists what the
-harness has to confirm.
+**How the numbers were made.** There are no sim numbers yet. The figures
+come from a scratch model (not committed): a JavaScript re-implementation
+of `src/lib/adventure/combat.ts` with §2's formula changes, run as seeded
+Monte Carlo per area, plus an expected-value progression model from the
+adventure unlock to retreat-ready (area unlocks, deaths, AP purchases,
+Second Wind, Discipline, gear, Concentration). Every pacing figure is
+labelled **analytic, not sim**. §16 lists what the harness has to
+confirm.
 
 ## 1. Yardsticks
 
@@ -38,7 +48,8 @@ stat 5 and 37,000/s at stat 24. **Adventure's stat EXP rate has to grow
 about ×1,000–2,000 over the stretch.** The sources are depth (×5 across
 zone 1), kill speed (×2–3 inside an area), Second Wind (×2), the AP tree
 (×9), Discipline's share (×2.5) and the boss bonus (×1.5). No single
-lever has to be extreme.
+lever has to be extreme. Concentration (§8) multiplies combat stats, not
+stat EXP: it buys depth and kill speed, which raise the rate indirectly.
 
 ## 2. Combat formulas and every `adventure.yaml` constant
 
@@ -207,7 +218,8 @@ place in the zone's pool (1–5) and z is the zone. The zone boss is 5 ×
 | Entry cost    | **0.5 ×** the area's expected run reward (12 × mean ρ)  | at the start; forfeited on death  |
 
 - **M_stat** (adventure stat EXP) = Second Wind × AP tree × Discipline^share
-  × boss bonus × (later: KP). **Not** the studying % upgrades (0006 §10).
+  × boss bonus × (later: some KP nodes). **Not** the studying % upgrades
+  (0006 §10, §12).
 - **AP starts in single digits** (1–5 a kill in zone 1, 25 for the
   boss) and grows ×10 a zone (0006 §10).
 - **Entry cost as half the expected reward.** It stays meaningful at
@@ -280,11 +292,11 @@ The operator sets these per zone as he designs its enemies.
 | Boss bonus                    | decaying per kill, §6                                                                              | ×1.4–1.8                       |
 | **Total**                     |                                                                                                    | **≈ ×50–85**                   |
 
-- Run 1 earns **≈ 2,000–2,300 AP**, and these two nodes take about
-  2,000. Everything else bought with AP in run 1 should total ≤ 300 AP:
-  the active and passive branches (0006 §10), the offline unlock and
-  travel speed. If those cost more, the stat path needs to get cheaper to
-  match.
+- Run 1 earns **≈ 2,300 AP** (check-in) to **≈ 3,000 AP** (active: it
+  reaches zone 2, §9), and these two nodes take about 2,000. Everything
+  else bought with AP in run 1 should total ≤ 300 AP for the check-in
+  player: Concentration's node (181 AP for 3 levels, §8), the offline
+  unlock and travel speed. The rest of the AP tree is deferred (0006 §12).
 - The AP tree survives retreat (0006 §8), so run 2 starts at about ×9 ×
   2.5. That is part of why run 2 is faster (0012 §4).
 - **Gear (an assumption; item numbers are round 2):** the zone-1 set,
@@ -309,8 +321,8 @@ boss bonus = 1 + Σ_b (m_b − 1)
 - Bonuses **add across bosses** inside the source, and the source
   multiplies with the others. That is the stacking rule in 0006 Open
   questions, applied to ITRTG's per-kill compounding.
-- **What it multiplies (recommendation):** adventure stat EXP and AP from
-  kills. Not character EXP, not combat power. Queued as Q3.
+- **What it multiplies:** adventure stat EXP and AP from kills (0006 §12,
+  option B). Not character EXP, not combat power.
 - It **persists across retreats**, like the bestiary, since it is a
   kill-count record.
 - Across 20 bosses the cap is ×181 (1 + 20 × 9). A typical player maybe reaches ×20–40
@@ -324,7 +336,7 @@ boss bonus = 1 + Σ_b (m_b − 1)
 | Character EXP and entry cost, by level |                                       | ×10 per character level (0006 §8b) |
 | Enemy λ, zone 1                        | ×1.35–1.5 per slot (×3.75 e1→e5)      |                                    |
 | Enemy λ, zone 2                        | ×1.15–1.17 per slot (×1.8 e1→e5)      | zone-1/e1 → zone-2/e1 ×5.6         |
-| Enemy λ, zones 3+ (sketch, §9)         | ×1.8 e1→e5                            | ×2.6                               |
+| Enemy λ, zones 3+ (sketch, §11)        | ×1.8 e1→e5                            | ×2.6                               |
 | Player stat levels needed to clear     | +3–4 per area (zone 1), +3–9 (zone 2) | +13 at the zone-1 → zone-2 jump    |
 
 - **Why rewards ×10 a zone but enemies only ×2.6–5.6:** enemy λ is in
@@ -339,79 +351,137 @@ boss bonus = 1 + Σ_b (m_b − 1)
 - **AP curve:** 1 × Σρ per run. Zone-1 runs pay 15–75 AP, zone 2
   150–750, so each zone is ×10.
 
-## 8. Pacing (analytic, not sim)
+## 8. Concentration (the active lever)
 
-Minutes **from the adventure unlock**. Ranges are 2–3 seeds. The model
-assumes the fast clicker's state at the unlock for the active player, and
-the 10-minute check-in's for the casual player (`npm run sim`, act-1).
+Clicking or holding in the adventure view while a run is going fills a
+meter, and the meter multiplies the player's combat stats (0006 §12).
 
-- **Active, v1** chooses at every run end, restarts at once after a
-  death, and takes a run only if it wins at least 70%. Its Practice
-  clicking only adds character EXP.
-- **Active + cheer** is the same, plus the active lever proposed in Q1
-  (×1.6 run speed while clicking or holding).
+```
+on each click or hold tick:   c ← min(c + 1, c_max)
+between clicks:               c decays as c · e^(−Δt / τ)
+combat multiplier:            M = 1 + β · c / c_max     (attack, defense, speed)
+
+τ     = 3 s
+c_max = 5 · τ = 15          the steady state of a 5/s hold (0003)
+β     = 0.75 base; AP node "Concentration" +0.1 per level
+```
+
+- **Steady state at r clicks/s:** c = min(r · τ, c_max), so
+  **M = 1 + β · min(r / 5, 1)**. Faster clicking gives a bigger
+  multiplier up to the hold rate, and holding reaches the cap.
+
+  | Clicks/s         | 1     | 2     | 3     | 5 (hold) | 10+ (autoclicker) |
+  | ---------------- | ----- | ----- | ----- | -------- | ----------------- |
+  | M, base β 0.75   | ×1.15 | ×1.30 | ×1.45 | ×1.75    | ×1.75             |
+  | M, β 1.05 (3 lv) | ×1.21 | ×1.42 | ×1.63 | ×2.05    | ×2.05             |
+
+- **Decay when clicking stops** (from the cap, half-life τ·ln 2 ≈ 2.1 s):
+  after 2 s M keeps 51% of its bonus, after 5 s 19%, and after 10 s 4%.
+  It is gone well inside one fight, so only a present player gets it. A
+  10-minute check-in gets nothing, which keeps that persona's pace
+  unchanged.
+- **Attack, defense and speed, not HP.** Max HP stays as Endurance sets it,
+  so a fading meter never changes current HP mid-fight. By §2's
+  scale-freedom, ×M on three of the four stats is roughly "M× stronger".
+- **Upgrades:** the AP node "Concentration", +0.1 β per level at **30 ·
+  1.8ⁿ AP** (30, 54, 97: 181 AP for 3 levels in run 1, inside §5's ≤ 300
+  AP budget). Later, a Vanguard (KP) node can raise β further, and an AP
+  or KP node can raise τ and c_max together. That keeps the cap the same
+  but slows the decay, which helps tappers who pause.
+- **The cost is attention:** clicking in the adventure view means not
+  clicking Practice. The model charges that (no Practice character EXP
+  during runs), and the payback from runs still covers Discipline and
+  Second Wind on time.
+- **Autoclickers and mobile.** The cap sits at the hold rate, so an
+  autoclicker at any speed equals holding, which keeps 0003's rule that
+  clicking can't out-scale the hold rate. On mobile, press-and-hold on the
+  adventure view gets the full cap, so touch players aren't behind. A
+  background tab gets nothing: browsers throttle timers there, and the
+  view has to be open anyway.
+- **Readout:** the run estimate shows the win chance both idle and at
+  full Concentration, so the player can see what holding buys.
+- **Prior art:** ITRTG's active-play bonuses and Cookie Clicker's
+  click-driven buffs. What's borrowed is "presence pays, capped"; the
+  hold-rate cap is ours (0003).
+
+## 9. Pacing (analytic, not sim)
+
+Minutes **from the adventure unlock**, seeds 7 and 99. The active
+personas start from the fast clicker's state at the unlock, the
+check-ins from the 10-minute check-in's (`npm run sim`, act-1).
+
+- **Very active** holds in the adventure view for the whole of every run
+  (Concentration at the cap, β 0.75 → 1.05 as it buys 3 node levels),
+  decides at every run end, and takes runs it wins at least 70%.
+- **Active, half uptime** is a proxy for a player holding about half the
+  time: β 0.25 → 0.35 (one level).
 - **10-minute check-in** decides only at check-ins. A death sends the
-  idle slot back to Research until the next visit (0006 §8a).
-  - _bold_ takes runs it wins at least 50%.
-  - _cautious_ takes runs it wins at least 95%.
+  idle slot back to Research until the next visit (0006 §8a). _Bold_
+  takes runs it wins at least 50%, _cautious_ at least 95%. No
+  Concentration.
 
-| Milestone                        | Active, v1                          | Active + cheer (Q1) | Check-in, bold | Check-in, cautious |
-| -------------------------------- | ----------------------------------- | ------------------- | -------------- | ------------------ |
-| First clear, zone-1/area-1       | 11–18                               | 7–11                | 4–33           | 32                 |
-| L5                               | 22–30                               | 16–20               | 43–53          | 62                 |
-| First clear, zone-1/area-2       | 29–34                               | 18–21               | 23–53          | 53                 |
-| Second Wind bought               | 34–41                               | 23–27               | 52–72          | 83                 |
-| First clear, zone-1/area-3       | 44–50                               | 27–31               | 43–72          | 72                 |
-| First clear, zone-1/area-4       | 60–65                               | 38–41               | 63–92          | 92                 |
-| All four stats at 20             | 62–68                               | 39–42               | 65–94          | 94                 |
-| Zone-1 boss (= zone 2 opens)     | 79–85                               | 49–53               | 84–114         | 113                |
-| Roaming boss, first kill         | 84–103                              | 60–64               | 92–117         | 118                |
-| First zone-2/area-1 clear        | not reached; 50–65% runs at the cap | same                | same           | same               |
-| **All stats 25 = retreat-ready** | **101–103**                         | **60–64**           | **102–130**    | **131–132**        |
-| AP earned in the journey         | ≈ 2,000                             | ≈ 2,000             | ≈ 2,300        | ≈ 2,300            |
+All four include Discipline on the payback with the entry cost scaled
+to match, and the boss bonus on stat EXP and AP.
 
-Against 0006 §11:
+| Milestone                        | Very active | Active, half uptime | Check-in, bold | Check-in, cautious |
+| -------------------------------- | ----------- | ------------------- | -------------- | ------------------ |
+| First clear, zone-1/area-1       | 2           | 4–10                | 4–33           | 32                 |
+| L5                               | 14–15       | 19–26               | 43–53          | 62–63              |
+| First clear, zone-1/area-2       | 13–14       | 18–23               | 23–53          | 53                 |
+| Second Wind bought               | 22–24       | 29–37               | 52–72          | 83                 |
+| First clear, zone-1/area-3       | 23–24       | 29–35               | 43–72          | 72–73              |
+| First clear, zone-1/area-4       | 34          | 44–49               | 63–92          | 92                 |
+| All four stats at 20             | 36          | 46–52               | 65–94          | 94–95              |
+| Zone-1 boss (= zone 2 opens)     | 45–46       | 57–63               | 84–114         | 113–114            |
+| Roaming boss, first kill         | not in run  | not in run          | 92–117         | 118 (one seed)     |
+| First zone-2/area-1 clear        | 47          | 61–67               | not reached    | not reached        |
+| First zone-2/area-2 clear        | 61–62       | 83–90               | not reached    | not reached        |
+| **All stats 25 = retreat-ready** | **61–62**   | **83–90**           | **102–130**    | **131–132**        |
+| AP earned in the journey         | ≈ 3,000     | ≈ 3,050             | ≈ 2,300        | ≈ 2,300            |
 
-- **Most players (check-in): 1.7–2.2 h.** That is inside "2–3 h",
-  at the lower end. The 10-completion area chain sets it: each area takes
-  about 20 min at 10-minute check-ins, roughly two visits per area.
-- **Very active: 1.7 h in v1, about 1 h with the cheer lever.** **This
-  is the main finding.** v1 combat is fully idle, so the active player's
-  only edge is decision latency and the character EXP from clicking. That
-  makes active barely faster than a 10-minute check-in, about ×1.2, while
-  the anchors want ×2–3. The gap needs an active lever (Q1).
-- **Run 1 ends short of clearing zone 1, or just dipping into zone 2:**
-  yes. The zone-1 boss falls 10–20 min before retreat-ready. Zone 2 opens,
-  but zone-2/area-1 is a coin flip at the cap, so the player dips in
-  without farming it. Boss KP in run 1 is 0–2 (§10, Q4).
-- The stat EXP rate (active, v1) grows from 17/s (minute 3) to 196/s
-  (21), 1,380/s (41), 4,000/s (60) and 16,000/s (91): **×950**, as §1
-  required.
+**Against 0006 §11:** very active ≈ 1 h, check-in 1.7–2.2 h. Both hit
+the anchors.
 
-## 9. Act I numbers
+**What changed from round 1:**
+
+- Round 1's "cheer" (×1.6 run speed) is gone. Concentration multiplies
+  combat stats instead, which buys depth as well as speed. Very active
+  drops from 101–103 min (no lever) to 61–62.
+- **The active player now reaches zone 2.** At ×2 Concentration, stats
+  25 fight like about 50, so zone-2/area-1 (needs about 32) is farmable,
+  and its ×10 rewards finish the stats. What stops it going deeper is
+  the 10-completion area chain, not power. It skips the zone-1 roaming
+  boss (the roaming boss only spawns in zone 1's areas). This sits at the
+  edge of "just dipping into zone 2": see §15.
+- AP for active players rises from ≈ 2,000 to ≈ 3,000 (zone-2 kills).
+- The check-in columns are unchanged: Concentration needs presence, and
+  Discipline payback and the boss bonus were already modelled in round 1
+  as its recommended options, which the operator chose.
+- Even a small Concentration (×1.35) reaches zone-2/area-2. Holding the
+  active player to zone 1 would need zone 2 to be harder at the entry,
+  or Concentration not to count at the zone jump; neither is proposed.
+
+## 10. Act I numbers
 
 **No Act I number has to change.** The stretch is driven by adventure's
-own numbers, the AP nodes and the area chain. Second Wind stays ×2 for
-1e13.
+own numbers, the AP nodes, Concentration and the area chain. Second Wind
+stays ×2 for 1e13.
 
-Two related notes:
+- **A code note, not a number.** 0012 §27 routes every stat EXP source
+  through `calculateStatGainMultiplierPercent`, which also adds the
+  studying % upgrades (up to +150%). 0006 §10 and §12 exclude those from
+  adventure, so adventure needs a variant that applies only the
+  `statGainMultiplier` effects (Second Wind), or the stretch shrinks by
+  about ×2.5.
+- If check-ins should sit nearer 2.5 h later, the lever is the
+  area-unlock count (10 → 12), not Act I.
 
-- **A code note, not a number.** 0012 §27 says every stat EXP source goes
-  through `calculateStatGainMultiplierPercent`. That function also adds
-  the studying % upgrades (reading comprehension, study mastery: up to
-  +150%), which 0006 §10 excludes from adventure. Adventure needs a
-  variant that applies only the `statGainMultiplier` effects (Second
-  Wind), or the stretch shrinks by about ×2.5.
-- **If the operator wants check-ins nearer 2.5 h,** the lever is the
-  area-unlock count (10 → 12), not Act I. It lengthens both personas by
-  about 15%.
-
-## 10. Zones 3–10: curve sketch
+## 11. Zones 3–10: curve sketch
 
 Not tuned, just the shape the later passes should hit. E_z is the
-effective stat level (stats × every multiplicative layer) that clears zone
-z's boss about 90% of the time. The template stays the same, which §2's
-scale-freedom allows.
+effective stat level (stats × every multiplicative layer, Concentration
+included for active players) that clears zone z's boss about 90% of the
+time. The template stays the same, which §2's scale-freedom allows.
 
 | Zone | Reward factor | Enemy λ, e1 → boss                | E_z (boss clear) | Target run that clears it | Zone boss KP    | Roaming KP |
 | ---- | ------------- | --------------------------------- | ---------------- | ------------------------- | --------------- | ---------- |
@@ -426,164 +496,130 @@ scale-freedom allows.
 | 9    | 1e8           | ≈ 15k → 31k                       | ≈ 43k            | 12–13                     | 9               | 5          |
 | 10   | 1e9           | ≈ 38k → 105k (special: boss ×1.3) | ≈ 150k           | 15 (L20)                  | 20 (special ×2) | 10         |
 
-- E_z grows ×2.6 a zone (a non-special zone's base; the ×1.3 for special
-  bosses doesn't carry forward). From zone 2 (run 2–3) to zone 10 (run 15)
-  that is about ×2,800, or **about ×1.9 in effective power per run**.
-  Linear stats give only ×3.3 of it (30 → 100). The rest comes from the
-  compounding sources, which is the intent in 0006 Open questions:
-  - the KP exponential stat curve: roughly r ≈ 6% per stat level above 25
-    gives ×80 at stat 100
-  - gear (about ×2.5 base per zone, times item level up to ×5), the
-    bestiary (×6.2, adventure only), AP nodes and the boss bonus: together
-    about ×10 more
-  - 3.3 × 80 × 10 ≈ 2,600, close to the ×2,800 needed
+- E_z grows ×2.6 a zone. From zone 2 (run 2–3) to zone 10 (run 15) that
+  is about ×2,800, or **about ×1.9 in effective power per run**. Linear
+  stats give ×3.3 of it (30 → 100); the KP exponential stat curve (r ≈
+  6% per stat level above 25, ×80 at stat 100) and gear, bestiary, AP
+  nodes and the boss bonus (about ×10 together) give the rest: 3.3 × 80
+  × 10 ≈ 2,600.
+- Concentration's ×2 (more with Vanguard) sits on top for active
+  players, so they run about one zone ahead of this table. That is the
+  intended active edge; the sim checks that it doesn't compound past one
+  zone.
 - **Reward ×10 per zone against stat cost ×7.6 per run:** the player
-  advances about 0.7 zones per run, about ×5 in rewards per run. The
-  ×1.5-per-run gap is what the compounding multipliers close. Reward
-  depth alone doesn't overshoot, which answers 0006 §10's caution, but
-  the AP stat node and the boss bonus must not outgrow that gap. The sim
-  watches this from run 2.
-- **Boss KP** (Q4): zone boss z KP, roaming ⌈z/2⌉, special zones ×2.
-  That is 108 KP across adventure, and 0–2 in run 1.
+  advances about 0.7 zones per run. The AP stat node and the boss bonus
+  must not outgrow the ×1.5-per-run gap they close. The sim watches this
+  from run 2.
 
-## 11. Conflicts
+## 12. Knowledge points per retreat
 
-1. **KP at the first retreat.** 0012 §3 says about 2 KP. 0012 §8's
-   formula (round 2, not approved) adds floor(levelCap/2) = 2 as a base
-   award, and §29's boss KP adds 0–2 more, about 4 in all. Recommendation:
-   boss KP replaces the base award (base 0, overflow stays), so run 1 pays
-   0–2 plus overflow.
-2. **Studying bonuses and adventure** (§9): 0012 §27's "every source
-   through `calculateStatGainMultiplierPercent`" against 0006 §10's "the
-   'from studying' upgrades are not on that list". Recommendation: 0006
-   §10 wins, and the function gets split.
-3. **Entry cost scaling.** 0006 §8b scales cost and reward by 10^(L−1)
-   only. This draft also multiplies both by the character-EXP multipliers
-   (Discipline and the rest), through cost = 0.5 × expected reward.
-   Otherwise Discipline (×768 at L5) makes the cost trivial, and death
-   stops mattering. Q2.
-4. **The 1 h active anchor can't be met by a fully idle v1** (§8). Q1.
-5. **Renown** (0012 §22) was sized for run 1 reaching area 23. Run 1 now
-   reaches area 5, or 6 with the dip. Renown's +20% per area beyond the
-   previous farthest still works, but its cap and size are for round 2.
-6. **Journey gate** (0012 §28; numbers open). Proposal for retreat 1:
+```
+KP(run n) = B(n) · overflow multiplier (0012 §22)  +  first-defeat boss KP (§11 table)
+B(n)      = max(1, floor(1.6^(n − 2)))
+```
+
+- **B(n)** pays for meeting the retreat requirements (0012 §29): 1, 1, 1,
+  2, 4, 6, 10, … It keeps 0012 §12's ×1.6 growth, but starts two runs
+  later, so runs 1–3 stay sparse.
+- **Overflow multiplies B only.** Boss KP is a one-off for a first kill,
+  so idling longer shouldn't raise it.
+- **Boss KP adds to B, it never replaces it.** That replaces round 1's
+  recommendation.
+
+| Run | B(n) | Boss KP (first defeats, typical)                                  | KP, no overflow | Cumulative |
+| --- | ---- | ----------------------------------------------------------------- | --------------- | ---------- |
+| 1   | 1    | zone-1 boss 1, plus zone-1 roaming 1 for check-ins (0 for active) | **2–3**         | 2–3        |
+| 2   | 1    | zone-2 roaming 1 (+ zone-1 roaming 1 if run 1 skipped it)         | 2–3             | 4–6        |
+| 3   | 1    | zone-2 boss 2                                                     | 3               | 7–9        |
+| 4   | 2    | zone-3 boss 3 + roaming 2                                         | 7               | 14–16      |
+| 5   | 4    | zone-4 boss 4 + roaming 2                                         | 10              | 24–26      |
+
+- **0012 §3's "about 2" now reads as 1 base + 1 zone-1 boss = 2**, or 3
+  when a check-in player also catches the zone-1 roaming boss. Both are
+  "about 2". An overflow push adds nothing visible in run 1 (×1.5 on a
+  base of 1 floors to 1).
+- Boss KP totals 108 over the whole of adventure. It matters most in
+  runs 3–7 and fades behind B(n) after that (B(15) = 452).
+- **What 0012 §8 (round 2, not approved) needs resized:**
+  - its base term floor(levelCap / 2) pays 2 at run 1; B(n) replaces it
+  - its "about 2 KP at the unlock, +2 for a 1.5 h push" and "about 116 KP
+    by retreat 15" no longer hold. B(n) gives about 1,200 by retreat 15
+    without overflow, plus 108 from bosses
+  - its 600-KP tree (1 KP per root level) and +10% per all-time KP were
+    sized for 2 KP from run 1. At 2–3 KP in run 1 the roots are fine,
+    but the tree's total has to be set against B(n) and §12's curve,
+    which sits between §8's 116 and round 4's (0012 §12) 3,832
+  - 0012 §12's `floor(2 · 1.6^(n − 1))` is superseded by B(n) if this is
+    accepted.
+
+## 13. Renown, resized
+
+0012 §22 sized Renown for run 1 reaching area 23 (+20% compounding per
+area beyond it, capped at area 50: ×1.2^27 ≈ ×137). Run 1 now reaches
+area 5 (check-in, zone-1 boss) or area 7 (very active, zone-2/area-2),
+counting areas as 5 · (z − 1) + a. **Proposal: Renown counts from a fixed
+area 5, the zone-1 boss, not from run 1's farthest, at +11.5%
+compounding per area, capped at area 50: ×1.115^45 ≈ ×134**, about the
+same ceiling as before. A fixed base doesn't penalise an active run 1
+for pushing deeper. Run 2 reaching zone-2's boss (area 10) gets ×1.72,
+run 3 at area 13–15 ×2.4–3.0, and run 5 at area 20 ×5.1. The ceiling
+arrives with zone 10 at about run 15, so Renown grows with the whole
+journey rather than maxing early.
+
+## 14. Conflicts
+
+1. **Studying bonuses and adventure** (§10): 0012 §27's "every source
+   through `calculateStatGainMultiplierPercent`" against 0006 §10 and §12.
+   Recommendation: 0006 wins, and the function gets split.
+2. **0012 §8 and §12's KP income** (both not approved) against §12 here:
+   see the resize list there.
+3. **Renown's base** changes from "run 1's farthest" (0012 §22, approved
+   in direction) to a fixed area 5 (§13).
+4. **The active player reaches zone-2/area-2 in run 1** (§9), against
+   0006 §11's "short of clearing zone 1, or just dipping into zone 2". It
+   reads as a dip to me, but it is the operator's call (§15).
+5. **Journey gate** (0012 §28; numbers open). Proposal for retreat 1:
    journey AP ≥ 1,000 and journey EXP ≥ 1e13. Every modelled persona
-   clears both, but a player who skips adventure can't. Then ×10 AP and
-   ×1000 EXP per retreat.
+   clears both; a player who skips adventure can't. Then ×10 AP and
+   ×1,000 EXP per retreat.
 
-## 12. Queued questions for the operator
+## 15. Still open (operator)
 
-**Q1. An active lever for v1 adventure?** The model puts a very active
-player at about 1.7 h and a 10-minute check-in at about 2 h, because v1
-combat is fully idle.
+1. **Is zone-2/area-2 for a very active run 1 still "just dipping into
+   zone 2"?** If not, the fix is zone 2's entry, not Concentration (§9).
+2. **Should tapping above 5/s beat holding?** As proposed it can't (0003's
+   cap), so holding saturates Concentration. "Faster clicking, bigger
+   multiplier" holds only up to 5/s.
+3. **Renown from a fixed area 5** rather than run 1's farthest (§13).
+4. **B(n)'s growth** (×1.6 from run 3) sets the whole KP budget, and with
+   it the tree's size (§12).
 
-- (A) Accept about 1.5–1.7 h for active players in v1, and close the gap
-  when the Unleash buffs land.
-- (B) **"Cheer": while the player is clicking or holding Practice during
-  a run, the run clock runs faster, up to ×1.6 at the hold rate (5/s).**
-  The cap sits at the hold rate so tapping can't out-scale holding (0003).
-  This builds on OUTLINE's "adventure runs at the same time as practicing
-  (this encourages active gameplay)".
-- (C) Pull a minimal Unleash forward into v1: one buff, one cooldown.
+## 16. Needs sim verification (buildy-boi, next session)
 
-**Recommendation: B.** It is small, has no new UI, and puts active at
-about 1 h.
-
-**Q2. Does Discipline (and the other character-EXP multipliers) apply to
-adventure's character EXP payback, and does the entry cost follow it?**
-
-- (A) Both scale: cost = 0.5 × expected reward.
-- (B) The reward scales and the cost doesn't, so the cost is trivial
-  after L4.
-- (C) Neither scales, so the payback falls behind clicking.
-
-**Recommendation: A.**
-
-**Q3. What the boss bonus multiplies** (0006 §9a leaves it to
-gamey-boi; confirming the call):
-
-- (A) Global.
-- (B) **Adventure kill rewards: stat EXP and AP.**
-- (C) Combat power.
-
-**Recommendation: B.** A global bonus would stack with the KP global and
-flatten Act I. Combat power would make the difficulty curve circular.
-
-**Q4. Boss KP per zone:** zone boss z KP and roaming ⌈z/2⌉, special zones
-×2, 108 in all (§10).
-
-- (A) As proposed.
-- (B) Flat 1 per boss, with zone 10 ×2: about 22 in all.
-- (C) Doubling per zone (1, 2, 4, …): a 1,000+ total, which is too much
-  for a ~600-KP tree.
-
-**Recommendation: A**, with the tree costs re-sized in round 2.
-
-**Q5. Offline adventure split** (0006 §9a: both AP and KP add):
-
-- (A) **AP buys the share, KP buys the duration.** An AP node unlocks
-  offline at 15% for 1 h (≈ 150 AP, affordable in run 1). AP levels give
-  +5% share up to 35% and +1 h up to 4 h. Hermit (KP) adds +15% share,
-  to 50%, and +2 h a level, up to 24 h.
-- (B) All from KP: nothing offline until after the first retreat.
-- (C) All from AP: 24 h within a few runs.
-
-**Recommendation: A.** Run 1 can idle overnight a little, and the long
-durations stay a prestige reward.
-
-**Q6. Shape of the AP tree.** This round only needs the stat path: two
-nodes taking about 2,000 of run 1's 2,000–2,300 AP.
-
-- (A) Stat path first: the two nodes plus a few cheap active and passive
-  nodes (≤ 300 AP in run 1).
-- (B) An AD-style split where active and passive are exclusive at a fork,
-  which halves the stat path's budget.
-- (C) A flat list.
-
-**Recommendation: A for run 1**, with the active/passive fork deeper in
-the tree, after the stat path. Under (B), the stat nodes' costs have to
-halve.
-
-**Q7. Check-in pacing target:** 1.7–2.2 h now.
-
-- (A) Accept it.
-- (B) Raise the area-unlock count from 10 to 12, giving about 2.0–2.5 h
-  but slowing active players too.
-
-**Recommendation: A.**
-
-## 13. For buildy-boi's harness to verify next
-
-1. Implement §2.1 behind config:
-   - ratio speed
-   - `minDamageShare`
-   - mitigation off
-   - round cap 50
-   - the `time:` block, including ratio travel against the area's
-     weighted mean enemy speed
+1. §2.1 behind config: ratio speed, `minDamageShare`, mitigation off,
+   round cap 50, and the `time:` block with ratio travel against the
+   area's weighted mean enemy speed.
 2. A scenario YAML with §3's zone-1 and zone-2 blocks, §4.4's weights and
-   §4.1's rewards. **Check the per-area 10% and 90% levels and run times
-   in §3's table** against the real core. My numbers come from a JS
-   re-implementation, so this catches drift.
-3. **Scale-freedom test:** multiply every stat on both sides by 10 and
-   assert that the win rate and rounds are unchanged with the same seed.
-4. The stat-sensitivity table in §3: +3 per stat at area-3/13 and
-   area-5/18.
-5. **The stretch sim** from the adventure-unlock checkpoint for the fast
-   clicker, the holder, the 10-minute check-in and the 30-minute
-   check-in. It needs:
-   - the 10-completion area chain, and death → Research for absent
-     players
-   - the two AP nodes, bought greedily
-   - Second Wind and Discipline bought from the payback
-   - the Discipline share
-   - the boss bonus
-   - the §5 gear budget
-
-   Report §8's milestones. The 30-minute check-in is unmodelled here, and
-   I expect it at about 3–3.5 h.
-
-6. Adventure stat EXP takes Second Wind only, not the studying % bonuses
-   (§9).
-7. Seed variance on the check-in persona: one early death costs 10–30
-   min, which is the biggest spread in §8.
+   §4.1's rewards. **Check §3's per-area 10% and 90% levels and run
+   times** against the real core.
+3. **Scale-freedom test:** every stat on both sides ×10 leaves win rate
+   and rounds unchanged on the same seed.
+4. §3's stat-sensitivity table: +3 per stat at area-3/13 and area-5/18.
+5. **Concentration in the harness:** a per-persona hold-uptime parameter
+   (1.0 for very active, 0.5 for half, 0 for check-ins), applied as ×M
+   to attack, defense and speed, and no Practice clicks during held runs.
+   Report §9's milestones for the fast clicker, the holder, the 10-minute
+   and the 30-minute check-ins. I expect the 30-minute check-in at about
+   3–3.5 h (unmodelled).
+6. The stretch sim needs the 10-completion area chain, death → Research
+   for absent players, the two AP stat nodes and Concentration's node
+   bought greedily, Second Wind and Discipline from the payback, the
+   Discipline share, the boss bonus and §5's gear budget.
+7. **Depth check:** confirm the very active run 1 stops at zone-2/area-2,
+   held by the area chain, and that Concentration keeps active players
+   about one zone ahead in later runs, not more (§11).
+8. KP per run for runs 1–5 (§12) once retreats are in the harness.
+9. Adventure stat EXP takes Second Wind only, not the studying %
+   bonuses (§10).
+10. Seed variance on the check-in persona: one early death costs 10–30
+    min, the biggest spread in §9.
