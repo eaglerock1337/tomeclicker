@@ -166,6 +166,18 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 		expect(manager.getSelectedArea()).toBe(A1);
 	});
 
+	it('keeps the fatal run’s log after a death, until the next start or stop', () => {
+		const { manager } = harness(uniform(5));
+		manager.start(A1);
+		manager.advance(3600);
+		const log = manager.getRunLog();
+		expect(log.length).toBeGreaterThan(0);
+		expect(log.slice(0, -1).every((f) => f.winner === 'player')).toBe(true);
+		expect(log[log.length - 1].winner).not.toBe('player');
+		manager.stop();
+		expect(manager.getRunLog()).toEqual([]);
+	});
+
 	it('stops when the next entry can’t be afforded', () => {
 		const { manager, paid } = harness(uniform(60));
 		manager.start(A1);

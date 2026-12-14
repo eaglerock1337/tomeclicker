@@ -129,6 +129,8 @@ export class AdventureManager {
 	private active: ActiveRun | null = null;
 	/** A saved run in an area this build doesn't know: kept and written back untouched */
 	private unknownRun: SavedRun | null = null;
+	/** The fights of the last run, kept after it ended in a death so the view can show why */
+	private deathLog: RunLogFight[] = [];
 	/** Win chance per area, kept while the player's combat block is unchanged */
 	private readonly winChances = new Map<string, { player: string; chance: number }>();
 
@@ -201,6 +203,7 @@ export class AdventureManager {
 		this.deps.spendCharacterExp(this.getEntryCost(key));
 		this.state.selectedArea = key;
 		this.unknownRun = null;
+		this.deathLog = [];
 		const saved: SavedRun = {
 			area: key,
 			seed: Math.floor(this.deps.rng.next('spawns') * 2 ** 32),
@@ -214,6 +217,7 @@ export class AdventureManager {
 	/** Stops the run in progress. Its entry cost and unpaid rewards are lost. */
 	stop(): void {
 		this.active = null;
+		this.deathLog = [];
 		this.unknownRun = null;
 	}
 
@@ -255,15 +259,21 @@ export class AdventureManager {
 	}
 
 	/**
-	 * The fights of the run in progress that have finished, oldest first; empty
-	 * with no run. Only fights whose end time has passed, so a view never
-	 * shows the outcome of the fight still being played.
+	 * The fights of the run in progress that have finished, oldest first. Only
+	 * fights whose end time has passed, so a view never shows the outcome of
+	 * the fight still being played. With no run: the run that ended in a death,
+	 * through the fatal fight, until the next start or stop (empty otherwise).
+	 * Not saved: a reload forgets it.
 	 */
 	getRunLog(): RunLogFight[] {
 		const run = this.active;
-		if (!run) return [];
+		if (!run) return this.deathLog;
 		const done = run.fightEnds.filter((end) => end <= run.saved.elapsedSeconds).length;
-		return run.result.fights.slice(0, done).map((fight, index) => ({
+		return this.logOf(run, done);
+	}
+
+	private logOf(run: ActiveRun, fights: number): RunLogFight[] {
+		return run.result.fights.slice(0, fights).map((fight, index) => ({
 			index,
 			enemy: run.enemies[index],
 			winner: fight.winner,
@@ -313,6 +323,7 @@ export class AdventureManager {
 			const fight = run.result.fights[run.settled];
 			if (fight.winner !== 'player') {
 				// The run's character EXP and AP were never paid; the entry cost is forfeit
+				this.deathLog = this.logOf(run, run.settled + 1);
 				this.active = null;
 				this.deps.onStopped('death');
 				return false;
