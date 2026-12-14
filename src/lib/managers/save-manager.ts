@@ -175,7 +175,7 @@ const VALIDATION_FAILED = 'save data validation failed. data may be corrupted.';
 const PAUSED_RESULT: SaveResult = {
 	success: false,
 	skipped: true,
-	error: 'not saved: tomeclicker is open in another tab'
+	error: 'not saved: tomeclicker is open in another tab.'
 };
 
 export class SaveManager {
@@ -278,7 +278,7 @@ export class SaveManager {
 			if (!saveString) {
 				return {
 					success: false,
-					error: 'no save data found in storage'
+					error: 'no save data found in storage.'
 				};
 			}
 

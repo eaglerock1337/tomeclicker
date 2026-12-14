@@ -194,7 +194,7 @@
 						<li>idle combat and adventure zones</li>
 						<li>adventure points and treasures</li>
 						<li>equipment and gear system</li>
-						<li>the mystery of the tomes are still out there...</li>
+						<li>the mystery of the tomes is still out there...</li>
 					</ul>
 				</div>
 			</div>
