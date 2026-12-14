@@ -29,10 +29,10 @@ describe('Rng (0014)', () => {
 	it("keeps streams independent: one stream's draws don't shift another's", () => {
 		const plain = createSeededRng(99);
 		const interleaved = createSeededRng(99);
-		const other = 'combat' as unknown as 'crit'; // a future stream name
 		const expected = Array.from({ length: 10 }, () => plain.next('crit'));
 		const actual = Array.from({ length: 10 }, () => {
-			interleaved.next(other);
+			interleaved.next('combat');
+			interleaved.next('drops');
 			return interleaved.next('crit');
 		});
 		expect(actual).toEqual(expected);
