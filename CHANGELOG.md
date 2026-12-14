@@ -1,3 +1,14 @@
+# [0.18.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.17.0...v0.18.0) (2026-12-14)
+
+### Bug Fixes
+
+- **ui:** capitalize theme names ([9dfa0a8](https://github.com/eaglerock1337/tomeclicker/commit/9dfa0a8f1804af072b79e8dac5df9f8411f612ac))
+- **ui:** keep proper names capitalized ([632cc7c](https://github.com/eaglerock1337/tomeclicker/commit/632cc7cca87f6f01e47828b56ad2393077781553))
+
+### Features
+
+- **adventure:** zone content in zones.yaml with a zod schema ([33221d8](https://github.com/eaglerock1337/tomeclicker/commit/33221d8435677eafa50cda0eddf02f812b3041a5))
+
 # [0.17.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.4...v0.17.0) (2026-12-14)
 
 ### Features
