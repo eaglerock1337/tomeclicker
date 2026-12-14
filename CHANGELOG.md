@@ -1,3 +1,9 @@
+# [0.17.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.4...v0.17.0) (2026-12-14)
+
+### Features
+
+- **adventure:** scale-free combat core and sim threshold tables ([82de37a](https://github.com/eaglerock1337/tomeclicker/commit/82de37ae1bf9c46870cf10cd1a71d86b2bf47562))
+
 ## [0.16.4](https://github.com/eaglerock1337/tomeclicker/compare/v0.16.3...v0.16.4) (2026-12-14)
 
 ### Bug Fixes
