@@ -263,8 +263,8 @@ Rollback: each step is one commit. Revert it.
 ## Open questions
 
 - ~~**`createSubscriber` or a plain `$state` counter** for the bridge?~~
-  **Resolved: a plain `$state(0)` counter** (lead, 2026-12-13, pending
-  operator review), in `src/lib/game-tick.svelte.ts`. Decided from the
+  **Resolved: a plain `$state(0)` counter** (lead, 2026-12-13; accepted by
+  the operator 2026-12-14), in `src/lib/game-tick.svelte.ts`. Decided from the
   Svelte 5.60.2 sources and JSDoc in `node_modules/svelte` (svelte.dev
   wasn't reachable), not by timing: the two cost the same per tick, so a
   prototype couldn't separate them.

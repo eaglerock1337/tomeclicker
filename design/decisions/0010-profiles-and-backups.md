@@ -77,10 +77,19 @@ Facts from MDN ("Storage quotas and eviction criteria", and
     the user's history with the site, with no prompt.
 - **Safari's proactive eviction**: with cross-site tracking prevention on,
   if an origin has "no user interaction, such as click or tap, in the last
-  seven days of browser use", its script-created data is deleted. **MDN
-  doesn't say whether persistent storage, or a site saved to the Home
-  Screen, is exempt.** Check the WebKit blog it links before relying on
-  either.
+  seven days of browser use", its script-created data is deleted. The
+  WebKit blog (checked 2026-12-14):
+  - **A Home Screen install is exempt**: "Web applications added to the
+    home screen are not part of Safari and thus have their own counter of
+    days of use", and "We do not expect the first-party in such a web
+    application to have its website data deleted"
+    ([webkit.org/blog/10218](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)).
+  - **`persist()` isn't documented as an exemption** from the 7-day cap.
+    WebKit grants it "based on heuristics like whether the website is
+    opened as a Home Screen Web App", and persistent mode excludes an
+    origin from quota eviction
+    ([webkit.org/blog/14403](https://webkit.org/blog/14403/updates-to-storage-policy/)).
+    Neither post says it stops the 7-day deletion.
 - Chrome's research says browser eviction is rare for regularly visited
   sites.
 
@@ -130,11 +139,22 @@ Facts from MDN ("Storage quotas and eviction criteria", and
 
 The browser can't silently write to an arbitrary folder. The options:
 
-| Option                                             | How it works                                                                   | Limits                                                                                                                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **File System Access API** (`showDirectoryPicker`) | The player picks a folder once, and the game writes dated backup files into it | Chromium browsers only, not Firefox or Safari (MDN). It needs a click to grant access. Whether the grant persists across sessions without re-prompting needs verifying |
-| **Download a file**                                | "Download backup" writes a JSON file to the Downloads folder                   | Works everywhere, but only manually. It can't run automatically each day                                                                                               |
-| **Origin Private File System**                     | A sandboxed file system                                                        | Not visible to the player, so it's no better than IndexedDB for this                                                                                                   |
+| Option                                             | How it works                                                                   | Limits                                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| **File System Access API** (`showDirectoryPicker`) | The player picks a folder once, and the game writes dated backup files into it | Chromium browsers only, not Firefox or Safari (MDN). It needs a click to grant access. Persistence across sessions: see below |
+| **Download a file**                                | "Download backup" writes a JSON file to the Downloads folder                   | Works everywhere, but only manually. It can't run automatically each day                                                      |
+| **Origin Private File System**                     | A sandboxed file system                                                        | Not visible to the player, so it's no better than IndexedDB for this                                                          |
+
+**Does the folder grant persist?** (Chrome docs, checked 2026-12-14,
+[persistent permissions](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)):
+since Chrome 122, an **installed app** keeps access once granted
+("Installed apps will automatically persist permissions"). A site that
+stored the folder handle in IndexedDB and calls `requestPermission()` on
+a later visit gets an "Allow on every visit" prompt, which "allows the app
+to have indefinite access unless access is revoked". Otherwise, "access
+lasts until you close the last tab of the origin". So backups are fully
+automatic for an installed app, or after one "Allow on every visit"
+click; the game should check `queryPermission()` before each write.
 
 **Proposal (operator, 2026-12-12)**: Settings → Saves gets "Choose save
 folder". Once a folder is chosen, an **Automatic backups** toggle writes
@@ -184,8 +204,9 @@ To plan once 0009 ships. Tests:
   instead of being deleted outright, for example keeping the hourly ones,
   then one per day, then one per week? AD keeps far more. The operator was
   undecided, so this stays at 10 for now.
-- Does the File System Access permission persist across sessions in
-  current Chrome? That decides whether folder backups are truly automatic.
-- Is persistent storage or a Home Screen install exempt from Safari's
-  7-day deletion? MDN doesn't say. Check the WebKit blog.
+- Resolved (Chrome docs, 2026-12-14): the folder grant persists for an
+  installed app, or after "Allow on every visit" (§4).
+- Resolved in part (WebKit blog, 2026-12-14): a Home Screen install is
+  exempt from Safari's 7-day deletion. Whether `persist()` alone exempts a
+  site isn't documented (§1a).
 - The nudge's text.

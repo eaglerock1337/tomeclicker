@@ -325,7 +325,7 @@ These refine the sections above where they differ.
   defaulting it would load a blank game, and the next autosave would overwrite
   the player's real save.
 
-## Lead decision, 2026-12-13 (pending operator review): a live key per major
+## Lead decision, 2026-12-13 (accepted by the operator 2026-12-14): a live key per major
 
 Review found a total-loss path in the single-key design. A 2.x build migrates
 `tomeclicker_save`. An older 1.x build on the same origin (Pages restoring
