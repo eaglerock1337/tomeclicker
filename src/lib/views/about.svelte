@@ -61,7 +61,7 @@
 				class="link-item"
 			>
 				<GithubIcon size={20} />
-				<span>github repository</span>
+				<span>GitHub repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a
@@ -81,12 +81,12 @@
 				class="link-item"
 			>
 				<Globe size={20} />
-				<span>test site (github pages)</span>
+				<span>test site (GitHub Pages)</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">
 				<Globe size={20} />
-				<span>eaglerock's website</span>
+				<span>EagleRock's website</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 		</div>

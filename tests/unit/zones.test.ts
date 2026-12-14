@@ -36,7 +36,7 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 			expect([...armor].sort()).toEqual([...ARMOR_SLOTS].sort());
 		}
 		expect(world.zones[0].name).toBe('the subway');
-		expect(world.zones[0].boss.name).toBe('giant penn station sewer rat');
+		expect(world.zones[0].boss.name).toBe('giant Penn Station sewer rat');
 	});
 
 	it('resolves λ blocks against the templates (draft §3)', () => {
@@ -172,6 +172,6 @@ describe('worldAreas (design 0006 §8a, §10)', () => {
 		const first = areas[0].spawns[0].value;
 		expect(first).toMatchObject({ id: 'enemy-1', name: 'subway enemy 1' });
 		expect(first).not.toHaveProperty('items');
-		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'giant penn station sewer rat' });
+		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'giant Penn Station sewer rat' });
 	});
 });

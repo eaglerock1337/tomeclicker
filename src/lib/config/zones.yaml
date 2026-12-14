@@ -7,8 +7,9 @@
 # rename things through `name`, never through `id`.
 #
 # NAMES ARE PLACEHOLDERS unless marked (doc): zone, area, enemy and item names
-# are the operator's to write (0005 Open questions; 0006 §2). Player-facing,
-# so lowercase (0016), abbreviations excepted.
+# are the operator's to write (0005 Open questions; 0006 §2). Player-facing:
+# lowercase (0016), except proper names (Penn Station, NJ Transit) and
+# abbreviations.
 #
 # NUMBERS ARE PLACEHOLDERS: gamey-boi's round 2 proposal from
 # design/drafts/adventure-scaling.md (§3 stat blocks, §4.1/§4.2 rewards, §4.3
@@ -86,7 +87,7 @@ zones:
           hand: { name: subway weapon 3, kind: weapon }
           armor: { name: subway boots, slot: boots }
     boss: # 5 × rho(e5)
-      name: giant penn station sewer rat # (doc) 0005 §3
+      name: giant Penn Station sewer rat # (doc) 0005 §3
       lambda: 13
       template: boss
       rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 }
@@ -126,7 +127,7 @@ zones:
         spawns: { enemy-4: 30, enemy-5: 70 }
 
   - id: zone-2
-    name: NJ transit # (doc) 0005 §3
+    name: NJ Transit # (doc) 0005 §3
     enemies:
       enemy-1: # draft e1, rho 10
         name: transit enemy 1
@@ -183,7 +184,7 @@ zones:
     rareJewelry: { name: transit rare ring, slot: ring }
     areas:
       - id: area-1
-        name: transit area 1 # 0005 §3 suggests secaucus junction for one of these
+        name: transit area 1 # 0005 §3 suggests Secaucus Junction for one of these
         favouredStats: [strength, endurance]
         entryCharExp: 1113750 # 0.5 × 15000 × 148.5 (expected run rho)
         spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
