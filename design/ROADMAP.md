@@ -94,6 +94,8 @@ Settled (operator, 2026-12-13):
 - **Bestiary**: Pokédex-numbered, #001–#070 for adventure
   ([0007](decisions/0007-bestiary-and-mastery.md) §1).
 
+What's still open, in one short list: [drafts/adventure-gaps.md](drafts/adventure-gaps.md).
+
 - [ ] Name the zones and each zone's 5 areas (the operator's; zones 6–10
       still unnamed)
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
@@ -120,9 +122,10 @@ Settled (operator, 2026-12-13):
 
 Ideas without a design doc yet.
 
-- Stats for nerds: replace the Statistics page's upgrade list with the
-  formulas and live calculations behind each rate (click, research, study,
-  crits), maybe with upgrades owned out of total (operator, 2026-12-13)
+- Stats for nerds: an advanced section of the Statistics page that
+  replaces its upgrade list with the formulas and live calculations behind
+  each rate (click, research, study, crits), maybe with upgrades owned out
+  of total (operator, 2026-12-13, 2026-12-14)
 - Runes for the root page: the tick-signal bridge landed in 0.14.0
   ([0011](decisions/0011-svelte-5-runes.md) §4 step 1); the remaining steps
   migrate the root and legacy components
@@ -132,7 +135,6 @@ Ideas without a design doc yet.
 - TypeScript 7, once SvelteKit supports it
 - Desktop density, and a UI scale setting
 - Training momentum: stat training that starts slow and compounds
-- Delete the dead double-tap guard, unless iOS zooms on fast taps
 - Achievements
 - Antimatter Dimensions-style one-level upgrade cards: a plain sentence and
   the benefit value ([0002](decisions/0002-act-1-progression.md))
