@@ -118,12 +118,14 @@ Next:
 - [ ] **Scaling pass** (gamey-boi and the sim, its own ticket): combat
       constants, per-zone EXP/AP/cost steps, spawn weights, drop and boss
       rates, focus thresholds, the boss KP curve, the decaying boss bonus,
-      offline steps, and the stretch from level 5 to the first retreat - Done (2026-12-14): a pure combat core (`src/lib/adventure/`) and
-      an adventure sim harness (`npm run sim`), the operator's anchors
-      and answers (0006 §11–12, 0012 §29), and gamey-boi's rounds 1–2
-      in [design/drafts/adventure-scaling.md](drafts/adventure-scaling.md)
-      (proposal, analytic, not sim) - Next: the sim check of round 2 (the draft's §16), then round 3
-      (Concentration's fast-tap tier, 0012 §8's KP resize)
+      offline steps, and the stretch from level 5 to the first retreat
+  - Done (2026-12-14): a pure combat core (`src/lib/adventure/`) and an
+    adventure sim harness (`npm run sim`), the operator's anchors and
+    answers (0006 §11–12, 0012 §29), and gamey-boi's rounds 1–2 in
+    [design/drafts/adventure-scaling.md](drafts/adventure-scaling.md)
+    (proposal, analytic, not sim)
+  - Next: the sim check of round 2 (the draft's §16), then round 3
+    (Concentration's fast-tap tier, 0012 §8's KP resize)
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
 - [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
       Rollout)

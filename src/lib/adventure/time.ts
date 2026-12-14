@@ -68,5 +68,6 @@ export function runTimeFromEstimate(
 		agility,
 		time
 	);
-	return { meanSeconds, runsPerHour: SECONDS_PER_HOUR / meanSeconds };
+	// A zero-length run (no travel, no rounds) would mean infinite runs per hour
+	return { meanSeconds, runsPerHour: meanSeconds > 0 ? SECONDS_PER_HOUR / meanSeconds : 0 };
 }

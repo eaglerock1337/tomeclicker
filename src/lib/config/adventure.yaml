@@ -38,7 +38,7 @@ combat:
 run:
   # Fights per run, fixed per zone in data (0006 §9a: "12 fights to start").
   # One global value until the zone schema exists.
-  fights: 12 # (doc)
+  fights: 12 # (doc) placeholder, open to the scaling pass
 
 estimate:
   # PLACEHOLDER: Monte Carlo runs behind the win-rate readout and offline EV

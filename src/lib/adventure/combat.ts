@@ -157,6 +157,10 @@ export function resolveFight(
 		player: Math.min(player.maxHp, options.playerHp ?? player.maxHp),
 		enemy: enemy.maxHp
 	};
+	// A player who starts a fight already down loses it without acting
+	if (hp.player <= 0) {
+		return { winner: 'enemy', rounds: 0, playerHp: hp.player, enemyHp: hp.enemy, log };
+	}
 	const order: [Side, Side] =
 		player.speed >= enemy.speed ? ['player', 'enemy'] : ['enemy', 'player'];
 
