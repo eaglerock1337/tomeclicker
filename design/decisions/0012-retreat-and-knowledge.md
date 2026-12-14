@@ -96,7 +96,9 @@ fixed the cap ladder: run 1 caps at level 5, and 15 retreats reach level 20. The
   cookies baked, in trillions, minus the prestige already held. Each
   prestige level gives +1% CpS, additively. Heavenly chips are earned 1:1
   with prestige levels and spent on permanent upgrades.
-- **The first retreat pays about 2 KP** (operator).
+- **The first retreat pays about 2 KP** (operator). Still true under §29's
+  boss KP (operator, 2026-12-14): run 1 gets through zone 1 and into zone
+  2, so 1–2 KP.
 
 KP has two uses at once:
 
@@ -931,7 +933,8 @@ day it adds about +0.1 per day.
   counted. **Operator, 2026-12-13:** adventure starts at about **2.5×**
   the stat EXP rate of fully maxed studying, and AP upgrades grow it far
   beyond that over the stretch. 0006's numbers get resized to match.
-- **The L5-to-retreat stretch: a few hours** (operator, 2026-12-13) for a
+- **The stretch to retreat: a few hours, timed from the adventure unlock**
+  (operator, 2026-12-13; start point 2026-12-14, not L5) for a
   player checking in about every 10 minutes. The retreat should feel like a
   big lead-up. Adventure's AP rate, the AP upgrades and Second Wind are
   sized together to hit it.
@@ -1057,7 +1060,9 @@ change:
 - The game's `lifetimeExp` (shown as "Lifetime EXP") already fits:
   it doesn't reset on retreat, and the early UI unlocks read it.
 
-- The numbers are open (see Open questions).
+- The numbers are open (see Open questions). They are a pacing call
+  (operator, 2026-12-14): meeting them should feel like an accomplishment,
+  without holding the player up for no reason.
 
 ### 29. Two bosses per zone (operator, 2026-12-13)
 
@@ -1077,18 +1082,17 @@ needs to know:
 - **Zones 5 and 10 are special zones** (the turning point and the final
   zone). §22's KP rule covers them as written: zone 5 pays 1 KP like
   zones 1–9, and zone 10 pays ×2.
-- **The roaming boss pays no KP** (operator, 2026-12-13). Each zone's zone
-  boss pays its 1 KP, collected at retreat, as §22 has it (zone 10 ×2).
-  Zone 5 pays like the others.
-- **New KP source: 1 KP per creature, paid immediately on its first
-  successful encounter** (operator, 2026-12-13, replacing the same day's
-  "paid at retreat for each creature seen"). The first defeat, banked
-  when that run completes (0007 §1), pays 1 KP at once. It is a big boon
-  early in play.
-- **Open, for gamey-boi:**
-  - this adds up to about 70 KP across adventure (70 bestiary records,
-    #001–#070, 0007 §1), on top of §7's ~25-KP budget, so the KP budget
-    and tree costs need re-sizing with the sim;
+- **KP from bosses: 1 KP for each boss's first defeat, paid right away**
+  (operator, 2026-12-14, replacing 2026-12-13's "1 KP per creature" and
+  "the roaming boss pays no KP"). Both of a zone's bosses pay, and **the
+  amount scales up by zone**: 1 KP in zone 1, rising to the most in zone 10. The exact numbers come from playtesting. Like other first defeats,
+  it is banked when the run completes (0007 §1).
+  - KP isn't meant to flow heavily until several retreats in: run 1 gets
+    1–2 KP from the zone 1 and 2 bosses.
+  - This replaces §22's flat "zone 10 pays ×2" with a curve that peaks
+    in zone 10.
+  - **Open, for gamey-boi:** the per-zone curve, and re-sizing the KP
+    budget and tree costs with the sim around it.
 - **KP can be spent at once** (operator, 2026-12-13): KP earned before
   the first retreat goes straight into the KP trees for an immediate
   boost, and those purchases persist through retreats, with respecs

@@ -22,7 +22,8 @@ the starting sketch:
 
 ## Goals / Non-goals
 
-- Goal: run 1 reaches about zone 5. Max character level, which takes
+- Goal: run 1 gets through zone 1 and partway into zone 2 (operator,
+  2026-12-14, replacing "about zone 5"). Max character level, which takes
   several prestiges, plus deep gear mastery, is needed to beat zone 10
   (0005 §4).
 - Goal: gear tells the story. Junk in adventure (a Yankees cap, a baseball
@@ -289,9 +290,15 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     kills**. All thresholds are data, tuned with the sim.
 - **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
   unlocks the first focus run in each zone, then eventually all of them.
+- **Area unlocks reset at retreat too** (operator, 2026-12-14): each area
+  again needs 10 completions to open the next. An upgrade, perhaps bought
+  with KP, lowers that over time, eventually to 1, so replaying a known
+  zone gets much faster.
 - **Dying loses the EXP of the current 12-enemy run**, not just the
-  current fight. The player also loses the run's loot (§4) and goes back
-  to **random training in the previous zone**.
+  current fight. The player also loses the run's loot (§4) and its AP,
+  but keeps the stat EXP from each creature already beaten that run. The
+  idle slot then **goes back to Research** (operator, 2026-12-14,
+  replacing "random training in the previous zone").
 - **Zones are split into areas** with their own enemies (0005 §3), for
   example Secaucus Junction inside NJ Transit. The runs and focus unlocks
   above apply per area.
@@ -454,8 +461,8 @@ final):
   more (zone 5's Yeti has about 5, 0005 §5).
 - **Fights have a range posture.** The two sides move, and a creature
   that is better at long range tries to keep its distance, while a
-  short-range one closes in. How the player's side picks its posture
-  (gear, stats, a setting) is open.
+  short-range one closes in. The player's side picks it with a **stance**
+  (operator, 2026-12-14, below).
 - **Candidate range vocabulary:** the Tomes already tag attack spells
   with a `subtype` of melee, short-range, long-range or area
   (`tomes-2.0.yaml`, e.g. Tome 10 ch. 3–7). Reusing it for creature
@@ -470,6 +477,52 @@ _Pending gamey-boi:_
 - set bonuses
 - a time-to-zone pacing table for active, idle and mixed play under the
   0005 structure
+
+### 10. Stat EXP, runs and stances (operator, 2026-12-14)
+
+From the operator's answers to the adventure gap list (2026-12-14).
+
+- **Stat EXP comes straight from kills**, not by converting AP. Each zone
+  favours one or two stats, set in the zone data, for variety. **Zones 5
+  and 10 give all four.** Retreat needs all four at the cap (0012 §26),
+  so a run mixes zones.
+- **Stat EXP per kill grows with the enemy**, so deeper zones pay much
+  more. Gamey-boi's caution stands: if it grows like the ×1.6-per-area
+  rewards, depth alone can overshoot the stretch, so the sim sizes it
+  together with the AP tree.
+- **What multiplies adventure's stat EXP**: Second Wind and future KP
+  upgrades. The "from studying" upgrades are not on that list.
+- **The "few hours" stretch is timed from the adventure unlock**, not
+  from L5 (0012 §26).
+- **Runs auto-repeat while idle** until a death (§8a). The zone and
+  roaming bosses are idle-friendly too, on a respawn cooldown.
+- **Character EXP**: zone 1's first area starts about level with
+  Research, then pays far more as the player levels, on steep curves.
+  Adventure should feel like large numbers. How cost and reward scale
+  is for the scaling session (Open questions).
+- **HP carries across a run's fights** and refills between runs, so
+  pushing deeper is weighed against safe combat.
+- **Stances**: forward, center or rear. Forward keeps the gap close and
+  rear keeps distance. Enemies prefer different ranges, so watching
+  fights and switching pays early on. **Center is the full-idle choice.**
+  A later skill picks the best stance automatically.
+- **The AP tree's active branch speeds up Practice clicking, and its
+  passive branch speeds up Research** (0012 §24). Further upgrades speed
+  up stat growth.
+- **In-run status**: fights done out of 12, and an HP bar.
+- **Number directions** (gamey-boi proposes, playtests decide):
+  - damage formula and Agility → attack speed: gamey-boi's call, then
+    playtested
+  - items "charge up" with item EXP to their ceiling (§5); later
+    upgrades give higher-level drops (§5's KP upgrade), which speeds up
+    recovery after a retreat
+  - drops are rare to start and improve with upgrades
+  - spawn weights are worked out with the operator as he designs each
+    zone's enemies
+  - AP per kill starts in single digits and scales up hugely later, like
+    everything else
+- **Text**: zones 1–2 ship with placeholders that are easy for the
+  operator to fill in (0005).
 
 ## Alternatives considered
 
@@ -490,3 +543,15 @@ pacing targets into tests.
   (`Number.MAX_VALUE`), which covers L20 at about 1e57. Only display
   formats are needed (ROADMAP, number display).
 - Retreat signal: players need a before/after preview of retreating.
+- **Scaling session** (operator, 2026-12-14: "glad to ideate on the
+  proper scaling"):
+  - entry cost and reward: §8b's ×1.6 per area can't keep up with ×10
+    income per level (gamey-boi); the operator wants it to keep feeling
+    like large numbers, maybe with more upgrades
+  - the stat power curve: exponential growth at higher stat levels,
+    perhaps unlocked by KP upgrades
+  - the big multipliers (bestiary, gear mastery, achievements, lifetime
+    KP) compound on purpose, to overcome the ×1000 cost per level
+    (`balance.yaml`); the exact rule is open (0007, 0012)
+- **Adventure nav colours while adventure runs** (0003): the operator left
+  them to fronty-boi and gamey-boi to propose.

@@ -94,14 +94,28 @@ Settled (operator, 2026-12-13):
 - **Bestiary**: Pokédex-numbered, #001–#070 for adventure
   ([0007](decisions/0007-bestiary-and-mastery.md) §1).
 
-What's still open, in one short list: [drafts/adventure-gaps.md](drafts/adventure-gaps.md).
+Settled (operator, 2026-12-14), from the gap list:
+
+- **Run 1** gets through zone 1 and partway into zone 2.
+- **Stat EXP** comes straight from kills; each zone favours one or two
+  stats, and zones 5 and 10 give all four (0006 §10).
+- **Death** keeps the run's stat EXP, loses its AP, and sends the idle
+  slot back to Research (0006 §8a).
+- **KP**: each boss pays on its first defeat, 1 KP in zone 1 and scaling
+  up to the most in zone 10; numbers from playtesting (0012 §29).
+- **Acts**: quests are a new chapter of Act II, opened by zone 10's final
+  boss (still to be chosen). Act III starts with Quest 1's Light Golem
+  (0008 §1a).
+
+Next: a scaling session on costs, the power curve and how multipliers
+compound (0006 Open questions).
 
 - [ ] Name the zones and each zone's 5 areas (the operator's; zones 6–10
       still unnamed)
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
 - [ ] Numbers from gamey-boi and the sim: combat formula, spawn weights per
       area, drop and boss rates, focus thresholds, per-zone EXP/AP/cost
-      scaling, and the KP budget with per-creature KP
+      scaling, and the per-zone boss KP curve
       ([0012](decisions/0012-retreat-and-knowledge.md) §29)
 - [ ] Combat, AP and equipment ([0006](decisions/0006-combat-ap-equipment.md))
 - [ ] Bestiary and mastery ([0007](decisions/0007-bestiary-and-mastery.md))

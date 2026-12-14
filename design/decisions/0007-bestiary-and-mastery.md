@@ -95,7 +95,7 @@ quests. Records unlock in tiers by defeat count:
   **+2% per record** and accept the cap it gives, about ×6.2 by this
   formula, rather than tuning back to ×5.7. That ×6.2 is a ceiling: the
   roaming boss appears only by chance once the zone boss is beaten, so a
-  complete roaming-boss record may be slow to reach. The rank thresholds above are still gamey-boi's, not approved.
+  complete roaming-boss record may be slow to reach. The rank thresholds above are accepted as starting amounts (operator, 2026-12-14), to tune with the sim.
 - **Scope**: the bonus stays on the adventure axis, and achievements keep
   the global multiplier. If "speeds up everything" should be literal, add a
   global term of at most +0.5% per record, capped at 1.3×.
@@ -123,11 +123,11 @@ quests. Records unlock in tiers by defeat count:
 
 ## Open questions
 
-- Thresholds: the operator starts from 100 kills and is open to whatever
-  per-zone or per-rank values hit the pacing targets (2026-12-12).
-  Gamey-boi's rank scaling (§3) is one candidate; the sim decides.
+- Resolved: thresholds start at gamey-boi's rank values (§3; operator,
+  2026-12-14).
 - Should the bonus be scoped to adventure or global? The operator defers to
   the pacing analysis.
-- How do zone completion, gear mastery and achievements stack? Pick one
-  combining rule for all three.
+- How do zone completion, gear mastery and achievements stack? They
+  compound on purpose (operator, 2026-12-14); the exact rule is for the
+  scaling session (0006 Open questions).
 - Do quest zones share the bestiary's bonus, or have their own?
