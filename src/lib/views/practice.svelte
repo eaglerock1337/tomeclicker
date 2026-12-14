@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { MousePointer } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import { formatNumber } from '#lib/utils/format.ts';
 
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
@@ -89,10 +90,9 @@
 
 		const { value, isCrit } = game.click();
 		if (isCrit) {
-			critFloats = [
-				...critFloats,
-				{ id: nextFloatId++, text: `+${Math.floor(value).toLocaleString()}` }
-			].slice(-MAX_CRIT_FLOATS);
+			critFloats = [...critFloats, { id: nextFloatId++, text: `+${formatNumber(value)}` }].slice(
+				-MAX_CRIT_FLOATS
+			);
 		}
 
 		game = game;

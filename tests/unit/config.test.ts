@@ -421,6 +421,7 @@ describe('Config', () => {
 					displayMode: 'dark',
 					tapToBuy: false,
 					showOwned: false,
+					numberNotation: 'suffix',
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -447,6 +448,7 @@ describe('Config', () => {
 						displayMode: 'light',
 						tapToBuy: false,
 						showOwned: false,
+						numberNotation: 'suffix',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -467,6 +469,7 @@ describe('Config', () => {
 						displayMode: mode,
 						tapToBuy: false,
 						showOwned: false,
+						numberNotation: 'suffix',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -771,6 +774,51 @@ describe('Config', () => {
 			config.tapToBuy = true;
 			config.saveToLocalStorage();
 			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
+		});
+	});
+
+	describe('numberNotation', () => {
+		it('defaults to suffix, the notation every existing player sees', () => {
+			expect(new Config().numberNotation).toBe('suffix');
+		});
+
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.numberNotation = 'engineering';
+			config.saveToLocalStorage();
+
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.numberNotation).toBe('engineering');
+		});
+
+		it('keeps the default when loading a config stored before the field existed', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'sap-green',
+				displayMode: 'dark',
+				showOwned: true
+			});
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.numberNotation).toBe('suffix');
+			expect(loaded.showOwned).toBe(true);
+		});
+
+		it('ignores an unknown stored value', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				numberNotation: 'roman'
+			});
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.numberNotation).toBe('suffix');
+		});
+
+		it('goes back to suffix on reset to defaults', () => {
+			const config = new Config();
+			config.numberNotation = 'scientific';
+			config.resetToDefaults();
+			expect(config.numberNotation).toBe('suffix');
 		});
 	});
 

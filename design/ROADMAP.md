@@ -130,7 +130,8 @@ compound (0006 Open questions).
 - [ ] Meditation, at the first or second retreat, redesigned as a Progress
       Knight-style list ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
-- [ ] Number display setting: suffixes, scientific, engineering
+- [x] Number display setting: suffix, scientific or engineering notation, in
+      Settings (a config preference, so no save migration)
 
 ## Later
 

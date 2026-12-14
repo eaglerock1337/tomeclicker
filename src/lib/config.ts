@@ -1,4 +1,5 @@
 import { THEMES, type ThemeName, isValidTheme } from './constants/themes';
+import { type NumberNotation, isNumberNotation } from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
 
@@ -37,6 +38,8 @@ export class Config {
 	public tapToBuy: boolean = false;
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
+	/** How large numbers are written. UI preference, not game state. */
+	public numberNotation: NumberNotation = 'suffix';
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -59,6 +62,7 @@ export class Config {
 		this.displayMode = fresh.displayMode;
 		this.tapToBuy = fresh.tapToBuy;
 		this.showOwned = fresh.showOwned;
+		this.numberNotation = fresh.numberNotation;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -160,6 +164,7 @@ export class Config {
 				displayMode: this.displayMode,
 				tapToBuy: this.tapToBuy,
 				showOwned: this.showOwned,
+				numberNotation: this.numberNotation,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -190,6 +195,9 @@ export class Config {
 				}
 				if (typeof configData.showOwned === 'boolean') {
 					this.showOwned = configData.showOwned;
+				}
+				if (isNumberNotation(configData.numberNotation)) {
+					this.numberNotation = configData.numberNotation;
 				}
 				// Missing, partial or mistyped hints fall back to defaults per field
 				this.hints = parseHints(configData.hints);
