@@ -615,6 +615,18 @@ From the operator's answers to the queued questions in
   player reaches about 1 h (§11) while v1 combat stays otherwise idle.
   (It replaces gamey-boi's "cheer" on Practice. The operator first
   thought of "Focus", which focus runs, §8a, already use.)
+  **Refined (operator, 2026-12-14):** press-and-hold (the "lazy" tap
+  and hold, 5 clicks/s, a rate that may become upgradable) is the
+  baseline active boost and still needs someone at the machine: a
+  decent bonus, about ×1.2 at base and up to about ×1.5. **Tapping
+  faster than the hold rate gives more still**, and upgrades raise that
+  ceiling. There is no separate autoclicker. This replaces round 2's cap
+  of Concentration at the hold rate.
+- **Idle is the primary way to play** (operator, 2026-12-14): a fully
+  idle player still progresses; being active stretches which areas and
+  bosses the player can beat. Gamey-boi's round-2 pacing (the zone 1
+  boss reachable on run 1) stands for now. Beating it early as an
+  active push could become an achievement later.
 - **Discipline multiplies adventure's character-EXP payback, and the
   entry cost scales with it.**
 - **The decaying boss bonus multiplies adventure stat EXP and AP** (§9a
