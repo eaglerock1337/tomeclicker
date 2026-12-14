@@ -129,9 +129,10 @@ Ideas without a design doc yet.
 - Runes for the root page: the tick-signal bridge landed in 0.14.0
   ([0011](decisions/0011-svelte-5-runes.md) §4 step 1); the remaining steps
   migrate the root and legacy components
-- Svelte component tests (e.g. `@testing-library/svelte`), starting with a
-  regression test for the Settings theme picker, which broke silently in
-  0.11 (fixed in 0.12.1). Only unit tests exist today.
+- More Svelte component tests: `@testing-library/svelte` is set up, with
+  one test so far, the Settings theme picker regression
+  (`tests/unit/settings-theme.test.ts`). happy-dom doesn't drive Svelte's
+  `bind:value` on a select, so test through `onchange` handlers.
 - TypeScript 7, once SvelteKit supports it
 - Desktop density, and a UI scale setting
 - Training momentum: stat training that starts slow and compounds
