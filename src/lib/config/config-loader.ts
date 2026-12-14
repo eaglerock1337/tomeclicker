@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import adventureYaml from './adventure.yaml';
 import balanceYaml from './balance.yaml';
 import upgradesYaml from './upgrades.yaml';
 
@@ -166,4 +167,65 @@ export function loadBalanceFromData(yamlData: unknown): BalanceConfig {
 /** Loads the bundled balance.yaml */
 export function loadBalance(): BalanceConfig {
 	return loadBalanceFromData(balanceYaml);
+}
+
+// Adventure combat constants (design 0006 §9a). strict() for the same reason
+// as BalanceSchema. Every value is a placeholder until the scaling pass.
+const AdventureSchema = z
+	.object({
+		combat: z
+			.object({
+				stats: z
+					.object({
+						attackPerStrength: positive,
+						speedPerAgility: positive,
+						defensePerWillpower: positive,
+						hpPerEndurance: positive
+					})
+					.strict(),
+				damage: z
+					.object({
+						defenseFactor: z.number().min(0),
+						mitigation: positive,
+						minDamage: positive
+					})
+					.strict(),
+				speed: z
+					.object({
+						secondActionFullAt: positive,
+						thirdActionFullAt: positive
+					})
+					.strict()
+					.refine((s) => s.thirdActionFullAt > s.secondActionFullAt, {
+						message: 'thirdActionFullAt must be above secondActionFullAt',
+						path: ['thirdActionFullAt']
+					}),
+				roundCap: positiveInt
+			})
+			.strict(),
+		run: z.object({ fights: positiveInt }).strict(),
+		estimate: z.object({ runs: positiveInt }).strict()
+	})
+	.strict();
+
+export type AdventureConfig = z.infer<typeof AdventureSchema>;
+
+/**
+ * Validates parsed adventure YAML
+ * @throws {Error} naming each bad path if validation fails
+ */
+export function loadAdventureFromData(yamlData: unknown): AdventureConfig {
+	const result = AdventureSchema.safeParse(yamlData);
+	if (!result.success) {
+		throw new Error(
+			`invalid adventure configuration: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
+			{ cause: result.error }
+		);
+	}
+	return result.data;
+}
+
+/** Loads the bundled adventure.yaml */
+export function loadAdventure(): AdventureConfig {
+	return loadAdventureFromData(adventureYaml);
 }

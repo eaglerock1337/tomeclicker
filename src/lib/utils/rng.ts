@@ -6,7 +6,9 @@
  * new random mechanic (combat, drops) doesn't shift the rolls of existing ones.
  */
 
-export type RngStream = 'crit';
+// crit: click and idle crits. combat: fight rolls (extra actions, 0006 §9a).
+// drops: loot rolls (0006 §4), reserved for the drop tables.
+export type RngStream = 'crit' | 'combat' | 'drops';
 
 export interface Rng {
 	/** A number in [0, 1) from the named stream. */

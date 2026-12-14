@@ -1,0 +1,295 @@
+/**
+ * Adventure combat core (design 0006 §9a, §10).
+ *
+ * Pure and deterministic for a given Rng: no Game, no save, no Svelte. The
+ * game, the per-area win-chance readout, the offline expected-value payout
+ * and the balance sim (0014: "the sim runs the real game code") all resolve
+ * fights through this one module, so they can't drift apart.
+ *
+ * Fights resolve in ITRTG pet-dungeon rounds (design/reference/itrtg.md):
+ * each round every combatant acts once, and speed adds a chance of a 2nd and
+ * then a 3rd action. Constants come from adventure.yaml (all placeholders).
+ */
+
+import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
+
+export type CombatConstants = AdventureConfig['combat'];
+
+/** Actions per round are capped at 3 (0006 §9a, after ITRTG). Structural, not a tuning knob. */
+export const MAX_ACTIONS_PER_ROUND = 3;
+
+/** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
+export interface Combatant {
+	maxHp: number;
+	attack: number;
+	defense: number;
+	speed: number;
+}
+
+/** The four physical stats that feed combat (0006 §1). */
+export interface PhysicalStats {
+	strength: number;
+	agility: number;
+	willpower: number;
+	endurance: number;
+}
+
+/**
+ * Range stance (0006 §10). A typed hook only: stances and range movesets are
+ * not designed yet, so every stance currently fights the same. Center is the
+ * full-idle choice.
+ */
+export type Stance = 'forward' | 'center' | 'rear';
+export const DEFAULT_STANCE: Stance = 'center';
+
+export type Side = 'player' | 'enemy';
+
+/** A fighter's state as the round hook sees it. */
+export interface FighterView {
+	readonly combatant: Readonly<Combatant>;
+	readonly hp: number;
+}
+
+/**
+ * Player buffs for one round. The hook is where Unleash-style buffs drop in
+ * later (0006 §9a); v1 is fully idle and passes none.
+ */
+export interface RoundBuff {
+	attackMultiplier?: number;
+	defenseMultiplier?: number;
+	/** HP restored at the start of the round, capped at max HP */
+	heal?: number;
+}
+
+export type RoundHook = (ctx: {
+	round: number;
+	player: FighterView;
+	enemy: FighterView;
+}) => RoundBuff | undefined;
+
+export interface FightOptions {
+	/** Player's starting HP; defaults to full. Runs carry HP across fights (0006 §10). */
+	playerHp?: number;
+	stance?: Stance;
+	/** Called at the start of every round; the v1 default does nothing. */
+	onRound?: RoundHook;
+	/** Record the action log (default true). Monte Carlo turns it off. */
+	log?: boolean;
+}
+
+export interface LogEntry {
+	round: number;
+	actor: Side;
+	damage: number;
+	/** The target's HP after the hit */
+	targetHp: number;
+}
+
+export interface FightResult {
+	/** 'none' when the round cap ended the fight */
+	winner: Side | 'none';
+	rounds: number;
+	playerHp: number;
+	enemyHp: number;
+	log: LogEntry[];
+}
+
+const noBuffs: RoundHook = () => undefined;
+
+/** Derives the player's stat block: Agility → speed, Strength → attack, Willpower → defense, Endurance → HP. */
+export function combatantFromStats(stats: PhysicalStats, constants: CombatConstants): Combatant {
+	const c = constants.stats;
+	return {
+		maxHp: stats.endurance * c.hpPerEndurance,
+		attack: stats.strength * c.attackPerStrength,
+		defense: stats.willpower * c.defensePerWillpower,
+		speed: stats.agility * c.speedPerAgility
+	};
+}
+
+/**
+ * ITRTG damage shape: (attack − defense × factor) × (1 − D/(D + mitigation)),
+ * floored at minDamage. D is the defender's defense.
+ */
+export function damage(attack: number, defense: number, constants: CombatConstants): number {
+	const d = constants.damage;
+	const raw = Math.max(0, attack - defense * d.defenseFactor);
+	const mitigated = raw * (1 - defense / (defense + d.mitigation));
+	return Math.max(d.minDamage, mitigated);
+}
+
+function clamp01(x: number): number {
+	return Math.min(1, Math.max(0, x));
+}
+
+/**
+ * Actions this round: 1, plus a speed-scaled chance of a 2nd, then a 3rd.
+ * Always draws exactly two rolls so the stream's position doesn't depend on
+ * the outcome, which keeps seeded comparisons between builds aligned.
+ */
+export function actionsThisRound(speed: number, rng: Rng, constants: CombatConstants): number {
+	const { secondActionFullAt, thirdActionFullAt } = constants.speed;
+	const second = rng.next('combat') < clamp01(speed / secondActionFullAt);
+	const third =
+		rng.next('combat') <
+		clamp01((speed - secondActionFullAt) / (thirdActionFullAt - secondActionFullAt));
+	if (!second) return 1;
+	return third ? 3 : 2;
+}
+
+/**
+ * Resolves one fight. The faster side acts first in each round (ITRTG: speed
+ * sets the turn order), the player on a tie, and the two sides alternate
+ * actions. The fight ends when one side reaches 0 HP or at the round cap.
+ */
+export function resolveFight(
+	player: Combatant,
+	enemy: Combatant,
+	rng: Rng,
+	constants: CombatConstants,
+	options: FightOptions = {}
+): FightResult {
+	const onRound = options.onRound ?? noBuffs;
+	const keepLog = options.log ?? true;
+	const log: LogEntry[] = [];
+	const hp: Record<Side, number> = {
+		player: Math.min(player.maxHp, options.playerHp ?? player.maxHp),
+		enemy: enemy.maxHp
+	};
+	const order: [Side, Side] =
+		player.speed >= enemy.speed ? ['player', 'enemy'] : ['enemy', 'player'];
+
+	for (let round = 1; round <= constants.roundCap; round++) {
+		const buff =
+			onRound({
+				round,
+				player: { combatant: player, hp: hp.player },
+				enemy: { combatant: enemy, hp: hp.enemy }
+			}) ?? {};
+		if (buff.heal) hp.player = Math.min(player.maxHp, hp.player + buff.heal);
+		const stats: Record<Side, { attack: number; defense: number }> = {
+			player: {
+				attack: player.attack * (buff.attackMultiplier ?? 1),
+				defense: player.defense * (buff.defenseMultiplier ?? 1)
+			},
+			enemy: { attack: enemy.attack, defense: enemy.defense }
+		};
+		const actions: Record<Side, number> = {
+			player: actionsThisRound(player.speed, rng, constants),
+			enemy: actionsThisRound(enemy.speed, rng, constants)
+		};
+
+		for (let i = 0; i < MAX_ACTIONS_PER_ROUND; i++) {
+			for (const actor of order) {
+				if (i >= actions[actor]) continue;
+				const target: Side = actor === 'player' ? 'enemy' : 'player';
+				const dealt = damage(stats[actor].attack, stats[target].defense, constants);
+				hp[target] = Math.max(0, hp[target] - dealt);
+				if (keepLog) log.push({ round, actor, damage: dealt, targetHp: hp[target] });
+				if (hp[target] === 0) {
+					return { winner: actor, rounds: round, playerHp: hp.player, enemyHp: hp.enemy, log };
+				}
+			}
+		}
+	}
+	return {
+		winner: 'none',
+		rounds: constants.roundCap,
+		playerHp: hp.player,
+		enemyHp: hp.enemy,
+		log
+	};
+}
+
+export interface RunResult {
+	/** True only if every fight was won; a loss or a round-cap draw ends the run */
+	won: boolean;
+	fightsWon: number;
+	rounds: number;
+	/** Player HP at the end (0 on a death) */
+	hpLeft: number;
+	fights: FightResult[];
+}
+
+/**
+ * Resolves one run: the zone's fixed number of fights against the given
+ * lineup, HP carried from fight to fight (0006 §10). A loss ends the run, and
+ * the caller forfeits its loot, EXP and entry cost (0006 §8a, §8b).
+ */
+export function resolveRun(
+	player: Combatant,
+	enemies: readonly Combatant[],
+	rng: Rng,
+	adventure: AdventureConfig,
+	options: Omit<FightOptions, 'playerHp'> = {}
+): RunResult {
+	if (enemies.length !== adventure.run.fights) {
+		throw new RangeError(`a run has ${adventure.run.fights} fights, got ${enemies.length} enemies`);
+	}
+	let hp = player.maxHp;
+	let rounds = 0;
+	const fights: FightResult[] = [];
+	for (const enemy of enemies) {
+		const fight = resolveFight(player, enemy, rng, adventure.combat, { ...options, playerHp: hp });
+		fights.push(fight);
+		rounds += fight.rounds;
+		hp = fight.playerHp;
+		if (fight.winner !== 'player') {
+			return { won: false, fightsWon: fights.length - 1, rounds, hpLeft: hp, fights };
+		}
+	}
+	return { won: true, fightsWon: fights.length, rounds, hpLeft: hp, fights };
+}
+
+/** A run's lineup: fixed, or drawn per run (spawn weights plug in here later). */
+export type Lineup = readonly Combatant[] | ((rng: Rng) => readonly Combatant[]);
+
+export interface RunEstimate {
+	runs: number;
+	winRate: number;
+	meanFightsWon: number;
+	/** Mean rounds per run, wins and losses together; with a round duration this gives runs per hour */
+	meanRounds: number;
+	/** Mean HP left over the won runs; 0 if none were won */
+	meanHpLeftOnWin: number;
+}
+
+/**
+ * Seeded Monte Carlo over many runs: the estimate behind the win-chance
+ * readout and offline expected value (0006 §9a). Deterministic: the same seed,
+ * inputs and run count give the same estimate.
+ */
+export function expectedRun(
+	player: Combatant,
+	lineup: Lineup,
+	seed: number,
+	adventure: AdventureConfig,
+	runs: number = adventure.estimate.runs
+): RunEstimate {
+	if (!Number.isInteger(runs) || runs < 1) {
+		throw new RangeError(`expectedRun needs a positive whole number of runs, got ${runs}`);
+	}
+	const rng = createSeededRng(seed);
+	let wins = 0;
+	let fightsWon = 0;
+	let rounds = 0;
+	let hpOnWin = 0;
+	for (let i = 0; i < runs; i++) {
+		const enemies = typeof lineup === 'function' ? lineup(rng) : lineup;
+		const run = resolveRun(player, enemies, rng, adventure, { log: false });
+		fightsWon += run.fightsWon;
+		rounds += run.rounds;
+		if (run.won) {
+			wins++;
+			hpOnWin += run.hpLeft;
+		}
+	}
+	return {
+		runs,
+		winRate: wins / runs,
+		meanFightsWon: fightsWon / runs,
+		meanRounds: rounds / runs,
+		meanHpLeftOnWin: wins ? hpOnWin / wins : 0
+	};
+}

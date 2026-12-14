@@ -1,0 +1,46 @@
+# Adventure combat constants (design 0006 §9a, §10; 0014).
+# Validated by AdventureSchema in config-loader.ts and read by the pure combat
+# core in src/lib/adventure/combat.ts.
+#
+# PLACEHOLDER: every number here is a starting point for gamey-boi's scaling
+# pass (0006 §9a, "Gamey-boi tunes the constants"; ROADMAP §3 "Scaling pass").
+# None of them is tuned. Values marked "(doc)" are taken from a design doc
+# rather than invented, but are still open to the same pass.
+# Zone, enemy and item content (names, stats, spawn weights, drops) is not
+# here: it needs the operator and its own schema (ROADMAP §3).
+
+combat:
+  # Stat → combat value per stat level (0006 §1 table)
+  stats:
+    attackPerStrength: 1 # (doc) Strength gives attack: its level
+    speedPerAgility: 1 # (doc) Agility gives attack speed: its level
+    defensePerWillpower: 1 # (doc) Willpower gives defense: its level
+    hpPerEndurance: 5 # (doc) Endurance gives HP: 5 × level
+  # Damage = max(minDamage, (attack − defense × defenseFactor) × (1 − D/(D + mitigation)))
+  # with D the defender's defense: ITRTG's dungeon shape (design/reference/itrtg.md)
+  damage:
+    defenseFactor: 0.5 # (doc) ITRTG's defense/2
+    mitigation: 200 # (doc) ITRTG's D/(D+200)
+    # PLACEHOLDER, not from ITRTG: a floor so a defense wall can't stall
+    # every fight to the round cap
+    minDamage: 1
+  # Speed → extra actions per round, capped at 3 actions (0006 §9a).
+  # The 2nd-action chance is speed / secondActionFullAt (100% there); the
+  # 3rd-action chance then climbs from 0 at secondActionFullAt to 100% at
+  # thirdActionFullAt. ITRTG: (speed/5)% to 500, then ((speed−500)/10)% to 1500.
+  speed:
+    secondActionFullAt: 500 # (doc) ITRTG
+    thirdActionFullAt: 1500 # (doc) ITRTG
+  # PLACEHOLDER: a fight still going after this many rounds ends with no
+  # winner, which counts as a loss for the run
+  roundCap: 100
+
+run:
+  # Fights per run, fixed per zone in data (0006 §9a: "12 fights to start").
+  # One global value until the zone schema exists.
+  fights: 12 # (doc)
+
+estimate:
+  # PLACEHOLDER: Monte Carlo runs behind the win-rate readout and offline EV
+  # (0006 §9a). More runs, less noise, more CPU.
+  runs: 500
