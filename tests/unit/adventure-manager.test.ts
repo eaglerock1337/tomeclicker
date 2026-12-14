@@ -1,0 +1,407 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	type AdventureDeps,
+	type AdventureStopReason
+} from '#lib/managers/adventure-manager.ts';
+import type { PhysicalStats } from '#lib/adventure/combat.ts';
+import type { PhysicalStat } from '#lib/adventure/rewards.ts';
+import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadZones } from '#lib/config/zones.ts';
+import { createSeededRng } from '#lib/utils/rng.ts';
+import { Game } from '#lib/game.ts';
+import { GameBuilder } from '../helpers/gameFactory';
+
+const adventure = loadAdventure();
+const world = loadZones();
+const A1 = 'zone-1/area-1';
+
+const uniform = (level: number): PhysicalStats => ({
+	strength: level,
+	agility: level,
+	willpower: level,
+	endurance: level
+});
+
+/** A fake game around the manager: records what it pays and spends. */
+function harness(
+	stats: PhysicalStats,
+	options: { exp?: number; charMult?: number; statMult?: number } = {}
+) {
+	const paid = {
+		exp: options.exp ?? 1e12,
+		charExpIn: 0,
+		spent: 0,
+		statExp: { strength: 0, agility: 0, willpower: 0, endurance: 0 } as Record<
+			PhysicalStat,
+			number
+		>,
+		stops: [] as AdventureStopReason[]
+	};
+	const deps: AdventureDeps = {
+		getStats: () => stats,
+		getCharacterExp: () => paid.exp,
+		spendCharacterExp: (n) => {
+			paid.exp -= n;
+			paid.spent += n;
+		},
+		addCharacterExp: (n) => {
+			paid.exp += n;
+			paid.charExpIn += n;
+		},
+		addStatExp: (stat, n) => {
+			paid.statExp[stat] += n;
+		},
+		getCharExpMultiplier: () => options.charMult ?? 1,
+		getStatExpMultiplier: () => options.statMult ?? 1,
+		onStopped: (reason) => paid.stops.push(reason),
+		rng: createSeededRng(7)
+	};
+	return { manager: new AdventureManager(world, adventure, deps), paid };
+}
+
+const totalStatExp = (s: Record<PhysicalStat, number>) =>
+	s.strength + s.agility + s.willpower + s.endurance;
+
+describe('AdventureManager: unlocks (0006 §8a)', () => {
+	it('opens area 1 of zone 1, then each area after 10 wins of the one before', () => {
+		const { manager } = harness(uniform(5));
+		expect(manager.isUnlocked(A1)).toBe(true);
+		expect(manager.isUnlocked('zone-1/area-2')).toBe(false);
+		expect(manager.isUnlocked('zone-9/area-1')).toBe(false);
+
+		const state = emptyAdventureState();
+		state.areaCompletions[A1] = 9;
+		manager.load(state);
+		expect(manager.isUnlocked('zone-1/area-2')).toBe(false);
+		state.areaCompletions[A1] = world.rules.areaUnlockCompletions;
+		manager.load(state);
+		expect(manager.isUnlocked('zone-1/area-2')).toBe(true);
+		expect(manager.isUnlocked('zone-1/area-3')).toBe(false);
+	});
+
+	it('opens the next zone after one won area-5 run: the zone boss', () => {
+		const { manager } = harness(uniform(5));
+		const state = emptyAdventureState();
+		state.areaCompletions['zone-1/area-5'] = 1;
+		manager.load(state);
+		expect(manager.isUnlocked('zone-2/area-1')).toBe(true);
+		expect(manager.isUnlocked('zone-2/area-2')).toBe(false);
+	});
+});
+
+describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
+	it('charges the level-scaled entry cost, and refuses locked or unaffordable areas', () => {
+		const { manager, paid } = harness(uniform(5), { exp: 1e9, charMult: 10 });
+		expect(manager.getEntryCost(A1)).toBe(world.zones[0].areas[0].entryCharExp * 10);
+		expect(manager.start('zone-1/area-2')).toBe(false);
+		expect(manager.start('nowhere')).toBe(false);
+		expect(manager.start(A1)).toBe(true);
+		expect(paid.spent).toBe(manager.getEntryCost(A1));
+		expect(manager.getSelectedArea()).toBe(A1);
+
+		const poor = harness(uniform(5), { exp: 1 });
+		expect(poor.manager.start(A1)).toBe(false);
+		expect(poor.manager.isRunning()).toBe(false);
+	});
+
+	it('pays a won run in full: kills as they happen, character EXP and AP at the end, then repeats', () => {
+		const { manager, paid } = harness(uniform(60), { charMult: 100, statMult: 2 });
+		manager.start(A1);
+		const status = manager.getRunStatus()!;
+		expect(status.travelling).toBe(true);
+		expect(status.fightsDone).toBe(0);
+		expect(status.fights).toBe(adventure.run.fights);
+
+		manager.advance(status.totalSeconds);
+		expect(manager.getCompletions(A1)).toBe(1);
+		expect(paid.stops).toEqual([]);
+		expect(paid.charExpIn).toBeGreaterThan(0);
+		expect(manager.getAp()).toBeGreaterThan(0);
+		// Each kill's stat EXP is its base × the multiplier; 12 kills of at least enemy-1
+		expect(totalStatExp(paid.statExp)).toBeGreaterThanOrEqual(12 * 400 * 2);
+		// The next run started at once, charged again
+		expect(manager.isRunning()).toBe(true);
+		expect(manager.getRunStatus()!.elapsedSeconds).toBe(0);
+		expect(paid.spent).toBeCloseTo(2 * manager.getEntryCost(A1), 6);
+	});
+
+	it('pays character EXP × the multiplier, and AP, in zone 1’s fixed ratio', () => {
+		const { manager, paid } = harness(uniform(60), { charMult: 3 });
+		manager.start(A1);
+		manager.advance(manager.getRunStatus()!.totalSeconds);
+		// zones.yaml: every zone-1 kill pays 15,000 × ρ character EXP and 1 × ρ AP
+		expect(paid.charExpIn / 3 / 15000).toBeCloseTo(manager.getAp(), 6);
+	});
+
+	it('pays stat EXP fight by fight as the run plays out', () => {
+		const { manager, paid } = harness(uniform(60));
+		manager.start(A1);
+		const total = manager.getRunStatus()!.totalSeconds;
+		manager.advance(total / 2);
+		const status = manager.getRunStatus()!;
+		expect(status.fightsDone).toBeGreaterThan(0);
+		expect(status.fightsDone).toBeLessThan(12);
+		expect(paid.charExpIn).toBe(0);
+		expect(manager.getAp()).toBe(0);
+		const half = totalStatExp(paid.statExp);
+		expect(half).toBeGreaterThan(0);
+		manager.advance(total / 2);
+		expect(totalStatExp(paid.statExp)).toBeGreaterThan(half);
+	});
+
+	it('a death keeps the kills’ stat EXP, loses the rest and stops (0006 §8a)', () => {
+		// Stats 5 beat one or two zone-1 enemies, not a run (0006 §8a, draft §3)
+		const { manager, paid } = harness(uniform(5));
+		manager.start(A1);
+		manager.advance(3600);
+		expect(paid.stops).toEqual(['death']);
+		expect(manager.isRunning()).toBe(false);
+		expect(manager.getCompletions(A1)).toBe(0);
+		expect(paid.charExpIn).toBe(0);
+		expect(manager.getAp()).toBe(0);
+		expect(manager.serialize().run).toBeNull();
+		// The area stays picked for the next try
+		expect(manager.getSelectedArea()).toBe(A1);
+	});
+
+	it('stops when the next entry can’t be afforded', () => {
+		const { manager, paid } = harness(uniform(60));
+		manager.start(A1);
+		const total = manager.getRunStatus()!.totalSeconds;
+		manager.advance(total - 0.001);
+		// Spend everything just before the run pays out: the payout can't cover a repeat
+		paid.exp = -1e18;
+		manager.advance(1);
+		expect(manager.getCompletions(A1)).toBe(1);
+		expect(paid.stops).toEqual(['unaffordable']);
+		expect(manager.isRunning()).toBe(false);
+	});
+
+	it('carries leftover time into the next run', () => {
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const first = manager.getRunStatus()!.totalSeconds;
+		manager.advance(first + 5);
+		expect(manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(5, 9);
+	});
+
+	it('stop() abandons the run', () => {
+		const { manager, paid } = harness(uniform(60));
+		manager.start(A1);
+		manager.stop();
+		expect(manager.isRunning()).toBe(false);
+		expect(manager.getRunStatus()).toBeNull();
+		manager.advance(1000);
+		expect(paid.charExpIn).toBe(0);
+		expect(paid.stops).toEqual([]);
+	});
+});
+
+describe('AdventureManager: saves (format 2.2)', () => {
+	it('resumes a run on reload exactly where it was (operator, 2026-12-14)', () => {
+		// One manager plays straight through; the other is saved and reloaded midway
+		const straight = harness(uniform(20));
+		const reloaded = harness(uniform(20));
+		straight.manager.start(A1);
+		reloaded.manager.load(straight.manager.serialize());
+		const total = straight.manager.getRunStatus()!.totalSeconds;
+
+		straight.manager.advance(total * 0.4);
+		reloaded.manager.advance(total * 0.4);
+		const mid = reloaded.manager.serialize();
+		expect(mid.run!.elapsedSeconds).toBeCloseTo(total * 0.4, 9);
+		const resumed = harness(uniform(20));
+		resumed.manager.load(mid);
+		expect(resumed.manager.getRunStatus()).toEqual(reloaded.manager.getRunStatus());
+
+		// To just past the end of the first run: the repeat that follows draws its
+		// seed from each harness's own rng, so only the first run is comparable
+		straight.manager.advance(total * 0.6 + 1e-6);
+		resumed.manager.advance(total * 0.6 + 1e-6);
+		expect(resumed.manager.getCompletions(A1)).toBe(1);
+		// The resumed manager pays only what came after the save, the same as the straight run's second half
+		const before = totalStatExp(reloaded.paid.statExp);
+		expect(before + totalStatExp(resumed.paid.statExp)).toBeCloseTo(
+			totalStatExp(straight.paid.statExp),
+			6
+		);
+		expect(resumed.paid.charExpIn).toBeCloseTo(straight.paid.charExpIn, 6);
+		expect(resumed.paid.stops).toEqual(straight.paid.stops);
+	});
+
+	it('replays with the saved player block, not the stats at load', () => {
+		const strong = harness(uniform(60));
+		strong.manager.start(A1);
+		const saved = strong.manager.serialize();
+		const weakNow = harness(uniform(1));
+		weakNow.manager.load(saved);
+		weakNow.manager.advance(saved.run ? 3600 : 0);
+		expect(weakNow.manager.getCompletions(A1)).toBeGreaterThan(0);
+	});
+
+	it('round-trips completions, AP and a run in an area this build doesn’t know', () => {
+		const { manager } = harness(uniform(5));
+		const state = {
+			areaCompletions: { [A1]: 3, 'zone-9/area-2': 4 },
+			selectedArea: 'zone-9/area-2',
+			run: {
+				area: 'zone-9/area-2',
+				seed: 1,
+				elapsedSeconds: 12,
+				player: { maxHp: 1, attack: 1, defense: 1, speed: 1 }
+			},
+			ap: 42
+		};
+		manager.load(state);
+		expect(manager.isRunning()).toBe(false);
+		expect(manager.serialize()).toEqual(state);
+		manager.advance(100);
+		expect(manager.serialize()).toEqual(state);
+	});
+
+	it('finishes a hand-edited finished run on load, and drops one that already died', () => {
+		const strong = harness(uniform(60));
+		strong.manager.start(A1);
+		const saved = strong.manager.serialize();
+		saved.run!.elapsedSeconds = 1e6;
+		const loaded = harness(uniform(60));
+		loaded.manager.load(saved);
+		expect(loaded.manager.getCompletions(A1)).toBe(1);
+
+		const weak = harness(uniform(5));
+		weak.manager.start(A1);
+		const dead = weak.manager.serialize();
+		dead.run!.elapsedSeconds = 1e6;
+		const again = harness(uniform(5));
+		again.manager.load(dead);
+		expect(again.manager.isRunning()).toBe(false);
+		expect(again.manager.getCompletions(A1)).toBe(0);
+	});
+});
+
+describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	/** A game at the adventure unlock with plenty of EXP and strong stats */
+	function ready(stat = 60): Game {
+		const game = new GameBuilder().withLevel(5).withExp(1e15).build();
+		game.setStats({ ...game.stats, ...uniform(stat) });
+		game.adventureModeUnlocked = true;
+		return game;
+	}
+
+	it('needs adventure unlocked', () => {
+		const game = ready();
+		game.adventureModeUnlocked = false;
+		expect(game.startAdventure(A1)).toBe(false);
+	});
+
+	it('takes the idle slot from the Library, and gives it back', () => {
+		const game = ready();
+		game.startIdleAction('studying', 'study-research');
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		expect(game.startAdventure(A1)).toBe(true);
+		expect(Object.values(game.studyingActions).some((a) => a.isActive)).toBe(false);
+
+		game.startIdleAction('studying', 'study-research');
+		expect(game.adventure.isRunning()).toBe(false);
+	});
+
+	it('charges the entry cost scaled by level and Discipline (0006 §8b, §12)', () => {
+		const game = ready();
+		const before = game.exp;
+		game.startAdventure(A1);
+		// Level 5: powerMultiplier^4; no Discipline owned
+		expect(before - game.exp).toBeCloseTo(world.zones[0].areas[0].entryCharExp * 1e4, 3);
+	});
+
+	it('plays runs on game ticks, capped so a long gap is not offline progress', () => {
+		vi.useFakeTimers();
+		const game = ready();
+		game.startAdventure(A1);
+		game.updateIdleActions();
+		vi.advanceTimersByTime(10_000);
+		game.updateIdleActions();
+		expect(game.adventure.getRunStatus()!.elapsedSeconds).toBeCloseTo(10, 6);
+
+		// A day away counts as one capped tick
+		const before = game.adventure.getRunStatus()!.elapsedSeconds;
+		const completions = game.adventure.getCompletions(A1);
+		vi.advanceTimersByTime(86_400_000);
+		game.updateIdleActions();
+		const after = game.adventure.getRunStatus()!.elapsedSeconds;
+		const total = game.adventure.getRunStatus()!.totalSeconds;
+		const played =
+			game.adventure.getCompletions(A1) > completions ? after + total - before : after - before;
+		expect(played).toBeLessThanOrEqual(adventure.time.maxTickSeconds + total);
+		expect(game.adventure.getCompletions(A1) - completions).toBeLessThanOrEqual(1);
+	});
+
+	it('goes back to Research after a death (0006 §8a)', () => {
+		vi.useFakeTimers();
+		const game = ready(5);
+		game.startAdventure(A1);
+		game.updateIdleActions();
+		for (let i = 0; i < 20 && game.adventure.isRunning(); i++) {
+			vi.advanceTimersByTime(60_000);
+			game.updateIdleActions();
+		}
+		expect(game.adventure.isRunning()).toBe(false);
+		expect(game.adventureStop).toBe('death');
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		// The kills before the death kept their stat EXP
+		const s = game.stats;
+		expect(s.strengthExp + s.agilityExp + s.willpowerExp + s.enduranceExp).toBeGreaterThan(0);
+	});
+
+	it('saves a run in progress and resumes it after a reload', () => {
+		vi.useFakeTimers();
+		const game = ready();
+		game.startAdventure(A1);
+		game.updateIdleActions();
+		vi.advanceTimersByTime(20_000);
+		game.updateIdleActions();
+		const status = game.adventure.getRunStatus()!;
+
+		const again = new Game();
+		expect(again.importSave(game.exportSave()).success).toBe(true);
+		expect(again.adventure.isRunning()).toBe(true);
+		expect(again.adventure.getRunStatus()).toEqual(status);
+		expect(JSON.parse(again.exportSave()).gameState.adventure).toEqual(
+			JSON.parse(game.exportSave()).gameState.adventure
+		);
+	});
+
+	it('writes back adventure fields this build doesn’t know (0009)', () => {
+		const save = JSON.parse(ready().exportSave());
+		save.gameState.adventure.futureThing = { a: 1 };
+		const game = new Game();
+		expect(game.importSave(JSON.stringify(save)).success).toBe(true);
+		expect(JSON.parse(game.exportSave()).gameState.adventure.futureThing).toEqual({ a: 1 });
+	});
+
+	it('Hard Reset clears adventure progress', () => {
+		const game = ready();
+		game.startAdventure(A1);
+		game.hardReset();
+		expect(game.adventure.isRunning()).toBe(false);
+		expect(JSON.parse(game.exportSave()).gameState.adventure).toEqual(emptyAdventureState());
+	});
+
+	it('loads a 2.1 save, which has no adventure section, with nothing started', () => {
+		const save = JSON.parse(new GameBuilder().withExp(50).build().exportSave());
+		save.saveVersion = '2.1';
+		delete save.gameState.adventure;
+		const game = new Game();
+		expect(game.importSave(JSON.stringify(save)).success).toBe(true);
+		expect(game.adventure.isRunning()).toBe(false);
+		expect(game.adventure.getAp()).toBe(0);
+		const out = JSON.parse(game.exportSave());
+		expect(out.saveVersion).toBe('2.2');
+		expect(out.gameState.adventure).toEqual(emptyAdventureState());
+	});
+});

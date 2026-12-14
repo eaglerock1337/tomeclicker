@@ -63,3 +63,8 @@ time:
     maxSpeedRatio: 3 # (r2) 3× the area's mean enemy speed cuts travel to a third
   secondsPerRound: 2.5 # (r2) one combat round on screen
   secondsBetweenFights: 1 # (r2) respawn and walk-up
+  # Longest gap between two game ticks that a run plays through. v1 has no
+  # offline (0006 §9a), so a longer gap (the machine slept, the game was
+  # closed) counts as this much. Above a minute because browsers can slow a
+  # hidden tab's timers to one a minute, and a hidden tab is still idle play.
+  maxTickSeconds: 90

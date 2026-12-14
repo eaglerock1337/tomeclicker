@@ -8,6 +8,7 @@ import { SaveManager, type GameState } from '#lib/managers/save-manager.ts';
 import {
 	LEGACY_SAVE_KEY,
 	SAVE_STORAGE_KEY,
+	SAVE_VERSION,
 	SaveEnvelopeSchema,
 	premigrationKey
 } from '#lib/managers/save-schema.ts';
@@ -367,7 +368,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// V2_KNOWN is frozen at 2.0. An id added by a later 2.x can't be in a 1.x save,
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
-		gameState: ['journeyExp'],
+		gameState: ['journeyExp', 'adventure'],
 		story: ['ch2-max-level', 'ch2-second-wind'],
 		upgrades: ['second-wind']
 	};
@@ -403,12 +404,12 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 });
 
 describe('unknown values within a major round-trip untouched', () => {
-	// A 2.1 save, played on this 2.0 build
+	// A save from a newer minor than this build's, played on this build
 	const future = () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.1';
+		save.saveVersion = '2.3';
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -444,7 +445,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.1');
+			expect(out.saveVersion).toBe('2.3');
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);
@@ -588,7 +589,7 @@ describe('loading a 1.0 save', () => {
 		expect(storage.getItem(premigrationKey(1))).toBe(raw);
 
 		const live = JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!);
-		expect(live.saveVersion).toBe('2.1');
+		expect(live.saveVersion).toBe(SAVE_VERSION);
 		expect(live.migrations).toHaveLength(1);
 		expect(live.migrations[0]).toMatchObject({ from: '1.0', to: '2.0' });
 		expect(typeof live.migrations[0].at).toBe('number');
@@ -603,7 +604,7 @@ describe('loading a 1.0 save', () => {
 		const game = new Game();
 		game.loadFromLocalStorage();
 		const info = game.getSaveInfo();
-		expect(info.saveVersion).toBe('2.1');
+		expect(info.saveVersion).toBe(SAVE_VERSION);
 		expect(info.migrations).toHaveLength(1);
 		expect(info.premigrationCopies).toEqual([{ key: premigrationKey(1), exists: true }]);
 
@@ -616,7 +617,7 @@ describe('loading a 1.0 save', () => {
 
 	it('a brand-new game has no history and no copy', () => {
 		const info = new Game().getSaveInfo();
-		expect(info.saveVersion).toBe('2.1');
+		expect(info.saveVersion).toBe(SAVE_VERSION);
 		expect(info.migrations).toEqual([]);
 		expect(info.premigrationCopies).toEqual([{ key: premigrationKey(1), exists: false }]);
 	});

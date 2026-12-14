@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.1';
+export const SAVE_VERSION = '2.2';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
@@ -110,6 +110,38 @@ const StatsSchema = z.object({
 	wisdomExp: z.number().default(0)
 });
 
+const CombatantSchema = z.object({
+	maxHp: z.number().positive(),
+	attack: z.number().min(0),
+	defense: z.number().min(0),
+	speed: z.number().min(0)
+});
+
+/**
+ * Adventure (2.2, design 0006 §8a, §10). The run in progress is its seed, the
+ * player's combat block at its start and the seconds played: a reload replays
+ * it and resumes (operator, 2026-12-14). Area keys a build doesn't know (a
+ * newer build's zones) stay in the maps and round-trip.
+ */
+const AdventureSchema = z
+	.object({
+		/** Area key (`zone-1/area-3`) → won runs */
+		areaCompletions: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
+		selectedArea: z.string().nullable().default(null),
+		run: z
+			.object({
+				area: z.string(),
+				seed: z.number().int().min(0),
+				elapsedSeconds: z.number().min(0),
+				player: CombatantSchema
+			})
+			.nullable()
+			.default(null),
+		/** Unspent adventure points */
+		ap: z.number().min(0).default(0)
+	})
+	.loose();
+
 /**
  * Everything the save persists. Fields are listed in the order they appear in
  * the file. `.default()` takes a function for objects so parses never share a
@@ -143,7 +175,8 @@ export const GameStateSchema = z
 		/** Active play time in ms, not offline time (0010 §3) */
 		playTimeMs: z.number().default(0),
 		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */
-		seenNotes: z.array(z.string()).default(() => [])
+		seenNotes: z.array(z.string()).default(() => []),
+		adventure: AdventureSchema.default(() => AdventureSchema.parse({}))
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {

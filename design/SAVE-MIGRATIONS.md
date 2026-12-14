@@ -30,11 +30,12 @@ One line per `SAVE_VERSION` bump. The snapshot test in
 `tests/unit/save-schema.test.ts` fails when the schema's field names change
 without a bump, so update it, the constant and this table together.
 
-| Version | Change                                                                                                                                                                                                                                                                                                                                                       | App release |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                | to 0.9.1    |
-| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations` | 0.10.0      |
-| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | 0.13.0      |
+| Version | Change                                                                                                                                                                                                                                                                                                                                                       | App release  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                | to 0.9.1     |
+| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations` | 0.10.0       |
+| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | 0.13.0       |
+| 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                            | next release |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -150,7 +151,7 @@ the config on that origin. That can't be fixed in old code, so it is an
 operational rule: never serve a pre-2.0 build on an origin where 2.0 has run. Progress made there goes to the
 1.0 key and is not carried into 2.0 once a 2.0 save exists.
 
-### Version 2.1 (current)
+### Version 2.1
 
 Additive ([0009](decisions/0009-save-migrations.md) §1): everything in 2.0, plus
 one `gameState` field.
@@ -159,9 +160,22 @@ one `gameState` field.
 | ------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `journeyExp` | EXP earned this journey (since the last retreat) | Counts earnings, not balance. New games start at 0. A save without it is seeded with `lifetimeExp` on load (`save-manager.ts`; a schema default can't read a sibling). Clamped into 0 to `lifetimeExp` on load. A retreat resets it (0012 §28). Accepted gap: a 2.0 build playing a 2.1 save keeps the value in `extra` without adding to it, so it lags by what that build earned (only on a rollback to 0.10.0–0.12.1) |
 
+### Version 2.2 (current)
+
+Additive: everything in 2.1, plus one `gameState` field, `adventure`
+(adventure v1, [0005](decisions/0005-adventure-mode.md) Rollout).
+
+| Field                       | Meaning                                                                                                   | Notes                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adventure.areaCompletions` | `{ [areaKey]: wonRuns }`, keyed `zone-1/area-3` (the structural ids in `src/lib/config/zones.yaml`)       | Area and zone unlocks are derived from it (0006 §8a). Keys this build doesn't know round-trip                                                                                                                                                 |
+| `adventure.selectedArea`    | The area last picked                                                                                      |                                                                                                                                                                                                                                               |
+| `adventure.run`             | The run in progress, or null: `{ area, seed, elapsedSeconds, player: { maxHp, attack, defense, speed } }` | A reload replays the run from its seed and the saved player block and resumes it (operator, 2026-12-14). A change to `zones.yaml` or `adventure.yaml` between builds can change a replayed run's fights. A run in an unknown area round-trips |
+| `adventure.ap`              | Unspent adventure points                                                                                  | Nothing spends them yet (the AP tree is deferred, 0006 §12)                                                                                                                                                                                   |
+| other `adventure` fields    | Written by a newer build                                                                                  | Kept and written back (unknown-value policy)                                                                                                                                                                                                  |
+
 Planned 2.x additions:
 
-- adventure state (0005–0008)
+- the rest of adventure: gear, the bestiary, focus runs (0005–0008)
 - the backup-nudge flag (0010 §6)
 
 ## Ledger
