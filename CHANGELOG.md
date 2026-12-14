@@ -1,3 +1,9 @@
+# [0.19.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.18.0...v0.19.0) (2026-12-14)
+
+### Features
+
+- **adventure:** adventure manager and save format 2.2 ([23f957c](https://github.com/eaglerock1337/tomeclicker/commit/23f957c97016865a7e50d4918ef845e286c46cf4))
+
 # [0.18.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.17.0...v0.18.0) (2026-12-14)
 
 ### Bug Fixes
