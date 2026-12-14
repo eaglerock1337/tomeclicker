@@ -1,0 +1,109 @@
+/**
+ * Playable areas built from zones.yaml (design 0006 §8a, §10).
+ *
+ * Pure. Turns the zone content into what combat and rewards need: each area's
+ * weighted spawn table of enemies, with stat EXP already split by the area's
+ * favoured stats, and the zone boss at the end of area 5's run. The game and
+ * the balance sim both build their areas here.
+ */
+
+import type { StatBlock, ZonesConfig } from '#lib/config/zones.ts';
+import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
+import { PHYSICAL_STATS, type Enemy, type PhysicalStat } from '#lib/adventure/rewards.ts';
+import { drawLineup, type Weighted } from '#lib/adventure/spawns.ts';
+import { meanEnemySpeed } from '#lib/adventure/time.ts';
+import type { Rng } from '#lib/utils/rng.ts';
+
+/** An enemy in a run: its zone id (`enemy-2`, `boss`) and name, a stat block and its rewards. */
+export interface AreaEnemy extends Enemy {
+	id: string;
+	name: string;
+}
+
+/** What toEnemy needs from a zone enemy or boss. */
+export interface EnemySource extends StatBlock {
+	name: string;
+	rewards: { statExp: number; charExp: number; ap: number };
+}
+
+/** An area ready to play: its place, its spawn table and its boss. */
+export interface Area {
+	/** `zone-1/area-3`: the save key */
+	key: string;
+	zoneId: string;
+	areaId: string;
+	zoneIndex: number;
+	areaIndex: number;
+	name: string;
+	favouredStats: readonly PhysicalStat[];
+	entryCharExp: number;
+	spawns: readonly Weighted<AreaEnemy>[];
+	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what travel time divides by */
+	meanEnemySpeed: number;
+	boss?: AreaEnemy;
+}
+
+/**
+ * A zone enemy as a run enemy. Its stat EXP goes `favouredShare` to the area's
+ * favoured stats, split evenly, and the rest evenly to the others. All of it
+ * goes to the favoured stats by default, and when all four are favoured they
+ * take it evenly.
+ */
+export function toEnemy(
+	id: string,
+	enemy: EnemySource,
+	favoured: readonly PhysicalStat[],
+	favouredShare = 1
+): AreaEnemy {
+	const { rewards } = enemy;
+	const others = PHYSICAL_STATS.filter((s) => !favoured.includes(s));
+	const split = others.length === 0 ? 1 : favouredShare;
+	const statExp: Partial<Record<PhysicalStat, number>> = Object.fromEntries(
+		favoured.map((s) => [s, (rewards.statExp * split) / favoured.length])
+	);
+	if (split < 1) {
+		for (const s of others) statExp[s] = (rewards.statExp * (1 - split)) / others.length;
+	}
+	return {
+		id,
+		name: enemy.name,
+		maxHp: enemy.maxHp,
+		attack: enemy.attack,
+		defense: enemy.defense,
+		speed: enemy.speed,
+		rewards: { statExp, charExp: rewards.charExp, ap: rewards.ap }
+	};
+}
+
+/** Every area of the world, in progression order (zone by zone). */
+export function worldAreas(world: ZonesConfig): Area[] {
+	const share = world.rules.favouredShare;
+	return world.zones.flatMap((zone, zoneIndex) =>
+		zone.areas.map((area, areaIndex) => {
+			const favouredStats = PHYSICAL_STATS.filter((s) => area.favouredStats.includes(s));
+			const isBossArea = areaIndex === AREAS_PER_ZONE - 1;
+			const spawns = Object.entries(area.spawns).map(([id, weight]) => ({
+				value: toEnemy(id, zone.enemies[id], favouredStats, share),
+				weight
+			}));
+			return {
+				key: `${zone.id}/${area.id}`,
+				zoneId: zone.id,
+				areaId: area.id,
+				zoneIndex,
+				areaIndex,
+				name: area.name,
+				favouredStats,
+				entryCharExp: area.entryCharExp,
+				spawns,
+				meanEnemySpeed: meanEnemySpeed(spawns),
+				boss: isBossArea ? toEnemy('boss', zone.boss, favouredStats, share) : undefined
+			};
+		})
+	);
+}
+
+/** The area's lineup drawer: `fights` spawn draws, the last one the boss in area 5. */
+export function areaLineup(area: Area, fights: number): (rng: Rng) => AreaEnemy[] {
+	return (rng) => drawLineup(area.spawns, fights, rng, area.boss);
+}

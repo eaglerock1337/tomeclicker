@@ -1,0 +1,209 @@
+# Adventure zones: the world's content (design 0005 §3, 0006 §8a, §10).
+# Validated by ZonesSchema in zones.ts. The game and the balance sim
+# (`npm run sim`) both read this file, so the sim always fights the real zones.
+#
+# IDS ARE A SAVE CONTRACT. Zones, areas and enemies are keyed by structural
+# ids (zone-1, area-3, enemy-2, boss, roaming-boss) that saves will store, so
+# rename things through `name`, never through `id`.
+#
+# NAMES ARE PLACEHOLDERS unless marked (doc): zone, area, enemy and item names
+# are the operator's to write (0005 Open questions; 0006 §2). Player-facing,
+# so lowercase (0016), abbreviations excepted.
+#
+# NUMBERS ARE PLACEHOLDERS: gamey-boi's round 2 proposal from
+# design/drafts/adventure-scaling.md (§3 stat blocks, §4.1/§4.2 rewards, §4.3
+# stat favour, §4.4 spawn weights), checked by the sim, NOT approved (0006
+# Status). Reward numbers are base values: character EXP before the
+# powerMultiplier^(level−1) and M_char factors (0006 §8b), AP before the boss
+# bonus. Items have names and slots only: gear numbers are open (0006 §5).
+
+rules:
+  # Completions of an area that open the next one (0006 §8a)
+  areaUnlockCompletions: 10 # (doc)
+  # Share of a kill's stat EXP that goes to the area's favoured stats; the
+  # others share the rest (draft §4.3). Area 5 favours all four, 25% each.
+  favouredShare: 0.8 # (r2)
+
+# An enemy is an explicit stat block (maxHp, attack, defense, speed) or λ times
+# a template (draft §3: λ is roughly the stat level it is matched against).
+templates:
+  regular: { maxHp: 14, attack: 0.75, defense: 0.8, speed: 0.9 }
+  boss: { maxHp: 28, attack: 0.85, defense: 0.8, speed: 0.9 }
+
+# Each zone is one gear set (0006 §8a):
+# - 5 regular enemies, weakest first (the bestiary numbers them in this order,
+#   0007 §1), each with one hand item and one armor piece: 3 weapons and 2
+#   shields across the zone, and one of each armor slot.
+# - a zone boss, which ends area 5's run and carries the zone's amulet, and a
+#   roaming boss, which carries its ring (not spawned in adventure v1, 0005
+#   Rollout), plus a rare third jewelry piece that either boss can drop.
+# - 5 areas: favoured stats (areas 1-4 one or two, area 5 all four, 0006 §10),
+#   the character EXP to set out (0006 §8b), and spawn weights over the pool.
+# A kill's rewards: stat EXP (split by favour; kept on a death), character EXP
+# and AP (paid only on a won run).
+zones:
+  - id: zone-1
+    name: the subway # (doc) 0005 §3
+    enemies:
+      enemy-1: # draft e1, rho 1
+        name: subway enemy 1
+        lambda: 3.2
+        template: regular
+        rewards: { statExp: 400, charExp: 15000, ap: 1 }
+        items:
+          hand: { name: subway weapon 1, kind: weapon }
+          armor: { name: subway helm, slot: helm }
+      enemy-2: # draft e2, rho 1.5
+        name: subway enemy 2
+        lambda: 4.3
+        template: regular
+        rewards: { statExp: 600, charExp: 22500, ap: 1.5 }
+        items:
+          hand: { name: subway shield 1, kind: shield }
+          armor: { name: subway gauntlets, slot: gauntlets }
+      enemy-3: # draft e3, rho 2.25
+        name: subway enemy 3
+        lambda: 6.5
+        template: regular
+        rewards: { statExp: 900, charExp: 33750, ap: 2.25 }
+        items:
+          hand: { name: subway weapon 2, kind: weapon }
+          armor: { name: subway breastplate, slot: breastplate }
+      enemy-4: # draft e4, rho 3.375
+        name: subway enemy 4
+        lambda: 9
+        template: regular
+        rewards: { statExp: 1350, charExp: 50625, ap: 3.375 }
+        items:
+          hand: { name: subway shield 2, kind: shield }
+          armor: { name: subway legs, slot: legs }
+      enemy-5: # draft e5, rho 5.0625
+        name: subway enemy 5
+        lambda: 12
+        template: regular
+        rewards: { statExp: 2025, charExp: 75937.5, ap: 5.0625 }
+        items:
+          hand: { name: subway weapon 3, kind: weapon }
+          armor: { name: subway boots, slot: boots }
+    boss: # 5 × rho(e5)
+      name: giant penn station sewer rat # (doc) 0005 §3
+      lambda: 13
+      template: boss
+      rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 }
+      jewelry: { name: subway amulet, slot: amulet }
+    roamingBoss: # 3 × rho(e5)
+      name: subway roaming boss
+      lambda: 12
+      template: boss
+      rewards: { statExp: 6075, charExp: 227812.5, ap: 15.1875 }
+      jewelry: { name: subway ring, slot: ring }
+    rareJewelry: { name: subway rare ring, slot: ring }
+    areas:
+      - id: area-1
+        name: subway area 1
+        favouredStats: [strength, endurance]
+        entryCharExp: 111375 # 0.5 × 15000 × 14.9 (expected run rho)
+        spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
+      - id: area-2
+        name: subway area 2
+        favouredStats: [agility, willpower]
+        entryCharExp: 154688 # 0.5 × 15000 × 20.6 (expected run rho)
+        spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
+      - id: area-3
+        name: subway area 3
+        favouredStats: [strength, agility]
+        entryCharExp: 232031 # 0.5 × 15000 × 30.9 (expected run rho)
+        spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
+      - id: area-4
+        name: subway area 4
+        favouredStats: [willpower, endurance]
+        entryCharExp: 336656 # 0.5 × 15000 × 44.9 (expected run rho)
+        spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
+      - id: area-5
+        name: subway area 5
+        favouredStats: [strength, agility, willpower, endurance]
+        entryCharExp: 565734 # 0.5 × 15000 × 75.4 (expected run rho)
+        spawns: { enemy-4: 30, enemy-5: 70 }
+
+  - id: zone-2
+    name: NJ transit # (doc) 0005 §3
+    enemies:
+      enemy-1: # draft e1, rho 10
+        name: transit enemy 1
+        lambda: 18
+        template: regular
+        rewards: { statExp: 4000, charExp: 150000, ap: 10 }
+        items:
+          hand: { name: transit weapon 1, kind: weapon }
+          armor: { name: transit helm, slot: helm }
+      enemy-2: # draft e2, rho 15
+        name: transit enemy 2
+        lambda: 21
+        template: regular
+        rewards: { statExp: 6000, charExp: 225000, ap: 15 }
+        items:
+          hand: { name: transit shield 1, kind: shield }
+          armor: { name: transit gauntlets, slot: gauntlets }
+      enemy-3: # draft e3, rho 22.5
+        name: transit enemy 3
+        lambda: 24.5
+        template: regular
+        rewards: { statExp: 9000, charExp: 337500, ap: 22.5 }
+        items:
+          hand: { name: transit weapon 2, kind: weapon }
+          armor: { name: transit breastplate, slot: breastplate }
+      enemy-4: # draft e4, rho 33.75
+        name: transit enemy 4
+        lambda: 28.5
+        template: regular
+        rewards: { statExp: 13500, charExp: 506250, ap: 33.75 }
+        items:
+          hand: { name: transit shield 2, kind: shield }
+          armor: { name: transit legs, slot: legs }
+      enemy-5: # draft e5, rho 50.625
+        name: transit enemy 5
+        lambda: 33
+        template: regular
+        rewards: { statExp: 20250, charExp: 759375, ap: 50.625 }
+        items:
+          hand: { name: transit weapon 3, kind: weapon }
+          armor: { name: transit boots, slot: boots }
+    boss: # 5 × rho(e5)
+      name: transit boss
+      lambda: 38
+      template: boss
+      rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 }
+      jewelry: { name: transit amulet, slot: amulet }
+    roamingBoss: # 3 × rho(e5)
+      name: transit roaming boss
+      lambda: 34
+      template: boss
+      rewards: { statExp: 60750, charExp: 2278125, ap: 151.875 }
+      jewelry: { name: transit ring, slot: ring }
+    rareJewelry: { name: transit rare ring, slot: ring }
+    areas:
+      - id: area-1
+        name: transit area 1 # 0005 §3 suggests secaucus junction for one of these
+        favouredStats: [strength, endurance]
+        entryCharExp: 1113750 # 0.5 × 15000 × 148.5 (expected run rho)
+        spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
+      - id: area-2
+        name: transit area 2
+        favouredStats: [agility, willpower]
+        entryCharExp: 1546875 # 0.5 × 15000 × 206.2 (expected run rho)
+        spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
+      - id: area-3
+        name: transit area 3
+        favouredStats: [strength, agility]
+        entryCharExp: 2320312 # 0.5 × 15000 × 309.4 (expected run rho)
+        spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
+      - id: area-4
+        name: transit area 4
+        favouredStats: [willpower, endurance]
+        entryCharExp: 3366562 # 0.5 × 15000 × 448.9 (expected run rho)
+        spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
+      - id: area-5
+        name: transit area 5
+        favouredStats: [strength, agility, willpower, endurance]
+        entryCharExp: 5657344 # 0.5 × 15000 × 754.3 (expected run rho)
+        spawns: { enemy-4: 30, enemy-5: 70 }
