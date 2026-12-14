@@ -111,6 +111,9 @@ structure inside an area is in 0006 §8a.
   from zones 7–9): one for **beating zone 5 for the first time** and one
   for **beating zone 10 for the first time**. Zone 10's is the piece that
   "puts it all together". Completing the map unlocks quest mode.
+- **Quests are a new chapter within Act II** (operator, 2026-12-14): zone
+  10's final boss, still to be chosen (the Light Golem stays in Quest 1),
+  opens it. Act III begins only with the Light Golem (0008 §1a).
 - Zone 10 is deliberately hard. It needs **max character level** (OUTLINE's
   "level 20"), which needs several prestiges, and gear well into its
   mastery (0006, 0007). The player doesn't need every item mastered, but
@@ -198,5 +201,5 @@ later learn and use in their loadout.
 - **STORY.md text** to bring in line (the operator's): the "bare hands"
   opening, "the cave riddled with magical creatures", the two-piece map
   (STORY.md still says only "a cryptic map") and the zone 5 Yeti fight.
-- **Text drafting.** Should story-boi draft candidate snark notes for the
-  operator to rewrite, or provide structure only?
+- Resolved (operator, 2026-12-14): **text drafting**. Zones 1–2 ship with
+  placeholders that are easy for the operator to fill in.

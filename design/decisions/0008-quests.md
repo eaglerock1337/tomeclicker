@@ -37,6 +37,19 @@ zone, and that is kept (0005 §4).
   adventurer, his notebook, the Tome of Magic).
 - Gear: proper adventuring armor (0006 §2).
 
+### 1a. How quests play (operator, 2026-12-14)
+
+- **Quests are a new chapter of Act II, not Act III.** Beating adventure
+  zone 10's final boss completes the map and opens that chapter. **Act
+  III starts when the player beats Quest 1's final boss, the Light
+  Golem**, and finds the Tomes.
+
+- **Quests follow adventure's rough formula** (zones, areas, runs, combat,
+  AP; 0006), with **10 zones each**, made a little different from
+  adventure.
+- **Quest items are spread across all 10 zones**, instead of adventure's
+  one gear set per zone.
+
 ### 2. Later quests
 
 _To shape_: new regions in pursuit of the remaining Tomes, each a chapter
@@ -45,8 +58,8 @@ on the Quest 1 template.
 ## Open questions
 
 - Quest 1's ten zone themes (the operator's).
-- Do quests share adventure's combat and AP loop, or have their own (for
-  example a separate quest resource)?
+- Resolved (operator, 2026-12-14): quests reuse adventure's engine and AP
+  (§1a).
 - How quests interact with retreats: does quest progress survive a
   retreat?
 - How later quests relate to the Tomes: one Tome or tier per quest?
