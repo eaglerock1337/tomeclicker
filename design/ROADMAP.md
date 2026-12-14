@@ -132,7 +132,8 @@ Next:
     R3.6), to verify round 3's pacing
 - [ ] Zone, enemy and item YAML schema with a zod loader and tests
 - [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
-      Rollout)
+      Rollout, with v1's scope). 0005–0007 accepted 2026-12-14 for the
+      settled design; numbers stay provisional
 - [ ] Bestiary tab and mastery (0007)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)
