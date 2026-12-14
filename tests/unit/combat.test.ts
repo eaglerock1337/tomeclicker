@@ -46,7 +46,8 @@ describe('adventure config (0006 §9a)', () => {
 			time: {
 				travel: { baseSeconds: 45, maxSpeedRatio: 3 },
 				secondsPerRound: 2.5,
-				secondsBetweenFights: 1
+				secondsBetweenFights: 1,
+				maxTickSeconds: 90
 			}
 		});
 	});

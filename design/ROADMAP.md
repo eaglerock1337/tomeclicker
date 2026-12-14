@@ -139,6 +139,13 @@ Next:
 - [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
       Rollout, with v1's scope). 0005–0007 accepted 2026-12-14 for the
       settled design; numbers stay provisional
+  - Done (2026-12-14): the adventure manager and save format 2.2
+    (`src/lib/managers/adventure-manager.ts`). Runs auto-repeat in the
+    idle slot and replay from a saved seed, so a reload resumes them;
+    closing the game pauses them. A death or an unaffordable entry hands
+    the slot back to Research
+  - Next: the adventure view (area list with win chances, run status,
+    fight log), then a Pages preview and an adventure-era save fixture
 - [ ] Bestiary tab and mastery (0007)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)

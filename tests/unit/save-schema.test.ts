@@ -45,8 +45,9 @@ describe('save schema (0009 §1)', () => {
 			    "story",
 			    "playTimeMs",
 			    "seenNotes",
+			    "adventure",
 			  ],
-			  "saveVersion": "2.1",
+			  "saveVersion": "2.2",
 			}
 		`);
 	});

@@ -13,6 +13,8 @@ import {
 	calculateRuminateCritDamage,
 	calculateStatGainBonus,
 	calculateStatGainMultiplierPercent,
+	calculateStatGainBoost,
+	calculateLevelPowerMultiplier,
 	calculateStudyingCritChance,
 	calculateStudyingCritDamage,
 	researchRewardBeforeCrit,
@@ -34,6 +36,14 @@ import {
 	type SaveProblem
 } from './managers/save-manager';
 import { StatsManager } from './managers/stats-manager';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	type AdventureState,
+	type AdventureStopReason
+} from './managers/adventure-manager';
+import { loadAdventure } from './config/config-loader';
+import { loadZones } from './config/zones';
 import {
 	StoryManager,
 	type StoryEntry,
@@ -141,6 +151,12 @@ export class Game {
 	private statsManager: StatsManager;
 	private storyManager: StoryManager;
 	private notesManager: NotesManager;
+	private adventureManager: AdventureManager;
+	/** Why adventure runs last stopped on their own, for the view; null once seen or restarted */
+	public adventureStop: AdventureStopReason | null = null;
+	/** Fields of the saved `adventure` section this build doesn't know, written back (0009) */
+	private unknownAdventure: Record<string, unknown> = {};
+	private lastAdventureTickAt: number | null = null;
 
 	// Settled Mind (idleFocus) bookkeeping. Transient on purpose: never in
 	// GameState, so no save migration. Worst case after a reload is one cycle
@@ -251,7 +267,83 @@ export class Game {
 
 		this.notesManager = new NotesManager(this.triggerDeps(), loadNotes());
 
+		const adventure = loadAdventure();
+		this.adventureMaxTickMs = adventure.time.maxTickSeconds * 1000;
+		this.adventureManager = new AdventureManager(loadZones(), adventure, {
+			getStats: () => {
+				const { strength, agility, willpower, endurance } = this.stats;
+				return { strength, agility, willpower, endurance };
+			},
+			getCharacterExp: () => this.exp,
+			spendCharacterExp: (amount) => {
+				this.exp -= amount;
+			},
+			addCharacterExp: (amount) => this.addExp(amount),
+			addStatExp: (stat, amount) => {
+				if (this.statsManager.addStatExp(stat, amount).leveledUp) this.adventureStatLevelUp = true;
+			},
+			getCharExpMultiplier: () =>
+				calculateLevelPowerMultiplier(this.level) * this.getDisciplineMultiplier(),
+			getStatExpMultiplier: () => calculateStatGainBoost(this.upgrades),
+			onStopped: (reason) => this.onAdventureStopped(reason),
+			rng: { next: (stream) => this.rng.next(stream) }
+		});
+
 		this.recalculateClickMultiplier();
+	}
+
+	private readonly adventureMaxTickMs: number;
+	private adventureStatLevelUp = false;
+
+	/** Adventure: areas, runs and AP (0005, 0006). Views read it; actions go through Game. */
+	get adventure(): AdventureManager {
+		return this.adventureManager;
+	}
+
+	/**
+	 * Starts adventure runs in an area. Adventure takes the idle slot, so the
+	 * running Library action stops (0006 §8a). Written so a second idle slot
+	 * later only changes this method and onAdventureStopped.
+	 * @returns false if the area is locked or its entry cost unaffordable
+	 */
+	startAdventure(areaKey: string): boolean {
+		if (!this.adventureModeUnlocked || !this.adventureManager.canStart(areaKey)) return false;
+		for (const [id, action] of Object.entries(this.studyingActions)) {
+			if (action.isActive) this.idleActionManager.stopIdleAction('studying', id);
+		}
+		this.adventureStop = null;
+		this.lastAdventureTickAt = null;
+		return this.adventureManager.start(areaKey);
+	}
+
+	/** Stops adventure runs; the run in progress is abandoned with its entry cost */
+	stopAdventure(): void {
+		this.adventureManager.stop();
+	}
+
+	/**
+	 * Runs stopped repeating on their own: the idle slot goes back to Research
+	 * (0006 §8a). The operator may change a death to just stop (reopened
+	 * 2026-12-14); this is the one place to do it.
+	 */
+	private onAdventureStopped(reason: AdventureStopReason): void {
+		this.adventureStop = reason;
+		this.idleActionManager.startIdleAction('studying', 'study-research');
+	}
+
+	/** Plays adventure for the real time since the last tick, capped (no offline in v1, 0006 §9a) */
+	private updateAdventure(): void {
+		const now = Date.now();
+		const last = this.lastAdventureTickAt;
+		this.lastAdventureTickAt = now;
+		if (last === null || !this.adventureManager.isRunning()) return;
+		const ms = Math.min(Math.max(now - last, 0), this.adventureMaxTickMs);
+		this.adventureStatLevelUp = false;
+		this.adventureManager.advance(ms / 1000);
+		if (this.adventureStatLevelUp) {
+			this.recalculateClickMultiplier();
+			this.storyManager.checkForNewUnlocks();
+		}
 	}
 
 	/**
@@ -882,6 +974,8 @@ export class Game {
 				// Attempt to start the action
 				const started = this.idleActionManager.startIdleAction(actionMap, actionId);
 				if (started) {
+					// The Library action takes the idle slot from adventure
+					this.adventureManager.stop();
 					// Deduct the character EXP cost
 					this.exp -= trainingCost;
 					this.trainingPause = null;
@@ -892,7 +986,9 @@ export class Game {
 		}
 
 		// For meditation actions or free training (ruminate), no cost
-		return this.idleActionManager.startIdleAction(actionMap, actionId);
+		const started = this.idleActionManager.startIdleAction(actionMap, actionId);
+		if (started && actionMap === 'studying') this.adventureManager.stop();
+		return started;
 	}
 
 	/**
@@ -901,6 +997,7 @@ export class Game {
 	 */
 	updateIdleActions(): void {
 		this.accumulatePlayTime();
+		this.updateAdventure();
 		const results = this.idleActionManager.updateIdleActions();
 
 		let anyStatLeveledUp = false;
@@ -1416,7 +1513,8 @@ export class Game {
 				]
 			},
 			playTimeMs: this.playTimeMs,
-			seenNotes: [...this.seenNotes]
+			seenNotes: [...this.seenNotes],
+			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() }
 		};
 	}
 
@@ -1467,6 +1565,12 @@ export class Game {
 
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
+
+		const { areaCompletions, selectedArea, run, ap, ...unknownAdventure } = state.adventure;
+		this.unknownAdventure = unknownAdventure;
+		this.adventureStop = null;
+		this.lastAdventureTickAt = null;
+		this.adventureManager.load({ areaCompletions, selectedArea, run, ap } as AdventureState);
 
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save
@@ -1644,6 +1748,10 @@ export class Game {
 		this.lastSaveError = null;
 		this.unknownSaved = emptyUnknownSaved();
 		this.trainingPause = null;
+		this.adventureManager.load(emptyAdventureState());
+		this.unknownAdventure = {};
+		this.adventureStop = null;
+		this.lastAdventureTickAt = null;
 
 		// Reinitialize managers
 		this.statsManager = new StatsManager(undefined, {

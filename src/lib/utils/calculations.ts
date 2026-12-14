@@ -599,14 +599,25 @@ export function calculateStatGainMultiplierPercent(upgrades: { [key: string]: Up
 		}
 	}
 
-	// Multiplicative boosts (Second Wind) apply on top of the additive sum.
-	// Every stat EXP source must go through this function (0012 §27: adventure too).
+	// Multiplicative boosts (Second Wind) apply on top of the additive sum
+	return multiplier * calculateStatGainBoost(upgrades);
+}
+
+/**
+ * The multiplicative stat EXP boosts alone (Second Wind): effectValue^level over
+ * every 'statGainMultiplier' upgrade. They multiply stat EXP from every source
+ * (0012 §27). Adventure's kills use this and not the additive studying %
+ * upgrades, which don't apply to adventure (0006 §10, §12).
+ *
+ * @returns 1 when none are owned
+ */
+export function calculateStatGainBoost(upgrades: { [key: string]: Upgrade }): number {
+	let multiplier = 1.0;
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'statGainMultiplier' && upgrade.currentLevel > 0) {
 			multiplier *= Math.pow(upgrade.effectValue, upgrade.currentLevel);
 		}
 	}
-
 	return multiplier;
 }
 

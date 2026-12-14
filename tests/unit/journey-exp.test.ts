@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Game } from '#lib/game.ts';
-import { LEGACY_SAVE_KEY, SAVE_STORAGE_KEY } from '#lib/managers/save-schema.ts';
+import { LEGACY_SAVE_KEY, SAVE_STORAGE_KEY, SAVE_VERSION } from '#lib/managers/save-schema.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 import { GameBuilder } from '../helpers/gameFactory';
 
@@ -47,7 +47,7 @@ describe('journey EXP', () => {
 		expect(game.journeyExp).toBe(100);
 	});
 
-	it('seeds a 2.0 save from lifetimeExp and writes 2.1', () => {
+	it('seeds a 2.0 save from lifetimeExp and writes the current version', () => {
 		storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(save20()));
 		const game = new Game();
 		expect(game.loadFromLocalStorage()).toBe(true);
@@ -55,18 +55,18 @@ describe('journey EXP', () => {
 
 		game.autoSave();
 		const live = JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!);
-		expect(live.saveVersion).toBe('2.1');
+		expect(live.saveVersion).toBe(SAVE_VERSION);
 		expect(live.gameState.journeyExp).toBe(9000);
 	});
 
-	it('seeds a 1.0 save from lifetimeExp and writes 2.1', () => {
+	it('seeds a 1.0 save from lifetimeExp and writes the current version', () => {
 		const raw = fixture('save-level-2.json');
 		const lifetime = JSON.parse(raw).gameState.lifetimeExp;
 		storage.setItem(LEGACY_SAVE_KEY, raw);
 		const game = new Game();
 		expect(game.loadFromLocalStorage()).toBe(true);
 		expect(game.journeyExp).toBe(lifetime);
-		expect(JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!).saveVersion).toBe('2.1');
+		expect(JSON.parse(storage.getItem(SAVE_STORAGE_KEY)!).saveVersion).toBe(SAVE_VERSION);
 	});
 
 	it('round-trips a saved value without reseeding it', () => {

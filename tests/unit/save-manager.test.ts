@@ -6,6 +6,7 @@ import {
 	type GameState
 } from '../../src/lib/managers/save-manager';
 import type { Stats } from '../../src/lib/game';
+import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 
 /**
@@ -42,7 +43,8 @@ class SaveManagerBuilder {
 		nameChanged: false,
 		story: { entryStates: [] },
 		playTimeMs: 0,
-		seenNotes: []
+		seenNotes: [],
+		adventure: { areaCompletions: {}, selectedArea: null, run: null, ap: 0 }
 	};
 
 	private storage: StorageBackend = new MemoryStorage();
@@ -129,7 +131,7 @@ describe('SaveManager', () => {
 			expect(saveString).toBeDefined();
 
 			const parsed = JSON.parse(saveString);
-			expect(parsed.saveVersion).toBe('2.1');
+			expect(parsed.saveVersion).toBe(SAVE_VERSION);
 			expect(parsed.version).toBeUndefined();
 			expect(parsed.timestamp).toBeGreaterThan(0);
 			expect(parsed.gameState.name).toBe('Alice');

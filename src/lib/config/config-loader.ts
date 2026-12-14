@@ -217,7 +217,8 @@ const AdventureSchema = z
 					})
 					.strict(),
 				secondsPerRound: positive,
-				secondsBetweenFights: z.number().min(0)
+				secondsBetweenFights: z.number().min(0),
+				maxTickSeconds: positive
 			})
 			.strict()
 	})
