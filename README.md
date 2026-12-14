@@ -4,7 +4,7 @@ An open-source web-based incremental RPG game built with SvelteKit.
 
 [![Play on marks.dev](https://img.shields.io/badge/play-marks.dev-blue)](https://tomeclicker.marks.dev)
 [![Preview on GitHub Pages](https://img.shields.io/badge/preview-github%20pages-blue)](https://tomeclicker-dev.marks.dev)
-[![License](https://img.shields.io/badge/license-BSD%203-Clause-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-BSD%203--Clause-green)](LICENSE)
 
 ## about
 
@@ -34,7 +34,7 @@ See [design/ROADMAP.md](design/ROADMAP.md) for the current status and what's nex
 
 ### prerequisites
 
-- Node.js 20+ and npm
+- Node.js 22 (`^22.22.2`) or 24.15+, and npm
 - Modern web browser
 
 ### setup
@@ -57,14 +57,20 @@ npm run dev -- --open
 ### available scripts
 
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm run check        # Run TypeScript type checking
-npm run check:watch  # Watch mode for type checking
-npm run lint         # Run linter (Prettier + ESLint)
-npm run format       # Format code with Prettier
-npm run prepare      # Sync SvelteKit (runs automatically)
+npm run dev            # Start development server
+npm run build          # Build for production
+npm run preview        # Preview production build
+npm run validate       # check + lint + test:run + build (run before pushing)
+npm run check          # Run TypeScript type checking
+npm run check:watch    # Watch mode for type checking
+npm run lint           # Run linter (Prettier + ESLint)
+npm run format         # Format code with Prettier
+npm run test           # Run tests in watch mode (Vitest)
+npm run test:run       # Run tests once
+npm run test:ui        # Run tests in the Vitest UI
+npm run test:coverage  # Run tests with coverage (raises coverage floors)
+npm run sim            # Run the balance simulator
+npm run prepare        # Install Husky hooks and sync SvelteKit (runs on install)
 ```
 
 ## deployment
@@ -82,20 +88,19 @@ Development deployment is managed and hosted by GitHub Pages under my account at
 
 ### build for deployment
 
-```bash
-# Build static site for production
-npm run build
-ls build/ # Outputs in build/ directory
+Both sites are built and deployed by GitHub Actions; see [DEPLOYMENT.md](DEPLOYMENT.md) for details. To build locally:
 
-# Build static site for GitHub Pages
-GITHUB_PAGES=true npm run build
-ls docs/  # Output in docs/ directory
+```bash
+npm run build                     # Static site in build/
+GITHUB_PAGES=true npm run build   # GitHub Pages variant in docs/ (gitignored; CI builds it)
 ```
 
 ## technology stack
 
 - **Framework**: SvelteKit 3.x with Svelte 5.x
 - **Language**: TypeScript 6.x
+- **Game data**: YAML, validated with zod
+- **Testing**: Vitest with happy-dom
 - **Build Tool**: Vite 8.x
 - **Deployment**: Static adapter for GitHub Pages
 - **Icons**: @lucide/svelte
