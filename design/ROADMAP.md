@@ -144,13 +144,15 @@ Next:
     idle slot and replay from a saved seed, so a reload resumes them;
     closing the game pauses them. An unaffordable entry hands the slot
     back to Research; a death just stops the run
-  - Next: the adventure view (area list with win chances, run status,
-    fight log), then a Pages preview and an adventure-era save fixture
+  - Done (2026-12-15): the adventure view (area list with win chances,
+    run status, the stop reason, a fight log), adventure-era save
+    fixtures for zones 1–2 and a perf baseline for the view
+  - Next: the operator's playtest of zones 1–2 on the Pages preview
 - [ ] Bestiary tab and mastery (0007)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)
-- [ ] Adventure nav colours while a run is going (fronty-boi and gamey-boi
-      to propose; [0003](decisions/0003-ui-cue-vocabulary.md))
+- [x] Adventure nav colours while a run is going: a neutral dot while
+      running, yellow after a death ([0003](decisions/0003-ui-cue-vocabulary.md))
 - [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest
       1's zones
 
