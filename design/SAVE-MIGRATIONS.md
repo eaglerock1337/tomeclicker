@@ -36,6 +36,7 @@ without a bump, so update it, the constant and this table together.
 | 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations` | 0.10.0       |
 | 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | 0.13.0       |
 | 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                            | next release |
+| 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                              | next release |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -160,7 +161,7 @@ one `gameState` field.
 | ------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `journeyExp` | EXP earned this journey (since the last retreat) | Counts earnings, not balance. New games start at 0. A save without it is seeded with `lifetimeExp` on load (`save-manager.ts`; a schema default can't read a sibling). Clamped into 0 to `lifetimeExp` on load. A retreat resets it (0012 §28). Accepted gap: a 2.0 build playing a 2.1 save keeps the value in `extra` without adding to it, so it lags by what that build earned (only on a rollback to 0.10.0–0.12.1) |
 
-### Version 2.2 (current)
+### Version 2.2
 
 Additive: everything in 2.1, plus one `gameState` field, `adventure`
 (adventure v1, [0005](decisions/0005-adventure-mode.md) Rollout).
@@ -172,6 +173,20 @@ Additive: everything in 2.1, plus one `gameState` field, `adventure`
 | `adventure.run`             | The run in progress, or null: `{ area, seed, elapsedSeconds, player: { maxHp, attack, defense, speed } }` | A reload replays the run from its seed and the saved player block and resumes it (operator, 2026-12-14). A change to `zones.yaml` or `adventure.yaml` between builds can change a replayed run's fights. A run in an unknown area round-trips |
 | `adventure.ap`              | Unspent adventure points                                                                                  | Nothing spends them yet (the AP tree is deferred, 0006 §12)                                                                                                                                                                                   |
 | other `adventure` fields    | Written by a newer build                                                                                  | Kept and written back (unknown-value policy)                                                                                                                                                                                                  |
+
+### Version 2.3 (current)
+
+Additive: everything in 2.2, plus one field inside `adventure`.
+
+| Field                  | Meaning                                                                                       | Notes                                                                                                                                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adventure.metEnemies` | Enemy keys met so far, `zone-1/enemy-2` (zone id, enemy id; ids repeat between zones), a list | Added when an enemy's fight starts as the view shows it. A 2.2 save loads with an empty list, even with completions (operator-facing: names show as "???" until met again). A run in progress on load marks the fights already started. The bestiary (0007) will build on it |
+
+The run timeline also changed with 2.3's build (0006 §14: prepare and recover
+phases replace travel), with no save change: a 2.2 run in progress resumes at
+the same elapsed second of the new timeline, which can land in a different
+phase or fight than it did, and replays fights from its saved seed and player
+block as before.
 
 Planned 2.x additions:
 

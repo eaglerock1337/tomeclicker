@@ -1,10 +1,10 @@
 /**
- * Adventure run time (design 0006 §11).
+ * Adventure run time (design 0006 §11, §14).
  *
- * Pure: a run's game-time length follows from travel, which speed shortens,
- * and the fights themselves, which attack, attack speed and enemy HP set
- * through the round count. Constants come from adventure.yaml's `time:` block
- * (all placeholders for the scaling pass).
+ * Pure: a run's game-time length is a prepare phase, the fights themselves
+ * (attack, attack speed and enemy HP set the round count) and a recover
+ * phase. Speed shortens both phases somewhat. Constants come from
+ * adventure.yaml's `time:` block (all placeholders for the scaling pass).
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
@@ -15,7 +15,7 @@ export type TimeConstants = AdventureConfig['time'];
 
 const SECONDS_PER_HOUR = 3600;
 
-/** The two speeds travel depends on (same ratio vocabulary as combat). */
+/** The two speeds the phases depend on (same ratio vocabulary as combat). */
 export interface TravelSpeeds {
 	/** The player's combat speed */
 	player: number;
@@ -31,33 +31,55 @@ export function meanEnemySpeed(spawns: readonly Weighted<{ speed: number }>[]): 
 }
 
 /**
- * Travel before a run reaches its area: baseSeconds divided by the player's
- * speed over the area's mean enemy speed, clamped to [1, maxSpeedRatio]. A
- * zero mean enemy speed counts as the largest ratio, a player at 0 as 1.
+ * A phase's length: its base seconds, cut linearly from the full base at a
+ * speed ratio of 1 to base × minShare at maxSpeedRatio, where the ratio is the
+ * player's speed over the area's mean enemy speed. A zero mean enemy
+ * speed counts as the largest ratio, a player at 0 as 1. `multiplier` is the
+ * seam for the later upgrade that shortens or removes the phases (0006 §14):
+ * 1 changes nothing, 0 removes them.
  */
-export function travelSeconds(speeds: TravelSpeeds, time: TimeConstants): number {
-	const t = time.travel;
+function phaseSeconds(
+	baseSeconds: number,
+	speeds: TravelSpeeds,
+	time: TimeConstants,
+	multiplier: number
+): number {
 	const ratio =
 		speeds.enemyMean > 0 ? speeds.player / speeds.enemyMean : speeds.player > 0 ? Infinity : 1;
 	// A negative ratio (negative speed) clamps up to 1 as well
-	const clamped = Math.min(t.maxSpeedRatio, Math.max(1, ratio));
-	return t.baseSeconds / clamped;
+	const { maxSpeedRatio, minShare } = time.phaseSpeed;
+	const clamped = Math.min(maxSpeedRatio, Math.max(1, ratio));
+	const share = 1 - ((1 - minShare) * (clamped - 1)) / (maxSpeedRatio - 1);
+	return baseSeconds * share * Math.max(0, multiplier);
 }
 
-/** What a run's length depends on besides speed. */
+/** The prepare phase before a run's first fight. */
+export function prepareSeconds(speeds: TravelSpeeds, time: TimeConstants, multiplier = 1): number {
+	return phaseSeconds(time.prepare.baseSeconds, speeds, time, multiplier);
+}
+
+/** The recover phase after a run's last fight, won or lost. */
+export function recoverSeconds(speeds: TravelSpeeds, time: TimeConstants, multiplier = 1): number {
+	return phaseSeconds(time.recover.baseSeconds, speeds, time, multiplier);
+}
+
+/** What a run's length depends on besides speed (no pause between fights, §14). */
 export interface RunShape {
 	/** Combat rounds over the whole run, the fatal fight included */
 	rounds: number;
-	/** Fights started: every fight won, plus the lost one on a death */
-	fightsFought: number;
 }
 
-/** Seconds of game time for one run, travel included. */
-export function runSeconds(run: RunShape, speeds: TravelSpeeds, time: TimeConstants): number {
+/** Seconds of game time for one run: prepare, the fights and recover (a death recovers too). */
+export function runSeconds(
+	run: RunShape,
+	speeds: TravelSpeeds,
+	time: TimeConstants,
+	phaseMultiplier = 1
+): number {
 	return (
-		travelSeconds(speeds, time) +
+		prepareSeconds(speeds, time, phaseMultiplier) +
 		run.rounds * time.secondsPerRound +
-		run.fightsFought * time.secondsBetweenFights
+		recoverSeconds(speeds, time, phaseMultiplier)
 	);
 }
 
@@ -69,24 +91,15 @@ export interface RunTime {
 }
 
 /**
- * Mean run time from a Monte Carlo estimate. Run time is linear in rounds and
- * fights, so the mean of the parts gives the exact mean. Every lost run
- * fought exactly one more fight than it won, so the mean fights fought is
- * meanFightsWon + (1 − winRate).
+ * Mean run time from a Monte Carlo estimate. Run time is linear in rounds, so
+ * the mean rounds give the exact mean.
  */
 export function runTimeFromEstimate(
-	estimate: Pick<RunEstimate, 'meanRounds' | 'meanFightsWon' | 'winRate'>,
+	estimate: Pick<RunEstimate, 'meanRounds'>,
 	speeds: TravelSpeeds,
 	time: TimeConstants
 ): RunTime {
-	const meanSeconds = runSeconds(
-		{
-			rounds: estimate.meanRounds,
-			fightsFought: estimate.meanFightsWon + (1 - estimate.winRate)
-		},
-		speeds,
-		time
-	);
-	// A zero-length run (no travel, no rounds) would mean infinite runs per hour
+	const meanSeconds = runSeconds({ rounds: estimate.meanRounds }, speeds, time);
+	// A zero-length run (no phases, no rounds) would mean infinite runs per hour
 	return { meanSeconds, runsPerHour: meanSeconds > 0 ? SECONDS_PER_HOUR / meanSeconds : 0 };
 }

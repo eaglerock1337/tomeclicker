@@ -1588,11 +1588,18 @@ export class Game {
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
 
-		const { areaCompletions, selectedArea, run, ap, ...unknownAdventure } = state.adventure;
+		const { areaCompletions, selectedArea, run, ap, metEnemies, ...unknownAdventure } =
+			state.adventure;
 		this.unknownAdventure = unknownAdventure;
 		this.adventureStop = null;
 		this.lastAdventureTickAt = null;
-		this.adventureManager.load({ areaCompletions, selectedArea, run, ap } as AdventureState);
+		this.adventureManager.load({
+			areaCompletions,
+			selectedArea,
+			run,
+			ap,
+			metEnemies
+		} as AdventureState);
 
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save

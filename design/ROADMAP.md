@@ -147,7 +147,13 @@ Next:
   - Done (2026-12-15): the adventure view (area list with win chances,
     run status, the stop reason, a fight log), adventure-era save
     fixtures for zones 1–2 and a perf baseline for the view
-  - Next: the operator's playtest of zones 1–2 on the Pages preview
+  - Done (2026-12-15): the engine for the playtest round 1 answers
+    (0006 §14): prepare and recover phases replace travel (a death
+    recovers too), no pause between fights, live fight state for a
+    blow-by-blow view with no run total, enemies met as their fights
+    start (save format 2.3). The view rebuild is next
+  - Next: the view rebuild (three panes, carousels, blow by blow), then
+    the operator's playtest of zones 1–2 on the Pages preview
 - [ ] Bestiary tab and mastery (0007)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)

@@ -135,11 +135,11 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 		const { manager, paid } = harness(uniform(60), { charMult: 100, statMult: 2 });
 		manager.start(A1);
 		const status = manager.getRunStatus()!;
-		expect(status.travelling).toBe(true);
-		expect(status.fightsDone).toBe(0);
+		expect(status.phase).toBe('prepare');
+		expect(status.fightsBeaten).toBe(0);
 		expect(status.fights).toBe(adventure.run.fights);
 
-		manager.advance(status.totalSeconds);
+		manager.advance(manager.getRunEndSeconds()!);
 		expect(manager.getCompletions(A1)).toBe(1);
 		expect(paid.stops).toEqual([]);
 		expect(paid.charExpIn).toBeGreaterThan(0);
@@ -155,7 +155,7 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	it('pays character EXP × the multiplier, and AP, in zone 1’s fixed ratio', () => {
 		const { manager, paid } = harness(uniform(60), { charMult: 3 });
 		manager.start(A1);
-		manager.advance(manager.getRunStatus()!.totalSeconds);
+		manager.advance(manager.getRunEndSeconds()!);
 		// zones.yaml: every zone-1 kill pays 15,000 × ρ character EXP and 1 × ρ AP
 		expect(paid.charExpIn / 3 / 15000).toBeCloseTo(manager.getAp(), 6);
 	});
@@ -163,11 +163,11 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	it('pays stat EXP fight by fight as the run plays out', () => {
 		const { manager, paid } = harness(uniform(60));
 		manager.start(A1);
-		const total = manager.getRunStatus()!.totalSeconds;
+		const total = manager.getRunEndSeconds()!;
 		manager.advance(total / 2);
 		const status = manager.getRunStatus()!;
-		expect(status.fightsDone).toBeGreaterThan(0);
-		expect(status.fightsDone).toBeLessThan(12);
+		expect(status.fightsBeaten).toBeGreaterThan(0);
+		expect(status.fightsBeaten).toBeLessThan(12);
 		expect(paid.charExpIn).toBe(0);
 		expect(manager.getAp()).toBe(0);
 		const half = totalStatExp(paid.statExp);
@@ -206,7 +206,7 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	it('stops when the next entry can’t be afforded', () => {
 		const { manager, paid } = harness(uniform(60));
 		manager.start(A1);
-		const total = manager.getRunStatus()!.totalSeconds;
+		const total = manager.getRunEndSeconds()!;
 		manager.advance(total - 0.001);
 		// Spend everything just before the run pays out: the payout can't cover a repeat
 		paid.exp = -1e18;
@@ -219,7 +219,7 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	it('carries leftover time into the next run', () => {
 		const { manager } = harness(uniform(60));
 		manager.start(A1);
-		const first = manager.getRunStatus()!.totalSeconds;
+		const first = manager.getRunEndSeconds()!;
 		manager.advance(first + 5);
 		expect(manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(5, 9);
 	});
@@ -236,14 +236,14 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	});
 });
 
-describe('AdventureManager: saves (format 2.2)', () => {
+describe('AdventureManager: saves (format 2.3)', () => {
 	it('resumes a run on reload exactly where it was (operator, 2026-12-14)', () => {
 		// One manager plays straight through; the other is saved and reloaded midway
 		const straight = harness(uniform(20));
 		const reloaded = harness(uniform(20));
 		straight.manager.start(A1);
 		reloaded.manager.load(straight.manager.serialize());
-		const total = straight.manager.getRunStatus()!.totalSeconds;
+		const total = straight.manager.getRunEndSeconds()!;
 
 		straight.manager.advance(total * 0.4);
 		reloaded.manager.advance(total * 0.4);
@@ -289,7 +289,8 @@ describe('AdventureManager: saves (format 2.2)', () => {
 				elapsedSeconds: 12,
 				player: { maxHp: 1, attack: 1, defense: 1, speed: 1 }
 			},
-			ap: 42
+			ap: 42,
+			metEnemies: ['zone-1/enemy-1', 'zone-9/enemy-3']
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);
@@ -298,7 +299,7 @@ describe('AdventureManager: saves (format 2.2)', () => {
 		expect(manager.serialize()).toEqual(state);
 	});
 
-	it('finishes a hand-edited finished run on load, and drops one that already died', () => {
+	it('finishes a hand-edited finished run on load, a dead one as a death', () => {
 		const strong = harness(uniform(60));
 		strong.manager.start(A1);
 		const saved = strong.manager.serialize();
@@ -315,6 +316,7 @@ describe('AdventureManager: saves (format 2.2)', () => {
 		again.manager.load(dead);
 		expect(again.manager.isRunning()).toBe(false);
 		expect(again.manager.getCompletions(A1)).toBe(0);
+		expect(again.paid.stops).toEqual(['death']);
 	});
 });
 
@@ -353,10 +355,10 @@ describe('AdventureManager: win chance and run log (view API)', () => {
 		expect(manager.getRunLog()).toEqual([]);
 		manager.start(A1);
 		expect(manager.getRunLog()).toEqual([]);
-		manager.advance(manager.getRunStatus()!.totalSeconds / 2);
+		manager.advance(manager.getRunEndSeconds()! / 2);
 		const status = manager.getRunStatus()!;
 		const log = manager.getRunLog();
-		expect(log).toHaveLength(status.fightsDone);
+		expect(log).toHaveLength(status.fightsBeaten);
 		expect(log.length).toBeGreaterThan(0);
 		expect(log[0].index).toBe(0);
 		expect(log.every((f) => f.winner === 'player')).toBe(true);
@@ -422,11 +424,16 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		vi.advanceTimersByTime(86_400_000);
 		game.updateIdleActions();
 		const after = game.adventure.getRunStatus()!.elapsedSeconds;
-		const total = game.adventure.getRunStatus()!.totalSeconds;
+		const total = game.adventure.getRunEndSeconds()!;
 		const played =
 			game.adventure.getCompletions(A1) > completions ? after + total - before : after - before;
 		expect(played).toBeLessThanOrEqual(adventure.time.maxTickSeconds + total);
-		expect(game.adventure.getCompletions(A1) - completions).toBeLessThanOrEqual(1);
+		// A day uncapped would be hundreds of runs; a run takes at least both phases at their fastest
+		const { prepare, recover, phaseSpeed } = adventure.time;
+		const fastest = (prepare.baseSeconds + recover.baseSeconds) * phaseSpeed.minShare;
+		expect(game.adventure.getCompletions(A1) - completions).toBeLessThanOrEqual(
+			Math.ceil(adventure.time.maxTickSeconds / fastest)
+		);
 	});
 
 	it('just stops after a death: nothing takes the idle slot (0006 §8a)', () => {
@@ -506,7 +513,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.adventure.isRunning()).toBe(false);
 		expect(game.adventure.getAp()).toBe(0);
 		const out = JSON.parse(game.exportSave());
-		expect(out.saveVersion).toBe('2.2');
+		expect(out.saveVersion).toBe('2.3');
 		expect(out.gameState.adventure).toEqual(emptyAdventureState());
 	});
 });

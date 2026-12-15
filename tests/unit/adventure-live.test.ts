@@ -1,0 +1,240 @@
+import { describe, it, expect } from 'vitest';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	type AdventureStopReason,
+	type RunStatus
+} from '#lib/managers/adventure-manager.ts';
+import type { PhysicalStats } from '#lib/adventure/combat.ts';
+import { prepareSeconds } from '#lib/adventure/time.ts';
+import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadZones } from '#lib/config/zones.ts';
+import { createSeededRng } from '#lib/utils/rng.ts';
+
+// The blow-by-blow state and discovery rules a view reads (0006 §14)
+const adventure = loadAdventure();
+const world = loadZones();
+const A1 = 'zone-1/area-1';
+
+const uniform = (n: number): PhysicalStats => ({
+	strength: n,
+	agility: n,
+	willpower: n,
+	endurance: n
+});
+
+function harness(stats: PhysicalStats, options: { phaseMultiplier?: number; seed?: number } = {}) {
+	const stops: AdventureStopReason[] = [];
+	const manager = new AdventureManager(world, adventure, {
+		getStats: () => stats,
+		getCharacterExp: () => 1e12,
+		spendCharacterExp: () => undefined,
+		addCharacterExp: () => undefined,
+		addStatExp: () => undefined,
+		getCharExpMultiplier: () => 1,
+		getStatExpMultiplier: () => 1,
+		onStopped: (reason) => stops.push(reason),
+		getPhaseMultiplier: () => options.phaseMultiplier ?? 1,
+		rng: createSeededRng(options.seed ?? 7)
+	});
+	return { manager, stops };
+}
+
+/** Plays a run in small steps, collecting a status at each. */
+function walk(manager: AdventureManager, step: number, until: () => boolean): RunStatus[] {
+	const seen: RunStatus[] = [];
+	for (let i = 0; i < 100_000 && manager.isRunning() && !until(); i++) {
+		seen.push(manager.getRunStatus()!);
+		manager.advance(step);
+	}
+	return seen;
+}
+
+describe('run phases (0006 §14)', () => {
+	it('starts in prepare with no enemy shown and a countdown, then fights, then recovers', () => {
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const first = manager.getRunStatus()!;
+		const prepare = prepareSeconds(
+			{ player: manager.serialize().run!.player.speed, enemyMean: first.area.meanEnemySpeed },
+			adventure.time
+		);
+		expect(first.phase).toBe('prepare');
+		expect(first.enemy).toBeNull();
+		expect(first.phaseSecondsLeft).toBeCloseTo(prepare, 9);
+		expect(first.hp).toBe(first.maxHp);
+
+		const seen = walk(manager, 0.25, () => manager.getCompletions(A1) > 0);
+		const order = seen.map((s) => s.phase).filter((p, i, all) => p !== all[i - 1]);
+		expect(order).toEqual(['prepare', 'fight', 'recover']);
+		// A countdown only in the phases, never in a fight
+		expect(seen.every((s) => (s.phase === 'fight') === (s.phaseSecondsLeft === null))).toBe(true);
+		const recover = seen.filter((s) => s.phase === 'recover');
+		expect(recover.length).toBeGreaterThan(0);
+		expect(recover[0].fightsBeaten).toBe(adventure.run.fights);
+	});
+
+	it('shows each blow as its round ends and never a fight’s outcome early', () => {
+		// Level 20 takes a few rounds per fight in zone 1
+		const { manager } = harness(uniform(20));
+		manager.start(A1);
+		const seen = walk(manager, 0.25, () => manager.getCompletions(A1) > 0 || !manager.isRunning());
+		const fighting = seen.filter((s) => s.phase === 'fight');
+		expect(fighting.some((s) => s.hits.length > 0)).toBe(true);
+		for (const s of fighting) {
+			const enemy = s.enemy!;
+			// Mid-fight nobody is down yet: the killing round shows as the fight ends
+			expect(s.enemyHp).toBeGreaterThan(0);
+			expect(s.enemyHp).toBeLessThanOrEqual(enemy.maxHp);
+			expect(s.hp).toBeGreaterThan(0);
+			expect(s.hits.every((h) => h.round <= s.hits.at(-1)!.round)).toBe(true);
+		}
+		// Within one fight HP never rises and hits only accumulate
+		for (let i = 1; i < fighting.length; i++) {
+			const [a, b] = [fighting[i - 1], fighting[i]];
+			if (a.fightIndex !== b.fightIndex) continue;
+			expect(b.hits.length).toBeGreaterThanOrEqual(a.hits.length);
+			expect(b.enemyHp).toBeLessThanOrEqual(a.enemyHp);
+			expect(b.hp).toBeLessThanOrEqual(a.hp);
+		}
+		// The first blows shown are round 1's
+		expect(fighting.find((s) => s.hits.length > 0)!.hits[0].round).toBe(1);
+	});
+
+	it('counts kills by enemy type as fights end', () => {
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const seen = walk(manager, 0.5, () => manager.getCompletions(A1) > 0);
+		for (const s of seen) {
+			expect(s.kills.reduce((n, k) => n + k.count, 0)).toBe(s.fightsBeaten);
+		}
+		const last = seen.at(-1)!;
+		expect(last.fightsBeaten).toBe(adventure.run.fights);
+		const area = last.area;
+		for (const kill of last.kills) {
+			expect(area.spawns.some((sp) => sp.value.id === kill.id && sp.value.name === kill.name)).toBe(
+				true
+			);
+			expect(kill.key).toBe(`zone-1/${kill.id}`);
+		}
+	});
+
+	it('a death recovers first: the run and the repeat end only after recover (§14)', () => {
+		const { manager, stops } = harness(uniform(5));
+		manager.start(A1);
+		const seen = walk(manager, 0.25, () => false);
+		expect(stops).toEqual(['death']);
+		const recover = seen.filter((s) => s.phase === 'recover');
+		expect(recover.length).toBeGreaterThan(0);
+		// The fight that killed the player is still on screen, the player down
+		expect(recover[0].fightsBeaten).toBeLessThan(adventure.run.fights);
+		expect(recover[0].hp).toBe(0);
+		expect(recover[0].enemyHp).toBeGreaterThan(0);
+		// Stopped only once recover ran out
+		expect(manager.isRunning()).toBe(false);
+		expect(manager.getRunLog().at(-1)!.winner).not.toBe('player');
+	});
+
+	it('still has the fatal fight in the log while a death recovers', () => {
+		const { manager, stops } = harness(uniform(5));
+		manager.start(A1);
+		walk(manager, 0.25, () => manager.getRunStatus()?.phase === 'recover');
+		expect(manager.isRunning()).toBe(true);
+		expect(stops).toEqual([]);
+		expect(manager.getRunLog().at(-1)!.winner).not.toBe('player');
+	});
+
+	it('is deterministic from the seed, and a reload mid-fight shows the same state', () => {
+		const a = harness(uniform(20), { seed: 3 });
+		const b = harness(uniform(20), { seed: 3 });
+		a.manager.start(A1);
+		b.manager.start(A1);
+		a.manager.advance(70);
+		b.manager.load(a.manager.serialize());
+		expect(b.manager.getRunStatus()).toEqual(a.manager.getRunStatus());
+		a.manager.advance(13.3);
+		b.manager.advance(13.3);
+		expect(b.manager.getRunStatus()).toEqual(a.manager.getRunStatus());
+	});
+
+	it('takes the upgrade seam: a multiplier of 0 removes prepare and recover', () => {
+		const normal = harness(uniform(60));
+		const none = harness(uniform(60), { phaseMultiplier: 0 });
+		normal.manager.start(A1);
+		none.manager.start(A1);
+		expect(none.manager.getRunStatus()!.phase).toBe('fight');
+		expect(none.manager.getRunStatus()!.enemy).not.toBeNull();
+		const phases = normal.manager.getRunEndSeconds()! - none.manager.getRunEndSeconds()!;
+		const { prepare, recover } = adventure.time;
+		expect(phases).toBeGreaterThan(0);
+		expect(phases).toBeLessThanOrEqual(prepare.baseSeconds + recover.baseSeconds);
+	});
+});
+
+describe('discovery without spoilers (0006 §14)', () => {
+	it('opens zone 1 always and a zone with its area 1', () => {
+		const { manager } = harness(uniform(5));
+		const [z1, z2] = world.zones;
+		expect(manager.isZoneOpen(z1.id)).toBe(true);
+		expect(manager.isZoneOpen(z2.id)).toBe(false);
+		expect(manager.isZoneOpen('zone-99')).toBe(false);
+		expect(manager.getOpenAreas(z1.id).map((a) => a.key)).toEqual([A1]);
+		expect(manager.getOpenAreas(z2.id)).toEqual([]);
+
+		const state = emptyAdventureState();
+		state.areaCompletions[A1] = world.rules.areaUnlockCompletions;
+		manager.load(state);
+		expect(manager.getOpenAreas(z1.id).map((a) => a.key)).toEqual([A1, 'zone-1/area-2']);
+
+		state.areaCompletions['zone-1/area-5'] = 1;
+		manager.load(state);
+		expect(manager.isZoneOpen(z2.id)).toBe(true);
+		expect(manager.getOpenAreas(z2.id).map((a) => a.key)).toEqual(['zone-2/area-1']);
+	});
+
+	it('meets an enemy when its fight starts, not when the run is resolved', () => {
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const area = manager.getArea(A1)!;
+		const anyMet = () => area.spawns.some((sp) => manager.isEnemyMet('zone-1', sp.value.id));
+		expect(anyMet()).toBe(false);
+		// Mid-prepare: still nobody
+		manager.advance(1);
+		expect(anyMet()).toBe(false);
+		// Past prepare: the first enemy only
+		manager.advance(manager.getRunStatus()!.phaseSecondsLeft! + 0.001);
+		const status = manager.getRunStatus()!;
+		expect(status.phase).toBe('fight');
+		const met = area.spawns.filter((sp) => manager.isEnemyMet('zone-1', sp.value.id));
+		expect(met.map((sp) => sp.value.id)).toEqual([status.enemy!.id]);
+	});
+
+	it('names an enemy once met, "???" before', () => {
+		const { manager } = harness(uniform(60));
+		const enemy = world.zones[0].enemies['enemy-1'];
+		const probe = { id: 'enemy-1', name: enemy.name };
+		expect(manager.getEnemyName('zone-1', probe)).toBe('???');
+		const state = emptyAdventureState();
+		state.metEnemies = ['zone-1/enemy-1'];
+		manager.load(state);
+		expect(manager.getEnemyName('zone-1', probe)).toBe(enemy.name);
+		// Enemy ids repeat between zones: met in one is not met in another
+		expect(manager.getEnemyName('zone-2', probe)).toBe('???');
+	});
+
+	it('keeps met enemies in the save, through a death and a reload', () => {
+		const { manager } = harness(uniform(5));
+		manager.start(A1);
+		manager.advance(3600);
+		const saved = manager.serialize();
+		expect(saved.run).toBeNull();
+		expect(saved.metEnemies.length).toBeGreaterThan(0);
+		expect(saved.metEnemies.every((k) => k.startsWith('zone-1/enemy-'))).toBe(true);
+
+		const again = harness(uniform(5)).manager;
+		again.load(saved);
+		expect(again.serialize().metEnemies).toEqual(saved.metEnemies);
+		const id = saved.metEnemies[0].split('/')[1];
+		expect(again.isEnemyMet('zone-1', id)).toBe(true);
+	});
+});

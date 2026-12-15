@@ -53,20 +53,27 @@ estimate:
   # than `runs` keeps a ten-area list cheap; 100 runs is about +-5 points.
   winChanceRuns: 100
 
-# Run time (0006 §11: "Run time follows from attack, attack speed, enemy HP
-# and travel"; Agility shortens travel). Read by src/lib/adventure/time.ts.
-# PLACEHOLDER: every number in this block is a (r2) proposal for the scaling
-# pass (0006 §11 targets: about 3-5 min for a 12-fight run at the start of
-# zone 1, falling to about 1 min).
+# Run time (0006 §11, §14: "Run time follows from attack, attack speed, enemy
+# HP"; a prepare phase before the fights and a recover phase after them,
+# which Agility shortens somewhat). Read by src/lib/adventure/time.ts.
+# PLACEHOLDER: every number in this block is a proposal for the scaling pass
+# (0006 §14: the two phases at about 30 s each).
 #
-# run seconds = travel + rounds × secondsPerRound + fights fought × secondsBetweenFights
-# travel      = baseSeconds / clamp(player speed / area's mean enemy speed, 1, maxSpeedRatio)
+# run seconds = prepare + rounds × secondsPerRound + recover (no pause between fights)
+# phase       = baseSeconds × (1 − (1 − minShare) × (clamp(r, 1, maxSpeedRatio) − 1) / (maxSpeedRatio − 1))
+# where r = player speed / the area's mean enemy speed: the full base at r = 1,
+# base × minShare at r >= maxSpeedRatio. A later upgrade that shortens or
+# removes the phases plugs in through AdventureDeps.getPhaseMultiplier (default
+# 1, 0 removes them). A death still recovers before the run ends.
 time:
-  travel:
-    baseSeconds: 45 # (r2) travel at a speed ratio of 1 or less (per zone in data later)
-    maxSpeedRatio: 3 # (r2) 3× the area's mean enemy speed cuts travel to a third
+  prepare:
+    baseSeconds: 30 # (§14) before the first fight
+  recover:
+    baseSeconds: 30 # (§14) after the last fight, won or lost
+  phaseSpeed:
+    maxSpeedRatio: 3 # at 3× the area's mean enemy speed the saving stops
+    minShare: 0.5 # each phase bottoms out at half its base
   secondsPerRound: 2.5 # (r2) one combat round on screen
-  secondsBetweenFights: 1 # (r2) respawn and walk-up
   # Longest gap between two game ticks that a run plays through. v1 has no
   # offline (0006 §9a), so a longer gap (the machine slept, the game was
   # closed) counts as this much. Above a minute because browsers can slow a

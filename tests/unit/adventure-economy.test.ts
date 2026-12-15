@@ -12,7 +12,8 @@ import {
 	meanEnemySpeed,
 	runSeconds,
 	runTimeFromEstimate,
-	travelSeconds
+	prepareSeconds,
+	recoverSeconds
 } from '#lib/adventure/time.ts';
 import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
@@ -42,7 +43,7 @@ function foe(overrides: Partial<Enemy> = {}): Enemy {
 	};
 }
 
-describe('run time (0006 §11)', () => {
+describe('run time (0006 §11, §14)', () => {
 	it('loads the time block and rejects bad values, naming the path', () => {
 		const bad = structuredClone(adventure);
 		bad.time.secondsPerRound = 0;
@@ -52,32 +53,43 @@ describe('run time (0006 §11)', () => {
 		expect(() => loadAdventureFromData(extra)).toThrow(/invalid adventure configuration/);
 	});
 
-	it('travel is base / clamp(player speed / area mean enemy speed, 1, maxSpeedRatio)', () => {
-		const { baseSeconds, maxSpeedRatio } = time.travel;
-		const at = (player: number, enemyMean: number) => travelSeconds({ player, enemyMean }, time);
+	it('each phase falls linearly from its base at a speed ratio of 1 to base × minShare at maxSpeedRatio', () => {
+		const { maxSpeedRatio, minShare } = time.phaseSpeed;
+		const at = (player: number, enemyMean: number) => ({
+			prepare: prepareSeconds({ player, enemyMean }, time),
+			recover: recoverSeconds({ player, enemyMean }, time)
+		});
+		const prep = time.prepare.baseSeconds;
+		const rec = time.recover.baseSeconds;
+		// §14: about 30 s each, placeholders; gamey-boi round 4: 15 s at r >= 3
+		expect([prep, rec, maxSpeedRatio, minShare]).toEqual([30, 30, 3, 0.5]);
 		// Equal or slower than the area: no saving
-		expect(at(10, 10)).toBe(baseSeconds);
-		expect(at(2, 10)).toBe(baseSeconds);
-		// Twice the area's speed halves the trip
-		expect(at(20, 10)).toBeCloseTo(baseSeconds / 2, 12);
+		expect(at(10, 10)).toEqual({ prepare: prep, recover: rec });
+		expect(at(2, 10)).toEqual({ prepare: prep, recover: rec });
+		// Halfway up the ratio range: halfway down to the floor
+		expect(at(20, 10).prepare).toBeCloseTo(prep * 0.75, 12);
+		expect(at(20, 10).recover).toBeCloseTo(rec * 0.75, 12);
 		// Past maxSpeedRatio nothing more is saved
-		expect(at(30, 10)).toBeCloseTo(baseSeconds / maxSpeedRatio, 12);
-		expect(at(1e9, 10)).toBeCloseTo(baseSeconds / maxSpeedRatio, 12);
+		expect(at(30, 10).prepare).toBeCloseTo(prep * minShare, 12);
+		expect(at(1e9, 10).recover).toBeCloseTo(rec * minShare, 12);
 	});
 
-	it('travel is scale-free and guards zero and negative speeds', () => {
-		const { baseSeconds, maxSpeedRatio } = time.travel;
-		expect(travelSeconds({ player: 250, enemyMean: 100 }, time)).toBeCloseTo(
-			travelSeconds({ player: 2.5, enemyMean: 1 }, time),
+	it('the phases are scale-free, guard zero and negative speeds, and take an upgrade multiplier', () => {
+		const { baseSeconds: prep } = time.prepare;
+		const floor = prep * time.phaseSpeed.minShare;
+		expect(prepareSeconds({ player: 250, enemyMean: 100 }, time)).toBeCloseTo(
+			prepareSeconds({ player: 2.5, enemyMean: 1 }, time),
 			12
 		);
 		// A zero-speed area counts as the largest ratio; a zero or negative player as 1
-		expect(travelSeconds({ player: 5, enemyMean: 0 }, time)).toBeCloseTo(
-			baseSeconds / maxSpeedRatio,
-			12
-		);
-		expect(travelSeconds({ player: 0, enemyMean: 0 }, time)).toBe(baseSeconds);
-		expect(travelSeconds({ player: -5, enemyMean: 10 }, time)).toBe(baseSeconds);
+		expect(prepareSeconds({ player: 5, enemyMean: 0 }, time)).toBeCloseTo(floor, 12);
+		expect(prepareSeconds({ player: 0, enemyMean: 0 }, time)).toBe(prep);
+		expect(prepareSeconds({ player: -5, enemyMean: 10 }, time)).toBe(prep);
+		// The seam for a later upgrade: scales both, 0 removes them, negatives count as 0
+		const speeds = { player: 5, enemyMean: 4 };
+		expect(prepareSeconds(speeds, time, 0.5)).toBeCloseTo(prepareSeconds(speeds, time) / 2, 12);
+		expect(recoverSeconds(speeds, time, 0)).toBe(0);
+		expect(recoverSeconds(speeds, time, -3)).toBe(0);
 	});
 
 	it('meanEnemySpeed is the spawn-weighted mean', () => {
@@ -90,24 +102,21 @@ describe('run time (0006 §11)', () => {
 		expect(() => meanEnemySpeed([{ value: { speed: 2 }, weight: 0 }])).toThrow(RangeError);
 	});
 
-	it('a run is travel + rounds × secondsPerRound + fights × secondsBetweenFights', () => {
+	it('a run is prepare + rounds × secondsPerRound + recover', () => {
 		const speeds = { player: 5, enemyMean: 4 };
-		const s = runSeconds({ rounds: 30, fightsFought: 12 }, speeds, time);
+		const s = runSeconds({ rounds: 30 }, speeds, time);
 		expect(s).toBeCloseTo(
-			travelSeconds(speeds, time) + 30 * time.secondsPerRound + 12 * time.secondsBetweenFights,
+			prepareSeconds(speeds, time) + 30 * time.secondsPerRound + recoverSeconds(speeds, time),
 			10
 		);
+		// The upgrade seam removes the phases
+		expect(runSeconds({ rounds: 30 }, speeds, time, 0)).toBeCloseTo(30 * time.secondsPerRound, 10);
 	});
 
-	it('mean time counts the fatal fight of lost runs, and runs/hour is its inverse', () => {
-		// Half the runs won all 12; half died in their 5th fight (4 won)
-		const estimate = { meanRounds: 20, winRate: 0.5, meanFightsWon: (12 + 4) / 2 };
+	it('mean time is linear in the mean rounds, and runs/hour is its inverse', () => {
 		const speeds = { player: 5, enemyMean: 4 };
-		const t = runTimeFromEstimate(estimate, speeds, time);
-		const expected =
-			(runSeconds({ rounds: 20, fightsFought: 12 }, speeds, time) +
-				runSeconds({ rounds: 20, fightsFought: 5 }, speeds, time)) /
-			2;
+		const t = runTimeFromEstimate({ meanRounds: 20 }, speeds, time);
+		const expected = runSeconds({ rounds: 20 }, speeds, time);
 		expect(t.meanSeconds).toBeCloseTo(expected, 10);
 		expect(t.runsPerHour).toBeCloseTo(3600 / expected, 10);
 	});
@@ -226,7 +235,7 @@ describe('estimateAdventure', () => {
 		expect(() => estimateAdventure(at(50), draw, 1, adventure, { runs: 10 })).toThrow(RangeError);
 	});
 
-	it('plays a player override instead of the stat-derived block, travel included', () => {
+	it('plays a player override instead of the stat-derived block', () => {
 		const lineup = Array.from({ length: fights }, () => foe());
 		const stats = at(4);
 		const base = combatantFromStats(stats, adventure.combat);

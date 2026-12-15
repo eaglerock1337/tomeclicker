@@ -44,9 +44,10 @@ describe('adventure config (0006 §9a)', () => {
 			run: { fights: 12 },
 			estimate: { runs: 500, winChanceRuns: 100 },
 			time: {
-				travel: { baseSeconds: 45, maxSpeedRatio: 3 },
+				prepare: { baseSeconds: 30 },
+				recover: { baseSeconds: 30 },
+				phaseSpeed: { maxSpeedRatio: 3, minShare: 0.5 },
 				secondsPerRound: 2.5,
-				secondsBetweenFights: 1,
 				maxTickSeconds: 90
 			}
 		});
@@ -66,9 +67,9 @@ describe('adventure config (0006 §9a)', () => {
 		const floor = structuredClone(adventure);
 		floor.combat.damage.minDamageShare = 1.5;
 		expect(() => loadAdventureFromData(floor)).toThrow(/minDamageShare/);
-		const travel = structuredClone(adventure);
-		travel.time.travel.maxSpeedRatio = 0.5;
-		expect(() => loadAdventureFromData(travel)).toThrow(/maxSpeedRatio/);
+		const phases = structuredClone(adventure);
+		phases.time.phaseSpeed.maxSpeedRatio = 0.5;
+		expect(() => loadAdventureFromData(phases)).toThrow(/maxSpeedRatio/);
 	});
 });
 

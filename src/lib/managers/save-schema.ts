@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.2';
+export const SAVE_VERSION = '2.3';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
@@ -118,7 +118,7 @@ const CombatantSchema = z.object({
 });
 
 /**
- * Adventure (2.2, design 0006 §8a, §10). The run in progress is its seed, the
+ * Adventure (2.2, design 0006 §8a, §10; `metEnemies` 2.3). The run in progress is its seed, the
  * player's combat block at its start and the seconds played: a reload replays
  * it and resumes (operator, 2026-12-14). Area keys a build doesn't know (a
  * newer build's zones) stay in the maps and round-trip.
@@ -138,7 +138,9 @@ const AdventureSchema = z
 			.nullable()
 			.default(null),
 		/** Unspent adventure points */
-		ap: z.number().min(0).default(0)
+		ap: z.number().min(0).default(0),
+		/** Enemies the player has met (2.3, 0006 §14): `zone-1/enemy-2`, zone id and enemy id */
+		metEnemies: z.array(z.string()).default(() => [])
 	})
 	.loose();
 

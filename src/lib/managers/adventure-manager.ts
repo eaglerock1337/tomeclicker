@@ -6,9 +6,11 @@
  *
  * A run is resolved in full when it starts, from a seed and the player's
  * combat block at that moment, with the pure combat core. It is then played
- * out over game time: each fight ends at a known second (time.ts), its kill
- * pays stat EXP as it is shown, and a won run pays character EXP and AP at
- * the end. The save keeps only the seed, the player's block and the elapsed
+ * out over game time (0006 §14): a prepare phase, the fights (each ends at a
+ * known second, and its rounds land `secondsPerRound` apart so a view can
+ * show the blows as they come), then a recover phase. A kill pays stat EXP
+ * when its fight ends; a won run pays character EXP and AP when it recovers,
+ * and a death ends the run only after its recover phase. The save keeps only the seed, the player's block and the elapsed
  * seconds, so a reload replays the same run and resumes where it was
  * (operator, 2026-12-14). Closing the game pauses it: v1 has no offline
  * (0006 §9a), so the tick gap is capped.
@@ -27,7 +29,7 @@ import {
 } from '#lib/adventure/combat.ts';
 import { areaLineup, worldAreas, type Area, type AreaEnemy } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
-import { travelSeconds } from '#lib/adventure/time.ts';
+import { prepareSeconds, recoverSeconds } from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 /** The run in progress as the save keeps it. */
@@ -36,13 +38,13 @@ export interface SavedRun {
 	area: string;
 	/** Seeds the run's spawns and combat rolls */
 	seed: number;
-	/** Game seconds played so far, travel included */
+	/** Game seconds played so far, prepare and recover included */
 	elapsedSeconds: number;
 	/** The player's combat block when the run started; the replay fights with it */
 	player: Combatant;
 }
 
-/** The adventure section of the save (format 2.2). */
+/** The adventure section of the save (format 2.3). */
 export interface AdventureState {
 	/** Area key → won runs */
 	areaCompletions: Record<string, number>;
@@ -51,11 +53,21 @@ export interface AdventureState {
 	run: SavedRun | null;
 	/** Unspent adventure points */
 	ap: number;
+	/** Enemies met, as `zone-1/enemy-2` (zone id, enemy id): what the view may name (0006 §14) */
+	metEnemies: string[];
 }
 
 export function emptyAdventureState(): AdventureState {
-	return { areaCompletions: {}, selectedArea: null, run: null, ap: 0 };
+	return { areaCompletions: {}, selectedArea: null, run: null, ap: 0, metEnemies: [] };
 }
+
+/** The key a met enemy is saved under: enemy ids repeat between zones. */
+export function enemyKey(zoneId: string, enemyId: string): string {
+	return `${zoneId}/${enemyId}`;
+}
+
+/** What a view shows for an enemy not met yet. */
+export const UNMET_ENEMY_NAME = '???';
 
 /** Why runs stopped repeating on their own. */
 export type AdventureStopReason = 'death' | 'unaffordable';
@@ -74,6 +86,13 @@ export interface AdventureDeps {
 	getStatExpMultiplier(): number;
 	/** Called when runs stop repeating, so the Game can hand the idle slot on */
 	onStopped(reason: AdventureStopReason): void;
+	/**
+	 * Scales the prepare and recover phases (0006 §14): the seam for the later
+	 * upgrade that shortens or removes them. Defaults to 1; 0 removes them.
+	 * Read when a run starts and again when a saved run is replayed, so the
+	 * upgrade must snapshot it into SavedRun before it can change mid-run.
+	 */
+	getPhaseMultiplier?(): number;
 	/** Draws run seeds */
 	rng: Rng;
 }
@@ -86,26 +105,58 @@ interface ActiveRun {
 	result: RunResult;
 	/** Seconds into the run at which each fought fight ends */
 	fightEnds: number[];
-	travelSeconds: number;
+	/** Prepare ends (the first fight starts) here */
+	prepareSeconds: number;
+	/** The run ends here: the last fight's end plus recover. Internal: a view must not show it (§14). */
 	totalSeconds: number;
 	/** Fights whose outcome has been applied */
 	settled: number;
 }
 
-/** What the view shows of the run in progress. */
+/** Where a run is: before its fights, in them, or after them. */
+export type RunPhase = 'prepare' | 'fight' | 'recover';
+
+/** Kills of one enemy type in the run in progress. */
+export interface RunKill {
+	/** Enemy key, `zone-1/enemy-2`: what isEnemyMet takes apart */
+	key: string;
+	id: string;
+	/** The real name; every enemy killed has been met, so a view may show it */
+	name: string;
+	count: number;
+}
+
+/**
+ * What the view shows of the run in progress, at its current elapsed second.
+ * There is no run total: a run is resolved when it starts, so a total would
+ * read as a timer and give the outcome away (0006 §14).
+ */
 export interface RunStatus {
 	area: Area;
 	elapsedSeconds: number;
-	totalSeconds: number;
-	/** Fights finished so far, out of `fights` */
-	fightsDone: number;
+	phase: RunPhase;
+	/** Seconds left in the prepare or recover phase; null while fighting */
+	phaseSecondsLeft: number | null;
+	/** The fight being played, from 0; in recover, the last fight played */
+	fightIndex: number;
 	fights: number;
-	/** The enemy being fought, or met first while travelling */
-	enemy: AreaEnemy;
-	travelling: boolean;
-	/** Player HP after the last finished fight */
+	/** Fights won so far */
+	fightsBeaten: number;
+	/**
+	 * The enemy in the ring, null while preparing (not met yet). In recover it
+	 * is the last enemy fought: the one just beaten, or the one that won.
+	 */
+	enemy: AreaEnemy | null;
+	/** The enemy's HP mid-fight, 0 once it is down, its max before the first blow */
+	enemyHp: number;
+	enemyMaxHp: number;
+	/** The player's HP mid-fight */
 	hp: number;
 	maxHp: number;
+	/** The blows landed so far in the current fight (in recover, the last fight's), oldest first */
+	hits: readonly LogEntry[];
+	/** Kills this run, by enemy type, in order of first kill */
+	kills: readonly RunKill[];
 }
 
 /** One finished fight of the run in progress, for the fight log. */
@@ -125,7 +176,8 @@ export interface RunLogFight {
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
-	private state: Omit<AdventureState, 'run'> = emptyAdventureState();
+	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
+	private met = new Set<string>();
 	private active: ActiveRun | null = null;
 	/** A saved run in an area this build doesn't know: kept and written back untouched */
 	private unknownRun: SavedRun | null = null;
@@ -171,6 +223,30 @@ export class AdventureManager {
 		if (!area || index <= 0) return null;
 		const wins = area.areaIndex === 0 ? 1 : this.world.rules.areaUnlockCompletions;
 		return { previous: this.areas[index - 1], wins };
+	}
+
+	/**
+	 * Whether a zone is open to the player: zone 1 always, a later zone once
+	 * its area 1 is (0006 §14). A view shows a closed zone as "???".
+	 */
+	isZoneOpen(zoneId: string): boolean {
+		const first = this.areas.find((a) => a.zoneId === zoneId && a.areaIndex === 0);
+		return first !== undefined && this.isUnlocked(first.key);
+	}
+
+	/** The areas of a zone that are open, in order (empty for a closed or unknown zone). */
+	getOpenAreas(zoneId: string): Area[] {
+		return this.areas.filter((a) => a.zoneId === zoneId && this.isUnlocked(a.key));
+	}
+
+	/** Whether the player has met this enemy: its fight has started in a run (saved). */
+	isEnemyMet(zoneId: string, enemyId: string): boolean {
+		return this.met.has(enemyKey(zoneId, enemyId));
+	}
+
+	/** The enemy's name once met, else "???": views never hold the rule (0006 §14). */
+	getEnemyName(zoneId: string, enemy: { id: string; name: string }): string {
+		return this.isEnemyMet(zoneId, enemy.id) ? enemy.name : UNMET_ENEMY_NAME;
 	}
 
 	getCompletions(key: string): number {
@@ -232,6 +308,7 @@ export class AdventureManager {
 			player: combatantFromStats(this.deps.getStats(), this.adventure.combat)
 		};
 		this.active = this.replay(area, saved);
+		this.noteMet(this.active);
 		return true;
 	}
 
@@ -244,8 +321,8 @@ export class AdventureManager {
 
 	/**
 	 * Plays `seconds` of game time. A finished run pays out and the next one
-	 * starts in the same area, carrying the leftover time; a death or an
-	 * unaffordable entry stops the repeats.
+	 * starts in the same area, carrying the leftover time; a death ends the
+	 * run after its recover phase, and an unaffordable entry stops the repeats.
 	 */
 	advance(seconds: number): void {
 		let left = Math.max(0, seconds);
@@ -254,29 +331,89 @@ export class AdventureManager {
 			const step = Math.min(left, run.totalSeconds - run.saved.elapsedSeconds);
 			run.saved.elapsedSeconds += step;
 			left -= step;
-			if (!this.settle(run)) return;
+			this.noteMet(run);
+			this.settle(run);
 			if (run.saved.elapsedSeconds < run.totalSeconds) return;
-			this.complete(run);
+			this.finish(run);
 		}
 	}
 
+	/**
+	 * The run in progress as it stands at its elapsed second, or null. Fights
+	 * play round by round, `secondsPerRound` apart: the blows of a round show
+	 * when the round ends, so a fight's last blow lands as it ends.
+	 */
 	getRunStatus(): RunStatus | null {
 		const run = this.active;
 		if (!run) return null;
-		const fights = this.adventure.run.fights;
-		const fightsDone = run.fightEnds.filter((end) => end <= run.saved.elapsedSeconds).length;
-		const last = fightsDone > 0 ? run.result.fights[fightsDone - 1] : null;
+		const elapsed = run.saved.elapsedSeconds;
+		const played = run.result.fights.length;
+		const done = run.fightEnds.filter((end) => end <= elapsed).length;
+		const phase: RunPhase =
+			elapsed < run.prepareSeconds ? 'prepare' : done < played ? 'fight' : 'recover';
+		const index = phase === 'prepare' ? 0 : phase === 'fight' ? done : played - 1;
+		const fight = run.result.fights[index];
+		const enemy = phase === 'prepare' ? null : run.enemies[index];
+		const startHp = index > 0 ? run.result.fights[index - 1].playerHp : run.saved.player.maxHp;
+
+		let hits: LogEntry[] = [];
+		if (phase !== 'prepare') {
+			const start = index > 0 ? run.fightEnds[index - 1] : run.prepareSeconds;
+			const shown =
+				phase === 'recover'
+					? fight.rounds
+					: Math.min(
+							Math.floor((elapsed - start) / this.adventure.time.secondsPerRound),
+							fight.rounds - 1
+						);
+			hits = fight.log.filter((entry) => entry.round <= shown);
+		}
+		const lastHit = (actor: LogEntry['actor']) => hits.findLast((entry) => entry.actor === actor);
+
+		const kills = new Map<string, RunKill>();
+		for (let i = 0; i < done; i++) {
+			if (run.result.fights[i].winner !== 'player') continue;
+			const key = enemyKey(run.area.zoneId, run.enemies[i].id);
+			const kill = kills.get(key) ?? {
+				key,
+				id: run.enemies[i].id,
+				name: run.enemies[i].name,
+				count: 0
+			};
+			kill.count++;
+			kills.set(key, kill);
+		}
+
 		return {
 			area: run.area,
-			elapsedSeconds: run.saved.elapsedSeconds,
-			totalSeconds: run.totalSeconds,
-			fightsDone,
-			fights,
-			enemy: run.enemies[Math.min(fightsDone, run.enemies.length - 1)],
-			travelling: run.saved.elapsedSeconds < run.travelSeconds,
-			hp: last ? last.playerHp : run.saved.player.maxHp,
-			maxHp: run.saved.player.maxHp
+			elapsedSeconds: elapsed,
+			phase,
+			phaseSecondsLeft:
+				phase === 'prepare'
+					? run.prepareSeconds - elapsed
+					: phase === 'recover'
+						? Math.max(0, run.totalSeconds - elapsed)
+						: null,
+			fightIndex: index,
+			fights: this.adventure.run.fights,
+			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
+			enemy,
+			enemyMaxHp: enemy ? enemy.maxHp : 0,
+			enemyHp: enemy ? (lastHit('player')?.targetHp ?? enemy.maxHp) : 0,
+			hp: phase === 'prepare' ? run.saved.player.maxHp : (lastHit('enemy')?.targetHp ?? startHp),
+			maxHp: run.saved.player.maxHp,
+			hits,
+			kills: [...kills.values()]
 		};
+	}
+
+	/**
+	 * Game seconds from the run's start to its end (recover included), or null
+	 * with no run. For tests and the sim only: a view must not show it, since
+	 * it reads as a fixed timer and gives the outcome away (0006 §14).
+	 */
+	getRunEndSeconds(): number | null {
+		return this.active?.totalSeconds ?? null;
 	}
 
 	/**
@@ -332,27 +469,28 @@ export class AdventureManager {
 	}
 
 	/**
-	 * Applies every fight that has ended by now: a won fight pays its kill's
-	 * stat EXP, which a death keeps (0006 §8a). A lost or drawn fight ends the run.
-	 * @returns false if the run ended in a death
+	 * Pays the stat EXP of every won fight that has ended by now, which a death
+	 * keeps (0006 §8a). A lost fight pays nothing; its run ends after recover.
 	 */
-	private settle(run: ActiveRun): boolean {
+	private settle(run: ActiveRun): void {
 		while (
 			run.settled < run.fightEnds.length &&
 			run.fightEnds[run.settled] <= run.saved.elapsedSeconds
 		) {
-			const fight = run.result.fights[run.settled];
-			if (fight.winner !== 'player') {
-				// The run's character EXP and AP were never paid; the entry cost is forfeit
-				this.deathLog = this.logOf(run, run.settled + 1);
-				this.active = null;
-				this.deps.onStopped('death');
-				return false;
+			if (run.result.fights[run.settled].winner === 'player') {
+				this.payKill(run.enemies[run.settled]);
 			}
-			this.payKill(run.enemies[run.settled]);
 			run.settled++;
 		}
-		return true;
+	}
+
+	/** Marks every enemy whose fight has started as met (0006 §14). */
+	private noteMet(run: ActiveRun): void {
+		for (let i = 0; i < run.result.fights.length; i++) {
+			const start = i === 0 ? run.prepareSeconds : run.fightEnds[i - 1];
+			if (start > run.saved.elapsedSeconds) return;
+			this.met.add(enemyKey(run.area.zoneId, run.enemies[i].id));
+		}
 	}
 
 	private payKill(enemy: AreaEnemy): void {
@@ -361,6 +499,18 @@ export class AdventureManager {
 			const amount = enemy.rewards.statExp[stat] ?? 0;
 			if (amount > 0) this.deps.addStatExp(stat, amount * multiplier);
 		}
+	}
+
+	/** The run's recover phase is over: pay a win, or end on a death. */
+	private finish(run: ActiveRun): void {
+		if (run.result.won) {
+			this.complete(run);
+			return;
+		}
+		// The run's character EXP and AP were never paid; the entry cost is forfeit
+		this.deathLog = this.logOf(run, run.result.fights.length);
+		this.active = null;
+		this.deps.onStopped('death');
 	}
 
 	/** Pays a won run and starts the next one, or stops if it can't be afforded. */
@@ -384,13 +534,12 @@ export class AdventureManager {
 		const enemies = areaLineup(area, this.adventure.run.fights)(rng);
 		const result = resolveRun(saved.player, enemies, rng, this.adventure);
 		const time = this.adventure.time;
-		const travel = travelSeconds(
-			{ player: saved.player.speed, enemyMean: area.meanEnemySpeed },
-			time
-		);
-		let t = travel;
+		const speeds = { player: saved.player.speed, enemyMean: area.meanEnemySpeed };
+		const multiplier = this.deps.getPhaseMultiplier?.() ?? 1;
+		const prepare = prepareSeconds(speeds, time, multiplier);
+		let t = prepare;
 		const fightEnds = result.fights.map((fight) => {
-			t += fight.rounds * time.secondsPerRound + time.secondsBetweenFights;
+			t += fight.rounds * time.secondsPerRound;
 			return t;
 		});
 		const run: ActiveRun = {
@@ -399,8 +548,8 @@ export class AdventureManager {
 			enemies,
 			result,
 			fightEnds,
-			travelSeconds: travel,
-			totalSeconds: t,
+			prepareSeconds: prepare,
+			totalSeconds: t + recoverSeconds(speeds, time, multiplier),
 			settled: 0
 		};
 		// Fights that ended before the save were paid before it
@@ -416,7 +565,8 @@ export class AdventureManager {
 			areaCompletions: { ...this.state.areaCompletions },
 			selectedArea: this.state.selectedArea,
 			run,
-			ap: this.state.ap
+			ap: this.state.ap,
+			metEnemies: [...this.met]
 		};
 	}
 
@@ -430,6 +580,7 @@ export class AdventureManager {
 			selectedArea: saved.selectedArea,
 			ap: saved.ap
 		};
+		this.met = new Set(saved.metEnemies);
 		this.active = null;
 		this.unknownRun = null;
 		if (!saved.run) return;
@@ -440,11 +591,10 @@ export class AdventureManager {
 			return;
 		}
 		const active = this.replay(area, run);
-		// An honest save never holds a lost fight that has already ended (the
-		// death clears the run) or a finished run (it pays out in the same tick).
-		// A hand-edited one might: drop the first, finish the second.
-		if (active.result.fights.slice(0, active.settled).some((f) => f.winner !== 'player')) return;
 		this.active = active;
-		if (run.elapsedSeconds >= active.totalSeconds) this.complete(active);
+		this.noteMet(active);
+		// An honest save never holds a finished run (it pays out in the same
+		// tick); a hand-edited one might: finish it
+		if (run.elapsedSeconds >= active.totalSeconds) this.finish(active);
 	}
 }
