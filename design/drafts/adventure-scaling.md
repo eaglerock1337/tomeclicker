@@ -1,5 +1,225 @@
 # Adventure scaling: gamey-boi rounds 2–4 (proposal, not approved)
 
+# Round 5 (2026-12-15): proposal, not approved
+
+Round 5 checks the hits-to-kill curve against the operator's
+clarification in 0006 §14: at first a fight is a long exchange of small
+hits, and the player isn't killed at once either; a very strong player
+kills in one or two hits (one hit takes about half the enemy's HP). Gear
+is the main thing that moves the player between areas and zones. It
+also notes what §14's "no recover after a death" does to round 4.
+**Every number here is a proposal.** Rounds 1–4 stand except where this
+section says otherwise.
+
+**Sources of the numbers.** Hits to kill and hits to die are exact
+(damage has no randomness). Per-fight averages, win rates and run times
+come from the real combat core (`combat.ts`, `spawns.ts`) run from a
+scratch script outside the harness, the same reconstruction as round 4
+(seed 1, 1,000–2,000 runs a cell). The per-area thresholds are quoted
+from `npm run sim` (2026-12-15), which marks levels above the run-1 stat
+cap of 25 with a `*`. All four stats at L, no gear, no Concentration
+(the v1 scope, 0005 Rollout).
+
+**Round 5 in one paragraph.** Today's numbers already have the shape the
+operator describes, so **no combat or HP change is proposed**. A fresh
+zone-1 entrant needs 10–15 hits for area 1's common enemies (27 for the
+rare e3) and loses about 10% of its HP a fight, so a death is a slow
+wear-down across the run, not a one-shot. At an area's 90% threshold, its
+enemies take 5–17 hits (27 for the zone-1 boss). Stats 25 in area 1
+kill in 2–3 hits, and e1 loses 53% of its HP to each hit, which is
+exactly "one hit takes about half its HP". One-hit kills need 14× the
+enemy's λ in attack and don't happen idle in v1. They come from the
+multiplicative layers (gear, Concentration, later the KP curve). Recover
+skipping a death only shortens dying runs (the fresh entrant's 171 s
+falls to 145 s); runs above a 99% win rate don't change. **The real
+finding is about scope:** without gear or Concentration, every zone-2
+area sits above v1's stat cap (zone-2/area-1 wins 0% at stats 25), so a
+"zones 1–2" playtest can't play zone 2 at all. I recommend bringing a
+minimal gear slice into v1 (R5.3).
+
+## R5.1 The hits curve today
+
+```
+player damage  = max(0.1 A, A − 0.5 D_enemy)          A = L (Strength), D_enemy = 0.8 λ
+hits to kill   = ceil(14 λ / damage) = ceil(14 / (s − 0.4))       s = L / λ, regular template
+                 (boss: ceil(28 / (s − 0.4)))
+enemy damage   = max(0.075 λ, 0.75 λ − 0.5 L)
+hits to die    = ceil(5 L / enemy damage)            (from full HP, one enemy type)
+               = ceil(5t / (0.75 − 0.5t)) for t = L/λ < 1.35, then ceil(66.7 t) (the floor)
+```
+
+The subtractive shape (0006 §9a, ITRTG's attack − defense/2) makes hits
+to kill fall hyperbolically in s: steep near an area's entry and flat at
+the top. Going from s = 2 to 4 cuts hits from 9 to 4, while 4 to 8 only
+cuts them from 4 to 2. Two hits need s ≥ 7.4 and one hit needs s ≥ 14.4. On
+the enemy side, once the player's level is 1.35× an enemy's λ, that
+enemy only does floor damage (10% of its attack), so a run is lost by
+attrition across 12 fights, mostly to the area's top enemy, never in one
+blow. The round cap (50) never binds in any cell below: an outmatched
+player dies well before round 50.
+
+**Hits to kill (share of the enemy's HP per hit), and hits to die (share
+of the player's HP per hit):**
+
+| Area      | Player         | L    | Win  | Hits to kill                           | Hits to die           |
+| --------- | -------------- | ---- | ---- | -------------------------------------- | --------------------- |
+| z1/area-1 | Fresh, dying   | 5    | 0%   | e1 13 (8%), e2 19 (5%), e3 38 (3%)     | e1 105, e2 35, e3 11  |
+| z1/area-1 | Fresh, 1st win | 6    | 50%  | e1 10 (11%), e2 15 (7%), e3 27 (4%)    | e1 125, e2 94, e3 16  |
+| z1/area-1 | At 90%         | 8    | 99%  | e1 7 (15%), e2 10 (10%), e3 17 (6%)    | e1 167, e2 125, e3 46 |
+| z1/area-1 | Mid            | 15   | 100% | e1 4, e2 5, e3 8                       | ≥ 154                 |
+| z1/area-1 | **Capped**     | 25   | 100% | **e1 2 (53%)**, e2 3 (39%), e3 5 (25%) | ≥ 257                 |
+| z1/area-3 | Fresh          | 6    | 0%   | e2 15, e3 27, e4 53, e5 141            | e3 16, e4 8, e5 5     |
+| z1/area-3 | At 90% (mid)   | 15   | 99%  | e2 5, e3 8, e4 12 (9%), e5 17 (6%)     | e4 112, e5 50         |
+| z1/area-3 | Capped         | 25   | 100% | e2 3, e3 5, e4 6, e5 9                 | ≥ 139                 |
+| z1/area-5 | Mid            | 15   | 0%   | e4 12, e5 17, boss 38 (3%)             | e5 50, boss 22        |
+| z1/area-5 | At 90%         | 19   | 100% | e4 9, e5 12 (8%), boss 27 (4%)         | e5 106, boss 62       |
+| z1/area-5 | Capped         | 25   | 100% | e4 6 (17%), e5 9 (12%), boss 19 (5%)   | e5 139, boss 114      |
+| z2/area-1 | Mid            | 15   | 0%   | e1 33, e2 45, e3 66                    | e1 13, e2 10, e3 7    |
+| z2/area-1 | **Capped**     | 25   | 0%   | e1 15 (7%), e2 18 (6%), e3 23 (4%)     | e1 93, e2 39, e3 22   |
+| z2/area-1 | At 90%         | 32\* | 99%  | e1 11, e2 13, e3 16                    | e1 119, e2 102, e3 68 |
+
+\* above the v1 stat cap. A fresh entrant (L6) in area 3, area 5 or zone
+2 dies in the first fight or two (zone 2: 420+ hits to kill, dead in 3),
+which no one should try, and the readout says so.
+
+**Per fight, averaged over the run (sim core):**
+
+| Area      | L   | Win  | Player hits | Enemy hits | Rounds | Player HP lost |
+| --------- | --- | ---- | ----------- | ---------- | ------ | -------------- |
+| z1/area-1 | 5   | 0%   | 13.5        | 8.8        | 9.3    | 19.6%          |
+| z1/area-1 | 6   | 50%  | 11.9        | 6.7        | 7.1    | 9.7%           |
+| z1/area-1 | 8   | 99%  | 8.6         | 3.7        | 4.2    | 3.6%           |
+| z1/area-1 | 15  | 100% | 4.6         | 1.5        | 2.1    | 0.6%           |
+| z1/area-1 | 25  | 100% | 2.5         | 1.1        | 1.1    | 0.2%           |
+| z1/area-3 | 15  | 99%  | 9.1         | 4.3        | 4.6    | 4.1%           |
+| z1/area-3 | 25  | 100% | 5.1         | 1.9        | 1.9    | 0.9%           |
+| z1/area-5 | 19  | 100% | 12.4        | 6.6        | 7.1    | 6.9%           |
+| z1/area-5 | 25  | 100% | 9.0         | 3.7        | 4.0    | 2.7%           |
+| z2/area-1 | 25  | 0%   | 14.7        | 10.0       | 10.5   | 19.1%          |
+| z2/area-1 | 32  | 99%  | 12.0        | 6.2        | 7.0    | 6.0%           |
+
+**Against the operator's shape:**
+
+- **Early: a long exchange of small hits.** Yes. At first wins a fight
+  is about 12 player hits and 7 enemy hits over 7 rounds (about 18 s),
+  with each hit taking 4–11% of the enemy's HP. The player loses about
+  10% of its HP a fight, so it wears down over the run instead of being
+  killed at once. Each new area starts over at about the same length
+  (9–12 hits a fight at its 90% threshold).
+- **Very strong: one or two hits.** Two hits, yes: stats 25 in area 1
+  kill e1 in 2 (53% a hit) and e2 in 3, about one round a fight. One
+  hit, no: it needs s ≥ 14.4, and the best idle v1 gets is 25 / 3.2 =
+  7.8. I wouldn't chase it in v1. In the full game, gear, Concentration
+  and the KP stat curve multiply A, and a one-hit kill is their reward
+  for being far ahead of an area.
+- **Where the player actually farms at the cap**, area 5, it's 6–9 hits
+  (boss 19). That's correct for the operator's model: the player is
+  strong against area 1, not "very strong" against the frontier, and
+  gear is what's supposed to close that gap.
+
+## R5.2 Data change: none proposed
+
+The shape holds, so `adventure.yaml` and `zones.yaml` stay as they are.
+The per-area threshold table (`npm run sim`) and round 4's run times
+(apart from R5.4) don't change. Neither does the persona stretch.
+`secondsPerRound` stays at 2.5. For reference, the two levers if the
+operator wants a different feel after playing:
+
+- **Longer early fights** (more than about 12 hits at first wins): raise
+  template HP (14λ → 14k λ) and `hpPerEndurance` (5 → 5k) together, the
+  inverse of round 4's compression. The thresholds stay put, since both
+  sides' HP-to-damage ratios scale alike, but every fight gets k times as many rounds, so
+  `secondsPerRound` has to drop to about 2.5 / k to keep §11's 3–5 min
+  start. The strong area-1 run then also has k times as many hits (2 → 3
+  at k = 1.5).
+- **Visible one-hit kills at stats 25 in area 1**: compress HP by
+  k ≥ 1.9 (round 4's R4.3 lever). It shortens the start too (first
+  wins: e1 10 → 5 hits), so this trades away the early exchange the
+  operator wants. Not recommended.
+
+Neither one changes the curve's shape (the ratio of entry hits to strong
+hits). Only `defenseFactor` and the defense template do that, and they
+also move the thresholds, so they'd need a full re-derivation (not
+checked).
+
+## R5.3 Gear in v1: recommend a minimal slice
+
+Inside zone 1, stat-only progression gives a sane gradient: +3 to +4
+stat levels per area (90% at 8 / 11 / 15 / 17 / 19), ×3.4–5 in stat EXP
+an area, and each area's fights start long again at its threshold. That
+part of the playtest is valid without gear. Zone 2 isn't. Every zone-2
+threshold is above v1's stat cap of 25 (`npm run sim`: zone-2/area-1 10%
+at 29\*, 90% at 32\*), and the sim core gives zone-2/area-1 a win rate of
+0% at 25, 1% at 27, 45% at 29, 65% at 30 and 99% at 32. With no gear and
+no Concentration, a capped player beats the zone-1 boss and then has
+nothing to do, so half of a "zones 1–2" playtest can't be played. It
+also teaches the wrong loop: "grind stats to move up", where the
+operator's loop is "farm a gear set to reach the next". **Recommendation:
+bring a minimal gear slice into v1**: zone-1 drops that equip and add
+flat combat stats, with no mastery, item levels, item EXP or jewelry.
+Its one sizing requirement is that a full zone-1 set is worth about +5
+to +7 levels on all four stats, so that zone-2/area-1 at the cap is a
+50–90% run. That is close to round 2's "+4 levels of zone-1 gear makes
+zone-2/area-1 a 50–65% run" (this core gives 45% at +4). The
+alternatives are worse: lifting the stat cap for the playtest inflates
+stat EXP (×1.5 a level, about ×58 for +10) and keeps the stat-grind
+lesson, and lowering zone 2's λ removes the punishing zone jump §11
+wants. Concentration would also open zone 2 (×1.5 reaches zone-2/area-1
+90% at 23), but it is an active lever, so it shows nothing about the
+idle path.
+
+## R5.4 No recover after a death (0006 §14)
+
+```
+run seconds (won)   = prepare + rounds × secondsPerRound + recover
+run seconds (death) = prepare + rounds × secondsPerRound
+mean run seconds    = prepare + meanRounds × secondsPerRound + winRate × recover   (exact: linear)
+```
+
+| Player (R4.2 rows)           | Area      | L   | Win  | Round 4 | Round 5 | ×    | Seconds per won run |
+| ---------------------------- | --------- | --- | ---- | ------- | ------- | ---- | ------------------- |
+| Fresh entrant, dying         | z1/area-1 | 5   | 0%   | 171 s   | 145 s   | 0.85 | –                   |
+| Fresh entrant, first wins    | z1/area-1 | 6   | 51%  | 207 s   | 195 s   | 0.94 | 405 → 382 s         |
+| At area-1's 90% threshold    | z1/area-1 | 8   | 99%  | 166 s   | 166 s   | 1.00 | 168 s               |
+| Strong, capped               | z1/area-1 | 25  | 100% | 62 s    | 62 s    | 1.00 | 62 s                |
+| Capped, farming area 5       | z1/area-5 | 25  | 100% | 158 s   | 158 s   | 1.00 | 158 s               |
+| Capped, zone-2/area-1 (dies) | z2/area-1 | 25  | 0%   | 192 s   | 165 s   | 0.86 | –                   |
+
+- **Only dying runs get shorter**, by (1 − win rate) × recover. Rewards
+  per hour rise by the same factor at the frontier: about +3% at a 70%
+  area, and nothing at 95% or above.
+- **The persona stretch (R4.4) moves by under 2%.** Active personas take
+  runs they win at least 70% of the time. For check-ins, a death already
+  sent the idle slot back to Research until the next visit, so they
+  don't change. I'd leave the R4.4 table as it is.
+- **Code, for buildy-boi:** `time.ts`'s `runSeconds` and
+  `runTimeFromEstimate` still add recover to every run, and
+  `adventure.yaml`'s `time:` comment says "a death still recovers". The
+  readout and offline EV need the mean above (winRate × recover).
+
+## R5.5 Conflicts and open questions
+
+1. **R5.3 against 0005 Rollout.** 0005 leaves gear and drops out of v1,
+   and also makes v1 zones 1–2 "for balancing". Without gear or
+   Concentration, the second goal can't be met. _Recommend the minimal
+   gear slice_ (or else scope the v1 playtest to zone 1 only and say
+   so).
+2. **Enemy hits in the log are tiny.** At an area's threshold, its
+   common enemies hit for the floor, 0.24–0.9 damage against 40–125
+   player HP, so the blow-by-blow shows decimals. That's a display call
+   (one decimal, or round up to a minimum of 1 shown). Scaling every
+   combat number ×10 would be exact under §2.1's scale-freedom, but it
+   contradicts 0006 §1's table (attack = Strength level, HP = 5 ×
+   Endurance). _Recommend one decimal; no data change._
+3. **Willpower is worth little in zone 1 past about 1.35λ**, because
+   enemy damage is already at the floor. That's the subtractive shape
+   working as designed (round 2's sensitivity table has Willpower
+   strongest for survival near the threshold), but the playtest may
+   show it. Not a change, just a note.
+4. **Is two hits enough for "very strong" in v1?** One-hit kills don't
+   happen idle until a multiplicative layer arrives. _Recommend
+   accepting that_: one-hit kills are a reward for those layers.
+
 # Round 4 (2026-12-15): proposal, not approved
 
 Round 4 is a short check of 0006 §14 (the operator's playtest round 1):
