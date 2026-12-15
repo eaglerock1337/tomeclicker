@@ -706,9 +706,15 @@ From the operator's first look at PR #71's adventure view.
   it, about 30 s each** (placeholders, in `adventure.yaml`). They
   replace §11's single travel phase. Agility shortens both somewhat, and
   a mid-game upgrade (later; AP or KP) shortens or removes them.
-- **No pause between enemies.** After a death, a recover phase still
-  plays before the idle slot goes empty, so the death reads as a pause
-  rather than a cut.
+- **No pause between enemies, and no recover after a death**: a death
+  returns the player to idle at once. Only a won run, coming back with
+  its loot, waits out the recover phase.
+- **Hits to kill (clarified 2026-12-15)**: at first a fight is a long
+  exchange of small hits that wears the enemy down, and the player
+  isn't killed at once either. A very strong player kills an enemy in
+  one or two hits (one hit takes about half its HP). Gear is the main
+  thing that moves the player between areas and zones: farm one gear
+  set to reach the next.
 - **§11's "about a minute" anchor for a strong zone-1 run moves up** by
   the fixed phases (at least about 75 s). The operator is fine with
   that: it can be tuned down.
