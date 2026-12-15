@@ -1,0 +1,92 @@
+{
+	"recordedAt": "2026-12-15T00:16:13.044Z",
+	"save": "save-adventure-v22-zone1-midrun.json",
+	"durationS": 20,
+	"host": "vm (4x Intel(R) Xeon(R) Processor @ 2.30GHz)",
+	"runs": {
+		"cpu1x": {
+			"practice": {
+				"scriptMs": 85,
+				"layoutMs": 0,
+				"recalcStyleMs": 0,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 128,
+				"layoutMs": 2,
+				"recalcStyleMs": 0,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			},
+			"stats": {
+				"scriptMs": 95,
+				"layoutMs": 0,
+				"recalcStyleMs": 0,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			},
+			"adventure": {
+				"scriptMs": 110,
+				"layoutMs": 27,
+				"recalcStyleMs": 9,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			}
+		},
+		"cpu4x": {
+			"practice": {
+				"scriptMs": 260,
+				"layoutMs": 0,
+				"recalcStyleMs": 0,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"upgrades": {
+				"scriptMs": 522,
+				"layoutMs": 9,
+				"recalcStyleMs": 2,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			},
+			"stats": {
+				"scriptMs": 390,
+				"layoutMs": 0,
+				"recalcStyleMs": 0,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.8,
+				"frameP99Ms": 16.8
+			},
+			"adventure": {
+				"scriptMs": 454,
+				"layoutMs": 130,
+				"recalcStyleMs": 30,
+				"longTaskCount": 0,
+				"longTaskTotalMs": 0,
+				"frameP50Ms": 16.7,
+				"frameP95Ms": 16.7,
+				"frameP99Ms": 16.8
+			}
+		}
+	}
+}
