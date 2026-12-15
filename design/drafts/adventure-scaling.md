@@ -1,4 +1,226 @@
-# Adventure scaling: gamey-boi rounds 2–3 (proposal, not approved)
+# Adventure scaling: gamey-boi rounds 2–4 (proposal, not approved)
+
+# Round 4 (2026-12-15): proposal, not approved
+
+Round 4 is a short check of 0006 §14 (the operator's playtest round 1):
+the prepare and recover phases replace travel, there is no gap between
+fights, and a strong player kills a zone-1 enemy in 2–3 hits. **Every
+number here is a proposal.** Rounds 1–3 stand except where this section
+says otherwise.
+
+**Sources of the numbers.** The run times and win rates come from the
+real combat core (`combat.ts`, `spawns.ts`) run from a scratch script
+outside the harness: seed 1, 2,000 runs a cell, with the zone-1 and
+zone-2 enemies rebuilt from `zones.yaml`'s λ and templates. That
+reconstruction reproduces §3's 10%/90% thresholds and its run-time
+column exactly, so it is the same model. The script isn't committed.
+Hits per kill are exact: damage has no randomness. The persona timings
+(R4.4) are **analytic, not sim**: they scale R3.2 by the run-time ratio.
+
+**Round 4 in one paragraph.** Prepare and recover each start at 30 s,
+and Agility cuts each one linearly down to half (15 s) at three times
+the area's mean enemy speed, the same speed ratio travel used. The
+overhead a run loses (travel, and 1 s a fight) is about what the two
+phases add, so runs get only 3–11% longer: a fresh zone-1 entrant goes
+from 3.2 to 3.5 min, and a strong (all stats 25) zone-1/area-1 run from
+59 to 62 s. §11's "about a minute" therefore still holds, not the
+"at least about 75 s" §14 expected. That figure is right only if Agility
+doesn't cut the phases, which gives 92 s. `secondsPerRound` stays at 2.5.
+**Today's numbers already give 2–3 hits** against zone-1/area-1's enemies
+at stats 25, and no one-hit kills without Concentration. In area 5,
+where a capped player actually farms, it is 6–9 hits and 19 for the
+boss. If the operator means that case, the lever is to compress HP on
+both sides, which leaves the thresholds alone but halves the
+start-of-zone run (R4.3). AP and character EXP per hour fall about 5%,
+and the persona stretch takes about 5–7% longer.
+
+## R4.1 The timeline and its numbers
+
+```
+run seconds   = prepare + rounds × secondsPerRound + recover      (death: recover still plays)
+phase(base)   = base × (1 − (1 − minShare) × (clamp(r, 1, maxSpeedRatio) − 1) / (maxSpeedRatio − 1))
+r             = player speed (from Agility, without Concentration) / area's spawn-weighted mean enemy speed
+```
+
+Proposed `adventure.yaml` `time:` block (replaces `travel` and
+`secondsBetweenFights`):
+
+```yaml
+time:
+  prepare:
+    baseSeconds: 30 # (r4) 0006 §14 "about 30 s"
+  recover:
+    baseSeconds: 30 # (r4) same after a won run and after a death
+  phaseSpeed:
+    maxSpeedRatio: 3 # (r4) full Agility cut at 3× the area's mean enemy speed
+    minShare: 0.5 # (r4) Agility cuts each phase to half at most
+  secondsPerRound: 2.5 # (r2, unchanged)
+  maxTickSeconds: 90 # unchanged
+```
+
+| Speed ratio r     | 1   | 1.5  | 2    | 2.5  | 3+  |
+| ----------------- | --- | ---- | ---- | ---- | --- |
+| Each phase (s)    | 30  | 26.3 | 22.5 | 18.8 | 15  |
+| Both phases (s)   | 60  | 52.5 | 45   | 37.5 | 30  |
+| Old travel (s)    | 45  | 30   | 22.5 | 18   | 15  |
+| Old travel + 12 s | 57  | 42   | 34.5 | 30   | 27  |
+
+- **Why linear to a ratio of 3, not round 2's base / clamp(r, 1, cap).**
+  For a "somewhat" cut, that form needs a cap of about 1.5–2. A player
+  at an area's 90% threshold is already at r ≈ 1.9–2.4 in zone 1 (and a
+  capped player dipping into zone 2 is at about 1.4), so Agility would stop mattering almost
+  at once. Linear to 3 keeps Agility worth something at the frontier
+  (r ≈ 1.5–2.5): a 12–37% cut. Being far over-levelled earns the full
+  half.
+- **The ratio is against the area**, as travel's was. A harder area
+  takes longer to prepare for, and the formula stays scale-free (§2.1).
+- **No Concentration in r.** The phases aren't combat, and the run is
+  resolved when it starts (§14), so the time shown has to be fixed when
+  the run starts.
+- **No gap between fights.** A kill always costs at least one full round
+  (2.5 s), so even a one-hit kill leaves a beat before the next enemy.
+  That beat is the "pause after the death" the operator mentioned, and it
+  costs nothing extra.
+- **Within a round**, the blow-by-blow view can space the round's hits
+  evenly (up to 6 hits, about 0.4 s each). That's a view choice, not a
+  balance number.
+
+## R4.2 Run time before and after (sim core, seed 1)
+
+All four stats at L, no gear. Before: travel 45 / clamp(r, 1, 3) plus 1 s
+a fight. After: R4.1.
+
+| Player                           | Area      | L   | M     | Win  | r    | Rounds | Before | After | ×    |
+| -------------------------------- | --------- | --- | ----- | ---- | ---- | ------ | ------ | ----- | ---- |
+| Fresh entrant, dying             | z1/area-1 | 5   | 1     | 0%   | 1.48 | 47     | 154 s  | 171 s | 1.11 |
+| **Fresh entrant, first wins**    | z1/area-1 | 6   | 1     | 51%  | 1.78 | 64     | 193 s  | 207 s | 1.07 |
+| At area-1's 90% threshold        | z1/area-1 | 8   | 1     | 99%  | 2.37 | 51     | 158 s  | 166 s | 1.05 |
+| Strong in area 1                 | z1/area-1 | 18  | 1     | 100% | 5.33 | 17     | 69 s   | 72 s  | 1.04 |
+| **Strong, capped (sim profile)** | z1/area-1 | 25  | 1     | 100% | 7.41 | 12.6   | 59 s   | 62 s  | 1.05 |
+| Capped, farming area 5 idle      | z1/area-5 | 25  | 1     | 100% | 2.50 | 48     | 150 s  | 158 s | 1.05 |
+| Capped holder, area 5            | z1/area-5 | 25  | ×1.35 | 100% | 2.50 | 27     | 98 s   | 105 s | 1.08 |
+| Capped 8/s tapper, zone 2        | z2/area-1 | 25  | ×1.94 | 100% | 1.43 | 39     | 140 s  | 150 s | 1.07 |
+
+- **The start of zone 1** stays inside §11's 3–5 min (3.5 min at the
+  first wins). The dying runs before that get 11% longer, which fits
+  §14's "a lot harder in the very beginning".
+- **The strong anchor:** 62 s. With no Agility cut (a flat 30 + 30), it
+  would be 92 s.
+- **§3's "run time at 90%" column** rises 0.1–0.2 min per area (for
+  example zone-1/area-5 at 19: 4.1 → 4.3 min; zone-2/area-1 at 32: 4.1 →
+  4.3). The +10-levels column rises 0–0.2 min. R3.3's sensitivity times
+  rise by about 8–11 s a cell. None of the rankings change.
+
+## R4.3 "2–3 hits per enemy"
+
+Hits to kill = ceil(HP / max(0.1 A, A − 0.5 D)). With the regular
+template (HP 14λ, D 0.8λ) and s = A / λ, that is **ceil(14 / (s −
+0.4))**: 3 hits at s ≥ 5.1, 2 hits at s ≥ 7.4. Hits per kill measure how
+far a player outclasses an enemy, not anything about a zone.
+
+| Player (A = L × M)  | e1 (λ 3.2) | e2 (4.3) | e3 (6.5) | e4 (9) | e5 (12) | Boss (13) |
+| ------------------- | ---------- | -------- | -------- | ------ | ------- | --------- |
+| L 8 (area-1 at 90%) | 7          | 10       | 17       | –      | –       | –         |
+| L 18                | 3          | 4        | 6        | 9      | 13      | 29        |
+| **L 25, idle**      | **2**      | **3**    | 5        | 6      | 9       | 19        |
+| L 25, holder ×1.35  | 2          | 2        | 3        | 5      | 6       | 13        |
+| L 25, tapper ×1.94  | **1**      | 2        | 2        | 3      | 4       | 9         |
+
+- **No change needed for area 1.** The sim's strong profile (`capped`,
+  every stat 25) kills area-1's enemies (e1 60%, e2 35%) in 2–3 hits and
+  one-shots nothing idle. That is the same frame as §11's "about a
+  minute" anchor, which was always an area-1 run.
+- **One-hit kills** happen only with Concentration: the 8/s tapper at
+  25 one-shots e1. Gear (+4 levels) doesn't add any idle one-shots (e1
+  still takes 2). I'd leave this alone: an over-levelled tapper in the
+  first area should feel overpowered.
+- **In area 5, the frontier at the cap**, an idle player takes 6–9 hits
+  and the boss takes 19. The template made this choice (about 10 hits at
+  the clear threshold, falling with over-levelling). If the operator means
+  2–3 hits _in the area the player farms_, that is a different target:
+- **The lever, if so: compress HP on both sides** by k, with template
+  HP 14 → 14/k (boss 28 → 28/k) and `hpPerEndurance` 5 → 5/k. The
+  ratio of each side's HP to the other's damage, which decides who wins,
+  is unchanged. At k = 2.5 the per-area thresholds stay within one level
+  (sim core: zone-1 90% at 8/11/15/16/19, zone-2/area-1 at 32 and area-2
+  at 37, against 8/11/15/17/19, 32 and 37 today). Capped idle in area 5
+  becomes 3–4 hits (boss 8). **The cost is the run length:** with
+  fights about 2.5× shorter, the zone-1 entrant's run falls to 1.9 min
+  (below §11's 3–5) and every non-strong run shrinks too. Getting the
+  start back means about 5 s a round, and then the strong area-1 run is
+  about 90 s. Cutting enemy HP alone would lower every threshold, and
+  making it up with enemy attack is non-linear under subtractive
+  defense, so every threshold would need re-deriving (not checked).
+  **Recommendation: keep today's HP** unless the operator confirms he
+  means the frontier area (R4.6 Q1).
+
+## R4.4 Effects on the rest
+
+- **AP and character EXP per hour.** Rewards per won run are fixed, so
+  the rate per hour is win rate / run seconds, and it falls by R4.2's
+  factor: about −5% for a capped player (zone-1/area-5 idle: 24.0 → 22.8
+  runs/h, 1,800 → 1,710 base AP/h) and −7% for a tapper in zone 2 (25.7
+  → 24.0 runs/h, 3,830 → 3,580 base AP/h). A fixed overhead takes a
+  bigger share of a fast run, but the old overhead (travel plus 1 s a
+  fight) was already about that size, so the change is small.
+- **Totals per milestone barely move.** Stat EXP, AP and character EXP
+  all come from kills, and the kills needed to reach stats 25 don't
+  change. Journey AP at retreat-ready stays about 2,300–3,000 (§9).
+- **Persona stretch (R3.2), analytic:** scale each persona by its
+  time-weighted R4.2 factor: ×1.05–1.07 for active players and
+  ×1.05–1.08 for check-ins (more dying runs). This is an upper bound,
+  since time spent in Research while dead or absent isn't affected.
+
+  | Persona            | R3.2      | Round 4 (est.) |
+  | ------------------ | --------- | -------------- |
+  | Tapper 10/s        | 56–60 min | 59–64 min      |
+  | Tapper 8/s         | 62–65 min | 65–70 min      |
+  | Holder             | 83–90 min | 87–96 min      |
+  | Check-in, bold     | 102–130   | 107–140        |
+  | Check-in, cautious | 131–132   | 138–142        |
+  | 30-minute check-in | ≈ 180–210 | ≈ 190–225      |
+
+  The 8/s tapper drifts to the top of "about 1 h". If Phase B confirms
+  more than about 65 min, the knob is `secondsPerRound` 2.5 → 2.3 (fights
+  are 50–80% of a run's time), which leaves the entrant at about 3.2
+  min. That isn't proposed yet.
+
+- **0012's journey gate (§28, 0006 §13):** journey AP ≥ 1,000 and journey
+  EXP ≥ 1e13 are totals, and both scale with kills, not with run rate.
+  Every persona still clears them (about 2,300 AP or more). Nothing in
+  0012 leans on runs per hour. R3.4's overflow O(t) is time at the cap,
+  and isn't affected.
+- **Offline EV and the readout** (0006 §9a) read runs per hour, so
+  `runTimeFromEstimate` needs both phases on every run, deaths included
+  (a death run is prepare + its rounds + recover).
+- **Depth (R3.1) and the lead in zones** are unchanged: the phases don't
+  touch combat.
+
+## R4.5 The later travel upgrade
+
+**The AP tree** is its natural home: it's an adventure-only speed-up,
+AP is adventure's own currency, and the tree survives retreat. Round
+2's §5 already put "travel speed" among run 1's AP side purchases, which
+§14's "mid-game" moves later. A KP node (Pathfinder) could remove the
+phases outright once auto-advance exists.
+
+## R4.6 Conflicts and open questions
+
+1. **"2–3 hits" in which area?** Today it holds for area 1 at the cap,
+   which is §11's anchor frame. If it's meant for the area the player
+   farms, HP compression (R4.3) is the lever, at the cost of the 3–5 min
+   start. _Recommend area 1, no change._
+2. **§14's "at least about 75 s" against R4.1's 62 s.** The 75 s assumes
+   Agility doesn't cut the phases; with the proposed half cut, the
+   1-minute anchor survives. If "somewhat" means less than half (a
+   `minShare` of 0.6–0.7), the strong run is 66–72 s.
+3. **Recover after a death: the same 30 s, or longer?** _Recommend the
+   same_ for v1. A longer recover would be a second death penalty on top
+   of the forfeit (0006 §8a), and the early game already dies a lot.
+4. **The upgrade's AP placement against round 2's §5,** which budgeted
+   travel speed inside run 1's ≤ 300 AP. §14 says mid-game, so drop it
+   from run 1's budget. Round 2 never priced it, so the AP this frees
+   is unknown.
 
 # Round 3 (2026-12-14): proposal, not approved
 
