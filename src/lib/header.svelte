@@ -69,7 +69,7 @@
 		<div class="item">EXP: {formatHeaderNumber(game.exp, narrowScreen.value)}</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
-			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
+			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'Level'}: {game.level}
 		</div>
 	</div>
 	{#if game.lastSaveError}
