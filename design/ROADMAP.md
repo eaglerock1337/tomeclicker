@@ -147,18 +147,24 @@ Next:
   - Done (2026-12-15): the adventure view (area list with win chances,
     run status, the stop reason, a fight log), adventure-era save
     fixtures for zones 1–2 and a perf baseline for the view
-  - Done (2026-12-15): the engine for the playtest round 1 answers
-    (0006 §14): prepare and recover phases replace travel (a death
-    recovers too), no pause between fights, live fight state for a
-    blow-by-blow view with no run total, enemies met as their fights
-    start (save format 2.3). The view rebuild is next
-  - Next: the view rebuild (three panes, carousels, blow by blow), then
-    the operator's playtest of zones 1–2 on the Pages preview
+  - Done (2026-12-15): the operator's playtest round 1 (0006 §14):
+    prepare and recover phases replace travel (a won run recovers, a
+    death returns to idle at once), no pause between fights, a
+    blow-by-blow view with both HP bars and no run total, three panes
+    with zone and area carousels, and no spoilers (enemies met are
+    saved, format 2.3). Scaling rounds 4–5 checked the pacing and the
+    hits-to-kill curve
+  - Next, in order (operator, 2026-12-15): merge PR #71; clean up the
+    rest of adventure; UI polish to the operator's eye; then gear
+- [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),
+      Draft): zone 2 can't be won without most of zone 1's set, partly
+      levelled (scaling draft round 5)
 - [ ] Bestiary tab and mastery (0007)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)
 - [x] Adventure nav colours while a run is going: a neutral dot while
       running, yellow after a death ([0003](decisions/0003-ui-cue-vocabulary.md))
+- [ ] Later: each enemy's own named attacks in the fight log (0006 §14)
 - [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest
       1's zones
 
