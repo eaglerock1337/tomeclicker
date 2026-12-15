@@ -3,13 +3,20 @@
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
-	import { NUMBER_NOTATIONS, SUFFIX_STYLES, type NumberNotation } from '#lib/utils/format.ts';
+	import { NUMBER_NOTATIONS, type NumberNotation } from '#lib/utils/format.ts';
 
 	/** 12,345,678 in each notation. Static, so the example can't lag the setting. */
 	const NOTATION_EXAMPLES: Record<NumberNotation, string> = {
 		suffix: '12.3M',
+		'suffix-long': '12.3 million',
 		scientific: '1.2e7',
 		engineering: '12.3e6'
+	};
+	const NOTATION_LABELS: Record<NumberNotation, string> = {
+		suffix: 'short suffix',
+		'suffix-long': 'long suffix',
+		scientific: 'scientific',
+		engineering: 'engineering'
 	};
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Switch from '#lib/components/Switch.svelte';
@@ -325,35 +332,13 @@
 								config.numberNotation = notation;
 								config = config; // Force Svelte reactivity
 							}}
-							aria-label="{notation} notation"
+							aria-label="{NOTATION_LABELS[notation]} notation"
 						>
-							<span>{notation}</span>
+							<span>{NOTATION_LABELS[notation]}</span>
 							<span>{NOTATION_EXAMPLES[notation]}</span>
 						</button>
 					{/each}
 				</div>
-
-				{#if config.numberNotation === 'suffix'}
-					<!-- Suffix wording only exists in suffix notation. Where the long form is too
-					     wide (the header on a phone) the game shows the short one regardless. -->
-					<div class="mode-selector notation-selector" style="margin-top: 0.5rem;">
-						{#each SUFFIX_STYLES as style (style)}
-							<button
-								class="mode-btn notation-btn"
-								class:active={config.suffixStyle === style}
-								aria-pressed={config.suffixStyle === style}
-								onclick={() => {
-									config.suffixStyle = style;
-									config = config; // Force Svelte reactivity
-								}}
-								aria-label="{style} suffixes"
-							>
-								<span>{style}</span>
-								<span>{style === 'short' ? '33.751 B' : '33.751 billion'}</span>
-							</button>
-						{/each}
-					</div>
-				{/if}
 
 				<h2 style="margin-top: 1.5rem;">tips</h2>
 				<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>

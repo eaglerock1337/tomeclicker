@@ -839,6 +839,14 @@ Answers to [design/drafts/adventure-scaling-round-6.md](../drafts/adventure-scal
     idle slot, once multitasking is unlocked).
 - **The first-death journal entry sits early in chapter 2**, right
   after adventure unlocks: losing is expected early.
+- **UI follow-ups**: the Library stays blocked while a run is out, for
+  now. On narrow screens the fight comes first, the fight log below it
+  and the zone and area pickers last; wide screens keep zones left and
+  the log right. Number notation becomes one list of four: short
+  suffix, long suffix, scientific, engineering.
+- **Tabled: randomness in combat stats.** Some spread in attack and
+  defense per blow or per fight would make fights more varied, but it
+  makes win chances harder to predict. Revisit later.
 
 ## Open questions
 

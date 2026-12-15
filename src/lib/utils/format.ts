@@ -5,29 +5,23 @@
 /**
  * How large numbers are written (ROADMAP §4). A display preference: it lives in
  * the config, not the save, and the root page pushes it here on load and change.
- * - suffix: 1.2K, 3.4M (and comma-separated exact counts)
+ * - suffix: short suffixes, 1.2K, 3.4M (and comma-separated exact counts)
+ * - suffix-long: as suffix, but condensed numbers spell it out (33.751 billion);
+ *   everywhere else (formatCompact, formatNumber) it reads like suffix
  * - scientific: 1.2e6, any exponent
  * - engineering: 1.2e6, 12.3e3; exponents in steps of 3, like the suffixes
  */
-export type NumberNotation = 'suffix' | 'scientific' | 'engineering';
+export type NumberNotation = 'suffix' | 'suffix-long' | 'scientific' | 'engineering';
 
-export const NUMBER_NOTATIONS: readonly NumberNotation[] = ['suffix', 'scientific', 'engineering'];
+export const NUMBER_NOTATIONS: readonly NumberNotation[] = [
+	'suffix',
+	'suffix-long',
+	'scientific',
+	'engineering'
+];
 
 export function isNumberNotation(value: unknown): value is NumberNotation {
 	return typeof value === 'string' && (NUMBER_NOTATIONS as readonly string[]).includes(value);
-}
-
-/**
- * Suffix notation's wording: short (33.751 B) or long (33.751 billion). Only
- * suffix notation has suffixes, so it changes nothing in the other two. Same
- * kind of display preference as the notation: config, not save.
- */
-export type SuffixStyle = 'short' | 'long';
-
-export const SUFFIX_STYLES: readonly SuffixStyle[] = ['short', 'long'];
-
-export function isSuffixStyle(value: unknown): value is SuffixStyle {
-	return typeof value === 'string' && (SUFFIX_STYLES as readonly string[]).includes(value);
 }
 
 // Module state rather than a parameter on every call: the formatters are used
@@ -42,14 +36,8 @@ export function getNumberNotation(): NumberNotation {
 	return notation;
 }
 
-let suffixStyle: SuffixStyle = 'short';
-
-export function setSuffixStyle(value: SuffixStyle): void {
-	suffixStyle = value;
-}
-
-export function getSuffixStyle(): SuffixStyle {
-	return suffixStyle;
+function isSuffixFamily(value: NumberNotation): boolean {
+	return value === 'suffix' || value === 'suffix-long';
 }
 
 /**
@@ -86,7 +74,7 @@ function formatExponential(value: number, decimals: number, step: 1 | 3): string
  */
 export function formatNumber(value: number): string {
 	const floored = Math.floor(value);
-	if (notation !== 'suffix' && Math.abs(floored) >= EXACT_DIGITS_LIMIT) {
+	if (!isSuffixFamily(notation) && Math.abs(floored) >= EXACT_DIGITS_LIMIT) {
 		return formatExponential(floored, 2, notation === 'scientific' ? 1 : 3);
 	}
 	return floored.toLocaleString();
@@ -101,7 +89,7 @@ export function formatNumber(value: number): string {
 export function formatCompact(value: number, decimals: number = 1): string {
 	if (value < 1000) return Math.floor(value).toString();
 
-	if (notation !== 'suffix') {
+	if (!isSuffixFamily(notation)) {
 		return formatExponential(value, decimals, notation === 'scientific' ? 1 : 3);
 	}
 
@@ -141,13 +129,13 @@ export const CONDENSED_DECIMALS = 3;
 
 /**
  * Condenses a number to a fixed 3 decimals in the chosen notation: "33.751 B",
- * or "33.751 billion" when the suffix style is long and `forceShort` is off
+ * or "33.751 billion" when the notation is suffix-long and `forceShort` is off
  * (callers pass it where the long form is too wide). Under 1000 it is the
  * plain integer. Past decillion, suffix notation falls back to e-notation.
  */
 export function formatCondensed(value: number, forceShort: boolean = false): string {
 	if (value < 1000) return Math.floor(value).toString();
-	if (notation !== 'suffix') {
+	if (!isSuffixFamily(notation)) {
 		return formatExponential(value, CONDENSED_DECIMALS, notation === 'scientific' ? 1 : 3);
 	}
 
@@ -162,7 +150,7 @@ export function formatCondensed(value: number, forceShort: boolean = false): str
 	}
 
 	if (tier >= SHORT_SUFFIXES.length) return `${text}e${tier * 3}`;
-	const long = suffixStyle === 'long' && !forceShort;
+	const long = notation === 'suffix-long' && !forceShort;
 	return `${text} ${(long ? LONG_SUFFIXES : SHORT_SUFFIXES)[tier]}`;
 }
 
@@ -179,7 +167,7 @@ export const HEADER_CONDENSE_FROM = 1e9;
  */
 export function formatHeaderNumber(value: number, forceShort: boolean = false): string {
 	const floored = Math.floor(value);
-	const from = notation === 'suffix' ? HEADER_CONDENSE_FROM : EXACT_DIGITS_LIMIT;
+	const from = isSuffixFamily(notation) ? HEADER_CONDENSE_FROM : EXACT_DIGITS_LIMIT;
 	return floored >= from ? formatCondensed(floored, forceShort) : formatNumber(floored);
 }
 

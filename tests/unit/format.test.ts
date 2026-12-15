@@ -8,9 +8,6 @@ import {
 	formatMultiplier,
 	formatUpgradeEffect,
 	setNumberNotation,
-	setSuffixStyle,
-	getSuffixStyle,
-	isSuffixStyle,
 	formatCondensed,
 	formatHeaderNumber,
 	HEADER_CONDENSE_FROM,
@@ -618,13 +615,19 @@ describe('number notation', () => {
 describe('condensed numbers (3 decimals, short and long)', () => {
 	afterEach(() => {
 		setNumberNotation('suffix');
-		setSuffixStyle('short');
 	});
 
-	it('defaults to the short style and validates values', () => {
-		expect(getSuffixStyle()).toBe('short');
-		expect(isSuffixStyle('long')).toBe(true);
-		expect(isSuffixStyle('verbose')).toBe(false);
+	it('validates the four notations', () => {
+		expect(isNumberNotation('suffix-long')).toBe(true);
+		expect(isNumberNotation('long')).toBe(false);
+	});
+
+	it('long suffix reads like short in formatCompact and formatNumber', () => {
+		setNumberNotation('suffix-long');
+		expect(formatCompact(12_345_678)).toBe('12.3M');
+		expect(formatNumber(12_345_678)).toBe(formatNumber(12_345_678));
+		setNumberNotation('suffix');
+		expect(formatNumber(12_345_678)).toBe(formatNumber(12_345_678));
 	});
 
 	it('writes short suffixes with 3 decimals', () => {
@@ -638,7 +641,7 @@ describe('condensed numbers (3 decimals, short and long)', () => {
 	});
 
 	it('writes long names, and forceShort overrides them', () => {
-		setSuffixStyle('long');
+		setNumberNotation('suffix-long');
 		expect(formatCondensed(33_751_000_000)).toBe('33.751 billion');
 		expect(formatCondensed(2_000)).toBe('2.000 thousand');
 		expect(formatCondensed(33_751_000_000, true)).toBe('33.751 B');
@@ -646,16 +649,16 @@ describe('condensed numbers (3 decimals, short and long)', () => {
 
 	it('carries rounding into the next tier', () => {
 		expect(formatCondensed(999.9996e9)).toBe('1.000 T');
-		setSuffixStyle('long');
+		setNumberNotation('suffix-long');
 		expect(formatCondensed(999.9996e9)).toBe('1.000 trillion');
 	});
 
 	it('names every tier up to decillion, then falls back to e-notation', () => {
-		setSuffixStyle('long');
+		setNumberNotation('suffix-long');
 		expect(formatCondensed(1e33)).toBe('1.000 decillion');
 		expect(formatCondensed(1e30)).toBe('1.000 nonillion');
 		expect(formatCondensed(1.5e36)).toBe('1.500e36');
-		setSuffixStyle('short');
+		setNumberNotation('suffix');
 		expect(formatCondensed(1e33)).toBe('1.000 Dc');
 		expect(formatCondensed(1.5e36)).toBe('1.500e36');
 	});
@@ -675,7 +678,7 @@ describe('condensed numbers (3 decimals, short and long)', () => {
 		});
 
 		it('honours the long style except where short is forced', () => {
-			setSuffixStyle('long');
+			setNumberNotation('suffix-long');
 			expect(formatHeaderNumber(42_800_000_000_000)).toBe('42.800 trillion');
 			expect(formatHeaderNumber(42_800_000_000_000, true)).toBe('42.800 T');
 		});

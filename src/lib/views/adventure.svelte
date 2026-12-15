@@ -935,14 +935,14 @@
 		font-size: 0.75rem;
 	}
 
-	/* Narrow: the log is a panel that opens under the pickers */
-	.adventure .pickers {
+	/* Narrow: the fight on top, the log panel under it, the pickers last */
+	.adventure .stage {
 		order: 1;
 	}
 	.adventure .log {
 		order: 2;
 	}
-	.adventure .stage {
+	.adventure .pickers {
 		order: 3;
 	}
 

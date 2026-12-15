@@ -422,7 +422,6 @@ describe('Config', () => {
 					tapToBuy: false,
 					showOwned: false,
 					numberNotation: 'suffix',
-					suffixStyle: 'short',
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -450,7 +449,6 @@ describe('Config', () => {
 						tapToBuy: false,
 						showOwned: false,
 						numberNotation: 'suffix',
-						suffixStyle: 'short',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -472,7 +470,6 @@ describe('Config', () => {
 						tapToBuy: false,
 						showOwned: false,
 						numberNotation: 'suffix',
-						suffixStyle: 'short',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -780,39 +777,43 @@ describe('Config', () => {
 		});
 	});
 
-	describe('suffixStyle', () => {
-		it('defaults to short, the look every existing player has', () => {
-			expect(new Config().suffixStyle).toBe('short');
-		});
-
+	describe('long suffix notation', () => {
 		it('round-trips through localStorage', () => {
 			const config = new Config();
-			config.suffixStyle = 'long';
+			config.numberNotation = 'suffix-long';
 			config.saveToLocalStorage();
 			const loaded = new Config();
 			expect(loaded.loadFromLocalStorage()).toBe(true);
-			expect(loaded.suffixStyle).toBe('long');
+			expect(loaded.numberNotation).toBe('suffix-long');
 		});
 
-		it('keeps short when loading a config stored before the field existed', () => {
+		it('maps the dfb9fe2 shape (suffix + suffixStyle long) to suffix-long', () => {
 			localStorageMock['tomeclicker_config'] = JSON.stringify({
-				theme: 'prussian-blue',
-				numberNotation: 'engineering'
+				numberNotation: 'suffix',
+				suffixStyle: 'long'
 			});
 			const loaded = new Config();
-			expect(loaded.loadFromLocalStorage()).toBe(true);
-			expect(loaded.suffixStyle).toBe('short');
-			expect(loaded.numberNotation).toBe('engineering');
+			loaded.loadFromLocalStorage();
+			expect(loaded.numberNotation).toBe('suffix-long');
 		});
 
-		it('ignores an unknown stored value and resets to short', () => {
-			localStorageMock['tomeclicker_config'] = JSON.stringify({ suffixStyle: 'verbose' });
+		it('ignores a stale suffixStyle on other notations and never writes it', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				numberNotation: 'engineering',
+				suffixStyle: 'long'
+			});
 			const loaded = new Config();
 			loaded.loadFromLocalStorage();
-			expect(loaded.suffixStyle).toBe('short');
-			loaded.suffixStyle = 'long';
-			loaded.resetToDefaults();
-			expect(loaded.suffixStyle).toBe('short');
+			expect(loaded.numberNotation).toBe('engineering');
+			loaded.saveToLocalStorage();
+			expect(localStorageMock['tomeclicker_config']).not.toContain('suffixStyle');
+		});
+
+		it('keeps plain suffix as short', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({ numberNotation: 'suffix' });
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.numberNotation).toBe('suffix');
 		});
 	});
 

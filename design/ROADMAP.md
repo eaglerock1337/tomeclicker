@@ -178,6 +178,8 @@ Next:
 - [x] Adventure nav colours while a run is going: a neutral dot while
       running, yellow after a death ([0003](decisions/0003-ui-cue-vocabulary.md))
 - [ ] Later: each enemy's own named attacks in the fight log (0006 §14)
+- [ ] Later: some randomness in attack and defense, if win chances can
+      still be predicted (0006 §16, tabled)
 - [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest
       1's zones
 
