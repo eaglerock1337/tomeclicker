@@ -102,23 +102,42 @@ describe('run time (0006 §11, §14)', () => {
 		expect(() => meanEnemySpeed([{ value: { speed: 2 }, weight: 0 }])).toThrow(RangeError);
 	});
 
-	it('a run is prepare + rounds × secondsPerRound + recover', () => {
+	it('a won run is prepare + rounds × secondsPerRound + recover', () => {
 		const speeds = { player: 5, enemyMean: 4 };
-		const s = runSeconds({ rounds: 30 }, speeds, time);
+		const s = runSeconds({ rounds: 30, won: true }, speeds, time);
 		expect(s).toBeCloseTo(
 			prepareSeconds(speeds, time) + 30 * time.secondsPerRound + recoverSeconds(speeds, time),
 			10
 		);
 		// The upgrade seam removes the phases
-		expect(runSeconds({ rounds: 30 }, speeds, time, 0)).toBeCloseTo(30 * time.secondsPerRound, 10);
+		expect(runSeconds({ rounds: 30, won: true }, speeds, time, 0)).toBeCloseTo(
+			30 * time.secondsPerRound,
+			10
+		);
+	});
+
+	it('a death skips recover: prepare + rounds only (§14)', () => {
+		const speeds = { player: 5, enemyMean: 4 };
+		expect(runSeconds({ rounds: 30, won: false }, speeds, time)).toBeCloseTo(
+			prepareSeconds(speeds, time) + 30 * time.secondsPerRound,
+			10
+		);
 	});
 
 	it('mean time is linear in the mean rounds, and runs/hour is its inverse', () => {
 		const speeds = { player: 5, enemyMean: 4 };
-		const t = runTimeFromEstimate({ meanRounds: 20 }, speeds, time);
-		const expected = runSeconds({ rounds: 20 }, speeds, time);
+		const t = runTimeFromEstimate({ meanRounds: 20, winRate: 1 }, speeds, time);
+		const expected = runSeconds({ rounds: 20, won: true }, speeds, time);
 		expect(t.meanSeconds).toBeCloseTo(expected, 10);
 		expect(t.runsPerHour).toBeCloseTo(3600 / expected, 10);
+	});
+
+	it('mean time counts recover only for the share of runs won', () => {
+		const speeds = { player: 5, enemyMean: 4 };
+		const none = runTimeFromEstimate({ meanRounds: 20, winRate: 0 }, speeds, time).meanSeconds;
+		const half = runTimeFromEstimate({ meanRounds: 20, winRate: 0.5 }, speeds, time).meanSeconds;
+		expect(none).toBeCloseTo(runSeconds({ rounds: 20, won: false }, speeds, time), 10);
+		expect(half - none).toBeCloseTo(0.5 * recoverSeconds(speeds, time), 10);
 	});
 });
 

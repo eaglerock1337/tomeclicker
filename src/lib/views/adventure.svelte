@@ -74,9 +74,6 @@
 	const area = $derived(openAreas[areaIndex]);
 	const isRunning = $derived(!!area && status?.area.key === area.key);
 
-	// The log's fights belong to the run (or the one that just ended): its zone names the enemies
-	const logZone = $derived(status?.area.zoneId ?? selected?.split('/')[0] ?? area?.zoneId ?? '');
-
 	// What opens the next area, phrased without naming it (0006 §14)
 	const nextHint = $derived.by(() => {
 		if (!area || !zone) return null;
@@ -121,6 +118,14 @@
 
 	function outcome(winner: 'player' | 'enemy' | 'none'): string {
 		return winner === 'player' ? 'won' : winner === 'enemy' ? 'lost' : 'drawn';
+	}
+
+	// formatCompact floors under 1000, so a floor-damage hit of 0.4 would read "0":
+	// show one decimal under 10 (damage and HP can be fractional)
+	function fine(value: number): string {
+		return value < 10 && !Number.isInteger(value)
+			? (Math.floor(value * 10) / 10).toFixed(1)
+			: formatCompact(value, 0);
 	}
 
 	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
@@ -349,24 +354,18 @@
 					{:else}
 						<ul class="fights">
 							{#each log as fight (fight.index)}
-								{@const name = game.adventure.getEnemyName(logZone, fight.enemy)}
+								{@const name = game.adventure.getEnemyName(fight.zoneId, fight.enemy)}
 								<li>
 									<details>
 										<summary>
 											#{fight.index + 1}
-											{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {formatCompact(
-												fight.hp,
-												0
-											)}
+											{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {fine(fight.hp)}
 										</summary>
 										<ol class="rounds">
 											{#each fight.log as entry, n (n)}
 												<li>
 													round {entry.round}: {entry.actor === 'player' ? 'you' : name} hit for
-													{formatCompact(entry.damage, 1)}, target at {formatCompact(
-														entry.targetHp,
-														1
-													)}.
+													{fine(entry.damage)}, target at {fine(entry.targetHp)}.
 												</li>
 											{/each}
 										</ol>
@@ -418,7 +417,7 @@
 									<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
 								</div>
 								<span class="bar-value">
-									{formatCompact(status.hp, 0)} / {formatCompact(status.maxHp, 0)}
+									{fine(status.hp)} / {formatCompact(status.maxHp, 0)}
 								</span>
 							</div>
 							<div class="side">
@@ -440,7 +439,7 @@
 								</div>
 								<span class="bar-value">
 									{#if status.enemy}
-										{formatCompact(status.enemyHp, 0)} / {formatCompact(status.enemyMaxHp, 0)}
+										{fine(status.enemyHp)} / {formatCompact(status.enemyMaxHp, 0)}
 									{:else}
 										&nbsp;
 									{/if}
@@ -452,10 +451,7 @@
 							<ol class="hits" aria-label="blows this fight">
 								{#each [...status.hits].reverse() as hit, n (n)}
 									<li class:foe-hit={hit.actor !== 'player'}>
-										{hit.actor === 'player' ? 'you' : enemyName} hit for {formatCompact(
-											hit.damage,
-											1
-										)}.
+										{hit.actor === 'player' ? 'you' : enemyName} hit for {fine(hit.damage)}.
 									</li>
 								{/each}
 							</ol>

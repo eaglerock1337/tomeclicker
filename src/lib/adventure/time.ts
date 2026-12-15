@@ -2,8 +2,8 @@
  * Adventure run time (design 0006 §11, §14).
  *
  * Pure: a run's game-time length is a prepare phase, the fights themselves
- * (attack, attack speed and enemy HP set the round count) and a recover
- * phase. Speed shortens both phases somewhat. Constants come from
+ * (attack, attack speed and enemy HP set the round count) and, after a won
+ * run only, a recover phase (a death goes straight back to idle, §14). Speed shortens both phases somewhat. Constants come from
  * adventure.yaml's `time:` block (all placeholders for the scaling pass).
  */
 
@@ -58,7 +58,7 @@ export function prepareSeconds(speeds: TravelSpeeds, time: TimeConstants, multip
 	return phaseSeconds(time.prepare.baseSeconds, speeds, time, multiplier);
 }
 
-/** The recover phase after a run's last fight, won or lost. */
+/** The recover phase after a won run's last fight (a death skips it). */
 export function recoverSeconds(speeds: TravelSpeeds, time: TimeConstants, multiplier = 1): number {
 	return phaseSeconds(time.recover.baseSeconds, speeds, time, multiplier);
 }
@@ -67,9 +67,11 @@ export function recoverSeconds(speeds: TravelSpeeds, time: TimeConstants, multip
 export interface RunShape {
 	/** Combat rounds over the whole run, the fatal fight included */
 	rounds: number;
+	/** A won run recovers; a death ends with its fatal fight */
+	won: boolean;
 }
 
-/** Seconds of game time for one run: prepare, the fights and recover (a death recovers too). */
+/** Seconds of game time for one run: prepare, the fights and, if won, recover. */
 export function runSeconds(
 	run: RunShape,
 	speeds: TravelSpeeds,
@@ -79,7 +81,7 @@ export function runSeconds(
 	return (
 		prepareSeconds(speeds, time, phaseMultiplier) +
 		run.rounds * time.secondsPerRound +
-		recoverSeconds(speeds, time, phaseMultiplier)
+		(run.won ? recoverSeconds(speeds, time, phaseMultiplier) : 0)
 	);
 }
 
@@ -91,15 +93,18 @@ export interface RunTime {
 }
 
 /**
- * Mean run time from a Monte Carlo estimate. Run time is linear in rounds, so
- * the mean rounds give the exact mean.
+ * Mean run time from a Monte Carlo estimate. Run time is linear in rounds and
+ * in whether the run was won (only a win recovers), so the mean rounds and the
+ * win rate give the exact mean.
  */
 export function runTimeFromEstimate(
-	estimate: Pick<RunEstimate, 'meanRounds'>,
+	estimate: Pick<RunEstimate, 'meanRounds' | 'winRate'>,
 	speeds: TravelSpeeds,
 	time: TimeConstants
 ): RunTime {
-	const meanSeconds = runSeconds({ rounds: estimate.meanRounds }, speeds, time);
+	const meanSeconds =
+		runSeconds({ rounds: estimate.meanRounds, won: false }, speeds, time) +
+		estimate.winRate * recoverSeconds(speeds, time);
 	// A zero-length run (no phases, no rounds) would mean infinite runs per hour
 	return { meanSeconds, runsPerHour: meanSeconds > 0 ? SECONDS_PER_HOUR / meanSeconds : 0 };
 }
