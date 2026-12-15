@@ -337,6 +337,10 @@
 						</button>
 					</div>
 
+					{#if area.description}
+						<p class="area-description">{area.description}</p>
+					{/if}
+
 					<div class="area-card">
 						<p class="area-stats">
 							wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
@@ -757,7 +761,8 @@
 		overflow-wrap: anywhere;
 	}
 
-	.zone-description {
+	.zone-description,
+	.area-description {
 		margin: 0;
 		padding: 0.5rem 0.75rem;
 		min-height: 4.5em;
