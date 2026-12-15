@@ -207,6 +207,13 @@ needed.
   (stalled) instead of green. The green Settings badge shows where to act.
   On the Adventure page the "Define your identity" requirement has a yellow
   border and a red ✗ until a name is set.
+- **Adventure runs: a calm dot, and yellow after a death** (2026-12-14,
+  delegated to the UI lead): while a run is going, the Adventure icon gets a
+  small neutral dot (`--text`, no colour, no pulse): it is in progress, not
+  something to act on, so green would overload "you can act now". After a
+  death the idle slot is empty and the player has to pick again, which is
+  stalled progress, so the icon is yellow until a run or a Library action
+  starts. Derived by `Game.adventureNavState()`.
 - **Status colours stay on the current page** (operator, 2026-12-13):
   green and yellow icons and the badges no longer disappear when you open
   that page, since the state is still true. Only the next-goal ring turns

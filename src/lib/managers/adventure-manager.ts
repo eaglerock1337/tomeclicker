@@ -151,6 +151,28 @@ export class AdventureManager {
 		return this.byKey.get(key);
 	}
 
+	/** The zones in order, each with its name and areas, for the area list */
+	getZones(): { id: string; name: string; areas: Area[] }[] {
+		return this.world.zones.map((zone, i) => ({
+			id: zone.id,
+			name: zone.name,
+			areas: this.areas.filter((a) => a.zoneIndex === i)
+		}));
+	}
+
+	/**
+	 * What opens a locked area: wins of the area before it, or one win of the
+	 * previous zone's boss area for a zone's first. Null for the first area
+	 * of the world and for unknown keys.
+	 */
+	getUnlockRequirement(key: string): { previous: Area; wins: number } | null {
+		const area = this.byKey.get(key);
+		const index = area ? this.areas.indexOf(area) : -1;
+		if (!area || index <= 0) return null;
+		const wins = area.areaIndex === 0 ? 1 : this.world.rules.areaUnlockCompletions;
+		return { previous: this.areas[index - 1], wins };
+	}
+
 	getCompletions(key: string): number {
 		return this.state.areaCompletions[key] ?? 0;
 	}
@@ -177,9 +199,8 @@ export class AdventureManager {
 		if (!area) return false;
 		const index = this.areas.indexOf(area);
 		if (index === 0) return true;
-		const previous = this.areas[index - 1];
-		const needed = area.areaIndex === 0 ? 1 : this.world.rules.areaUnlockCompletions;
-		return this.getCompletions(previous.key) >= needed;
+		const req = this.getUnlockRequirement(key)!;
+		return this.getCompletions(req.previous.key) >= req.wins;
 	}
 
 	/** Character EXP to set out for this area now (0006 §8b) */

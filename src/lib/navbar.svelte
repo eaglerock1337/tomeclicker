@@ -82,6 +82,9 @@
 			!game.adventureModeUnlocked
 	);
 
+	// A run going is calm, no colour; a death leaves the idle slot empty: yellow (0003)
+	const adventureNav = $derived(game.adventureNavState());
+
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
 	// The current page as a primitive, so the effects below re-run only when it changes
@@ -130,13 +133,14 @@
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: hasAvailableUpgrades ? 'green' : undefined,
 		library: hasBlockedStudying ? 'yellow' : nudgeStatTraining ? 'green' : undefined,
-		adventure: isAdventureWaitingOnName
-			? 'yellow'
-			: isAdventureReadyToProgress
-				? 'green'
-				: nextGoal === 'adventure' && currentMenu !== 'adventure'
-					? 'accent'
-					: undefined,
+		adventure:
+			isAdventureWaitingOnName || adventureNav === 'stalled'
+				? 'yellow'
+				: isAdventureReadyToProgress
+					? 'green'
+					: nextGoal === 'adventure' && currentMenu !== 'adventure'
+						? 'accent'
+						: undefined,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
@@ -288,9 +292,12 @@
 					>
 						<p
 							class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName}
-							class:yellow={isAdventureWaitingOnName}
+							class:yellow={isAdventureWaitingOnName || adventureNav === 'stalled'}
 						>
 							<Compass size={24} />
+							{#if adventureNav === 'running'}
+								<span class="run-dot" aria-label="adventure run in progress"></span>
+							{/if}
 						</p>
 					</button>
 				{/if}
@@ -578,6 +585,18 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		border: 2px solid var(--bg);
+	}
+
+	/* A run in progress: a calm neutral dot, no colour cue (0003) */
+	.run-dot {
+		position: absolute;
+		top: -4px;
+		right: -4px;
+		width: 10px;
+		height: 10px;
+		background-color: var(--text);
+		border-radius: 50%;
 		border: 2px solid var(--bg);
 	}
 

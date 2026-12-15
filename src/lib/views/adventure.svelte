@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatCompact } from '#lib/utils/format.ts';
+	import { formatCompact, formatDuration, formatPercent } from '#lib/utils/format.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
 	interface Props {
@@ -23,6 +23,30 @@
 	let showIdentityRequirement = $derived(
 		game.adventureUnlockAttempted && !game.adventureModeUnlocked
 	);
+
+	// Read through `game` every tick (0011 §2): the manager returns fresh objects or
+	// memoized values, so these re-run with the tick signal
+	const zones = $derived(game.adventure.getZones());
+	const status = $derived(game.adventure.getRunStatus());
+	const selected = $derived(game.adventure.getSelectedArea());
+	const ap = $derived(game.adventure.getAp());
+	const stop = $derived(game.adventureStop);
+	const log = $derived([...game.adventure.getRunLog()].reverse());
+
+	let logOpen = $state(false);
+
+	function start(key: string) {
+		if (game.startAdventure(key)) game = game;
+	}
+
+	function stopRun() {
+		game.stopAdventure();
+		game = game;
+	}
+
+	function percent(value: number): number {
+		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
+	}
 
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
@@ -159,45 +183,165 @@
 			</div>
 		</div>
 	{:else}
-		<!-- Unlocked State -->
-		<div class="unlocked-content">
-			<h2>tomeclicker demo complete!</h2>
-			<div class="demo-message">
-				<p>you're finally ready for adventure, but unfortunately, the developer isn't.</p>
-
-				<div class="demo-stats">
-					<p>your journey so far:</p>
-					<ul>
-						<li>level {game.level} adventurer</li>
-						<li>{formatCompact(game.lifetimeExp, 1)} lifetime EXP earned</li>
-						<li>
-							{Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total upgrades
-						</li>
-						<li>
-							{game.stats.strength +
-								game.stats.agility +
-								game.stats.willpower +
-								game.stats.endurance} total RPG levels
-						</li>
-					</ul>
-				</div>
-
-				<p class="thank-you">
-					thank you for playing! keep an eye on
-					<a href="https://github.com/eaglerock1337/tomeclicker" target="_blank">github</a>
-					for updates.
+		<div class="adventure">
+			{#if stop}
+				<p class="stop-note" class:death={stop === 'death'} role="status">
+					{#if stop === 'death'}
+						the run ended in a death. nothing is running now, so pick an area to go again.
+					{:else}
+						you couldn't pay the next entry, so research took over.
+					{/if}
 				</p>
+			{/if}
 
-				<div class="coming-up">
-					<p>coming up next:</p>
-					<ul>
-						<li>idle combat and adventure zones</li>
-						<li>adventure points and treasures</li>
-						<li>equipment and gear system</li>
-						<li>the mystery of the tomes is still out there...</li>
+			{#if status}
+				<section class="run" aria-label="run in progress">
+					<h2>{status.area.name}</h2>
+					<p class="run-line">
+						fight {Math.min(status.fightsDone + 1, status.fights)} of {status.fights}:
+						{#if status.travelling}
+							travelling
+						{:else}
+							{status.enemy.name}
+						{/if}
+					</p>
+					<div class="bar-row">
+						<span class="bar-label">hp</span>
+						<div
+							class="bar hp"
+							role="progressbar"
+							aria-label="hp"
+							aria-valuemin="0"
+							aria-valuemax={status.maxHp}
+							aria-valuenow={status.hp}
+						>
+							<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
+						</div>
+						<span class="bar-value">
+							{formatCompact(status.hp, 0)} / {formatCompact(status.maxHp, 0)}
+						</span>
+					</div>
+					<div class="bar-row">
+						<span class="bar-label">run</span>
+						<div
+							class="bar"
+							role="progressbar"
+							aria-label="run progress"
+							aria-valuemin="0"
+							aria-valuemax={status.totalSeconds}
+							aria-valuenow={status.elapsedSeconds}
+						>
+							<div
+								class="fill"
+								style:width="{percent(status.elapsedSeconds / status.totalSeconds)}%"
+							></div>
+						</div>
+						<span class="bar-value">
+							{formatDuration(Math.floor(status.elapsedSeconds))} / {formatDuration(
+								Math.ceil(status.totalSeconds)
+							)}
+						</span>
+					</div>
+					<p class="run-line">unspent AP: {formatCompact(ap, 0)}</p>
+					<button class="stop-button" onclick={stopRun}>stop run</button>
+					<p class="hint">stopping abandons the entry cost.</p>
+				</section>
+			{:else}
+				<p class="run-line">no run going. unspent AP: {formatCompact(ap, 0)}</p>
+			{/if}
+
+			{#each zones as zone (zone.id)}
+				<section class="zone">
+					<h3>{zone.name}</h3>
+					<ul class="areas">
+						{#each zone.areas as area (area.key)}
+							{@const open = game.adventure.isUnlocked(area.key)}
+							{@const requirement = game.adventure.getUnlockRequirement(area.key)}
+							{@const isRunning = status?.area.key === area.key}
+							<li
+								class="area"
+								class:locked={!open}
+								class:current={isRunning || (!status && selected === area.key)}
+							>
+								<div class="area-main">
+									<span class="area-name">
+										{area.name}
+										{#if area.boss}<span class="tag">boss</span>{/if}
+										{#if isRunning}<span class="tag now">running</span>{/if}
+									</span>
+									{#if open}
+										<span class="area-stats">
+											wins {game.adventure.getCompletions(area.key)} · cost {formatCompact(
+												game.adventure.getEntryCost(area.key),
+												1
+											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
+										</span>
+									{:else if requirement}
+										<span class="area-stats">
+											{#if area.areaIndex === 0}
+												beat the boss of {zones[area.zoneIndex - 1]?.name ?? 'the previous zone'} once
+												to open.
+											{:else}
+												win {requirement.wins} runs of {requirement.previous.name} to open ({game.adventure.getCompletions(
+													requirement.previous.key
+												)} / {requirement.wins}).
+											{/if}
+										</span>
+									{/if}
+								</div>
+								<button
+									class="start-button"
+									disabled={!game.canStartAdventure(area.key)}
+									onclick={() => start(area.key)}
+								>
+									{isRunning ? 'restart' : 'start'}
+								</button>
+							</li>
+						{/each}
 					</ul>
-				</div>
-			</div>
+				</section>
+			{/each}
+
+			<section class="log">
+				<button class="log-toggle" aria-expanded={logOpen} onclick={() => (logOpen = !logOpen)}>
+					{logOpen ? 'hide' : 'show'} fight log ({log.length})
+				</button>
+				{#if logOpen}
+					{#if log.length === 0}
+						<p class="hint">no fights yet.</p>
+					{:else}
+						<ul class="fights">
+							{#each log as fight (fight.index)}
+								<li>
+									<details>
+										<summary>
+											#{fight.index + 1}
+											{fight.enemy.name}:
+											{fight.winner === 'player'
+												? 'won'
+												: fight.winner === 'enemy'
+													? 'lost'
+													: 'drawn'},
+											{fight.rounds} rounds, hp {formatCompact(fight.hp, 0)}
+										</summary>
+										<ol class="rounds">
+											{#each fight.log as entry, n (n)}
+												<li>
+													round {entry.round}: {entry.actor === 'player' ? 'you' : 'enemy'} hit for
+													{formatCompact(entry.damage, 1)}, target at {formatCompact(
+														entry.targetHp,
+														1
+													)}.
+												</li>
+											{/each}
+										</ol>
+									</details>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				{/if}
+			</section>
 		</div>
 	{/if}
 </ViewLayout>
@@ -352,62 +496,194 @@
 	}
 
 	/* Unlocked State Styles */
-	.unlocked-content {
-		background: var(--alt-bg);
-		border: 2px solid var(--green);
-		border-radius: 8px;
-		padding: 2rem;
-		text-align: center;
-	}
-
-	.demo-message {
+	.adventure {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
 		color: var(--text);
 		font-family: Lato, sans-serif;
 	}
 
-	.demo-message p {
-		line-height: 1.6;
-		margin-bottom: 1rem;
+	.adventure h2,
+	.adventure h3 {
+		margin: 0 0 0.5rem;
 	}
 
-	.demo-stats,
-	.coming-up {
+	.run,
+	.zone,
+	.log {
+		background: var(--alt-bg);
+		border: 1px solid var(--text);
+		border-radius: 8px;
+		padding: 0.75rem;
+	}
+
+	.run {
+		border-color: var(--green);
+	}
+
+	.run-line {
+		margin: 0.25rem 0;
+		font-size: 0.9rem;
+	}
+
+	.hint {
+		margin: 0.25rem 0 0;
+		font-size: 0.8rem;
+		opacity: 0.8;
+	}
+
+	.stop-note {
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--text);
+		border-radius: 4px;
+		background: var(--alt-bg);
+		font-size: 0.9rem;
+	}
+
+	.stop-note.death {
+		border-color: var(--red);
+	}
+
+	.bar-row {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0.35rem 0;
+		font-size: 0.85rem;
+	}
+
+	.bar-value {
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 0.75rem;
+	}
+
+	.bar {
+		height: 0.75rem;
 		background: var(--bg);
 		border: 1px solid var(--text);
 		border-radius: 4px;
-		padding: 1.5rem;
-		margin: 1.5rem 0;
-		text-align: left;
+		overflow: hidden;
 	}
 
-	.demo-stats ul,
-	.coming-up ul {
-		margin: 1rem 0;
-		padding-left: 1.5rem;
+	.fill {
+		height: 100%;
+		background: var(--blue);
 	}
 
-	.demo-stats li,
-	.coming-up li {
-		margin-bottom: 0.5rem;
-		color: var(--text);
+	.bar.hp .fill {
+		background: var(--green);
 	}
 
-	.thank-you {
-		margin-top: 2rem;
-		font-size: 1.1rem;
+	button.stop-button,
+	button.start-button,
+	button.log-toggle {
+		min-height: 2.75rem;
+		padding: 0.4rem 1rem;
+		font-family: Lato, sans-serif;
+		font-size: 0.9rem;
 		font-weight: 700;
+		border-radius: 4px;
+		cursor: pointer;
+		border: 2px solid var(--text);
+		background: var(--bg);
 		color: var(--text);
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
 	}
 
-	.thank-you a {
-		color: var(--text);
-		text-decoration: none;
-		border-bottom: 1px solid var(--text);
-	}
-
-	.thank-you a:hover {
+	button.start-button:not(:disabled) {
+		border-color: var(--green);
 		color: var(--green);
-		border-bottom-color: var(--green);
+	}
+
+	button.start-button:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	.areas {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.area {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.5rem;
+		background: var(--bg);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+	}
+
+	.area.locked {
+		opacity: 0.55;
+		border-style: dashed;
+	}
+
+	.area.current {
+		border-color: var(--accent);
+	}
+
+	.area-main {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+
+	.area-name {
+		font-weight: 700;
+	}
+
+	.area-stats {
+		font-size: 0.8rem;
+	}
+
+	.tag {
+		margin-left: 0.35rem;
+		padding: 0 0.35rem;
+		border: 1px solid var(--text);
+		border-radius: 3px;
+		font-size: 0.7rem;
+		font-weight: 400;
+	}
+
+	.tag.now {
+		border-color: var(--green);
+		color: var(--green);
+	}
+
+	.fights,
+	.rounds {
+		margin: 0.5rem 0 0;
+		padding-left: 0;
+		list-style: none;
+		font-size: 0.85rem;
+	}
+
+	.fights > li {
+		padding: 0.25rem 0;
+		border-top: 1px solid var(--text);
+	}
+
+	summary {
+		cursor: pointer;
+		min-height: 1.75rem;
+	}
+
+	.rounds {
+		padding-left: 1rem;
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 0.75rem;
 	}
 
 	/* Mobile optimizations */
