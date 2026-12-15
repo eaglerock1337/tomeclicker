@@ -304,6 +304,11 @@
 					</button>
 				</div>
 
+				<!-- Only for an open zone: a closed one is "???" with no spoilers (0006 §14) -->
+				{#if zoneItem?.name && zone?.description}
+					<p class="zone-description">{zone.description}</p>
+				{/if}
+
 				{#if area}
 					<div class="carousel" aria-label="area">
 						<button
@@ -750,6 +755,17 @@
 		margin: 0.1rem 0 0;
 		font-size: 1.05rem;
 		overflow-wrap: anywhere;
+	}
+
+	.zone-description {
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		min-height: 4.5em;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		background: var(--bg);
+		border: 1px solid var(--text);
+		border-radius: 4px;
 	}
 
 	.area-card {

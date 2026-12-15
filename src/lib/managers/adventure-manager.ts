@@ -249,11 +249,12 @@ export class AdventureManager {
 		return this.byKey.get(key);
 	}
 
-	/** The zones in order, each with its name and areas, for the area list */
-	getZones(): { id: string; name: string; areas: Area[] }[] {
+	/** The zones in order, each with its name, description and areas, for the area list */
+	getZones(): { id: string; name: string; description?: string; areas: Area[] }[] {
 		return this.world.zones.map((zone, i) => ({
 			id: zone.id,
 			name: zone.name,
+			description: zone.description,
 			areas: this.areas.filter((a) => a.zoneIndex === i)
 		}));
 	}
