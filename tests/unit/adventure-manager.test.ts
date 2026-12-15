@@ -379,6 +379,9 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		const game = new GameBuilder().withLevel(5).withExp(1e15).build();
 		game.setStats({ ...game.stats, ...uniform(stat) });
 		game.adventureModeUnlocked = true;
+		// Runs draw their seeds from the game's RNG: Math.random by default, so a
+		// stats-5 death could come before any kill and pay no stat EXP (CI flake)
+		game.rng = createSeededRng(1);
 		return game;
 	}
 
