@@ -224,15 +224,15 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 		expect(manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(5, 9);
 	});
 
-	it('stop() while preparing abandons the run', () => {
-		const { manager, paid } = harness(uniform(60));
+	it('stop() while preparing does nothing: stop is for the fights only (operator, 2026-12-15)', () => {
+		const { manager } = harness(uniform(60));
 		manager.start(A1);
+		const before = manager.getRunStatus()!;
+		expect(before.phase).toBe('prepare');
 		manager.stop();
-		expect(manager.isRunning()).toBe(false);
-		expect(manager.getRunStatus()).toBeNull();
-		manager.advance(1000);
-		expect(paid.charExpIn).toBe(0);
-		expect(paid.stops).toEqual([]);
+		expect(manager.isRunning()).toBe(true);
+		expect(manager.getRunStatus()).toEqual(before);
+		expect(manager.serialize().run!.stoppedAt).toBeUndefined();
 	});
 });
 
@@ -400,15 +400,17 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.startAdventure(A1)).toBe(false);
 	});
 
-	it('takes the idle slot from the Library, and gives it back', () => {
+	it('takes the idle slot from the Library, which waits until the player is home', () => {
 		const game = ready();
 		game.startIdleAction('studying', 'study-research');
 		expect(game.studyingActions['study-research'].isActive).toBe(true);
 		expect(game.startAdventure(A1)).toBe(true);
 		expect(Object.values(game.studyingActions).some((a) => a.isActive)).toBe(false);
+		expect(game.isAdventuring()).toBe(true);
 
-		game.startIdleAction('studying', 'study-research');
-		expect(game.adventure.isRunning()).toBe(false);
+		expect(game.startIdleAction('studying', 'study-research')).toBe(false);
+		expect(game.adventure.isRunning()).toBe(true);
+		expect(game.studyingActions['study-research'].isActive).toBe(false);
 	});
 
 	it('charges the entry cost scaled by level and Discipline (0006 §8b, §12)', () => {

@@ -328,9 +328,9 @@ export class Game {
 	}
 
 	/**
-	 * Stops adventure runs (0006 §15). Mid-fight the player turns for home
-	 * and keeps what the run has paid so far; while preparing the run is
-	 * dropped with its entry cost. See AdventureManager.stop.
+	 * Stops adventure runs (0006 §15). Only mid-fight: the player turns for
+	 * home and keeps what the run has paid so far; in any other phase it does
+	 * nothing. See AdventureManager.stop.
 	 */
 	stopAdventure(): void {
 		this.adventureManager.stop();
@@ -981,6 +981,10 @@ export class Game {
 	 * @returns True if action started successfully
 	 */
 	startIdleAction(actionMap: 'studying' | 'meditation', actionId: string): boolean {
+		// A Library action waits until the player is home: it never drops a run
+		// (operator, 2026-12-15). A spare idle slot (multitasking) lifts this later.
+		if (actionMap === 'studying' && this.isAdventuring()) return false;
+
 		// For stat training, check and deduct character EXP cost upfront (v0.1.5+)
 		if (actionMap === 'studying') {
 			const trainingCost = this.idleActionManager.getStudyingCost(actionId);
@@ -993,7 +997,7 @@ export class Game {
 				// Attempt to start the action
 				const started = this.idleActionManager.startIdleAction(actionMap, actionId);
 				if (started) {
-					// The Library action takes the idle slot from adventure, on the spot
+					// The Library has the idle slot now: clear what the last run left
 					this.adventureManager.abandon();
 					// Deduct the character EXP cost
 					this.exp -= trainingCost;
@@ -1008,6 +1012,14 @@ export class Game {
 		const started = this.idleActionManager.startIdleAction(actionMap, actionId);
 		if (started && actionMap === 'studying') this.adventureManager.abandon();
 		return started;
+	}
+
+	/**
+	 * Whether a run holds the idle slot, in any phase (out, fighting, or on the
+	 * way home), so the Library can't take it (operator, 2026-12-15).
+	 */
+	isAdventuring(): boolean {
+		return this.adventureManager.isRunning();
 	}
 
 	/**

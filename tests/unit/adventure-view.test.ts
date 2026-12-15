@@ -70,7 +70,7 @@ describe('Adventure view', () => {
 		expect(container.querySelector('.slide-name')!.textContent).toBe(zoneTwo);
 	});
 
-	it('starts a run: prepare first with an unnamed enemy, both bars, and the entry-cost note', async () => {
+	it('starts a run: prepare first with an unnamed enemy, both bars, and no stop button', async () => {
 		const game = readyGame();
 		const { container } = render(AdventureHarness, { props: { game } });
 		await fireEvent.click(container.querySelector<HTMLButtonElement>('.start-button')!);
@@ -83,12 +83,11 @@ describe('Adventure view', () => {
 		expect(travel.getAttribute('role')).toBe('progressbar');
 		expect(travel.getAttribute('aria-valuenow')).toBe('0');
 		expect(run.textContent).toContain('fight 1 of 12');
-		expect(run.textContent).toContain('abandons the entry cost');
 		expect(run.querySelector('[aria-label="your hp"]')).not.toBeNull();
 		expect(run.querySelector('[aria-label="enemy hp"]')).not.toBeNull();
-		await fireEvent.click(container.querySelector<HTMLButtonElement>('.stop-button')!);
-		expect(game.adventure.isRunning()).toBe(false);
-		expect(container.querySelector('.run')).toBeNull();
+		// Stop is offered only mid-fight (operator, 2026-12-15)
+		expect(run.querySelector('.stop-button')).toBeNull();
+		expect(run.textContent).not.toContain('abandons the entry cost');
 	});
 
 	it('shows ??? for an enemy not met, then its name and the blows once fighting', async () => {
