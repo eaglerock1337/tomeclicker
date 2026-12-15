@@ -45,6 +45,8 @@ templates:
 zones:
   - id: zone-1
     name: the subway # (doc) 0005 §3
+    # Shown under the zone's name once it's open. Placeholder: the operator's to write
+    description: the tunnels under the city. a placeholder description, to be written.
     enemies:
       enemy-1: # draft e1, rho 1
         name: subway enemy 1
@@ -128,6 +130,8 @@ zones:
 
   - id: zone-2
     name: NJ Transit # (doc) 0005 §3
+    # Shown under the zone's name once it's open. Placeholder: the operator's to write
+    description: the trains out of the city. a placeholder description, to be written.
     enemies:
       enemy-1: # draft e1, rho 10
         name: transit enemy 1

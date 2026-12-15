@@ -39,6 +39,15 @@ describe('Adventure view', () => {
 		expect(container.textContent).toContain('win 10 runs here to find the next area');
 	});
 
+	it("shows an open zone's description, and none for a closed zone", async () => {
+		const game = readyGame();
+		const { container } = render(AdventureHarness, { props: { game } });
+		const subway = game.adventure.getZones()[0].description!;
+		expect(container.querySelector('.zone-description')!.textContent).toBe(subway);
+		await fireEvent.click(container.querySelector('[aria-label="next zone"]')!);
+		expect(container.querySelector('.zone-description')).toBeNull();
+	});
+
 	it('shows a closed zone as ??? with no areas', async () => {
 		const game = readyGame();
 		const { container } = render(AdventureHarness, { props: { game } });

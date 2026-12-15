@@ -88,6 +88,8 @@ const ZoneSchema = z
 	.object({
 		id: structuralId('zone'),
 		name,
+		/** A few sentences shown under the zone's name once it's open; the operator's to write */
+		description: z.string().min(1).optional(),
 		/** The zone's graded pool, weakest first (0006 §8a, 0007 §1 numbering) */
 		enemies: z.record(structuralId('enemy'), RegularEnemySchema),
 		/** Ends area 5's run */
