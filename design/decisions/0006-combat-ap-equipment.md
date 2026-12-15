@@ -730,6 +730,11 @@ From the operator's first look at PR #71's adventure view.
   zone and area pickers, then the fight log as a panel to expand, then
   the fight. Zones and areas are carousels: one zone at a time, and one
   area at a time within it, holding only what's open.
+- **Gear is the essential blocker between zones (2026-12-15).** Zone 2
+  can't be won on stats alone at v1's stat cap (scaling draft, round
+  5). The player needs zone-1 gear, levelled up somewhat with AP (not
+  to full mastery), to reach zone 2. So gear comes into adventure v1
+  before zone 2 matters; until then the playtest is zone 1.
 - **Later**: each enemy's own named attacks ("sword", "claw") in the
   log, as flavour. Not needed for the playtest.
 - **Later conversation**: entry cost, and balancing adventure against
