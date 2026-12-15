@@ -1,3 +1,13 @@
+# [0.21.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.20.0...v0.21.0) (2026-12-15)
+
+### Features
+
+- **adventure:** a description box under each open zone ([62ffd71](https://github.com/eaglerock1337/tomeclicker/commit/62ffd714b1b8463b7a04effa8b107662f752d899))
+- **adventure:** save format 2.4, stop-and-return, first-death entry ([86b1670](https://github.com/eaglerock1337/tomeclicker/commit/86b1670986e02c46845a3ed81c646f9ff5979ce6))
+- **adventure:** stop only mid-fight, the Library waits until home ([ad46059](https://github.com/eaglerock1337/tomeclicker/commit/ad4605980ed749a5b5bf8ca9cc0e0cff13732918))
+- **adventure:** travel bar and condensed numbers ([a527e36](https://github.com/eaglerock1337/tomeclicker/commit/a527e3690955c30edcaefe03e0204835c8073627))
+- **settings:** four number notations, fight first on mobile ([0a81597](https://github.com/eaglerock1337/tomeclicker/commit/0a81597128f472523b7f71beab7be0db5f2bdcfe))
+
 # [0.20.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.19.0...v0.20.0) (2026-12-15)
 
 ### Bug Fixes
