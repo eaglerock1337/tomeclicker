@@ -17,6 +17,19 @@ export function isNumberNotation(value: unknown): value is NumberNotation {
 	return typeof value === 'string' && (NUMBER_NOTATIONS as readonly string[]).includes(value);
 }
 
+/**
+ * Suffix notation's wording: short (33.751 B) or long (33.751 billion). Only
+ * suffix notation has suffixes, so it changes nothing in the other two. Same
+ * kind of display preference as the notation: config, not save.
+ */
+export type SuffixStyle = 'short' | 'long';
+
+export const SUFFIX_STYLES: readonly SuffixStyle[] = ['short', 'long'];
+
+export function isSuffixStyle(value: unknown): value is SuffixStyle {
+	return typeof value === 'string' && (SUFFIX_STYLES as readonly string[]).includes(value);
+}
+
 // Module state rather than a parameter on every call: the formatters are used
 // across many views, and they all want the same answer.
 let notation: NumberNotation = 'suffix';
@@ -27,6 +40,16 @@ export function setNumberNotation(value: NumberNotation): void {
 
 export function getNumberNotation(): NumberNotation {
 	return notation;
+}
+
+let suffixStyle: SuffixStyle = 'short';
+
+export function setSuffixStyle(value: SuffixStyle): void {
+	suffixStyle = value;
+}
+
+export function getSuffixStyle(): SuffixStyle {
+	return suffixStyle;
 }
 
 /**
@@ -95,6 +118,69 @@ export function formatCompact(value: number, decimals: number = 1): string {
 	}
 
 	return text + (suffixes[tier] || 'e' + tier * 3);
+}
+
+const SHORT_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+const LONG_SUFFIXES = [
+	'',
+	'thousand',
+	'million',
+	'billion',
+	'trillion',
+	'quadrillion',
+	'quintillion',
+	'sextillion',
+	'septillion',
+	'octillion',
+	'nonillion',
+	'decillion'
+];
+
+/** Digits after the point in condensed numbers: enough to see progress tick (operator, 2026-12-15). */
+export const CONDENSED_DECIMALS = 3;
+
+/**
+ * Condenses a number to a fixed 3 decimals in the chosen notation: "33.751 B",
+ * or "33.751 billion" when the suffix style is long and `forceShort` is off
+ * (callers pass it where the long form is too wide). Under 1000 it is the
+ * plain integer. Past decillion, suffix notation falls back to e-notation.
+ */
+export function formatCondensed(value: number, forceShort: boolean = false): string {
+	if (value < 1000) return Math.floor(value).toString();
+	if (notation !== 'suffix') {
+		return formatExponential(value, CONDENSED_DECIMALS, notation === 'scientific' ? 1 : 3);
+	}
+
+	let tier = Math.floor(Math.log10(value) / 3);
+	// log10 can land a hair under an exact power of ten
+	if (value / 1000 ** (tier + 1) >= 1) tier += 1;
+	let text = (value / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+	// 999.9996 B rounds to 1000.000: carry to 1.000 T
+	if (Number(text) >= 1000) {
+		tier += 1;
+		text = (value / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+	}
+
+	if (tier >= SHORT_SUFFIXES.length) return `${text}e${tier * 3}`;
+	const long = suffixStyle === 'long' && !forceShort;
+	return `${text} ${(long ? LONG_SUFFIXES : SHORT_SUFFIXES)[tier]}`;
+}
+
+/**
+ * Exact counts stay exact (comma-separated) until they get close to not fitting
+ * the header on a phone, then condense. Measured at 390px beside "max level: 5":
+ * "EXP: 999,999,999" fits (4px to spare), "EXP: 1,000,000,000" would collide.
+ */
+export const HEADER_CONDENSE_FROM = 1e9;
+
+/**
+ * A header number: exact while it fits, condensed to 3 decimals once it is
+ * large. Exponential notations condense from a million, as formatNumber does.
+ */
+export function formatHeaderNumber(value: number, forceShort: boolean = false): string {
+	const floored = Math.floor(value);
+	const from = notation === 'suffix' ? HEADER_CONDENSE_FROM : EXACT_DIGITS_LIMIT;
+	return floored >= from ? formatCondensed(floored, forceShort) : formatNumber(floored);
 }
 
 /**

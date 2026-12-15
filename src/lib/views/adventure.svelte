@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatCompact, formatDuration, formatPercent } from '#lib/utils/format.ts';
+	import { formatCompact, formatCondensed, formatPercent } from '#lib/utils/format.ts';
+	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
 	interface Props {
@@ -9,6 +10,8 @@
 	}
 
 	let { game = $bindable() }: Props = $props();
+
+	trackNarrowScreen();
 
 	// Derived reactive states
 	let isUnlocked = $derived(game.adventureModeUnlocked);
@@ -127,6 +130,13 @@
 			? (Math.floor(value * 10) / 10).toFixed(1)
 			: formatCompact(value, 0);
 	}
+
+	// Travel bar fill, 0..1: 0 -> 1 while preparing, 1 -> 0 while recovering; null while fighting
+	const travel = $derived.by(() => {
+		if (!status || status.phaseSecondsLeft === null || !status.phaseSecondsTotal) return null;
+		const left = Math.min(1, Math.max(0, status.phaseSecondsLeft / status.phaseSecondsTotal));
+		return status.phase === 'prepare' ? 1 - left : left;
+	});
 
 	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
 
@@ -320,9 +330,9 @@
 
 					<div class="area-card">
 						<p class="area-stats">
-							wins {game.adventure.getCompletions(area.key)} · cost {formatCompact(
+							wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
 								game.adventure.getEntryCost(area.key),
-								1
+								narrowScreen.value
 							)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
 						</p>
 						{#if nextHint}<p class="hint">{nextHint}</p>{/if}
@@ -394,10 +404,20 @@
 						: null}
 					<div class="run" aria-label="run in progress">
 						<h2>{status.area.name}</h2>
-						<p class="run-line phase">
-							{phaseLabel[status.phase]}{#if status.phaseSecondsLeft !== null}
-								: {formatDuration(Math.ceil(status.phaseSecondsLeft))} left{/if}
-						</p>
+						<p class="run-line phase">{phaseLabel[status.phase]}</p>
+						{#if travel !== null}
+							<!-- Going out fills left to right; coming home drains back the way it came -->
+							<div
+								class="bar travel"
+								role="progressbar"
+								aria-label={phaseLabel[status.phase]}
+								aria-valuemin="0"
+								aria-valuemax="100"
+								aria-valuenow={Math.round(travel * 100)}
+							>
+								<div class="fill" style:width="{travel * 100}%"></div>
+							</div>
+						{/if}
 						<p class="run-line">
 							fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
 							· {status.fightsBeaten} beaten
@@ -465,12 +485,14 @@
 							</ul>
 						{/if}
 
-						<p class="run-line">unspent AP: {formatCompact(ap, 0)}</p>
+						<p class="run-line">unspent AP: {formatCondensed(ap, narrowScreen.value)}</p>
 						<button class="stop-button" onclick={stopRun}>stop run</button>
 						<p class="hint">stopping abandons the entry cost.</p>
 					</div>
 				{:else}
-					<p class="run-line idle">no run going. unspent AP: {formatCompact(ap, 0)}</p>
+					<p class="run-line idle">
+						no run going. unspent AP: {formatCondensed(ap, narrowScreen.value)}
+					</p>
 				{/if}
 			</section>
 		</div>
@@ -764,10 +786,19 @@
 		overflow: hidden;
 	}
 
+	.bar.travel {
+		margin-bottom: 0.5rem;
+	}
+
 	.fill {
 		height: 100%;
 		background: var(--blue);
 		transition: width 0.25s ease;
+	}
+
+	/* Linear so the bar tracks the clock instead of easing between ticks */
+	.bar.travel .fill {
+		transition-timing-function: linear;
 	}
 
 	.bar.hp .fill {

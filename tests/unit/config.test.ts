@@ -422,6 +422,7 @@ describe('Config', () => {
 					tapToBuy: false,
 					showOwned: false,
 					numberNotation: 'suffix',
+					suffixStyle: 'short',
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -449,6 +450,7 @@ describe('Config', () => {
 						tapToBuy: false,
 						showOwned: false,
 						numberNotation: 'suffix',
+						suffixStyle: 'short',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -470,6 +472,7 @@ describe('Config', () => {
 						tapToBuy: false,
 						showOwned: false,
 						numberNotation: 'suffix',
+						suffixStyle: 'short',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -774,6 +777,42 @@ describe('Config', () => {
 			config.tapToBuy = true;
 			config.saveToLocalStorage();
 			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
+		});
+	});
+
+	describe('suffixStyle', () => {
+		it('defaults to short, the look every existing player has', () => {
+			expect(new Config().suffixStyle).toBe('short');
+		});
+
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.suffixStyle = 'long';
+			config.saveToLocalStorage();
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.suffixStyle).toBe('long');
+		});
+
+		it('keeps short when loading a config stored before the field existed', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				numberNotation: 'engineering'
+			});
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.suffixStyle).toBe('short');
+			expect(loaded.numberNotation).toBe('engineering');
+		});
+
+		it('ignores an unknown stored value and resets to short', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({ suffixStyle: 'verbose' });
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.suffixStyle).toBe('short');
+			loaded.suffixStyle = 'long';
+			loaded.resetToDefaults();
+			expect(loaded.suffixStyle).toBe('short');
 		});
 	});
 

@@ -138,6 +138,8 @@ export interface RunStatus {
 	phase: RunPhase;
 	/** Seconds left in the prepare or recover phase; null while fighting */
 	phaseSecondsLeft: number | null;
+	/** Full length of the prepare or recover phase, so a view can draw progress; null while fighting */
+	phaseSecondsTotal: number | null;
 	/** The fight being played, from 0; in recover, the last fight played */
 	fightIndex: number;
 	fights: number;
@@ -392,6 +394,12 @@ export class AdventureManager {
 					? run.prepareSeconds - elapsed
 					: phase === 'recover'
 						? Math.max(0, run.totalSeconds - elapsed)
+						: null,
+			phaseSecondsTotal:
+				phase === 'prepare'
+					? run.prepareSeconds
+					: phase === 'recover'
+						? run.totalSeconds - (run.fightEnds[played - 1] ?? run.prepareSeconds)
 						: null,
 			fightIndex: index,
 			fights: this.adventure.run.fights,

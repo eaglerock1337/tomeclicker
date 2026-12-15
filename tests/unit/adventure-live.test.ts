@@ -74,6 +74,27 @@ describe('run phases (0006 §14)', () => {
 		expect(recover[0].fightsBeaten).toBe(adventure.run.fights);
 	});
 
+	it('reports each travel phase’s full length so a view can draw a bar', () => {
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const first = manager.getRunStatus()!;
+		expect(first.phaseSecondsTotal).toBeCloseTo(first.phaseSecondsLeft!, 9);
+		const seen = walk(manager, 0.25, () => manager.getCompletions(A1) > 0);
+		for (const s of seen) {
+			if (s.phase === 'fight') {
+				expect(s.phaseSecondsTotal).toBeNull();
+			} else {
+				expect(s.phaseSecondsTotal).toBeGreaterThan(0);
+				expect(s.phaseSecondsLeft!).toBeLessThanOrEqual(s.phaseSecondsTotal! + 1e-9);
+			}
+		}
+		// Total is constant within a phase
+		for (const phase of ['prepare', 'recover'] as const) {
+			const totals = new Set(seen.filter((s) => s.phase === phase).map((s) => s.phaseSecondsTotal));
+			expect(totals.size).toBe(1);
+		}
+	});
+
 	it('lands a round’s blows within the round, so a kill shows before its fight ends', () => {
 		const { manager } = harness(uniform(20));
 		manager.start(A1);

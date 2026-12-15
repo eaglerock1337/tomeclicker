@@ -1,13 +1,16 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
-	import { formatNumber } from '#lib/utils/format.ts';
+	import { formatHeaderNumber } from '#lib/utils/format.ts';
+	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 
 	interface Props {
 		game: Game;
 	}
 
 	let { game }: Props = $props();
+
+	trackNarrowScreen();
 
 	/**
 	 * Progress toward the cheapest next major purchase: Level Up or any
@@ -63,7 +66,7 @@
 
 <header>
 	<div class="container">
-		<div class="item">EXP: {formatNumber(game.exp)}</div>
+		<div class="item">EXP: {formatHeaderNumber(game.exp, narrowScreen.value)}</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
