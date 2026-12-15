@@ -203,6 +203,9 @@ later learn and use in their loadout.
    (gear and drops, the AP tree, focus runs, the roaming boss, stances,
    offline, the bestiary, boss KP until retreats exist). Numbers are
    placeholders from the scaling draft.
+   **Revised (operator, 2026-12-15):** gear comes into v1. Zone 2 needs
+   zone-1 gear levelled somewhat with AP (0006 §14), so the playtest
+   starts with zone 1 and opens zone 2 once gear lands.
 5. **Bestiary tab and mastery.**
 6. **Glimpses**, from zone 3 or 4, tied to Tome data.
 7. **The map and Quest 1** (0008), once retreats exist (their own doc).
