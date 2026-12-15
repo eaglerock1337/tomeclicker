@@ -44,12 +44,12 @@ templates:
 # and AP (paid only on a won run).
 zones:
   - id: zone-1
-    name: the subway # (doc) 0005 §3
+    name: New York # (doc) 0005 §3
     # Shown under the zone's name once it's open. Placeholder: the operator's to write
-    description: the tunnels under the city. a placeholder description, to be written.
+    description: Well, I have to start somewhere. Might as well be here.
     enemies:
       enemy-1: # draft e1, rho 1
-        name: subway enemy 1
+        name: Sewer Rat
         lambda: 3.2
         template: regular
         rewards: { statExp: 400, charExp: 15000, ap: 1 }
@@ -57,7 +57,7 @@ zones:
           hand: { name: subway weapon 1, kind: weapon }
           armor: { name: subway helm, slot: helm }
       enemy-2: # draft e2, rho 1.5
-        name: subway enemy 2
+        name: TikTok Influencer
         lambda: 4.3
         template: regular
         rewards: { statExp: 600, charExp: 22500, ap: 1.5 }
@@ -65,7 +65,7 @@ zones:
           hand: { name: subway shield 1, kind: shield }
           armor: { name: subway gauntlets, slot: gauntlets }
       enemy-3: # draft e3, rho 2.25
-        name: subway enemy 3
+        name: Bodega Cat
         lambda: 6.5
         template: regular
         rewards: { statExp: 900, charExp: 33750, ap: 2.25 }
@@ -73,7 +73,7 @@ zones:
           hand: { name: subway weapon 2, kind: weapon }
           armor: { name: subway breastplate, slot: breastplate }
       enemy-4: # draft e4, rho 3.375
-        name: subway enemy 4
+        name: Overzealous Jogger
         lambda: 9
         template: regular
         rewards: { statExp: 1350, charExp: 50625, ap: 3.375 }
@@ -81,7 +81,7 @@ zones:
           hand: { name: subway shield 2, kind: shield }
           armor: { name: subway legs, slot: legs }
       enemy-5: # draft e5, rho 5.0625
-        name: subway enemy 5
+        name: Angry Commuter
         lambda: 12
         template: regular
         rewards: { statExp: 2025, charExp: 75937.5, ap: 5.0625 }
@@ -89,13 +89,13 @@ zones:
           hand: { name: subway weapon 3, kind: weapon }
           armor: { name: subway boots, slot: boots }
     boss: # 5 × rho(e5)
-      name: giant Penn Station sewer rat # (doc) 0005 §3
+      name: Giant Penn Station Sewer Rat # (doc) 0005 §3
       lambda: 13
       template: boss
       rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 }
       jewelry: { name: subway amulet, slot: amulet }
     roamingBoss: # 3 × rho(e5)
-      name: subway roaming boss
+      name: The Pigeon King
       lambda: 12
       template: boss
       rewards: { statExp: 6075, charExp: 227812.5, ap: 15.1875 }
@@ -103,27 +103,32 @@ zones:
     rareJewelry: { name: subway rare ring, slot: ring }
     areas:
       - id: area-1
-        name: subway area 1
+        name: Flatbush Avenue
+        description: On the streets of Brooklyn, making my way through the crowds of commuters.
         favouredStats: [strength, endurance]
         entryCharExp: 111375 # 0.5 × 15000 × 14.9 (expected run rho)
         spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
       - id: area-2
-        name: subway area 2
+        name: 7th Avenue Subway
+        description: Grab the 2 Train to Manhattan and survive the rush-hour crowd.
         favouredStats: [agility, willpower]
         entryCharExp: 154688 # 0.5 × 15000 × 20.6 (expected run rho)
         spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
       - id: area-3
-        name: subway area 3
+        name: Midtown Bodega
+        description: A typical, overcrowded Midtown bodega, packed with way too many New Yorkers in one place.
         favouredStats: [strength, agility]
         entryCharExp: 232031 # 0.5 × 15000 × 30.9 (expected run rho)
         spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
       - id: area-4
-        name: subway area 4
+        name: Madison Square Park
+        description: Take a detour through Madison Square Park to fight through a different kind of crowd.
         favouredStats: [willpower, endurance]
         entryCharExp: 336656 # 0.5 × 15000 × 44.9 (expected run rho)
         spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
       - id: area-5
-        name: subway area 5
+        name: Penn Station
+        description: The station sprawls endlessly underground, packed with all sorts of unique encounters.
         favouredStats: [strength, agility, willpower, endurance]
         entryCharExp: 565734 # 0.5 × 15000 × 75.4 (expected run rho)
         spawns: { enemy-4: 30, enemy-5: 70 }
@@ -134,7 +139,7 @@ zones:
     description: the trains out of the city. a placeholder description, to be written.
     enemies:
       enemy-1: # draft e1, rho 10
-        name: transit enemy 1
+        name: Aggressive Pigeon
         lambda: 18
         template: regular
         rewards: { statExp: 4000, charExp: 150000, ap: 10 }
@@ -142,7 +147,7 @@ zones:
           hand: { name: transit weapon 1, kind: weapon }
           armor: { name: transit helm, slot: helm }
       enemy-2: # draft e2, rho 15
-        name: transit enemy 2
+        name: Fintech Dudebro
         lambda: 21
         template: regular
         rewards: { statExp: 6000, charExp: 225000, ap: 15 }
@@ -150,7 +155,7 @@ zones:
           hand: { name: transit shield 1, kind: shield }
           armor: { name: transit gauntlets, slot: gauntlets }
       enemy-3: # draft e3, rho 22.5
-        name: transit enemy 3
+        name: Impatient Conductor
         lambda: 24.5
         template: regular
         rewards: { statExp: 9000, charExp: 337500, ap: 22.5 }
@@ -158,7 +163,7 @@ zones:
           hand: { name: transit weapon 2, kind: weapon }
           armor: { name: transit breastplate, slot: breastplate }
       enemy-4: # draft e4, rho 33.75
-        name: transit enemy 4
+        name: Drunken Passenger
         lambda: 28.5
         template: regular
         rewards: { statExp: 13500, charExp: 506250, ap: 33.75 }
@@ -166,7 +171,7 @@ zones:
           hand: { name: transit shield 2, kind: shield }
           armor: { name: transit legs, slot: legs }
       enemy-5: # draft e5, rho 50.625
-        name: transit enemy 5
+        name: DoorDash Cyclist
         lambda: 33
         template: regular
         rewards: { statExp: 20250, charExp: 759375, ap: 50.625 }
@@ -174,13 +179,13 @@ zones:
           hand: { name: transit weapon 3, kind: weapon }
           armor: { name: transit boots, slot: boots }
     boss: # 5 × rho(e5)
-      name: transit boss
+      name: The Transit Cop
       lambda: 38
       template: boss
       rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 }
       jewelry: { name: transit amulet, slot: amulet }
     roamingBoss: # 3 × rho(e5)
-      name: transit roaming boss
+      name: Crossfit Power Mom
       lambda: 34
       template: boss
       rewards: { statExp: 60750, charExp: 2278125, ap: 151.875 }
@@ -188,27 +193,32 @@ zones:
     rareJewelry: { name: transit rare ring, slot: ring }
     areas:
       - id: area-1
-        name: transit area 1 # 0005 §3 suggests Secaucus Junction for one of these
+        name: Hoboken Terminal # 0005 §3 suggests Secaucus Junction for one of these
+        description: I have to go back to Hoboken? Ooooooh, I'm dying again!
         favouredStats: [strength, endurance]
         entryCharExp: 1113750 # 0.5 × 15000 × 148.5 (expected run rho)
         spawns: { enemy-1: 60, enemy-2: 35, enemy-3: 5 }
       - id: area-2
-        name: transit area 2
+        name: Secaucus Junction
+        description: A junction that isn't a junction, full of friendly commuters that aren't friendly.
         favouredStats: [agility, willpower]
         entryCharExp: 1546875 # 0.5 × 15000 × 206.2 (expected run rho)
         spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
       - id: area-3
-        name: transit area 3
+        name: Newark Airport
+        description: The best airport in the Tri-State Area, if you can believe that.
         favouredStats: [strength, agility]
         entryCharExp: 2320312 # 0.5 × 15000 × 309.4 (expected run rho)
         spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
       - id: area-4
-        name: transit area 4
+        name: Downtown Bloomfield
+        description: A downtown area you can enjoy while the trains are running late, which is often.
         favouredStats: [willpower, endurance]
         entryCharExp: 3366562 # 0.5 × 15000 × 448.9 (expected run rho)
         spawns: { enemy-3: 20, enemy-4: 45, enemy-5: 35 }
       - id: area-5
-        name: transit area 5
+        name: Montclair Heights
+        description: A station stop stuck between a yuppie downtown area and sprawling college campus.
         favouredStats: [strength, agility, willpower, endurance]
         entryCharExp: 5657344 # 0.5 × 15000 × 754.3 (expected run rho)
         spawns: { enemy-4: 30, enemy-5: 70 }
