@@ -76,6 +76,8 @@ const AreaSchema = z
 	.object({
 		id: structuralId('area'),
 		name,
+		/** A line or two shown under the area's name in the picker; the operator's to write */
+		description: z.string().min(1).optional(),
 		favouredStats: z.array(statName).min(1).max(4),
 		/** Character EXP to set out (0006 §8b); forfeited on a death */
 		entryCharExp: nonNegative,

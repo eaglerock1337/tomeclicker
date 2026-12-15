@@ -35,6 +35,8 @@ export interface Area {
 	zoneIndex: number;
 	areaIndex: number;
 	name: string;
+	/** Shown under the area's name in the picker */
+	description?: string;
 	favouredStats: readonly PhysicalStat[];
 	entryCharExp: number;
 	spawns: readonly Weighted<AreaEnemy>[];
@@ -93,6 +95,7 @@ export function worldAreas(world: ZonesConfig): Area[] {
 				zoneIndex,
 				areaIndex,
 				name: area.name,
+				description: area.description,
 				favouredStats,
 				entryCharExp: area.entryCharExp,
 				spawns,

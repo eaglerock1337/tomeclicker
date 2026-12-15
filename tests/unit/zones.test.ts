@@ -35,8 +35,8 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 			const armor = Object.values(zone.enemies).map((e) => e.items.armor.slot);
 			expect([...armor].sort()).toEqual([...ARMOR_SLOTS].sort());
 		}
-		expect(world.zones[0].name).toBe('the subway');
-		expect(world.zones[0].boss.name).toBe('giant Penn Station sewer rat');
+		expect(world.zones[0].name).toBe('New York');
+		expect(world.zones[0].boss.name).toBe('Giant Penn Station Sewer Rat');
 	});
 
 	it('resolves λ blocks against the templates (draft §3)', () => {
@@ -68,7 +68,7 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 		expect(loadZonesFromData(data).zones[0].enemies['enemy-1']).toMatchObject({
 			maxHp: 8,
 			speed: 2,
-			name: 'subway enemy 1'
+			name: 'Sewer Rat'
 		});
 	});
 
@@ -165,13 +165,18 @@ describe('worldAreas (design 0006 §8a, §10)', () => {
 			...[1, 2, 3, 4, 5].map((i) => `zone-1/area-${i}`),
 			...[1, 2, 3, 4, 5].map((i) => `zone-2/area-${i}`)
 		]);
-		expect(areas[0]).toMatchObject({ zoneId: 'zone-1', areaId: 'area-1', name: 'subway area 1' });
+		expect(areas[0]).toMatchObject({ zoneId: 'zone-1', areaId: 'area-1', name: 'Flatbush Avenue' });
+	});
+
+	it('carries each area’s description for the picker', () => {
+		const areas = worldAreas(loadZones());
+		for (const area of areas) expect(area.description).toEqual(expect.any(String));
 	});
 
 	it('carries each enemy’s id and name into its runs', () => {
 		const first = areas[0].spawns[0].value;
-		expect(first).toMatchObject({ id: 'enemy-1', name: 'subway enemy 1' });
+		expect(first).toMatchObject({ id: 'enemy-1', name: 'Sewer Rat' });
 		expect(first).not.toHaveProperty('items');
-		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'giant Penn Station sewer rat' });
+		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'Giant Penn Station Sewer Rat' });
 	});
 });
