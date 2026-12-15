@@ -11,6 +11,12 @@ import { SNAPSHOT_NOW, snapshotGame } from '../helpers/save-snapshot';
 const dir = join(process.cwd(), 'tests/fixtures/saves');
 const expectedDir = join(process.cwd(), 'tests/fixtures/save-expected');
 const fixtures = readdirSync(dir).filter((f) => f.endsWith('.json'));
+// Golden files come from the 1.0 loader, so only 1.0 saves (no saveVersion) have
+// one. Later formats are checked by adventure-fixtures.test.ts and the tests
+// beside it, which assert on what the saves contain.
+const isLegacy = (file: string) =>
+	JSON.parse(readFileSync(join(dir, file), 'utf8')).saveVersion === undefined;
+const goldenFixtures = fixtures.filter(isLegacy);
 
 describe('save fixtures (0009)', () => {
 	beforeEach(() => {
@@ -26,10 +32,10 @@ describe('save fixtures (0009)', () => {
 
 	it('has a golden file for every fixture', () => {
 		const golden = readdirSync(expectedDir);
-		for (const f of fixtures) expect(golden, f).toContain(f);
+		for (const f of goldenFixtures) expect(golden, f).toContain(f);
 	});
 
-	describe.each(fixtures)('%s', (file) => {
+	describe.each(goldenFixtures)('%s', (file) => {
 		const raw = readFileSync(join(dir, file), 'utf8');
 		const expected = JSON.parse(readFileSync(join(expectedDir, file), 'utf8'));
 

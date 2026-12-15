@@ -1,0 +1,138 @@
+{
+	"saveVersion": "2.1",
+	"appVersion": "",
+	"timestamp": 1800000000000,
+	"gameState": {
+		"name": "TestPlayer",
+		"exp": 1000000000,
+		"lifetimeExp": 1000000000,
+		"journeyExp": 0,
+		"level": 5,
+		"upgrades": {},
+		"stats": {
+			"strength": 0,
+			"agility": 0,
+			"willpower": 0,
+			"endurance": 0,
+			"intelligence": 0,
+			"wisdom": 0,
+			"strengthExp": 0,
+			"agilityExp": 0,
+			"willpowerExp": 0,
+			"enduranceExp": 0,
+			"intelligenceExp": 0,
+			"wisdomExp": 0
+		},
+		"studyingActions": {
+			"study-research": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-athletics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-kinetics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-selfdefense": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-fitness": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"meditationActions": {
+			"disassociate": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"adventureModeUnlocked": true,
+		"adventureUnlockAttempted": false,
+		"meditationUnlocked": false,
+		"nameChangeUnlocked": false,
+		"nameChanged": false,
+		"story": {
+			"entryStates": [
+				{
+					"id": "ch1-awakening",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-discipline",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level2",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level3",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-first-stat",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-breakthrough",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-settled-mind",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level4",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-stats-unlocked",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-name-set",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-adventure-unlock",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-max-level",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-second-wind",
+					"unlocked": false,
+					"acknowledged": false
+				}
+			]
+		},
+		"playTimeMs": 0,
+		"seenNotes": []
+	},
+	"migrations": []
+}

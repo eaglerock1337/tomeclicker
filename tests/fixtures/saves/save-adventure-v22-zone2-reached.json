@@ -1,0 +1,159 @@
+{
+	"saveVersion": "2.2",
+	"appVersion": "",
+	"timestamp": 1800002640000,
+	"gameState": {
+		"name": "TestPlayer",
+		"exp": 1000066615945000,
+		"lifetimeExp": 1000180890625000,
+		"journeyExp": 180890625000,
+		"level": 5,
+		"upgrades": {},
+		"stats": {
+			"strength": 60,
+			"agility": 60,
+			"willpower": 60,
+			"endurance": 60,
+			"intelligence": 0,
+			"wisdom": 0,
+			"strengthExp": 0,
+			"agilityExp": 0,
+			"willpowerExp": 0,
+			"enduranceExp": 0,
+			"intelligenceExp": 0,
+			"wisdomExp": 0
+		},
+		"studyingActions": {
+			"study-research": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-athletics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-kinetics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-selfdefense": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-fitness": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"meditationActions": {
+			"disassociate": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"adventureModeUnlocked": true,
+		"adventureUnlockAttempted": true,
+		"meditationUnlocked": false,
+		"nameChangeUnlocked": false,
+		"nameChanged": false,
+		"story": {
+			"entryStates": [
+				{
+					"id": "ch1-awakening",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-discipline",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level2",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-level3",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-first-stat",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-breakthrough",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-settled-mind",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level4",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-stats-unlocked",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-name-set",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-adventure-unlock",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-max-level",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-second-wind",
+					"unlocked": false,
+					"acknowledged": false
+				}
+			]
+		},
+		"playTimeMs": 22000,
+		"seenNotes": [],
+		"adventure": {
+			"areaCompletions": {
+				"zone-1/area-1": 10,
+				"zone-1/area-2": 10,
+				"zone-1/area-3": 10,
+				"zone-1/area-4": 10,
+				"zone-1/area-5": 1
+			},
+			"selectedArea": "zone-2/area-1",
+			"run": null,
+			"ap": 1205.9375
+		}
+	},
+	"migrations": []
+}

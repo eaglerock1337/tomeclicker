@@ -2,7 +2,7 @@
 // Performance harness for the runes migration (design 0011 §5).
 //
 // Builds the app, serves it with `vite preview`, loads a fixture save, and
-// sits on Practice, Upgrades and Stats while recording CDP metrics, long
+// sits on Practice, Upgrades, Stats and (when unlocked) Adventure while recording CDP metrics, long
 // tasks and frame times. It runs unthrottled and at 4x CPU throttling.
 //
 //   npm run perf -- --save tests/fixtures/saves/l3-studying.json
@@ -46,8 +46,17 @@ const THROTTLES = [1, 4];
 const PAGES = {
 	practice: '.menu button:has(svg.lucide-mouse-pointer)',
 	upgrades: '.menu button:has(svg.lucide-trending-up)',
-	stats: '.menu button:has(svg.lucide-chart-column, svg.lucide-bar-chart-3)'
+	stats: '.menu button:has(svg.lucide-chart-column, svg.lucide-bar-chart-3)',
+	// Needs level >= ADVENTURE_GOAL_LEVEL; skipped in saves that haven't got there
+	adventure: '.menu button:has(svg.lucide-compass)'
 };
+
+// The live localStorage key is per save-format major (save-schema.ts liveKey):
+// 1.x saves go in the original key and the build migrates them, 2.x in its own.
+function liveKeyFor(saveJson) {
+	const major = Number(String(JSON.parse(saveJson).saveVersion ?? '1').split('.')[0]);
+	return major <= 1 ? 'tomeclicker_save' : `tomeclicker_save_v${major}`;
+}
 
 function percentile(sorted, p) {
 	if (sorted.length === 0) return 0;
@@ -150,12 +159,15 @@ async function run() {
 			// Load the fixture before the app boots. Only on the first navigation,
 			// so the game's own autosave isn't overwritten afterwards.
 			if (save) {
-				await context.addInitScript((s) => {
-					if (!sessionStorage.getItem('__perfSeeded')) {
-						localStorage.setItem('tomeclicker_save', s);
-						sessionStorage.setItem('__perfSeeded', '1');
-					}
-				}, save);
+				await context.addInitScript(
+					({ key, s }) => {
+						if (!sessionStorage.getItem('__perfSeeded')) {
+							localStorage.setItem(key, s);
+							sessionStorage.setItem('__perfSeeded', '1');
+						}
+					},
+					{ key: liveKeyFor(save), s: save }
+				);
 			}
 			const page = await context.newPage();
 			const cdp = await context.newCDPSession(page);
