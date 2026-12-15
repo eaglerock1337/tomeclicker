@@ -517,6 +517,26 @@ No change to `balance.yaml` levels or stats, Act I, or combat constants.
    auto-resume adventure once the bank covers the entry? That would
    make a fully idle (not check-in) player viable.
 
+### Operator's answers (2026-12-15)
+
+Recorded in [0006 §16](../decisions/0006-combat-ap-equipment.md) and
+[0017](../decisions/0017-gear-v1.md):
+
+1. No AP slice in v1; zone 2 waits for AP upgrades, and the playtest
+   stays in zone 1.
+2. Tough for idle, slightly easier for active; partly active play is
+   still expected for the best pace.
+3. Open: scale the entry by each area's victories instead of
+   Discipline?
+4. Yes, remove `charExp`.
+5. Flat stats, plus NGU Idle-style special properties that grow with
+   the item's level. R6.3's percentage shape is replaced.
+6. Open: also the first defeat, or the first few defeats.
+7. Yes, mark it. A new item starts weaker than or close to the levelled
+   one; gear is curated.
+8. Keep.
+9. No; runs stay idle, and QoL upgrades come later.
+
 ## R6.8 Harness needs (for buildy-boi)
 
 1. The fuel loop in `progression.ts`: an EXP bank, Research income
