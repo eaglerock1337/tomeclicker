@@ -1,3 +1,16 @@
+# [0.20.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.19.0...v0.20.0) (2026-12-15)
+
+### Bug Fixes
+
+- **adventure:** keep the fatal run's fight log after a death ([94adf23](https://github.com/eaglerock1337/tomeclicker/commit/94adf23f0fb91d67c8353d885b2e72613d7431e3))
+- **adventure:** skip recover on a death, land blows in their round ([6aceaa8](https://github.com/eaglerock1337/tomeclicker/commit/6aceaa8deaa7f605c3ea167dad4dc5e34a002b80))
+
+### Features
+
+- **adventure:** adventure view for zones 1 and 2 ([f600740](https://github.com/eaglerock1337/tomeclicker/commit/f600740e5791750968b3d2bef11dd89cbd669781))
+- **adventure:** blow-by-blow runs with prepare and recover, and no spoilers ([d77d8b7](https://github.com/eaglerock1337/tomeclicker/commit/d77d8b71452a9ffc34b110271a97af4b0937eeb7))
+- **adventure:** death just stops, win chance and run log for the view ([d6d54d4](https://github.com/eaglerock1337/tomeclicker/commit/d6d54d4650ed8d74a77d1ced9ce22d42da0ba832))
+
 # [0.19.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.18.0...v0.19.0) (2026-12-14)
 
 ### Features
