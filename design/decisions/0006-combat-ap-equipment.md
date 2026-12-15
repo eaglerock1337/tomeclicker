@@ -391,6 +391,10 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 
 ### 8b. Adventure pays back character EXP (operator, 2026-12-13)
 
+> **Superseded for the early game by §15** (2026-12-15): EXP is spent to
+> set out, and the payback below is unlocked by KP upgrades later rather
+> than paid from the start.
+
 - **Going on an adventure costs character EXP**, and **winning pays EXP
   back**. A successful run that doesn't take too long returns more EXP than
   it cost, so adventure is a net gain when played well, on top of AP and
@@ -739,6 +743,57 @@ From the operator's first look at PR #71's adventure view.
   log, as flavour. Not needed for the playtest.
 - **Later conversation**: entry cost, and balancing adventure against
   idling and the other systems.
+
+### 15. Adventure v1 playtest round 2 (operator, 2026-12-15)
+
+- **Character EXP is fuel, not income, at first.** This replaces §8b's
+  "a well-played run is a net EXP gain" for the early game:
+  - **A run costs character EXP to start**, as now. Adventure turns EXP
+    into stat EXP, AP and gear; Research and Practice keep it fuelled.
+  - **AP upgrades make entry cheaper, and add a chance of getting some
+    of the entry back.**
+  - **KP upgrades make it profitable later on**: the §8b payback is
+    something the player unlocks, not a v1 reward.
+  - **Stat EXP from kills stays as it is** (§10).
+  - The sizes, and what v1 pays before the AP tree exists, are for
+    gamey-boi. The AP tree's shape is still deferred (§12).
+- **Drops, confirmed for v1** (§4 holds the rules):
+  - each kill has a small chance to drop that creature's item;
+  - the first kill of a creature guarantees one of its items, banked
+    only on a safe return (a death carries the guarantee to the next
+    run);
+  - the chest holds one item, rolled from the run's enemies weighted by
+    how many of each were killed that run; upgrades raise it above one
+    later;
+  - AP and stat EXP come on top.
+- **Stopping a run is a way home.** Stopping mid-run starts the recover
+  phase; once it finishes the player is home safe and keeps the items
+  that dropped during the run, including a first-kill guaranteed item.
+  The chest is forfeit: it is only for a completed run. A death still
+  loses everything (§4) and skips recovery (§14).
+- **Entry starts slow and tough** (operator, 2026-12-15): early runs
+  are expensive against Research income, and AP upgrades make them
+  cheaper and easier. Rising costs are also what pushes the player to
+  retreat. gamey-boi sizes it against Research income.
+- **The Retreat page comes later.** It no longer appears with
+  adventure at level 5 ([0012](0012-retreat-and-knowledge.md) §26);
+  it waits for a later milestone, such as the first won run.
+  gamey-boi proposes the milestone from the pacing.
+- **Upgrade cards keep their current number format** for now; the
+  operator may standardize on three decimals later.
+- **Travel reads as a journey**: a bar that fills left to right while
+  preparing and drains back right to left while recovering, not a
+  countdown.
+- **The first death gets a chapter 2 journal entry**, the operator's to
+  write, with a new story trigger. Saves don't record earlier deaths,
+  so a player who already died on the preview sees it on their next
+  death (accepted).
+- **Number display**: large numbers condense with three digits after
+  the decimal ("33.751 B"), with a short or long suffix ("33.751
+  billion") in Settings. Where the long form doesn't fit, as in the top
+  bar on a phone, the short form is used. The top bar condenses EXP
+  once the exact number gets too wide. A config preference, not the
+  save.
 
 ## Open questions
 
