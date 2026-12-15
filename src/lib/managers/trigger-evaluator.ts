@@ -37,7 +37,8 @@ export type TriggerCondition =
 	// Story sequencing
 	| { type: 'storyUnlocked'; entryId: string } // Another story entry has been unlocked
 
-	// Adventure system (future)
+	// Adventure system
+	| { type: 'adventureDeath'; count: number } // nth run ended in a death (1 = the first)
 	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
 	| { type: 'chestOpened'; count: number } // Opened nth chest
 	| { type: 'itemDuplicate'; count: number } // Found nth duplicate
@@ -81,7 +82,9 @@ export interface TriggerDependencies {
 	isAdventureModeUnlocked: () => boolean;
 	isAdventureUnlockAttempted: () => boolean;
 
-	// Future dependencies (optional - gracefully degrade if not provided)
+	// Optional - gracefully degrade if not provided
+	/** Runs that ended in a death, ever (2.4) */
+	getAdventureDeaths?: () => number;
 	getAdventureCount?: () => number;
 	getChestCount?: () => number;
 	getDuplicateCount?: () => number;
@@ -166,7 +169,9 @@ export function evaluateTrigger(
 		case 'storyUnlocked':
 			return isStoryUnlocked(trigger.entryId);
 
-		// Future: Adventure system (graceful degradation)
+		// Adventure system (graceful degradation)
+		case 'adventureDeath':
+			return (deps.getAdventureDeaths?.() ?? 0) >= trigger.count;
 		case 'adventureCompleted':
 			return (deps.getAdventureCount?.() ?? 0) >= trigger.count;
 		case 'chestOpened':

@@ -139,6 +139,10 @@
 	});
 
 	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
+	// A stopped run's recover is the trip home without the chest (0006 §15)
+	const phaseText = $derived(
+		status ? (status.returning ? 'returning' : phaseLabel[status.phase]) : ''
+	);
 
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
@@ -392,6 +396,8 @@
 					<p class="stop-note" class:death={stop === 'death'} role="status">
 						{#if stop === 'death'}
 							the run ended in a death. nothing is running now, so pick an area to go again.
+						{:else if stop === 'stopped'}
+							you made it home. the chest stayed behind, so pick an area to go again.
 						{:else}
 							you couldn't pay the next entry, so research took over.
 						{/if}
@@ -404,13 +410,13 @@
 						: null}
 					<div class="run" aria-label="run in progress">
 						<h2>{status.area.name}</h2>
-						<p class="run-line phase">{phaseLabel[status.phase]}</p>
+						<p class="run-line phase">{phaseText}</p>
 						{#if travel !== null}
 							<!-- Going out fills left to right; coming home drains back the way it came -->
 							<div
 								class="bar travel"
 								role="progressbar"
-								aria-label={phaseLabel[status.phase]}
+								aria-label={phaseText}
 								aria-valuemin="0"
 								aria-valuemax="100"
 								aria-valuenow={Math.round(travel * 100)}
@@ -486,8 +492,20 @@
 						{/if}
 
 						<p class="run-line">unspent AP: {formatCondensed(ap, narrowScreen.value)}</p>
-						<button class="stop-button" onclick={stopRun}>stop run</button>
-						<p class="hint">stopping abandons the entry cost.</p>
+						{#if status.phase === 'recover'}
+							<p class="hint">
+								{status.returning
+									? 'heading home. the chest stays behind.'
+									: 'heading home with the chest.'}
+							</p>
+						{:else}
+							<button class="stop-button" onclick={stopRun}>stop run</button>
+							<p class="hint">
+								{status.phase === 'prepare'
+									? 'stopping now abandons the entry cost.'
+									: 'stopping heads home and keeps what you earned, but not the chest.'}
+							</p>
+						{/if}
 					</div>
 				{:else}
 					<p class="run-line idle">

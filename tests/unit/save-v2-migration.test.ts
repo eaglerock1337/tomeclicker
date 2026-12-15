@@ -368,8 +368,8 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// V2_KNOWN is frozen at 2.0. An id added by a later 2.x can't be in a 1.x save,
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
-		gameState: ['journeyExp', 'adventure'],
-		story: ['ch2-max-level', 'ch2-second-wind'],
+		gameState: ['journeyExp', 'adventure', 'seenUpgrades'],
+		story: ['ch2-max-level', 'ch2-second-wind', 'ch2-first-death'],
 		upgrades: ['second-wind']
 	};
 
@@ -409,7 +409,7 @@ describe('unknown values within a major round-trip untouched', () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.4';
+		save.saveVersion = '2.5';
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -445,7 +445,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.4');
+			expect(out.saveVersion).toBe('2.5');
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);

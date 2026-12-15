@@ -37,6 +37,7 @@ without a bump, so update it, the constant and this table together.
 | 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | 0.13.0       |
 | 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                            | next release |
 | 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                              | next release |
+| 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level       | next release |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -90,7 +91,7 @@ migration: old saves just lack it and it starts at its default. Leave
 `V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
 `tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
 files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `second-wind` and `ch2-second-wind`
-(2026-12-13).
+(2026-12-13); `ch2-first-death` (2026-12-15).
 
 `gameState`, where every field has a schema default:
 
@@ -174,7 +175,7 @@ Additive: everything in 2.1, plus one `gameState` field, `adventure`
 | `adventure.ap`              | Unspent adventure points                                                                                  | Nothing spends them yet (the AP tree is deferred, 0006 §12)                                                                                                                                                                                   |
 | other `adventure` fields    | Written by a newer build                                                                                  | Kept and written back (unknown-value policy)                                                                                                                                                                                                  |
 
-### Version 2.3 (current)
+### Version 2.3
 
 Additive: everything in 2.2, plus one field inside `adventure`.
 
@@ -188,9 +189,26 @@ the same elapsed second of the new timeline, which can land in a different
 phase or fight than it did, and replays fights from its saved seed and player
 block as before.
 
+### Version 2.4 (current)
+
+Additive: everything in 2.3, plus four fields inside `adventure` and one
+`gameState` field.
+
+| Field                     | Meaning                                                                                                                         | Notes                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adventure.deaths`        | Runs that ended in a death, ever                                                                                                | Drives the `adventureDeath` story trigger (`ch2-first-death`), and Stats later. A 2.3 save loads with 0: earlier deaths weren't counted, so a player who already died sees the entry on their next death (operator, 2026-12-15, 0006 §15)                                                             |
+| `adventure.run.stoppedAt` | The elapsed second the player stopped the run and turned for home (0006 §15)                                                    | Written only while a stopped run is on its way home, so an unstopped run is saved exactly as in 2.3. A reload replays the run from its seed and resumes the trip; no fight after it counts. If a changed timeline puts the fatal fight of a lost run before it, the stop is dropped and it is a death |
+| `adventure.items`         | `{ [itemKey]: { drops, level, itemExp } }`: copies found (mastery), item level and item EXP ([0017](decisions/0017-gear-v1.md)) | Persisted only: nothing writes it until gear lands. Item keys a build doesn't know, and per-item fields it doesn't know, round-trip                                                                                                                                                                   |
+| `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                           | Persisted only, as `items`                                                                                                                                                                                                                                                                            |
+| `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                     | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                       |
+
+Loot in flight needs no field (0017): a run replays from its seed, so a
+reload re-rolls the same drops, and the first-kill guarantee is derived
+from `items`.
+
 Planned 2.x additions:
 
-- the rest of adventure: gear, the bestiary, focus runs (0005–0008)
+- the rest of adventure: gear (items and loadout are saved from 2.4), the bestiary, focus runs (0005–0008)
 - the backup-nudge flag (0010 §6)
 
 ## Ledger

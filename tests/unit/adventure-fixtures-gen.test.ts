@@ -48,4 +48,16 @@ describe.skipIf(!generate)('generate adventure save fixtures', () => {
 			delete save.gameState.adventure;
 			writeFileSync(out('save-adventure-v21-no-adventure.json'), pretty(JSON.stringify(save)));
 		}));
+
+	it('2.3: zone 1, area 1 run in progress, mid-fight, enemies met', () =>
+		withFixedClock(() => {
+			const game = adventureGame(2301);
+			game.startAdventure('zone-1/area-1');
+			playUntilWins(game, 'zone-1/area-1', 2);
+			// Into the next run, past a few fights, so some kills are paid and the save is mid-fight
+			while (game.adventure.getRunStatus()!.phase !== 'fight') play(game, 1);
+			while (game.adventure.getRunStatus()!.fightIndex < 3) play(game, 1);
+			expect(game.adventure.getRunStatus()!.phase).toBe('fight');
+			writeFileSync(out('save-adventure-v23-zone1-midfight.json'), pretty(game.exportSave()));
+		}));
 });

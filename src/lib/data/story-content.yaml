@@ -91,6 +91,14 @@ chapters:
           type: upgradeOwned
           upgradeId: second-wind
 
+      # PLACEHOLDER: the operator writes this entry (0006 §15). It shows on the
+      # first run that ends in a death; saves before 2.4 didn't count deaths, so a
+      # player who already died sees it on their next one.
+      - id: ch2-first-death
+        text: 'TODO(operator): first death entry.'
+        trigger:
+          type: adventureDeath
+
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented
 

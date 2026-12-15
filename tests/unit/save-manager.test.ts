@@ -44,7 +44,17 @@ class SaveManagerBuilder {
 		story: { entryStates: [] },
 		playTimeMs: 0,
 		seenNotes: [],
-		adventure: { areaCompletions: {}, selectedArea: null, run: null, ap: 0, metEnemies: [] }
+		adventure: {
+			areaCompletions: {},
+			selectedArea: null,
+			run: null,
+			ap: 0,
+			metEnemies: [],
+			deaths: 0,
+			items: {},
+			loadout: {}
+		},
+		seenUpgrades: []
 	};
 
 	private storage: StorageBackend = new MemoryStorage();

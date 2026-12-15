@@ -17,6 +17,7 @@ const read = (name: string) => readFileSync(join(dir, name), 'utf8');
 const MIDRUN = 'save-adventure-v22-zone1-midrun.json';
 const ZONE2 = 'save-adventure-v22-zone2-reached.json';
 const V21 = 'save-adventure-v21-no-adventure.json';
+const V23 = 'save-adventure-v23-zone1-midfight.json';
 
 const strip = (s: string) => {
 	const { timestamp: _t, ...rest } = JSON.parse(s);
@@ -40,7 +41,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 	});
 	afterEach(() => vi.useRealTimers());
 
-	describe.each([MIDRUN, ZONE2, V21])('%s', (name) => {
+	describe.each([MIDRUN, ZONE2, V21, V23])('%s', (name) => {
 		it('loads and exports a valid current-version save', () => {
 			const saved = JSON.parse(load(name).exportSave());
 			expect(saved.saveVersion).toBe(SAVE_VERSION);
@@ -122,7 +123,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.adventure.isRunning()).toBe(false);
 		});
 
-		it('a 2.2 save has no metEnemies: it loads with an empty list, the written 2.3 save keeps it', () => {
+		it('a 2.2 save has no metEnemies: it loads with an empty list, the written save keeps it', () => {
 			const raw = JSON.parse(read(ZONE2));
 			expect(raw.saveVersion).toBe('2.2');
 			expect(raw.gameState.adventure.metEnemies).toBeUndefined();
@@ -130,7 +131,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			// Completions don't seed it: the player meets the zone's enemies afresh
 			expect(game.adventure.isEnemyMet('zone-1', 'enemy-1')).toBe(false);
 			const out = JSON.parse(game.exportSave());
-			expect(out.saveVersion).toBe('2.3');
+			expect(out.saveVersion).toBe('2.4');
 			expect(out.gameState.adventure.metEnemies).toEqual([]);
 		});
 
@@ -141,8 +142,60 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 		});
 	});
 
-	describe('migrating up to 2.3', () => {
-		it('a 2.1 save, with no adventure section, starts with nothing and moves to 2.3', () => {
+	describe('a 2.3 save, mid-fight (2.4 is additive)', () => {
+		const raw = JSON.parse(read(V23));
+		const saved = raw.gameState.adventure;
+
+		it('is a 2.3 save with met enemies and a run part-way through a fight', () => {
+			expect(raw.saveVersion).toBe('2.3');
+			expect(saved.metEnemies.length).toBeGreaterThan(0);
+			expect(saved.run.elapsedSeconds).toBeGreaterThan(0);
+			for (const field of ['deaths', 'items', 'loadout']) expect(saved[field]).toBeUndefined();
+			expect(saved.run.stoppedAt).toBeUndefined();
+			expect(raw.gameState.seenUpgrades).toBeUndefined();
+		});
+
+		it('loads with no deaths, items or loadout, and resumes the run where it was', () => {
+			const game = load(V23);
+			expect(game.adventure.getDeaths()).toBe(0);
+			const status = game.adventure.getRunStatus()!;
+			expect(status.phase).toBe('fight');
+			expect(status.returning).toBe(false);
+			expect(status.elapsedSeconds).toBe(saved.run.elapsedSeconds);
+			expect(game.adventure.isEnemyMet('zone-1', 'enemy-1')).toBe(true);
+			// The run itself is unchanged: no stoppedAt written for an unstopped run
+			expect(game.adventure.serialize().run).toEqual(saved.run);
+		});
+
+		it('writes a 2.4 save with the new fields at their defaults, and seeds the seen upgrades', () => {
+			const game = load(V23);
+			const out = JSON.parse(game.exportSave());
+			expect(out.saveVersion).toBe('2.4');
+			expect(out.migrations).toEqual([]);
+			expect(out.gameState.adventure).toEqual({ ...saved, deaths: 0, items: {}, loadout: {} });
+			const open = Object.values(game.upgrades)
+				.filter((u) => (u.minLevel ?? 0) <= raw.gameState.level)
+				.map((u) => u.id)
+				.sort();
+			expect(out.gameState.seenUpgrades.slice().sort()).toEqual(open);
+		});
+
+		it('can stop the resumed run and get home', () => {
+			const game = load(V23);
+			game.stopAdventure();
+			expect(game.adventure.getRunStatus()!.returning).toBe(true);
+			play(game, 3600);
+			expect(game.adventure.isRunning()).toBe(false);
+			expect(game.adventureStop).toBe('stopped');
+			expect(game.adventure.getCompletions('zone-1/area-1')).toBe(
+				saved.areaCompletions['zone-1/area-1']
+			);
+			expect(game.adventure.getAp()).toBe(saved.ap);
+		});
+	});
+
+	describe('migrating up to 2.4', () => {
+		it('a 2.1 save, with no adventure section, starts with nothing and moves to 2.4', () => {
 			const raw = JSON.parse(read(V21));
 			expect(raw.saveVersion).toBe('2.1');
 			expect(raw.gameState.adventure).toBeUndefined();
@@ -151,19 +204,19 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.adventure.isRunning()).toBe(false);
 			expect(game.adventure.getAp()).toBe(0);
 			const out = JSON.parse(game.exportSave());
-			expect(out.saveVersion).toBe('2.3');
+			expect(out.saveVersion).toBe('2.4');
 			expect(out.gameState.adventure).toEqual(emptyAdventureState());
 			// Minor bumps are defaults on load, not recorded steps (0009)
 			expect(out.migrations).toEqual([]);
 		});
 
 		it.each(['save-level-3.json', 'save-adventure-unlocked.json'])(
-			'a 1.0 save (%s) migrates 1.0 → 2.0, then the minors by defaults, to 2.3 with empty adventure state',
+			'a 1.0 save (%s) migrates 1.0 → 2.0, then the minors by defaults, to 2.4 with empty adventure state',
 			(name) => {
 				const game = new Game();
 				expect(game.importSave(read(name)).success).toBe(true);
 				const out = JSON.parse(game.exportSave());
-				expect(out.saveVersion).toBe('2.3');
+				expect(out.saveVersion).toBe('2.4');
 				expect(out.migrations).toHaveLength(1);
 				expect(out.migrations[0]).toMatchObject({ from: '1.0', to: '2.0' });
 				expect(out.gameState.adventure).toEqual(emptyAdventureState());

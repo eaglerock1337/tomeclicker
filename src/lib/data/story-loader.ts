@@ -124,6 +124,9 @@ export function parseTrigger(triggerYaml: TriggerYaml): TriggerCondition {
 			return { type: 'storyUnlocked', entryId: triggerYaml.entryId };
 
 		// Adventure system
+		case 'adventureDeath':
+			// The first death unless a count is given
+			return { type: 'adventureDeath', count: triggerYaml.count ?? 1 };
 		case 'adventureCompleted':
 			return { type: 'adventureCompleted', count: triggerYaml.count };
 		case 'chestOpened':

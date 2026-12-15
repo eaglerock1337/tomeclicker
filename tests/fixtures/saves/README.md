@@ -4,15 +4,16 @@ Every `*.json` here is loaded through the whole migration chain by
 `tests/unit/save-fixtures.test.ts` (design 0009). **Never delete a fixture.**
 Add one per meaningful save shape.
 
-| File                                    | Origin        | Shape                                                                |
-| --------------------------------------- | ------------- | -------------------------------------------------------------------- |
-| `save-level-2.json`                     | real export   | 1.0 save at level 2                                                  |
-| `save-level-3.json`                     | real export   | 1.0 save at level 3                                                  |
-| `save-adventure-unlocked.json`          | real export   | 1.0 save just before adventure, with every stat trained              |
-| `save-synthetic-legacy.json`            | **synthetic** | Hand-built from `save-level-3.json`, not a player export (see below) |
-| `save-adventure-v22-zone1-midrun.json`  | **generated** | 2.2: zone 1 areas 1-2 played, a run in area 2 at 29 s, AP            |
-| `save-adventure-v22-zone2-reached.json` | **generated** | 2.2: zone 1 boss beaten, zone 2 area 1 open and selected, no run     |
-| `save-adventure-v21-no-adventure.json`  | **generated** | 2.1: adventure unlocked, no `adventure` section                      |
+| File                                     | Origin        | Shape                                                                |
+| ---------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `save-level-2.json`                      | real export   | 1.0 save at level 2                                                  |
+| `save-level-3.json`                      | real export   | 1.0 save at level 3                                                  |
+| `save-adventure-unlocked.json`           | real export   | 1.0 save just before adventure, with every stat trained              |
+| `save-synthetic-legacy.json`             | **synthetic** | Hand-built from `save-level-3.json`, not a player export (see below) |
+| `save-adventure-v22-zone1-midrun.json`   | **generated** | 2.2: zone 1 areas 1-2 played, a run in area 2 at 29 s, AP            |
+| `save-adventure-v22-zone2-reached.json`  | **generated** | 2.2: zone 1 boss beaten, zone 2 area 1 open and selected, no run     |
+| `save-adventure-v21-no-adventure.json`   | **generated** | 2.1: adventure unlocked, no `adventure` section                      |
+| `save-adventure-v23-zone1-midfight.json` | **generated** | 2.3: met enemies, a zone 1 area 1 run mid-fight at 23 s, AP          |
 
 ## Generated adventure fixtures
 

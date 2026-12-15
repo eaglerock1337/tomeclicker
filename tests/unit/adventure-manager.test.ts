@@ -224,7 +224,7 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 		expect(manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(5, 9);
 	});
 
-	it('stop() abandons the run', () => {
+	it('stop() while preparing abandons the run', () => {
 		const { manager, paid } = harness(uniform(60));
 		manager.start(A1);
 		manager.stop();
@@ -236,7 +236,7 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	});
 });
 
-describe('AdventureManager: saves (format 2.3)', () => {
+describe('AdventureManager: saves (format 2.4)', () => {
 	it('resumes a run on reload exactly where it was (operator, 2026-12-14)', () => {
 		// One manager plays straight through; the other is saved and reloaded midway
 		const straight = harness(uniform(20));
@@ -290,7 +290,10 @@ describe('AdventureManager: saves (format 2.3)', () => {
 				player: { maxHp: 1, attack: 1, defense: 1, speed: 1 }
 			},
 			ap: 42,
-			metEnemies: ['zone-1/enemy-1', 'zone-9/enemy-3']
+			metEnemies: ['zone-1/enemy-1', 'zone-9/enemy-3'],
+			deaths: 2,
+			items: { 'zone-1/enemy-1/hand': { drops: 3, level: 7, itemExp: 12.5, future: 'x' } },
+			loadout: { weapon: 'zone-1/enemy-1/hand', 'future-slot': 'zone-9/enemy-1/armor' }
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);
@@ -364,7 +367,11 @@ describe('AdventureManager: win chance and run log (view API)', () => {
 		expect(log.every((f) => f.winner === 'player')).toBe(true);
 		expect(log[0].log.length).toBeGreaterThan(0);
 		expect(log[log.length - 1].hp).toBe(status.hp);
+		// Stopping turns for home: the log stands still at the stop
 		manager.stop();
+		manager.advance(5);
+		expect(manager.getRunLog()).toEqual(log);
+		manager.abandon();
 		expect(manager.getRunLog()).toEqual([]);
 	});
 });
@@ -516,7 +523,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.adventure.isRunning()).toBe(false);
 		expect(game.adventure.getAp()).toBe(0);
 		const out = JSON.parse(game.exportSave());
-		expect(out.saveVersion).toBe('2.3');
+		expect(out.saveVersion).toBe('2.4');
 		expect(out.gameState.adventure).toEqual(emptyAdventureState());
 	});
 });
