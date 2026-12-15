@@ -4,12 +4,26 @@ Every `*.json` here is loaded through the whole migration chain by
 `tests/unit/save-fixtures.test.ts` (design 0009). **Never delete a fixture.**
 Add one per meaningful save shape.
 
-| File                           | Origin        | Shape                                                                |
-| ------------------------------ | ------------- | -------------------------------------------------------------------- |
-| `save-level-2.json`            | real export   | 1.0 save at level 2                                                  |
-| `save-level-3.json`            | real export   | 1.0 save at level 3                                                  |
-| `save-adventure-unlocked.json` | real export   | 1.0 save just before adventure, with every stat trained              |
-| `save-synthetic-legacy.json`   | **synthetic** | Hand-built from `save-level-3.json`, not a player export (see below) |
+| File                                    | Origin        | Shape                                                                |
+| --------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `save-level-2.json`                     | real export   | 1.0 save at level 2                                                  |
+| `save-level-3.json`                     | real export   | 1.0 save at level 3                                                  |
+| `save-adventure-unlocked.json`          | real export   | 1.0 save just before adventure, with every stat trained              |
+| `save-synthetic-legacy.json`            | **synthetic** | Hand-built from `save-level-3.json`, not a player export (see below) |
+| `save-adventure-v22-zone1-midrun.json`  | **generated** | 2.2: zone 1 areas 1-2 played, a run in area 2 at 29 s, AP            |
+| `save-adventure-v22-zone2-reached.json` | **generated** | 2.2: zone 1 boss beaten, zone 2 area 1 open and selected, no run     |
+| `save-adventure-v21-no-adventure.json`  | **generated** | 2.1: adventure unlocked, no `adventure` section                      |
+
+## Generated adventure fixtures
+
+The `save-adventure-v2*` files were produced by playing a seeded `Game`
+through its real API (`tests/helpers/adventure-fixtures.ts`, written out by
+`GEN_FIXTURES=1 npx vitest run tests/unit/adventure-fixtures-gen.test.ts`),
+so every number is one the game itself wrote. They are frozen: regenerating
+one to fix a failing test defeats it. Add a fixture per zone as zones land.
+They have no golden file (that is 1.0-loader output); `adventure-fixtures.test.ts`
+asserts on their contents instead. `npm run perf -- --save <fixture>` can load
+them, and `perf/baselines/` holds the baseline for the mid-run one.
 
 ## `save-synthetic-legacy.json` is synthetic
 
