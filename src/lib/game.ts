@@ -1229,6 +1229,21 @@ export class Game {
 	}
 
 	/**
+	 * Adventure's nav state (design 0003): 'running' while a run is going (calm,
+	 * no colour), 'stalled' after a death while nothing else holds the idle slot
+	 * (the player must pick again, so yellow), else null.
+	 */
+	adventureNavState(): 'running' | 'stalled' | null {
+		if (this.adventureManager.isRunning()) return 'running';
+		if (
+			this.adventureStop === 'death' &&
+			!Object.values(this.studyingActions).some((action) => action.isActive)
+		)
+			return 'stalled';
+		return null;
+	}
+
+	/**
 	 * The one page the UI should nudge toward ("next goal" cue, design 0003).
 	 * Derived purely from game state, so nothing extra is saved.
 	 * Adventure is the goal from when it appears until the stat requirement is

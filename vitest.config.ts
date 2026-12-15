@@ -25,9 +25,9 @@ export default defineConfig({
 			// deliberate, reviewed edit (ROADMAP: health pass).
 			thresholds: {
 				lines: 91,
-				functions: 90,
+				functions: 91,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
-				branches: 83,
+				branches: 84,
 				statements: 90,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}

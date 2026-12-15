@@ -91,6 +91,31 @@ describe('AdventureManager: unlocks (0006 §8a)', () => {
 	});
 });
 
+describe('AdventureManager: area list (view API)', () => {
+	it('groups the areas by zone with the zone name', () => {
+		const { manager } = harness(uniform(5));
+		const zones = manager.getZones();
+		expect(zones.map((z) => z.id)).toEqual(world.zones.map((z) => z.id));
+		expect(zones[0].name).toBe(world.zones[0].name);
+		expect(zones[0].areas).toHaveLength(5);
+		expect(zones[1].areas.every((a) => a.zoneIndex === 1)).toBe(true);
+	});
+
+	it('says what opens an area: wins of the previous area, or the previous zone boss', () => {
+		const { manager } = harness(uniform(5));
+		expect(manager.getUnlockRequirement(A1)).toBeNull();
+		expect(manager.getUnlockRequirement('nowhere')).toBeNull();
+		expect(manager.getUnlockRequirement('zone-1/area-2')).toEqual({
+			previous: manager.getArea(A1),
+			wins: world.rules.areaUnlockCompletions
+		});
+		expect(manager.getUnlockRequirement('zone-2/area-1')).toEqual({
+			previous: manager.getArea('zone-1/area-5'),
+			wins: 1
+		});
+	});
+});
+
 describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 	it('charges the level-scaled entry cost, and refuses locked or unaffordable areas', () => {
 		const { manager, paid } = harness(uniform(5), { exp: 1e9, charMult: 10 });
@@ -419,6 +444,23 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		// The kills before the death kept their stat EXP
 		const s = game.stats;
 		expect(s.strengthExp + s.agilityExp + s.willpowerExp + s.enduranceExp).toBeGreaterThan(0);
+	});
+
+	it('flags the nav: running while a run goes, stalled after a death, clear on a new pick', () => {
+		vi.useFakeTimers();
+		const game = ready(5);
+		expect(game.adventureNavState()).toBeNull();
+		game.startAdventure(A1);
+		expect(game.adventureNavState()).toBe('running');
+		game.updateIdleActions();
+		for (let i = 0; i < 20 && game.adventure.isRunning(); i++) {
+			vi.advanceTimersByTime(60_000);
+			game.updateIdleActions();
+		}
+		expect(game.adventureNavState()).toBe('stalled');
+		// A Library action takes the slot: nothing is stalled
+		game.startIdleAction('studying', 'study-research');
+		expect(game.adventureNavState()).toBeNull();
 	});
 
 	it('saves a run in progress and resumes it after a reload', () => {
