@@ -154,8 +154,16 @@ Next:
     with zone and area carousels, and no spoilers (enemies met are
     saved, format 2.3). Scaling rounds 4–5 checked the pacing and the
     hits-to-kill curve
-  - Next, in order (operator, 2026-12-15): merge PR #71; clean up the
-    rest of adventure; UI polish to the operator's eye; then gear
+  - Done (2026-12-15): PR #71 merged (0.20.0)
+  - Playtest round 2 (operator, 2026-12-15, 0006 §15): EXP is fuel
+    (AP makes entry cheaper, KP makes it profitable later), stopping a
+    run returns home with its loot, a travel bar instead of a
+    countdown, a first-death journal entry, and condensed numbers with
+    three decimals and a short or long suffix
+  - Next, in order: the travel bar and number display; gear and save
+    format 2.4 with stop-and-return and the first-death trigger
+    ([0017](decisions/0017-gear-v1.md)); then playtest and polish
+    rounds on the Pages preview
 - [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),
       Draft): zone 2 can't be won without most of zone 1's set, partly
       levelled (scaling draft round 5)
