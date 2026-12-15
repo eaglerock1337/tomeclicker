@@ -32,7 +32,7 @@ export interface AdventureEstimate extends RunEstimate, RunTime {
 	/**
 	 * Payout per hour of repeated runs: mean per run × runs per hour, the
 	 * long-run rate (total paid / total time). Ignores what happens after a
-	 * death (0006 §8a: a death stops the run).
+	 * death (0006 §8a: a death stops the run, with no recover phase).
 	 */
 	perHour: RunRewards;
 }
@@ -42,8 +42,8 @@ export interface EstimateOptions {
 	/** Character EXP paid to set out (0006 §8b); forfeited on a death */
 	entryCharExp?: number;
 	/**
-	 * The area's spawn-weighted mean enemy speed, which the prepare and recover times divide the
-	 * player's speed by. Defaults to the plain mean of a fixed lineup; a drawn
+	 * The area's spawn-weighted mean enemy speed, which the prepare and recover times divide
+	 * the player's speed by. Defaults to the plain mean of a fixed lineup; a drawn
 	 * lineup has to pass it (see meanEnemySpeed in time.ts).
 	 */
 	meanEnemySpeed?: number;

@@ -8,10 +8,11 @@
  * combat block at that moment, with the pure combat core. It is then played
  * out over game time (0006 §14): a prepare phase, the fights (each ends at a
  * known second, and its rounds land `secondsPerRound` apart so a view can
- * show the blows as they come), then a recover phase. A kill pays stat EXP
- * when its fight ends; a won run pays character EXP and AP when it recovers,
- * and a death ends the run only after its recover phase. The save keeps only the seed, the player's block and the elapsed
- * seconds, so a reload replays the same run and resumes where it was
+ * show the blows as they come), then, after a win, a recover phase. A kill
+ * pays stat EXP when its fight ends; a won run pays character EXP and AP when
+ * it recovers, and a death ends the run the moment its fatal fight does, with
+ * no recover (operator, 2026-12-15). The save keeps only the seed, the
+ * player's block and the elapsed seconds, so a reload replays the same run and resumes where it was
  * (operator, 2026-12-14). Closing the game pauses it: v1 has no offline
  * (0006 §9a), so the tick gap is capped.
  */
@@ -107,7 +108,7 @@ interface ActiveRun {
 	fightEnds: number[];
 	/** Prepare ends (the first fight starts) here */
 	prepareSeconds: number;
-	/** The run ends here: the last fight's end plus recover. Internal: a view must not show it (§14). */
+	/** The run ends here: the last fight's end, plus recover if it was won. Internal: a view must not show it (§14). */
 	totalSeconds: number;
 	/** Fights whose outcome has been applied */
 	settled: number;
@@ -163,6 +164,8 @@ export interface RunStatus {
 export interface RunLogFight {
 	/** Position in the run, from 0 */
 	index: number;
+	/** The zone the run was in, which names the enemy (enemy ids repeat between zones) */
+	zoneId: string;
 	enemy: AreaEnemy;
 	/** 'none' when the round cap ended it (counts as a death for the run) */
 	winner: 'player' | 'enemy' | 'none';
@@ -322,7 +325,7 @@ export class AdventureManager {
 	/**
 	 * Plays `seconds` of game time. A finished run pays out and the next one
 	 * starts in the same area, carrying the leftover time; a death ends the
-	 * run after its recover phase, and an unaffordable entry stops the repeats.
+	 * run at once (no recover phase), and an unaffordable entry stops the repeats.
 	 */
 	advance(seconds: number): void {
 		let left = Math.max(0, seconds);
@@ -340,8 +343,9 @@ export class AdventureManager {
 
 	/**
 	 * The run in progress as it stands at its elapsed second, or null. Fights
-	 * play round by round, `secondsPerRound` apart: the blows of a round show
-	 * when the round ends, so a fight's last blow lands as it ends.
+	 * play round by round, `secondsPerRound` apart, and a round's blows land
+	 * evenly within it (see blowSeconds), so a fight's killing blow lands before
+	 * the fight ends and the enemy stays down for the rest of that round.
 	 */
 	getRunStatus(): RunStatus | null {
 		const run = this.active;
@@ -359,14 +363,9 @@ export class AdventureManager {
 		let hits: LogEntry[] = [];
 		if (phase !== 'prepare') {
 			const start = index > 0 ? run.fightEnds[index - 1] : run.prepareSeconds;
-			const shown =
-				phase === 'recover'
-					? fight.rounds
-					: Math.min(
-							Math.floor((elapsed - start) / this.adventure.time.secondsPerRound),
-							fight.rounds - 1
-						);
-			hits = fight.log.filter((entry) => entry.round <= shown);
+			hits = fight.log.filter(
+				(entry) => phase === 'recover' || this.blowSeconds(fight.log, entry, start) <= elapsed
+			);
 		}
 		const lastHit = (actor: LogEntry['actor']) => hits.findLast((entry) => entry.actor === actor);
 
@@ -408,7 +407,7 @@ export class AdventureManager {
 	}
 
 	/**
-	 * Game seconds from the run's start to its end (recover included), or null
+	 * Game seconds from the run's start to its end (recover included if won), or null
 	 * with no run. For tests and the sim only: a view must not show it, since
 	 * it reads as a fixed timer and gives the outcome away (0006 §14).
 	 */
@@ -430,9 +429,22 @@ export class AdventureManager {
 		return this.logOf(run, done);
 	}
 
+	/**
+	 * Seconds into the run at which a blow lands: the i-th of n blows of a round
+	 * at the round's start + (i+1)/(n+1) of it, so a round's blows never wait for
+	 * its end. Display only: fight ends, and so run length, don't depend on it.
+	 */
+	private blowSeconds(log: readonly LogEntry[], entry: LogEntry, fightStart: number): number {
+		const inRound = log.filter((e) => e.round === entry.round);
+		const i = inRound.indexOf(entry);
+		const { secondsPerRound } = this.adventure.time;
+		return fightStart + (entry.round - 1 + (i + 1) / (inRound.length + 1)) * secondsPerRound;
+	}
+
 	private logOf(run: ActiveRun, fights: number): RunLogFight[] {
 		return run.result.fights.slice(0, fights).map((fight, index) => ({
 			index,
+			zoneId: run.area.zoneId,
 			enemy: run.enemies[index],
 			winner: fight.winner,
 			rounds: fight.rounds,
@@ -470,7 +482,7 @@ export class AdventureManager {
 
 	/**
 	 * Pays the stat EXP of every won fight that has ended by now, which a death
-	 * keeps (0006 §8a). A lost fight pays nothing; its run ends after recover.
+	 * keeps (0006 §8a). A lost fight pays nothing; a death ends the run there.
 	 */
 	private settle(run: ActiveRun): void {
 		while (
@@ -501,7 +513,7 @@ export class AdventureManager {
 		}
 	}
 
-	/** The run's recover phase is over: pay a win, or end on a death. */
+	/** The run is over (a win's recover phase, or a death's fatal fight): pay a win, or end on a death. */
 	private finish(run: ActiveRun): void {
 		if (run.result.won) {
 			this.complete(run);
@@ -549,7 +561,8 @@ export class AdventureManager {
 			result,
 			fightEnds,
 			prepareSeconds: prepare,
-			totalSeconds: t + recoverSeconds(speeds, time, multiplier),
+			// A death returns to idle at once; only a won run recovers (0006 §14)
+			totalSeconds: t + (result.won ? recoverSeconds(speeds, time, multiplier) : 0),
 			settled: 0
 		};
 		// Fights that ended before the save were paid before it

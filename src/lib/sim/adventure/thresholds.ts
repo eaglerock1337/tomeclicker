@@ -10,8 +10,8 @@
  *
  * Concentration (draft §8, superseded in part by 0006 §12) is a sim-only
  * multiplier M on attack, defense and speed, not HP. It is applied to the
- * whole run, prepare and recover included, as a player who holds for the whole run would
- * get it. The click meter itself is not implemented.
+ * whole run, prepare and recover included, as a player who holds for the
+ * whole run would get it. The click meter itself is not implemented.
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';

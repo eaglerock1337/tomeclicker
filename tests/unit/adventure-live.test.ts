@@ -74,20 +74,16 @@ describe('run phases (0006 §14)', () => {
 		expect(recover[0].fightsBeaten).toBe(adventure.run.fights);
 	});
 
-	it('shows each blow as its round ends and never a fight’s outcome early', () => {
-		// Level 20 takes a few rounds per fight in zone 1
+	it('lands a round’s blows within the round, so a kill shows before its fight ends', () => {
 		const { manager } = harness(uniform(20));
 		manager.start(A1);
-		const seen = walk(manager, 0.25, () => manager.getCompletions(A1) > 0 || !manager.isRunning());
+		const seen = walk(manager, 0.05, () => manager.getCompletions(A1) > 0 || !manager.isRunning());
 		const fighting = seen.filter((s) => s.phase === 'fight');
 		expect(fighting.some((s) => s.hits.length > 0)).toBe(true);
 		for (const s of fighting) {
-			const enemy = s.enemy!;
-			// Mid-fight nobody is down yet: the killing round shows as the fight ends
-			expect(s.enemyHp).toBeGreaterThan(0);
-			expect(s.enemyHp).toBeLessThanOrEqual(enemy.maxHp);
-			expect(s.hp).toBeGreaterThan(0);
-			expect(s.hits.every((h) => h.round <= s.hits.at(-1)!.round)).toBe(true);
+			expect(s.enemyHp).toBeGreaterThanOrEqual(0);
+			expect(s.enemyHp).toBeLessThanOrEqual(s.enemyMaxHp);
+			expect(s.hp).toBeGreaterThanOrEqual(0);
 		}
 		// Within one fight HP never rises and hits only accumulate
 		for (let i = 1; i < fighting.length; i++) {
@@ -97,8 +93,51 @@ describe('run phases (0006 §14)', () => {
 			expect(b.enemyHp).toBeLessThanOrEqual(a.enemyHp);
 			expect(b.hp).toBeLessThanOrEqual(a.hp);
 		}
+		// The enemy is seen down while its fight is still on (the killing blow lands
+		// before the fight's end), in a fight the player won
+		expect(fighting.some((s) => s.enemyHp === 0)).toBe(true);
 		// The first blows shown are round 1's
 		expect(fighting.find((s) => s.hits.length > 0)!.hits[0].round).toBe(1);
+	});
+
+	it('shows a one-round fight’s blows and the enemy down before the fight ends', () => {
+		// Level 60 one-rounds most zone-1 fights: the stage must not look empty until they're over
+		const { manager } = harness(uniform(60));
+		manager.start(A1);
+		const step = 0.05;
+		const fights = new Map<number, RunStatus>();
+		for (let i = 0; i < 100_000 && manager.isRunning() && manager.getCompletions(A1) === 0; i++) {
+			const status = manager.getRunStatus()!;
+			// The last status seen of each fight, i.e. just before it ends
+			if (status.phase === 'fight') fights.set(status.fightIndex, status);
+			manager.advance(step);
+		}
+		expect(fights.size).toBe(adventure.run.fights);
+		for (const last of fights.values()) {
+			expect(last.hits.length).toBeGreaterThan(0);
+			expect(last.enemyHp).toBe(0);
+		}
+	});
+
+	it('has revealed every blow of a fight by the step before it ends', () => {
+		const { manager } = harness(uniform(20), { seed: 5 });
+		manager.start(A1);
+		const step = 0.05;
+		let previous: RunStatus | null = null;
+		let checked = 0;
+		while (manager.isRunning() && manager.getCompletions(A1) === 0) {
+			const status = manager.getRunStatus()!;
+			if (status.phase === 'fight') {
+				if (previous && previous.fightIndex < status.fightIndex) {
+					const done = manager.getRunLog()[previous.fightIndex];
+					expect(previous.hits).toEqual(done.log);
+					checked++;
+				}
+				previous = status;
+			}
+			manager.advance(step);
+		}
+		expect(checked).toBeGreaterThan(0);
 	});
 
 	it('counts kills by enemy type as fights end', () => {
@@ -119,29 +158,47 @@ describe('run phases (0006 §14)', () => {
 		}
 	});
 
-	it('a death recovers first: the run and the repeat end only after recover (§14)', () => {
+	it('a death skips recover: the run ends with the fatal fight and the player is idle (§14)', () => {
 		const { manager, stops } = harness(uniform(5));
 		manager.start(A1);
 		const seen = walk(manager, 0.25, () => false);
 		expect(stops).toEqual(['death']);
-		const recover = seen.filter((s) => s.phase === 'recover');
-		expect(recover.length).toBeGreaterThan(0);
-		// The fight that killed the player is still on screen, the player down
-		expect(recover[0].fightsBeaten).toBeLessThan(adventure.run.fights);
-		expect(recover[0].hp).toBe(0);
-		expect(recover[0].enemyHp).toBeGreaterThan(0);
-		// Stopped only once recover ran out
+		expect(seen.some((s) => s.phase === 'recover')).toBe(false);
 		expect(manager.isRunning()).toBe(false);
-		expect(manager.getRunLog().at(-1)!.winner).not.toBe('player');
+		// The fatal fight stays in the log, the enemy still up
+		const fatal = manager.getRunLog().at(-1)!;
+		expect(fatal.winner).not.toBe('player');
+		expect(fatal.log.at(-1)!.actor).toBe('enemy');
+		expect(fatal.log.at(-1)!.targetHp).toBe(0);
 	});
 
-	it('still has the fatal fight in the log while a death recovers', () => {
-		const { manager, stops } = harness(uniform(5));
+	it('ends a death at the fatal fight’s end, with no recover seconds', () => {
+		const { manager } = harness(uniform(5));
 		manager.start(A1);
-		walk(manager, 0.25, () => manager.getRunStatus()?.phase === 'recover');
+		const total = manager.getRunEndSeconds()!;
+		const prepare = manager.getRunStatus()!.phaseSecondsLeft!;
+		const rounds = manager.getRunLog().length; // no fights logged yet
+		expect(rounds).toBe(0);
+		manager.advance(total - 0.001);
 		expect(manager.isRunning()).toBe(true);
-		expect(stops).toEqual([]);
-		expect(manager.getRunLog().at(-1)!.winner).not.toBe('player');
+		manager.advance(0.001);
+		expect(manager.isRunning()).toBe(false);
+		const fights = manager.getRunLog();
+		const roundsPlayed = fights.reduce((n, f) => n + f.rounds, 0);
+		expect(total).toBeCloseTo(prepare + roundsPlayed * adventure.time.secondsPerRound, 9);
+	});
+
+	it('tags each log fight with its zone id, mid-run and after a death', () => {
+		const { manager } = harness(uniform(20));
+		manager.start(A1);
+		walk(manager, 1, () => manager.getRunLog().length > 0);
+		expect(manager.getRunLog().every((f) => f.zoneId === 'zone-1')).toBe(true);
+		const dead = harness(uniform(5));
+		dead.manager.start(A1);
+		walk(dead.manager, 1, () => false);
+		const log = dead.manager.getRunLog();
+		expect(log.length).toBeGreaterThan(0);
+		expect(log.every((f) => f.zoneId === 'zone-1')).toBe(true);
 	});
 
 	it('is deterministic from the seed, and a reload mid-fight shows the same state', () => {

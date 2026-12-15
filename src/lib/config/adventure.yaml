@@ -54,22 +54,23 @@ estimate:
   winChanceRuns: 100
 
 # Run time (0006 §11, §14: "Run time follows from attack, attack speed, enemy
-# HP"; a prepare phase before the fights and a recover phase after them,
+# HP"; a prepare phase before the fights and a recover phase after a won run,
 # which Agility shortens somewhat). Read by src/lib/adventure/time.ts.
 # PLACEHOLDER: every number in this block is a proposal for the scaling pass
 # (0006 §14: the two phases at about 30 s each).
 #
-# run seconds = prepare + rounds × secondsPerRound + recover (no pause between fights)
+# run seconds = prepare + rounds × secondsPerRound + recover, where a death has
+# no recover (it returns to idle at once); no pause between fights
 # phase       = baseSeconds × (1 − (1 − minShare) × (clamp(r, 1, maxSpeedRatio) − 1) / (maxSpeedRatio − 1))
 # where r = player speed / the area's mean enemy speed: the full base at r = 1,
 # base × minShare at r >= maxSpeedRatio. A later upgrade that shortens or
 # removes the phases plugs in through AdventureDeps.getPhaseMultiplier (default
-# 1, 0 removes them). A death still recovers before the run ends.
+# 1, 0 removes them).
 time:
   prepare:
     baseSeconds: 30 # (§14) before the first fight
   recover:
-    baseSeconds: 30 # (§14) after the last fight, won or lost
+    baseSeconds: 30 # (§14) after the last fight of a won run
   phaseSpeed:
     maxSpeedRatio: 3 # at 3× the area's mean enemy speed the saving stops
     minShare: 0.5 # each phase bottoms out at half its base
