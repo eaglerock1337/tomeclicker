@@ -143,6 +143,11 @@ export class Game {
 	public playTimeMs: number;
 	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
 	public seenNotes: string[];
+	/**
+	 * Ids of upgrades the player has seen unlocked (2.4), for the deferred "new"
+	 * badges. Persisted only: nothing reads it yet.
+	 */
+	public seenUpgrades: string[];
 
 	// Managers
 	private idleActionManager: IdleActionManager;
@@ -214,6 +219,7 @@ export class Game {
 		this.nameChanged = false;
 		this.playTimeMs = 0;
 		this.seenNotes = [];
+		this.seenUpgrades = [];
 
 		// Initialize stats manager with character level dependency
 		this.statsManager = new StatsManager(undefined, {
@@ -321,16 +327,21 @@ export class Game {
 		return this.adventureModeUnlocked && this.adventureManager.canStart(areaKey);
 	}
 
-	/** Stops adventure runs; the run in progress is abandoned with its entry cost */
+	/**
+	 * Stops adventure runs (0006 §15). Mid-fight the player turns for home
+	 * and keeps what the run has paid so far; while preparing the run is
+	 * dropped with its entry cost. See AdventureManager.stop.
+	 */
 	stopAdventure(): void {
 		this.adventureManager.stop();
 	}
 
 	/**
-	 * Runs stopped repeating on their own. A death just stops: nothing takes
-	 * the idle slot, and the player picks an area or a Library action again
-	 * (operator, 2026-12-14, 0006 §8a). An unaffordable entry hands the slot
-	 * back to Research. `adventureStop` says why, for the view.
+	 * Runs stopped repeating on their own. A death, or getting home from a
+	 * stopped run, just stops: nothing takes the idle slot, and the player
+	 * picks an area or a Library action again (operator, 2026-12-14, 0006 §8a,
+	 * §15). An unaffordable entry hands the slot back to Research.
+	 * `adventureStop` says why, for the view.
 	 */
 	private onAdventureStopped(reason: AdventureStopReason): void {
 		this.adventureStop = reason;
@@ -489,7 +500,8 @@ export class Game {
 			getPlayerName: () => this.name,
 			areAllStatsUnlocked: () => this.areAllStatsUnlocked(),
 			isAdventureModeUnlocked: () => this.adventureModeUnlocked,
-			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted
+			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted,
+			getAdventureDeaths: () => this.adventureManager.getDeaths()
 		};
 	}
 
@@ -981,8 +993,8 @@ export class Game {
 				// Attempt to start the action
 				const started = this.idleActionManager.startIdleAction(actionMap, actionId);
 				if (started) {
-					// The Library action takes the idle slot from adventure
-					this.adventureManager.stop();
+					// The Library action takes the idle slot from adventure, on the spot
+					this.adventureManager.abandon();
 					// Deduct the character EXP cost
 					this.exp -= trainingCost;
 					this.trainingPause = null;
@@ -994,7 +1006,7 @@ export class Game {
 
 		// For meditation actions or free training (ruminate), no cost
 		const started = this.idleActionManager.startIdleAction(actionMap, actionId);
-		if (started && actionMap === 'studying') this.adventureManager.stop();
+		if (started && actionMap === 'studying') this.adventureManager.abandon();
 		return started;
 	}
 
@@ -1536,7 +1548,8 @@ export class Game {
 			},
 			playTimeMs: this.playTimeMs,
 			seenNotes: [...this.seenNotes],
-			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() }
+			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() },
+			seenUpgrades: [...this.seenUpgrades]
 		};
 	}
 
@@ -1588,8 +1601,17 @@ export class Game {
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
 
-		const { areaCompletions, selectedArea, run, ap, metEnemies, ...unknownAdventure } =
-			state.adventure;
+		const {
+			areaCompletions,
+			selectedArea,
+			run,
+			ap,
+			metEnemies,
+			deaths,
+			items,
+			loadout,
+			...unknownAdventure
+		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
 		this.adventureStop = null;
 		this.lastAdventureTickAt = null;
@@ -1598,8 +1620,20 @@ export class Game {
 			selectedArea,
 			run,
 			ap,
-			metEnemies
+			metEnemies,
+			deaths,
+			items,
+			loadout
 		} as AdventureState);
+
+		// A save from before 2.4 has no seen set: every upgrade open now counts as
+		// seen, so existing players don't get a wall of "new" badges
+		this.seenUpgrades =
+			state.seenUpgrades !== null
+				? [...state.seenUpgrades]
+				: Object.values(this.upgrades)
+						.filter((u) => (u.minLevel ?? 0) <= this.level)
+						.map((u) => u.id);
 
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save
@@ -1773,6 +1807,7 @@ export class Game {
 		this.nameChanged = false;
 		this.playTimeMs = 0;
 		this.seenNotes = [];
+		this.seenUpgrades = [];
 		this.lastTickAt = null;
 		this.lastSaveError = null;
 		this.unknownSaved = emptyUnknownSaved();

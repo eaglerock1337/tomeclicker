@@ -11,7 +11,10 @@
  * show the blows as they come), then, after a win, a recover phase. A kill
  * pays stat EXP when its fight ends; a won run pays character EXP and AP when
  * it recovers, and a death ends the run the moment its fatal fight does, with
- * no recover (operator, 2026-12-15). The save keeps only the seed, the
+ * no recover (operator, 2026-12-15). Stopping a run mid-fight turns for home
+ * (0006 §15): the fight in progress is dropped and the recover phase starts
+ * from there; once it ends the player is home, with the stat EXP already paid
+ * and no chest, character EXP or AP. The save keeps only the seed, the
  * player's block and the elapsed seconds, so a reload replays the same run and resumes where it was
  * (operator, 2026-12-14). Closing the game pauses it: v1 has no offline
  * (0006 §9a), so the tick gap is capped.
@@ -43,9 +46,25 @@ export interface SavedRun {
 	elapsedSeconds: number;
 	/** The player's combat block when the run started; the replay fights with it */
 	player: Combatant;
+	/**
+	 * The elapsed second the player stopped the run and turned for home (2.4,
+	 * 0006 §15), or absent: no fight after it counts, and the run ends one
+	 * recover phase later. Left out of the save while the run isn't stopped.
+	 */
+	stoppedAt?: number | null;
 }
 
-/** The adventure section of the save (format 2.3). */
+/** One item the player has found (2.4, 0017): persisted, not yet written by any build. */
+export interface SavedItem {
+	/** Copies found: the item's mastery, which sets its level ceiling (0006 §5) */
+	drops: number;
+	level: number;
+	itemExp: number;
+	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
+	[field: string]: unknown;
+}
+
+/** The adventure section of the save (format 2.4). */
 export interface AdventureState {
 	/** Area key → won runs */
 	areaCompletions: Record<string, number>;
@@ -56,10 +75,25 @@ export interface AdventureState {
 	ap: number;
 	/** Enemies met, as `zone-1/enemy-2` (zone id, enemy id): what the view may name (0006 §14) */
 	metEnemies: string[];
+	/** Runs that ended in a death, ever (2.4): the first-death journal entry, and Stats later */
+	deaths: number;
+	/** Item key → what the player has of it (2.4, 0017). Nothing writes it yet: gear comes next */
+	items: Record<string, SavedItem>;
+	/** Slot → item key (2.4, 0017). Nothing writes it yet */
+	loadout: Record<string, string>;
 }
 
 export function emptyAdventureState(): AdventureState {
-	return { areaCompletions: {}, selectedArea: null, run: null, ap: 0, metEnemies: [] };
+	return {
+		areaCompletions: {},
+		selectedArea: null,
+		run: null,
+		ap: 0,
+		metEnemies: [],
+		deaths: 0,
+		items: {},
+		loadout: {}
+	};
 }
 
 /** The key a met enemy is saved under: enemy ids repeat between zones. */
@@ -70,8 +104,8 @@ export function enemyKey(zoneId: string, enemyId: string): string {
 /** What a view shows for an enemy not met yet. */
 export const UNMET_ENEMY_NAME = '???';
 
-/** Why runs stopped repeating on their own. */
-export type AdventureStopReason = 'death' | 'unaffordable';
+/** Why runs stopped repeating: a death, an unaffordable entry, or the player stopped and got home. */
+export type AdventureStopReason = 'death' | 'unaffordable' | 'stopped';
 
 export interface AdventureDeps {
 	getStats(): PhysicalStats;
@@ -108,8 +142,13 @@ interface ActiveRun {
 	fightEnds: number[];
 	/** Prepare ends (the first fight starts) here */
 	prepareSeconds: number;
-	/** The run ends here: the last fight's end, plus recover if it was won. Internal: a view must not show it (§14). */
+	/**
+	 * The run ends here: the last fight's end, plus recover if it was won; for
+	 * a stopped run, the stop plus recover. Internal: a view must not show it (§14).
+	 */
 	totalSeconds: number;
+	/** Length of the recover phase, for a win or a stop */
+	recoverSeconds: number;
 	/** Fights whose outcome has been applied */
 	settled: number;
 }
@@ -136,11 +175,13 @@ export interface RunStatus {
 	area: Area;
 	elapsedSeconds: number;
 	phase: RunPhase;
+	/** The player stopped the run and is on the way home (0006 §15): recover with no chest */
+	returning: boolean;
 	/** Seconds left in the prepare or recover phase; null while fighting */
 	phaseSecondsLeft: number | null;
 	/** Full length of the prepare or recover phase, so a view can draw progress; null while fighting */
 	phaseSecondsTotal: number | null;
-	/** The fight being played, from 0; in recover, the last fight played */
+	/** The fight being played, from 0; in recover, the last fight played (or the one stopped) */
 	fightIndex: number;
 	fights: number;
 	/** Fights won so far */
@@ -317,11 +358,44 @@ export class AdventureManager {
 		return true;
 	}
 
-	/** Stops the run in progress. Its entry cost and unpaid rewards are lost. */
+	/**
+	 * The player stops the run (0006 §15). Mid-fight, it turns for home: the
+	 * fight in progress is dropped and the recover phase starts now; when it
+	 * ends the player is home with the stat EXP already paid, and the chest,
+	 * character EXP and AP are forfeit. Runs don't repeat after it. While
+	 * preparing nothing has happened yet, so the run is dropped at once (the
+	 * entry cost is gone). Already recovering (a won run, or a stop) it does
+	 * nothing: the player is on the way home.
+	 */
 	stop(): void {
+		const run = this.active;
+		if (!run) {
+			this.abandon();
+			return;
+		}
+		const elapsed = run.saved.elapsedSeconds;
+		if (elapsed < run.prepareSeconds) {
+			this.abandon();
+			return;
+		}
+		if (this.isStopped(run) || elapsed >= run.fightEnds[run.fightEnds.length - 1]) return;
+		run.saved.stoppedAt = elapsed;
+		this.applyStop(run);
+	}
+
+	/**
+	 * Drops the run in progress on the spot, with its entry cost and unpaid
+	 * rewards: what a Library action does when it takes the idle slot.
+	 */
+	abandon(): void {
 		this.active = null;
 		this.deathLog = [];
 		this.unknownRun = null;
+	}
+
+	/** Runs that ended in a death, ever */
+	getDeaths(): number {
+		return this.state.deaths;
 	}
 
 	/**
@@ -353,11 +427,19 @@ export class AdventureManager {
 		const run = this.active;
 		if (!run) return null;
 		const elapsed = run.saved.elapsedSeconds;
+		// Fights stand still at the stop: the one in progress shows as it was
+		const clock = this.clockOf(run);
+		const returning = this.isStopped(run) && elapsed >= run.saved.stoppedAt!;
 		const played = run.result.fights.length;
-		const done = run.fightEnds.filter((end) => end <= elapsed).length;
-		const phase: RunPhase =
-			elapsed < run.prepareSeconds ? 'prepare' : done < played ? 'fight' : 'recover';
-		const index = phase === 'prepare' ? 0 : phase === 'fight' ? done : played - 1;
+		const done = run.fightEnds.filter((end) => end <= clock).length;
+		const phase: RunPhase = returning
+			? 'recover'
+			: elapsed < run.prepareSeconds
+				? 'prepare'
+				: done < played
+					? 'fight'
+					: 'recover';
+		const index = phase === 'prepare' ? 0 : done < played ? done : played - 1;
 		const fight = run.result.fights[index];
 		const enemy = phase === 'prepare' ? null : run.enemies[index];
 		const startHp = index > 0 ? run.result.fights[index - 1].playerHp : run.saved.player.maxHp;
@@ -366,7 +448,8 @@ export class AdventureManager {
 		if (phase !== 'prepare') {
 			const start = index > 0 ? run.fightEnds[index - 1] : run.prepareSeconds;
 			hits = fight.log.filter(
-				(entry) => phase === 'recover' || this.blowSeconds(fight.log, entry, start) <= elapsed
+				(entry) =>
+					(phase === 'recover' && !returning) || this.blowSeconds(fight.log, entry, start) <= clock
 			);
 		}
 		const lastHit = (actor: LogEntry['actor']) => hits.findLast((entry) => entry.actor === actor);
@@ -389,6 +472,7 @@ export class AdventureManager {
 			area: run.area,
 			elapsedSeconds: elapsed,
 			phase,
+			returning,
 			phaseSecondsLeft:
 				phase === 'prepare'
 					? run.prepareSeconds - elapsed
@@ -396,11 +480,7 @@ export class AdventureManager {
 						? Math.max(0, run.totalSeconds - elapsed)
 						: null,
 			phaseSecondsTotal:
-				phase === 'prepare'
-					? run.prepareSeconds
-					: phase === 'recover'
-						? run.totalSeconds - (run.fightEnds[played - 1] ?? run.prepareSeconds)
-						: null,
+				phase === 'prepare' ? run.prepareSeconds : phase === 'recover' ? run.recoverSeconds : null,
 			fightIndex: index,
 			fights: this.adventure.run.fights,
 			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
@@ -433,7 +513,8 @@ export class AdventureManager {
 	getRunLog(): RunLogFight[] {
 		const run = this.active;
 		if (!run) return this.deathLog;
-		const done = run.fightEnds.filter((end) => end <= run.saved.elapsedSeconds).length;
+		const clock = this.clockOf(run);
+		const done = run.fightEnds.filter((end) => end <= clock).length;
 		return this.logOf(run, done);
 	}
 
@@ -493,10 +574,8 @@ export class AdventureManager {
 	 * keeps (0006 §8a). A lost fight pays nothing; a death ends the run there.
 	 */
 	private settle(run: ActiveRun): void {
-		while (
-			run.settled < run.fightEnds.length &&
-			run.fightEnds[run.settled] <= run.saved.elapsedSeconds
-		) {
+		const clock = this.clockOf(run);
+		while (run.settled < run.fightEnds.length && run.fightEnds[run.settled] <= clock) {
 			if (run.result.fights[run.settled].winner === 'player') {
 				this.payKill(run.enemies[run.settled]);
 			}
@@ -508,7 +587,7 @@ export class AdventureManager {
 	private noteMet(run: ActiveRun): void {
 		for (let i = 0; i < run.result.fights.length; i++) {
 			const start = i === 0 ? run.prepareSeconds : run.fightEnds[i - 1];
-			if (start > run.saved.elapsedSeconds) return;
+			if (start > this.clockOf(run)) return;
 			this.met.add(enemyKey(run.area.zoneId, run.enemies[i].id));
 		}
 	}
@@ -521,14 +600,24 @@ export class AdventureManager {
 		}
 	}
 
-	/** The run is over (a win's recover phase, or a death's fatal fight): pay a win, or end on a death. */
+	/**
+	 * The run is over (a win's recover phase, a death's fatal fight, or a
+	 * stopped run's trip home): pay a win, or end on a death or the stop.
+	 */
 	private finish(run: ActiveRun): void {
+		if (this.isStopped(run)) {
+			// Home safe: kills were paid as they fell; the chest, character EXP and AP stay behind
+			this.active = null;
+			this.deps.onStopped('stopped');
+			return;
+		}
 		if (run.result.won) {
 			this.complete(run);
 			return;
 		}
 		// The run's character EXP and AP were never paid; the entry cost is forfeit
 		this.deathLog = this.logOf(run, run.result.fights.length);
+		this.state.deaths++;
 		this.active = null;
 		this.deps.onStopped('death');
 	}
@@ -562,6 +651,7 @@ export class AdventureManager {
 			t += fight.rounds * time.secondsPerRound;
 			return t;
 		});
+		const recover = recoverSeconds(speeds, time, multiplier);
 		const run: ActiveRun = {
 			saved,
 			area,
@@ -570,24 +660,47 @@ export class AdventureManager {
 			fightEnds,
 			prepareSeconds: prepare,
 			// A death returns to idle at once; only a won run recovers (0006 §14)
-			totalSeconds: t + (result.won ? recoverSeconds(speeds, time, multiplier) : 0),
+			totalSeconds: t + (result.won ? recover : 0),
+			recoverSeconds: recover,
 			settled: 0
 		};
-		// Fights that ended before the save were paid before it
-		run.settled = fightEnds.filter((end) => end <= saved.elapsedSeconds).length;
+		if (this.isStopped(run)) {
+			// A fatal fight that ended before the stop (the timeline changed between
+			// builds) is a death: the stop never happened
+			if (!result.won && t <= saved.stoppedAt!) saved.stoppedAt = null;
+			else this.applyStop(run);
+		}
+		// Fights that ended before the save (or the stop) were paid before it
+		run.settled = fightEnds.filter((end) => end <= this.clockOf(run)).length;
 		return run;
 	}
 
+	private isStopped(run: ActiveRun): boolean {
+		return run.saved.stoppedAt !== undefined && run.saved.stoppedAt !== null;
+	}
+
+	/** The second the run's fights are at: the elapsed second, held at the stop once stopped. */
+	private clockOf(run: ActiveRun): number {
+		const { elapsedSeconds, stoppedAt } = run.saved;
+		return this.isStopped(run) ? Math.min(elapsedSeconds, stoppedAt!) : elapsedSeconds;
+	}
+
+	/** The run now ends one recover phase after the stop. */
+	private applyStop(run: ActiveRun): void {
+		run.totalSeconds = run.saved.stoppedAt! + run.recoverSeconds;
+	}
+
 	serialize(): AdventureState {
-		const run = this.active
-			? { ...this.active.saved, player: { ...this.active.saved.player } }
-			: this.unknownRun;
+		const run = this.active ? copyRun(this.active.saved) : this.unknownRun;
 		return {
 			areaCompletions: { ...this.state.areaCompletions },
 			selectedArea: this.state.selectedArea,
 			run,
 			ap: this.state.ap,
-			metEnemies: [...this.met]
+			metEnemies: [...this.met],
+			deaths: this.state.deaths,
+			items: structuredClone(this.state.items),
+			loadout: { ...this.state.loadout }
 		};
 	}
 
@@ -599,14 +712,18 @@ export class AdventureManager {
 		this.state = {
 			areaCompletions: { ...saved.areaCompletions },
 			selectedArea: saved.selectedArea,
-			ap: saved.ap
+			ap: saved.ap,
+			deaths: saved.deaths,
+			items: structuredClone(saved.items),
+			loadout: { ...saved.loadout }
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;
 		this.unknownRun = null;
+		this.deathLog = [];
 		if (!saved.run) return;
 		const area = this.byKey.get(saved.run.area);
-		const run = { ...saved.run, player: { ...saved.run.player } };
+		const run = copyRun(saved.run);
 		if (!area) {
 			this.unknownRun = run;
 			return;
@@ -618,4 +735,12 @@ export class AdventureManager {
 		// tick); a hand-edited one might: finish it
 		if (run.elapsedSeconds >= active.totalSeconds) this.finish(active);
 	}
+}
+
+/** A copy of a saved run, with `stoppedAt` left out unless the run was stopped (a 2.3 run round-trips unchanged). */
+function copyRun(saved: SavedRun): SavedRun {
+	const { stoppedAt, ...rest } = saved;
+	const run: SavedRun = { ...rest, player: { ...saved.player } };
+	if (stoppedAt !== undefined && stoppedAt !== null) run.stoppedAt = stoppedAt;
+	return run;
 }

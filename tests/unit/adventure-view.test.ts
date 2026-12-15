@@ -133,4 +133,29 @@ describe('Adventure view', () => {
 		const { container } = render(AdventureHarness, { props: { game } });
 		expect(container.querySelector('.stop-note.death')?.textContent).toContain('death');
 	});
+
+	it('stopping mid-fight reads as returning, with no stop button on the way home', async () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase !== 'fight'; i++) {
+			game.adventure.advance(0.5);
+		}
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(container.querySelector('.run')!.textContent).toContain('keeps what you earned');
+		await fireEvent.click(container.querySelector<HTMLButtonElement>('.stop-button')!);
+		const run = container.querySelector('.run')!;
+		expect(run.querySelector('.run-line.phase')!.textContent).toBe('returning');
+		expect(run.querySelector('.bar.travel')!.getAttribute('aria-valuenow')).toBe('100');
+		expect(run.querySelector('.stop-button')).toBeNull();
+		expect(run.textContent).toContain('the chest stays behind.');
+	});
+
+	it('says the player made it home after a stop', () => {
+		const game = readyGame();
+		game.adventureStop = 'stopped';
+		const { container } = render(AdventureHarness, { props: { game } });
+		const note = container.querySelector('.stop-note')!;
+		expect(note.classList.contains('death')).toBe(false);
+		expect(note.textContent).toContain('you made it home.');
+	});
 });

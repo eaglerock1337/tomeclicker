@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.3';
+export const SAVE_VERSION = '2.4';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
@@ -117,8 +117,19 @@ const CombatantSchema = z.object({
 	speed: z.number().min(0)
 });
 
+/** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */
+const SavedItemSchema = z
+	.object({
+		/** Copies found: the item's mastery (0006 §5) */
+		drops: z.number().int().min(0).default(0),
+		level: z.number().int().min(0).default(0),
+		itemExp: z.number().min(0).default(0)
+	})
+	.loose();
+
 /**
- * Adventure (2.2, design 0006 §8a, §10; `metEnemies` 2.3). The run in progress is its seed, the
+ * Adventure (2.2, design 0006 §8a, §10; `metEnemies` 2.3; `deaths`, `items`,
+ * `loadout` and `run.stoppedAt` 2.4). The run in progress is its seed, the
  * player's combat block at its start and the seconds played: a reload replays
  * it and resumes (operator, 2026-12-14). Area keys a build doesn't know (a
  * newer build's zones) stay in the maps and round-trip.
@@ -133,14 +144,25 @@ const AdventureSchema = z
 				area: z.string(),
 				seed: z.number().int().min(0),
 				elapsedSeconds: z.number().min(0),
-				player: CombatantSchema
+				player: CombatantSchema,
+				/**
+				 * The elapsed second the player stopped the run and turned for home
+				 * (2.4, 0006 §15). Absent while the run isn't stopped
+				 */
+				stoppedAt: z.number().min(0).nullable().optional()
 			})
 			.nullable()
 			.default(null),
 		/** Unspent adventure points */
 		ap: z.number().min(0).default(0),
 		/** Enemies the player has met (2.3, 0006 §14): `zone-1/enemy-2`, zone id and enemy id */
-		metEnemies: z.array(z.string()).default(() => [])
+		metEnemies: z.array(z.string()).default(() => []),
+		/** Runs that ended in a death (2.4). Older saves didn't count them: 0 */
+		deaths: z.number().int().min(0).default(0),
+		/** Item key → drops (mastery), level, item EXP (2.4, 0017). Keys a build doesn't know round-trip */
+		items: z.record(z.string(), SavedItemSchema).default(() => ({})),
+		/** Slot → item key (2.4, 0017) */
+		loadout: z.record(z.string(), z.string()).default(() => ({}))
 	})
 	.loose();
 
@@ -178,7 +200,13 @@ export const GameStateSchema = z
 		playTimeMs: z.number().default(0),
 		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */
 		seenNotes: z.array(z.string()).default(() => []),
-		adventure: AdventureSchema.default(() => AdventureSchema.parse({}))
+		adventure: AdventureSchema.default(() => AdventureSchema.parse({})),
+		/**
+		 * Ids of upgrades the player has seen unlocked (2.4), for the deferred
+		 * "new" badges. Null means a save from before 2.4: the Game seeds it with
+		 * every upgrade unlocked on load, so existing players get no wall of badges.
+		 */
+		seenUpgrades: z.array(z.string()).nullable().default(null)
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {
