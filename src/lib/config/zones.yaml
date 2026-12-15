@@ -46,7 +46,7 @@ zones:
   - id: zone-1
     name: New York # (doc) 0005 §3
     # Shown under the zone's name once it's open. Placeholder: the operator's to write
-    description: Well, I have to start somewhere. Might as well be here.
+    description: Well, I have to start somewhere. Might as well be in the city that never sleeps.
     enemies:
       enemy-1: # draft e1, rho 1
         name: Sewer Rat
@@ -136,7 +136,7 @@ zones:
   - id: zone-2
     name: NJ Transit # (doc) 0005 §3
     # Shown under the zone's name once it's open. Placeholder: the operator's to write
-    description: the trains out of the city. a placeholder description, to be written.
+    description: I was expecting an adventure, but not one quite so grueling as taking NJ Transit.
     enemies:
       enemy-1: # draft e1, rho 10
         name: Aggressive Pigeon
