@@ -1,5 +1,10 @@
 import { THEMES, type ThemeName, isValidTheme } from './constants/themes';
-import { type NumberNotation, isNumberNotation } from './utils/format';
+import {
+	type NumberNotation,
+	type SuffixStyle,
+	isNumberNotation,
+	isSuffixStyle
+} from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
 
@@ -40,6 +45,8 @@ export class Config {
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
 	public numberNotation: NumberNotation = 'suffix';
+	/** Short (B) or long (billion) suffixes; only matters in suffix notation. UI preference, not game state. */
+	public suffixStyle: SuffixStyle = 'short';
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -63,6 +70,7 @@ export class Config {
 		this.tapToBuy = fresh.tapToBuy;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
+		this.suffixStyle = fresh.suffixStyle;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -165,6 +173,7 @@ export class Config {
 				tapToBuy: this.tapToBuy,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
+				suffixStyle: this.suffixStyle,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -198,6 +207,10 @@ export class Config {
 				}
 				if (isNumberNotation(configData.numberNotation)) {
 					this.numberNotation = configData.numberNotation;
+				}
+				// Configs stored before this field existed keep the short default
+				if (isSuffixStyle(configData.suffixStyle)) {
+					this.suffixStyle = configData.suffixStyle;
 				}
 				// Missing, partial or mistyped hints fall back to defaults per field
 				this.hints = parseHints(configData.hints);

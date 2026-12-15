@@ -77,7 +77,11 @@ describe('Adventure view', () => {
 		expect(game.adventure.isRunning()).toBe(true);
 		const run = container.querySelector('.run')!;
 		expect(run.textContent).toContain('preparing');
-		expect(run.textContent).toContain('left');
+		// A travel bar, not a countdown: starts empty going out
+		expect(run.textContent).not.toContain('left');
+		const travel = run.querySelector('.bar.travel')!;
+		expect(travel.getAttribute('role')).toBe('progressbar');
+		expect(travel.getAttribute('aria-valuenow')).toBe('0');
 		expect(run.textContent).toContain('fight 1 of 12');
 		expect(run.textContent).toContain('abandons the entry cost');
 		expect(run.querySelector('[aria-label="your hp"]')).not.toBeNull();

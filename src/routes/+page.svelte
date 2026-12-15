@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 
 	import { Config } from '#lib/config.ts';
-	import { setNumberNotation } from '#lib/utils/format.ts';
+	import { setNumberNotation, setSuffixStyle } from '#lib/utils/format.ts';
 	import { Game } from '#lib/game.ts';
 	import { tick } from '#lib/game-tick.svelte.ts';
 
@@ -222,7 +222,10 @@
 	});
 
 	// The formatters read the notation from module state; keep it in step with the config
-	$: if (config) setNumberNotation(config.numberNotation);
+	$: if (config) {
+		setNumberNotation(config.numberNotation);
+		setSuffixStyle(config.suffixStyle);
+	}
 
 	// Color theme - reactive to config changes
 	$: theme = config ? config.getTheme() : '';
@@ -236,6 +239,7 @@
 		config.tapToBuy;
 		config.showOwned;
 		config.numberNotation;
+		config.suffixStyle;
 		/* eslint-enable @typescript-eslint/no-unused-expressions */
 		config.saveToLocalStorage();
 	}
