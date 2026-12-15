@@ -691,6 +691,43 @@ a proposal).
 - **The journey gate** (0012 §28): journey AP ≥ 1,000 and journey EXP ≥
   1e13 for the first retreat, then ×10 AP and ×1,000 EXP per retreat.
 
+### 14. Adventure v1 playtest round 1 (operator, 2026-12-15)
+
+From the operator's first look at PR #71's adventure view.
+
+- **Runs play out blow by blow.** The view shows the fight as it
+  happens: the player's HP and the enemy's, which enemy of 12 it is and
+  how many are beaten, each hit as it lands, and a count of each enemy
+  type killed this run. It never shows a run's total time, which would
+  read as a fixed timer and give the outcome away (a run is resolved
+  when it starts). Kill speed sets the pace: a strong player kills an
+  enemy in 2–3 hits.
+- **Each run has a prepare phase before it and a recover phase after
+  it, about 30 s each** (placeholders, in `adventure.yaml`). They
+  replace §11's single travel phase. Agility shortens both somewhat, and
+  a mid-game upgrade (later; AP or KP) shortens or removes them.
+- **No pause between enemies.** After a death, a recover phase still
+  plays before the idle slot goes empty, so the death reads as a pause
+  rather than a cut.
+- **§11's "about a minute" anchor for a strong zone-1 run moves up** by
+  the fixed phases (at least about 75 s). The operator is fine with
+  that: it can be tuned down.
+- **No spoilers.** The player sees zone 1 and its first area only; later
+  areas appear as they open, and a zone not yet open shows as "???".
+  **Enemy names stay hidden until the player first meets them**, which
+  is the bestiary's seen list ahead of the bestiary itself (0007); its
+  names appear only once met as well.
+- **Layout.** Wide screens: three panes, zones and areas on the left,
+  the fight in the middle, the details (the fight log) on the right,
+  docked like the upgrades page's details panel. Narrow screens: the
+  zone and area pickers, then the fight log as a panel to expand, then
+  the fight. Zones and areas are carousels: one zone at a time, and one
+  area at a time within it, holding only what's open.
+- **Later**: each enemy's own named attacks ("sword", "claw") in the
+  log, as flavour. Not needed for the playtest.
+- **Later conversation**: entry cost, and balancing adventure against
+  idling and the other systems.
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
