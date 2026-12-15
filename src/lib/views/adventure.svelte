@@ -498,13 +498,11 @@
 									? 'heading home. the chest stays behind.'
 									: 'heading home with the chest.'}
 							</p>
-						{:else}
+						{:else if status.phase === 'fight'}
+							<!-- Stop is offered only mid-fight (operator, 2026-12-15). An "are you sure"
+							     prompt, toggleable in settings, is planned for it later. -->
 							<button class="stop-button" onclick={stopRun}>stop run</button>
-							<p class="hint">
-								{status.phase === 'prepare'
-									? 'stopping now abandons the entry cost.'
-									: 'stopping heads home and keeps what you earned, but not the chest.'}
-							</p>
+							<p class="hint">stopping heads home and keeps what you earned, but not the chest.</p>
 						{/if}
 					</div>
 				{:else}

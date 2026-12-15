@@ -359,13 +359,14 @@ export class AdventureManager {
 	}
 
 	/**
-	 * The player stops the run (0006 §15). Mid-fight, it turns for home: the
-	 * fight in progress is dropped and the recover phase starts now; when it
-	 * ends the player is home with the stat EXP already paid, and the chest,
-	 * character EXP and AP are forfeit. Runs don't repeat after it. While
-	 * preparing nothing has happened yet, so the run is dropped at once (the
-	 * entry cost is gone). Already recovering (a won run, or a stop) it does
-	 * nothing: the player is on the way home.
+	 * The player stops the run (0006 §15). Only mid-fight (operator,
+	 * 2026-12-15): it turns for home, the fight in progress is dropped and the
+	 * recover phase starts now; when it ends the player is home with the stat
+	 * EXP already paid, and the chest, character EXP and AP are forfeit. Runs
+	 * don't repeat after it. Outside the fights it does nothing: while
+	 * preparing there is nothing to stop yet, and while recovering (a won run,
+	 * or a stop) the player is already on the way home. With no run going it
+	 * clears what the last one left (a death's log).
 	 */
 	stop(): void {
 		const run = this.active;
@@ -373,19 +374,18 @@ export class AdventureManager {
 			this.abandon();
 			return;
 		}
+		if (this.isStopped(run)) return;
 		const elapsed = run.saved.elapsedSeconds;
-		if (elapsed < run.prepareSeconds) {
-			this.abandon();
-			return;
-		}
-		if (this.isStopped(run) || elapsed >= run.fightEnds[run.fightEnds.length - 1]) return;
+		if (elapsed < run.prepareSeconds || elapsed >= run.fightEnds[run.fightEnds.length - 1]) return;
 		run.saved.stoppedAt = elapsed;
 		this.applyStop(run);
 	}
 
 	/**
 	 * Drops the run in progress on the spot, with its entry cost and unpaid
-	 * rewards: what a Library action does when it takes the idle slot.
+	 * rewards, and what the last run left (a death's log, an unknown area's
+	 * run). A Library action waits until the player is home (operator,
+	 * 2026-12-15), so in play it only ever clears those leftovers.
 	 */
 	abandon(): void {
 		this.active = null;

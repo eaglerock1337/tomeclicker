@@ -76,6 +76,16 @@ chapters:
         trigger:
           type: adventureUnlocked
 
+      # PLACEHOLDER: the operator writes this entry (0006 §15). It shows on the
+      # first run that ends in a death; saves before 2.4 didn't count deaths, so a
+      # player who already died sees it on their next one. It sits early in
+      # chapter 2, right after the unlock: a loss is expected early (operator,
+      # 2026-12-15).
+      - id: ch2-first-death
+        text: 'TODO(operator): first death entry.'
+        trigger:
+          type: adventureDeath
+
       # A plain level trigger on purpose (0002 round 3): a player who reaches L5
       # before adventure sees chapter 2 open early with only this entry, which
       # nudges them toward adventure. It sorts after ch2-adventure-unlock.
@@ -90,14 +100,6 @@ chapters:
         trigger:
           type: upgradeOwned
           upgradeId: second-wind
-
-      # PLACEHOLDER: the operator writes this entry (0006 §15). It shows on the
-      # first run that ends in a death; saves before 2.4 didn't count deaths, so a
-      # player who already died sees it on their next one.
-      - id: ch2-first-death
-        text: 'TODO(operator): first death entry.'
-        trigger:
-          type: adventureDeath
 
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented

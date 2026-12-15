@@ -33,9 +33,10 @@ describe.skipIf(!generate)('generate adventure save fixtures', () => {
 				game.startAdventure(key);
 				playUntilWins(game, key, a === 5 ? 1 : 10);
 			}
-			// The boss win repeats the run; step out and pick zone 2's first area
+			// The boss win repeats the run; step out and pick zone 2's first area.
+			// stop() is a no-op while preparing, so drop the run directly
 			expect(game.startAdventure('zone-2/area-1')).toBe(true);
-			game.stopAdventure();
+			game.adventure.abandon();
 			writeFileSync(out('save-adventure-v22-zone2-reached.json'), pretty(game.exportSave()));
 		}));
 

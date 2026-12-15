@@ -62,11 +62,17 @@
 		return { ...pulsing };
 	});
 
+	// A run holds the idle slot until the player is home (operator, 2026-12-15)
+	const adventuring = $derived(game.isAdventuring());
+
 	// Get dynamic stat EXP gain with bonuses - reactive to upgrade changes
 	const statExpGain = $derived(game.getStatExpGainPerStudying());
 </script>
 
 <ViewLayout title="library" maxWidth="66.67rem">
+	{#if adventuring}
+		<p class="away-hint">you're out adventuring. the library waits until you're home.</p>
+	{/if}
 	<div class="actions-grid">
 		{#each availableActions as action (action.id)}
 			<!-- Reactive calculations that update when game state changes -->
@@ -107,9 +113,9 @@
 				class:active={isActive && !isBlocked}
 				class:blocked-active={isBlocked}
 				class:pulse={isBlocked && pulse}
-				class:blocked={unstartable && !isActive}
+				class:blocked={(unstartable || adventuring) && !isActive}
 				onclick={() => startAction(action.id)}
-				disabled={isActive || unstartable}
+				disabled={isActive || unstartable || adventuring}
 			>
 				<div class="action-header">
 					<div class="action-name">
@@ -298,6 +304,12 @@
        gets a full-width strip. The cards below flow into as many columns as fit, so
        the grid takes new Library actions without layout changes (operator plans more).
        The old fixed 3 columns left an empty slot and stretched Research */
+	.away-hint {
+		margin: 0 0 1rem;
+		font-size: 0.9rem;
+		opacity: 0.8;
+	}
+
 	.actions-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));

@@ -138,13 +138,18 @@ describe('stopping a run turns for home (0006 §15)', () => {
 		expect(manager.getRunLog()).toEqual([]);
 	});
 
-	it('while preparing, drops the run at once (nothing happened yet)', () => {
+	it('while preparing, does nothing: stop is for the fights only (operator, 2026-12-15)', () => {
 		const { manager, paid } = harness(uniform(20));
 		manager.start(A1);
 		manager.advance(1);
-		expect(manager.getRunStatus()!.phase).toBe('prepare');
+		const status = manager.getRunStatus()!;
+		expect(status.phase).toBe('prepare');
+		const end = manager.getRunEndSeconds();
 		manager.stop();
-		expect(manager.isRunning()).toBe(false);
+		expect(manager.isRunning()).toBe(true);
+		expect(manager.getRunStatus()).toEqual(status);
+		expect(manager.getRunEndSeconds()).toBe(end);
+		expect(manager.serialize().run!.stoppedAt).toBeUndefined();
 		expect(paid.stops).toEqual([]);
 	});
 
@@ -287,12 +292,16 @@ describe('the adventureDeath trigger', () => {
 		});
 	});
 
-	it('ch2-first-death is in chapter 2, after ch2-adventure-unlock, on the first death', () => {
+	it('ch2-first-death is in chapter 2, right after ch2-adventure-unlock, on the first death', () => {
 		const entries = loadStoryEntries();
+		const chapter2 = entries
+			.filter((e) => e.chapter === 2)
+			.sort((a, b) => a.order - b.order)
+			.map((e) => e.id);
+		// Early in the chapter: a loss is expected early (operator, 2026-12-15)
+		expect(chapter2.slice(0, 2)).toEqual(['ch2-adventure-unlock', 'ch2-first-death']);
 		const death = entries.find((e) => e.id === 'ch2-first-death')!;
-		const unlock = entries.find((e) => e.id === 'ch2-adventure-unlock')!;
 		expect(death.chapter).toBe(2);
-		expect(death.order).toBeGreaterThan(unlock.order);
 		expect(death.trigger).toEqual({ type: 'adventureDeath', count: 1 });
 	});
 });
@@ -351,13 +360,41 @@ describe('Game: stop-and-return and the first death', () => {
 		expect(again.adventureStop).toBe('stopped');
 	});
 
-	it('a Library action mid-run still drops the run on the spot', () => {
+	it('a Library action waits until the player is home, in every phase (operator, 2026-12-15)', () => {
 		vi.useFakeTimers();
 		const game = ready(20);
 		game.startAdventure(A1);
+		const refused = () => {
+			const status = game.adventure.getRunStatus();
+			expect(game.isAdventuring()).toBe(true);
+			expect(game.startIdleAction('studying', 'study-research')).toBe(false);
+			expect(game.startIdleAction('studying', 'study-athletics')).toBe(false);
+			expect(Object.values(game.studyingActions).some((a) => a.isActive)).toBe(false);
+			expect(game.adventure.getRunStatus()).toEqual(status);
+		};
+		expect(game.adventure.getRunStatus()!.phase).toBe('prepare');
+		refused();
 		tickUntil(game, () => game.adventure.getRunStatus()?.phase === 'fight');
-		game.startIdleAction('studying', 'study-research');
-		expect(game.adventure.isRunning()).toBe(false);
+		refused();
+		game.stopAdventure();
+		expect(game.adventure.getRunStatus()!.returning).toBe(true);
+		refused();
+		tickUntil(game, () => !game.adventure.isRunning());
+		expect(game.isAdventuring()).toBe(false);
+		expect(game.startIdleAction('studying', 'study-research')).toBe(true);
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
+	});
+
+	it('an unaffordable entry still hands the idle slot back to Research', () => {
+		vi.useFakeTimers();
+		const game = ready(60);
+		game.startAdventure(A1);
+		tickUntil(game, () => game.adventure.getRunStatus()?.phase === 'recover');
+		// Spend everything before the win pays out: the payout can't cover a repeat
+		game.exp = -1e18;
+		tickUntil(game, () => !game.adventure.isRunning());
+		expect(game.adventureStop).toBe('unaffordable');
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
 	});
 
 	it('the first death unlocks ch2-first-death, and the count survives a reload', () => {
