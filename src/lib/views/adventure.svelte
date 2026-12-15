@@ -33,7 +33,78 @@
 	const stop = $derived(game.adventureStop);
 	const log = $derived([...game.adventure.getRunLog()].reverse());
 
+	// Carousel choices. Null means "follow the run, else the selected area, else the first":
+	// the effective values below drop a choice that is no longer on offer
+	let zoneChoice = $state<string | null>(null);
+	let areaChoice = $state<string | null>(null);
 	let logOpen = $state(false);
+
+	// Open zones, then the next closed one as "???" (no name, no areas), 0006 §14
+	const zoneItems = $derived.by(() => {
+		const items: { id: string; name: string | null }[] = [];
+		for (const zone of zones) {
+			if (game.adventure.isZoneOpen(zone.id)) {
+				items.push({ id: zone.id, name: zone.name });
+			} else {
+				items.push({ id: zone.id, name: null });
+				break;
+			}
+		}
+		return items;
+	});
+
+	const zoneIndex = $derived.by(() => {
+		const byChoice = zoneItems.findIndex((z) => z.id === zoneChoice);
+		if (byChoice >= 0) return byChoice;
+		const focus = status?.area.key ?? selected;
+		const focusZone = zones.find((z) => z.areas.some((a) => a.key === focus));
+		const byFocus = zoneItems.findIndex((z) => z.id === focusZone?.id);
+		return Math.max(0, byFocus);
+	});
+	const zoneItem = $derived(zoneItems[zoneIndex]);
+	const zone = $derived(zones.find((z) => z.id === zoneItem?.id));
+	const openAreas = $derived(zoneItem?.name ? game.adventure.getOpenAreas(zoneItem.id) : []);
+
+	const areaIndex = $derived.by(() => {
+		const byChoice = openAreas.findIndex((a) => a.key === areaChoice);
+		if (byChoice >= 0) return byChoice;
+		const byFocus = openAreas.findIndex((a) => a.key === (status?.area.key ?? selected));
+		return Math.max(0, byFocus);
+	});
+	const area = $derived(openAreas[areaIndex]);
+	const isRunning = $derived(!!area && status?.area.key === area.key);
+
+	// The log's fights belong to the run (or the one that just ended): its zone names the enemies
+	const logZone = $derived(status?.area.zoneId ?? selected?.split('/')[0] ?? area?.zoneId ?? '');
+
+	// What opens the next area, phrased without naming it (0006 §14)
+	const nextHint = $derived.by(() => {
+		if (!area || !zone) return null;
+		const next = zone.areas[area.areaIndex + 1];
+		if (next) {
+			if (game.adventure.isUnlocked(next.key)) return null;
+			const need = game.adventure.getUnlockRequirement(next.key);
+			if (!need) return null;
+			return `win ${need.wins} runs here to find the next area (${game.adventure.getCompletions(area.key)} / ${need.wins}).`;
+		}
+		const nextZone = zones[zone.areas[0].zoneIndex + 1];
+		if (nextZone && !game.adventure.isZoneOpen(nextZone.id)) {
+			return 'beat the boss here once to find the next zone.';
+		}
+		return null;
+	});
+
+	function stepZone(by: number) {
+		const to = zoneItems[zoneIndex + by];
+		if (!to) return;
+		zoneChoice = to.id;
+		areaChoice = null;
+	}
+
+	function stepArea(by: number) {
+		const to = openAreas[areaIndex + by];
+		if (to) areaChoice = to.key;
+	}
 
 	function start(key: string) {
 		if (game.startAdventure(key)) game = game;
@@ -47,6 +118,12 @@
 	function percent(value: number): number {
 		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
 	}
+
+	function outcome(winner: 'player' | 'enemy' | 'none'): string {
+		return winner === 'player' ? 'won' : winner === 'enemy' ? 'lost' : 'drawn';
+	}
+
+	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
 
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
@@ -84,10 +161,10 @@
 	}
 </script>
 
-<ViewLayout title="adventure" maxWidth="44.44rem">
+<ViewLayout title="adventure" maxWidth="72rem">
 	{#if !isUnlocked}
 		<!-- Locked State -->
-		<div class="locked-content">
+		<div class="locked-content narrow">
 			<p class="locked-message">
 				There's a whole world out there for you to explore, but you still don't feel like you're
 				ready for action.
@@ -183,151 +260,109 @@
 			</div>
 		</div>
 	{:else}
-		<div class="adventure">
-			{#if stop}
-				<p class="stop-note" class:death={stop === 'death'} role="status">
-					{#if stop === 'death'}
-						the run ended in a death. nothing is running now, so pick an area to go again.
-					{:else}
-						you couldn't pay the next entry, so research took over.
-					{/if}
-				</p>
-			{/if}
-
-			{#if status}
-				<section class="run" aria-label="run in progress">
-					<h2>{status.area.name}</h2>
-					<p class="run-line">
-						fight {Math.min(status.fightsDone + 1, status.fights)} of {status.fights}:
-						{#if status.travelling}
-							travelling
-						{:else}
-							{status.enemy.name}
-						{/if}
-					</p>
-					<div class="bar-row">
-						<span class="bar-label">hp</span>
-						<div
-							class="bar hp"
-							role="progressbar"
-							aria-label="hp"
-							aria-valuemin="0"
-							aria-valuemax={status.maxHp}
-							aria-valuenow={status.hp}
-						>
-							<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
-						</div>
-						<span class="bar-value">
-							{formatCompact(status.hp, 0)} / {formatCompact(status.maxHp, 0)}
-						</span>
+		<div class="adventure" class:log-open={logOpen}>
+			<section class="pickers" aria-label="zone and area">
+				<div class="carousel" aria-label="zone">
+					<button
+						class="step"
+						aria-label="previous zone"
+						disabled={zoneIndex <= 0}
+						onclick={() => stepZone(-1)}
+					>
+						&lsaquo;
+					</button>
+					<div class="slide" aria-live="polite">
+						<span class="slide-kind">zone {zoneIndex + 1} of {zoneItems.length}</span>
+						<h3 class="slide-name">{zoneItem?.name ?? '???'}</h3>
 					</div>
-					<div class="bar-row">
-						<span class="bar-label">run</span>
-						<div
-							class="bar"
-							role="progressbar"
-							aria-label="run progress"
-							aria-valuemin="0"
-							aria-valuemax={status.totalSeconds}
-							aria-valuenow={status.elapsedSeconds}
+					<button
+						class="step"
+						aria-label="next zone"
+						disabled={zoneIndex >= zoneItems.length - 1}
+						onclick={() => stepZone(1)}
+					>
+						&rsaquo;
+					</button>
+				</div>
+
+				{#if area}
+					<div class="carousel" aria-label="area">
+						<button
+							class="step"
+							aria-label="previous area"
+							disabled={areaIndex <= 0}
+							onclick={() => stepArea(-1)}
 						>
-							<div
-								class="fill"
-								style:width="{percent(status.elapsedSeconds / status.totalSeconds)}%"
-							></div>
+							&lsaquo;
+						</button>
+						<div class="slide" aria-live="polite">
+							<span class="slide-kind">area {areaIndex + 1} of {openAreas.length}</span>
+							<h3 class="slide-name">
+								{area.name}
+								{#if area.boss}<span class="tag">boss</span>{/if}
+								{#if isRunning}<span class="tag now">running</span>{/if}
+							</h3>
 						</div>
-						<span class="bar-value">
-							{formatDuration(Math.floor(status.elapsedSeconds))} / {formatDuration(
-								Math.ceil(status.totalSeconds)
-							)}
-						</span>
+						<button
+							class="step"
+							aria-label="next area"
+							disabled={areaIndex >= openAreas.length - 1}
+							onclick={() => stepArea(1)}
+						>
+							&rsaquo;
+						</button>
 					</div>
-					<p class="run-line">unspent AP: {formatCompact(ap, 0)}</p>
-					<button class="stop-button" onclick={stopRun}>stop run</button>
-					<p class="hint">stopping abandons the entry cost.</p>
-				</section>
-			{:else}
-				<p class="run-line">no run going. unspent AP: {formatCompact(ap, 0)}</p>
-			{/if}
 
-			{#each zones as zone (zone.id)}
-				<section class="zone">
-					<h3>{zone.name}</h3>
-					<ul class="areas">
-						{#each zone.areas as area (area.key)}
-							{@const open = game.adventure.isUnlocked(area.key)}
-							{@const requirement = game.adventure.getUnlockRequirement(area.key)}
-							{@const isRunning = status?.area.key === area.key}
-							<li
-								class="area"
-								class:locked={!open}
-								class:current={isRunning || (!status && selected === area.key)}
-							>
-								<div class="area-main">
-									<span class="area-name">
-										{area.name}
-										{#if area.boss}<span class="tag">boss</span>{/if}
-										{#if isRunning}<span class="tag now">running</span>{/if}
-									</span>
-									{#if open}
-										<span class="area-stats">
-											wins {game.adventure.getCompletions(area.key)} · cost {formatCompact(
-												game.adventure.getEntryCost(area.key),
-												1
-											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
-										</span>
-									{:else if requirement}
-										<span class="area-stats">
-											{#if area.areaIndex === 0}
-												beat the boss of {zones[area.zoneIndex - 1]?.name ?? 'the previous zone'} once
-												to open.
-											{:else}
-												win {requirement.wins} runs of {requirement.previous.name} to open ({game.adventure.getCompletions(
-													requirement.previous.key
-												)} / {requirement.wins}).
-											{/if}
-										</span>
-									{/if}
-								</div>
-								<button
-									class="start-button"
-									disabled={!game.canStartAdventure(area.key)}
-									onclick={() => start(area.key)}
-								>
-									{isRunning ? 'restart' : 'start'}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/each}
+					<div class="area-card">
+						<p class="area-stats">
+							wins {game.adventure.getCompletions(area.key)} · cost {formatCompact(
+								game.adventure.getEntryCost(area.key),
+								1
+							)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
+						</p>
+						{#if nextHint}<p class="hint">{nextHint}</p>{/if}
+						<button
+							class="start-button"
+							disabled={!game.canStartAdventure(area.key)}
+							onclick={() => start(area.key)}
+						>
+							{isRunning ? 'restart' : 'start'}
+						</button>
+					</div>
+				{:else}
+					<p class="hint">nothing is known of this place yet.</p>
+				{/if}
+			</section>
 
-			<section class="log">
-				<button class="log-toggle" aria-expanded={logOpen} onclick={() => (logOpen = !logOpen)}>
+			<section class="log" aria-label="fight log">
+				<button
+					class="log-toggle"
+					aria-expanded={logOpen}
+					aria-controls="fight-log-body"
+					onclick={() => (logOpen = !logOpen)}
+				>
 					{logOpen ? 'hide' : 'show'} fight log ({log.length})
 				</button>
-				{#if logOpen}
+				<div class="log-body" id="fight-log-body">
 					{#if log.length === 0}
 						<p class="hint">no fights yet.</p>
 					{:else}
 						<ul class="fights">
 							{#each log as fight (fight.index)}
+								{@const name = game.adventure.getEnemyName(logZone, fight.enemy)}
 								<li>
 									<details>
 										<summary>
 											#{fight.index + 1}
-											{fight.enemy.name}:
-											{fight.winner === 'player'
-												? 'won'
-												: fight.winner === 'enemy'
-													? 'lost'
-													: 'drawn'},
-											{fight.rounds} rounds, hp {formatCompact(fight.hp, 0)}
+											{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {formatCompact(
+												fight.hp,
+												0
+											)}
 										</summary>
 										<ol class="rounds">
 											{#each fight.log as entry, n (n)}
 												<li>
-													round {entry.round}: {entry.actor === 'player' ? 'you' : 'enemy'} hit for
+													round {entry.round}: {entry.actor === 'player' ? 'you' : name} hit for
 													{formatCompact(entry.damage, 1)}, target at {formatCompact(
 														entry.targetHp,
 														1
@@ -340,6 +375,106 @@
 							{/each}
 						</ul>
 					{/if}
+				</div>
+			</section>
+
+			<section class="stage" aria-label="fight stage">
+				{#if stop}
+					<p class="stop-note" class:death={stop === 'death'} role="status">
+						{#if stop === 'death'}
+							the run ended in a death. nothing is running now, so pick an area to go again.
+						{:else}
+							you couldn't pay the next entry, so research took over.
+						{/if}
+					</p>
+				{/if}
+
+				{#if status}
+					{@const enemyName = status.enemy
+						? game.adventure.getEnemyName(status.area.zoneId, status.enemy)
+						: null}
+					<div class="run" aria-label="run in progress">
+						<h2>{status.area.name}</h2>
+						<p class="run-line phase">
+							{phaseLabel[status.phase]}{#if status.phaseSecondsLeft !== null}
+								: {formatDuration(Math.ceil(status.phaseSecondsLeft))} left{/if}
+						</p>
+						<p class="run-line">
+							fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
+							· {status.fightsBeaten} beaten
+						</p>
+
+						<div class="duel">
+							<div class="side">
+								<span class="side-name">you</span>
+								<div
+									class="bar hp"
+									role="progressbar"
+									aria-label="your hp"
+									aria-valuemin="0"
+									aria-valuemax={status.maxHp}
+									aria-valuenow={status.hp}
+								>
+									<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
+								</div>
+								<span class="bar-value">
+									{formatCompact(status.hp, 0)} / {formatCompact(status.maxHp, 0)}
+								</span>
+							</div>
+							<div class="side">
+								<span class="side-name">{enemyName ?? '...'}</span>
+								<div
+									class="bar foe"
+									role="progressbar"
+									aria-label="enemy hp"
+									aria-valuemin="0"
+									aria-valuemax={status.enemyMaxHp}
+									aria-valuenow={status.enemyHp}
+								>
+									<div
+										class="fill"
+										style:width="{percent(
+											status.enemyMaxHp > 0 ? status.enemyHp / status.enemyMaxHp : 0
+										)}%"
+									></div>
+								</div>
+								<span class="bar-value">
+									{#if status.enemy}
+										{formatCompact(status.enemyHp, 0)} / {formatCompact(status.enemyMaxHp, 0)}
+									{:else}
+										&nbsp;
+									{/if}
+								</span>
+							</div>
+						</div>
+
+						{#if status.hits.length > 0}
+							<ol class="hits" aria-label="blows this fight">
+								{#each [...status.hits].reverse() as hit, n (n)}
+									<li class:foe-hit={hit.actor !== 'player'}>
+										{hit.actor === 'player' ? 'you' : enemyName} hit for {formatCompact(
+											hit.damage,
+											1
+										)}.
+									</li>
+								{/each}
+							</ol>
+						{/if}
+
+						{#if status.kills.length > 0}
+							<ul class="kills" aria-label="enemies beaten this run">
+								{#each status.kills as kill (kill.key)}
+									<li>{kill.name} x{kill.count}</li>
+								{/each}
+							</ul>
+						{/if}
+
+						<p class="run-line">unspent AP: {formatCompact(ap, 0)}</p>
+						<button class="stop-button" onclick={stopRun}>stop run</button>
+						<p class="hint">stopping abandons the entry cost.</p>
+					</div>
+				{:else}
+					<p class="run-line idle">no run going. unspent AP: {formatCompact(ap, 0)}</p>
 				{/if}
 			</section>
 		</div>
@@ -369,6 +504,8 @@
 		border: 1px solid var(--text);
 		border-radius: 8px;
 		padding: 1.25rem;
+		max-width: 44.44rem;
+		margin: 0 auto;
 	}
 
 	.locked-message {
@@ -495,7 +632,8 @@
 		transform: scale(0.95);
 	}
 
-	/* Unlocked State Styles */
+	/* Unlocked State Styles. Narrow: pickers, log panel, stage stacked. Wide (the upgrades
+	   page's 1024px breakpoint): pickers left, stage middle, log docked right */
 	.adventure {
 		display: flex;
 		flex-direction: column;
@@ -509,13 +647,19 @@
 		margin: 0 0 0.5rem;
 	}
 
+	.pickers,
 	.run,
-	.zone,
 	.log {
 		background: var(--alt-bg);
 		border: 1px solid var(--text);
 		border-radius: 8px;
 		padding: 0.75rem;
+	}
+
+	.pickers {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
 	}
 
 	.run {
@@ -527,6 +671,11 @@
 		font-size: 0.9rem;
 	}
 
+	.run-line.phase {
+		font-weight: 700;
+		color: var(--accent);
+	}
+
 	.hint {
 		margin: 0.25rem 0 0;
 		font-size: 0.8rem;
@@ -534,7 +683,7 @@
 	}
 
 	.stop-note {
-		margin: 0;
+		margin: 0 0 1rem;
 		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--text);
 		border-radius: 4px;
@@ -546,13 +695,64 @@
 		border-color: var(--red);
 	}
 
-	.bar-row {
+	.carousel {
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+		grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
 		align-items: center;
 		gap: 0.5rem;
-		margin: 0.35rem 0;
+	}
+
+	.slide {
+		text-align: center;
+		min-width: 0;
+	}
+
+	.slide-kind {
+		font-size: 0.75rem;
+		opacity: 0.8;
+	}
+
+	.slide-name {
+		margin: 0.1rem 0 0;
+		font-size: 1.05rem;
+		overflow-wrap: anywhere;
+	}
+
+	.area-card {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.5rem;
+		padding: 0.5rem;
+		background: var(--bg);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+	}
+
+	.area-stats {
+		margin: 0;
+		font-size: 0.8rem;
+	}
+
+	/* Two bars side by side: yours, then the enemy's */
+	.duel {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin: 0.5rem 0;
+	}
+
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.side-name {
+		font-weight: 700;
 		font-size: 0.85rem;
+		overflow-wrap: anywhere;
 	}
 
 	.bar-value {
@@ -561,7 +761,7 @@
 	}
 
 	.bar {
-		height: 0.75rem;
+		height: 0.9rem;
 		background: var(--bg);
 		border: 1px solid var(--text);
 		border-radius: 4px;
@@ -571,15 +771,54 @@
 	.fill {
 		height: 100%;
 		background: var(--blue);
+		transition: width 0.25s ease;
 	}
 
 	.bar.hp .fill {
 		background: var(--green);
 	}
 
+	.bar.foe .fill {
+		background: var(--red);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fill {
+			transition: none;
+		}
+	}
+
+	.hits,
+	.kills {
+		list-style: none;
+		margin: 0.5rem 0;
+		padding: 0;
+		font-size: 0.8rem;
+	}
+
+	.hits {
+		max-height: 9rem;
+		overflow-y: auto;
+		font-family: 'JetBrains Mono', monospace;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.hits li.foe-hit {
+		color: var(--red);
+	}
+
+	.kills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+	}
+
 	button.stop-button,
 	button.start-button,
-	button.log-toggle {
+	button.log-toggle,
+	button.step {
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem;
 		font-family: Lato, sans-serif;
@@ -594,6 +833,17 @@
 		touch-action: manipulation;
 	}
 
+	button.step {
+		padding: 0;
+		font-size: 1.5rem;
+		line-height: 1;
+	}
+
+	button.step:disabled {
+		opacity: 0.35;
+		cursor: not-allowed;
+	}
+
 	button.start-button:not(:disabled) {
 		border-color: var(--green);
 		color: var(--green);
@@ -602,50 +852,6 @@
 	button.start-button:disabled {
 		opacity: 0.45;
 		cursor: not-allowed;
-	}
-
-	.areas {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.area {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.5rem;
-		background: var(--bg);
-		border: 2px solid var(--text);
-		border-radius: 4px;
-	}
-
-	.area.locked {
-		opacity: 0.55;
-		border-style: dashed;
-	}
-
-	.area.current {
-		border-color: var(--accent);
-	}
-
-	.area-main {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		min-width: 0;
-	}
-
-	.area-name {
-		font-weight: 700;
-	}
-
-	.area-stats {
-		font-size: 0.8rem;
 	}
 
 	.tag {
@@ -684,6 +890,74 @@
 		padding-left: 1rem;
 		font-family: 'JetBrains Mono', monospace;
 		font-size: 0.75rem;
+	}
+
+	/* Narrow: the log is a panel that opens under the pickers */
+	.adventure .pickers {
+		order: 1;
+	}
+	.adventure .log {
+		order: 2;
+	}
+	.adventure .stage {
+		order: 3;
+	}
+
+	.log-body {
+		display: none;
+	}
+
+	.log-open .log-body {
+		display: block;
+		max-height: 50vh;
+		overflow-y: auto;
+	}
+
+	@media (min-width: 1024px) {
+		.adventure {
+			display: grid;
+			grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+			align-items: start;
+			gap: 1.5rem;
+		}
+
+		.adventure .pickers,
+		.adventure .stage,
+		.adventure .log {
+			order: 0;
+			grid-row: 1;
+		}
+
+		.adventure .pickers {
+			grid-column: 1;
+		}
+
+		.adventure .stage {
+			grid-column: 2;
+		}
+
+		.adventure .log {
+			grid-column: 3;
+		}
+
+		.log {
+			position: sticky;
+			top: 0;
+			max-height: calc(100dvh / var(--zoom, 1) - 9rem);
+			overflow-y: auto;
+		}
+
+		/* Docked, so always open and nothing to toggle */
+		.log-toggle {
+			display: none;
+		}
+
+		.log-body,
+		.log-open .log-body {
+			display: block;
+			max-height: none;
+			overflow: visible;
+		}
 	}
 
 	/* Mobile optimizations */

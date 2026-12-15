@@ -38,7 +38,7 @@ export interface Area {
 	favouredStats: readonly PhysicalStat[];
 	entryCharExp: number;
 	spawns: readonly Weighted<AreaEnemy>[];
-	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what travel time divides by */
+	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what the prepare and recover phases divide by */
 	meanEnemySpeed: number;
 	boss?: AreaEnemy;
 }

@@ -602,11 +602,12 @@ The targets gamey-boi's scaling pass (ROADMAP §3) works back from.
 - **Agility matters for attack speed**: more Agility, more attacks.
   Rescaling §9a's speed thresholds or Agility's speed per level is
   fine. **Agility also shortens the travel cooldown** before a run
-  reaches its area.
+  reaches its area (now the prepare and recover phases, §14).
 - **A run starts slow and gets faster**: about 3–5 minutes for a
   12-fight run (with travel) at the start of zone 1, falling to about
-  a minute once the player is strong there. Run time follows from
-  attack, attack speed, enemy HP and travel.
+  a minute once the player is strong there (moved up by §14's fixed
+  phases). Run time follows from attack, attack speed, enemy HP and the
+  prepare and recover phases.
 - **12 fights per run for now**; later runs or zones may add enemies.
 - **Basic stat blocks for enemies for now.**
 - **Act I numbers (studying, Second Wind) may change too** if the

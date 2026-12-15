@@ -409,7 +409,7 @@ describe('unknown values within a major round-trip untouched', () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.3';
+		save.saveVersion = '2.4';
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -445,7 +445,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.3');
+			expect(out.saveVersion).toBe('2.4');
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);

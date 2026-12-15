@@ -42,7 +42,7 @@ export interface EstimateOptions {
 	/** Character EXP paid to set out (0006 §8b); forfeited on a death */
 	entryCharExp?: number;
 	/**
-	 * The area's spawn-weighted mean enemy speed, which travel time divides the
+	 * The area's spawn-weighted mean enemy speed, which the prepare and recover times divide the
 	 * player's speed by. Defaults to the plain mean of a fixed lineup; a drawn
 	 * lineup has to pass it (see meanEnemySpeed in time.ts).
 	 */

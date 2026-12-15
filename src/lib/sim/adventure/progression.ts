@@ -185,7 +185,7 @@ export function runProgression(
 			const enemies = lineups[choice](rng);
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
 			const seconds = runSeconds(
-				{ rounds: run.rounds, fightsFought: run.won ? run.fightsWon : run.fightsWon + 1 },
+				{ rounds: run.rounds },
 				{ player: player.speed, enemyMean: area.meanEnemySpeed },
 				adventure.time
 			);

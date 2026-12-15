@@ -209,15 +209,19 @@ const AdventureSchema = z
 		// Run time (0006 §11), read by src/lib/adventure/time.ts
 		time: z
 			.object({
-				travel: z
+				// The two phases around a run's fights (0006 §14)
+				prepare: z.object({ baseSeconds: z.number().min(0) }).strict(),
+				recover: z.object({ baseSeconds: z.number().min(0) }).strict(),
+				// How speed shortens both: linearly from the base at a ratio of 1 down to
+				// base × minShare at maxSpeedRatio, where ratio = player speed / the
+				// area's mean enemy speed
+				phaseSpeed: z
 					.object({
-						baseSeconds: z.number().min(0),
-						// Travel = base / clamp(player speed / area's mean enemy speed, 1, this)
-						maxSpeedRatio: z.number().min(1)
+						maxSpeedRatio: z.number().gt(1),
+						minShare: z.number().min(0).max(1)
 					})
 					.strict(),
 				secondsPerRound: positive,
-				secondsBetweenFights: z.number().min(0),
 				maxTickSeconds: positive
 			})
 			.strict()

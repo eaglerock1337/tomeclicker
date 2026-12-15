@@ -24,11 +24,11 @@ export default defineConfig({
 			// them. Commit the bumped numbers with your change. Lowering a floor is a
 			// deliberate, reviewed edit (ROADMAP: health pass).
 			thresholds: {
-				lines: 91,
+				lines: 92,
 				functions: 91,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
 				branches: 84,
-				statements: 90,
+				statements: 91,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}
 		},

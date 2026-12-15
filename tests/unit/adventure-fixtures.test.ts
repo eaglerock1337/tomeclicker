@@ -74,7 +74,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.adventure.isRunning()).toBe(true);
 			expect(status.elapsedSeconds).toBe(saved.run.elapsedSeconds);
 			expect(status.area.key).toBe(saved.run.area);
-			expect(status.elapsedSeconds).toBeLessThan(status.totalSeconds);
+			expect(status.elapsedSeconds).toBeLessThan(game.adventure.getRunEndSeconds()!);
 			expect(game.adventure.serialize().run).toEqual(saved.run);
 		});
 
@@ -83,7 +83,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			const b = load(MIDRUN);
 			expect(a.adventure.getRunStatus()).toEqual(b.adventure.getRunStatus());
 			const remaining = a.adventure.getRunStatus()!;
-			const toEnd = remaining.totalSeconds - remaining.elapsedSeconds;
+			const toEnd = a.adventure.getRunEndSeconds()! - remaining.elapsedSeconds;
 
 			// Just short of the end, then over it: the same fights, kills and payout
 			for (const game of [a, b]) {
@@ -105,7 +105,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			weak.setStats({ ...weak.stats, strength: 1, agility: 1, willpower: 1, endurance: 1 });
 			const status = weak.adventure.getRunStatus()!;
 			expect(status.maxHp).toBe(saved.run.player.maxHp);
-			play(weak, status.totalSeconds - status.elapsedSeconds + 1);
+			play(weak, weak.adventure.getRunEndSeconds()! - status.elapsedSeconds + 1);
 			expect(weak.adventure.getCompletions('zone-1/area-2')).toBe(
 				saved.areaCompletions['zone-1/area-2'] + 1
 			);
@@ -122,6 +122,18 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.adventure.isRunning()).toBe(false);
 		});
 
+		it('a 2.2 save has no metEnemies: it loads with an empty list, the written 2.3 save keeps it', () => {
+			const raw = JSON.parse(read(ZONE2));
+			expect(raw.saveVersion).toBe('2.2');
+			expect(raw.gameState.adventure.metEnemies).toBeUndefined();
+			const game = load(ZONE2);
+			// Completions don't seed it: the player meets the zone's enemies afresh
+			expect(game.adventure.isEnemyMet('zone-1', 'enemy-1')).toBe(false);
+			const out = JSON.parse(game.exportSave());
+			expect(out.saveVersion).toBe('2.3');
+			expect(out.gameState.adventure.metEnemies).toEqual([]);
+		});
+
 		it('can set out into zone 2', () => {
 			const game = load(ZONE2);
 			expect(game.startAdventure('zone-2/area-1')).toBe(true);
@@ -129,8 +141,8 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 		});
 	});
 
-	describe('migrating up to 2.2', () => {
-		it('a 2.1 save, with no adventure section, starts with nothing and moves to 2.2', () => {
+	describe('migrating up to 2.3', () => {
+		it('a 2.1 save, with no adventure section, starts with nothing and moves to 2.3', () => {
 			const raw = JSON.parse(read(V21));
 			expect(raw.saveVersion).toBe('2.1');
 			expect(raw.gameState.adventure).toBeUndefined();
@@ -139,19 +151,19 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.adventure.isRunning()).toBe(false);
 			expect(game.adventure.getAp()).toBe(0);
 			const out = JSON.parse(game.exportSave());
-			expect(out.saveVersion).toBe('2.2');
+			expect(out.saveVersion).toBe('2.3');
 			expect(out.gameState.adventure).toEqual(emptyAdventureState());
 			// Minor bumps are defaults on load, not recorded steps (0009)
 			expect(out.migrations).toEqual([]);
 		});
 
 		it.each(['save-level-3.json', 'save-adventure-unlocked.json'])(
-			'a 1.0 save (%s) migrates 1.0 → 2.0, then the minors by defaults, to 2.2 with empty adventure state',
+			'a 1.0 save (%s) migrates 1.0 → 2.0, then the minors by defaults, to 2.3 with empty adventure state',
 			(name) => {
 				const game = new Game();
 				expect(game.importSave(read(name)).success).toBe(true);
 				const out = JSON.parse(game.exportSave());
-				expect(out.saveVersion).toBe('2.2');
+				expect(out.saveVersion).toBe('2.3');
 				expect(out.migrations).toHaveLength(1);
 				expect(out.migrations[0]).toMatchObject({ from: '1.0', to: '2.0' });
 				expect(out.gameState.adventure).toEqual(emptyAdventureState());
