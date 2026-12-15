@@ -160,8 +160,13 @@ Next:
     run returns home with its loot, a travel bar instead of a
     countdown, a first-death journal entry, and condensed numbers with
     three decimals and a short or long suffix
-  - Next, in order: the travel bar and number display; gear and save
-    format 2.4 with stop-and-return and the first-death trigger
+  - Done (2026-12-15, PR #72): the travel bar, condensed numbers,
+    save format 2.4, stop-and-return (stop only during combat) and the
+    first-death trigger; scaling round 6 and the operator's answers
+    (0006 §16): no AP slice in v1, so v1 playtests zone 1 only; flat
+    gear stats with NGU-style special properties
+  - Next: gamey-boi resizes gear for flat stats and properties, and
+    the entry (what scales it is open), then gear in zone 1
     ([0017](decisions/0017-gear-v1.md)); then playtest and polish
     rounds on the Pages preview
 - [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),

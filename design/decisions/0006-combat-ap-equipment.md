@@ -795,6 +795,51 @@ From the operator's first look at PR #71's adventure view.
   once the exact number gets too wide. A config preference, not the
   save.
 
+### 16. Answers to gamey-boi's round 6 (operator, 2026-12-15)
+
+Answers to [design/drafts/adventure-scaling-round-6.md](../drafts/adventure-scaling-round-6.md) §R6.7.
+
+- **No AP slice in v1.** Zone 2 waits until AP upgrades start; the
+  playtest stays in zone 1 until then. Round 6 found that without an
+  AP sink no player reaches stats 25 in v1, so 0017's zone-2 target is
+  tested then, not now.
+- **Entry: tough for idle, slightly easier for active.** Partly active
+  play is still expected for the best pace for now; the gap tapers
+  later.
+- **What scales the entry is open.** Rather than Discipline (§12), the
+  operator leans toward scaling each area's entry with its number of
+  victories. For gamey-boi.
+- **Enemies' character EXP rewards are removed** (the v1 runs pay none,
+  §15).
+- **Gear gives flat stat bonuses** that help most at first, not
+  percentages: the first weapon (a baseball bat, say) adds +X attack
+  and makes the zone easier. **Gear also has special properties,
+  NGU Idle-style**, that start small and grow as the item levels
+  ([reference](../reference/ngu-idle.md)). This replaces round 6's
+  percentage shape.
+- **Gear is curated, not an automatic upgrade.** A new item should
+  start weaker than, or close to, the levelled item it would replace,
+  and the loadout marks that it can become better. Example loop: find
+  zone-2 gear while pushing with active help, then level it back in
+  zone 1.
+- **Item EXP is kept on a death.**
+- **Runs stay idle when the bank runs dry**: no auto-restart once
+  Research refills it for now; QoL upgrades can help later.
+- **When the Retreat page appears is still open.** Candidates: the
+  first zone-1 boss kill (round 6's pick), all stats at 20, the first
+  defeat, or the first few defeats.
+- **Stopping** (replaces §15's details where they differ):
+  - stop is offered only during combat; a won run can't be stopped,
+    and neither can preparing or the trip home;
+  - an "are you sure" prompt comes later, with a setting to turn it
+    off;
+  - stopping early can become a strategy for farming first-kill
+    guaranteed items; the operator will write it up in Notes later;
+  - a Library action waits until the player is home (or for a spare
+    idle slot, once multitasking is unlocked).
+- **The first-death journal entry sits early in chapter 2**, right
+  after adventure unlocks: losing is expected early.
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
