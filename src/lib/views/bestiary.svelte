@@ -77,7 +77,7 @@
 
 		<div class="main-column">
 			<p class="bonus" data-testid="bestiary-bonus">
-				bestiary bonus <strong>{formatBonusMultiplier(multiplier)}</strong> to stat exp and AP
+				bestiary bonus <strong>{formatBonusMultiplier(multiplier)}</strong> to stat EXP and AP
 			</p>
 
 			{#if entry && progress}
@@ -313,7 +313,8 @@
 		}
 
 		.side-column {
-			/* Details on the left, the card on the right: the pair mirrors Adventure (draft §1) */
+			/* Details on the right, like Upgrades (operator): after the card visually, first in the DOM for the mobile order */
+			order: 2;
 			flex: 0 0 24rem;
 			position: sticky;
 			top: 0;
