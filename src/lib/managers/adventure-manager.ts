@@ -164,6 +164,8 @@ export interface RunKill {
 	/** The real name; every enemy killed has been met, so a view may show it */
 	name: string;
 	count: number;
+	/** AP these kills earn, paid only if the run is won (rewards.ts) */
+	ap: number;
 }
 
 /**
@@ -463,9 +465,11 @@ export class AdventureManager {
 				key,
 				id: run.enemies[i].id,
 				name: run.enemies[i].name,
-				count: 0
+				count: 0,
+				ap: 0
 			};
 			kill.count++;
+			kill.ap += run.enemies[i].rewards.ap;
 			kills.set(key, kill);
 		}
 
