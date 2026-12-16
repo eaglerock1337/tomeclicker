@@ -332,7 +332,7 @@
 
 							<div class="duel">
 								<div class="duel-side">
-									<span class="side-name">you</span>
+									<span class="side-name">{game.name}</span>
 									<div
 										class="bar hp"
 										role="progressbar"
@@ -419,7 +419,7 @@
 							<ol class="hits" aria-label="blows this fight">
 								{#each [...status.hits].reverse() as hit, n (n)}
 									<li class:foe-hit={hit.actor !== 'player'}>
-										{hit.actor === 'player' ? 'you' : enemyName} hit for {fine(hit.damage)}.
+										{hit.actor === 'player' ? game.name : enemyName} hit for {fine(hit.damage)}.
 									</li>
 								{/each}
 							</ol>
@@ -440,7 +440,7 @@
 											<ol class="rounds">
 												{#each fight.log as entry, n (n)}
 													<li>
-														round {entry.round}: {entry.actor === 'player' ? 'you' : name} hit for
+														round {entry.round}: {entry.actor === 'player' ? game.name : name} hit for
 														{fine(entry.damage)}, target at {fine(entry.targetHp)}.
 													</li>
 												{/each}
