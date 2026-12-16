@@ -887,6 +887,19 @@ This replaces §14's layout and carousels, and §16's pane order.
   grows as zones open; no "???" preview of a zone that isn't open yet
   (replaces §14's "???"). Enemy names stay hidden until met (§14).
 
+- **The fight log holds two things** (operator, 2026-12-16): the
+  current fight's blow-by-blow, and below it the enemies beaten this run,
+  each with the AP (and, once gear exists, the items) it dropped. The
+  past-fights list goes.
+- **Later, maybe once quests are worked on** (operator, 2026-12-16):
+  - **Varied combat**: spread in attack, plus blocking, dodging and
+    similar, revisiting §16's tabled randomness. NGU Idle's manual moves
+    (Parry and Block halve damage, Charge, buffs) are prior art
+    ([ngu-idle.md](../reference/ngu-idle.md) "Combat").
+  - **Enemy flavour lines**: things each enemy says during a fight, an
+    NGU Idle-style motif in the operator's recollection; our NGU reference
+    doesn't document it yet. Goes with §14's named attacks.
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
