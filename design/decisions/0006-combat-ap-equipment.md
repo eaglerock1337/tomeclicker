@@ -863,12 +863,21 @@ This replaces §14's layout and carousels, and §16's pane order.
   2. the fight log, a panel to expand;
   3. the list of zones and areas.
 - **The fight pane stays clean.** The blow-by-blow moves into the
-  details (the fight log), under a summary of the kills (whether per
-  run or overall is for the mockups). The main pane no longer carries
-  it.
+  details (the fight log), under a summary of the run's kills. The
+  main pane no longer carries it.
 - **Zones are collapsible headers**, like the upgrade categories: a
   header such as "New York" that expands and collapses, with its areas
   listed under it. The carousels go.
+- **Answers (operator, 2026-12-16)**:
+  - a zone header shows the zone's name and its description;
+  - each area is a tile, like an upgrade card, with its description,
+    entry cost and stats such as times beaten and win chance, and its
+    own start button;
+  - the log panel holds, top to bottom: this run's kills ("Sewer Rat
+    x3"), the current fight's blow-by-blow, then past fights, each
+    opening to its rounds. The fight pane keeps the HP bars, the
+    travel bar and the stop button;
+  - built now from these notes; the mockups adjust details later.
 - **Only open zones are listed.** The list starts with zone 1 and
   grows as zones open; no "???" preview of a zone that isn't open yet
   (replaces §14's "???"). Enemy names stay hidden until met (§14).
