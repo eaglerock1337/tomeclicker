@@ -58,7 +58,13 @@ const jewelry = <S extends 'amulet' | 'ring'>(slot: z.ZodType<S>) =>
 
 /** An enemy with the given extra fields, as an explicit stat block or a λ block. */
 function enemySchema<T extends z.ZodRawShape>(extra: T) {
-	const base = { name, rewards: RewardsSchema, ...extra };
+	const base = {
+		name,
+		/** The bestiary entry's prose, the operator's to write (0007 "A second story") */
+		story: z.string().min(1),
+		rewards: RewardsSchema,
+		...extra
+	};
 	return z.union([
 		z.object({ ...base, ...explicitBlock }).strict(),
 		z.object({ ...base, ...templateBlock }).strict()
@@ -157,7 +163,12 @@ const ZonesFileSchema = z
 				/** Completions of an area that open the next one (0006 §8a) */
 				areaUnlockCompletions: positiveInt,
 				/** Share of a kill's stat EXP for the area's favoured stats; the rest to the others (draft §4.3) */
-				favouredShare: z.number().gt(0).max(1)
+				favouredShare: z.number().gt(0).max(1),
+				/**
+				 * Entry growth with the area's victories this journey (0018, draft §1):
+				 * × (1 + perVictory × victories)^exponent
+				 */
+				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict()
 			})
 			.strict(),
 		templates: z.object({ regular: TemplateSchema, boss: TemplateSchema }).strict(),

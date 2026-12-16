@@ -49,6 +49,18 @@ describe('adventure config (0006 §9a)', () => {
 				phaseSpeed: { maxSpeedRatio: 3, minShare: 0.5 },
 				secondsPerRound: 2.5,
 				maxTickSeconds: 90
+			},
+			// Draft ap-upgrades-and-bestiary §6, provisional for zone 1 (0018)
+			bestiary: {
+				perRecordBonus: 0.02,
+				tierShares: [0.25, 0.25, 0.5],
+				zoneCompleteFactor: 1.1,
+				thresholds: {
+					regular: [1, 10, 100],
+					elite: [1, 10, 50],
+					boss: [1, 5, 25],
+					roamingBoss: [1, 3, 10]
+				}
 			}
 		});
 	});

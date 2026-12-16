@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import adventureYaml from './adventure.yaml';
+import apUpgradesYaml from './ap-upgrades.yaml';
 import balanceYaml from './balance.yaml';
 import upgradesYaml from './upgrades.yaml';
 
@@ -224,7 +225,41 @@ const AdventureSchema = z
 				secondsPerRound: positive,
 				maxTickSeconds: positive
 			})
+			.strict(),
+		// Bestiary bonus tiers (0007, draft ap-upgrades-and-bestiary §6)
+		bestiary: z
+			.object({
+				perRecordBonus: z.number().min(0),
+				tierShares: z.array(z.number().min(0)).min(1),
+				zoneCompleteFactor: z.number().min(1),
+				thresholds: z
+					.object({
+						regular: z.array(positiveInt),
+						elite: z.array(positiveInt),
+						boss: z.array(positiveInt),
+						roamingBoss: z.array(positiveInt)
+					})
+					.strict()
+			})
 			.strict()
+			.superRefine((b, ctx) => {
+				for (const [rank, list] of Object.entries(b.thresholds)) {
+					if (list.length !== b.tierShares.length) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['thresholds', rank],
+							message: `expected ${b.tierShares.length} thresholds, one per tier share`
+						});
+					}
+					if (list.some((n, i) => i > 0 && n <= list[i - 1])) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['thresholds', rank],
+							message: 'thresholds must rise'
+						});
+					}
+				}
+			})
 	})
 	.strict();
 
@@ -248,4 +283,143 @@ export function loadAdventureFromData(yamlData: unknown): AdventureConfig {
 /** Loads the bundled adventure.yaml */
 export function loadAdventure(): AdventureConfig {
 	return loadAdventureFromData(adventureYaml);
+}
+
+// AP upgrades: the adventure grid (design 0018, draft ap-upgrades-and-bestiary
+// §2-§3, §8). strict() so a typo'd effect key fails loudly.
+const AP_COLUMNS = ['supplies', 'training', 'active', 'passive'] as const;
+export type ApColumn = (typeof AP_COLUMNS)[number];
+
+const ApCellEffectSchema = z
+	.object({
+		/** A feature the cell unlocks (0018: free features may move behind AP) */
+		unlock: z.enum(['autoRetry']).optional(),
+		/** Entry cost × value^level */
+		entryFactor: positive.optional(),
+		/** Chance a level that a won run refunds refundShare of its entry */
+		refundChanceAdd: positive.optional(),
+		refundShare: positive.max(1).optional(),
+		/** Prepare and recover × value^level */
+		phaseFactor: positive.optional(),
+		/** Adventure stat EXP +value a level (adds within the cell) */
+		statExpAdd: positive.optional(),
+		/** Adventure stat EXP × value^level */
+		statExpFactor: positive.optional(),
+		/** Wins to open the next area, +value a level (negative lowers it) */
+		unlockCompletionsAdd: z.number().int().optional(),
+		/** The favoured stats' share of a kill's stat EXP, +value a level */
+		favouredShareAdd: z.number().optional(),
+		/** Practice EXP during a run +value a level */
+		practiceInRunAdd: positive.optional(),
+		/** Practice EXP during a run × value^level */
+		practiceInRunFactor: positive.optional(),
+		/** Hold rate +value clicks a second a level */
+		holdRateAdd: positive.optional(),
+		/** A Practice click while preparing or recovering leaves value of what's left */
+		clickedPhaseFactor: positive.max(1).optional(),
+		/** Research EXP +value a level */
+		researchAdd: positive.optional(),
+		/** Research EXP × value^level */
+		researchFactor: positive.optional(),
+		/** A won run that repeats skips its recover phase */
+		skipRecoverOnRetry: z.literal(true).optional()
+	})
+	.strict()
+	.refine((e) => Object.keys(e).length > 0, { message: 'a cell needs an effect' });
+
+const ApCellSchema = z
+	.object({
+		name: z.string().min(1),
+		description: z.string().min(1),
+		column: z.enum(AP_COLUMNS),
+		row: positiveInt,
+		/** AP for each level in turn; the cell's maximum level is their count */
+		costs: z.array(positive).min(1),
+		effect: ApCellEffectSchema
+	})
+	.strict();
+
+const ApScalerSchema = z
+	.object({
+		name: z.string().min(1),
+		description: z.string().min(1),
+		/** A column whose completion opens it, or `grid` for every column */
+		opensWith: z.enum([...AP_COLUMNS, 'grid']),
+		baseCost: positive,
+		/** The (n+1)-th level costs round(baseCost × costGrowth^n) */
+		costGrowth: z.number().gt(1),
+		effect: z
+			.object({
+				/** Entry ÷ (1 + value × level) */
+				entryDivisorAdd: positive.optional(),
+				/** Stat EXP × Discipline^(shareCap × (1 − shareDecay^level)) */
+				shareCap: positive.max(1).optional(),
+				shareDecay: positive.lt(1).optional(),
+				/** AP × (1 + value × level) */
+				apAdd: positive.optional()
+			})
+			.strict()
+			.refine((e) => Object.keys(e).length > 0, { message: 'a scaler needs an effect' })
+			.refine((e) => (e.shareCap === undefined) === (e.shareDecay === undefined), {
+				message: 'shareCap and shareDecay go together'
+			})
+	})
+	.strict();
+
+const ApUpgradesSchema = z
+	.object({
+		grid: z
+			.object({
+				columns: z.array(z.enum(AP_COLUMNS)).length(AP_COLUMNS.length),
+				/** Rows of these columns that are an exclusive choice until retreat */
+				exclusive: z
+					.object({
+						rows: z.array(positiveInt).min(1),
+						columns: z.array(z.enum(AP_COLUMNS)).length(2)
+					})
+					.strict()
+			})
+			.strict(),
+		cells: z.record(z.string().regex(/^[a-z][a-z-]*$/), ApCellSchema),
+		scalers: z.record(z.string().regex(/^[a-z][a-z-]*$/), ApScalerSchema)
+	})
+	.strict()
+	.superRefine((file, ctx) => {
+		const seen = new Set<string>();
+		for (const [id, cell] of Object.entries(file.cells)) {
+			const slot = `${cell.column}/${cell.row}`;
+			if (seen.has(slot)) {
+				ctx.addIssue({ code: 'custom', path: ['cells', id], message: `two cells at ${slot}` });
+			}
+			seen.add(slot);
+		}
+		for (const id of Object.keys(file.scalers)) {
+			if (id in file.cells) {
+				ctx.addIssue({ code: 'custom', path: ['scalers', id], message: 'id also names a cell' });
+			}
+		}
+	});
+
+export type ApUpgradesConfig = z.infer<typeof ApUpgradesSchema>;
+export type ApCellConfig = ApUpgradesConfig['cells'][string];
+export type ApScalerConfig = ApUpgradesConfig['scalers'][string];
+
+/**
+ * Validates parsed AP upgrades YAML
+ * @throws {Error} naming each bad path if validation fails
+ */
+export function loadApUpgradesFromData(yamlData: unknown): ApUpgradesConfig {
+	const result = ApUpgradesSchema.safeParse(yamlData);
+	if (!result.success) {
+		throw new Error(
+			`invalid AP upgrades configuration: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
+			{ cause: result.error }
+		);
+	}
+	return result.data;
+}
+
+/** Loads the bundled ap-upgrades.yaml */
+export function loadApUpgrades(): ApUpgradesConfig {
+	return loadApUpgradesFromData(apUpgradesYaml);
 }

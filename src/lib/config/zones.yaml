@@ -24,6 +24,13 @@ rules:
   # Share of a kill's stat EXP that goes to the area's favoured stats; the
   # others share the rest (draft §4.3). Area 5 favours all four, 25% each.
   favouredShare: 0.8 # (r2)
+  # Entry cost grows with the area's victories this journey (0018, draft
+  # design/drafts/ap-upgrades-and-bestiary.md §1), provisional for zone 1:
+  #   entry = entryCharExp × M × (1 + perVictory × victories)^exponent
+  # where M = powerMultiplier^(level−1) × Discipline stays the normaliser, and
+  # victories are the area's won runs, which reset at retreat. AP upgrades
+  # (packed lunch, supply lines) then discount it.
+  entryScaling: { perVictory: 0.1, exponent: 1 }
 
 # An enemy is an explicit stat block (maxHp, attack, defense, speed) or λ times
 # a template (draft §3: λ is roughly the stat level it is matched against).
@@ -42,6 +49,10 @@ templates:
 #   the character EXP to set out (0006 §8b), and spawn weights over the pool.
 # A kill's rewards: stat EXP (split by favour; kept on a death), character EXP
 # and AP (paid only on a won run).
+# Each enemy's `story` is its bestiary entry: self-narrated prose, the
+# operator's to write (0007 "A second story"). Placeholders until then,
+# numbered in bestiary order: a zone's five regulars, its zone boss, then its
+# roaming boss, which needs the zone boss beaten first.
 zones:
   - id: zone-1
     name: New York # (doc) 0005 §3
@@ -50,6 +61,7 @@ zones:
     enemies:
       enemy-1: # draft e1, rho 1
         name: Sewer Rat
+        story: 'TODO(operator): #001 Sewer Rat, story.'
         lambda: 3.2
         template: regular
         rewards: { statExp: 400, charExp: 15000, ap: 1 }
@@ -58,6 +70,7 @@ zones:
           armor: { name: subway helm, slot: helm }
       enemy-2: # draft e2, rho 1.5
         name: TikTok Influencer
+        story: 'TODO(operator): #002 TikTok Influencer, story.'
         lambda: 4.3
         template: regular
         rewards: { statExp: 600, charExp: 22500, ap: 1.5 }
@@ -66,6 +79,7 @@ zones:
           armor: { name: subway gauntlets, slot: gauntlets }
       enemy-3: # draft e3, rho 2.25
         name: Bodega Cat
+        story: 'TODO(operator): #003 Bodega Cat, story.'
         lambda: 6.5
         template: regular
         rewards: { statExp: 900, charExp: 33750, ap: 2.25 }
@@ -74,6 +88,7 @@ zones:
           armor: { name: subway breastplate, slot: breastplate }
       enemy-4: # draft e4, rho 3.375
         name: Overzealous Jogger
+        story: 'TODO(operator): #004 Overzealous Jogger, story.'
         lambda: 9
         template: regular
         rewards: { statExp: 1350, charExp: 50625, ap: 3.375 }
@@ -82,6 +97,7 @@ zones:
           armor: { name: subway legs, slot: legs }
       enemy-5: # draft e5, rho 5.0625
         name: Angry Commuter
+        story: 'TODO(operator): #005 Angry Commuter, story.'
         lambda: 12
         template: regular
         rewards: { statExp: 2025, charExp: 75937.5, ap: 5.0625 }
@@ -90,12 +106,14 @@ zones:
           armor: { name: subway boots, slot: boots }
     boss: # 5 × rho(e5)
       name: Giant Penn Station Sewer Rat # (doc) 0005 §3
+      story: 'TODO(operator): #006 Giant Penn Station Sewer Rat, story.'
       lambda: 13
       template: boss
       rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 }
       jewelry: { name: subway amulet, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: The Pigeon King
+      story: 'TODO(operator): #007 The Pigeon King, story.'
       lambda: 12
       template: boss
       rewards: { statExp: 6075, charExp: 227812.5, ap: 15.1875 }
@@ -140,6 +158,7 @@ zones:
     enemies:
       enemy-1: # draft e1, rho 10
         name: Aggressive Pigeon
+        story: 'TODO(operator): #008 Aggressive Pigeon, story.'
         lambda: 18
         template: regular
         rewards: { statExp: 4000, charExp: 150000, ap: 10 }
@@ -148,6 +167,7 @@ zones:
           armor: { name: transit helm, slot: helm }
       enemy-2: # draft e2, rho 15
         name: Fintech Dudebro
+        story: 'TODO(operator): #009 Fintech Dudebro, story.'
         lambda: 21
         template: regular
         rewards: { statExp: 6000, charExp: 225000, ap: 15 }
@@ -156,6 +176,7 @@ zones:
           armor: { name: transit gauntlets, slot: gauntlets }
       enemy-3: # draft e3, rho 22.5
         name: Impatient Conductor
+        story: 'TODO(operator): #010 Impatient Conductor, story.'
         lambda: 24.5
         template: regular
         rewards: { statExp: 9000, charExp: 337500, ap: 22.5 }
@@ -164,6 +185,7 @@ zones:
           armor: { name: transit breastplate, slot: breastplate }
       enemy-4: # draft e4, rho 33.75
         name: Drunken Passenger
+        story: 'TODO(operator): #011 Drunken Passenger, story.'
         lambda: 28.5
         template: regular
         rewards: { statExp: 13500, charExp: 506250, ap: 33.75 }
@@ -172,6 +194,7 @@ zones:
           armor: { name: transit legs, slot: legs }
       enemy-5: # draft e5, rho 50.625
         name: DoorDash Cyclist
+        story: 'TODO(operator): #012 DoorDash Cyclist, story.'
         lambda: 33
         template: regular
         rewards: { statExp: 20250, charExp: 759375, ap: 50.625 }
@@ -180,12 +203,14 @@ zones:
           armor: { name: transit boots, slot: boots }
     boss: # 5 × rho(e5)
       name: The Transit Cop
+      story: 'TODO(operator): #013 The Transit Cop, story.'
       lambda: 38
       template: boss
       rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 }
       jewelry: { name: transit amulet, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: Crossfit Power Mom
+      story: 'TODO(operator): #014 Crossfit Power Mom, story.'
       lambda: 34
       template: boss
       rewards: { statExp: 60750, charExp: 2278125, ap: 151.875 }
