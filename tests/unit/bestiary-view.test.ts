@@ -51,7 +51,7 @@ describe('Bestiary view', () => {
 		const { container } = render(PageHarness, { props: { page: Bestiary, game } });
 		const text = container.querySelector('[data-testid="bestiary-bonus"]')!.textContent!;
 		expect(text).toContain(formatBonusMultiplier(game.adventure.getBestiaryMultiplier()));
-		expect(text).toContain('to stat exp and AP');
+		expect(text).toContain('to stat EXP and AP');
 	});
 
 	it('opens on the first unread entry with number, name, zone, rank, defeats, tier and bonus', () => {

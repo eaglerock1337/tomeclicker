@@ -16,7 +16,7 @@ export function cellStatusNote(status: ApCellView['status']): string | null {
 		case 'locked':
 			return 'locked: buy a level of the cell above it first.';
 		case 'excluded':
-			return 'excluded: you took the other side of this choice until the retreat.';
+			return 'excluded: you took the other side of this choice. it reopens at the retreat.';
 		default:
 			return null;
 	}
