@@ -835,6 +835,13 @@
 		color: var(--alt-bg);
 	}
 
+	/* The selected card's background is --text, so an unaffordable cost pill or a "max" badge
+	   in --text would vanish into it. The affordable pill keeps its green. */
+	.card.selected.unaffordable .upgrade-cost,
+	.card.selected .max-badge:not(.capped-badge) {
+		color: var(--alt-bg);
+	}
+
 	@media (hover: hover) {
 		.card:not(.selected):not(:has(.inert)):hover {
 			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
