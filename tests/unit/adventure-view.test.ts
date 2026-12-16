@@ -284,9 +284,23 @@ describe('Adventure view', () => {
 	});
 });
 
+/** A ready game with auto-retry bought (0018 A1), the preference left as it is */
+function readyWithAutoRetry() {
+	const game = readyGame();
+	game.adventure.load({ ...game.adventure.serialize(), apUpgrades: { 'auto-retry': 1 } });
+	return game;
+}
+
 describe('Adventure view: auto-retry', () => {
-	it('shows the toggle off, with its hint', () => {
+	it('hides the toggle until auto-retry is bought', () => {
 		const game = readyGame();
+		const { queryByRole, container } = render(AdventureHarness, { props: { game } });
+		expect(queryByRole('switch', { name: 'auto-retry' })).toBeNull();
+		expect(container.textContent).not.toContain('repeat the area after a won run.');
+	});
+
+	it('shows the toggle off, with its hint', () => {
+		const game = readyWithAutoRetry();
 		const { getByRole, container } = render(AdventureHarness, { props: { game } });
 		const toggle = getByRole('switch', { name: 'auto-retry' });
 		expect(toggle.getAttribute('aria-checked')).toBe('false');
@@ -294,7 +308,7 @@ describe('Adventure view: auto-retry', () => {
 	});
 
 	it('flipping it sets config.autoRetry and game.autoRetry', async () => {
-		const game = readyGame();
+		const game = readyWithAutoRetry();
 		const config = new Config();
 		const { getByRole } = render(AdventureHarness, { props: { game, config } });
 		const toggle = getByRole('switch', { name: 'auto-retry' });
@@ -308,7 +322,7 @@ describe('Adventure view: auto-retry', () => {
 	});
 
 	it('reads the stored preference', () => {
-		const game = readyGame();
+		const game = readyWithAutoRetry();
 		const config = new Config();
 		config.autoRetry = true;
 		const { getByRole } = render(AdventureHarness, { props: { game, config } });

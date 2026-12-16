@@ -150,6 +150,11 @@
 				"id": "ch2-second-wind",
 				"unlocked": false,
 				"acknowledged": false
+			},
+			{
+				"id": "ch2-journal-ap-bestiary",
+				"unlocked": false,
+				"acknowledged": false
 			}
 		]
 	},

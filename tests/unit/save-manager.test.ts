@@ -52,7 +52,12 @@ class SaveManagerBuilder {
 			metEnemies: [],
 			deaths: 0,
 			items: {},
-			loadout: {}
+			loadout: {},
+			journeyAp: 0,
+			apUnlocked: false,
+			apUpgrades: {},
+			defeats: {},
+			bestiary: {}
 		},
 		seenUpgrades: []
 	};

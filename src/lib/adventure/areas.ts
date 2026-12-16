@@ -58,14 +58,7 @@ export function toEnemy(
 	favouredShare = 1
 ): AreaEnemy {
 	const { rewards } = enemy;
-	const others = PHYSICAL_STATS.filter((s) => !favoured.includes(s));
-	const split = others.length === 0 ? 1 : favouredShare;
-	const statExp: Partial<Record<PhysicalStat, number>> = Object.fromEntries(
-		favoured.map((s) => [s, (rewards.statExp * split) / favoured.length])
-	);
-	if (split < 1) {
-		for (const s of others) statExp[s] = (rewards.statExp * (1 - split)) / others.length;
-	}
+	const statExp = splitStatExp(rewards.statExp, favoured, favouredShare);
 	return {
 		id,
 		name: enemy.name,
@@ -75,6 +68,28 @@ export function toEnemy(
 		speed: enemy.speed,
 		rewards: { statExp, charExp: rewards.charExp, ap: rewards.ap }
 	};
+}
+
+/**
+ * Splits a kill's stat EXP: `favouredShare` evenly over the favoured stats and
+ * the rest evenly over the others; all of it to the favoured when all four are.
+ * The adventure manager re-splits at each kill, since an AP upgrade (well
+ * rounded) can lower the share.
+ */
+export function splitStatExp(
+	total: number,
+	favoured: readonly PhysicalStat[],
+	favouredShare = 1
+): Partial<Record<PhysicalStat, number>> {
+	const others = PHYSICAL_STATS.filter((s) => !favoured.includes(s));
+	const split = others.length === 0 ? 1 : favouredShare;
+	const statExp: Partial<Record<PhysicalStat, number>> = Object.fromEntries(
+		favoured.map((s) => [s, (total * split) / favoured.length])
+	);
+	if (split < 1) {
+		for (const s of others) statExp[s] = (total * (1 - split)) / others.length;
+	}
+	return statExp;
 }
 
 /** Every area of the world, in progression order (zone by zone). */

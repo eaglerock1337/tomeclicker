@@ -52,6 +52,17 @@ export function playUntilWins(game: Game, area: string, wins: number): void {
 	}
 }
 
+/**
+ * Buys auto-retry for the journey (0018 cell A1, which the preference needs)
+ * and turns the preference on. Call before starting a run: it reloads the
+ * adventure state.
+ */
+export function grantAutoRetry(game: Game): void {
+	const state = game.adventure.serialize();
+	game.adventure.load({ ...state, apUpgrades: { ...state.apUpgrades, 'auto-retry': 1 } });
+	game.autoRetry = true;
+}
+
 export function withFixedClock<T>(fn: () => T): T {
 	vi.useFakeTimers();
 	vi.setSystemTime(SNAPSHOT_NOW);

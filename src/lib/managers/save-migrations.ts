@@ -391,3 +391,34 @@ export function runMigrations(
 	}
 	return { save: current, history };
 }
+
+// ---------------------------------------------------------------------------
+// Minor steps within 2.x. Additive, so not recorded in `migrations` (0009):
+// the schema's defaults fill new fields, and a step here seeds the ones whose
+// value an older save implies. Frozen once shipped, like the major steps.
+// ---------------------------------------------------------------------------
+
+/**
+ * 2.4 → 2.5 (AP upgrades 0018, bestiary 0007), on `gameState.adventure`. Seeds
+ * only fields the save lacks:
+ * - `defeats`: 1 for each met enemy, and `bestiary`: each of them unlocked,
+ *   unread (operator, 2026-12-16). Met isn't defeated, but older saves didn't
+ *   count kills, and a met enemy has almost always been beaten.
+ * - `journeyAp`: the unspent AP. Nothing spent AP before 2.5 and nobody has
+ *   retreated, so it is every AP earned.
+ * - `apUnlocked`: the save has earned AP.
+ */
+export function v24ToV25Adventure(adventure: RawSave): RawSave {
+	const out = { ...adventure };
+	const met = Array.isArray(adventure.metEnemies)
+		? adventure.metEnemies.filter((key): key is string => typeof key === 'string')
+		: [];
+	if (out.defeats === undefined) out.defeats = Object.fromEntries(met.map((key) => [key, 1]));
+	if (out.bestiary === undefined) {
+		out.bestiary = Object.fromEntries(met.map((key) => [key, { read: false }]));
+	}
+	const ap = typeof adventure.ap === 'number' && adventure.ap > 0 ? adventure.ap : 0;
+	if (out.journeyAp === undefined) out.journeyAp = ap;
+	if (out.apUnlocked === undefined) out.apUnlocked = ap > 0;
+	return out;
+}

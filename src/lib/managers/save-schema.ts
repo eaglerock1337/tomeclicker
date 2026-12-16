@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.4';
+export const SAVE_VERSION = '2.5';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
@@ -127,9 +127,18 @@ const SavedItemSchema = z
 	})
 	.loose();
 
+/** An unlocked bestiary record (2.5, 0007). Loose, so a newer build's per-record fields round-trip. */
+const BestiaryRecordSchema = z
+	.object({
+		/** Opened since it unlocked: the unread badge */
+		read: z.boolean().default(false)
+	})
+	.loose();
+
 /**
  * Adventure (2.2, design 0006 §8a, §10; `metEnemies` 2.3; `deaths`, `items`,
- * `loadout` and `run.stoppedAt` 2.4). The run in progress is its seed, the
+ * `loadout` and `run.stoppedAt` 2.4; AP upgrades and the bestiary 2.5, 0018,
+ * 0007). The run in progress is its seed, the
  * player's combat block at its start and the seconds played: a reload replays
  * it and resumes (operator, 2026-12-14). Area keys a build doesn't know (a
  * newer build's zones) stay in the maps and round-trip.
@@ -149,7 +158,12 @@ const AdventureSchema = z
 				 * The elapsed second the player stopped the run and turned for home
 				 * (2.4, 0006 §15). Absent while the run isn't stopped
 				 */
-				stoppedAt: z.number().min(0).nullable().optional()
+				stoppedAt: z.number().min(0).nullable().optional(),
+				/**
+				 * The phase multiplier the run started with (2.5): absent unless an
+				 * AP upgrade changed it, so a run without one saves as in 2.4
+				 */
+				phaseMultiplier: z.number().min(0).optional()
 			})
 			.nullable()
 			.default(null),
@@ -162,7 +176,24 @@ const AdventureSchema = z
 		/** Item key → drops (mastery), level, item EXP (2.4, 0017). Keys a build doesn't know round-trip */
 		items: z.record(z.string(), SavedItemSchema).default(() => ({})),
 		/** Slot → item key (2.4, 0017) */
-		loadout: z.record(z.string(), z.string()).default(() => ({}))
+		loadout: z.record(z.string(), z.string()).default(() => ({})),
+		/**
+		 * AP earned this journey, after the AP multipliers (2.5, 0018): the
+		 * retreat's AP gate. A pre-2.5 save is seeded with its unspent AP in
+		 * save-manager, since nothing could spend AP before 2.5
+		 */
+		journeyAp: z.number().min(0).default(0),
+		/** The AP page is open (2.5, 0018). Seeded for a pre-2.5 save that has earned AP */
+		apUnlocked: z.boolean().default(false),
+		/** AP upgrade or scaler id → level (2.5, 0018). Unknown ids round-trip */
+		apUpgrades: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
+		/**
+		 * Enemy key → kills, ever (2.5, 0007). A pre-2.5 save is seeded with 1 for
+		 * each met enemy in save-manager
+		 */
+		defeats: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
+		/** Enemy key → unlocked record (2.5, 0007). Seeded like `defeats` */
+		bestiary: z.record(z.string(), BestiaryRecordSchema).default(() => ({}))
 	})
 	.loose();
 
