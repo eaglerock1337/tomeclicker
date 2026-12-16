@@ -1254,17 +1254,29 @@ export class Game {
 
 	/**
 	 * Adventure's nav state (design 0003): 'running' while a run is going (calm,
-	 * no colour), 'stalled' after a death while nothing else holds the idle slot
-	 * (the player must pick again, so yellow), else null.
+	 * no colour), else null. A death or stop leaves the slot empty, which is
+	 * idleSlotEmpty's cue, not a state of its own.
 	 */
-	adventureNavState(): 'running' | 'stalled' | null {
-		if (this.adventureManager.isRunning()) return 'running';
-		if (
-			this.adventureStop === 'death' &&
-			!Object.values(this.studyingActions).some((action) => action.isActive)
-		)
-			return 'stalled';
-		return null;
+	adventureNavState(): 'running' | null {
+		return this.adventureManager.isRunning() ? 'running' : null;
+	}
+
+	/**
+	 * The idle slot holds nothing but something could fill it (0003, operator
+	 * 2026-12-16): the Library is shown, no studying action is active, no run
+	 * holds the slot, and a studying action or an open area could start now.
+	 * Derived from state, so nothing is saved.
+	 */
+	idleSlotEmpty(): boolean {
+		if (!this.showTraining()) return false;
+		const actions = Object.values(this.studyingActions);
+		if (actions.some((a) => a.isActive)) return false;
+		if (this.isAdventuring()) return false;
+		return (
+			actions.some((a) => this.canStartStudying(a.id)) ||
+			(this.adventureModeUnlocked &&
+				this.adventureManager.getAreas().some((area) => this.canStartAdventure(area.key)))
+		);
 	}
 
 	/**

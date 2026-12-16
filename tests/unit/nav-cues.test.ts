@@ -57,4 +57,14 @@ describe('pickEdgeCues', () => {
 		expect(r.left?.id).toBe('upgrades');
 		expect(r.right?.id).toBe('journal');
 	});
+
+	it('ranks red just below yellow and above green', () => {
+		const hidden = hide({ upgrades: 'left', library: 'left', journal: 'left' });
+		expect(
+			pickEdgeCues(order, { upgrades: 'green', library: 'red', journal: 'blue' }, hidden).left
+		).toEqual({ id: 'library', cue: 'red' });
+		expect(
+			pickEdgeCues(order, { upgrades: 'yellow', library: 'red', journal: 'green' }, hidden).left
+		).toEqual({ id: 'upgrades', cue: 'yellow' });
+	});
 });

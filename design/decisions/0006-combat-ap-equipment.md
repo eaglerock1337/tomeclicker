@@ -878,6 +878,11 @@ This replaces §14's layout and carousels, and §16's pane order.
     opening to its rounds. The fight pane keeps the HP bars, the
     travel bar and the stop button;
   - built now from these notes; the mockups adjust details later.
+- **Runs aren't cancelled by accident** (operator, 2026-12-16): while a
+  run is going, every area's start button is greyed out (no restart).
+  Stopping asks first, in a popup: the player keeps what they've earned so
+  far but loses the run's progress in the area. The button reads "return
+  home".
 - **Only open zones are listed.** The list starts with zone 1 and
   grows as zones open; no "???" preview of a zone that isn't open yet
   (replaces §14's "???"). Enemy names stay hidden until met (§14).

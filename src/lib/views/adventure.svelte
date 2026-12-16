@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatCompact, formatCondensed, formatPercent } from '#lib/utils/format.ts';
@@ -79,6 +80,53 @@
 		game.stopAdventure();
 		game = game;
 	}
+
+	// Confirm before stopping (0006 §17). Component-local: nothing here is saved.
+	let confirmOpen = $state(false);
+	let returnButton = $state<HTMLButtonElement>();
+	let keepButton = $state<HTMLButtonElement>();
+	let confirmButton = $state<HTMLButtonElement>();
+
+	async function openConfirm() {
+		confirmOpen = true;
+		await tick();
+		// Land on the safe choice, so a stray Enter doesn't end the run
+		keepButton?.focus();
+	}
+
+	async function closeConfirm() {
+		confirmOpen = false;
+		await tick();
+		returnButton?.focus();
+	}
+
+	function confirmReturn() {
+		confirmOpen = false;
+		stopRun();
+	}
+
+	function confirmKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeConfirm();
+		} else if (event.key === 'Tab') {
+			// Two buttons: keep focus inside the modal dialog
+			const first = confirmButton;
+			const last = keepButton;
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last?.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first?.focus();
+			}
+		}
+	}
+
+	// The fight can end (a death, a win) while the dialog is up; there is nothing left to stop
+	$effect(() => {
+		if (confirmOpen && status?.phase !== 'fight') confirmOpen = false;
+	});
 
 	function percent(value: number): number {
 		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
@@ -334,12 +382,12 @@
 										: 'heading home with the chest.'}
 								</p>
 							{:else if status.phase === 'fight'}
-								<!-- Stop is offered only mid-fight (operator, 2026-12-15). An "are you sure"
-									     prompt, toggleable in settings, is planned for it later. -->
-								<button class="stop-button" onclick={stopRun}>stop run</button>
-								<p class="hint">
-									stopping heads home and keeps what you earned, but not the chest.
-								</p>
+								<!-- Stopping is offered only mid-fight (operator, 2026-12-15) and asks first
+									     (2026-12-16). Making the prompt toggleable in settings is planned for later. -->
+								<button class="stop-button" bind:this={returnButton} onclick={openConfirm}>
+									return home
+								</button>
+								<p class="hint">heading home leaves the chest behind.</p>
 							{/if}
 						</div>
 					{:else}
@@ -448,10 +496,10 @@
 										{#if hint}<p class="hint">{hint}</p>{/if}
 										<button
 											class="start-button"
-											disabled={!game.canStartAdventure(area.key)}
+											disabled={!!status || !game.canStartAdventure(area.key)}
 											onclick={() => start(area.key)}
 										>
-											{isRunning ? 'restart' : 'start'}
+											{isRunning ? 'running' : 'start'}
 										</button>
 									</div>
 								{/each}
@@ -463,6 +511,31 @@
 		</div>
 	{/if}
 </ViewLayout>
+
+{#if confirmOpen}
+	<div
+		class="confirm-backdrop"
+		role="alertdialog"
+		aria-modal="true"
+		aria-labelledby="confirm-title"
+		aria-describedby="confirm-body"
+		tabindex="-1"
+		onkeydown={confirmKeydown}
+	>
+		<div class="confirm-card">
+			<h2 id="confirm-title">return home?</h2>
+			<p id="confirm-body">
+				you keep what you've earned so far, but lose your progress in this area.
+			</p>
+			<div class="confirm-actions">
+				<button class="confirm-yes" bind:this={confirmButton} onclick={confirmReturn}>
+					return home
+				</button>
+				<button class="confirm-no" bind:this={keepButton} onclick={closeConfirm}>keep going</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	h2 {
@@ -913,6 +986,69 @@
 	button.start-button:disabled {
 		opacity: 0.45;
 		cursor: not-allowed;
+	}
+
+	/* Same dim-and-card look as the tab-lock overlay (z-index below it) */
+	.confirm-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 9999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1.5rem;
+		box-sizing: border-box;
+		background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+		color: var(--text);
+		font-family: Lato, sans-serif;
+		text-align: center;
+		touch-action: manipulation;
+	}
+
+	.confirm-card {
+		max-width: 28rem;
+		padding: 1.5rem 1.25rem;
+		background-color: var(--alt-bg);
+		border: 3px solid var(--text);
+		border-radius: 12px;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+	}
+
+	.confirm-card h2 {
+		margin: 0 0 0.75rem;
+	}
+
+	.confirm-card p {
+		margin: 0 0 1.25rem;
+		font-size: 1.05rem;
+		line-height: 1.5;
+	}
+
+	.confirm-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		justify-content: center;
+	}
+
+	.confirm-actions button {
+		min-height: 2.75rem;
+		padding: 0.4rem 1rem;
+		font-family: Lato, sans-serif;
+		font-size: 0.9rem;
+		font-weight: 700;
+		border-radius: 4px;
+		cursor: pointer;
+		border: 2px solid var(--text);
+		background: var(--bg);
+		color: var(--text);
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+
+	.confirm-actions .confirm-no {
+		border-color: var(--green);
+		color: var(--green);
 	}
 
 	.tag {
