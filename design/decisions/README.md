@@ -38,6 +38,8 @@ part already built) landed; the doc's own Status line has the detail.
 | [0007](0007-bestiary-and-mastery.md)    | Bestiary and mastery                        | Accepted    | numbers provisional           |
 | [0008](0008-quests.md)                  | Quests                                      | Draft       | outline and direction         |
 | [0017](0017-gear-v1.md)                 | Gear in adventure v1, the zone-1 loadout    | Draft       |                               |
+| [0018](0018-ap-upgrades.md)             | AP upgrades, the adventure grid             | Draft       |                               |
+| [0019](0019-act-interludes.md)          | Act interludes, the journal's cutscenes     | Draft       |                               |
 | **Retreat and beyond**                  |                                             |             |                               |
 | [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       | §26–28 in 0.11.0–0.13.0       |
 | [0013](0013-meditation.md)              | Meditation                                  | Draft       |                               |

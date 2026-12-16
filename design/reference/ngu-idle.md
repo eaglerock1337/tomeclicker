@@ -3,7 +3,8 @@
 Prior art for adventure mode, items and the inventory. Source: the NGU Idle
 wiki (`ngu-idle.fandom.com`), pages Adventure Mode, Skills, Inventory, Boost,
 Infinity Cube, Bestiary, Titans, ITOPOD, Questing and Item Daycare. Read
-via the MediaWiki API on 2026-12-12. Numbers are the wiki's, quoted as
+via the MediaWiki API on 2026-12-12 (the Bestiary section below on
+2026-12-16). Numbers are the wiki's, quoted as
 written there. Nothing here has been checked against the game itself.
 
 ## Adventure mode: the loop
@@ -113,6 +114,66 @@ written there. Nothing here has been checked against the game itself.
     set is fully maxed
   - an idle mode slowly fills progress instead
   - rewards are quirk points and AP
+
+## Bestiary and the boss story (read 2026-12-16)
+
+Prior art for 0007's "second story". Read through the wiki's MediaWiki API
+(`action=parse`) on 2026-12-16, pages Bestiary, Boss Fights, Adventure Mode,
+Build History and several enemy pages (A Small Piece of Fluff, Slow Zombie,
+Gorgonzola, Icarus Proudbottom, A Cute Kitten, Chocolate Mouse). Nothing here
+was checked in the game itself.
+
+What the wiki says:
+
+- **The Bestiary is the in-game enemy list.** The Bestiary page: "This is the
+  list of enemies (either Boss Fights, Adventure Mode enemies or both) as
+  presented in-game, accessible from a button in the top-right corner of
+  Adventure Mode." The Adventure Mode page also says the adventure screen
+  "enables access to the Bestiary, the ITOPOD and to Perks".
+- **Numbered and paged**: eight pages of 48, "Enemy 1-48" to "Enemy 337-384",
+  each shown on the wiki as a grid of portraits, 12 to a row.
+- **Each enemy page is a stat block plus one prose passage.** The `Enemy`
+  infobox gives the adventure zone, a type (normal, exploder…), attack rate,
+  Power, Toughness, HP regen and HP. For enemies that are also main-game bosses
+  it adds the boss number (`bf_number`), the boss's stats, its EXP reward (for
+  example "1 (3 first time beaten)" on Slow Zombie) and what it unlocks
+  (Gorgonzola: Milk Infusion).
+- **The prose is the boss fight's story text**, quoted on the enemy page. The
+  Boss Fights page lists a "Story" row under every boss, and mentions "the
+  story box" on the boss screen. It is second-person narration, one passage per
+  boss, read in boss order: boss 1 opens "You shakily get to your feet, leaning
+  against the wall for support... From the corner of your eye you spot a small
+  piece of fluff." Passages run from one line (Icarus Proudbottom) to several
+  paragraphs (Gorgonzola, Chocolate Mouse), and the voice is self-aware and
+  snarky ("You really are an arsehole in this story, you know that?",
+  boss 130).
+- **The story continues across difficulties.** Boss 150's text ends "This is
+  the end of the story for Normal Difficulty. Unlock more of the story by
+  passing this boss on Evil Difficulty!", and Evil's ends at boss 200 with
+  "Reach boss 201 on Sadistic Difficulty to see the conclusion". A wiki editor
+  notes that bosses 271–289 have no story text and the same "Intermission"
+  title.
+- **Bestiary entries can be locked, and the bestiary has flavour text**, per
+  the patch notes on Build History: "Added more Flavour Text in the Bestiary,
+  woo!" (January 31 2020, Build 1.101) and "Fixed Bestiary entries being
+  incorrectly locked for some players" (May 15 2020, Build 1.130).
+
+Not documented on the pages read, so **unverified**:
+
+- what unlocks an entry (seen, first kill or a kill count), and whether
+  unmet entries show as silhouettes or blanks;
+- what an entry shows in game, and in particular whether the bestiary shows
+  the boss story text or its own separate flavour text (the patch note
+  suggests separate text, but doesn't say);
+- whether kill counts are tracked, or the bestiary pays any bonus. The pages
+  read mention no bestiary bonus.
+
+What TomeClicker adapts (0007, operator 2026-12-16): NGU tells its story one
+numbered passage per boss, in a story box you meet as you progress, in a
+snarky second-person voice. TomeClicker moves that into the bestiary: one
+self-narrated passage per enemy, in Pokédex order, unlocked by the first
+defeat, opt-in to read. NGU ties the story to the boss ladder's order;
+TomeClicker allows entries to unlock out of order and fill in.
 
 ## Patterns relevant to TomeClicker
 
