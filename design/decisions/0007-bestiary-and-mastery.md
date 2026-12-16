@@ -69,7 +69,12 @@ quests. Records unlock in tiers by defeat count:
   - **Self-narrated prose**, not tiny blurbs: an opt-in, longer-form
     telling of the adventure part of the story, in the character's voice.
   - **The operator writes it.** The data ships with a placeholder per
-    entry for him to fill in.
+    entry for him to fill in. Proposed shape: each enemy in `zones.yaml`
+    gets a `story` field, a block of one or more paragraphs, starting
+    as `TODO(operator): #001 <placeholder name>, story.` (the style of
+    `ch2-first-death`). Zone 1 needs seven: five regulars, the zone boss,
+    then the roaming boss. The shared journal entry that opens the
+    Bestiary and AP pages is one more placeholder in chapter 2.
   - **A story entry unlocks with its record**: on the safe return (a won
     or stopped run) from the run in which the enemy was first defeated.
   - **Order**: the roaming boss needs the zone boss beaten first, so it
