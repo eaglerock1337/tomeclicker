@@ -73,6 +73,14 @@ Settled with the operator (2026-12-16):
   - **AP shows only on the AP page** for now, not in the global header.
   - **Icon: sparkles.** Whether the page shares Upgrades' "tap to buy"
     and "show owned" toggles is fronty-boi's call.
+- **Answers, round 3** (operator, 2026-12-16, after review of the build):
+  - **Existing players buy auto-retry** (cell A1, 10 AP) like everyone
+    else: the 2.5 migration grants no cells.
+  - **Victories from before 2.5 are kept**, so a farmed area's entry
+    cost rises on load until the retreat resets it
+    ([../SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md) § Version 2.5).
+  - **The four PRs merge together as one stack**, since the logic gates
+    auto-retry behind a page that only the top PR adds.
 
 To fill from gamey-boi's draft
 ([../drafts/ap-upgrades-and-bestiary.md](../drafts/ap-upgrades-and-bestiary.md)):
