@@ -1,7 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import type { StoryEntry } from '#lib/managers/story-manager.ts';
+	import {
+		INTERLUDE_BUTTON_DELAY_MS,
+		INTERLUDE_LINE_MIN_MS,
+		INTERLUDE_LINE_MS_PER_CHAR
+	} from '#lib/constants/game.ts';
 
 	/**
 	 * Story Modal Component
@@ -11,6 +16,9 @@
 	 * - 3-second delay before "Add to Journal" button appears
 	 * - Smooth fade-in animations
 	 * - No game pause (modal is non-blocking)
+	 * - Act interludes (0019): the entry's lines fade in one after another, each
+	 *   after a reading time or at once on a tap; the button follows the last line.
+	 *   Reduced motion shows every line at once
 	 */
 
 	interface Props {
@@ -24,15 +32,58 @@
 	// State
 	let showButton = $state(false);
 	let modalElement = $state<HTMLDivElement>();
+	let contentElement = $state<HTMLDivElement>();
 
 	// Button delay timer (3 seconds)
 	const BUTTON_DELAY_MS = 3000;
 
+	// An interlude's cutscene lines; an ordinary entry has none. Read once: the
+	// modal is keyed to one entry for its whole life
+	const lines = untrack(() => entry.lines) ?? [];
+	const isCutscene = lines.length > 0;
+	const reducedMotion =
+		typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// How many lines are on the card so far
+	let shown = $state(isCutscene && !reducedMotion ? 1 : lines.length);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	/** How long a line stays the newest before the next one fades in */
+	function readingTime(line: string): number {
+		return Math.max(INTERLUDE_LINE_MIN_MS, line.length * INTERLUDE_LINE_MS_PER_CHAR);
+	}
+
+	/** Waits for the next step: the next line, or the button once every line is shown */
+	function schedule() {
+		clearTimeout(timer);
+		if (shown < lines.length) {
+			timer = setTimeout(showNextLine, readingTime(lines[shown - 1]));
+		} else {
+			const delay = isCutscene && !reducedMotion ? INTERLUDE_BUTTON_DELAY_MS : BUTTON_DELAY_MS;
+			timer = setTimeout(() => {
+				showButton = true;
+			}, delay);
+		}
+	}
+
+	async function showNextLine() {
+		if (shown >= lines.length) return;
+		shown++;
+		schedule();
+		// On a short screen the card scrolls: keep the newest line in view
+		await tick();
+		const newest = contentElement?.querySelector('.story-line:last-child');
+		newest?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+	}
+
+	/** A tap on the card shows the next line now, instead of waiting */
+	function handleCardClick(event: MouseEvent) {
+		if ((event.target as HTMLElement).closest('button')) return;
+		void showNextLine();
+	}
+
 	onMount(() => {
-		// Start button delay timer
-		const timer = setTimeout(() => {
-			showButton = true;
-		}, BUTTON_DELAY_MS);
+		schedule();
 
 		// Focus the modal for accessibility
 		modalElement?.focus();
@@ -61,10 +112,15 @@
 	 * Handle keyboard shortcuts
 	 */
 	function handleKeydown(event: KeyboardEvent) {
-		// Only allow Enter/Space if button is visible
-		if (showButton && (event.key === 'Enter' || event.key === ' ')) {
-			event.preventDefault();
-			handleDismiss();
+		// Enter/Space shows the next cutscene line, then dismisses once the button is visible
+		if (event.key === 'Enter' || event.key === ' ') {
+			if (shown < lines.length) {
+				event.preventDefault();
+				void showNextLine();
+			} else if (showButton) {
+				event.preventDefault();
+				handleDismiss();
+			}
 		}
 		// Escape key always dismisses
 		if (event.key === 'Escape') {
@@ -84,13 +140,22 @@
 	tabindex="-1"
 	onkeydown={handleKeydown}
 >
-	<!-- Modal Card -->
-	<div class="modal-card">
+	<!-- Modal Card. A tap shows the next cutscene line; keyboard users have Enter/Space -->
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div class="modal-card" onclick={handleCardClick}>
 		<!-- Story Text -->
-		<div class="modal-content">
-			<p id="story-text" class="story-text">
-				{interpolateText(entry.text)}
-			</p>
+		<div class="modal-content" bind:this={contentElement}>
+			{#if isCutscene}
+				<div id="story-text" class="story-text story-lines" aria-live="polite">
+					{#each lines.slice(0, shown) as line, i (i)}
+						<p class="story-line" in:fade={{ duration: 800 }}>{interpolateText(line)}</p>
+					{/each}
+				</div>
+			{:else}
+				<p id="story-text" class="story-text">
+					{interpolateText(entry.text)}
+				</p>
+			{/if}
 		</div>
 
 		<!-- Button container - always reserves space -->
@@ -177,6 +242,21 @@
 		word-wrap: break-word;
 		text-align: center;
 		max-width: 85%; /* Constrain text width to prevent horizontal scrolling */
+	}
+
+	/* Cutscene: the lines stack as they arrive. The block is centred while it
+	   fits; once it outgrows the card it scrolls, and margin auto keeps the top
+	   reachable (plain centring would clip it) */
+	.story-lines {
+		margin: auto 0;
+	}
+
+	.story-line {
+		margin: 0;
+	}
+
+	.story-line + .story-line {
+		margin-top: 1.25em;
 	}
 
 	/* Button container - always reserves space */

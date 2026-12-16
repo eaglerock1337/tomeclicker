@@ -71,15 +71,10 @@ chapters:
   - id: 2
     title: 'adventure'
     entries:
-      - id: ch2-adventure-unlock
-        text: 'My practice and study have paid off and I finally feel ready for adventure. I head out, ready to fight with nothing but my bare hands. My destiny awaits.'
-        trigger:
-          type: adventureUnlocked
-
       # PLACEHOLDER: the operator writes this entry (0006 §15). It shows on the
       # first run that ends in a death; saves before 2.4 didn't count deaths, so a
       # player who already died sees it on their next one. It sits early in
-      # chapter 2, right after the unlock: a loss is expected early (operator,
+      # chapter 2, right after the act II interlude: a loss is expected early (operator,
       # 2026-12-15).
       - id: ch2-first-death
         text: 'TODO(operator): first death entry.'
@@ -88,7 +83,7 @@ chapters:
 
       # A plain level trigger on purpose (0002 round 3): a player who reaches L5
       # before adventure sees chapter 2 open early with only this entry, which
-      # nudges them toward adventure. It sorts after ch2-adventure-unlock.
+      # nudges them toward adventure.
       - id: ch2-max-level
         text: 'I keep advancing and getting stronger, but am starting to feel my limits. Despite my body, however, my mind wants more. I keep going.'
         trigger:
@@ -109,6 +104,26 @@ chapters:
         text: 'TODO(operator): AP and bestiary unlock entry.'
         trigger:
           type: adventureRecordsOpen
+
+# Act interludes (0019): cutscenes that open a major story arc. Each is its
+# own page in the journal's carousel, placed before chapter `before`, and one
+# entry whose lines play one after another in the story popup. The entry id is
+# what the save tracks, like any other entry.
+interludes:
+  - id: act-2
+    title: 'act II interlude'
+    before: 2
+    entry:
+      id: act2-interlude
+      # PLACEHOLDER: the operator writes these lines (0019). It replaces
+      # ch2-adventure-unlock; saves that saw that entry see this one once.
+      lines:
+        - 'TODO(operator): first line of the act II interlude.'
+        - 'TODO(operator): second line.'
+        - 'TODO(operator): third line.'
+        - 'TODO(operator): fourth line.'
+      trigger:
+        type: adventureUnlocked
 
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented

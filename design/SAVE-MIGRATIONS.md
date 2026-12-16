@@ -241,4 +241,17 @@ Each entry gives:
 - **Workaround**: what the code does instead of changing the save.
 - **Migration fix**: what the migration would change.
 
-No open entries. Unknown ids inside known maps (ledger #6) are now kept; see the unknown-value policy above.
+Unknown ids inside known maps (ledger #6) are now kept; see the unknown-value policy above.
+
+### 7. Retired story id `ch2-adventure-unlock` (2026-12-16)
+
+- **Where**: `Game.keepUnknownSaved` / `toGameState` (`game.ts`), `story.entryStates`.
+- **Workaround**: the act II interlude ([0019](decisions/0019-act-interludes.md))
+  replaced the entry, under a new id (`act2-interlude`) so existing players see
+  the scene once. No format change: the old id's state is an unknown id now,
+  ignored by the story manager and written back unchanged. The new entry
+  unlocks on the first trigger check after a load, since `adventureUnlocked`
+  already holds. Tested in `tests/unit/act-interlude.test.ts` (old saves).
+- **Migration fix**: drop retired story ids (this one, and any later) from
+  `story.entryStates`, keeping the unknown-id policy for ids from newer builds.
+  Low priority: the cost is one small dead record per save.

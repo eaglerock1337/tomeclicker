@@ -834,15 +834,19 @@ describe('StoryManager', () => {
 			expect(unlockedCh2).toEqual(['ch2-max-level']);
 		});
 
-		it('lists the adventure entry first once adventure unlocks, whatever the unlock order', () => {
+		it('puts the act II interlude before chapter 2 once adventure unlocks, whatever the order', () => {
 			const manager = new StoryManager(deps, loadStoryEntries());
 			deps.getCurrentLevel = () => 5;
 			manager.checkForNewUnlocks();
 			deps.isAdventureModeUnlocked = () => true;
 			manager.checkForNewUnlocks();
 
-			const ids = entryIds(manager, 2);
-			expect(ids.indexOf('ch2-adventure-unlock')).toBeLessThan(ids.indexOf('ch2-max-level'));
+			const pages = manager.getJournalPages();
+			const interlude = pages.findIndex((p) => p.kind === 'interlude');
+			const chapter2 = pages.findIndex((p) => p.kind === 'chapter' && p.chapter === 2);
+			expect(interlude).toBeGreaterThanOrEqual(0);
+			expect(interlude).toBe(chapter2 - 1);
+			expect(entryIds(manager, 2)).not.toContain('act2-interlude');
 		});
 
 		it('adds the Second Wind entry to chapter 2 once it is bought', () => {

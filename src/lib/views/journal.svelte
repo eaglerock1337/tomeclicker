@@ -11,6 +11,8 @@
 	 * - Story entries displayed with Caveat handwritten font
 	 * - Highlighted background for new/unacknowledged entries
 	 * - Click to acknowledge and remove highlight
+	 * - Act interludes (0019) are pages of their own between chapters: one
+	 *   monologue, titled instead of numbered
 	 */
 
 	interface Props {
@@ -19,19 +21,22 @@
 
 	let { game = $bindable() }: Props = $props();
 
-	// Get unlocked chapters from game
-	let unlockedChapters = $derived(game.getUnlockedStoryChapters());
-	let totalChapters = $derived(unlockedChapters.length);
+	// Carousel pages: unlocked chapters, with act interludes between them
+	let pages = $derived(game.getStoryJournalPages());
+	let totalPages = $derived(pages.length);
+	// "chapter N/M" counts chapters only; an interlude shows its title instead
+	let totalChapters = $derived(pages.filter((p) => p.kind === 'chapter').length);
 
-	// Session-persisted chapter state (resets on page refresh)
-	// Start at the first unlocked chapter
+	// Session-persisted page state (resets on page refresh)
+	// Start at the first page
 	let currentChapterIndex = $state(0);
-	let currentChapter = $derived(
-		unlockedChapters.length > 0 ? unlockedChapters[currentChapterIndex] : null
+	let currentPage = $derived(pages.length > 0 ? pages[currentChapterIndex] : null);
+	let chapterNumber = $derived(
+		pages.slice(0, currentChapterIndex + 1).filter((p) => p.kind === 'chapter').length
 	);
 
-	// Get entries for current chapter
-	let currentEntries = $derived(currentChapter ? game.getStoryChapterEntries(currentChapter) : []);
+	// Get entries for current page
+	let currentEntries = $derived(currentPage ? currentPage.entries : []);
 	let firstEntry = $derived(currentEntries.length > 0 ? currentEntries[0] : null);
 
 	// Track entries that are fading out
@@ -42,8 +47,8 @@
 	// A one-time snapshot, deliberately not reactive.
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	const unreadAtMount = new Set<string>();
-	for (const chapter of game.getUnlockedStoryChapters()) {
-		for (const e of game.getStoryChapterEntries(chapter)) {
+	for (const page of game.getStoryJournalPages()) {
+		for (const e of page.entries) {
 			if (isNew(e.unlocked, e.acknowledged)) unreadAtMount.add(e.id);
 		}
 	}
@@ -51,10 +56,8 @@
 	// Chapter arrows glow while a chapter that way has unread entries (0003 blue)
 	let arrowCues = $derived(
 		chapterArrowCues(
-			unlockedChapters.map((chapter) => {
-				const unread = game
-					.getStoryChapterEntries(chapter)
-					.filter((e) => isNew(e.unlocked, e.acknowledged));
+			pages.map((page) => {
+				const unread = page.entries.filter((e) => isNew(e.unlocked, e.acknowledged));
 				return {
 					unread: unread.length > 0,
 					fresh: unread.some((e) => !unreadAtMount.has(e.id))
@@ -89,7 +92,7 @@
 	}
 
 	function nextChapter() {
-		if (currentChapterIndex < totalChapters - 1) {
+		if (currentChapterIndex < totalPages - 1) {
 			currentChapterIndex++;
 		}
 	}
@@ -103,7 +106,7 @@
 
 <div class="story-page">
 	<div class="story-container">
-		{#if totalChapters === 0}
+		{#if totalPages === 0}
 			<!-- No chapters unlocked yet -->
 			<div class="empty-state">
 				<p class="empty-message">your journal is empty.</p>
@@ -127,17 +130,21 @@
 						←
 					</button>
 					<div class="chapter-title">
-						{#if firstEntry?.title}
-							<h2 class="chapter-name">{firstEntry.title}</h2>
+						{#if currentPage?.kind === 'interlude'}
+							<h2 class="chapter-name">{currentPage.title}</h2>
+						{:else}
+							{#if firstEntry?.title}
+								<h2 class="chapter-name">{firstEntry.title}</h2>
+							{/if}
+							<span class="chapter-number">chapter {chapterNumber}/{totalChapters}</span>
 						{/if}
-						<span class="chapter-number">chapter {currentChapterIndex + 1}/{totalChapters}</span>
 					</div>
 					<button
 						class="nav-btn nav-next"
 						class:unread-cue={arrowCues.next.glow}
 						class:cue-ring={arrowCues.next.glow}
 						class:pulse={arrowCues.next.pulse}
-						disabled={currentChapterIndex === totalChapters - 1}
+						disabled={currentChapterIndex === totalPages - 1}
 						onclick={nextChapter}
 						aria-label={arrowCues.next.glow ? 'next chapter (unread entries)' : 'next chapter'}
 					>
@@ -171,10 +178,18 @@
 									}
 								}}
 							>
-								<!-- Story text -->
-								<p class="entry-text">
-									{entry.text.replace(/<adventurer-name>/g, game.name)}
-								</p>
+								<!-- Story text. An interlude's lines read as one monologue -->
+								{#if entry.lines}
+									{#each entry.lines as line, i (i)}
+										<p class="entry-text interlude-line">
+											{line.replace(/<adventurer-name>/g, game.name)}
+										</p>
+									{/each}
+								{:else}
+									<p class="entry-text">
+										{entry.text.replace(/<adventurer-name>/g, game.name)}
+									</p>
+								{/if}
 							</div>
 						{/if}
 					{/each}
@@ -389,6 +404,11 @@
 		white-space: pre-wrap;
 		word-wrap: break-word;
 		font-weight: 600;
+	}
+
+	/* An interlude's lines: paragraphs of one monologue, close together */
+	.interlude-line + .interlude-line {
+		margin-top: 0.75em;
 	}
 
 	/* Desktop: wide enough that each entry takes 1-2 lines, like the story modal

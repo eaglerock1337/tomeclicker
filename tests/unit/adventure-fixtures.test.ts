@@ -33,8 +33,9 @@ function load(name: string): Game {
 	expect(result.success).toBe(true);
 	// Run seeds for the repeats come from here, so two loads stay comparable
 	game.rng = createSeededRng(99);
-	// The app checks the journal every 100 ms, so entries a save already meets
-	// (ch2-journal-ap-bestiary) unlock on load, not at whichever later tick checks
+	// The app checks the journal every 100 ms after a load, so entries a save
+	// already meets (the act II interlude, ch2-journal-ap-bestiary) unlock on
+	// load, not at whichever later tick reaches them
 	game.checkStoryUnlocks();
 	return game;
 }
