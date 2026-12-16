@@ -891,6 +891,13 @@ This replaces §14's layout and carousels, and §16's pane order.
   current fight's blow-by-blow, and below it the enemies beaten this run,
   each with the AP (and, once gear exists, the items) it dropped. The
   past-fights list goes.
+- **Auto-retry, off by default** (operator, 2026-12-16): a toggle on the
+  Adventure page. Off, a won run pays out (chest included) and stops
+  there: the idle slot empties (the orange cue) and the player picks the
+  next area. On, it repeats the area as before (§8a's auto-repeat). Turning
+  it off mid-run lets that run finish first. A UI preference kept with the
+  other settings (like tap to buy), not in the save. This replaces "runs
+  auto-repeat while idle" as the default.
 - **Later, maybe once quests are worked on** (operator, 2026-12-16):
   - **Varied combat**: spread in attack, plus blocking, dodging and
     similar, revisiting §16's tabled randomness. NGU Idle's manual moves

@@ -420,6 +420,7 @@ describe('Config', () => {
 					theme: 'alizarin-crimson',
 					displayMode: 'dark',
 					tapToBuy: false,
+					autoRetry: false,
 					showOwned: false,
 					numberNotation: 'suffix',
 					hints: { holdTipShows: 0, holdLearned: false }
@@ -447,6 +448,7 @@ describe('Config', () => {
 						theme,
 						displayMode: 'light',
 						tapToBuy: false,
+						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
 						hints: { holdTipShows: 0, holdLearned: false }
@@ -468,6 +470,7 @@ describe('Config', () => {
 						theme: 'prussian-blue',
 						displayMode: mode,
 						tapToBuy: false,
+						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
 						hints: { holdTipShows: 0, holdLearned: false }
@@ -772,6 +775,58 @@ describe('Config', () => {
 		it('is not written to the game save key', () => {
 			const config = new Config();
 			config.tapToBuy = true;
+			config.saveToLocalStorage();
+			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
+		});
+	});
+
+	describe('autoRetry', () => {
+		it('defaults to false', () => {
+			expect(new Config().autoRetry).toBe(false);
+		});
+
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.autoRetry = true;
+			config.saveToLocalStorage();
+
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.autoRetry).toBe(true);
+		});
+
+		it('keeps the default when loading a config stored before the field existed', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'alizarin-crimson',
+				displayMode: 'dark',
+				tapToBuy: true
+			});
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.autoRetry).toBe(false);
+			expect(loaded.tapToBuy).toBe(true);
+		});
+
+		it('ignores a non-boolean stored value', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				autoRetry: 'yes'
+			});
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.autoRetry).toBe(false);
+		});
+
+		it('goes back to false on reset to defaults', () => {
+			const config = new Config();
+			config.autoRetry = true;
+			config.resetToDefaults();
+			expect(config.autoRetry).toBe(false);
+		});
+
+		it('is not written to the game save key', () => {
+			const config = new Config();
+			config.autoRetry = true;
 			config.saveToLocalStorage();
 			expect(localStorageMock['tomeclicker_save']).toBeUndefined();
 		});

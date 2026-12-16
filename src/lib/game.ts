@@ -159,6 +159,11 @@ export class Game {
 	private adventureManager: AdventureManager;
 	/** Why adventure runs last stopped on their own, for the view; null once seen or restarted */
 	public adventureStop: AdventureStopReason | null = null;
+	/**
+	 * Repeat the area after a won run. Mirrors Config.autoRetry (the root keeps
+	 * them in step); not saved, like adventureStop, so no migration.
+	 */
+	public autoRetry = false;
 	/** Fields of the saved `adventure` section this build doesn't know, written back (0009) */
 	private unknownAdventure: Record<string, unknown> = {};
 	private lastAdventureTickAt: number | null = null;
@@ -292,6 +297,7 @@ export class Game {
 				calculateLevelPowerMultiplier(this.level) * this.getDisciplineMultiplier(),
 			getStatExpMultiplier: () => calculateStatGainBoost(this.upgrades),
 			onStopped: (reason) => this.onAdventureStopped(reason),
+			shouldRepeat: () => this.autoRetry,
 			rng: { next: (stream) => this.rng.next(stream) }
 		});
 
@@ -340,7 +346,8 @@ export class Game {
 	 * Runs stopped repeating on their own. A death, or getting home from a
 	 * stopped run, just stops: nothing takes the idle slot, and the player
 	 * picks an area or a Library action again (operator, 2026-12-14, 0006 §8a,
-	 * §15). An unaffordable entry hands the slot back to Research.
+	 * §15). A finished run (auto-retry off) leaves the slot empty too, for the
+	 * orange cue. An unaffordable entry hands the slot back to Research.
 	 * `adventureStop` says why, for the view.
 	 */
 	private onAdventureStopped(reason: AdventureStopReason): void {

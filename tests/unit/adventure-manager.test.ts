@@ -424,6 +424,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 	it('plays runs on game ticks, capped so a long gap is not offline progress', () => {
 		vi.useFakeTimers();
 		const game = ready();
+		game.autoRetry = true; // this test follows repeated runs
 		game.startAdventure(A1);
 		game.updateIdleActions();
 		vi.advanceTimersByTime(10_000);

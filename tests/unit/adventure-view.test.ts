@@ -3,6 +3,7 @@ import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
+import { Config } from '#lib/config.ts';
 
 afterEach(() => cleanup());
 
@@ -280,5 +281,46 @@ describe('Adventure view', () => {
 		await fireEvent.keyDown(document.querySelector('[role="alertdialog"]')!, { key: 'Escape' });
 		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
 		expect(game.adventure.getRunStatus()!.returning).toBeFalsy();
+	});
+});
+
+describe('Adventure view: auto-retry', () => {
+	it('shows the toggle off, with its hint', () => {
+		const game = readyGame();
+		const { getByRole, container } = render(AdventureHarness, { props: { game } });
+		const toggle = getByRole('switch', { name: 'auto-retry' });
+		expect(toggle.getAttribute('aria-checked')).toBe('false');
+		expect(container.textContent).toContain('repeat the area after a won run.');
+	});
+
+	it('flipping it sets config.autoRetry and game.autoRetry', async () => {
+		const game = readyGame();
+		const config = new Config();
+		const { getByRole } = render(AdventureHarness, { props: { game, config } });
+		const toggle = getByRole('switch', { name: 'auto-retry' });
+		await fireEvent.click(toggle);
+		expect(config.autoRetry).toBe(true);
+		expect(game.autoRetry).toBe(true);
+		expect(toggle.getAttribute('aria-checked')).toBe('true');
+		await fireEvent.click(toggle);
+		expect(config.autoRetry).toBe(false);
+		expect(game.autoRetry).toBe(false);
+	});
+
+	it('reads the stored preference', () => {
+		const game = readyGame();
+		const config = new Config();
+		config.autoRetry = true;
+		const { getByRole } = render(AdventureHarness, { props: { game, config } });
+		expect(getByRole('switch', { name: 'auto-retry' }).getAttribute('aria-checked')).toBe('true');
+	});
+
+	it('explains a finished run in the stage', () => {
+		const game = readyGame();
+		game.adventureStop = 'finished';
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(container.querySelector('.stop-note')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+			'the run is done and auto-retry is off. pick an area to go again.'
+		);
 	});
 });
