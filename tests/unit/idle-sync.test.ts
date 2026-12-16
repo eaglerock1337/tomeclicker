@@ -278,52 +278,6 @@ describe('Stat training hands over to Research', () => {
 	});
 });
 
-describe('shouldNudgeStatTraining', () => {
-	function nudgeGame(): Game {
-		// Level 3 with enough EXP to afford a level-0 session
-		return new GameBuilder().withLevel(3).withExp(1e12).build();
-	}
-
-	it('is true for a fresh player who can afford a session', () => {
-		expect(nudgeGame().shouldNudgeStatTraining()).toBe(true);
-	});
-
-	it('is false once any physical stat has a level', () => {
-		const game = nudgeGame();
-		game.setStats({ ...game.stats, willpower: 1 });
-		expect(game.shouldNudgeStatTraining()).toBe(false);
-	});
-
-	it('is false once any physical stat has stat EXP', () => {
-		const game = nudgeGame();
-		game.setStats({ ...game.stats, agilityExp: 5 });
-		expect(game.shouldNudgeStatTraining()).toBe(false);
-	});
-
-	it('is false while a stat session is running', () => {
-		const game = nudgeGame();
-		game.startIdleAction('studying', 'study-athletics');
-		game.exp = 1e12;
-		expect(game.shouldNudgeStatTraining()).toBe(false);
-	});
-
-	it('is false when no stat session is affordable', () => {
-		const game = new GameBuilder().withLevel(3).withExp(1).build();
-		expect(game.shouldNudgeStatTraining()).toBe(false);
-	});
-
-	it('is false before stat training is listed in the Library (L2)', () => {
-		const game = new GameBuilder().withLevel(2).withExp(1e12).build();
-		expect(game.shouldNudgeStatTraining()).toBe(false);
-	});
-
-	it('is still true while Research runs', () => {
-		const game = nudgeGame();
-		game.startIdleAction('studying', 'study-research');
-		expect(game.shouldNudgeStatTraining()).toBe(true);
-	});
-});
-
 describe('getAffordableSpecialUpgrade', () => {
 	it('returns null when no special upgrade is affordable', () => {
 		const game = new GameBuilder().withLevel(5).withExp(0).build();

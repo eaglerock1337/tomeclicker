@@ -1114,25 +1114,6 @@ export class Game {
 	}
 
 	/**
-	 * True only until the player first trains a stat: every physical stat at
-	 * level 0 with no stat EXP, nothing training, and a session affordable.
-	 * Drives the one-off hint toward the Library.
-	 */
-	shouldNudgeStatTraining(): boolean {
-		// Stat training isn't listed in the Library before this, so don't point there
-		if (!this.showStatTraining()) return false;
-
-		const stats = this.stats;
-		const physical = ['strength', 'agility', 'willpower', 'endurance'] as const;
-		if (physical.some((stat) => stats[stat] !== 0 || stats[`${stat}Exp`] !== 0)) return false;
-
-		const statActions = Object.values(this.studyingActions).filter((a) => a.trainsStat);
-		if (statActions.some((a) => a.isActive)) return false;
-
-		return statActions.some((a) => this.canStartStudying(a.id));
-	}
-
-	/**
 	 * First special upgrade the player can buy right now: category 'special',
 	 * unlocked at the current level, affordable and not maxed
 	 * @returns The upgrade, or null if none

@@ -45,9 +45,6 @@
 	// Check if active studying is blocked (at cap or can't afford)
 	const hasBlockedStudying = $derived(game.hasBlockedStudying());
 
-	// First stat training is available but never started: point the player at the Library
-	const nudgeStatTraining = $derived(game.shouldNudgeStatTraining());
-
 	// Check if there are unread journal entries
 	const hasUnreadJournalEntries = $derived(game.getUnreadStoryCount() > 0);
 
@@ -136,13 +133,7 @@
 	// from the primitives above, so this only recomputes when a cue really changes.
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: hasAvailableUpgrades ? 'green' : undefined,
-		library: hasBlockedStudying
-			? 'yellow'
-			: idleSlotEmpty
-				? 'red'
-				: nudgeStatTraining
-					? 'green'
-					: undefined,
+		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
 		adventure: isAdventureWaitingOnName
 			? 'yellow'
 			: adventureIdle
@@ -273,10 +264,7 @@
 						aria-current={game.menu === 'library' ? 'page' : undefined}
 						onclick={() => goTo('library')}
 					>
-						<p
-							class:red={idleSlotEmpty && !hasBlockedStudying}
-							class:green={nudgeStatTraining && !idleSlotEmpty}
-						>
+						<p class:red={idleSlotEmpty && !hasBlockedStudying}>
 							<Library size={24} />
 							{#if hasBlockedStudying}
 								<span class="notification-badge">!</span>
