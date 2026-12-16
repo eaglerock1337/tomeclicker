@@ -45,7 +45,34 @@ Settled with the operator (2026-12-16):
 - **Free features may become AP unlocks** (auto-retry and the like).
 - **Entry cost scales with each area's victories** (0006 §16, 0017), so
   EXP gain stays important; difficulty scales with stats and gear.
-- Active and passive branches: undecided.
+- **Answers to gamey-boi's draft** (operator, 2026-12-16):
+  - **Discipline stays in the entry cost**, scaled so the entry's growth
+    keeps in line with Discipline's.
+  - **Adventure is the slog**: the meat and potatoes of the game, so the
+    pacing targets get longer (0006 §11's 1 h and 2–3 h anchors no longer
+    bind) and the 10 wins per area stay.
+  - **Auto-retry is the first cell (10 AP)**, re-bought each journey
+    (tentative).
+  - **Auto-resume when the bank refills is not in the AP grid**: it is a
+    later QoL unlock from total retreats or KP. The draft's D2 goes.
+  - **Active and passive are a choice**: rows 3–4 exclusive. That the
+    choice barely matters in the first journey is intended: later
+    upgrades are expensive and weak at first and become valuable later.
+- **Answers, round 2** (operator, 2026-12-16):
+  - **Pacing: several hours per zone.** Adventure is meant to be hard,
+    with gear farming necessary, more so the further the player goes.
+  - **Zone 1 takes 1–2 hours**; each zone after it is progressively
+    harder and leans more on levelled gear (operator, 2026-12-16). The
+    draft's zone-1 numbers (zone-1 boss at about 2 h) fit, so the build
+    starts with them.
+  - **Victories reset at retreat.**
+  - **Discipline's echo** may approach its 25% share without reaching it.
+  - **The retreat's AP gate counts AP as earned**, after the AP
+    multiplier (S3): the multiplier applies when AP is earned.
+  - **The whole grid shows from the start.**
+  - **AP shows only on the AP page** for now, not in the global header.
+  - **Icon: sparkles.** Whether the page shares Upgrades' "tap to buy"
+    and "show owned" toggles is fronty-boi's call.
 
 To fill from gamey-boi's draft
 ([../drafts/ap-upgrades-and-bestiary.md](../drafts/ap-upgrades-and-bestiary.md)):
@@ -75,6 +102,5 @@ the entry formula, and a zone-1 pacing table.
 
 ## Open questions
 
-- Active and passive branches, or one grid?
 - Which free features move behind AP (auto-retry today).
 - How retreat previews AP loss (0012's AD-style now → after).

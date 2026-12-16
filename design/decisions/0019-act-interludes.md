@@ -90,8 +90,16 @@ Settled with the operator (2026-12-16) unless marked proposed.
    arrows treating it like a chapter.
 4. A test that loads a 2.4 save with `ch2-adventure-unlock` read.
 
+- **Reveal** (operator, 2026-12-16): the lines appear slowly, one after
+  another. Where the whole scene fits on one page it builds up there;
+  on mobile, if it can't fit, how it pages is the implementer's choice.
+- **Look** (operator, 2026-12-16): exactly like the story popups, with
+  several lines fading in over time; the popup shows them in the fixed-
+  width font as story popups do, and the journal page in the script
+  font as the journal does.
+- **Placeholder lines don't block a release** for now (operator,
+  2026-12-16).
+
 ## Open questions
 
-- Should placeholder lines block a production release, or ship as is?
-- Does the popup advance on tap only, or also on a timer?
 - Act III's interlude: its trigger waits for the Tomes (0008).
