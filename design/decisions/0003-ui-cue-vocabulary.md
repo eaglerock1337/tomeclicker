@@ -227,7 +227,8 @@ needed.
   death (the slot is empty then too). It amends the table above: red was
   "never a navigation cue"; an idle slot doing nothing is now the one
   exception. It ranks above green on the same icon, and in off-screen
-  chevrons it ranks with yellow, just below it.
+  chevrons it ranks with yellow, just below it. The green "train a stat" hint on
+  the Library icon is removed: the orange cue does that job.
 - **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is
   scrolled out of view, a chevron in that cue's colour appears on the edge it
   is hidden past; tapping it scrolls the button into view. With several, the
