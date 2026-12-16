@@ -100,7 +100,8 @@
 
 	const hold = createHoldClicker({
 		onClick: clickMe,
-		onStateChange: onHoldStateChange
+		onStateChange: onHoldStateChange,
+		intervalMs: () => game.getHoldClickIntervalMs()
 	});
 
 	function onPointerDown(e: PointerEvent) {

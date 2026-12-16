@@ -6,7 +6,8 @@ export type HoldState = 'idle' | 'charging' | 'active';
 export interface HoldClickerOptions {
 	onClick: () => void;
 	onStateChange?: (state: HoldState) => void;
-	intervalMs?: number;
+	/** A function is read on each press, so steady hand's AP bonus applies without a rebuild (0018) */
+	intervalMs?: number | (() => number);
 }
 
 /**
@@ -34,11 +35,14 @@ export function createHoldClicker({
 		if (timer !== null) return;
 		autoFired = false;
 		setState('charging');
-		timer = setInterval(() => {
-			autoFired = true;
-			setState('active');
-			onClick();
-		}, intervalMs);
+		timer = setInterval(
+			() => {
+				autoFired = true;
+				setState('active');
+				onClick();
+			},
+			typeof intervalMs === 'function' ? intervalMs() : intervalMs
+		);
 	}
 
 	function stop() {

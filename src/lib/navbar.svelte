@@ -10,6 +10,8 @@
 		Library,
 		Brain,
 		Compass,
+		Sparkles,
+		PawPrint,
 		House,
 		NotebookTabs,
 		ChevronLeft,
@@ -21,6 +23,7 @@
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+	import { hasAffordableAp } from '#lib/utils/ap-display.ts';
 	import { pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
 
 	interface Props {
@@ -30,6 +33,9 @@
 	// Bindable: the legacy parent passes `bind:game`, and goTo re-signals it so the page
 	// changes at once instead of on the next 100 ms tick (0011 §4).
 	let { game = $bindable() }: Props = $props();
+
+	// The page name under the nav: AP stays uppercase as an abbreviation (0016)
+	const MENU_LABELS: Record<string, string> = { 'ap-upgrades': 'AP upgrades' };
 
 	function goTo(view: string) {
 		game.menu = view;
@@ -47,6 +53,17 @@
 
 	// Check if there are unread journal entries
 	const hasUnreadJournalEntries = $derived(game.getUnreadStoryCount() > 0);
+
+	// An AP upgrade or scaler can be bought now: green on the AP page's icon (0003)
+	const hasAffordableApUpgrade = $derived(
+		game.showApUpgrades() &&
+			hasAffordableAp(game.adventure.getApGrid(), game.adventure.getApScalers())
+	);
+
+	// Bestiary records unlocked but not yet opened: a blue count, like the Journal's
+	const unreadBestiary = $derived(
+		game.showBestiary() ? game.adventure.getUnreadBestiaryCount() : 0
+	);
 
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
@@ -104,6 +121,23 @@
 		if (currentMenu === untrack(() => pulsingGoal)) pulsingGoal = null;
 	});
 
+	// A page that opens mid-session rings blue (pulse x3, then steady) until its first visit.
+	// Not persisted and not on load (0003 rule 2): a reload with the page already open stays calm.
+	const apOpen = $derived(game.showApUpgrades());
+	const bestiaryOpen = $derived(game.showBestiary());
+	let lastApOpen: boolean | undefined; // plain: only the effect below reads them
+	let lastBestiaryOpen: boolean | undefined;
+	let newApPage = $state(false);
+	let newBestiaryPage = $state(false);
+	$effect.pre(() => {
+		if (lastApOpen !== undefined && apOpen && !lastApOpen) newApPage = true;
+		lastApOpen = apOpen;
+		if (lastBestiaryOpen !== undefined && bestiaryOpen && !lastBestiaryOpen) newBestiaryPage = true;
+		lastBestiaryOpen = bestiaryOpen;
+		if (currentMenu === 'ap-upgrades') newApPage = false;
+		if (currentMenu === 'bestiary') newBestiaryPage = false;
+	});
+
 	// The nav scrolls sideways instead of wrapping (more pages are coming), with
 	// iOS-style momentum and rubber band (utils/elastic-scroll). Edge fades show which
 	// side has hidden buttons; the current page is kept in view.
@@ -133,6 +167,7 @@
 	// from the primitives above, so this only recomputes when a cue really changes.
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: hasAvailableUpgrades ? 'green' : undefined,
+		'ap-upgrades': hasAffordableApUpgrade ? 'green' : newApPage ? 'blue' : undefined,
 		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
 		adventure: isAdventureWaitingOnName
 			? 'yellow'
@@ -143,6 +178,7 @@
 					: nextGoal === 'adventure' && currentMenu !== 'adventure'
 						? 'accent'
 						: undefined,
+		bestiary: unreadBestiary > 0 || newBestiaryPage ? 'blue' : undefined,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
@@ -194,9 +230,11 @@
 	const NAV_ORDER = [
 		'practice',
 		'upgrades',
+		'ap-upgrades',
 		'library',
 		'meditation',
 		'adventure',
+		'bestiary',
 		'retreat',
 		'journal',
 		'notes',
@@ -232,7 +270,7 @@
 
 <div class="navbar">
 	<div class="page-name">
-		<span>{game.menu}</span>
+		<span>{MENU_LABELS[game.menu] ?? game.menu}</span>
 	</div>
 	<div class="menu-wrap">
 		<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
@@ -254,6 +292,22 @@
 					>
 						<p class:green={hasAvailableUpgrades}>
 							<TrendingUp size={24} />
+						</p>
+					</button>
+				{/if}
+				{#if game.showApUpgrades()}
+					<button
+						use:navButton={'ap-upgrades'}
+						class:current={game.menu === 'ap-upgrades'}
+						aria-current={game.menu === 'ap-upgrades' ? 'page' : undefined}
+						aria-label="AP upgrades"
+						class:new-page={newApPage}
+						class:cue-ring={newApPage}
+						class:pulse={newApPage}
+						onclick={() => goTo('ap-upgrades')}
+					>
+						<p class:green={hasAffordableApUpgrade}>
+							<Sparkles size={24} />
 						</p>
 					</button>
 				{/if}
@@ -306,6 +360,25 @@
 								<span class="run-dot" aria-label="adventure run in progress"></span>
 							{:else if adventureIdle && !isAdventureWaitingOnName}
 								<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
+							{/if}
+						</p>
+					</button>
+				{/if}
+				{#if game.showBestiary()}
+					<button
+						use:navButton={'bestiary'}
+						class:current={game.menu === 'bestiary'}
+						aria-current={game.menu === 'bestiary' ? 'page' : undefined}
+						aria-label="bestiary"
+						class:new-page={newBestiaryPage}
+						class:cue-ring={newBestiaryPage}
+						class:pulse={newBestiaryPage}
+						onclick={() => goTo('bestiary')}
+					>
+						<p>
+							<PawPrint size={24} />
+							{#if unreadBestiary > 0}
+								<span class="notification-badge journal-badge">{unreadBestiary}</span>
 							{/if}
 						</p>
 					</button>
@@ -560,6 +633,11 @@
 		height: 3px;
 		border-radius: 2px;
 		background-color: var(--text);
+	}
+
+	/* A page that just opened: blue ring until its first visit */
+	.menu button.new-page {
+		--pulse-color: var(--blue);
 	}
 
 	/* Next goal: accent ring (.pulse / .cue-ring come from app.css) */

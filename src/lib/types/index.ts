@@ -17,9 +17,11 @@ export type DeviceCategory = 'mobile' | 'tablet' | 'desktop';
 export type MenuView =
 	| 'practice'
 	| 'upgrades'
+	| 'ap-upgrades'
 	| 'training'
 	| 'meditation'
 	| 'adventure'
+	| 'bestiary'
 	| 'retreat'
 	| 'story'
 	| 'notes'
