@@ -225,6 +225,10 @@ migration). It only fills fields the save lacks, and it isn't recorded in
 | `adventure.bestiary`            | `{ [enemyKey]: { read } }`: unlocked records and whether each has been opened                  | A record unlocks on the safe return (a won or stopped run) after its first defeat; a roaming boss needs its zone boss's record. Kept through retreats. Seeded unlocked and unread per met enemy. Unknown keys and per-record fields round-trip |
 | `adventure.run.phaseMultiplier` | The prepare/recover multiplier the run started with                                            | Written only when an AP upgrade (light pack) changes it, so a run without one saves as in 2.4. A replay uses it, so a purchase mid-run can't move the run's timeline                                                                           |
 
+Not migrated on purpose: `adventure.areaCompletions` (each area's victories) keeps its 2.4
+counts, so a farmed area's entry cost rises on load (0018's ×(1 + 0.1 × victories)) until the
+retreat resets it. The operator chose this over zeroing it (2026-12-16).
+
 Planned 2.x additions:
 
 - the rest of adventure: gear (items and loadout are saved from 2.4), focus runs (0005–0008)

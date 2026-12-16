@@ -115,7 +115,11 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 
 ## Team
 
-Claude Code definitions are in `.claude/agents/`. In Codex, just say "act as <role>".
+Each role's prompt is `.claude/agents/<role>.md`. Claude Code runs them as
+subagents. In Codex (or any agent without subagents), say "act as <role>": the
+agent reads that file and plays the role itself, one slice at a time.
+[design/HANDOFF.md](design/HANDOFF.md) explains how, and holds the working
+knowledge and current state a new session needs; read it after this file.
 
 | Role              | Model   | Responsibility                                                                                                     |
 | ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |

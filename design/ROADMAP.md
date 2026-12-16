@@ -15,6 +15,7 @@ doc that holds the detail; this page stays short.
 | `tomes*.yaml`, `tiers*.yaml`             | The operator's Tomes of Magic and tier data.                              |
 | [archive/](archive/README.md)            | Pre-2026 design material, for history only.                               |
 | [../AGENTS.md](../AGENTS.md)             | Stack, commands and hard rules for anyone working on the code.            |
+| [HANDOFF.md](HANDOFF.md)                 | How a new session (Codex or Claude) picks up the work in flight.          |
 | [../DEPLOYMENT.md](../DEPLOYMENT.md)     | How the preview and production sites are built and deployed.              |
 
 ## 1. Foundations ✅ Done (0.10.0)
