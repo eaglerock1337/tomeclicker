@@ -53,7 +53,7 @@ acts:
           upgrades.
 
       - id: library
-        title: 'library: research and studying'
+        title: library
         trigger: { type: level, threshold: 2 }
         text: >-
           I'm no bookworm, but if I'm going to get ready for adventure, I need to start somewhere. I
