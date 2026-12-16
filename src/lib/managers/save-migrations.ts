@@ -403,7 +403,9 @@ export function runMigrations(
  * only fields the save lacks:
  * - `defeats`: 1 for each met enemy, and `bestiary`: each of them unlocked,
  *   unread (operator, 2026-12-16). Met isn't defeated, but older saves didn't
- *   count kills, and a met enemy has almost always been beaten.
+ *   count kills, and a met enemy has almost always been beaten. A roaming
+ *   boss gets a record only if its zone boss is met too, the rule new play
+ *   keeps (`unlockRecords`); its defeat waits for the next safe return.
  * - `journeyAp`: the unspent AP. Nothing spent AP before 2.5 and nobody has
  *   retreated, so it is every AP earned.
  * - `apUnlocked`: the save has earned AP.
@@ -415,7 +417,14 @@ export function v24ToV25Adventure(adventure: RawSave): RawSave {
 		: [];
 	if (out.defeats === undefined) out.defeats = Object.fromEntries(met.map((key) => [key, 1]));
 	if (out.bestiary === undefined) {
-		out.bestiary = Object.fromEntries(met.map((key) => [key, { read: false }]));
+		const metSet = new Set(met);
+		// Keys are `zone/enemy` (adventure-manager's enemyKey); string-matched
+		// here because a migration step takes no game config.
+		const recorded = met.filter((key) => {
+			if (!key.endsWith('/roaming-boss')) return true;
+			return metSet.has(key.slice(0, -'roaming-boss'.length) + 'boss');
+		});
+		out.bestiary = Object.fromEntries(recorded.map((key) => [key, { read: false }]));
 	}
 	const ap = typeof adventure.ap === 'number' && adventure.ap > 0 ? adventure.ap : 0;
 	if (out.journeyAp === undefined) out.journeyAp = ap;
