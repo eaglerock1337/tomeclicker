@@ -2,6 +2,7 @@
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatCompact, formatCondensed, formatPercent } from '#lib/utils/format.ts';
+	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
@@ -31,55 +32,31 @@
 	// memoized values, so these re-run with the tick signal
 	const zones = $derived(game.adventure.getZones());
 	const status = $derived(game.adventure.getRunStatus());
-	const selected = $derived(game.adventure.getSelectedArea());
 	const ap = $derived(game.adventure.getAp());
 	const stop = $derived(game.adventureStop);
 	const log = $derived([...game.adventure.getRunLog()].reverse());
 
-	// Carousel choices. Null means "follow the run, else the selected area, else the first":
-	// the effective values below drop a choice that is no longer on offer
-	let zoneChoice = $state<string | null>(null);
-	let areaChoice = $state<string | null>(null);
 	let logOpen = $state(false);
 
-	// Open zones, then the next closed one as "???" (no name, no areas), 0006 §14
-	const zoneItems = $derived.by(() => {
-		const items: { id: string; name: string | null }[] = [];
-		for (const zone of zones) {
-			if (game.adventure.isZoneOpen(zone.id)) {
-				items.push({ id: zone.id, name: zone.name });
-			} else {
-				items.push({ id: zone.id, name: null });
-				break;
-			}
-		}
-		return items;
-	});
+	// Collapse state is component-local on purpose: unlike the upgrades page it is not
+	// persisted, so no new saved field or migration. Anything not in the set is expanded
+	// (same convention as the upgrade categories, so a new zone arrives open).
+	let collapsedZones = $state.raw<Set<string>>(new Set());
 
-	const zoneIndex = $derived.by(() => {
-		const byChoice = zoneItems.findIndex((z) => z.id === zoneChoice);
-		if (byChoice >= 0) return byChoice;
-		const focus = status?.area.key ?? selected;
-		const focusZone = zones.find((z) => z.areas.some((a) => a.key === focus));
-		const byFocus = zoneItems.findIndex((z) => z.id === focusZone?.id);
-		return Math.max(0, byFocus);
-	});
-	const zoneItem = $derived(zoneItems[zoneIndex]);
-	const zone = $derived(zones.find((z) => z.id === zoneItem?.id));
-	const openAreas = $derived(zoneItem?.name ? game.adventure.getOpenAreas(zoneItem.id) : []);
+	// Only open zones are listed, starting with zone 1; no "???" for the next (0006 §17)
+	const openZones = $derived(zones.filter((z) => game.adventure.isZoneOpen(z.id)));
 
-	const areaIndex = $derived.by(() => {
-		const byChoice = openAreas.findIndex((a) => a.key === areaChoice);
-		if (byChoice >= 0) return byChoice;
-		const byFocus = openAreas.findIndex((a) => a.key === (status?.area.key ?? selected));
-		return Math.max(0, byFocus);
-	});
-	const area = $derived(openAreas[areaIndex]);
-	const isRunning = $derived(!!area && status?.area.key === area.key);
+	const enemyName = $derived(
+		status?.enemy ? game.adventure.getEnemyName(status.area.zoneId, status.enemy) : null
+	);
+	const runZoneName = $derived(zones.find((z) => z.id === status?.area.zoneId)?.name ?? '');
+
+	function toggleZone(id: string) {
+		collapsedZones = toggleCollapsed(collapsedZones, id);
+	}
 
 	// What opens the next area, phrased without naming it (0006 §14)
-	const nextHint = $derived.by(() => {
-		if (!area || !zone) return null;
+	function nextHint(zone: (typeof zones)[number], area: { key: string; areaIndex: number }) {
 		const next = zone.areas[area.areaIndex + 1];
 		if (next) {
 			if (game.adventure.isUnlocked(next.key)) return null;
@@ -92,18 +69,6 @@
 			return 'beat the boss here once to find the next zone.';
 		}
 		return null;
-	});
-
-	function stepZone(by: number) {
-		const to = zoneItems[zoneIndex + by];
-		if (!to) return;
-		zoneChoice = to.id;
-		areaChoice = null;
-	}
-
-	function stepArea(by: number) {
-		const to = openAreas[areaIndex + by];
-		if (to) areaChoice = to.key;
 	}
 
 	function start(key: string) {
@@ -280,209 +245,129 @@
 		</div>
 	{:else}
 		<div class="adventure" class:log-open={logOpen}>
-			<section class="pickers" aria-label="zone and area">
-				<div class="carousel" aria-label="zone">
-					<button
-						class="step"
-						aria-label="previous zone"
-						disabled={zoneIndex <= 0}
-						onclick={() => stepZone(-1)}
-					>
-						&lsaquo;
-					</button>
-					<div class="slide" aria-live="polite">
-						<span class="slide-kind">zone {zoneIndex + 1} of {zoneItems.length}</span>
-						<h3 class="slide-name">{zoneItem?.name ?? '???'}</h3>
-					</div>
-					<button
-						class="step"
-						aria-label="next zone"
-						disabled={zoneIndex >= zoneItems.length - 1}
-						onclick={() => stepZone(1)}
-					>
-						&rsaquo;
-					</button>
-				</div>
-
-				<!-- Only for an open zone: a closed one is "???" with no spoilers (0006 §14) -->
-				{#if zoneItem?.name && zone?.description}
-					<p class="zone-description">{zone.description}</p>
-				{/if}
-
-				{#if area}
-					<div class="carousel" aria-label="area">
-						<button
-							class="step"
-							aria-label="previous area"
-							disabled={areaIndex <= 0}
-							onclick={() => stepArea(-1)}
-						>
-							&lsaquo;
-						</button>
-						<div class="slide" aria-live="polite">
-							<span class="slide-kind">area {areaIndex + 1} of {openAreas.length}</span>
-							<h3 class="slide-name">
-								{area.name}
-								{#if area.boss}<span class="tag">boss</span>{/if}
-								{#if isRunning}<span class="tag now">running</span>{/if}
-							</h3>
-						</div>
-						<button
-							class="step"
-							aria-label="next area"
-							disabled={areaIndex >= openAreas.length - 1}
-							onclick={() => stepArea(1)}
-						>
-							&rsaquo;
-						</button>
-					</div>
-
-					{#if area.description}
-						<p class="area-description">{area.description}</p>
+			<div class="side">
+				<section class="stage" aria-label="fight stage">
+					{#if stop}
+						<p class="stop-note" class:death={stop === 'death'} role="status">
+							{#if stop === 'death'}
+								the run ended in a death. nothing is running now, so pick an area to go again.
+							{:else if stop === 'stopped'}
+								you made it home. the chest stayed behind, so pick an area to go again.
+							{:else}
+								you couldn't pay the next entry, so research took over.
+							{/if}
+						</p>
 					{/if}
 
-					<div class="area-card">
-						<p class="area-stats">
-							wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
-								game.adventure.getEntryCost(area.key),
-								narrowScreen.value
-							)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
-						</p>
-						{#if nextHint}<p class="hint">{nextHint}</p>{/if}
-						<button
-							class="start-button"
-							disabled={!game.canStartAdventure(area.key)}
-							onclick={() => start(area.key)}
-						>
-							{isRunning ? 'restart' : 'start'}
-						</button>
-					</div>
-				{:else}
-					<p class="hint">nothing is known of this place yet.</p>
-				{/if}
-			</section>
-
-			<section class="log" aria-label="fight log">
-				<button
-					class="log-toggle"
-					aria-expanded={logOpen}
-					aria-controls="fight-log-body"
-					onclick={() => (logOpen = !logOpen)}
-				>
-					{logOpen ? 'hide' : 'show'} fight log ({log.length})
-				</button>
-				<div class="log-body" id="fight-log-body">
-					{#if log.length === 0}
-						<p class="hint">no fights yet.</p>
-					{:else}
-						<ul class="fights">
-							{#each log as fight (fight.index)}
-								{@const name = game.adventure.getEnemyName(fight.zoneId, fight.enemy)}
-								<li>
-									<details>
-										<summary>
-											#{fight.index + 1}
-											{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {fine(fight.hp)}
-										</summary>
-										<ol class="rounds">
-											{#each fight.log as entry, n (n)}
-												<li>
-													round {entry.round}: {entry.actor === 'player' ? 'you' : name} hit for
-													{fine(entry.damage)}, target at {fine(entry.targetHp)}.
-												</li>
-											{/each}
-										</ol>
-									</details>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</div>
-			</section>
-
-			<section class="stage" aria-label="fight stage">
-				{#if stop}
-					<p class="stop-note" class:death={stop === 'death'} role="status">
-						{#if stop === 'death'}
-							the run ended in a death. nothing is running now, so pick an area to go again.
-						{:else if stop === 'stopped'}
-							you made it home. the chest stayed behind, so pick an area to go again.
-						{:else}
-							you couldn't pay the next entry, so research took over.
-						{/if}
-					</p>
-				{/if}
-
-				{#if status}
-					{@const enemyName = status.enemy
-						? game.adventure.getEnemyName(status.area.zoneId, status.enemy)
-						: null}
-					<div class="run" aria-label="run in progress">
-						<h2>{status.area.name}</h2>
-						<p class="run-line phase">{phaseText}</p>
-						{#if travel !== null}
-							<!-- Going out fills left to right; coming home drains back the way it came -->
-							<div
-								class="bar travel"
-								role="progressbar"
-								aria-label={phaseText}
-								aria-valuemin="0"
-								aria-valuemax="100"
-								aria-valuenow={Math.round(travel * 100)}
-							>
-								<div class="fill" style:width="{travel * 100}%"></div>
-							</div>
-						{/if}
-						<p class="run-line">
-							fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
-							· {status.fightsBeaten} beaten
-						</p>
-
-						<div class="duel">
-							<div class="side">
-								<span class="side-name">you</span>
+					{#if status}
+						<div class="run" aria-label="run in progress">
+							<h2>{status.area.name}</h2>
+							<p class="run-line zone-line">{runZoneName}</p>
+							<p class="run-line phase">{phaseText}</p>
+							{#if travel !== null}
+								<!-- Going out fills left to right; coming home drains back the way it came -->
 								<div
-									class="bar hp"
+									class="bar travel"
 									role="progressbar"
-									aria-label="your hp"
+									aria-label={phaseText}
 									aria-valuemin="0"
-									aria-valuemax={status.maxHp}
-									aria-valuenow={status.hp}
+									aria-valuemax="100"
+									aria-valuenow={Math.round(travel * 100)}
 								>
-									<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
+									<div class="fill" style:width="{travel * 100}%"></div>
 								</div>
-								<span class="bar-value">
-									{fine(status.hp)} / {formatCompact(status.maxHp, 0)}
-								</span>
-							</div>
-							<div class="side">
-								<span class="side-name">{enemyName ?? '...'}</span>
-								<div
-									class="bar foe"
-									role="progressbar"
-									aria-label="enemy hp"
-									aria-valuemin="0"
-									aria-valuemax={status.enemyMaxHp}
-									aria-valuenow={status.enemyHp}
-								>
+							{/if}
+							<p class="run-line">
+								fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
+								· {status.fightsBeaten} beaten
+							</p>
+
+							<div class="duel">
+								<div class="duel-side">
+									<span class="side-name">you</span>
 									<div
-										class="fill"
-										style:width="{percent(
-											status.enemyMaxHp > 0 ? status.enemyHp / status.enemyMaxHp : 0
-										)}%"
-									></div>
+										class="bar hp"
+										role="progressbar"
+										aria-label="your hp"
+										aria-valuemin="0"
+										aria-valuemax={status.maxHp}
+										aria-valuenow={status.hp}
+									>
+										<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
+									</div>
+									<span class="bar-value">
+										{fine(status.hp)} / {formatCompact(status.maxHp, 0)}
+									</span>
 								</div>
-								<span class="bar-value">
-									{#if status.enemy}
-										{fine(status.enemyHp)} / {formatCompact(status.enemyMaxHp, 0)}
-									{:else}
-										&nbsp;
-									{/if}
-								</span>
+								<div class="duel-side">
+									<span class="side-name">{enemyName ?? '...'}</span>
+									<div
+										class="bar foe"
+										role="progressbar"
+										aria-label="enemy hp"
+										aria-valuemin="0"
+										aria-valuemax={status.enemyMaxHp}
+										aria-valuenow={status.enemyHp}
+									>
+										<div
+											class="fill"
+											style:width="{percent(
+												status.enemyMaxHp > 0 ? status.enemyHp / status.enemyMaxHp : 0
+											)}%"
+										></div>
+									</div>
+									<span class="bar-value">
+										{#if status.enemy}
+											{fine(status.enemyHp)} / {formatCompact(status.enemyMaxHp, 0)}
+										{:else}
+											&nbsp;
+										{/if}
+									</span>
+								</div>
 							</div>
-						</div>
 
-						{#if status.hits.length > 0}
+							<p class="run-line">unspent AP: {formatCondensed(ap, narrowScreen.value)}</p>
+							{#if status.phase === 'recover'}
+								<p class="hint">
+									{status.returning
+										? 'heading home. the chest stays behind.'
+										: 'heading home with the chest.'}
+								</p>
+							{:else if status.phase === 'fight'}
+								<!-- Stop is offered only mid-fight (operator, 2026-12-15). An "are you sure"
+									     prompt, toggleable in settings, is planned for it later. -->
+								<button class="stop-button" onclick={stopRun}>stop run</button>
+								<p class="hint">
+									stopping heads home and keeps what you earned, but not the chest.
+								</p>
+							{/if}
+						</div>
+					{:else}
+						<p class="run-line idle">
+							no run going. unspent AP: {formatCondensed(ap, narrowScreen.value)}
+						</p>
+					{/if}
+				</section>
+
+				<section class="log" aria-label="fight log">
+					<button
+						class="log-toggle"
+						aria-expanded={logOpen}
+						aria-controls="fight-log-body"
+						onclick={() => (logOpen = !logOpen)}
+					>
+						{logOpen ? 'hide' : 'show'} fight log ({log.length})
+					</button>
+					<div class="log-body" id="fight-log-body">
+						{#if status && status.kills.length > 0}
+							<ul class="kills" aria-label="enemies beaten this run">
+								{#each status.kills as kill (kill.key)}
+									<li>{kill.name} x{kill.count}</li>
+								{/each}
+							</ul>
+						{/if}
+
+						{#if status && status.hits.length > 0}
 							<ol class="hits" aria-label="blows this fight">
 								{#each [...status.hits].reverse() as hit, n (n)}
 									<li class:foe-hit={hit.actor !== 'player'}>
@@ -492,33 +377,88 @@
 							</ol>
 						{/if}
 
-						{#if status.kills.length > 0}
-							<ul class="kills" aria-label="enemies beaten this run">
-								{#each status.kills as kill (kill.key)}
-									<li>{kill.name} x{kill.count}</li>
+						{#if log.length === 0}
+							<p class="hint">no fights yet.</p>
+						{:else}
+							<ul class="fights">
+								{#each log as fight (fight.index)}
+									{@const name = game.adventure.getEnemyName(fight.zoneId, fight.enemy)}
+									<li>
+										<details>
+											<summary>
+												#{fight.index + 1}
+												{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {fine(fight.hp)}
+											</summary>
+											<ol class="rounds">
+												{#each fight.log as entry, n (n)}
+													<li>
+														round {entry.round}: {entry.actor === 'player' ? 'you' : name} hit for
+														{fine(entry.damage)}, target at {fine(entry.targetHp)}.
+													</li>
+												{/each}
+											</ol>
+										</details>
+									</li>
 								{/each}
 							</ul>
 						{/if}
+					</div>
+				</section>
+			</div>
 
-						<p class="run-line">unspent AP: {formatCondensed(ap, narrowScreen.value)}</p>
-						{#if status.phase === 'recover'}
-							<p class="hint">
-								{status.returning
-									? 'heading home. the chest stays behind.'
-									: 'heading home with the chest.'}
-							</p>
-						{:else if status.phase === 'fight'}
-							<!-- Stop is offered only mid-fight (operator, 2026-12-15). An "are you sure"
-							     prompt, toggleable in settings, is planned for it later. -->
-							<button class="stop-button" onclick={stopRun}>stop run</button>
-							<p class="hint">stopping heads home and keeps what you earned, but not the chest.</p>
+			<section class="zones" aria-label="zones">
+				{#each openZones as zone (zone.id)}
+					{@const expanded = isCategoryExpanded(collapsedZones, zone.id)}
+					<div class="zone-section">
+						<button
+							class="zone-header"
+							class:expanded
+							aria-expanded={expanded}
+							onclick={() => toggleZone(zone.id)}
+						>
+							<div class="zone-info">
+								<div class="zone-name">{zone.name}</div>
+								{#if zone.description}
+									<div class="zone-description">{zone.description}</div>
+								{/if}
+							</div>
+							<div class="zone-toggle" aria-hidden="true">{expanded ? '−' : '+'}</div>
+						</button>
+
+						{#if expanded}
+							<div class="zone-areas">
+								{#each game.adventure.getOpenAreas(zone.id) as area (area.key)}
+									{@const isRunning = status?.area.key === area.key}
+									{@const hint = nextHint(zone, area)}
+									<div class="area-card" class:running={isRunning}>
+										<h3 class="area-name">
+											{area.name}
+											{#if area.boss}<span class="tag">boss</span>{/if}
+											{#if isRunning}<span class="tag now">running</span>{/if}
+										</h3>
+										{#if area.description}
+											<p class="area-description">{area.description}</p>
+										{/if}
+										<p class="area-stats">
+											wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
+												game.adventure.getEntryCost(area.key),
+												narrowScreen.value
+											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
+										</p>
+										{#if hint}<p class="hint">{hint}</p>{/if}
+										<button
+											class="start-button"
+											disabled={!game.canStartAdventure(area.key)}
+											onclick={() => start(area.key)}
+										>
+											{isRunning ? 'restart' : 'start'}
+										</button>
+									</div>
+								{/each}
+							</div>
 						{/if}
 					</div>
-				{:else}
-					<p class="run-line idle">
-						no run going. unspent AP: {formatCondensed(ap, narrowScreen.value)}
-					</p>
-				{/if}
+				{/each}
 			</section>
 		</div>
 	{/if}
@@ -675,8 +615,9 @@
 		transform: scale(0.95);
 	}
 
-	/* Unlocked State Styles. Narrow: pickers, log panel, stage stacked. Wide (the upgrades
-	   page's 1024px breakpoint): pickers left, stage middle, log docked right */
+	/* Unlocked State Styles, the upgrades page mirrored (0006 §17). Narrow: the fight, the log
+	   panel, then the zone list, stacked. Wide (the upgrades page's 1024px breakpoint): the
+	   fight and log docked on the left, the zone list on the right */
 	.adventure {
 		display: flex;
 		flex-direction: column;
@@ -690,19 +631,12 @@
 		margin: 0 0 0.5rem;
 	}
 
-	.pickers,
 	.run,
 	.log {
 		background: var(--alt-bg);
 		border: 1px solid var(--text);
 		border-radius: 8px;
 		padding: 0.75rem;
-	}
-
-	.pickers {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
 	}
 
 	.run {
@@ -738,39 +672,98 @@
 		border-color: var(--red);
 	}
 
-	.carousel {
-		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.slide {
-		text-align: center;
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
 		min-width: 0;
 	}
 
-	.slide-kind {
-		font-size: 0.75rem;
+	/* Zone headers and area tiles borrow the upgrades page's category accordion */
+	.zones {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+
+	.zone-section {
+		border: 1px solid var(--text);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.zone-header {
+		width: 100%;
+		padding: 0.75rem;
+		background-color: var(--alt-bg);
+		color: var(--text);
+		border: none;
+		cursor: pointer;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		text-align: left;
+		transition: background-color 0.3s ease;
+		font-family: inherit;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	@media (hover: hover) {
+		.zone-header:not(.expanded):hover {
+			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
+		}
+	}
+
+	.zone-header.expanded {
+		background-color: var(--text);
+		color: var(--bg);
+	}
+
+	.zone-info {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.zone-name {
+		font-size: 1rem;
+	}
+
+	.zone-description {
+		font-size: 0.85rem;
 		opacity: 0.8;
 	}
 
-	.slide-name {
-		margin: 0.1rem 0 0;
-		font-size: 1.05rem;
-		overflow-wrap: anywhere;
+	.zone-toggle {
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 1.25rem;
+		font-weight: 700;
+		min-width: 2rem;
+		text-align: center;
 	}
 
-	.zone-description,
-	.area-description {
-		margin: 0;
-		padding: 0.5rem 0.75rem;
-		min-height: 4.5em;
-		font-size: 0.85rem;
-		line-height: 1.5;
-		background: var(--bg);
-		border: 1px solid var(--text);
-		border-radius: 4px;
+	.zone-areas {
+		padding: 0.5rem;
+		background-color: var(--bg);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	/* A tile like an upgrade card. Its container query lets two tiles sit side by side
+	   only when the zone body is wide enough, whatever the viewport or root font size */
+	.zone-areas {
+		container-type: inline-size;
+	}
+
+	@container (min-width: 36rem) {
+		.zone-areas {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.area-card {
@@ -778,10 +771,26 @@
 		flex-direction: column;
 		align-items: stretch;
 		gap: 0.5rem;
-		padding: 0.5rem;
-		background: var(--bg);
+		padding: 0.75rem;
+		background: var(--alt-bg);
 		border: 2px solid var(--text);
-		border-radius: 4px;
+		border-radius: 10px;
+	}
+
+	.area-card.running {
+		border-color: var(--green);
+	}
+
+	.area-card .area-name {
+		margin: 0;
+		font-size: 1.05rem;
+		overflow-wrap: anywhere;
+	}
+
+	.area-description {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.5;
 	}
 
 	.area-stats {
@@ -797,7 +806,7 @@
 		margin: 0.5rem 0;
 	}
 
-	.side {
+	.duel-side {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
@@ -855,7 +864,7 @@
 	.hits,
 	.kills {
 		list-style: none;
-		margin: 0.5rem 0;
+		margin: 0 0 0.5rem;
 		padding: 0;
 		font-size: 0.8rem;
 	}
@@ -881,8 +890,7 @@
 
 	button.stop-button,
 	button.start-button,
-	button.log-toggle,
-	button.step {
+	button.log-toggle {
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem;
 		font-family: Lato, sans-serif;
@@ -895,17 +903,6 @@
 		color: var(--text);
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
-	}
-
-	button.step {
-		padding: 0;
-		font-size: 1.5rem;
-		line-height: 1;
-	}
-
-	button.step:disabled {
-		opacity: 0.35;
-		cursor: not-allowed;
 	}
 
 	button.start-button:not(:disabled) {
@@ -956,17 +953,6 @@
 		font-size: 0.75rem;
 	}
 
-	/* Narrow: the fight on top, the log panel under it, the pickers last */
-	.adventure .stage {
-		order: 1;
-	}
-	.adventure .log {
-		order: 2;
-	}
-	.adventure .pickers {
-		order: 3;
-	}
-
 	.log-body {
 		display: none;
 	}
@@ -980,31 +966,14 @@
 	@media (min-width: 1024px) {
 		.adventure {
 			display: grid;
-			grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+			grid-template-columns: 22rem minmax(0, 1fr);
 			align-items: start;
 			gap: 1.5rem;
 		}
 
-		.adventure .pickers,
-		.adventure .stage,
-		.adventure .log {
-			order: 0;
-			grid-row: 1;
-		}
-
-		.adventure .pickers {
-			grid-column: 1;
-		}
-
-		.adventure .stage {
-			grid-column: 2;
-		}
-
-		.adventure .log {
-			grid-column: 3;
-		}
-
-		.log {
+		/* Docked like the upgrades page's side column: stays in view while the list scrolls,
+		   never taller than the window (--zoom: see utils/desktop-zoom.ts) */
+		.side {
 			position: sticky;
 			top: 0;
 			max-height: calc(100dvh / var(--zoom, 1) - 9rem);
@@ -1021,6 +990,10 @@
 			display: block;
 			max-height: none;
 			overflow: visible;
+		}
+
+		.zone-header {
+			padding: 0.75rem 1rem;
 		}
 	}
 

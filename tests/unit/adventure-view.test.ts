@@ -20,63 +20,95 @@ function labels(container: Element, selector: string): string[] {
 }
 
 describe('Adventure view', () => {
-	it('offers one zone with its open areas only, and the next zone as ???', () => {
-		const game = readyGame();
-		const { container, queryByText } = render(AdventureHarness, { props: { game } });
-		const zoneCarousel = container.querySelector('[aria-label="zone"]')!;
-		expect(zoneCarousel.textContent).toContain('zone 1 of 2');
-		expect(
-			zoneCarousel.querySelector<HTMLButtonElement>('[aria-label="next zone"]')!.disabled
-		).toBe(false);
-		// Only area 1 is open: one slide, no locked areas or question marks
-		const areaCarousel = container.querySelector('[aria-label="area"]')!;
-		expect(areaCarousel.textContent).toContain('area 1 of 1');
-		expect(
-			areaCarousel.querySelector<HTMLButtonElement>('[aria-label="next area"]')!.disabled
-		).toBe(true);
-		expect(queryByText(/win \d+ runs of/)).toBeNull();
-		expect(container.querySelector('.start-button')).not.toBeNull();
-		expect(container.textContent).toContain('win 10 runs here to find the next area');
-	});
-
-	it("shows an open zone's description, and none for a closed zone", async () => {
+	it('lists only open zones, each with its description, and no ??? for the next', () => {
 		const game = readyGame();
 		const { container } = render(AdventureHarness, { props: { game } });
-		const subway = game.adventure.getZones()[0].description!;
-		expect(container.querySelector('.zone-description')!.textContent).toBe(subway);
-		await fireEvent.click(container.querySelector('[aria-label="next zone"]')!);
-		expect(container.querySelector('.zone-description')).toBeNull();
+		const zones = game.adventure.getZones();
+		expect(zones.length).toBeGreaterThan(1);
+		const headers = container.querySelectorAll('.zone-header');
+		expect(headers).toHaveLength(1);
+		expect(headers[0].querySelector('.zone-name')!.textContent).toBe(zones[0].name);
+		expect(headers[0].querySelector('.zone-description')!.textContent).toBe(zones[0].description);
+		expect(container.textContent).not.toContain('???');
+		expect(container.textContent).not.toContain(zones[1].name);
+		// The carousels are gone
+		expect(container.querySelector('[aria-label="next zone"]')).toBeNull();
 	});
 
-	it('shows a closed zone as ??? with no areas', async () => {
-		const game = readyGame();
-		const { container } = render(AdventureHarness, { props: { game } });
-		await fireEvent.click(container.querySelector('[aria-label="next zone"]')!);
-		expect(container.querySelector('.slide-name')!.textContent).toBe('???');
-		expect(container.querySelector('[aria-label="area"]')).toBeNull();
-		expect(container.querySelector('.start-button')).toBeNull();
-		// Nothing past the first unopened zone
-		expect(container.querySelector<HTMLButtonElement>('[aria-label="next zone"]')!.disabled).toBe(
-			true
-		);
-	});
-
-	it('steps through open areas and names an opened zone', async () => {
+	it('lists a zone once it opens', () => {
 		const game = readyGame();
 		const state = emptyAdventureState();
 		state.areaCompletions['zone-1/area-1'] = 10;
 		state.areaCompletions['zone-1/area-5'] = 1;
 		game.adventure.load(state);
 		const { container } = render(AdventureHarness, { props: { game } });
-		const areas = game.adventure.getOpenAreas('zone-1');
-		expect(areas.length).toBeGreaterThan(1);
-		await fireEvent.click(container.querySelector('[aria-label="next area"]')!);
-		expect(container.querySelector('[aria-label="area"] .slide-name')!.textContent).toContain(
-			areas[1].name
+		const names = labels(container, '.zone-name');
+		expect(names).toEqual(
+			game.adventure
+				.getZones()
+				.filter((z) => game.adventure.isZoneOpen(z.id))
+				.map((z) => z.name)
 		);
-		const zoneTwo = game.adventure.getZones()[1].name;
-		await fireEvent.click(container.querySelector('[aria-label="next zone"]')!);
-		expect(container.querySelector('.slide-name')!.textContent).toBe(zoneTwo);
+		expect(names.length).toBeGreaterThan(1);
+	});
+
+	it('shows an area tile with description, cost, wins, win chance and a start button', () => {
+		const game = readyGame();
+		const { container } = render(AdventureHarness, { props: { game } });
+		const tiles = container.querySelectorAll('.area-card');
+		// Only area 1 is open: no locked tiles
+		expect(tiles).toHaveLength(1);
+		const tile = tiles[0];
+		const area = game.adventure.getOpenAreas('zone-1')[0];
+		expect(tile.querySelector('.area-name')!.textContent).toContain(area.name);
+		expect(tile.querySelector('.area-description')!.textContent).toBe(area.description);
+		expect(tile.querySelector('.area-stats')!.textContent).toMatch(
+			/wins 0 .*cost .* EXP .*win chance/
+		);
+		expect(tile.textContent).toContain('win 10 runs here to find the next area');
+		const start = tile.querySelector<HTMLButtonElement>('.start-button')!;
+		expect(start.textContent!.trim()).toBe('start');
+		expect(start.disabled).toBe(false);
+	});
+
+	it('lists every open area of a zone as its own tile', () => {
+		const game = readyGame();
+		const state = emptyAdventureState();
+		state.areaCompletions['zone-1/area-1'] = 10;
+		game.adventure.load(state);
+		const { container } = render(AdventureHarness, { props: { game } });
+		const open = game.adventure.getOpenAreas('zone-1');
+		expect(open.length).toBeGreaterThan(1);
+		expect(
+			container.querySelectorAll('.zone-section')[0].querySelectorAll('.area-card')
+		).toHaveLength(open.length);
+	});
+
+	it('collapses and expands a zone from its header', async () => {
+		const game = readyGame();
+		const { container } = render(AdventureHarness, { props: { game } });
+		const header = container.querySelector<HTMLButtonElement>('.zone-header')!;
+		expect(header.getAttribute('aria-expanded')).toBe('true');
+		await fireEvent.click(header);
+		expect(header.getAttribute('aria-expanded')).toBe('false');
+		expect(container.querySelector('.area-card')).toBeNull();
+		await fireEvent.click(header);
+		expect(container.querySelector('.area-card')).not.toBeNull();
+	});
+
+	it('marks the running area and offers restart', async () => {
+		const game = readyGame();
+		const { container } = render(AdventureHarness, { props: { game } });
+		await fireEvent.click(container.querySelector<HTMLButtonElement>('.start-button')!);
+		const tile = container.querySelector('.area-card')!;
+		expect(tile.querySelector('.tag.now')).not.toBeNull();
+		expect(tile.querySelector('.start-button')!.textContent!.trim()).toBe('restart');
+		// The run pane names the zone and area
+		const run = container.querySelector('.run')!;
+		expect(run.textContent).toContain(game.adventure.getZones()[0].name);
+		expect(run.querySelector('h2')!.textContent).toContain(
+			game.adventure.getOpenAreas('zone-1')[0].name
+		);
 	});
 
 	it('starts a run: prepare first with an unnamed enemy, both bars, and no stop button', async () => {
@@ -113,11 +145,36 @@ describe('Adventure view', () => {
 		const enemy = status.enemy!;
 		// Met at fight start (saved), so the real name shows
 		expect(game.adventure.getEnemyName('zone-1', enemy)).toBe(enemy.name);
-		expect(container.querySelector('.hits li')).not.toBeNull();
+		const hits = container.querySelector('.log .hits');
+		expect(hits?.querySelector('li')).not.toBeNull();
+		// Blows live in the log panel, not the stage (0006 §17)
+		expect(container.querySelector('.stage .hits')).toBeNull();
 
 		// A fresh game has met no one: the stage never names an unmet enemy
 		const fresh = readyGame();
 		expect(fresh.adventure.getEnemyName('zone-1', enemy)).toBe('???');
+	});
+
+	it("shows this run's kills above the blows in the log panel, not the stage", async () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.kills.length === 0; i++) {
+			game.adventure.advance(0.5);
+		}
+		const status = game.adventure.getRunStatus()!;
+		expect(status.kills.length).toBeGreaterThan(0);
+		const { container } = render(AdventureHarness, { props: { game } });
+		const kills = container.querySelector('.log .kills')!;
+		expect(kills.textContent).toContain(`${status.kills[0].name} x${status.kills[0].count}`);
+		expect(container.querySelector('.stage .kills')).toBeNull();
+		// Order inside the panel: kills, blows, then past fights
+		const body = container.querySelector('.log-body')!;
+		const order = [...body.children].map((el) => el.className.split(' ')[0]);
+		expect(order.indexOf('kills')).toBe(0);
+		if (order.includes('hits')) expect(order.indexOf('hits')).toBeGreaterThan(0);
+		if (order.includes('fights')) {
+			expect(order.indexOf('fights')).toBeGreaterThan(order.indexOf('kills'));
+		}
 	});
 
 	it('keeps the fight log closed until opened, listing finished fights', async () => {
