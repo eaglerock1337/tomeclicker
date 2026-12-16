@@ -176,7 +176,18 @@ Next:
 - [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),
       Draft): zone 2 can't be won without most of zone 1's set, partly
       levelled (scaling draft round 5)
-- [ ] Bestiary tab and mastery (0007)
+- [ ] AP upgrades: their own AD-style grid page after Upgrades, opened
+      by the first AP (0006 §8, operator 2026-12-16); before gear
+- [ ] Bestiary tab and mastery (0007), with the self-narrated prose
+      story; before gear (operator, 2026-12-16)
+- [ ] Story cutscenes (operator, 2026-12-16): vital milestones (starting
+      adventure, finding the Tomes) play several short blurbs in sequence,
+      kept in the journal as one monologue. Each is its own page in the
+      journal's chapter carousel, between two chapters, titled "act II
+      interlude" (operator, 2026-12-16), and only
+      opens a major story arc: adventure opens Act II, the Tomes Act III.
+      The Act II scene replaces `ch2-adventure-unlock`; the operator
+      writes its lines
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)
 - [x] Adventure nav colours while a run is going: a neutral dot while

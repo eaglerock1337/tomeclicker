@@ -61,6 +61,27 @@ quests. Records unlock in tiers by defeat count:
     player gets one of its two items, guaranteed (0006 §4), and 1 KP
     (0012 §29). Dying in that
     run defers this to the next completed run.
+- **A second story** (operator, 2026-12-16): each enemy's blurb, read in
+  bestiary number order, tells the story of the adventure from another
+  angle. Modelled on NGU Idle's enemy list
+  ([ngu-idle.md](../reference/ngu-idle.md) "Bestiary"). Details
+  (operator, 2026-12-16):
+  - **Self-narrated prose**, not tiny blurbs: an opt-in, longer-form
+    telling of the adventure part of the story, in the character's voice.
+  - **The operator writes it.** The data ships with a placeholder per
+    entry for him to fill in.
+  - **A story entry unlocks with its record**: on the safe return (a won
+    or stopped run) from the run in which the enemy was first defeated.
+  - **Order**: the roaming boss needs the zone boss beaten first, so it
+    is always the zone's last entry. Entries unlocked out of order are
+    fine; the story fills in.
+  - **Its own tab, next to Adventure.** It opens when the first entry
+    unlocks, with a journal entry, alongside the AP page (0006 §8).
+  - **No 1 / 10 / 100 text tiers** (operator, 2026-12-16): the prose is
+    the record's text. Defeat counts become bonus tiers instead, sized
+    by gamey-boi. This replaces the reveal table above.
+  - How players read it on mobile and desktop is open (a details pane
+    like the upgrades page is one idea).
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
