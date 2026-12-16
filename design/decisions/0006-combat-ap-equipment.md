@@ -280,6 +280,27 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   - AP purchases survive retreat (above), so the share carries into later
     runs, where Discipline climbs higher.
   - Size it with the sim, together with Second Wind and the AP rate.
+- **Shaped like Antimatter Dimensions' upgrades** (operator, 2026-12-16):
+  many upgrades with few levels each, for variety, plus a few that scale
+  permanently with no cap, the way Discipline does. Next after this doc:
+  the AP tree's own design doc. Details (operator, 2026-12-16):
+  - **Its own upgrade page, after the main Upgrades page**, laid out as
+    an AD-style grid. Whether it splits into active and passive is open.
+  - **Permanent scalers** are long-term upgrades with diminishing
+    returns and rising cost, like AD's forever-scaling upgrades, which
+    get their own autobuyers. Which ones exist comes from scaling tests
+    and need.
+  - **AP resets at retreat** (operator, 2026-12-16, correcting "AP
+    persists"): purchases and unspent AP both go; KP is what persists.
+    Ways to unlock AP upgrades permanently come over time. This replaces
+    the "purchases don't reset" and respec bullets above.
+  - **Autobuyers are KP territory**, later: from milestones (total
+    retreats) or KP unlocks, not from AP.
+  - **The AP page unlocks when the first AP is earned**, with a journal
+    entry. It arrives with the Bestiary tab (0007), so one entry may
+    cover both.
+  - **Free features can move behind AP unlocks** (auto-retry and the
+    like).
 
 ### 8a. Death and bosses (operator, 2026-12-12)
 
@@ -809,6 +830,9 @@ Answers to [design/drafts/adventure-scaling-round-6.md](../drafts/adventure-scal
 - **What scales the entry is open.** Rather than Discipline (§12), the
   operator leans toward scaling each area's entry with its number of
   victories. For gamey-boi.
+  Decided (operator, 2026-12-16): **each area's entry scales with its
+  victories**, so EXP gain stays important; difficulty scales through
+  stats and equipment.
 - **Enemies' character EXP rewards are removed** (the v1 runs pay none,
   §15).
 - **Gear gives flat stat bonuses** that help most at first, not
