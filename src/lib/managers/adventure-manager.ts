@@ -192,7 +192,7 @@ export interface AdventureDeps {
 	 * Separate because a refund is the player's own EXP back, not EXP earned.
 	 */
 	refundCharacterExp?(amount: number): void;
-	/** Draws run seeds, and haggling's refund rolls ('refunds') */
+	/** Draws run seeds ('spawns'); a run's own rolls derive from its seed */
 	rng: Rng;
 }
 
@@ -520,10 +520,15 @@ export class AdventureManager {
 	 * journey, (1 + perVictory × wins)^exponent, then discounted by AP upgrades.
 	 */
 	getEntryCost(key: string): number {
+		return this.entryCostAt(key, this.getCompletions(key));
+	}
+
+	/** getEntryCost with this many victories in the area */
+	private entryCostAt(key: string, completions: number): number {
 		const area = this.byKey.get(key);
 		if (!area) return Infinity;
 		const { perVictory, exponent } = this.world.rules.entryScaling;
-		const victories = (1 + perVictory * this.getCompletions(key)) ** exponent;
+		const victories = (1 + perVictory * completions) ** exponent;
 		return area.entryCharExp * this.deps.getCharExpMultiplier() * victories * this.effects().entry;
 	}
 
@@ -842,14 +847,11 @@ export class AdventureManager {
 	 * 'unaffordable' if it can't be paid for, or as 'finished' if repeating is off.
 	 */
 	private complete(run: ActiveRun): void {
-		let charExp = 0;
+		this.deps.addCharacterExp(this.wonCharExp(run));
+		const refund = this.refundOf(run);
+		if (refund > 0) (this.deps.refundCharacterExp ?? this.deps.addCharacterExp)(refund);
 		let ap = 0;
-		for (const enemy of run.enemies) {
-			charExp += enemy.rewards.charExp;
-			ap += enemy.rewards.ap;
-		}
-		this.deps.addCharacterExp(charExp * this.deps.getCharExpMultiplier());
-		this.haggle(run.saved.area);
+		for (const enemy of run.enemies) ap += enemy.rewards.ap;
 		this.earnAp(ap * this.getApMultiplier());
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
 		this.active = null;
@@ -1234,22 +1236,40 @@ export class AdventureManager {
 		return total;
 	}
 
-	/** Haggling (0018): a won run may refund part of its entry, rolled on its own stream */
-	private haggle(areaKey: string): void {
-		const { refundChance, refundShare } = this.effects();
-		if (refundChance <= 0 || refundShare <= 0) return;
-		if (this.deps.rng.next('refunds') >= refundChance) return;
-		// The entry as it stood when the run set out: its victories haven't changed yet
-		const refund = this.getEntryCost(areaKey) * refundShare;
-		(this.deps.refundCharacterExp ?? this.deps.addCharacterExp)(refund);
+	/** The character EXP a won run pays, multiplier included */
+	private wonCharExp(run: ActiveRun): number {
+		let charExp = 0;
+		for (const enemy of run.enemies) charExp += enemy.rewards.charExp;
+		return charExp * this.deps.getCharExpMultiplier();
 	}
 
-	/** Long haul: a won run that will repeat skips its recover phase */
+	/**
+	 * Haggling (0018): what a won run refunds of its entry, or 0. The roll comes
+	 * from the run's own seed on the 'refunds' stream, so a reload before the run
+	 * ends rolls the same.
+	 */
+	private refundOf(run: ActiveRun): number {
+		const { refundChance, refundShare } = this.effects();
+		if (refundChance <= 0 || refundShare <= 0) return 0;
+		if (createSeededRng(run.saved.seed).next('refunds') >= refundChance) return 0;
+		// The entry as it stands now, not as paid: its victories haven't changed yet,
+		// but an AP purchase mid-run would move it. Accepted, to keep it out of the save.
+		return this.getEntryCost(run.saved.area) * refundShare;
+	}
+
+	/**
+	 * Long haul: a won run that will repeat skips its recover phase. Only if the
+	 * next entry is affordable with this run's pay, or the run would stop as
+	 * 'unaffordable' having skipped the recover for nothing.
+	 */
 	private skipsRecover(run: ActiveRun): boolean {
 		if (!run.result.won || this.isStopped(run)) return false;
 		if (run.saved.elapsedSeconds < run.fightEnds[run.fightEnds.length - 1]) return false;
 		if (!this.effects().skipRecoverOnRetry) return false;
-		return !this.deps.shouldRepeat || this.deps.shouldRepeat();
+		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) return false;
+		const key = run.saved.area;
+		const purse = this.deps.getCharacterExp() + this.wonCharExp(run) + this.refundOf(run);
+		return this.isUnlocked(key) && purse >= this.entryCostAt(key, this.getCompletions(key) + 1);
 	}
 
 	private earnAp(amount: number): void {

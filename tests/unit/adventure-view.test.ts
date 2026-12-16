@@ -1,11 +1,14 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { Config } from '#lib/config.ts';
 
-afterEach(() => cleanup());
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+});
 
 function readyGame() {
 	const game = new GameBuilder().withLevel(5).withExp(1e15).build();
@@ -203,6 +206,20 @@ describe('Adventure view', () => {
 		// Two things only, in this order (0006 §17): blows, then kills; no past-fights list
 		const body = container.querySelector('.log-body')!;
 		expect([...body.children].map((el) => el.className.split(' ')[0])).toEqual(['hits', 'kills']);
+	});
+
+	it('floors a fractional kill AP to one decimal: 2.25 AP reads 2.2 AP', async () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		const real = game.adventure.getRunStatus()!;
+		// A literal AP, independent of which enemies the run's seed spawns
+		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({
+			...real,
+			kills: [{ key: 'zone-1/enemy-3', id: 'enemy-3', name: 'Foe', count: 1, ap: 2.25 }]
+		});
+		const { container } = render(AdventureHarness, { props: { game } });
+		await fireEvent.click(container.querySelector('.log-toggle')!);
+		expect(labels(container, '.log .kills li')).toEqual(['Foe x1 · 2.2 AP']);
 	});
 
 	it('keeps the fight log closed until opened, with nothing to show before a run', async () => {

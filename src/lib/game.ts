@@ -407,8 +407,11 @@ export class Game {
 	 * @returns false if it can't be bought now
 	 */
 	buyApUpgrade(id: string): boolean {
-		// Effects are read when they pay (a kill, a click, a Research completion), so nothing to recalculate
-		return this.adventureManager.buyApUpgrade(id);
+		// Effects are read when they pay (a kill, a click, a Research completion);
+		// only the displayed idle rate is cached, and it includes the research cells
+		const bought = this.adventureManager.buyApUpgrade(id);
+		if (bought) this.recalculateIdleExpRate();
+		return bought;
 	}
 
 	/** Marks a bestiary record read (the unread badge) */
@@ -666,8 +669,9 @@ export class Game {
 	recalculateIdleExpRate(): void {
 		const baseReward = RUMINATE_BASE_REWARD;
 
-		// Apply percentage multiplier from Ruminate Power + Ruminate Mastery
-		const percentMultiplier = calculateRuminateMultiplierPercent(this.upgrades);
+		// Ruminate Power + Ruminate Mastery, and the AP research cells: the same
+		// multiplier the Research reward uses, so the shown rate matches the pay
+		const percentMultiplier = this.getRuminateMultiplierPercent();
 		this.idleExpRate = baseReward * percentMultiplier;
 
 		// Apply level multipliers

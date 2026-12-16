@@ -297,6 +297,22 @@ describe('v24ToV25Adventure (save 2.5)', () => {
 		});
 	});
 
+	it('records a roaming boss only when its zone boss is met too', () => {
+		const out = v24ToV25Adventure({
+			metEnemies: ['zone-1/roaming-boss', 'zone-2/boss', 'zone-2/roaming-boss']
+		});
+		expect(out.bestiary).toEqual({
+			'zone-2/boss': { read: false },
+			'zone-2/roaming-boss': { read: false }
+		});
+		// Its defeat still counts, so the record unlocks once the zone boss's does.
+		expect(out.defeats).toEqual({
+			'zone-1/roaming-boss': 1,
+			'zone-2/boss': 1,
+			'zone-2/roaming-boss': 1
+		});
+	});
+
 	it('leaves fields the save already has', () => {
 		const has = {
 			ap: 5,

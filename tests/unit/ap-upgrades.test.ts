@@ -36,10 +36,12 @@ function harness(
 		charMult?: number;
 		repeat?: boolean;
 		apConfig?: ApUpgradesConfig;
+		exp?: number;
+		rngSeed?: number;
 	} = {}
 ) {
 	const paid = {
-		exp: 1e12,
+		exp: options.exp ?? 1e12,
 		charExpIn: 0,
 		refunded: 0,
 		statExp: { strength: 0, agility: 0, willpower: 0, endurance: 0 } as Record<
@@ -70,7 +72,7 @@ function harness(
 		getDisciplineFactor: () => options.discipline ?? 1,
 		onStopped: (reason) => paid.stops.push(reason),
 		shouldRepeat: options.repeat === undefined ? undefined : () => options.repeat!,
-		rng: createSeededRng(7)
+		rng: createSeededRng(options.rngSeed ?? 7)
 	};
 	const manager = new AdventureManager(world, adventure, deps, options.apConfig);
 	manager.load({ ...emptyAdventureState(), ...options.state });
@@ -381,6 +383,29 @@ describe('cell effects (draft §2 table)', () => {
 		expect(plain.paid.refunded).toBe(0);
 	});
 
+	it('haggling rolls from the run’s seed, so a reload gets the same refund', () => {
+		const coin = structuredClone(config);
+		coin.cells['haggling'].effect = { refundChanceAdd: 0.5, refundShare: 0.5 };
+		const opts = { apConfig: coin, state: { apUpgrades: { haggling: 1 } } };
+		const refunds = new Set<number>();
+		for (let runSeed = 1; runSeed <= 6; runSeed++) {
+			const { manager } = harness({ ...opts, rngSeed: runSeed });
+			manager.start(A1);
+			const saved = manager.serialize();
+			// Each reload draws from a different live rng; only the run's seed may matter
+			const after = [11, 12, 13].map((rngSeed) => {
+				const reloaded = harness({ ...opts, rngSeed, state: { ...opts.state, ...saved } });
+				reloaded.manager.advance(reloaded.manager.getRunEndSeconds()!);
+				return reloaded.paid.refunded;
+			});
+			expect(after[1]).toBe(after[0]);
+			expect(after[2]).toBe(after[0]);
+			refunds.add(after[0]);
+		}
+		// A coin flip across the runs: some refund, some don't
+		expect(refunds.size).toBe(2);
+	});
+
 	it('long haul skips the recover phase of a won run that repeats', () => {
 		const plain = harness({ repeat: true });
 		const haul = harness({ repeat: true, state: { apUpgrades: { 'long-haul': 1 } } });
@@ -396,6 +421,29 @@ describe('cell effects (draft §2 table)', () => {
 		expect(noRepeat.manager.getCompletions(A1)).toBe(0);
 		plain.manager.advance(fightsEnd - recover / 4);
 		expect(plain.manager.getCompletions(A1)).toBe(0);
+	});
+
+	it('long haul keeps the recover phase when the next entry is unaffordable', () => {
+		const state = { apUpgrades: { 'long-haul': 1 }, areaCompletions: { [A1]: 100 } };
+		const probe = harness({ state }).manager;
+		const entry = probe.getEntryCost(A1);
+		// Exactly one entry: the run's pay can't cover the next, 100 wins in
+		const broke = harness({ repeat: true, exp: entry, state });
+		broke.manager.start(A1);
+		const total = broke.manager.getRunEndSeconds()!;
+		const recover = adventure.time.recover.baseSeconds;
+		broke.manager.advance(total - recover / 4);
+		expect(broke.manager.getCompletions(A1)).toBe(100);
+		broke.manager.advance(recover);
+		expect(broke.manager.getCompletions(A1)).toBe(101);
+		expect(broke.paid.stops).toEqual(['unaffordable']);
+
+		// With the next entry in hand it skips, and goes on
+		const flush = harness({ repeat: true, exp: entry * 3, state });
+		flush.manager.start(A1);
+		flush.manager.advance(total - recover / 4);
+		expect(flush.manager.getCompletions(A1)).toBe(101);
+		expect(flush.paid.stops).toEqual([]);
 	});
 
 	it('quick march: a click while preparing halves what is left of it, not mid-fight', () => {
@@ -499,6 +547,18 @@ describe('Game: AP upgrades', () => {
 		const before = game.getRuminateReward();
 		game.adventure.load({ ...game.adventure.serialize(), apUpgrades: { 'quiet-study': 2 } });
 		expect(game.getRuminateReward()).toBeCloseTo(before * 1.5, 6);
+	});
+
+	it('the shown idle rate follows the research cells, from a purchase and a reload', () => {
+		const game = ready();
+		const before = game.idleExpRate;
+		expect(before).toBeGreaterThan(0);
+		game.adventure.load({ ...game.adventure.serialize(), ap: 25 });
+		expect(game.buyApUpgrade('quiet-study')).toBe(true);
+		expect(game.idleExpRate).toBeCloseTo(before * 1.25, 6);
+		const reloaded = new Game();
+		expect(reloaded.importSave(game.exportSave()).success).toBe(true);
+		expect(reloaded.idleExpRate).toBeCloseTo(game.idleExpRate, 6);
 	});
 
 	it('quick march hurries the phase on a Practice click', () => {
