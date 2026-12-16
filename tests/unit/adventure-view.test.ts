@@ -175,41 +175,37 @@ describe('Adventure view', () => {
 		expect(blows.some((b) => b.startsWith('you '))).toBe(false);
 	});
 
-	it("shows this run's kills above the blows in the log panel, not the stage", async () => {
+	it("shows the blows, then this run's kills with their AP, in the log panel only", async () => {
 		const game = readyGame();
 		game.adventure.start('zone-1/area-1');
-		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.kills.length === 0; i++) {
-			game.adventure.advance(0.5);
-		}
+		const ready = () => {
+			const st = game.adventure.getRunStatus()!;
+			return st.kills.length > 0 && st.hits.length > 0;
+		};
+		for (let i = 0; i < 20000 && !ready(); i++) game.adventure.advance(0.1);
+		expect(ready()).toBe(true);
 		const status = game.adventure.getRunStatus()!;
-		expect(status.kills.length).toBeGreaterThan(0);
 		const { container } = render(AdventureHarness, { props: { game } });
-		const kills = container.querySelector('.log .kills')!;
-		expect(kills.textContent).toContain(`${status.kills[0].name} x${status.kills[0].count}`);
+		const kill = status.kills[0];
+		expect(kill.ap).toBeGreaterThan(0);
+		expect(labels(container, '.log .kills li')[0]).toBe(
+			`${kill.name} x${kill.count} · ${kill.ap} AP`
+		);
 		expect(container.querySelector('.stage .kills')).toBeNull();
-		// Order inside the panel: kills, blows, then past fights
+		expect(container.querySelector('.stage .hits')).toBeNull();
+		// Two things only, in this order (0006 §17): blows, then kills; no past-fights list
 		const body = container.querySelector('.log-body')!;
-		const order = [...body.children].map((el) => el.className.split(' ')[0]);
-		expect(order.indexOf('kills')).toBe(0);
-		if (order.includes('hits')) expect(order.indexOf('hits')).toBeGreaterThan(0);
-		if (order.includes('fights')) {
-			expect(order.indexOf('fights')).toBeGreaterThan(order.indexOf('kills'));
-		}
+		expect([...body.children].map((el) => el.className.split(' ')[0])).toEqual(['hits', 'kills']);
 	});
 
-	it('keeps the fight log closed until opened, listing finished fights', async () => {
+	it('keeps the fight log closed until opened, with nothing to show before a run', async () => {
 		const game = readyGame();
-		game.adventure.start('zone-1/area-1');
-		for (let i = 0; i < 5000 && game.adventure.getRunLog().length === 0; i++) {
-			game.adventure.advance(1);
-		}
 		const { container } = render(AdventureHarness, { props: { game } });
 		const toggle = container.querySelector<HTMLButtonElement>('.log-toggle')!;
 		expect(toggle.getAttribute('aria-expanded')).toBe('false');
 		await fireEvent.click(toggle);
 		expect(toggle.getAttribute('aria-expanded')).toBe('true');
-		expect(container.querySelectorAll('.fights > li').length).toBeGreaterThan(0);
-		expect(labels(container, '.fights summary')[0]).toMatch(/#\d+ .+: (won|lost|drawn),/);
+		expect(labels(container, '.log-body .hint')).toEqual(['no fights yet.']);
 	});
 
 	it('says why runs stopped', () => {

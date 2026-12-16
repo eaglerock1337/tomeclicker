@@ -35,7 +35,6 @@
 	const status = $derived(game.adventure.getRunStatus());
 	const ap = $derived(game.adventure.getAp());
 	const stop = $derived(game.adventureStop);
-	const log = $derived([...game.adventure.getRunLog()].reverse());
 
 	let logOpen = $state(false);
 
@@ -130,10 +129,6 @@
 
 	function percent(value: number): number {
 		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
-	}
-
-	function outcome(winner: 'player' | 'enemy' | 'none'): string {
-		return winner === 'player' ? 'won' : winner === 'enemy' ? 'lost' : 'drawn';
 	}
 
 	// formatCompact floors under 1000, so a floor-damage hit of 0.4 would read "0":
@@ -404,17 +399,11 @@
 						aria-controls="fight-log-body"
 						onclick={() => (logOpen = !logOpen)}
 					>
-						{logOpen ? 'hide' : 'show'} fight log ({log.length})
+						{logOpen ? 'hide' : 'show'} fight log
 					</button>
+					<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
+					     what the run has beaten and what each dropped. Gear joins the drops once it exists. -->
 					<div class="log-body" id="fight-log-body">
-						{#if status && status.kills.length > 0}
-							<ul class="kills" aria-label="enemies beaten this run">
-								{#each status.kills as kill (kill.key)}
-									<li>{kill.name} x{kill.count}</li>
-								{/each}
-							</ul>
-						{/if}
-
 						{#if status && status.hits.length > 0}
 							<ol class="hits" aria-label="blows this fight">
 								{#each [...status.hits].reverse() as hit, n (n)}
@@ -425,30 +414,16 @@
 							</ol>
 						{/if}
 
-						{#if log.length === 0}
-							<p class="hint">no fights yet.</p>
-						{:else}
-							<ul class="fights">
-								{#each log as fight (fight.index)}
-									{@const name = game.adventure.getEnemyName(fight.zoneId, fight.enemy)}
-									<li>
-										<details>
-											<summary>
-												#{fight.index + 1}
-												{name}: {outcome(fight.winner)}, {fight.rounds} rounds, hp {fine(fight.hp)}
-											</summary>
-											<ol class="rounds">
-												{#each fight.log as entry, n (n)}
-													<li>
-														round {entry.round}: {entry.actor === 'player' ? game.name : name} hit for
-														{fine(entry.damage)}, target at {fine(entry.targetHp)}.
-													</li>
-												{/each}
-											</ol>
-										</details>
-									</li>
+						{#if status && status.kills.length > 0}
+							<ul class="kills" aria-label="enemies beaten this run">
+								{#each status.kills as kill (kill.key)}
+									<li>{kill.name} x{kill.count} · {fine(kill.ap)} AP</li>
 								{/each}
 							</ul>
+						{/if}
+
+						{#if !status || (status.hits.length === 0 && status.kills.length === 0)}
+							<p class="hint">no fights yet.</p>
 						{/if}
 					</div>
 				</section>
@@ -1063,30 +1038,6 @@
 	.tag.now {
 		border-color: var(--green);
 		color: var(--green);
-	}
-
-	.fights,
-	.rounds {
-		margin: 0.5rem 0 0;
-		padding-left: 0;
-		list-style: none;
-		font-size: 0.85rem;
-	}
-
-	.fights > li {
-		padding: 0.25rem 0;
-		border-top: 1px solid var(--text);
-	}
-
-	summary {
-		cursor: pointer;
-		min-height: 1.75rem;
-	}
-
-	.rounds {
-		padding-left: 1rem;
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 0.75rem;
 	}
 
 	.log-body {
