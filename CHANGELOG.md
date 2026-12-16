@@ -1,3 +1,9 @@
+## [0.21.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.21.1...v0.21.2) (2026-12-16)
+
+### Bug Fixes
+
+- **upgrades:** keep the cost readable on a selected card ([403b254](https://github.com/eaglerock1337/tomeclicker/commit/403b254ec371d8beafe238cb47ac3bb320483248))
+
 ## [0.21.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.21.0...v0.21.1) (2026-12-16)
 
 # [0.21.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.20.0...v0.21.0) (2026-12-15)
