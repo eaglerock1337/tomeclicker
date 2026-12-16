@@ -12,7 +12,13 @@ import {
 	type GameState,
 	type MigrationRecord
 } from './save-schema';
-import { MIGRATIONS, runMigrations, type MigrationStep, type RawSave } from './save-migrations';
+import {
+	MIGRATIONS,
+	runMigrations,
+	v24ToV25Adventure,
+	type MigrationStep,
+	type RawSave
+} from './save-migrations';
 
 export type { GameState } from './save-schema';
 
@@ -158,6 +164,9 @@ type ReadOutcome =
 			savedAt: number;
 	  }
 	| { ok: false; error: string; problem: SaveProblem };
+
+/** The first format with AP upgrades and the bestiary */
+const V25 = { major: 2, minor: 5 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -488,6 +497,12 @@ export class SaveManager {
 				: known.journeyExp === undefined
 					? known.lifetimeExp
 					: known.journeyExp;
+
+		// 2.5 (0018, 0007): a save from before it seeds the bestiary and journey AP
+		// from what it has. After a major migration the save is 2.0, so it runs too
+		if ((migrating || compareSaveVersions(version, V25) < 0) && isRecord(known.adventure)) {
+			known.adventure = v24ToV25Adventure(known.adventure);
+		}
 
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))

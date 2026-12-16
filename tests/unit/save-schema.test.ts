@@ -48,7 +48,7 @@ describe('save schema (0009 §1)', () => {
 			    "adventure",
 			    "seenUpgrades",
 			  ],
-			  "saveVersion": "2.4",
+			  "saveVersion": "2.5",
 			}
 		`);
 	});

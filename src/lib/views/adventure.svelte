@@ -445,10 +445,13 @@
 			</div>
 
 			<section class="zones" aria-label="zones">
-				<div class="auto-retry">
-					<Switch checked={config.autoRetry} label="auto-retry" onchange={setAutoRetry} />
-					<p class="hint">repeat the area after a won run.</p>
-				</div>
+				<!-- auto-retry is an AP cell (0018 A1): the toggle shows once it's bought -->
+				{#if game.adventure.hasAutoRetry()}
+					<div class="auto-retry">
+						<Switch checked={config.autoRetry} label="auto-retry" onchange={setAutoRetry} />
+						<p class="hint">repeat the area after a won run.</p>
+					</div>
+				{/if}
 				{#each openZones as zone (zone.id)}
 					{@const expanded = isCategoryExpanded(collapsedZones, zone.id)}
 					<div class="zone-section">

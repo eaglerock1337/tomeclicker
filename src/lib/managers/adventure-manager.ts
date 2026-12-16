@@ -2,6 +2,9 @@
  * Adventure runs (design 0005, 0006 §8a, §8b, §10; v1 scope in 0005 Rollout).
  *
  * One concern: which areas are open, the run in progress, and what runs pay.
+ * What runs pay includes the adventure's own economy: AP upgrades (0018), which
+ * the manager prices and applies, and the bestiary (0007), whose defeat counts
+ * and tiers come from kills and multiply stat EXP and AP.
  * The Game wires it to the rest (character EXP, stats, the idle slot).
  *
  * A run is resolved in full when it starts, from a seed and the player's
@@ -20,7 +23,14 @@
  * (0006 §9a), so the tick gap is capped.
  */
 
-import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import {
+	loadApUpgrades,
+	type AdventureConfig,
+	type ApCellConfig,
+	type ApColumn,
+	type ApScalerConfig,
+	type ApUpgradesConfig
+} from '#lib/config/config-loader.ts';
 import type { ZonesConfig } from '#lib/config/zones.ts';
 import {
 	combatantFromStats,
@@ -31,7 +41,13 @@ import {
 	type PhysicalStats,
 	type RunResult
 } from '#lib/adventure/combat.ts';
-import { areaLineup, worldAreas, type Area, type AreaEnemy } from '#lib/adventure/areas.ts';
+import {
+	areaLineup,
+	splitStatExp,
+	worldAreas,
+	type Area,
+	type AreaEnemy
+} from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
 import { prepareSeconds, recoverSeconds } from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
@@ -52,6 +68,12 @@ export interface SavedRun {
 	 * recover phase later. Left out of the save while the run isn't stopped.
 	 */
 	stoppedAt?: number | null;
+	/**
+	 * The phase multiplier the run started with (2.5): AP upgrades that shorten
+	 * the prepare and recover phases snapshot it here, so buying one mid-run
+	 * can't move a replayed run's timeline. Absent: the deps' value (1 in play).
+	 */
+	phaseMultiplier?: number;
 }
 
 /** One item the player has found (2.4, 0017): persisted, not yet written by any build. */
@@ -64,7 +86,15 @@ export interface SavedItem {
 	[field: string]: unknown;
 }
 
-/** The adventure section of the save (format 2.4). */
+/** A bestiary record the player has unlocked (2.5, 0007). */
+export interface BestiaryRecordState {
+	/** Opened in the bestiary since it unlocked: the unread badge */
+	read: boolean;
+	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
+	[field: string]: unknown;
+}
+
+/** The adventure section of the save (format 2.5). */
 export interface AdventureState {
 	/** Area key → won runs */
 	areaCompletions: Record<string, number>;
@@ -81,6 +111,16 @@ export interface AdventureState {
 	items: Record<string, SavedItem>;
 	/** Slot → item key (2.4, 0017). Nothing writes it yet */
 	loadout: Record<string, string>;
+	/** AP earned this journey, after the AP multipliers (2.5): the retreat's AP gate (0018) */
+	journeyAp: number;
+	/** The AP page is open: set by the first AP earned, kept through retreats (2.5, 0018) */
+	apUnlocked: boolean;
+	/** AP upgrade or scaler id → level (2.5, 0018). Reset at retreat; unknown ids round-trip */
+	apUpgrades: Record<string, number>;
+	/** Enemy key → kills, ever, deaths included (2.5, 0007): the bestiary's tiers */
+	defeats: Record<string, number>;
+	/** Enemy key → its unlocked bestiary record (2.5, 0007). Kept through retreats */
+	bestiary: Record<string, BestiaryRecordState>;
 }
 
 export function emptyAdventureState(): AdventureState {
@@ -92,7 +132,12 @@ export function emptyAdventureState(): AdventureState {
 		metEnemies: [],
 		deaths: 0,
 		items: {},
-		loadout: {}
+		loadout: {},
+		journeyAp: 0,
+		apUnlocked: false,
+		apUpgrades: {},
+		defeats: {},
+		bestiary: {}
 	};
 }
 
@@ -137,8 +182,111 @@ export interface AdventureDeps {
 	 * upgrade must snapshot it into SavedRun before it can change mid-run.
 	 */
 	getPhaseMultiplier?(): number;
-	/** Draws run seeds */
+	/**
+	 * Discipline's own factor (2^level, no Breakthrough), for Discipline's echo
+	 * (0018, draft §3). Absent means 1, so the echo does nothing.
+	 */
+	getDisciplineFactor?(): number;
+	/**
+	 * Gives back part of an entry cost (haggling, 0018). Absent: addCharacterExp.
+	 * Separate because a refund is the player's own EXP back, not EXP earned.
+	 */
+	refundCharacterExp?(amount: number): void;
+	/** Draws run seeds, and haggling's refund rolls ('refunds') */
 	rng: Rng;
+}
+
+/** Where an AP cell stands for the player (0018). */
+export type ApCellStatus =
+	/** Every level bought */
+	| 'maxed'
+	/** Its next level can be bought once the AP is there */
+	| 'open'
+	/** The cell above it has no level yet */
+	| 'locked'
+	/** The other side of the active/passive choice was taken this journey */
+	| 'excluded';
+
+/** One cell of the AP grid as a view shows it. */
+export interface ApCellView {
+	id: string;
+	name: string;
+	description: string;
+	column: ApColumn;
+	row: number;
+	level: number;
+	maxLevel: number;
+	/** AP for the next level; null once maxed */
+	nextCost: number | null;
+	status: ApCellStatus;
+	/** status is 'open' and the unspent AP covers nextCost */
+	affordable: boolean;
+}
+
+/** One permanent scaler (no level cap) as a view shows it. */
+export interface ApScalerView {
+	id: string;
+	name: string;
+	description: string;
+	/** The column whose completion opens it, or 'grid' */
+	opensWith: ApColumn | 'grid';
+	level: number;
+	nextCost: number;
+	open: boolean;
+	affordable: boolean;
+}
+
+/** A bestiary record's rank, which sets its tier thresholds (0007 §3). */
+export type BestiaryRank = 'regular' | 'elite' | 'boss' | 'roamingBoss';
+
+/** One bestiary record, in bestiary number order (0007 §1). */
+export interface BestiaryEntry {
+	/** `zone-1/enemy-2`, `zone-1/boss`, `zone-1/roaming-boss` */
+	key: string;
+	/** #001, #002… across zones: five regulars, the zone boss, then the roaming boss */
+	number: number;
+	zoneId: string;
+	zoneName: string;
+	/** `enemy-2`, `boss`, `roaming-boss` */
+	id: string;
+	/** The real name: a view shows it only once met (the bestiary hides unmet enemies) */
+	name: string;
+	rank: BestiaryRank;
+	met: boolean;
+	/** Its first defeat has been brought home safe: the story and bonus count */
+	unlocked: boolean;
+	read: boolean;
+	defeats: number;
+	/** Tiers reached (0 to thresholds.length); 0 until unlocked */
+	tier: number;
+	thresholds: readonly number[];
+	/** Defeats for the next tier, or null once every tier is reached */
+	nextThreshold: number | null;
+	/** The prose once unlocked, else null */
+	story: string | null;
+	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
+	bonus: number;
+}
+
+/** The roaming boss's structural id: a bestiary key, like `boss` (zones.yaml). */
+export const ROAMING_BOSS_ID = 'roaming-boss';
+
+/** What the owned AP upgrades and scalers add up to (0018, draft §2 "Stacking"). */
+interface ApEffects {
+	autoRetry: boolean;
+	entry: number;
+	refundChance: number;
+	refundShare: number;
+	phase: number;
+	statExp: number;
+	unlockCompletionsAdd: number;
+	favouredShareAdd: number;
+	practiceInRun: number;
+	holdRateAdd: number;
+	clickedPhaseFactor: number;
+	research: number;
+	skipRecoverOnRetry: boolean;
+	ap: number;
 }
 
 /** A run being played out: the saved part plus everything replayed from it. */
@@ -243,13 +391,42 @@ export class AdventureManager {
 	/** Win chance per area, kept while the player's combat block is unchanged */
 	private readonly winChances = new Map<string, { player: string; chance: number }>();
 
+	/** Every bestiary record in number order, with its rank and prose */
+	private readonly records: {
+		key: string;
+		zoneId: string;
+		zoneName: string;
+		id: string;
+		name: string;
+		rank: BestiaryRank;
+		story: string;
+	}[];
+
 	constructor(
 		private readonly world: ZonesConfig,
 		private readonly adventure: AdventureConfig,
-		private readonly deps: AdventureDeps
+		private readonly deps: AdventureDeps,
+		private readonly apConfig: ApUpgradesConfig = loadApUpgrades()
 	) {
 		this.areas = worldAreas(world);
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		this.records = world.zones.flatMap((zone) =>
+			[
+				...Object.entries(zone.enemies).map(([id, e]) => ({
+					id,
+					name: e.name,
+					story: e.story,
+					rank: 'regular' as BestiaryRank
+				})),
+				{ id: 'boss', name: zone.boss.name, story: zone.boss.story, rank: 'boss' as BestiaryRank },
+				{
+					id: ROAMING_BOSS_ID,
+					name: zone.roamingBoss.name,
+					story: zone.roamingBoss.story,
+					rank: 'roamingBoss' as BestiaryRank
+				}
+			].map((r) => ({ ...r, key: enemyKey(zone.id, r.id), zoneId: zone.id, zoneName: zone.name }))
+		);
 	}
 
 	getAreas(): readonly Area[] {
@@ -279,7 +456,7 @@ export class AdventureManager {
 		const area = this.byKey.get(key);
 		const index = area ? this.areas.indexOf(area) : -1;
 		if (!area || index <= 0) return null;
-		const wins = area.areaIndex === 0 ? 1 : this.world.rules.areaUnlockCompletions;
+		const wins = area.areaIndex === 0 ? 1 : this.getUnlockCompletions();
 		return { previous: this.areas[index - 1], wins };
 	}
 
@@ -337,10 +514,17 @@ export class AdventureManager {
 		return this.getCompletions(req.previous.key) >= req.wins;
 	}
 
-	/** Character EXP to set out for this area now (0006 §8b) */
+	/**
+	 * Character EXP to set out for this area now (0006 §8b, 0018): the area's
+	 * base × powerMultiplier^(level−1) × Discipline, grown by its victories this
+	 * journey, (1 + perVictory × wins)^exponent, then discounted by AP upgrades.
+	 */
 	getEntryCost(key: string): number {
 		const area = this.byKey.get(key);
-		return area ? area.entryCharExp * this.deps.getCharExpMultiplier() : Infinity;
+		if (!area) return Infinity;
+		const { perVictory, exponent } = this.world.rules.entryScaling;
+		const victories = (1 + perVictory * this.getCompletions(key)) ** exponent;
+		return area.entryCharExp * this.deps.getCharExpMultiplier() * victories * this.effects().entry;
 	}
 
 	canStart(key: string): boolean {
@@ -365,6 +549,9 @@ export class AdventureManager {
 			elapsedSeconds: 0,
 			player: combatantFromStats(this.deps.getStats(), this.adventure.combat)
 		};
+		// Snapshot only when an upgrade changes it, so an unchanged run saves as before
+		const phase = this.effects().phase;
+		if (phase !== 1) saved.phaseMultiplier = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
 		this.active = this.replay(area, saved);
 		this.noteMet(this.active);
 		return true;
@@ -425,6 +612,8 @@ export class AdventureManager {
 			left -= step;
 			this.noteMet(run);
 			this.settle(run);
+			// Long haul (0018): a won run that repeats goes straight on, with no recover
+			if (this.skipsRecover(run)) run.saved.elapsedSeconds = run.totalSeconds;
 			if (run.saved.elapsedSeconds < run.totalSeconds) return;
 			this.finish(run);
 		}
@@ -592,7 +781,7 @@ export class AdventureManager {
 		const clock = this.clockOf(run);
 		while (run.settled < run.fightEnds.length && run.fightEnds[run.settled] <= clock) {
 			if (run.result.fights[run.settled].winner === 'player') {
-				this.payKill(run.enemies[run.settled]);
+				this.payKill(run.area, run.enemies[run.settled]);
 			}
 			run.settled++;
 		}
@@ -607,10 +796,20 @@ export class AdventureManager {
 		}
 	}
 
-	private payKill(enemy: AreaEnemy): void {
-		const multiplier = this.deps.getStatExpMultiplier();
+	/**
+	 * A kill: counts the defeat for the bestiary (deaths included, 0007) and pays
+	 * its stat EXP, split by the area's favoured share (well rounded lowers it)
+	 * and scaled by Second Wind, the AP upgrades and the bestiary bonus.
+	 */
+	private payKill(area: Area, enemy: AreaEnemy): void {
+		const key = enemyKey(area.zoneId, enemy.id);
+		this.state.defeats[key] = (this.state.defeats[key] ?? 0) + 1;
+		const multiplier =
+			this.deps.getStatExpMultiplier() * this.effects().statExp * this.getBestiaryMultiplier();
+		const total = PHYSICAL_STATS.reduce((sum, s) => sum + (enemy.rewards.statExp[s] ?? 0), 0);
+		const split = splitStatExp(total, area.favouredStats, this.getFavouredShare());
 		for (const stat of PHYSICAL_STATS) {
-			const amount = enemy.rewards.statExp[stat] ?? 0;
+			const amount = split[stat] ?? 0;
 			if (amount > 0) this.deps.addStatExp(stat, amount * multiplier);
 		}
 	}
@@ -623,6 +822,7 @@ export class AdventureManager {
 		if (this.isStopped(run)) {
 			// Home safe: kills were paid as they fell; the chest, character EXP and AP stay behind
 			this.active = null;
+			this.unlockRecords();
 			this.deps.onStopped('stopped');
 			return;
 		}
@@ -649,9 +849,11 @@ export class AdventureManager {
 			ap += enemy.rewards.ap;
 		}
 		this.deps.addCharacterExp(charExp * this.deps.getCharExpMultiplier());
-		this.state.ap += ap;
+		this.haggle(run.saved.area);
+		this.earnAp(ap * this.getApMultiplier());
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
 		this.active = null;
+		this.unlockRecords();
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {
 			this.deps.onStopped('finished');
 			return;
@@ -666,7 +868,7 @@ export class AdventureManager {
 		const result = resolveRun(saved.player, enemies, rng, this.adventure);
 		const time = this.adventure.time;
 		const speeds = { player: saved.player.speed, enemyMean: area.meanEnemySpeed };
-		const multiplier = this.deps.getPhaseMultiplier?.() ?? 1;
+		const multiplier = saved.phaseMultiplier ?? this.deps.getPhaseMultiplier?.() ?? 1;
 		const prepare = prepareSeconds(speeds, time, multiplier);
 		let t = prepare;
 		const fightEnds = result.fights.map((fight) => {
@@ -712,6 +914,437 @@ export class AdventureManager {
 		run.totalSeconds = run.saved.stoppedAt! + run.recoverSeconds;
 	}
 
+	// -------------------------------------------------------------------------
+	// AP upgrades (design 0018, draft ap-upgrades-and-bestiary §2-§4)
+	// -------------------------------------------------------------------------
+
+	/** AP earned this journey, after the AP multipliers: the retreat's AP gate (0018) */
+	getJourneyAp(): number {
+		return this.state.journeyAp;
+	}
+
+	/** Whether the AP page is open: the first AP has been earned (kept through retreats) */
+	isApUnlocked(): boolean {
+		return this.state.apUnlocked;
+	}
+
+	/** Level of an AP cell or scaler this journey (0 if unknown) */
+	getApUpgradeLevel(id: string): number {
+		return this.state.apUpgrades[id] ?? 0;
+	}
+
+	/** Whether auto-retry is bought this journey (cell A1): the toggle shows only then (0018) */
+	hasAutoRetry(): boolean {
+		return this.effects().autoRetry;
+	}
+
+	/**
+	 * The side of the active/passive choice taken this journey: the exclusive
+	 * column with a level in its exclusive rows, or null before the choice.
+	 */
+	getExclusiveSide(): ApColumn | null {
+		const { rows, columns } = this.apConfig.grid.exclusive;
+		return (
+			columns.find((column) =>
+				Object.entries(this.apConfig.cells).some(
+					([id, cell]) =>
+						cell.column === column && rows.includes(cell.row) && this.getApUpgradeLevel(id) > 0
+				)
+			) ?? null
+		);
+	}
+
+	/** The grid's cells in column order, then top to bottom, with what a view needs */
+	getApGrid(): ApCellView[] {
+		const order = this.apConfig.grid.columns;
+		return Object.entries(this.apConfig.cells)
+			.sort(([, a], [, b]) => order.indexOf(a.column) - order.indexOf(b.column) || a.row - b.row)
+			.map(([id, cell]) => {
+				const level = this.getApUpgradeLevel(id);
+				const maxLevel = cell.costs.length;
+				const nextCost = level < maxLevel ? cell.costs[level] : null;
+				const status = this.cellStatus(id, cell);
+				return {
+					id,
+					name: cell.name,
+					description: cell.description,
+					column: cell.column,
+					row: cell.row,
+					level,
+					maxLevel,
+					nextCost,
+					status,
+					affordable: status === 'open' && nextCost !== null && this.state.ap >= nextCost
+				};
+			});
+	}
+
+	/** The permanent scalers, in YAML order */
+	getApScalers(): ApScalerView[] {
+		return Object.entries(this.apConfig.scalers).map(([id, scaler]) => {
+			const level = this.getApUpgradeLevel(id);
+			const nextCost = this.scalerCost(scaler, level);
+			const open = this.isScalerOpen(scaler);
+			return {
+				id,
+				name: scaler.name,
+				description: scaler.description,
+				opensWith: scaler.opensWith,
+				level,
+				nextCost,
+				open,
+				affordable: open && this.state.ap >= nextCost
+			};
+		});
+	}
+
+	/**
+	 * A column is complete when every cell in it that the active/passive choice
+	 * hasn't locked out is at its maximum; `grid` when every column is (0018).
+	 */
+	isColumnComplete(column: ApColumn | 'grid'): boolean {
+		if (column === 'grid') return this.apConfig.grid.columns.every((c) => this.isColumnComplete(c));
+		return Object.entries(this.apConfig.cells).every(
+			([id, cell]) =>
+				cell.column !== column ||
+				this.cellStatus(id, cell) === 'excluded' ||
+				this.getApUpgradeLevel(id) >= cell.costs.length
+		);
+	}
+
+	/** AP for the next level of a cell or scaler; null for an unknown or maxed cell */
+	getApUpgradeCost(id: string): number | null {
+		const cell = this.apConfig.cells[id];
+		if (cell) {
+			const level = this.getApUpgradeLevel(id);
+			return level < cell.costs.length ? cell.costs[level] : null;
+		}
+		const scaler = this.apConfig.scalers[id];
+		return scaler ? this.scalerCost(scaler, this.getApUpgradeLevel(id)) : null;
+	}
+
+	/** Whether the next level of a cell or scaler can be bought now */
+	canBuyApUpgrade(id: string): boolean {
+		const cost = this.getApUpgradeCost(id);
+		if (cost === null || this.state.ap < cost) return false;
+		const cell = this.apConfig.cells[id];
+		if (cell) return this.cellStatus(id, cell) === 'open';
+		return this.isScalerOpen(this.apConfig.scalers[id]);
+	}
+
+	/**
+	 * Buys the next level of a cell or scaler with unspent AP.
+	 * @returns false if it is unknown, maxed, not open yet or unaffordable
+	 */
+	buyApUpgrade(id: string): boolean {
+		if (!this.canBuyApUpgrade(id)) return false;
+		this.state.ap -= this.getApUpgradeCost(id)!;
+		this.state.apUpgrades[id] = this.getApUpgradeLevel(id) + 1;
+		return true;
+	}
+
+	/** Practice EXP multiplier while a run is going (elbow grease, in the zone) */
+	getPracticeInRunMultiplier(): number {
+		return this.effects().practiceInRun;
+	}
+
+	/** Research EXP multiplier (quiet study, deep study) */
+	getResearchMultiplier(): number {
+		return this.effects().research;
+	}
+
+	/** Extra hold clicks a second (steady hand) */
+	getHoldRateBonus(): number {
+		return this.effects().holdRateAdd;
+	}
+
+	/** Wins of an area that open the next one (shortcuts lowers it; at least 1) */
+	getUnlockCompletions(): number {
+		return Math.max(
+			1,
+			this.world.rules.areaUnlockCompletions + this.effects().unlockCompletionsAdd
+		);
+	}
+
+	/** The favoured stats' share of a kill's stat EXP (well rounded lowers it) */
+	getFavouredShare(): number {
+		return Math.min(
+			1,
+			Math.max(0, this.world.rules.favouredShare + this.effects().favouredShareAdd)
+		);
+	}
+
+	/** Adventure stat EXP multiplier from AP upgrades and Discipline's echo (not the bestiary) */
+	getApStatExpMultiplier(): number {
+		return this.effects().statExp;
+	}
+
+	/** Multiplier on AP as it is earned: bounty × the bestiary bonus */
+	getApMultiplier(): number {
+		return this.effects().ap * this.getBestiaryMultiplier();
+	}
+
+	/**
+	 * Quick march (0018): a Practice click while preparing or recovering skips
+	 * part of what is left of the phase (half, as priced). The run just plays
+	 * on, so the timeline and the save are unchanged.
+	 * @returns whether it skipped anything
+	 */
+	hurryPhase(): boolean {
+		const run = this.active;
+		const factor = this.effects().clickedPhaseFactor;
+		if (!run || factor >= 1) return false;
+		const elapsed = run.saved.elapsedSeconds;
+		const fightsEnd = this.isStopped(run)
+			? run.saved.stoppedAt!
+			: run.fightEnds[run.fightEnds.length - 1];
+		const left =
+			elapsed < run.prepareSeconds
+				? run.prepareSeconds - elapsed
+				: elapsed >= fightsEnd
+					? run.totalSeconds - elapsed
+					: 0;
+		if (left <= 0) return false;
+		this.advance(left * (1 - factor));
+		return true;
+	}
+
+	/**
+	 * The retreat (0018, 0012 §2): unspent AP, every AP purchase, journey AP and
+	 * each area's victories reset, and any run is dropped. The bestiary, met
+	 * enemies, deaths, gear and the AP page's unlock are kept.
+	 */
+	resetJourney(): void {
+		this.abandon();
+		this.state.ap = 0;
+		this.state.journeyAp = 0;
+		this.state.apUpgrades = {};
+		this.state.areaCompletions = {};
+		this.state.selectedArea = null;
+	}
+
+	private cellStatus(id: string, cell: ApCellConfig): ApCellStatus {
+		const level = this.getApUpgradeLevel(id);
+		if (level >= cell.costs.length) return 'maxed';
+		const { rows, columns } = this.apConfig.grid.exclusive;
+		const side = this.getExclusiveSide();
+		if (side && side !== cell.column && columns.includes(cell.column) && rows.includes(cell.row)) {
+			return 'excluded';
+		}
+		// The nearest cell above in the column (a column may skip a row) must have a level
+		let above: string | null = null;
+		let aboveRow = 0;
+		for (const [otherId, other] of Object.entries(this.apConfig.cells)) {
+			if (other.column === cell.column && other.row < cell.row && other.row > aboveRow) {
+				above = otherId;
+				aboveRow = other.row;
+			}
+		}
+		return above === null || this.getApUpgradeLevel(above) > 0 ? 'open' : 'locked';
+	}
+
+	private isScalerOpen(scaler: ApScalerConfig): boolean {
+		return this.isColumnComplete(scaler.opensWith);
+	}
+
+	/** The (n+1)-th level costs round(baseCost × costGrowth^n), so prices read as whole AP */
+	private scalerCost(scaler: ApScalerConfig, level: number): number {
+		return Math.round(scaler.baseCost * scaler.costGrowth ** level);
+	}
+
+	/**
+	 * Adds up the owned cells and scalers: a key ending in Add adds value × level,
+	 * one ending in Factor multiplies by value^level (ap-upgrades.yaml). Ids the
+	 * config doesn't know (a newer build's) are ignored.
+	 */
+	private effects(): ApEffects {
+		const add = (key: string) =>
+			this.sumEffect(
+				key,
+				(value, level) => value * level,
+				0,
+				(a, b) => a + b
+			);
+		const factor = (key: string) =>
+			this.sumEffect(
+				key,
+				(value, level) => value ** level,
+				1,
+				(a, b) => a * b
+			);
+		const owned = (key: string) =>
+			this.sumEffect(
+				key,
+				() => 1,
+				0,
+				(a, b) => a + b
+			) > 0;
+		let refundShare = 0;
+		let entryDivisor = 1;
+		let apFactor = 1;
+		let echo = 1;
+		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
+			if (this.getApUpgradeLevel(id) > 0 && cell.effect.refundShare !== undefined) {
+				refundShare = Math.max(refundShare, cell.effect.refundShare);
+			}
+		}
+		for (const [id, scaler] of Object.entries(this.apConfig.scalers)) {
+			const n = this.getApUpgradeLevel(id);
+			if (n === 0) continue;
+			const e = scaler.effect;
+			if (e.entryDivisorAdd !== undefined) entryDivisor *= 1 + e.entryDivisorAdd * n;
+			if (e.apAdd !== undefined) apFactor *= 1 + e.apAdd * n;
+			if (e.shareCap !== undefined && e.shareDecay !== undefined) {
+				const share = e.shareCap * (1 - e.shareDecay ** n);
+				echo *= (this.deps.getDisciplineFactor?.() ?? 1) ** share;
+			}
+		}
+		return {
+			autoRetry: owned('unlock'),
+			entry: factor('entryFactor') / entryDivisor,
+			refundChance: add('refundChanceAdd'),
+			refundShare,
+			phase: factor('phaseFactor'),
+			statExp: (1 + add('statExpAdd')) * factor('statExpFactor') * echo,
+			unlockCompletionsAdd: add('unlockCompletionsAdd'),
+			favouredShareAdd: add('favouredShareAdd'),
+			practiceInRun: (1 + add('practiceInRunAdd')) * factor('practiceInRunFactor'),
+			holdRateAdd: add('holdRateAdd'),
+			clickedPhaseFactor: factor('clickedPhaseFactor'),
+			research: (1 + add('researchAdd')) * factor('researchFactor'),
+			skipRecoverOnRetry: owned('skipRecoverOnRetry'),
+			ap: apFactor
+		};
+	}
+
+	/** Folds one effect key over the owned cells */
+	private sumEffect(
+		key: string,
+		term: (value: number, level: number) => number,
+		start: number,
+		fold: (a: number, b: number) => number
+	): number {
+		let total = start;
+		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
+			const level = this.getApUpgradeLevel(id);
+			const value = (cell.effect as Record<string, unknown>)[key];
+			if (level === 0 || value === undefined) continue;
+			total = fold(total, term(typeof value === 'number' ? value : 1, level));
+		}
+		return total;
+	}
+
+	/** Haggling (0018): a won run may refund part of its entry, rolled on its own stream */
+	private haggle(areaKey: string): void {
+		const { refundChance, refundShare } = this.effects();
+		if (refundChance <= 0 || refundShare <= 0) return;
+		if (this.deps.rng.next('refunds') >= refundChance) return;
+		// The entry as it stood when the run set out: its victories haven't changed yet
+		const refund = this.getEntryCost(areaKey) * refundShare;
+		(this.deps.refundCharacterExp ?? this.deps.addCharacterExp)(refund);
+	}
+
+	/** Long haul: a won run that will repeat skips its recover phase */
+	private skipsRecover(run: ActiveRun): boolean {
+		if (!run.result.won || this.isStopped(run)) return false;
+		if (run.saved.elapsedSeconds < run.fightEnds[run.fightEnds.length - 1]) return false;
+		if (!this.effects().skipRecoverOnRetry) return false;
+		return !this.deps.shouldRepeat || this.deps.shouldRepeat();
+	}
+
+	private earnAp(amount: number): void {
+		if (amount <= 0) return;
+		this.state.ap += amount;
+		this.state.journeyAp += amount;
+		this.state.apUnlocked = true;
+	}
+
+	// -------------------------------------------------------------------------
+	// Bestiary (design 0007, draft ap-upgrades-and-bestiary §6)
+	// -------------------------------------------------------------------------
+
+	/** Every record in bestiary number order; a view shows only the met ones (0007) */
+	getBestiary(): BestiaryEntry[] {
+		const { perRecordBonus, tierShares, thresholds } = this.adventure.bestiary;
+		return this.records.map((record, i) => {
+			const defeats = this.state.defeats[record.key] ?? 0;
+			const saved = this.state.bestiary[record.key];
+			const unlocked = saved !== undefined;
+			const list = thresholds[record.rank];
+			const tier = unlocked ? list.filter((n) => defeats >= n).length : 0;
+			return {
+				key: record.key,
+				number: i + 1,
+				zoneId: record.zoneId,
+				zoneName: record.zoneName,
+				id: record.id,
+				name: record.name,
+				rank: record.rank,
+				met: this.met.has(record.key),
+				unlocked,
+				read: saved?.read ?? false,
+				defeats,
+				tier,
+				thresholds: list,
+				nextThreshold: tier < list.length ? list[tier] : null,
+				story: unlocked ? record.story : null,
+				bonus: perRecordBonus * tierShares.slice(0, tier).reduce((a, b) => a + b, 0)
+			};
+		});
+	}
+
+	/** Whether the Bestiary tab is open: its first record has unlocked */
+	isBestiaryUnlocked(): boolean {
+		return Object.keys(this.state.bestiary).length > 0;
+	}
+
+	/** Unlocked records not opened yet, for the unread badge */
+	getUnreadBestiaryCount(): number {
+		return this.records.filter((r) => this.state.bestiary[r.key]?.read === false).length;
+	}
+
+	/** Marks an unlocked record as read; does nothing for a locked or unknown one */
+	markBestiaryRead(key: string): void {
+		const record = this.state.bestiary[key];
+		if (record) record.read = true;
+	}
+
+	/** Kills of an enemy, ever, deaths included (0007) */
+	getDefeats(key: string): number {
+		return this.state.defeats[key] ?? 0;
+	}
+
+	/**
+	 * The running bestiary bonus on adventure stat EXP and AP (0007, draft §6):
+	 * (1 + Σ perRecordBonus × the record's reached tier shares) ×
+	 * zoneCompleteFactor^(zones with every record at its last tier).
+	 */
+	getBestiaryMultiplier(): number {
+		const entries = this.getBestiary();
+		const sum = entries.reduce((total, e) => total + e.bonus, 0);
+		const complete = this.world.zones.filter((zone) =>
+			entries.filter((e) => e.zoneId === zone.id).every((e) => e.tier === e.thresholds.length)
+		).length;
+		return (1 + sum) * this.adventure.bestiary.zoneCompleteFactor ** complete;
+	}
+
+	/**
+	 * The safe return (a won or stopped run home, 0007): every enemy defeated
+	 * at least once whose record isn't unlocked yet unlocks now, so a first
+	 * defeat in a death run waits for the next safe return. A roaming boss
+	 * needs its zone boss's record first; records are in number order, so a
+	 * zone boss unlocking now counts.
+	 */
+	private unlockRecords(): void {
+		for (const record of this.records) {
+			if (this.state.bestiary[record.key] || !this.state.defeats[record.key]) continue;
+			if (record.rank === 'roamingBoss' && !this.state.bestiary[enemyKey(record.zoneId, 'boss')]) {
+				continue;
+			}
+			this.state.bestiary[record.key] = { read: false };
+		}
+	}
+
 	serialize(): AdventureState {
 		const run = this.active ? copyRun(this.active.saved) : this.unknownRun;
 		return {
@@ -722,7 +1355,12 @@ export class AdventureManager {
 			metEnemies: [...this.met],
 			deaths: this.state.deaths,
 			items: structuredClone(this.state.items),
-			loadout: { ...this.state.loadout }
+			loadout: { ...this.state.loadout },
+			journeyAp: this.state.journeyAp,
+			apUnlocked: this.state.apUnlocked,
+			apUpgrades: { ...this.state.apUpgrades },
+			defeats: { ...this.state.defeats },
+			bestiary: structuredClone(this.state.bestiary)
 		};
 	}
 
@@ -737,7 +1375,12 @@ export class AdventureManager {
 			ap: saved.ap,
 			deaths: saved.deaths,
 			items: structuredClone(saved.items),
-			loadout: { ...saved.loadout }
+			loadout: { ...saved.loadout },
+			journeyAp: saved.journeyAp,
+			apUnlocked: saved.apUnlocked,
+			apUpgrades: { ...saved.apUpgrades },
+			defeats: { ...saved.defeats },
+			bestiary: structuredClone(saved.bestiary)
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;
@@ -759,10 +1402,14 @@ export class AdventureManager {
 	}
 }
 
-/** A copy of a saved run, with `stoppedAt` left out unless the run was stopped (a 2.3 run round-trips unchanged). */
+/**
+ * A copy of a saved run, with `stoppedAt` left out unless the run was stopped
+ * and `phaseMultiplier` unless it was set (so a 2.3 run round-trips unchanged).
+ */
 function copyRun(saved: SavedRun): SavedRun {
-	const { stoppedAt, ...rest } = saved;
+	const { stoppedAt, phaseMultiplier, ...rest } = saved;
 	const run: SavedRun = { ...rest, player: { ...saved.player } };
 	if (stoppedAt !== undefined && stoppedAt !== null) run.stoppedAt = stoppedAt;
+	if (phaseMultiplier !== undefined) run.phaseMultiplier = phaseMultiplier;
 	return run;
 }

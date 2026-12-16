@@ -369,7 +369,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
 		gameState: ['journeyExp', 'adventure', 'seenUpgrades'],
-		story: ['ch2-max-level', 'ch2-second-wind', 'ch2-first-death'],
+		story: ['ch2-max-level', 'ch2-second-wind', 'ch2-first-death', 'ch2-journal-ap-bestiary'],
 		upgrades: ['second-wind']
 	};
 

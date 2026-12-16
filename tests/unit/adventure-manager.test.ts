@@ -12,6 +12,8 @@ import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory';
+import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
+import { grantAutoRetry } from '../helpers/adventure-fixtures';
 
 const adventure = loadAdventure();
 const world = loadZones();
@@ -146,10 +148,12 @@ describe('AdventureManager: runs (0006 §8a, §8b, §10)', () => {
 		expect(manager.getAp()).toBeGreaterThan(0);
 		// Each kill's stat EXP is its base × the multiplier; 12 kills of at least enemy-1
 		expect(totalStatExp(paid.statExp)).toBeGreaterThanOrEqual(12 * 400 * 2);
-		// The next run started at once, charged again
+		// The next run started at once, charged again, one victory dearer (0018)
 		expect(manager.isRunning()).toBe(true);
 		expect(manager.getRunStatus()!.elapsedSeconds).toBe(0);
-		expect(paid.spent).toBeCloseTo(2 * manager.getEntryCost(A1), 6);
+		const base = world.zones[0].areas[0].entryCharExp * 100;
+		const { perVictory } = world.rules.entryScaling;
+		expect(paid.spent).toBeCloseTo(base + base * (1 + perVictory), 6);
 	});
 
 	it('pays character EXP × the multiplier, and AP, in zone 1’s fixed ratio', () => {
@@ -293,7 +297,12 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			metEnemies: ['zone-1/enemy-1', 'zone-9/enemy-3'],
 			deaths: 2,
 			items: { 'zone-1/enemy-1/hand': { drops: 3, level: 7, itemExp: 12.5, future: 'x' } },
-			loadout: { weapon: 'zone-1/enemy-1/hand', 'future-slot': 'zone-9/enemy-1/armor' }
+			loadout: { weapon: 'zone-1/enemy-1/hand', 'future-slot': 'zone-9/enemy-1/armor' },
+			journeyAp: 50,
+			apUnlocked: true,
+			apUpgrades: { 'packed-lunch': 2, 'future-cell': 3 },
+			defeats: { 'zone-1/enemy-1': 12, 'zone-9/enemy-3': 4 },
+			bestiary: { 'zone-1/enemy-1': { read: true }, 'zone-9/enemy-3': { read: false, future: 1 } }
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);
@@ -424,7 +433,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 	it('plays runs on game ticks, capped so a long gap is not offline progress', () => {
 		vi.useFakeTimers();
 		const game = ready();
-		game.autoRetry = true; // this test follows repeated runs
+		grantAutoRetry(game); // this test follows repeated runs
 		game.startAdventure(A1);
 		game.updateIdleActions();
 		vi.advanceTimersByTime(10_000);
@@ -549,7 +558,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.adventure.isRunning()).toBe(false);
 		expect(game.adventure.getAp()).toBe(0);
 		const out = JSON.parse(game.exportSave());
-		expect(out.saveVersion).toBe('2.4');
+		expect(out.saveVersion).toBe(SAVE_VERSION);
 		expect(out.gameState.adventure).toEqual(emptyAdventureState());
 	});
 });

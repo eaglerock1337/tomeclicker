@@ -101,6 +101,15 @@ chapters:
           type: upgradeOwned
           upgradeId: second-wind
 
+      # PLACEHOLDER: the operator writes this entry (0018, 0007). One entry for
+      # both new pages: it fires when the AP page or the Bestiary opens. They
+      # open together on the first won run (its AP and its safe return); a first
+      # safe return from a stopped run opens the Bestiary alone, and it fires then.
+      - id: ch2-journal-ap-bestiary
+        text: 'TODO(operator): AP and bestiary unlock entry.'
+        trigger:
+          type: adventureRecordsOpen
+
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented
 

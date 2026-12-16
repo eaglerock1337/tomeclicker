@@ -30,14 +30,15 @@ One line per `SAVE_VERSION` bump. The snapshot test in
 `tests/unit/save-schema.test.ts` fails when the schema's field names change
 without a bump, so update it, the constant and this table together.
 
-| Version | Change                                                                                                                                                                                                                                                                                                                                                       | App release  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                | to 0.9.1     |
-| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations` | 0.10.0       |
-| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                            | 0.13.0       |
-| 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                            | next release |
-| 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                              | next release |
-| 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level       | next release |
+| Version | Change                                                                                                                                                                                                                                                                                                                                                                                                  | App release  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                                                           | to 0.9.1     |
+| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations`                                            | 0.10.0       |
+| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                                                                       | 0.13.0       |
+| 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                                                                       | next release |
+| 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                                                                         | next release |
+| 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level                                                  | next release |
+| 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP | next release |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -91,7 +92,7 @@ migration: old saves just lack it and it starts at its default. Leave
 `V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
 `tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
 files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `second-wind` and `ch2-second-wind`
-(2026-12-13); `ch2-first-death` (2026-12-15).
+(2026-12-13); `ch2-first-death` (2026-12-15); `ch2-journal-ap-bestiary` (2026-12-16).
 
 `gameState`, where every field has a schema default:
 
@@ -189,7 +190,7 @@ the same elapsed second of the new timeline, which can land in a different
 phase or fight than it did, and replays fights from its saved seed and player
 block as before.
 
-### Version 2.4 (current)
+### Version 2.4
 
 Additive: everything in 2.3, plus four fields inside `adventure` and one
 `gameState` field.
@@ -206,9 +207,27 @@ Loot in flight needs no field (0017): a run replays from its seed, so a
 reload re-rolls the same drops, and the first-kill guarantee is derived
 from `items`.
 
+### Version 2.5 (current)
+
+Additive: everything in 2.4, plus five fields inside `adventure` and one inside
+`adventure.run`. Unlike 2.1–2.4, some new fields are seeded from what an older
+save has, by a pure minor step, `v24ToV25Adventure` in `save-migrations.ts`,
+which `save-manager.ts` runs on any save older than 2.5 (and after a major
+migration). It only fills fields the save lacks, and it isn't recorded in
+`migrations` (minor steps never are).
+
+| Field                           | Meaning                                                                                        | Notes                                                                                                                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adventure.apUpgrades`          | `{ [id]: level }`: AP grid cells and scalers bought this journey (0018, `ap-upgrades.yaml`)    | Reset at retreat. Ids this build doesn't know round-trip and do nothing. A 2.4 save has none: auto-retry (cell A1) must be bought before the toggle shows again                                                                                |
+| `adventure.journeyAp`           | AP earned this journey, after the AP multipliers (bounty, the bestiary): the retreat's AP gate | Reset at retreat. Seeded with the save's unspent AP: nothing spent AP before 2.5 and nobody has retreated. Accepted gap: a 2.4 build playing a 2.5 save adds AP to `ap` but not here (rollback only)                                           |
+| `adventure.apUnlocked`          | The AP page is open (the first AP earned)                                                      | Kept through retreats. Seeded true when the save has AP                                                                                                                                                                                        |
+| `adventure.defeats`             | `{ [enemyKey]: kills }`, ever, deaths included (0007): the bestiary's tiers                    | Kept through retreats. Seeded with 1 per met enemy (operator, 2026-12-16): older saves didn't count kills, and met is nearly always beaten                                                                                                     |
+| `adventure.bestiary`            | `{ [enemyKey]: { read } }`: unlocked records and whether each has been opened                  | A record unlocks on the safe return (a won or stopped run) after its first defeat; a roaming boss needs its zone boss's record. Kept through retreats. Seeded unlocked and unread per met enemy. Unknown keys and per-record fields round-trip |
+| `adventure.run.phaseMultiplier` | The prepare/recover multiplier the run started with                                            | Written only when an AP upgrade (light pack) changes it, so a run without one saves as in 2.4. A replay uses it, so a purchase mid-run can't move the run's timeline                                                                           |
+
 Planned 2.x additions:
 
-- the rest of adventure: gear (items and loadout are saved from 2.4), the bestiary, focus runs (0005–0008)
+- the rest of adventure: gear (items and loadout are saved from 2.4), focus runs (0005–0008)
 - the backup-nudge flag (0010 §6)
 
 ## Ledger

@@ -6,6 +6,7 @@ import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory';
+import { grantAutoRetry } from '../helpers/adventure-fixtures';
 
 // Auto-retry (0006 §17): a won run repeats only while the preference is on
 const adventure = loadAdventure();
@@ -132,10 +133,38 @@ describe('Game: auto-retry', () => {
 		expect(game.idleSlotEmpty()).toBe(true);
 	});
 
-	it('repeats with auto-retry on', () => {
+	it('the preference does nothing until auto-retry is bought (0018 A1)', () => {
 		vi.useFakeTimers();
 		const game = ready();
 		game.autoRetry = true;
+		expect(game.adventure.hasAutoRetry()).toBe(false);
+		game.startAdventure(A1);
+		tickUntil(game, () => !game.adventure.isRunning());
+		expect(game.adventureStop).toBe('finished');
+		expect(game.adventure.getCompletions(A1)).toBe(1);
+	});
+
+	it('buying auto-retry for 10 AP lets the preference repeat runs', () => {
+		vi.useFakeTimers();
+		const game = ready();
+		game.autoRetry = true;
+		game.startAdventure(A1);
+		tickUntil(game, () => !game.adventure.isRunning());
+		expect(game.adventure.getAp()).toBeGreaterThanOrEqual(10);
+		const ap = game.adventure.getAp();
+		expect(game.buyApUpgrade('auto-retry')).toBe(true);
+		expect(game.adventure.getAp()).toBeCloseTo(ap - 10, 9);
+		expect(game.adventure.hasAutoRetry()).toBe(true);
+		game.startAdventure(A1);
+		tickUntil(game, () => game.adventure.getCompletions(A1) >= 3);
+		expect(game.adventure.isRunning()).toBe(true);
+		expect(game.adventureStop).toBeNull();
+	});
+
+	it('repeats with auto-retry on', () => {
+		vi.useFakeTimers();
+		const game = ready();
+		grantAutoRetry(game);
 		game.startAdventure(A1);
 		tickUntil(game, () => game.adventure.getCompletions(A1) >= 2);
 		expect(game.adventure.getCompletions(A1)).toBeGreaterThanOrEqual(2);

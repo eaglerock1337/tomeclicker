@@ -61,6 +61,7 @@ import type { MenuView } from './types';
 import { mathRandomRng, type Rng } from './utils/rng';
 import {
 	GAME_TICK_RATE,
+	HOLD_CLICK_INTERVAL_MS,
 	PLAY_TIME_TICK_CAP_MS,
 	BASE_CRIT_DAMAGE,
 	HEADER_UNLOCK_THRESHOLD,
@@ -296,8 +297,13 @@ export class Game {
 			getCharExpMultiplier: () =>
 				calculateLevelPowerMultiplier(this.level) * this.getDisciplineMultiplier(),
 			getStatExpMultiplier: () => calculateStatGainBoost(this.upgrades),
+			getDisciplineFactor: () => this.getDisciplineFactor(),
+			refundCharacterExp: (amount) => {
+				this.exp += amount;
+			},
 			onStopped: (reason) => this.onAdventureStopped(reason),
-			shouldRepeat: () => this.autoRetry,
+			// The preference counts only while auto-retry is bought this journey (0018 A1)
+			shouldRepeat: () => this.autoRetry && this.adventureManager.hasAutoRetry(),
 			rng: { next: (stream) => this.rng.next(stream) }
 		});
 
@@ -364,11 +370,64 @@ export class Game {
 		if (last === null || !this.adventureManager.isRunning()) return;
 		const ms = Math.min(Math.max(now - last, 0), this.adventureMaxTickMs);
 		this.adventureStatLevelUp = false;
+		const recordsWereOpen = this.areAdventureRecordsOpen();
 		this.adventureManager.advance(ms / 1000);
-		if (this.adventureStatLevelUp) {
+		// The AP page and Bestiary opening has a journal entry (ch2-journal-ap-bestiary)
+		if (this.adventureStatLevelUp || recordsWereOpen !== this.areAdventureRecordsOpen()) {
 			this.recalculateClickMultiplier();
 			this.storyManager.checkForNewUnlocks();
 		}
+	}
+
+	/**
+	 * Whether the AP upgrades page shows: the first AP has been earned, and it
+	 * stays open through retreats (0018)
+	 */
+	showApUpgrades(): boolean {
+		return this.adventureManager.isApUnlocked();
+	}
+
+	/** Whether the Bestiary tab shows: its first record has unlocked (0007) */
+	showBestiary(): boolean {
+		return this.adventureManager.isBestiaryUnlocked();
+	}
+
+	/**
+	 * Either page is open: what the shared journal entry waits for. They open
+	 * together on a first won run; a first safe return from a stopped run opens
+	 * the Bestiary before any AP, and the entry fires then.
+	 */
+	areAdventureRecordsOpen(): boolean {
+		return this.showApUpgrades() || this.showBestiary();
+	}
+
+	/**
+	 * Buys the next level of an AP cell or scaler (0018). See
+	 * AdventureManager.buyApUpgrade.
+	 * @returns false if it can't be bought now
+	 */
+	buyApUpgrade(id: string): boolean {
+		// Effects are read when they pay (a kill, a click, a Research completion), so nothing to recalculate
+		return this.adventureManager.buyApUpgrade(id);
+	}
+
+	/** Marks a bestiary record read (the unread badge) */
+	markBestiaryRead(key: string): void {
+		this.adventureManager.markBestiaryRead(key);
+	}
+
+	/**
+	 * Milliseconds between hold clicks on Practice: the base rate plus steady
+	 * hand's clicks a second (0018 C2). The hold clicker reads it.
+	 */
+	getHoldClickIntervalMs(): number {
+		return 1000 / (1000 / HOLD_CLICK_INTERVAL_MS + this.adventureManager.getHoldRateBonus());
+	}
+
+	/** Discipline's own factor, effectValue^level, without Breakthrough (Discipline's echo, 0018) */
+	getDisciplineFactor(): number {
+		const discipline = this.upgrades['discipline'];
+		return discipline ? discipline.effectValue ** discipline.currentLevel : 1;
 	}
 
 	/**
@@ -508,7 +567,8 @@ export class Game {
 			areAllStatsUnlocked: () => this.areAllStatsUnlocked(),
 			isAdventureModeUnlocked: () => this.adventureModeUnlocked,
 			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted,
-			getAdventureDeaths: () => this.adventureManager.getDeaths()
+			getAdventureDeaths: () => this.adventureManager.getDeaths(),
+			areAdventureRecordsOpen: () => this.areAdventureRecordsOpen()
 		};
 	}
 
@@ -710,7 +770,9 @@ export class Game {
 	 * @returns Multiplier for ruminate EXP (higher is more EXP)
 	 */
 	getRuminateMultiplierPercent(): number {
-		return calculateRuminateMultiplierPercent(this.upgrades);
+		// AP upgrades (quiet study, deep study) multiply across sources (0018)
+		const ap = this.adventureManager?.getResearchMultiplier() ?? 1;
+		return calculateRuminateMultiplierPercent(this.upgrades) * ap;
 	}
 
 	/**
@@ -1315,6 +1377,8 @@ export class Game {
 		const isCrit = this.rng.next('crit') < this.critChance;
 		if (isCrit) value *= 1 + this.critDamage;
 		this.addClickExp(value);
+		// Quick march (0018 C4): a click while preparing or recovering hurries it
+		this.adventureManager.hurryPhase();
 		return { value, isCrit };
 	}
 
@@ -1484,7 +1548,10 @@ export class Game {
 	 * @returns Current click multiplier value
 	 */
 	getClickValue(): number {
-		return this.clickMultiplier;
+		// Elbow grease and in the zone (0018): Practice pays more while a run is going
+		return this.adventureManager.isRunning()
+			? this.clickMultiplier * this.adventureManager.getPracticeInRunMultiplier()
+			: this.clickMultiplier;
 	}
 
 	/**
@@ -1622,6 +1689,11 @@ export class Game {
 			deaths,
 			items,
 			loadout,
+			journeyAp,
+			apUnlocked,
+			apUpgrades,
+			defeats,
+			bestiary,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -1635,7 +1707,12 @@ export class Game {
 			metEnemies,
 			deaths,
 			items,
-			loadout
+			loadout,
+			journeyAp,
+			apUnlocked,
+			apUpgrades,
+			defeats,
+			bestiary
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as
