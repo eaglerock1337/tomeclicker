@@ -85,8 +85,26 @@ quests. Records unlock in tiers by defeat count:
   - **No 1 / 10 / 100 text tiers** (operator, 2026-12-16): the prose is
     the record's text. Defeat counts become bonus tiers instead, sized
     by gamey-boi. This replaces the reveal table above.
-  - How players read it on mobile and desktop is open (a details pane
-    like the upgrades page is one idea).
+  - **Layout** (operator, 2026-12-16): like a carousel, with a dropdown
+    to jump to an entry; the look can change later. **Unmet enemies are
+    hidden entirely**, so the numbering skips, for now.
+  - **Reading the prose** (operator, 2026-12-16): a sheet on mobile;
+    on desktop, the details pane on the right, as on the upgrades page.
+  - **Icon: a paw print.**
+  - **The running bonus shows at the top of the page**, so it reads as
+    collect them all: the more enemies collected and mastered, the more
+    the player gets.
+  - **Roaming boss tiers at 1 / 3 / 10** for now, and **its record pays
+    as much as any boss's** (operator, 2026-12-16): focus runs (0006 §10)
+    will let the player farm it eventually.
+  - **Read state is saved** (operator, 2026-12-16): a new field in the
+    bestiary's save change, for the unread badge.
+  - **Placeholders don't block a release** for now (operator,
+    2026-12-16).
+- **The bonus multiplies what gamey-boi recommends** (operator,
+  2026-12-16): adventure stat EXP and AP
+  ([../drafts/ap-upgrades-and-bestiary.md](../drafts/ap-upgrades-and-bestiary.md)
+  §6), replacing the earlier "combat, drops, AP" scope.
 - **Voice**: the operator's snark notes. Story-boi drafted three snark
   registers (dry, wry, long-form) for him to calibrate against.
 - **Data**: entries live in YAML next to their zone (hard rule 3).
