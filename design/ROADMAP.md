@@ -165,6 +165,10 @@ Next:
     first-death trigger; scaling round 6 and the operator's answers
     (0006 §16): no AP slice in v1, so v1 playtests zone 1 only; flat
     gear stats with NGU-style special properties
+  - Layout round 3 (operator, 2026-12-16, 0006 §17): an upgrades-style
+    layout with the fight and log on the left, zones as collapsible
+    headers listing only open zones, the blow-by-blow in the log under
+    a kill summary. Waiting on the operator's mockups
   - Next: gamey-boi resizes gear for flat stats and properties, and
     the entry (what scales it is open), then gear in zone 1
     ([0017](decisions/0017-gear-v1.md)); then playtest and polish

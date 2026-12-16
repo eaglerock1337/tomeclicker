@@ -848,6 +848,31 @@ Answers to [design/drafts/adventure-scaling-round-6.md](../drafts/adventure-scal
   defense per blow or per fight would make fights more varied, but it
   makes win chances harder to predict. Revisit later.
 
+### 17. Adventure layout, round 3 (operator, 2026-12-16)
+
+Notes ahead of the operator's mockups, which will settle the details.
+This replaces §14's layout and carousels, and §16's pane order.
+
+- **Laid out like the upgrades page, mirrored.** Wide screens have two
+  panes: the fight and its details docked on the **left**, and the
+  list of places to fight on the right. Narrow screens stack them as
+  the upgrades page does.
+- **Order, top to bottom on narrow screens**:
+  1. the fight: the enemy being fought, and the zone and area the run
+     is in;
+  2. the fight log, a panel to expand;
+  3. the list of zones and areas.
+- **The fight pane stays clean.** The blow-by-blow moves into the
+  details (the fight log), under a summary of the kills (whether per
+  run or overall is for the mockups). The main pane no longer carries
+  it.
+- **Zones are collapsible headers**, like the upgrade categories: a
+  header such as "New York" that expands and collapses, with its areas
+  listed under it. The carousels go.
+- **Only open zones are listed.** The list starts with zone 1 and
+  grows as zones open; no "???" preview of a zone that isn't open yet
+  (replaces §14's "???"). Enemy names stay hidden until met (§14).
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
