@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Practice from '#lib/views/practice.svelte';
 	import Upgrades from '#lib/views/upgrades.svelte';
+	import ApUpgrades from '#lib/views/ap-upgrades.svelte';
+	import Bestiary from '#lib/views/bestiary.svelte';
 	import Library from '#lib/views/library.svelte';
 	import Stats from '#lib/views/stats.svelte';
 	import Meditation from '#lib/views/meditation.svelte';
@@ -33,6 +35,10 @@
 			<Practice bind:config bind:game />
 		{:else if game && game.menu === 'upgrades'}
 			<Upgrades bind:config bind:game />
+		{:else if game && game.menu === 'ap-upgrades'}
+			<ApUpgrades bind:config bind:game />
+		{:else if game && game.menu === 'bestiary'}
+			<Bestiary bind:game />
 		{:else if game && game.menu === 'library'}
 			<Library bind:game />
 		{:else if game && game.menu === 'stats'}

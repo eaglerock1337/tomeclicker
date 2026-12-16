@@ -105,3 +105,23 @@ describe('hold clicker', () => {
 		expect(k.preventDefault).not.toHaveBeenCalled();
 	});
 });
+
+describe('hold clicker interval from a function', () => {
+	beforeEach(() => vi.useFakeTimers());
+	afterEach(() => vi.useRealTimers());
+
+	it('reads the interval at each press, so a faster steady hand applies', () => {
+		let interval = 200;
+		let clicks = 0;
+		const hold = createHoldClicker({ onClick: () => clicks++, intervalMs: () => interval });
+		hold.start();
+		vi.advanceTimersByTime(1000);
+		hold.stop();
+		expect(clicks).toBe(5);
+		interval = 100;
+		hold.start();
+		vi.advanceTimersByTime(1000);
+		hold.stop();
+		expect(clicks).toBe(15);
+	});
+});
