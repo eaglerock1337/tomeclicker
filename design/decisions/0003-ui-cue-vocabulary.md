@@ -219,6 +219,15 @@ needed.
   that page, since the state is still true. Only the next-goal ring turns
   off there ("go here" is done). The underline stays the only current-page
   marker; a neutral background tint is an option if it proves unclear.
+- **An empty idle slot is orange** (operator, 2026-12-16): when the idle
+  slot holds nothing (no Library action, no adventure run) and something
+  could start, every page that can fill it (the Library, and Adventure once
+  unlocked) shows `--red`, which leans orange. This makes the Library's
+  unlock noticeable, and it replaces the yellow Adventure icon after a
+  death (the slot is empty then too). It amends the table above: red was
+  "never a navigation cue"; an idle slot doing nothing is now the one
+  exception. It ranks above green on the same icon, and in off-screen
+  chevrons it ranks with yellow, just below it.
 - **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is
   scrolled out of view, a chevron in that cue's colour appears on the edge it
   is hidden past; tapping it scrolls the button into view. With several, the

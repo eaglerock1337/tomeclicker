@@ -96,13 +96,17 @@ describe('Adventure view', () => {
 		expect(container.querySelector('.area-card')).not.toBeNull();
 	});
 
-	it('marks the running area and offers restart', async () => {
+	it('marks the running area; every start button is greyed while a run goes', async () => {
 		const game = readyGame();
 		const { container } = render(AdventureHarness, { props: { game } });
 		await fireEvent.click(container.querySelector<HTMLButtonElement>('.start-button')!);
 		const tile = container.querySelector('.area-card')!;
 		expect(tile.querySelector('.tag.now')).not.toBeNull();
-		expect(tile.querySelector('.start-button')!.textContent!.trim()).toBe('restart');
+		expect(tile.querySelector('.start-button')!.textContent!.trim()).toBe('running');
+		// No restart: start buttons stay disabled for the whole run (0006 §17)
+		for (const b of container.querySelectorAll<HTMLButtonElement>('.start-button')) {
+			expect(b.disabled).toBe(true);
+		}
 		// The run pane names the zone and area
 		const run = container.querySelector('.run')!;
 		expect(run.textContent).toContain(game.adventure.getZones()[0].name);
@@ -206,8 +210,19 @@ describe('Adventure view', () => {
 			game.adventure.advance(0.5);
 		}
 		const { container } = render(AdventureHarness, { props: { game } });
-		expect(container.querySelector('.run')!.textContent).toContain('keeps what you earned');
-		await fireEvent.click(container.querySelector<HTMLButtonElement>('.stop-button')!);
+		const stopButton = container.querySelector<HTMLButtonElement>('.stop-button')!;
+		expect(stopButton.textContent!.trim()).toBe('return home');
+		await fireEvent.click(stopButton);
+		// Asks first: nothing stops until confirmed
+		const dialog = document.querySelector('[role="alertdialog"]')!;
+		expect(dialog.getAttribute('aria-modal')).toBe('true');
+		expect(dialog.textContent).toContain('return home?');
+		expect(dialog.textContent).toContain(
+			"you keep what you've earned so far, but lose your progress in this area."
+		);
+		expect(game.adventure.getRunStatus()!.returning).toBeFalsy();
+		await fireEvent.click(document.querySelector<HTMLButtonElement>('.confirm-yes')!);
+		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
 		const run = container.querySelector('.run')!;
 		expect(run.querySelector('.run-line.phase')!.textContent).toBe('returning');
 		expect(run.querySelector('.bar.travel')!.getAttribute('aria-valuenow')).toBe('100');
@@ -222,5 +237,36 @@ describe('Adventure view', () => {
 		const note = container.querySelector('.stop-note')!;
 		expect(note.classList.contains('death')).toBe(false);
 		expect(note.textContent).toContain('you made it home.');
+	});
+
+	function midFight() {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase !== 'fight'; i++) {
+			game.adventure.advance(0.5);
+		}
+		return game;
+	}
+
+	it('"keep going" closes the dialog without stopping, and focus returns to the button', async () => {
+		const game = midFight();
+		const { container } = render(AdventureHarness, { props: { game } });
+		const stopButton = container.querySelector<HTMLButtonElement>('.stop-button')!;
+		await fireEvent.click(stopButton);
+		expect(document.activeElement).toBe(document.querySelector('.confirm-no'));
+		await fireEvent.click(document.querySelector<HTMLButtonElement>('.confirm-no')!);
+		await Promise.resolve();
+		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+		expect(game.adventure.getRunStatus()!.returning).toBeFalsy();
+		expect(document.activeElement).toBe(stopButton);
+	});
+
+	it('Escape closes the dialog without stopping', async () => {
+		const game = midFight();
+		const { container } = render(AdventureHarness, { props: { game } });
+		await fireEvent.click(container.querySelector<HTMLButtonElement>('.stop-button')!);
+		await fireEvent.keyDown(document.querySelector('[role="alertdialog"]')!, { key: 'Escape' });
+		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+		expect(game.adventure.getRunStatus()!.returning).toBeFalsy();
 	});
 });

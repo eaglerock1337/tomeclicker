@@ -82,8 +82,12 @@
 			!game.adventureModeUnlocked
 	);
 
-	// A run going is calm, no colour; a death leaves the idle slot empty: yellow (0003)
+	// A run going is calm, no colour (0003)
 	const adventureNav = $derived(game.adventureNavState());
+
+	// Nothing running and something could start: orange on the pages that can fill the slot
+	const idleSlotEmpty = $derived(game.idleSlotEmpty());
+	const adventureIdle = $derived(game.adventureModeUnlocked && idleSlotEmpty);
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
@@ -132,10 +136,17 @@
 	// from the primitives above, so this only recomputes when a cue really changes.
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: hasAvailableUpgrades ? 'green' : undefined,
-		library: hasBlockedStudying ? 'yellow' : nudgeStatTraining ? 'green' : undefined,
-		adventure:
-			isAdventureWaitingOnName || adventureNav === 'stalled'
-				? 'yellow'
+		library: hasBlockedStudying
+			? 'yellow'
+			: idleSlotEmpty
+				? 'red'
+				: nudgeStatTraining
+					? 'green'
+					: undefined,
+		adventure: isAdventureWaitingOnName
+			? 'yellow'
+			: adventureIdle
+				? 'red'
 				: isAdventureReadyToProgress
 					? 'green'
 					: nextGoal === 'adventure' && currentMenu !== 'adventure'
@@ -262,10 +273,15 @@
 						aria-current={game.menu === 'library' ? 'page' : undefined}
 						onclick={() => goTo('library')}
 					>
-						<p class:green={nudgeStatTraining}>
+						<p
+							class:red={idleSlotEmpty && !hasBlockedStudying}
+							class:green={nudgeStatTraining && !idleSlotEmpty}
+						>
 							<Library size={24} />
 							{#if hasBlockedStudying}
 								<span class="notification-badge">!</span>
+							{:else if idleSlotEmpty}
+								<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
 							{/if}
 						</p>
 					</button>
@@ -291,12 +307,17 @@
 						onclick={() => goTo('adventure')}
 					>
 						<p
-							class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName}
-							class:yellow={isAdventureWaitingOnName || adventureNav === 'stalled'}
+							class:green={isAdventureReadyToProgress &&
+								!isAdventureWaitingOnName &&
+								!adventureIdle}
+							class:red={adventureIdle && !isAdventureWaitingOnName}
+							class:yellow={isAdventureWaitingOnName}
 						>
 							<Compass size={24} />
 							{#if adventureNav === 'running'}
 								<span class="run-dot" aria-label="adventure run in progress"></span>
+							{:else if adventureIdle && !isAdventureWaitingOnName}
+								<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
 							{/if}
 						</p>
 					</button>
@@ -571,6 +592,26 @@
 		font-weight: 700;
 	}
 
+	/* --red leans orange: the idle slot is empty (0003) */
+	.red {
+		color: var(--red);
+		font-weight: 700;
+	}
+
+	/* Hollow ring = an empty slot; the filled run-dot is its counterpart. Shape beside
+	   colour (0003 rule 5). */
+	.idle-ring {
+		position: absolute;
+		top: -4px;
+		right: -4px;
+		width: 10px;
+		height: 10px;
+		box-sizing: border-box;
+		background-color: var(--bg);
+		border: 2px solid var(--red);
+		border-radius: 50%;
+	}
+
 	.notification-badge {
 		position: absolute;
 		top: -6px;
@@ -648,6 +689,10 @@
 
 	.edge-cue.yellow {
 		--cue-color: var(--yellow);
+	}
+
+	.edge-cue.red {
+		--cue-color: var(--red);
 	}
 
 	.edge-cue.green {

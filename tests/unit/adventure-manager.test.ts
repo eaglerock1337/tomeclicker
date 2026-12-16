@@ -476,10 +476,33 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 			vi.advanceTimersByTime(60_000);
 			game.updateIdleActions();
 		}
-		expect(game.adventureNavState()).toBe('stalled');
-		// A Library action takes the slot: nothing is stalled
+		// The slot is empty now: the orange idle cue, not a nav state of its own
+		expect(game.adventureNavState()).toBeNull();
+		expect(game.idleSlotEmpty()).toBe(true);
+		// A Library action takes the slot
 		game.startIdleAction('studying', 'study-research');
 		expect(game.adventureNavState()).toBeNull();
+		expect(game.idleSlotEmpty()).toBe(false);
+	});
+
+	it('idleSlotEmpty: true at a fresh Library unlock, false while studying or on a run', () => {
+		vi.useFakeTimers();
+		const fresh = new GameBuilder().withLevel(2).withExp(1e15).build();
+		expect(fresh.showTraining()).toBe(true);
+		expect(fresh.idleSlotEmpty()).toBe(true);
+		fresh.startIdleAction('studying', 'study-research');
+		expect(fresh.idleSlotEmpty()).toBe(false);
+
+		const game = ready(5);
+		expect(game.idleSlotEmpty()).toBe(true);
+		game.startAdventure(A1);
+		expect(game.idleSlotEmpty()).toBe(false);
+	});
+
+	it('idleSlotEmpty: false before the Library is shown', () => {
+		const game = new GameBuilder().withLevel(1).build();
+		expect(game.showTraining()).toBe(false);
+		expect(game.idleSlotEmpty()).toBe(false);
 	});
 
 	it('saves a run in progress and resumes it after a reload', () => {
