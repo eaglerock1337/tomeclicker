@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
+	import type { Config } from '#lib/config.ts';
+	import Switch from '#lib/components/Switch.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatCompact, formatCondensed, formatPercent } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
@@ -9,9 +11,12 @@
 
 	interface Props {
 		game: Game;
+		config: Config;
 	}
 
-	let { game = $bindable() }: Props = $props();
+	// Bindable: the legacy parent passes `bind:config`, and the handler re-signals it
+	// (`config = config`) so the root persists it and re-renders (0011 §4).
+	let { game = $bindable(), config = $bindable() }: Props = $props();
 
 	trackNarrowScreen();
 
@@ -73,6 +78,14 @@
 
 	function start(key: string) {
 		if (game.startAdventure(key)) game = game;
+	}
+
+	// The Game reads its own copy (it isn't saved); the root also syncs it from the config,
+	// but setting it here makes the toggle take effect before the next render.
+	function setAutoRetry(value: boolean) {
+		config.autoRetry = value;
+		config = config; // Force Svelte reactivity (page persists it)
+		game.autoRetry = value;
 	}
 
 	function stopRun() {
@@ -294,6 +307,8 @@
 						<p class="stop-note" class:death={stop === 'death'} role="status">
 							{#if stop === 'death'}
 								the run ended in a death. nothing is running now, so pick an area to go again.
+							{:else if stop === 'finished'}
+								the run is done and auto-retry is off. pick an area to go again.
 							{:else if stop === 'stopped'}
 								you made it home. the chest stayed behind, so pick an area to go again.
 							{:else}
@@ -430,6 +445,10 @@
 			</div>
 
 			<section class="zones" aria-label="zones">
+				<div class="auto-retry">
+					<Switch checked={config.autoRetry} label="auto-retry" onchange={setAutoRetry} />
+					<p class="hint">repeat the area after a won run.</p>
+				</div>
 				{#each openZones as zone (zone.id)}
 					{@const expanded = isCategoryExpanded(collapsedZones, zone.id)}
 					<div class="zone-section">
@@ -733,6 +752,10 @@
 		flex-direction: column;
 		gap: 1rem;
 		min-width: 0;
+	}
+
+	.auto-retry {
+		padding: 0 0.25rem;
 	}
 
 	.zone-section {

@@ -36,6 +36,8 @@ export class Config {
 	public theme: ThemeName;
 	/** Upgrades page: tap an affordable card to buy it at once. UI preference, not game state. */
 	public tapToBuy: boolean = false;
+	/** Adventure page: repeat the area after a won run. UI preference, not game state. */
+	public autoRetry: boolean = false;
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
@@ -61,6 +63,7 @@ export class Config {
 		this.theme = fresh.theme;
 		this.displayMode = fresh.displayMode;
 		this.tapToBuy = fresh.tapToBuy;
+		this.autoRetry = fresh.autoRetry;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
 		this.hints = fresh.hints;
@@ -163,6 +166,7 @@ export class Config {
 				theme: this.theme,
 				displayMode: this.displayMode,
 				tapToBuy: this.tapToBuy,
+				autoRetry: this.autoRetry,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
 				hints: this.hints
@@ -192,6 +196,9 @@ export class Config {
 				// Configs stored before this field existed keep the default
 				if (typeof configData.tapToBuy === 'boolean') {
 					this.tapToBuy = configData.tapToBuy;
+				}
+				if (typeof configData.autoRetry === 'boolean') {
+					this.autoRetry = configData.autoRetry;
 				}
 				if (typeof configData.showOwned === 'boolean') {
 					this.showOwned = configData.showOwned;

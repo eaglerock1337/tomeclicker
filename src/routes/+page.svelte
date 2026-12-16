@@ -226,6 +226,12 @@
 		setNumberNotation(config.numberNotation);
 	}
 
+	// The Game reads auto-retry from its own field (it isn't saved); keep it in step with the
+	// config, and set it on a fresh Game too. Guarded: `game = game` fires this every tick.
+	$: if (game && config && game.autoRetry !== config.autoRetry) {
+		game.autoRetry = config.autoRetry;
+	}
+
 	// Color theme - reactive to config changes
 	$: theme = config ? config.getTheme() : '';
 
@@ -236,6 +242,7 @@
 		config.theme;
 		config.displayMode;
 		config.tapToBuy;
+		config.autoRetry;
 		config.showOwned;
 		config.numberNotation;
 		/* eslint-enable @typescript-eslint/no-unused-expressions */

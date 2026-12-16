@@ -388,6 +388,7 @@ describe('Game: stop-and-return and the first death', () => {
 	it('an unaffordable entry still hands the idle slot back to Research', () => {
 		vi.useFakeTimers();
 		const game = ready(60);
+		game.autoRetry = true; // the repeat is what turns out unaffordable
 		game.startAdventure(A1);
 		tickUntil(game, () => game.adventure.getRunStatus()?.phase === 'recover');
 		// Spend everything before the win pays out: the payout can't cover a repeat

@@ -104,8 +104,11 @@ export function enemyKey(zoneId: string, enemyId: string): string {
 /** What a view shows for an enemy not met yet. */
 export const UNMET_ENEMY_NAME = '???';
 
-/** Why runs stopped repeating: a death, an unaffordable entry, or the player stopped and got home. */
-export type AdventureStopReason = 'death' | 'unaffordable' | 'stopped';
+/**
+ * Why runs stopped repeating: a death, an unaffordable entry, the player stopped
+ * and got home, or a won run finished with auto-retry off.
+ */
+export type AdventureStopReason = 'death' | 'unaffordable' | 'stopped' | 'finished';
 
 export interface AdventureDeps {
 	getStats(): PhysicalStats;
@@ -121,6 +124,12 @@ export interface AdventureDeps {
 	getStatExpMultiplier(): number;
 	/** Called when runs stop repeating, so the Game can hand the idle slot on */
 	onStopped(reason: AdventureStopReason): void;
+	/**
+	 * Whether a won run starts again (the auto-retry preference, 0006 §17).
+	 * Absent means repeat, which keeps the sim and older callers on the
+	 * always-repeat behaviour.
+	 */
+	shouldRepeat?(): boolean;
 	/**
 	 * Scales the prepare and recover phases (0006 §14): the seam for the later
 	 * upgrade that shortens or removes them. Defaults to 1; 0 removes them.
@@ -404,7 +413,8 @@ export class AdventureManager {
 	/**
 	 * Plays `seconds` of game time. A finished run pays out and the next one
 	 * starts in the same area, carrying the leftover time; a death ends the
-	 * run at once (no recover phase), and an unaffordable entry stops the repeats.
+	 * run at once (no recover phase), an unaffordable entry stops the repeats, and
+	 * with repeating off the run that just paid is the last.
 	 */
 	advance(seconds: number): void {
 		let left = Math.max(0, seconds);
@@ -627,7 +637,10 @@ export class AdventureManager {
 		this.deps.onStopped('death');
 	}
 
-	/** Pays a won run and starts the next one, or stops if it can't be afforded. */
+	/**
+	 * Pays a won run, then starts the next one if repeating is on: stops as
+	 * 'unaffordable' if it can't be paid for, or as 'finished' if repeating is off.
+	 */
 	private complete(run: ActiveRun): void {
 		let charExp = 0;
 		let ap = 0;
@@ -639,6 +652,10 @@ export class AdventureManager {
 		this.state.ap += ap;
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
 		this.active = null;
+		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {
+			this.deps.onStopped('finished');
+			return;
+		}
 		if (!this.start(run.saved.area)) this.deps.onStopped('unaffordable');
 	}
 

@@ -40,7 +40,7 @@
 		{:else if game && game.menu === 'meditation'}
 			<Meditation bind:game />
 		{:else if game && game.menu === 'adventure'}
-			<Adventure bind:game />
+			<Adventure bind:config bind:game />
 		{:else if game && game.menu === 'retreat'}
 			<Retreat bind:game />
 		{:else if game && game.menu === 'journal'}
