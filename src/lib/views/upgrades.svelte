@@ -5,6 +5,8 @@
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatCompact } from '#lib/utils/format.ts';
 	import Switch from '#lib/components/Switch.svelte';
+	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
+	import UpgradeCard, { type CardModel } from '#lib/components/UpgradeCard.svelte';
 	import { Lock } from '@lucide/svelte';
 	import { LEVEL_POWER_MULTIPLIER, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL } from '#lib/constants/game.ts';
 	import {
@@ -13,7 +15,6 @@
 		getTotalLabel,
 		isHiddenAsOwned,
 		isCategoryDone,
-		cardTapAction,
 		isCategoryExpanded,
 		toggleCollapsed,
 		MAX_LEVEL_LABEL,
@@ -119,23 +120,6 @@
 		};
 	});
 
-	// Everything a card needs to render, so Level Up and upgrades share one template
-	interface CardModel {
-		id: string;
-		name: string;
-		level: string;
-		effect: string;
-		total: string | null;
-		cost: string;
-		affordable: boolean;
-		maxed: boolean;
-		// Level Up at the level cap: inert like a maxed card, but styled apart from MAX
-		capped?: boolean;
-		label: string;
-		onSelect: () => void;
-		onBuy: () => void;
-	}
-
 	function upgradeCard(upgrade: Upgrade): CardModel {
 		const cost = formatCost(game.getUpgradeCost(upgrade.id));
 		const maxed = upgrade.currentLevel >= upgrade.maxLevel;
@@ -198,13 +182,6 @@
 				}
 			}
 		};
-	}
-
-	// Tap-to-buy: affordable cards buy at once; unaffordable/maxed bodies do nothing (the strip opens details)
-	function handleCardTap(card: CardModel) {
-		const action = cardTapAction(config.tapToBuy, card.affordable, card.maxed);
-		if (action === 'buy') card.onBuy();
-		else if (action === 'details') card.onSelect();
 	}
 
 	function isSelected(id: string): boolean {
@@ -302,56 +279,12 @@
 </script>
 
 {#snippet card(c: CardModel)}
-	<div
-		class="card"
-		class:selected={isSelected(c.id)}
-		class:affordable={c.affordable}
-		class:maxed={c.maxed}
-		class:capped={c.capped}
-		class:unaffordable={!c.affordable && !c.maxed}
-		class:flash={flashId === c.id}
-		class:has-strip={config.tapToBuy}
-	>
-		<button
-			class="upgrade-btn"
-			class:inert={config.tapToBuy && !c.affordable}
-			onclick={() => handleCardTap(c)}
-			aria-disabled={config.tapToBuy && !c.affordable ? 'true' : undefined}
-			aria-label={!config.tapToBuy
-				? `details for ${c.label}. ${c.effect}`
-				: c.affordable
-					? `buy ${c.label}. ${c.effect}`
-					: `${c.name}, ${c.maxed ? 'maxed' : "can't afford yet"}`}
-		>
-			<span class="upgrade-name" class:wide={!c.level}>{c.name}</span>
-			{#if c.level}<span class="upgrade-level">{c.level}</span>{/if}
-			<span class="upgrade-benefit">
-				{c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
-			</span>
-			{#if c.capped}
-				<span class="upgrade-cost max-badge capped-badge">{MAX_LEVEL_LABEL}</span>
-			{:else if c.maxed}
-				<span class="upgrade-cost max-badge">max</span>
-			{:else}
-				<span class="upgrade-cost">{c.cost} EXP</span>
-			{/if}
-		</button>
-		{#if config.tapToBuy}
-			<button class="details-strip" onclick={c.onSelect} aria-label="details for {c.name}">
-				tap for details
-			</button>
-		{/if}
-	</div>
-{/snippet}
-
-{#snippet previewCard(name: string, level: number)}
-	<!-- Not a button: nothing to buy or select, just a look ahead -->
-	<div class="card preview">
-		<div class="preview-body">
-			<span class="upgrade-name">{name}</span>
-			<span class="preview-label">{getUnlockLabel(level)}</span>
-		</div>
-	</div>
+	<UpgradeCard
+		card={c}
+		selected={isSelected(c.id)}
+		flash={flashId === c.id}
+		tapToBuy={config.tapToBuy}
+	/>
 {/snippet}
 
 <ViewLayout title="upgrades" maxWidth="66.67rem" bottomFade>
@@ -363,102 +296,72 @@
 				<Switch checked={config.showOwned} label="show owned" onchange={setShowOwned} />
 				<Switch checked={config.tapToBuy} label="tap to buy" onchange={setTapToBuy} />
 			</div>
-			<div class="upgrade-details">
-				{#if isLevelUpSelected}
-					<div class="details-header">
-						<h2>level up</h2>
-						<button
-							class="close-btn"
-							onclick={() => (isLevelUpSelected = false)}
-							aria-label="close"
-						>
-							×
-						</button>
-					</div>
-
-					<div class="details-body">
-						<div class="details-content">
-							<p class="description">advance to the next level and unlock greater power</p>
-							<p class="effect">
-								<strong>effect:</strong>
-								{LEVEL_POWER_MULTIPLIER}x multiplier to character EXP gains
-							</p>
+			{#if isLevelUpSelected}
+				<DetailsPanel title="level up" onclose={() => (isLevelUpSelected = false)}>
+					<p class="description">advance to the next level and unlock greater power</p>
+					<p class="effect">
+						<strong>effect:</strong>
+						{LEVEL_POWER_MULTIPLIER}x multiplier to character EXP gains
+					</p>
+					{#if game.isAtLevelCap()}
+						<p class="cost"><strong>{MAX_LEVEL_LABEL}</strong></p>
+					{:else}
+						<p class="cost"><strong>cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
+					{/if}
+					<p class="level"><strong>current level:</strong> {game.level}</p>
+					{#snippet actions()}
+						<button class="purchase-btn" disabled={!game.canLevelUp()} onclick={purchaseSelected}>
 							{#if game.isAtLevelCap()}
-								<p class="cost"><strong>{MAX_LEVEL_LABEL}</strong></p>
+								{MAX_LEVEL_LABEL}
+							{:else if !game.canLevelUp()}
+								cannot afford
 							{:else}
-								<p class="cost"><strong>cost:</strong> {formatCost(game.getLevelUpCost())} EXP</p>
+								level up
 							{/if}
-							<p class="level"><strong>current level:</strong> {game.level}</p>
-						</div>
-
-						<div class="details-actions">
-							<button class="purchase-btn" disabled={!game.canLevelUp()} onclick={purchaseSelected}>
-								{#if game.isAtLevelCap()}
-									{MAX_LEVEL_LABEL}
-								{:else if !game.canLevelUp()}
-									cannot afford
-								{:else}
-									level up
-								{/if}
-							</button>
-						</div>
-					</div>
-				{:else if details}
-					<div class="details-header">
-						<h2>{details.name}</h2>
-						<button class="close-btn" onclick={() => (selectedId = null)} aria-label="close">
-							×
 						</button>
-					</div>
-
-					<div class="details-body">
-						<div class="details-content">
-							<p class="description">{details.description}</p>
-							<p class="effect"><strong>effect:</strong> {details.effect}</p>
-							{#if details.maxLevel > 1}
-								<!-- Same numbers as the card, which the panel covers on mobile -->
-								<p class="effect">
-									<strong>per level:</strong>
-									{details.perLevel}
-								</p>
-								<p class="effect">
-									<strong>total:</strong>
-									{details.total}
-								</p>
+					{/snippet}
+				</DetailsPanel>
+			{:else if details}
+				<DetailsPanel title={details.name} onclose={() => (selectedId = null)}>
+					<p class="description">{details.description}</p>
+					<p class="effect"><strong>effect:</strong> {details.effect}</p>
+					{#if details.maxLevel > 1}
+						<!-- Same numbers as the card, which the panel covers on mobile -->
+						<p class="effect">
+							<strong>per level:</strong>
+							{details.perLevel}
+						</p>
+						<p class="effect">
+							<strong>total:</strong>
+							{details.total}
+						</p>
+					{/if}
+					<p class="cost">
+						<strong>cost:</strong>
+						{details.cost} EXP
+					</p>
+					<!-- One-level upgrades skip the status row: the button already says owned (0002) -->
+					{#if details.maxLevel > 1}
+						<p class="level">
+							<strong>level:</strong>
+							{details.status}
+						</p>
+					{/if}
+					{#snippet actions()}
+						<button class="purchase-btn" disabled={!details.canPurchase} onclick={purchaseSelected}>
+							{#if details.owned}
+								{details.maxLevel === 1 ? 'owned' : 'max level'}
+							{:else if !details.canAfford}
+								cannot afford
+							{:else}
+								purchase
 							{/if}
-							<p class="cost">
-								<strong>cost:</strong>
-								{details.cost} EXP
-							</p>
-							<!-- One-level upgrades skip the status row: the button already says owned (0002) -->
-							{#if details.maxLevel > 1}
-								<p class="level">
-									<strong>level:</strong>
-									{details.status}
-								</p>
-							{/if}
-						</div>
-
-						<div class="details-actions">
-							<button
-								class="purchase-btn"
-								disabled={!details.canPurchase}
-								onclick={purchaseSelected}
-							>
-								{#if details.owned}
-									{details.maxLevel === 1 ? 'owned' : 'max level'}
-								{:else if !details.canAfford}
-									cannot afford
-								{:else}
-									purchase
-								{/if}
-							</button>
-						</div>
-					</div>
-				{:else}
-					<p class="select-prompt">select an upgrade to view details</p>
-				{/if}
-			</div>
+						</button>
+					{/snippet}
+				</DetailsPanel>
+			{:else}
+				<DetailsPanel />
+			{/if}
 		</aside>
 
 		<div class="upgrade-grid">
@@ -527,7 +430,9 @@
 									{@render card(upgradeCard(upgrade))}
 								{/each}
 								{#each previewUpgrades.filter((u) => u.category === category) as upgrade (upgrade.id)}
-									{@render previewCard(upgrade.name, upgrade.minLevel ?? 0)}
+									<UpgradeCard
+										preview={{ name: upgrade.name, label: getUnlockLabel(upgrade.minLevel ?? 0) }}
+									/>
 								{/each}
 							</div>
 						{/if}
@@ -551,12 +456,6 @@
 </ViewLayout>
 
 <style>
-	h2 {
-		font-family: Lato, sans-serif;
-		font-weight: 300;
-		margin-bottom: 0.5rem;
-	}
-
 	.upgrades-layout {
 		display: flex;
 		flex-direction: column;
@@ -603,13 +502,6 @@
 			justify-content: space-between;
 			flex-wrap: nowrap;
 		}
-
-		/* Never taller than the window (minus header, nav, padding and the toggles), so
-           the buy button stays reachable on short windows; it scrolls inside instead */
-		.side-column .upgrade-details {
-			max-height: calc(100dvh / var(--zoom, 1) - 15rem); /* --zoom: see utils/desktop-zoom.ts */
-			overflow-y: auto;
-		}
 	}
 
 	/* Tap-to-buy switch */
@@ -625,456 +517,20 @@
 		margin: 0 auto 0.75rem;
 	}
 
-	/* Compact card: wrapper owns border/state, the main button fills it */
-	.card {
-		display: flex;
-		min-height: 4rem;
-		/* Lets a narrow card rearrange itself (see the @container rule below) */
-		container-type: inline-size;
-		background-color: var(--alt-bg);
-		border: 2px solid var(--text);
-		border-radius: 10px;
-		overflow: hidden;
-		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease,
-			opacity 0.2s ease;
-	}
-
-	.upgrade-btn {
-		flex: 1;
-		min-width: 0;
-		display: grid;
-		/* min-content: names wrap between words, never mid-word ("Disciplin/e") */
-		grid-template-columns: minmax(min-content, 1fr) auto;
-		grid-template-areas:
-			'name level'
-			'benefit cost';
-		align-items: start;
-		gap: 0.25rem 0.35rem;
-		padding: 0.5rem 0.55rem;
-		text-align: left;
-		color: inherit;
-		background: transparent;
-		border: none;
-		font-family:
-			JetBrains Mono,
-			monospace;
-		font-weight: 300;
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.upgrade-name {
-		grid-area: name;
-		font-size: 0.8em;
-		font-weight: 400;
-		line-height: 1.2;
-	}
-
-	.upgrade-name.wide {
-		grid-column: 1 / -1;
-	}
-
-	.upgrade-level {
-		grid-area: level;
-		justify-self: end;
-		font-size: 0.75em;
-		opacity: 0.8;
-		white-space: nowrap;
-	}
-
-	.upgrade-benefit {
-		grid-area: benefit;
-		align-self: end;
-		font-size: 0.75em;
-		color: var(--green);
-		line-height: 1.25;
-	}
-
-	.upgrade-total {
-		display: block;
-		opacity: 0.75;
-	}
-
-	.upgrade-cost {
-		grid-area: cost;
-		justify-self: end;
-		align-self: end;
-		font-size: 0.8em;
-		font-weight: 400;
-		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
-		white-space: nowrap;
-	}
-
-	/* A card under ~180px (phones, and 16px-root desktop columns at ~171px) can't fit a long
-	   name, "Lv 8/10" and a "216.9B EXP" pill side by side: the cost gets its own row and the
-	   name may hyphenate ("Compre-hension"), so nothing spills past the border. */
-	@container (max-width: 178px) {
-		.upgrade-btn {
-			grid-template-areas:
-				'name level'
-				'benefit benefit'
-				'cost cost';
-		}
-
-		.upgrade-name {
-			hyphens: auto;
-		}
-	}
-
-	/* Tap mode: body on top, full-width details strip below */
-	.card.has-strip {
-		flex-direction: column;
-	}
-
-	.upgrade-btn.inert {
-		cursor: default;
-	}
-
-	.details-strip {
-		flex: 0 0 auto;
-		min-height: 32px;
-		padding: 0 0.5rem;
-		color: var(--text);
-		background: transparent;
-		border: none;
-		border-top: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
-		font-family:
-			JetBrains Mono,
-			monospace;
-		font-size: 0.7rem;
-		opacity: 0.8;
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	/* States */
-	.card.affordable {
-		border-color: var(--green);
-	}
-
-	.card.affordable .upgrade-cost {
-		background-color: var(--green);
-		color: var(--alt-bg);
-	}
-
-	.card.unaffordable {
-		opacity: 0.6;
-	}
-
-	.card.unaffordable .upgrade-cost {
-		color: var(--text);
-		opacity: 0.7;
-	}
-
-	.card.maxed {
-		border-color: var(--yellow);
-	}
-
-	.max-badge {
-		background-color: transparent;
-		color: var(--text);
-		border: 1px solid var(--yellow);
-		letter-spacing: 0.05em;
-	}
-
-	/* Level cap: accent, not the yellow of a maxed upgrade, so "can't go higher" reads apart */
-	.card.capped {
-		border-color: var(--accent);
-	}
-
-	.capped-badge {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-
-	/* Next-level preview: greyed and inert, no green, no pulse (0003) */
-	.card.preview {
-		border-style: dashed;
-		opacity: 0.45;
-		cursor: default;
-	}
-
-	.preview-body {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 0.25rem;
-		padding: 0.5rem 0.55rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
-		font-weight: 300;
-	}
-
-	.preview-label {
-		font-size: 0.7em;
-		opacity: 0.8;
-	}
-
 	.preview-category {
 		border-style: dashed;
 		opacity: 0.6;
 	}
 
-	.card.selected {
-		background-color: var(--text);
-		border-color: var(--text);
-		color: var(--alt-bg);
-		opacity: 1;
-	}
-
-	.card.selected .upgrade-benefit,
-	.card.selected .details-strip {
-		color: var(--alt-bg);
-	}
-
-	/* The selected card's background is --text, so an unaffordable cost pill or a "max" badge
-	   in --text would vanish into it. The affordable pill keeps its green. */
-	.card.selected.unaffordable .upgrade-cost,
-	.card.selected .max-badge:not(.capped-badge) {
-		color: var(--alt-bg);
-	}
-
-	@media (hover: hover) {
-		.card:not(.selected):not(:has(.inert)):hover {
-			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
-		}
-
-		.upgrade-btn:not(.inert):hover,
-		.details-strip:hover {
-			filter: brightness(1.1);
-		}
-	}
-
-	/* Brief feedback for tap-to-buy */
-	.card.flash {
-		animation: buy-flash 0.45s ease-out;
-	}
-
-	@keyframes buy-flash {
-		0% {
-			box-shadow: 0 0 0 0 var(--green);
-			transform: scale(0.96);
-		}
-		100% {
-			box-shadow: 0 0 0 10px transparent;
-			transform: scale(1);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.card.flash {
-			animation: none;
-			outline: 3px solid var(--green);
-		}
-	}
-
-	.upgrade-details {
-		background-color: var(--alt-bg);
-		border: 2px solid var(--text);
-		border-radius: 10px;
-		padding: 1.5rem;
-		text-align: left;
-		display: flex;
-		flex-direction: column;
-		position: relative;
-	}
-
-	.details-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1rem;
-	}
-
-	.close-btn {
-		display: none; /* Hidden by default on desktop */
-	}
-
-	.details-body {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-
-	.details-content {
-		flex: 1;
-		overflow-y: auto;
-	}
-
-	.details-actions {
-		flex-shrink: 0;
-		padding-top: 1rem;
-		border-top: 2px solid var(--text);
-		background-color: var(--alt-bg);
-	}
-
-	/* Mobile: Make details panel overlay just above navbar */
+	/* Room to scroll the last cards out from under the details sheet, only while it's open.
+	   Always reserving it made the page scroll far past its content */
 	@media (max-width: 1023px) {
-		.upgrade-details {
-			position: fixed;
-			left: 0.5rem;
-			right: 0.5rem;
-			bottom: 180px; /* Well above navbar (allows for 2 rows + gap) */
-			height: auto;
-			max-height: 45vh; /* room for per-level and total lines without scrolling */
-			border-radius: 10px;
-			border: 2px solid var(--text);
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-			z-index: 100;
-			margin: 0;
-			padding: 1rem;
-			display: flex;
-			flex-direction: column;
-			gap: 0.75rem;
-			overflow-y: auto;
-			-webkit-overflow-scrolling: touch;
-		}
-
-		/* Hide panel on mobile when nothing is selected */
-		.upgrade-details:has(.select-prompt) {
-			display: none;
-		}
-
-		.details-header {
-			margin-bottom: 0;
-		}
-
-		.close-btn {
-			display: flex;
-			flex-shrink: 0;
-			width: 28px;
-			height: 28px;
-			background-color: transparent;
-			color: var(--text);
-			border: none;
-			border-radius: 5px;
-			font-size: 1.6rem;
-			line-height: 1;
-			cursor: pointer;
-			padding: 0;
-			align-items: center;
-			justify-content: center;
-			transition: background-color 0.2s ease;
-		}
-
-		@media (hover: hover) {
-			.close-btn:hover {
-				background-color: var(--text);
-				color: var(--bg);
-			}
-		}
-
-		.close-btn:active {
-			transform: scale(0.95);
-		}
-
-		.details-body {
-			display: flex;
-			flex-direction: row;
-			gap: 0.75rem;
-			align-items: stretch;
-		}
-
-		.details-content {
-			flex: 1;
-			overflow-y: visible;
-			padding: 0;
-			margin: 0;
-			display: flex;
-			flex-direction: column;
-			gap: 0.25rem;
-		}
-
-		.details-actions {
-			flex: 0 0 auto;
-			width: 120px;
-			padding: 0;
-			border-top: none;
-			background-color: transparent;
-			display: flex;
-			align-items: center;
-		}
-
-		.details-actions .purchase-btn {
-			width: 100%;
-			margin-top: 0;
-			padding: 1rem 0.5rem;
-			font-size: 0.9rem;
-			white-space: normal;
-			word-wrap: break-word;
-		}
-
-		/* Room to scroll the last cards out from under the details panel, only while
-           it's open. Always reserving it made the page scroll far past its content */
 		.details-open .upgrade-grid {
 			padding-bottom: calc(45vh + 200px); /* Space for popup + navbar + gap */
 		}
-
-		.details-header h2 {
-			font-size: 1rem;
-			margin: 0;
-			font-weight: 400;
-			flex: 1;
-		}
-
-		.details-content .description {
-			font-size: 0.8rem;
-			margin-bottom: 0.25rem;
-			opacity: 0.8;
-		}
-
-		.details-content .effect,
-		.details-content .cost,
-		.details-content .level {
-			font-size: 0.75rem;
-			margin-bottom: 0.15rem;
-			line-height: 1.3;
-		}
-
-		.details-content p {
-			margin: 0;
-		}
 	}
 
-	/* Extra small screens - even more compact */
 	@media (max-width: 480px) {
-		.upgrade-details {
-			padding: 0.6rem;
-			gap: 0.4rem;
-		}
-
-		.details-actions {
-			width: 100px;
-		}
-
-		.details-actions .purchase-btn {
-			padding: 0.75rem 0.4rem;
-			font-size: 0.8rem;
-		}
-
-		.details-header h2 {
-			font-size: 0.9rem;
-		}
-
-		.details-content .description {
-			font-size: 0.75rem;
-		}
-
-		.details-content .effect,
-		.details-content .cost,
-		.details-content .level {
-			font-size: 0.7rem;
-		}
-
 		.details-open .upgrade-grid {
 			padding-bottom: calc(45vh + 190px);
 		}
@@ -1084,60 +540,6 @@
 	@media (max-width: 380px) {
 		.upgrade-grid {
 			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-		}
-	}
-
-	.description {
-		font-style: italic;
-		margin-bottom: 1rem;
-		opacity: 0.9;
-	}
-
-	.effect,
-	.cost,
-	.level {
-		margin-bottom: 0.5rem;
-	}
-
-	.select-prompt {
-		text-align: center;
-		opacity: 0.7;
-		font-style: italic;
-	}
-
-	.purchase-btn {
-		color: var(--alt-bg);
-		background-color: var(--green);
-		font-family:
-			JetBrains Mono,
-			monospace;
-		font-weight: 400;
-		font-size: 1.1em;
-		padding: 0.8rem 2rem;
-		border: 2px solid var(--green);
-		border-radius: 10px;
-		cursor: pointer;
-		width: 100%;
-		margin-top: 1rem;
-		transition:
-			background-color 0.2s ease,
-			color 0.2s ease,
-			border-color 0.2s ease;
-	}
-
-	.purchase-btn:disabled {
-		background-color: var(--alt-bg);
-		color: var(--text);
-		border-color: var(--text);
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
-
-	@media (hover: hover) {
-		.purchase-btn:not(:disabled):hover {
-			background-color: var(--text);
-			color: var(--bg);
-			border-color: var(--text);
 		}
 	}
 
