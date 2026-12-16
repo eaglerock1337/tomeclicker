@@ -189,8 +189,14 @@ describe('Adventure view', () => {
 		const { container } = render(AdventureHarness, { props: { game } });
 		const kill = status.kills[0];
 		expect(kill.ap).toBeGreaterThan(0);
+		// The log floors fractional values under 10 to one decimal, the way the view's
+		// fine() does; AP multipliers (0018, 0007) make values like 2.25 common
+		const shownAp =
+			kill.ap < 10 && !Number.isInteger(kill.ap)
+				? (Math.floor(kill.ap * 10) / 10).toFixed(1)
+				: String(kill.ap);
 		expect(labels(container, '.log .kills li')[0]).toBe(
-			`${kill.name} x${kill.count} · ${kill.ap} AP`
+			`${kill.name} x${kill.count} · ${shownAp} AP`
 		);
 		expect(container.querySelector('.stage .kills')).toBeNull();
 		expect(container.querySelector('.stage .hits')).toBeNull();
