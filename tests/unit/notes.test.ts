@@ -51,7 +51,7 @@ describe('notes loader', () => {
 			'upgrades',
 			'special upgrades',
 			'leveling up',
-			'library: research and studying',
+			'library',
 			'stats and training',
 			'adventure',
 			'max level and retreating'
@@ -79,7 +79,7 @@ describe('notes unlocks', () => {
 			'upgrades',
 			'special upgrades',
 			'leveling up',
-			'library: research and studying'
+			'library'
 		]);
 	});
 
