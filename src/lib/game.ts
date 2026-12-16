@@ -48,7 +48,8 @@ import {
 	StoryManager,
 	type StoryEntry,
 	type StoryCheckResult,
-	type AcknowledgeResult
+	type AcknowledgeResult,
+	type JournalPage
 } from './managers/story-manager';
 import { loadStoryEntries } from './data/story-loader';
 import { NotesManager } from './managers/notes-manager';
@@ -546,6 +547,13 @@ export class Game {
 	 */
 	getUnlockedStoryChapters(): number[] {
 		return this.storyManager.getUnlockedChapters();
+	}
+
+	/**
+	 * Gets the journal carousel's pages: unlocked chapters plus act interludes (0019)
+	 */
+	getStoryJournalPages(): JournalPage[] {
+		return this.storyManager.getJournalPages();
 	}
 
 	/**

@@ -293,14 +293,16 @@ describe('the adventureDeath trigger', () => {
 		});
 	});
 
-	it('ch2-first-death is in chapter 2, right after ch2-adventure-unlock, on the first death', () => {
+	it('ch2-first-death opens chapter 2 (after the act II interlude), on the first death', () => {
 		const entries = loadStoryEntries();
 		const chapter2 = entries
 			.filter((e) => e.chapter === 2)
 			.sort((a, b) => a.order - b.order)
 			.map((e) => e.id);
 		// Early in the chapter: a loss is expected early (operator, 2026-12-15)
-		expect(chapter2.slice(0, 2)).toEqual(['ch2-adventure-unlock', 'ch2-first-death']);
+		// The act II interlude replaced ch2-adventure-unlock (0019) and is a page of
+		// its own before chapter 2, so the first death now leads the chapter
+		expect(chapter2[0]).toBe('ch2-first-death');
 		const death = entries.find((e) => e.id === 'ch2-first-death')!;
 		expect(death.chapter).toBe(2);
 		expect(death.trigger).toEqual({ type: 'adventureDeath', count: 1 });

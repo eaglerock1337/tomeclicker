@@ -140,11 +140,6 @@
 				"acknowledged": false
 			},
 			{
-				"id": "ch2-adventure-unlock",
-				"unlocked": false,
-				"acknowledged": false
-			},
-			{
 				"id": "ch2-first-death",
 				"unlocked": false,
 				"acknowledged": false
@@ -161,6 +156,16 @@
 			},
 			{
 				"id": "ch2-journal-ap-bestiary",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "act2-interlude",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "ch2-adventure-unlock",
 				"unlocked": false,
 				"acknowledged": false
 			}

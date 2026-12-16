@@ -5,6 +5,7 @@
  * Converts YAML trigger definitions to TypeScript TriggerCondition types.
  */
 
+import { z } from 'zod';
 import type { StoryEntry, TriggerCondition } from '#lib/managers/story-manager.ts';
 import storyContentYaml from './story-content.yaml';
 
@@ -13,6 +14,7 @@ import storyContentYaml from './story-content.yaml';
  */
 interface StoryContentYaml {
 	chapters: ChapterYaml[];
+	interludes?: unknown;
 }
 
 interface ChapterYaml {
@@ -32,6 +34,58 @@ interface EntryYaml {
 // Trigger fields vary by type; parseTrigger maps each type's fields explicitly
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type TriggerYaml = Record<string, any>;
+
+/**
+ * An act interlude (0019): a journal page of its own before chapter `before`,
+ * holding one entry whose lines play as a cutscene
+ */
+const InterludeSchema = z.object({
+	id: z.string().min(1),
+	title: z.string().min(1),
+	before: z.number().int().positive(),
+	entry: z.object({
+		id: z.string().min(1),
+		lines: z.array(z.string().min(1)).min(1),
+		trigger: z.looseObject({ type: z.string() })
+	})
+});
+
+const InterludesSchema = z.array(InterludeSchema).default([]);
+
+export type InterludeYaml = z.infer<typeof InterludeSchema>;
+
+/**
+ * Validates the `interludes` block of story-content.yaml
+ * @throws {Error} naming each bad path if validation fails
+ */
+export function parseInterludes(data: unknown): InterludeYaml[] {
+	const result = InterludesSchema.safeParse(data);
+	if (!result.success) {
+		throw new Error(
+			`invalid story interludes: ${result.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
+			{ cause: result.error }
+		);
+	}
+	return result.data;
+}
+
+/** Turns validated interludes into story entries, numbered on from `firstOrder` */
+export function interludeEntries(interludes: InterludeYaml[], firstOrder: number): StoryEntry[] {
+	return interludes.map((interlude, i) => ({
+		id: interlude.entry.id,
+		chapter: interlude.before,
+		title: interlude.title,
+		// Kept whole for anything that reads one text; the journal reads the lines
+		text: interlude.entry.lines.join('\n\n'),
+		lines: interlude.entry.lines,
+		interlude: { id: interlude.id, before: interlude.before },
+		trigger: parseTrigger(interlude.entry.trigger),
+		unlocked: false,
+		acknowledged: false,
+		timestamp: undefined,
+		order: firstOrder + i
+	}));
+}
 
 /**
  * Parse YAML content into StoryEntry objects
@@ -70,6 +124,8 @@ export function loadStoryEntries(): StoryEntry[] {
 			});
 		}
 	}
+
+	entries.push(...interludeEntries(parseInterludes(data.interludes), orderCounter));
 
 	return entries;
 }

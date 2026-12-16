@@ -192,6 +192,20 @@ export const HOLD_TIP_IGNORE_MS = 30000;
 /** Maximum times the tip is ever shown (first trigger, then once after the next level-up) */
 export const HOLD_TIP_MAX_SHOWS = 2;
 
+// ============================================================================
+// ACT INTERLUDE CUTSCENES (0019)
+// ============================================================================
+// Reading pace, not balance: tune by feel. A tap shows the next line at once.
+
+/** Each interlude line stays alone at least this long (ms) before the next fades in */
+export const INTERLUDE_LINE_MIN_MS = 2500;
+
+/** Longer lines wait longer: this many ms per character, when that beats the floor */
+export const INTERLUDE_LINE_MS_PER_CHAR = 45;
+
+/** After the last line, the dismiss button waits this long (ms), so a tap can't skip it */
+export const INTERLUDE_BUTTON_DELAY_MS = 1000;
+
 // Crit and stat-curve numbers that calculations.ts used to hardcode
 export const CRIT_CHANCE_CAP = balance.crit.chanceCap;
 export const CRIT_DAMAGE_CAP = balance.crit.damageCap;

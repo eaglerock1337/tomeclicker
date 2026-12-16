@@ -293,7 +293,14 @@
 
 		<!-- Story Modal (overlays everything) -->
 		{#if currentStory && game}
-			<StoryModal entry={currentStory} playerName={game.name} onAcknowledge={handleStoryDismiss} />
+			<!-- Keyed: a queued entry gets a fresh modal (its own delay and cutscene lines) -->
+			{#key currentStory.id}
+				<StoryModal
+					entry={currentStory}
+					playerName={game.name}
+					onAcknowledge={handleStoryDismiss}
+				/>
+			{/key}
 		{:else}
 			<!-- Debug: Modal not showing -->
 			<div style="display: none;">

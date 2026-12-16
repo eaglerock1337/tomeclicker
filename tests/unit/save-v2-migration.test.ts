@@ -369,8 +369,19 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
 		gameState: ['journeyExp', 'adventure', 'seenUpgrades'],
-		story: ['ch2-max-level', 'ch2-second-wind', 'ch2-first-death', 'ch2-journal-ap-bestiary'],
+		story: [
+			'ch2-max-level',
+			'ch2-second-wind',
+			'ch2-first-death',
+			'ch2-journal-ap-bestiary',
+			'act2-interlude'
+		],
 		upgrades: ['second-wind']
+	};
+	// Ids 2.0 had that later builds retired. A save keeps their state as an
+	// unknown id (the unknown-value policy), so 2.0 still knows them
+	const RETIRED_SINCE_2_0 = {
+		story: ['ch2-adventure-unlock'] // replaced by the act II interlude (0019)
 	};
 
 	it('knows every id the 2.0 game has, so no real progress is dropped', () => {
@@ -385,12 +396,14 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 		expect(V2_KNOWN.meditationActions.slice().sort()).toEqual(
 			Object.keys(g.meditationActions).sort()
 		);
-		expect(V2_KNOWN.story.slice().sort()).toEqual(
-			state.story.entryStates
-				.map((e: { id: string }) => e.id)
-				.filter((id: string) => !ADDED_SINCE_2_0.story.includes(id))
-				.sort()
+		const storyIds = state.story.entryStates.map((e: { id: string }) => e.id);
+		expect(V2_KNOWN.story.filter((id) => !RETIRED_SINCE_2_0.story.includes(id)).sort()).toEqual(
+			storyIds.filter((id: string) => !ADDED_SINCE_2_0.story.includes(id)).sort()
 		);
+		for (const id of RETIRED_SINCE_2_0.story) {
+			expect(V2_KNOWN.story).toContain(id);
+			expect(storyIds).not.toContain(id);
+		}
 		// An id added since 2.0 really is new, not a 2.0 id left off the frozen list
 		for (const id of ADDED_SINCE_2_0.story) expect(V2_KNOWN.story).not.toContain(id);
 		for (const id of ADDED_SINCE_2_0.upgrades) expect(V2_KNOWN.upgrades).not.toContain(id);

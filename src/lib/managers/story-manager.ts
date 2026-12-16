@@ -28,7 +28,19 @@ export interface StoryEntry {
 	acknowledged: boolean; // Whether player has read the modal popup
 	timestamp?: number; // When it was unlocked (for save versioning)
 	order: number; // Order in which entry appears in YAML (for display ordering)
+	/** An interlude's cutscene lines, played one after another (0019). `text` joins them */
+	lines?: string[];
+	/** Set on an interlude's entry: its own journal page, placed before chapter `before` (0019) */
+	interlude?: { id: string; before: number };
 }
+
+/**
+ * One page of the journal's carousel: a chapter of entries, or an act
+ * interlude, which holds its single cutscene entry (0019)
+ */
+export type JournalPage =
+	| { kind: 'chapter'; chapter: number; entries: StoryEntry[] }
+	| { kind: 'interlude'; id: string; title: string; before: number; entries: StoryEntry[] };
 
 /**
  * Result of checking for newly unlocked entries
@@ -147,21 +159,45 @@ export class StoryManager {
 	 */
 	getChapterEntries(chapter: number): StoryEntry[] {
 		return Array.from(this.entries.values())
-			.filter((e) => e.chapter === chapter)
+			.filter((e) => e.chapter === chapter && !e.interlude)
 			.sort((a, b) => a.order - b.order);
 	}
 
 	/**
-	 * Get all unlocked chapters (for navigation)
+	 * Get all unlocked chapters (for navigation). Interludes aren't chapters
 	 */
 	getUnlockedChapters(): number[] {
 		const chapters = new Set<number>();
 		for (const entry of this.entries.values()) {
-			if (entry.unlocked) {
+			if (entry.unlocked && !entry.interlude) {
 				chapters.add(entry.chapter);
 			}
 		}
 		return Array.from(chapters).sort((a, b) => a - b);
+	}
+
+	/**
+	 * The journal carousel's pages with something unlocked, in reading order:
+	 * each interlude sits just before the chapter it opens, whether or not that
+	 * chapter has anything unlocked yet (0019)
+	 */
+	getJournalPages(): JournalPage[] {
+		const pages: { at: number; page: JournalPage }[] = this.getUnlockedChapters().map(
+			(chapter) => ({
+				at: chapter,
+				page: { kind: 'chapter', chapter, entries: this.getChapterEntries(chapter) }
+			})
+		);
+		for (const entry of this.entries.values()) {
+			if (!entry.interlude || !entry.unlocked) continue;
+			const { id, before } = entry.interlude;
+			pages.push({
+				// Half a step earlier sorts it between chapters before-1 and before
+				at: before - 0.5,
+				page: { kind: 'interlude', id, title: entry.title ?? id, before, entries: [entry] }
+			});
+		}
+		return pages.sort((a, b) => a.at - b.at).map((p) => p.page);
 	}
 
 	/**
