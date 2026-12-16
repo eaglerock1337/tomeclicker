@@ -159,6 +159,22 @@ describe('Adventure view', () => {
 		expect(fresh.adventure.getEnemyName('zone-1', enemy)).toBe('???');
 	});
 
+	it("names the character, not 'you', on the fight pane and in the log", async () => {
+		const game = readyGame();
+		game.setName('Wanderer');
+		game.adventure.start('zone-1/area-1');
+		// Run until the character has landed a blow
+		const playerHit = () => game.adventure.getRunStatus()?.hits.some((h) => h.actor === 'player');
+		for (let i = 0; i < 20000 && !playerHit(); i++) game.adventure.advance(0.1);
+		expect(playerHit()).toBe(true);
+		const { container } = render(AdventureHarness, { props: { game } });
+		await fireEvent.click(container.querySelector('.log-toggle')!);
+		expect(labels(container, '.stage .side-name')).toContain('Wanderer');
+		const blows = labels(container, '.log .hits li');
+		expect(blows.some((b) => b.startsWith('Wanderer hit for'))).toBe(true);
+		expect(blows.some((b) => b.startsWith('you '))).toBe(false);
+	});
+
 	it("shows this run's kills above the blows in the log panel, not the stage", async () => {
 		const game = readyGame();
 		game.adventure.start('zone-1/area-1');
