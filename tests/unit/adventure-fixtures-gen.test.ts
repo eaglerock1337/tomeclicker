@@ -61,4 +61,17 @@ describe.skipIf(!generate)('generate adventure save fixtures', () => {
 			expect(game.adventure.getRunStatus()!.phase).toBe('fight');
 			writeFileSync(out('save-adventure-v23-zone1-midfight.json'), pretty(game.exportSave()));
 		}));
+
+	it('2.4: zone 1 areas 1-2 played, enemies met, AP, a run in area 2', () =>
+		withFixedClock(() => {
+			const game = adventureGame(2401);
+			game.autoRetry = true;
+			game.startAdventure('zone-1/area-1');
+			playUntilWins(game, 'zone-1/area-1', 10);
+			game.startAdventure('zone-1/area-2');
+			playUntilWins(game, 'zone-1/area-2', 2);
+			play(game, 40);
+			expect(game.adventure.getRunStatus()!.elapsedSeconds).toBeGreaterThan(0);
+			writeFileSync(out('save-adventure-v24-zone1-area2.json'), pretty(game.exportSave()));
+		}));
 });
