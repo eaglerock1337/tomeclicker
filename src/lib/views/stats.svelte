@@ -203,7 +203,7 @@
 							{:else if stat.isLocked}
 								<span class="progress-text locked-text">
 									train to unlock (0 / {formatNumber(stat.requiredExp)}
-									{statExpLabel(stat.id)})
+									{statExpLabel(stat.id, true)})
 								</span>
 							{:else if stat.atCap}
 								<span class="progress-text capped-text">

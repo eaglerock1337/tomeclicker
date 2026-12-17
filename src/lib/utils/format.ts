@@ -235,8 +235,9 @@ export function formatUpgradeEffect(
 
 /**
  * Names a stat's EXP, e.g. "STR EXP". Bare "EXP" always means character EXP;
- * stat EXP always carries its stat (operator, 2026-12-13).
+ * stat EXP always carries its stat (operator, 2026-12-13). A locked stat shows `???`.
  */
-export function statExpLabel(stat: string): string {
-	return `${stat.slice(0, 3).toUpperCase()} EXP`;
+export function statExpLabel(stat: string, locked = false): string {
+	// A locked stat stays a mystery until it's trained to level 1, so its abbreviation hides too
+	return `${locked ? '???' : stat.slice(0, 3).toUpperCase()} EXP`;
 }

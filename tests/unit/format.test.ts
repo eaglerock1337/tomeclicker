@@ -532,6 +532,11 @@ describe('Stat EXP label', () => {
 		expect(statExpLabel('agility')).toBe('AGI EXP');
 		expect(statExpLabel('strength')).toBe('STR EXP');
 	});
+
+	it('hides the stat while it is locked', () => {
+		expect(statExpLabel('agility', true)).toBe('??? EXP');
+		expect(statExpLabel('agility', false)).toBe('AGI EXP');
+	});
 });
 
 describe('number notation', () => {
