@@ -335,4 +335,10 @@
 			line-height: 1.4;
 		}
 	}
+
+	/* The operator's pick for the prose (2026-12-17), trying mono first */
+	.story {
+		font-family: 'JetBrains Mono', monospace;
+		line-height: 1.6;
+	}
 </style>

@@ -130,8 +130,10 @@ cells:
   # auto-retry and shortcuts there; this row isn't exclusive, so either side
   # can buy it. (The draft's D2 "restless" stays a later QoL unlock, 0018.)
   haggling:
-    name: haggling
-    description: a won run has a 25% chance a level to refund half its entry.
+    # The id stays haggling so saves keep their levels; the name is the fare
+    # (the entry) coming back, like the subway's free transfer
+    name: free transfer
+    description: a won run has a 25% chance a level to give back half its entry EXP.
     column: passive
     row: 2
     costs: [100, 200]
