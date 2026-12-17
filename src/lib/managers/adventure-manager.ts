@@ -519,7 +519,8 @@ export class AdventureManager {
 	/**
 	 * Character EXP to set out for this area now (0006 §8b, 0018): the area's
 	 * base × powerMultiplier^(level−1) × Discipline, grown by its victories this
-	 * journey, (1 + perVictory × wins)^exponent, then discounted by AP upgrades.
+	 * journey, (1 + perVictory × wins)^exponent (an area may override the rule),
+	 * then discounted by AP upgrades.
 	 */
 	getEntryCost(key: string): number {
 		return this.entryCostAt(key, this.getCompletions(key));
@@ -529,7 +530,7 @@ export class AdventureManager {
 	private entryCostAt(key: string, completions: number): number {
 		const area = this.byKey.get(key);
 		if (!area) return Infinity;
-		const { perVictory, exponent } = this.world.rules.entryScaling;
+		const { perVictory, exponent } = area.entryScaling;
 		const victories = (1 + perVictory * completions) ** exponent;
 		return area.entryCharExp * this.deps.getCharExpMultiplier() * victories * this.effects().entry;
 	}
@@ -937,7 +938,7 @@ export class AdventureManager {
 		return this.state.apUpgrades[id] ?? 0;
 	}
 
-	/** Whether auto-retry is bought this journey (cell A1): the toggle shows only then (0018) */
+	/** Whether auto-retry is bought this journey (a supplies cell): the toggle shows only then (0018) */
 	hasAutoRetry(): boolean {
 		return this.effects().autoRetry;
 	}

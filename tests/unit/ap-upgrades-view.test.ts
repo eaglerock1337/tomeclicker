@@ -25,7 +25,7 @@ const cellButton = (c: Element, name: string) =>
 	c.querySelector<HTMLButtonElement>(`button.cell[aria-label^="${name},"]`)!;
 
 describe('AP upgrades view', () => {
-	it('shows the balance and the whole 4x4 grid, 15 cells and the empty passive slot', () => {
+	it('shows the balance and the whole 4x4 grid, 15 cells and the empty training slot', () => {
 		const { container, game } = mount();
 		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe('100');
 		expect(container.querySelectorAll('.col-head')).toHaveLength(4);
@@ -39,8 +39,8 @@ describe('AP upgrades view', () => {
 	});
 
 	it('marks each cell open, locked, affordable or maxed', () => {
-		const { container } = mount(gameWithAp(1000, { 'auto-retry': 1 }));
-		// packed lunch opened by auto-retry's first level
+		const { container } = mount(gameWithAp(1000, { 'light-pack': 1 }));
+		// packed lunch opened by light pack's first level
 		const lunch = cellButton(container, 'packed lunch');
 		expect(lunch.className).toMatch(/affordable|unaffordable/);
 		expect(cellButton(container, 'haggling').classList.contains('locked')).toBe(true);
@@ -74,8 +74,8 @@ describe('AP upgrades view', () => {
 			expect(face.textContent).toContain(c.description);
 			expect(face.textContent).toContain(`${c.level}/${c.maxLevel}`);
 		}
-		const open = cellButton(container, 'auto-retry');
-		expect(open.textContent).toContain(`${game.adventure.getApUpgradeCost('auto-retry')} AP`);
+		const open = cellButton(container, 'light pack');
+		expect(open.textContent).toContain(`${game.adventure.getApUpgradeCost('light-pack')} AP`);
 	});
 
 	it('has no details panel or tap-to-buy toggle', () => {
@@ -86,14 +86,14 @@ describe('AP upgrades view', () => {
 
 	it('buys an affordable cell with one click, even when config has tap to buy off', async () => {
 		const { container, game } = mount();
-		const cost = game.adventure.getApUpgradeCost('auto-retry')!;
-		await fireEvent.click(cellButton(container, 'auto-retry'));
-		expect(game.adventure.getApUpgradeLevel('auto-retry')).toBe(1);
+		const cost = game.adventure.getApUpgradeCost('light-pack')!;
+		await fireEvent.click(cellButton(container, 'light pack'));
+		expect(game.adventure.getApUpgradeLevel('light-pack')).toBe(1);
 		expect(game.adventure.getAp()).toBe(100 - cost);
 		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe(
 			String(100 - cost)
 		);
-		expect(cellButton(container, 'auto-retry').textContent).toContain('1/');
+		expect(cellButton(container, 'light pack').textContent).toContain('1/');
 	});
 
 	it('does nothing when a cell is locked, excluded or unaffordable, and says why', async () => {
@@ -104,8 +104,8 @@ describe('AP upgrades view', () => {
 		expect(game.adventure.getApUpgradeLevel('haggling')).toBe(0);
 
 		const broke = mount(gameWithAp(0));
-		await fireEvent.click(cellButton(broke.container, 'auto-retry'));
-		expect(broke.game.adventure.getApUpgradeLevel('auto-retry')).toBe(0);
+		await fireEvent.click(cellButton(broke.container, 'light pack'));
+		expect(broke.game.adventure.getApUpgradeLevel('light-pack')).toBe(0);
 
 		const { container: c2 } = mount(
 			gameWithAp(1000, { 'elbow-grease': 1, 'steady-hand': 1, 'in-the-zone': 1 })

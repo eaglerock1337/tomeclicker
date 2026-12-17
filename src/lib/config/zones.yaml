@@ -17,6 +17,9 @@
 # Status). Reward numbers are base values: character EXP before the
 # powerMultiplier^(level−1) and M_char factors (0006 §8b), AP before the boss
 # bonus. Items have names and slots only: gear numbers are open (0006 §5).
+# Zone 1's stat EXP is ×1.5 the round 2 numbers: the power the AP grid gave
+# up moved here (design/drafts/ap-rebalance-playtest-1.md §3, 0018 round 4).
+# The draft's tougher zone-1 λ waits for gear v1 (0017).
 
 rules:
   # Completions of an area that open the next one (0006 §8a)
@@ -64,7 +67,7 @@ zones:
         story: "I start my journey walking down Flatbush Avenue in Brooklyn towards the subway. As I do so, a sewer rat scurries across the path, nearly tripping me up. Memories of living in New York start coming back to me, as this feeling is all too familiar. A bit farther down the street, the same rat cuts across me, nearly tripping me again. By the third time this happens, it's clear to me that this rat is looking for a fight. I've been on this adventure for like 3 minutes and already I'm taking crap from a cat-sized rodent. If he wants a fight, he's got it."
         lambda: 3.2
         template: regular
-        rewards: { statExp: 400, charExp: 15000, ap: 1 }
+        rewards: { statExp: 600, charExp: 15000, ap: 1 }
         items:
           hand: { name: subway weapon 1, kind: weapon }
           armor: { name: subway helm, slot: helm }
@@ -73,7 +76,7 @@ zones:
         story: 'I finally make my way down Flatbush Avenue and find the Brooklyn College station where I can take the 2 train to Manhattan. Once the train arrives, I step into the car, only to be greeted by a TikTok influencer using half the car for filming a video doing backflips and dance moves off the poles. Carefully ignoring him, I sit down, only for him to start screaming, "You''re in my shot, asshole! Don''t you have any consideration for others?" Amazed at the audacity of this guy, the subway PA shouts, "Stand clear of the closing doors, please!" This guy had better stand clear of me.'
         lambda: 4.3
         template: regular
-        rewards: { statExp: 600, charExp: 22500, ap: 1.5 }
+        rewards: { statExp: 900, charExp: 22500, ap: 1.5 }
         items:
           hand: { name: subway shield 1, kind: shield }
           armor: { name: subway gauntlets, slot: gauntlets }
@@ -82,7 +85,7 @@ zones:
         story: "Having had enough of the subway for several lifetimes, I finally get off at 23rd street in Chelsea. Needing to take a breather from the constant barrage of people coming at me, I stop inside a nearby bodega, expecting a quiet moment. Instead, I walk into a tiny space full of people with barely enough room to walk around. Hoping for a quiet moment, I walk into the corner of the store. I see a display of potato chips with a bodega cat sleeping on top of it. As I start to reach for a bag, the cat stirs, blinks at me, then starts to hiss. I literally can't even buy a bag of chips without taking crap from someone. The cat arches its back and prepares to pounce on me. I'm prepared to teach it a lesson it won't forget."
         lambda: 6.5
         template: regular
-        rewards: { statExp: 900, charExp: 33750, ap: 2.25 }
+        rewards: { statExp: 1350, charExp: 33750, ap: 2.25 }
         items:
           hand: { name: subway weapon 2, kind: weapon }
           armor: { name: subway breastplate, slot: breastplate }
@@ -91,7 +94,7 @@ zones:
         story: 'Unable to get a moment''s breath on this journey so far, I make my way down 23rd street  and decide to cut through Madison Square Park, hoping to find some respite in this city of noise and chaos. Once I cross 5th ave and enter the park, however, I see how wrong I am, as the park is filled with strollers, joggers, dog-walkers, and people listfully walking around, making for the same level of chaos. I try to walk down the filled pathway to see an overzealous jogger careening past everyone and sprinting straight at me. Too cramped to dodge him, I brace as he collides with me, sending us both to the ground. He immediately gets up, screaming, "Don''t you see me coming? What''s your problem?" "You," I respond, ready to make this guy''s day worse.'
         lambda: 9
         template: regular
-        rewards: { statExp: 1350, charExp: 50625, ap: 3.375 }
+        rewards: { statExp: 2025, charExp: 50625, ap: 3.375 }
         items:
           hand: { name: subway shield 2, kind: shield }
           armor: { name: subway legs, slot: legs }
@@ -100,7 +103,7 @@ zones:
         story: "Escaping the park, I hurry down Broadway and make my way towards 31st street where I spot Madison Square Garden, remembering Penn Station is below. I head towards the station and enter it, greeted by the dim lighting and sprawling concourse with giant screens showing the train timetables. I stop to see what trains will take me out of the city when I am knocked to the floor from behind. I look up to see an angry commuter fuming and balling his fists, ready to strike. I stand up, staring him down wordlessly, waiting for his next move. As he throws his backpack down and grabs his umbrella, I'm ready for a fight. Despite being pushed over multiple times today already, I'm no pushover, and this guy is gonna learn that the hard way."
         lambda: 12
         template: regular
-        rewards: { statExp: 2025, charExp: 75937.5, ap: 5.0625 }
+        rewards: { statExp: 3040, charExp: 75937.5, ap: 5.0625 }
         items:
           hand: { name: subway weapon 3, kind: weapon }
           armor: { name: subway boots, slot: boots }
@@ -109,14 +112,14 @@ zones:
       story: "Finding a train that will take me out of New York, I head down to platform 13 West and wait for my train to arrive. Since the platform is completely empty, I can't help but feel uneasy as I feel a rumbling of the trains beneath my feet. After a moment, the rumbling gets worse and I start to hear a loud squeaking noise. I turn around and am greeted by a giant sewer rat. The rat towers over me and takes up the width of the platform, staring me down with its red, beety eyes. Now I know why the platform was empty. Trying to gain some courage, I slowly step away hoping to avoid a fight. The rat has other ideas, though, as it eventually bounds forward at me. Well, if I wanted adventure, I sure as hell found it."
       lambda: 13
       template: boss
-      rewards: { statExp: 10125, charExp: 379687.5, ap: 25.3125 }
+      rewards: { statExp: 15200, charExp: 379687.5, ap: 25.3125 }
       jewelry: { name: subway amulet, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: The Pigeon King
       story: "As I make my way through the city before I eventually depart, I am amazed by the amount of pigeons swarming the streets. One pigeon won't get out of my way, so I kick it aside. The pigeon squawks and flies away, but I think nothing of it, at least until I see a flock of pigeons descending upon me. As they start circling and harassing me, the sun is temporarily blotted out by a huge bird above me. I see a glint of golden light reflecting off a jeweled crown on the bird's head, and I realize I'm facing the Pigeon King. Even though I'm getting used to random fights wherever I go, this one feels different. The Pigeon King lands heavily on the ground in front of me with a loud thud, and I prepare for the worst."
       lambda: 12
       template: boss
-      rewards: { statExp: 6075, charExp: 227812.5, ap: 15.1875 }
+      rewards: { statExp: 9115, charExp: 227812.5, ap: 15.1875 }
       jewelry: { name: subway ring, slot: ring }
     rareJewelry: { name: subway rare ring, slot: ring }
     areas:
@@ -150,6 +153,10 @@ zones:
         favouredStats: [strength, agility, willpower, endurance]
         entryCharExp: 565734 # 0.5 × 15000 × 75.4 (expected run rho)
         spawns: { enemy-4: 30, enemy-5: 70 }
+        # Half the victory growth (0018 round 4, draft ap-rebalance-playtest-1
+        # Q5): the boss area is farmed long after the boss falls, toward the
+        # retreat's stats-25 gate, and the full rule made that a fuel-bound slog.
+        entryScaling: { perVictory: 0.05 }
 
   - id: zone-2
     name: NJ Transit # (doc) 0005 §3

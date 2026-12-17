@@ -73,15 +73,18 @@ describe('adventure scenario (design 0014, 0006 §11)', () => {
 
 	it('gives the favoured stats their share of stat EXP and the others the rest (draft §4.3)', () => {
 		const areas = simAreas(scenario);
-		const e = areas[0].spawns[0].value; // zone-1/area-1 enemy-1, 400 stat EXP, favours STR + END
-		expect(e.rewards.statExp.strength).toBeCloseTo(160, 10);
-		expect(e.rewards.statExp.endurance).toBeCloseTo(160, 10);
-		expect(e.rewards.statExp.agility).toBeCloseTo(40, 10);
-		expect(e.rewards.statExp.willpower).toBeCloseTo(40, 10);
+		const zone = scenario.zones[0];
+		const share = scenario.rules.favouredShare;
+		const e = areas[0].spawns[0].value; // zone-1/area-1 enemy-1, favours STR + END
+		const total = zone.enemies['enemy-1'].rewards.statExp;
+		expect(e.rewards.statExp.strength).toBeCloseTo((total * share) / 2, 10);
+		expect(e.rewards.statExp.endurance).toBeCloseTo((total * share) / 2, 10);
+		expect(e.rewards.statExp.agility).toBeCloseTo((total * (1 - share)) / 2, 10);
+		expect(e.rewards.statExp.willpower).toBeCloseTo((total * (1 - share)) / 2, 10);
 		// Area 5 favours all four: 25% each
 		const boss = areas[4].boss!;
 		for (const s of ['strength', 'agility', 'willpower', 'endurance'] as const) {
-			expect(boss.rewards.statExp[s]).toBeCloseTo(10125 / 4, 10);
+			expect(boss.rewards.statExp[s]).toBeCloseTo(zone.boss.rewards.statExp / 4, 10);
 		}
 	});
 

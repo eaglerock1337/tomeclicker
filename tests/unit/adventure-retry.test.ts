@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { AdventureManager, type AdventureStopReason } from '#lib/managers/adventure-manager.ts';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
-import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadAdventure, loadApUpgrades } from '#lib/config/config-loader.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import { Game } from '#lib/game.ts';
@@ -144,16 +144,20 @@ describe('Game: auto-retry', () => {
 		expect(game.adventure.getCompletions(A1)).toBe(1);
 	});
 
-	it('buying auto-retry for 10 AP lets the preference repeat runs', () => {
+	it('buying auto-retry lets the preference repeat runs', () => {
 		vi.useFakeTimers();
 		const game = ready();
 		game.autoRetry = true;
 		game.startAdventure(A1);
 		tickUntil(game, () => !game.adventure.isRunning());
-		expect(game.adventure.getAp()).toBeGreaterThanOrEqual(10);
-		const ap = game.adventure.getAp();
+		expect(game.adventure.getAp()).toBeGreaterThan(0);
+		// It sits low in supplies (0018 round 4): the cells above it come first
+		const cost = loadApUpgrades().cells['auto-retry'].costs[0];
+		const ap = game.adventure.getAp() + cost;
+		const above = { 'light-pack': 1, 'packed-lunch': 1 };
+		game.adventure.load({ ...game.adventure.serialize(), ap, apUpgrades: above });
 		expect(game.buyApUpgrade('auto-retry')).toBe(true);
-		expect(game.adventure.getAp()).toBeCloseTo(ap - 10, 9);
+		expect(game.adventure.getAp()).toBeCloseTo(ap - cost, 9);
 		expect(game.adventure.hasAutoRetry()).toBe(true);
 		game.startAdventure(A1);
 		tickUntil(game, () => game.adventure.getCompletions(A1) >= 3);

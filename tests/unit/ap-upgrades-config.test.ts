@@ -12,26 +12,30 @@ import { loadZones } from '#lib/config/zones.ts';
 const config = loadApUpgrades();
 
 describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
-	it('loads the draft grid: four columns, D2 left empty, three scalers', () => {
+	it('loads the rebalanced grid: four columns, two empty slots, three scalers', () => {
 		const cells = Object.entries(config.cells);
 		expect(cells).toHaveLength(15);
 		const at = (column: string, row: number) =>
 			cells.find(([, c]) => c.column === column && c.row === row)?.[0];
-		expect(at('supplies', 1)).toBe('auto-retry');
-		expect(config.cells['auto-retry'].costs).toEqual([10]);
-		// D2 restless (auto-resume) is a later QoL unlock, not AP (operator, 0018)
-		expect(at('passive', 2)).toBeUndefined();
+		// Playtest 1 (0018 round 4): prepare/recover steps first, auto-retry
+		// low in supplies so only shortcuts waits on it, shortcuts at the foot
+		expect(at('supplies', 1)).toBe('light-pack');
+		expect(config.cells['light-pack'].effect).toEqual({ phaseFactor: 0.95 });
+		expect(at('supplies', 3)).toBe('auto-retry');
+		expect(at('supplies', 4)).toBe('shortcuts');
+		expect(config.cells['shortcuts'].costs[0]).toBeGreaterThanOrEqual(500);
+		// Field guide is on hold, D2 restless is a later QoL unlock (0018)
+		expect(at('training', 4)).toBeUndefined();
+		expect(at('passive', 2)).toBe('haggling');
 		expect(at('passive', 3)).toBe('deep-study');
 		expect(Object.keys(config.scalers)).toEqual(['supply-lines', 'disciplines-echo', 'bounty']);
 		expect(config.grid.exclusive).toEqual({ rows: [3, 4], columns: ['active', 'passive'] });
-		// Column sums from the draft, with D2's 150 gone
-		const sum = (column: string) =>
-			cells
-				.filter(([, c]) => c.column === column)
-				.reduce((t, [, c]) => t + c.costs.reduce((a, b) => a + b, 0), 0);
-		expect([sum('supplies'), sum('training'), sum('active'), sum('passive')]).toEqual([
-			480, 775, 1200, 975
-		]);
+	});
+
+	it('keeps AP gains small: hard lessons ×2 at most, seasoned ×1.5 (0018 round 4)', () => {
+		const lessons = config.cells['hard-lessons'];
+		expect(1 + lessons.effect.statExpAdd! * lessons.costs.length).toBe(2);
+		expect(config.cells['seasoned'].effect.statExpFactor).toBe(1.5);
 	});
 
 	it('rejects a typo in an effect key, two cells in one slot, and an id shared with a scaler', () => {
@@ -40,8 +44,8 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(() => loadApUpgradesFromData(typo)).toThrow(/cells\.packed-lunch\.effect/);
 
 		const clash = structuredClone(config);
-		clash.cells['haggling'].row = 2;
-		expect(() => loadApUpgradesFromData(clash)).toThrow(/two cells at supplies\/2/);
+		clash.cells['packed-lunch'].row = 1;
+		expect(() => loadApUpgradesFromData(clash)).toThrow(/two cells at supplies\/1/);
 
 		const shared = structuredClone(config);
 		shared.scalers['auto-retry'] = shared.scalers['bounty'];

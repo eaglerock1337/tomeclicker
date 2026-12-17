@@ -3,9 +3,11 @@
 # reads it.
 #
 # NUMBERS ARE PROVISIONAL: gamey-boi's zone-1 proposal from
-# design/drafts/ap-upgrades-and-bestiary.md §2-§4 and §8, approved by the
-# operator as provisional for zone 1 (0018 "Answers, round 2"). Names and
-# descriptions are placeholders (lowercase, 0016).
+# design/drafts/ap-upgrades-and-bestiary.md §2-§4 and §8, rebalanced after
+# the first playtest (design/drafts/ap-rebalance-playtest-1.md §2, 0018
+# "Answers, round 4"): AP gains are small and steady ("evolutionary"), KP
+# holds the big jumps. Names and descriptions are placeholders (lowercase,
+# 0016).
 #
 # Everything here resets at retreat: purchases and unspent AP (0018).
 #
@@ -31,93 +33,90 @@ grid:
   exclusive: { rows: [3, 4], columns: [active, passive] }
 
 cells:
-  # A1. TENTATIVE (0018: "Auto-retry is the first cell (10 AP), re-bought each
-  # journey (tentative)"): until a KP or retreat milestone keeps it.
+  # Early cells trim prepare and recover in small steps (operator, 2026-12-17).
+  light-pack:
+    name: light pack
+    description: prepare and recover take ×0.95 as long a level.
+    column: supplies
+    row: 1
+    costs: [15, 30, 60, 120, 240]
+    effect: { phaseFactor: 0.95 }
+  packed-lunch:
+    name: packed lunch
+    description: entry costs ×0.9 a level.
+    column: supplies
+    row: 2
+    costs: [25, 50, 100]
+    effect: { entryFactor: 0.9 }
+  # Priced at about 25-50 won runs' AP (0018 round 4); low in the column so
+  # only shortcuts waits on it. May become a QoL unlock (an achievement) later.
   auto-retry:
     name: auto-retry
     description: repeat a won run in the same area.
     column: supplies
-    row: 1
-    costs: [10]
-    effect: { unlock: autoRetry }
-  packed-lunch:
-    name: packed lunch
-    description: entry costs ×0.85 a level.
-    column: supplies
-    row: 2
-    costs: [20, 40, 80]
-    effect: { entryFactor: 0.85 }
-  haggling:
-    name: haggling
-    description: a won run has a 25% chance a level to refund half its entry.
-    column: supplies
     row: 3
-    costs: [60, 120]
-    effect: { refundChanceAdd: 0.25, refundShare: 0.5 }
-  light-pack:
-    name: light pack
-    description: prepare and recover take ×0.7 as long.
-    column: supplies
-    row: 4
-    costs: [150]
-    effect: { phaseFactor: 0.7 }
-
-  hard-lessons:
-    name: hard lessons
-    description: +100% adventure stat EXP a level.
-    column: training
-    row: 1
-    costs: [15, 30, 60, 120]
-    effect: { statExpAdd: 1.0 }
+    costs: [600]
+    effect: { unlock: autoRetry }
+  # A late cell: it removes grind, so it comes around the zone-1 boss.
   shortcuts:
     name: shortcuts
     description: 2 fewer wins a level to open the next area.
-    column: training
-    row: 2
-    costs: [40, 80]
+    column: supplies
+    row: 4
+    costs: [500, 1500]
     effect: { unlockCompletionsAdd: -2 }
+
+  hard-lessons:
+    name: hard lessons
+    description: +25% adventure stat EXP a level.
+    column: training
+    row: 1
+    costs: [25, 50, 100, 200]
+    effect: { statExpAdd: 0.25 }
   well-rounded:
     name: well rounded
     description: the area's favoured stats take 10% less of a kill's stat EXP a level, so the others catch up.
     column: training
-    row: 3
-    costs: [60, 120]
+    row: 2
+    costs: [100, 200]
     effect: { favouredShareAdd: -0.1 }
   seasoned:
     name: seasoned
-    description: adventure stat EXP ×2.
+    description: adventure stat EXP ×1.5.
     column: training
-    row: 4
-    costs: [250]
-    effect: { statExpFactor: 2 }
+    row: 3
+    costs: [600]
+    effect: { statExpFactor: 1.5 }
+  # Row 4 of training is empty: the draft's field guide (×1.5 bestiary) is on
+  # hold (operator unsure, 2026-12-17).
 
   elbow-grease:
     name: elbow grease
     description: +25% practice EXP a level while on an adventure.
     column: active
     row: 1
-    costs: [25, 50, 100]
+    costs: [30, 60, 120]
     effect: { practiceInRunAdd: 0.25 }
   steady-hand:
     name: steady hand
     description: hold practice 1 more click a second a level.
     column: active
     row: 2
-    costs: [75, 150]
+    costs: [100, 200]
     effect: { holdRateAdd: 1 }
   in-the-zone:
     name: in the zone
     description: practice EXP ×1.5 while on an adventure.
     column: active
     row: 3
-    costs: [300]
+    costs: [600]
     effect: { practiceInRunFactor: 1.5 }
   quick-march:
     name: quick march
     description: each practice click while preparing or recovering halves what's left of it.
     column: active
     row: 4
-    costs: [500]
+    costs: [1000]
     effect: { clickedPhaseFactor: 0.5 }
 
   quiet-study:
@@ -125,25 +124,31 @@ cells:
     description: +25% research EXP a level.
     column: passive
     row: 1
-    costs: [25, 50, 100]
+    costs: [30, 60, 120]
     effect: { researchAdd: 0.25 }
-  # Row 2 of passive is empty on purpose. The draft's D2 "restless"
-  # (auto-resume once the bank refills) is a later QoL unlock from total
-  # retreats or KP, not AP (operator, 0018), and the draft offers nothing else
-  # for the slot. Deep study opens from quiet study above it.
+  # Haggling moved here from supplies to make room for light pack's steps,
+  # auto-retry and shortcuts there; this row isn't exclusive, so either side
+  # can buy it. (The draft's D2 "restless" stays a later QoL unlock, 0018.)
+  haggling:
+    name: haggling
+    description: a won run has a 25% chance a level to refund half its entry.
+    column: passive
+    row: 2
+    costs: [100, 200]
+    effect: { refundChanceAdd: 0.25, refundShare: 0.5 }
   deep-study:
     name: deep study
     description: research EXP ×1.5.
     column: passive
     row: 3
-    costs: [300]
+    costs: [600]
     effect: { researchFactor: 1.5 }
   long-haul:
     name: long haul
     description: a won run that repeats skips its recover phase.
     column: passive
     row: 4
-    costs: [500]
+    costs: [1000]
     effect: { skipRecoverOnRetry: true }
 
 # Permanent scalers (draft §3): no level cap; the (n+1)-th level costs
@@ -154,7 +159,7 @@ scalers:
     name: supply lines
     description: entry costs ÷(1 + 0.1 a level).
     opensWith: supplies
-    baseCost: 100
+    baseCost: 200
     costGrowth: 1.5
     effect: { entryDivisorAdd: 0.1 }
   # stat EXP × Discipline^share, share = shareCap × (1 − shareDecay^n), where
@@ -163,14 +168,14 @@ scalers:
     name: discipline's echo
     description: adventure stat EXP × a share of discipline, rising toward 25%.
     opensWith: training
-    baseCost: 100
-    costGrowth: 1.5
-    effect: { shareCap: 0.25, shareDecay: 0.75 }
+    baseCost: 300
+    costGrowth: 1.6
+    effect: { shareCap: 0.25, shareDecay: 0.85 }
   # AP × (1 + perLevel × n); the retreat's AP gate counts AP after it (0018)
   bounty:
     name: bounty
     description: +10% AP a level.
     opensWith: grid
-    baseCost: 400
+    baseCost: 500
     costGrowth: 1.6
     effect: { apAdd: 0.1 }

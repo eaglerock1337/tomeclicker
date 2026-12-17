@@ -39,6 +39,8 @@ export interface Area {
 	description?: string;
 	favouredStats: readonly PhysicalStat[];
 	entryCharExp: number;
+	/** Entry growth with the area's victories: the zones' rule, with the area's override applied */
+	entryScaling: { perVictory: number; exponent: number };
 	spawns: readonly Weighted<AreaEnemy>[];
 	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what the prepare and recover phases divide by */
 	meanEnemySpeed: number;
@@ -113,6 +115,7 @@ export function worldAreas(world: ZonesConfig): Area[] {
 				description: area.description,
 				favouredStats,
 				entryCharExp: area.entryCharExp,
+				entryScaling: { ...world.rules.entryScaling, ...area.entryScaling },
 				spawns,
 				meanEnemySpeed: meanEnemySpeed(spawns),
 				boss: isBossArea ? toEnemy('boss', zone.boss, favouredStats, share) : undefined
