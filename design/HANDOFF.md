@@ -128,4 +128,6 @@ Open after the stack:
 - UX left for later: tap to buy on the AP page buys at once, so on mobile an
   affordable cell's details can't be read first; the mobile story sheet is the
   standard height, so long prose scrolls.
+- Later: move the bestiary's stories out of `zones.yaml` into their own
+  data file (operator, 2026-12-17; 0007 Open questions).
 - Next after this: gear v1 ([0017](decisions/0017-gear-v1.md)).
