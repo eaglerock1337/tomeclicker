@@ -43,7 +43,7 @@ describe('AP upgrades view', () => {
 		// packed lunch opened by light pack's first level
 		const lunch = cellButton(container, 'packed lunch');
 		expect(lunch.className).toMatch(/affordable|unaffordable/);
-		expect(cellButton(container, 'free transfer').classList.contains('locked')).toBe(true);
+		expect(cellButton(container, 'muscle memory').classList.contains('locked')).toBe(true);
 		expect(cellButton(container, 'elbow grease').classList.contains('affordable')).toBe(true);
 	});
 
@@ -98,7 +98,7 @@ describe('AP upgrades view', () => {
 
 	it('does nothing when a cell is locked, excluded or unaffordable, and says why', async () => {
 		const { container, game } = mount();
-		const haggling = cellButton(container, 'free transfer');
+		const haggling = cellButton(container, 'muscle memory');
 		expect(haggling.textContent).toContain('locked: buy a level of the cell above it first.');
 		await fireEvent.click(haggling);
 		expect(game.adventure.getApUpgradeLevel('haggling')).toBe(0);

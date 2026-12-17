@@ -102,61 +102,54 @@ load them as skills, read the file when the operator names one and follow it.
 
 _Last updated 2026-12-17._
 
-**In flight: AP upgrades, the Bestiary and the act II interlude** (0018, 0007,
-0019). Stack #80, four PRs to merge together, bottom first: #76
-`…-ui-refactor`, #77 `…-ap-logic`, #78 `…-interlude`, #79
-`claude/elegant-brahmagupta-k4nub6` (the pages; `preview` label). Branch names
-start `claude/elegant-brahmagupta-k4nub6`. **Don't merge yet**: the operator's
-playtest (0006 §18, 0018 round 4) found the balance off. New work goes on top
-of #79 unless it fixes a lower PR.
+**Just shipped (stack #80, merged as one):** AP upgrades (0018), the Bestiary
+(0007), the act II interlude (0019) and save format 2.5, then the operator's
+first playtest fixes: the AP grid rebalanced (0018 "Applied, round 4"), an
+AD-style AP page, the adventure page's feel pass (0006 §18), locked stats
+masked as ???, Bestiary stories in JetBrains Mono, haggling shown as "muscle
+memory" (id `haggling` kept for saves), and **zone 2 locked** by
+`rules.openZones: 1` in `zones.yaml`.
+
+Start new work on a fresh branch from `main`.
 
 **Next, in order** (each is one slice; play the role named):
 
-1. **Rebalance the AP grid** (gamey-boi sizes, buildy-boi builds): apply
-   [drafts/ap-rebalance-playtest-1.md](drafts/ap-rebalance-playtest-1.md) §2
-   with the operator's round-4 answers in 0018: AP gains are small and steady
-   ("evolutionary"); auto-retry stays a cell at about 600 AP, low enough in its
-   column that it doesn't gate the rest of supplies; Shortcuts at about 500 +
-   1,500 AP at the foot of supplies; hard lessons ×2 at max, seasoned ×1.5,
-   zone-1 kill stat EXP ×1.5; area 5's victory scaling eased (the stats-25
-   gate stays). Open, use the draft's recommendation unless the operator
-   says otherwise: field guide in training row 4 (Q6). YAML only where
-   possible; `ap-upgrades.yaml`, `zones.yaml`, `adventure.yaml`.
-2. **Adventure page feel** (fronty-boi, 0006 §18): all numbers and helper
-   text in JetBrains Mono; no unspent AP and no chest wording on the page;
-   "this run: X AP so far" at the top (potential, paid at a safe end); no AP
-   per kill in the fight log; each area tile shows a rough AP estimate for a
-   full run; a separate "past runs" section with the last few runs and their
-   result; blows much slower, speeding up with agility (and later AP/KP
-   upgrades, which need a speed effect key). Show the operator screenshots
-   before pushing.
-3. **Bestiary story font**: Lato is wrong for the prose. Show the operator
-   one story in a book serif (EB Garamond or Lora), Caveat and JetBrains Mono;
-   he picks.
-4. **Merge the stack** once he's happy with a preview.
-5. **Gear v1** ([0017](decisions/0017-gear-v1.md)): the tougher zone-1
-   enemies from the draft's §3 ship with gear, not before (the boss would take
-   ~11 h gearless). Size zone-1 items to the draft's budget (+k to every stat,
-   k = areas cleared).
+1. **Make zone 1 need gear, then unlock zone 2 with gear v1** (gamey-boi
+   sizes, buildy-boi builds; [0017](decisions/0017-gear-v1.md)). The
+   operator coasted through zone 1 area 3 at stats 16–18 with no gear;
+   gear must become necessary as the player progresses. The draft
+   [drafts/ap-rebalance-playtest-1.md](drafts/ap-rebalance-playtest-1.md) §3
+   has a tougher zone-1 enemy curve, but it ships **with** gear (without it
+   the zone-1 boss takes ~11 h). Size zone-1 items to the draft's budget (+k
+   to every stat, k = areas cleared). When gear lands, raise or remove
+   `openZones`. 0017's open questions need the operator first.
+2. **Fight speed** (gamey-boi, then buildy-boi and fronty-boi; 0006 §18):
+   the blow-by-blow is far too fast. Slow it down, then let agility and AP
+   and KP upgrades speed it up (AP upgrades need a speed effect key). This
+   changes run length and AP per hour, so size it with gamey-boi first.
+3. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+   ap-upgrades-and-bestiary §7), then have gamey-boi check zone-1 pacing
+   (1–2 h target) against the rebalanced grid. Round 4's numbers are
+   unsimulated.
 
 Also open:
 
-- **Zone 2 shouldn't be reachable without gear** (operator, 2026-12-17). Its
-  stories can wait. Until gear v1 ships, the zone-1 boss should stop a gearless
-  player; the draft's §3 enemy curve does that but ships with gear (or gate
-  zone 2 behind gear in the meantime).
-- The Bestiary stories use JetBrains Mono as a trial (operator's pick,
-  2026-12-17); confirm after he plays with it.
-- Haggling is shown as "free transfer" (id unchanged, so saves keep it).
-
-- The operator's text: zone 2's seven bestiary stories (`zones.yaml`) and the
-  shared journal entry `ch2-journal-ap-bestiary` (`story-content.yaml`).
-- Enemy lines in fights: later, their own design doc (0006 §18).
-- Library action names ("study kinetics"…) hint at a locked stat; whether to
-  mask them is undecided.
+- **AP is evolutionary, KP revolutionary** (operator): AP cells give small
+  steady gains, KP the big jumps. Keep new AP cells small.
+- The Bestiary stories use JetBrains Mono as a trial; confirm with the
+  operator after he plays.
+- Zone 2's seven bestiary stories (`zones.yaml`) are still `TODO(operator)`;
+  they wait until zone 2 opens.
+- Players who already reached zone 2 keep their progress there, but can't
+  start a zone-2 run while the lock is on. A run already going finishes;
+  with auto-retry on it then stops as 'unaffordable', which is the wrong
+  label. Fix that if it matters before gear ships.
+- Enemy lines in fights: later, their own design doc (0006 §18): said only
+  occasionally, a few times a fight at most.
+- Library action names stay as they are; they allude to their stat.
 - Retreat isn't wired: `AdventureManager.resetJourney()` exists but nothing
   calls it. When it is, also call `Game.recalculateIdleExpRate()`.
-- The sim can't buy AP upgrades yet (draft ap-upgrades-and-bestiary §7);
-  gamey-boi's rebalance used a scratch model instead.
+- Comments in `adventure.svelte` and `game.ts` still call auto-retry "0018
+  A1"; it now sits in supplies row 3.
 - Later: move the bestiary's stories out of `zones.yaml` into their own data
   file (0007 Open questions).
