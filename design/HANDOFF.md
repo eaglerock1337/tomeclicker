@@ -117,10 +117,10 @@ stacked PRs, bottom first, to merge together:
 
 Open after the stack:
 
-- The operator writes the `TODO(operator)` text: 14 bestiary stories in
-  `src/lib/config/zones.yaml`, the shared journal entry
-  (`ch2-journal-ap-bestiary`) and the four interlude lines in
-  `src/lib/data/story-content.yaml`.
+- The operator's text still to write (`TODO(operator)`): zone 2's seven
+  bestiary stories in `src/lib/config/zones.yaml`, and the shared journal
+  entry (`ch2-journal-ap-bestiary`) in `src/lib/data/story-content.yaml`.
+  Zone 1's stories and the interlude lines are written.
 - AP numbers are provisional, tuned from the operator's playtest. The sim
   can't buy AP upgrades yet (draft §7).
 - Retreat isn't wired: `AdventureManager.resetJourney()` exists but nothing

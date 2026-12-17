@@ -234,7 +234,7 @@ describe('the AP and bestiary journal entry', () => {
 		);
 		const story = loadStoryEntries().find((e) => e.id === 'ch2-journal-ap-bestiary')!;
 		expect(story.chapter).toBe(2);
-		expect(story.text).toBe('TODO(operator): AP and bestiary unlock entry.');
+		expect(story.text.trim()).not.toBe('');
 		expect(story.trigger).toEqual({ type: 'adventureRecordsOpen' });
 	});
 

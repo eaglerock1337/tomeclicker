@@ -115,8 +115,8 @@ interludes:
     before: 2
     entry:
       id: act2-interlude
-      # PLACEHOLDER: the operator writes these lines (0019). It replaces
-      # ch2-adventure-unlock; saves that saw that entry see this one once.
+      # It replaces ch2-adventure-unlock; saves that saw that entry see this one
+      # once (0019).
       lines:
         - 'Finally ready to fulfill my destiny, I am ready to step out the door and face the challenges ahead.'
         - 'As I opened the door, I am greeted by the sounds of a city bustling with life.'
