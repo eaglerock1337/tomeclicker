@@ -173,7 +173,7 @@
 						</div>
 						<div class="stat-exp-text">
 							{formatNumber(currentStatExp)} / {formatNumber(requiredStatExp)}
-							{statExpLabel(action.trainsStat)}
+							{statExpLabel(action.trainsStat, game.isStatLocked(action.trainsStat))}
 						</div>
 					</div>
 				{:else if atCap}
