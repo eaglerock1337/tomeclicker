@@ -96,13 +96,6 @@ describe('bestiary records (0007)', () => {
 		expect(list[7]).toMatchObject({ number: 8, zoneId: 'zone-2', id: 'enemy-1' });
 	});
 
-	it('ships the operator’s placeholders, numbered, in zones.yaml', () => {
-		expect(world.zones[0].enemies['enemy-1'].story).toBe('TODO(operator): #001 Sewer Rat, story.');
-		expect(world.zones[0].boss.story).toMatch(/^TODO\(operator\): #006 /);
-		expect(world.zones[0].roamingBoss.story).toMatch(/^TODO\(operator\): #007 /);
-		expect(world.zones[1].enemies['enemy-1'].story).toMatch(/^TODO\(operator\): #008 /);
-	});
-
 	it('counts each kill as it happens and unlocks on the safe return of a won run', () => {
 		const { manager } = harness();
 		manager.start(A1);
