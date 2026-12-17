@@ -96,7 +96,9 @@ describe('Bestiary view', () => {
 		expect(container.querySelector('.unread')).not.toBeNull();
 		await fireEvent.click(container.querySelector('.story-btn')!);
 		const panel = container.querySelector('.upgrade-details')!;
-		expect(panel.querySelector('.story')!.textContent).toMatch(/^TODO\(operator\): #001/);
+		expect(panel.querySelector('.story')!.textContent).toMatch(
+			/^I start my journey walking down Flatbush Avenue in Brooklyn?/
+		);
 		expect(game.adventure.getUnreadBestiaryCount()).toBe(0);
 		expect(container.querySelector('.unread')).toBeNull();
 		// Again closes it

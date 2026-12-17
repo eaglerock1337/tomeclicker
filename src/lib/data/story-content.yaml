@@ -118,10 +118,12 @@ interludes:
       # PLACEHOLDER: the operator writes these lines (0019). It replaces
       # ch2-adventure-unlock; saves that saw that entry see this one once.
       lines:
-        - 'TODO(operator): first line of the act II interlude.'
-        - 'TODO(operator): second line.'
-        - 'TODO(operator): third line.'
-        - 'TODO(operator): fourth line.'
+        - 'Finally ready to fulfill my destiny, I am ready to step out the door and face the challenges ahead.'
+        - 'As I opened the door, I am greeted by the sounds of a city bustling with life.'
+        - 'Walking down the front steps and looking around, someone body checks me, yelling, "Hey, I''m walkin'' here!"'
+        - "It soon dawns on me that I'm in Brooklyn, New York."
+        - 'I was not expecting that.'
+        - 'Well, I wanted an adventure, so I got it. Now I just need to make my way of this city if I want to get anywhere.'
       trigger:
         type: adventureUnlocked
 
