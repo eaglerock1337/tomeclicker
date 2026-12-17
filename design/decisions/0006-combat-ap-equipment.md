@@ -931,6 +931,37 @@ This replaces §14's layout and carousels, and §16's pane order.
     NGU Idle-style motif in the operator's recollection; our NGU reference
     doesn't document it yet. Goes with §14's named attacks.
 
+### 18. The feel, playtest round 3 (operator, 2026-12-17)
+
+After playing the AP/Bestiary preview: the page works, but doesn't feel
+like the game he wants. This sets the target; the layout in §17 stays
+unless a line here changes it.
+
+- **The target is ITRTG crossed with NGU Idle**: ITRTG for the feel of an
+  idle action, NGU for how stats and gear are shown.
+- **Numbers ticking in the main pane**; flavour belongs in the details.
+- **Fixed-width font (JetBrains Mono) for anything about stats**: HP,
+  damage, levels, costs, rates, estimates. The helper text may stop
+  grating once it is in the fixed font too.
+- **No unspent AP on the Adventure page.** The AP balance shows only on the
+  AP page (0018).
+- **No AP per kill in the fight log, and no chest in the text.** This
+  replaces §17's "each with the AP it dropped" and §15's chest wording.
+- **The top of the page shows the AP this run has earned so far**,
+  potential until the run ends safely (AP is still paid only at the end of
+  a won run).
+- **Each area shows a rough estimate of the AP a full run earns.**
+- **The fight log stays blow by blow, but much slower**: the blows come far
+  too fast now. They get faster over time as the player progresses.
+- **Enemies occasionally say something** in the blow-by-blow, NGU-style
+  (moves §17's "enemy flavour lines" forward from "later").
+- Maybe: a few previous runs' results at the bottom of the details
+  (unsure).
+- **Fight balance (same day)**: zone 1 area 3 is easy at stats 16–18 with no
+  gear; gear must become necessary as the player progresses. Shortcuts
+  belongs much later (about 500 AP); auto-retry after 25–50 won runs. See
+  gamey-boi's rebalance draft.
+
 ## Open questions
 
 - The late-game cap raise: when it comes, and how big (double?). Decide
