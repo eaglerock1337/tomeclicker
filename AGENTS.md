@@ -71,7 +71,9 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
 4. **The operator owns story, tomes and tiers.** Agents may draft text or
    numbers for review, but never commit them as final without approval, and
    never edit `design/tomes*.yaml`, `design/tiers*.yaml` or `design/STORY.md`
-   unless asked.
+   unless asked. Tests never pin his story wording or a placeholder's: check
+   that text exists and reaches the screen, so he can edit it without
+   touching a test.
 5. **Operator data is authoritative.** If his playtest report contradicts
    your model of the code, say so and ask for a disambiguating data point.
 6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.**

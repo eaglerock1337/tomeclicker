@@ -96,9 +96,9 @@ describe('Bestiary view', () => {
 		expect(container.querySelector('.unread')).not.toBeNull();
 		await fireEvent.click(container.querySelector('.story-btn')!);
 		const panel = container.querySelector('.upgrade-details')!;
-		expect(panel.querySelector('.story')!.textContent).toMatch(
-			/^I start my journey walking down Flatbush Avenue in Brooklyn?/
-		);
+		// Whatever the operator wrote for the record, not a copy of his wording
+		const record = game.adventure.getBestiary().find((r) => r.number === 1)!;
+		expect(panel.querySelector('.story')!.textContent!.trim()).toBe(record.story!.trim());
 		expect(game.adventure.getUnreadBestiaryCount()).toBe(0);
 		expect(container.querySelector('.unread')).toBeNull();
 		// Again closes it
