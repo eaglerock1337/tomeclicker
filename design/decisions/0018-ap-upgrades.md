@@ -94,6 +94,8 @@ Settled with the operator (2026-12-16):
   - **Early AP cells trim prepare and recover in small steps** (operator,
     2026-12-17). Field guide (draft Q6) is on hold: training row 4 stays
     empty.
+  - **Library action names stay** as they are; they allude to their stat
+    (operator, 2026-12-17).
 - **Applied, round 4** (2026-12-17, `ap-upgrades.yaml`, `zones.yaml`; not yet
   re-run through the sim). Costs are per level; effects stack as the YAML
   header says.
