@@ -141,6 +141,14 @@ of #79 unless it fixes a lower PR.
 
 Also open:
 
+- **Zone 2 shouldn't be reachable without gear** (operator, 2026-12-17). Its
+  stories can wait. Until gear v1 ships, the zone-1 boss should stop a gearless
+  player; the draft's §3 enemy curve does that but ships with gear (or gate
+  zone 2 behind gear in the meantime).
+- The Bestiary stories use JetBrains Mono as a trial (operator's pick,
+  2026-12-17); confirm after he plays with it.
+- Haggling is shown as "free transfer" (id unchanged, so saves keep it).
+
 - The operator's text: zone 2's seven bestiary stories (`zones.yaml`) and the
   shared journal entry `ch2-journal-ap-bestiary` (`story-content.yaml`).
 - Enemy lines in fights: later, their own design doc (0006 §18).
