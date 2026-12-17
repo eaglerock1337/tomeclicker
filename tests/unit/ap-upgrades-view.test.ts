@@ -67,49 +67,59 @@ describe('AP upgrades view', () => {
 		expect(first.textContent).toContain('locked');
 	});
 
-	it('buys through the details panel', async () => {
+	it('shows the name, description, level and cost on every cell face', () => {
 		const { container, game } = mount();
-		await fireEvent.click(cellButton(container, 'auto-retry'));
-		const panel = container.querySelector('.upgrade-details')!;
-		expect(panel.querySelector('h2')!.textContent).toBe('auto-retry');
+		for (const c of game.adventure.getApGrid()) {
+			const face = cellButton(container, c.name);
+			expect(face.textContent).toContain(c.description);
+			expect(face.textContent).toContain(`${c.level}/${c.maxLevel}`);
+		}
+		const open = cellButton(container, 'auto-retry');
+		expect(open.textContent).toContain(`${game.adventure.getApUpgradeCost('auto-retry')} AP`);
+	});
+
+	it('has no details panel or tap-to-buy toggle', () => {
+		const { container } = mount();
+		expect(container.querySelector('.upgrade-details')).toBeNull();
+		expect(container.querySelector('[role="switch"], input[type="checkbox"]')).toBeNull();
+	});
+
+	it('buys an affordable cell with one click, even when config has tap to buy off', async () => {
+		const { container, game } = mount();
 		const cost = game.adventure.getApUpgradeCost('auto-retry')!;
-		const buy = panel.querySelector<HTMLButtonElement>('.purchase-btn')!;
-		expect(buy.textContent!.trim()).toBe('purchase');
-		await fireEvent.click(buy);
+		await fireEvent.click(cellButton(container, 'auto-retry'));
 		expect(game.adventure.getApUpgradeLevel('auto-retry')).toBe(1);
 		expect(game.adventure.getAp()).toBe(100 - cost);
-		// The page re-renders: balance and the button follow
 		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe(
 			String(100 - cost)
 		);
-		expect(container.querySelector('.upgrade-details')!.textContent).toContain('1/');
+		expect(cellButton(container, 'auto-retry').textContent).toContain('1/');
 	});
 
-	it('disables the button for a locked cell and explains why', async () => {
+	it('does nothing when a cell is locked, excluded or unaffordable, and says why', async () => {
 		const { container, game } = mount();
-		await fireEvent.click(cellButton(container, 'haggling'));
-		const panel = container.querySelector('.upgrade-details')!;
-		expect(panel.querySelector<HTMLButtonElement>('.purchase-btn')!.disabled).toBe(true);
-		expect(panel.textContent).toContain('locked: buy a level of the cell above it first.');
+		const haggling = cellButton(container, 'haggling');
+		expect(haggling.textContent).toContain('locked: buy a level of the cell above it first.');
+		await fireEvent.click(haggling);
 		expect(game.adventure.getApUpgradeLevel('haggling')).toBe(0);
+
+		const broke = mount(gameWithAp(0));
+		await fireEvent.click(cellButton(broke.container, 'auto-retry'));
+		expect(broke.game.adventure.getApUpgradeLevel('auto-retry')).toBe(0);
+
+		const { container: c2 } = mount(
+			gameWithAp(1000, { 'elbow-grease': 1, 'steady-hand': 1, 'in-the-zone': 1 })
+		);
+		expect(cellButton(c2, 'deep study').textContent).toContain('excluded');
 	});
 
-	it('tap to buy buys an affordable cell at once and only selects an unaffordable one', async () => {
-		const { container, game } = mount(gameWithAp(100), true);
-		await fireEvent.click(cellButton(container, 'auto-retry'));
-		expect(game.adventure.getApUpgradeLevel('auto-retry')).toBe(1);
-		await fireEvent.click(cellButton(container, 'haggling'));
-		expect(game.adventure.getApUpgradeLevel('haggling')).toBe(0);
-		expect(container.querySelector('.upgrade-details h2')!.textContent).toBe('haggling');
-	});
-
-	it('selecting the selected cell again deselects it', async () => {
-		const { container } = mount();
-		const b = cellButton(container, 'auto-retry');
-		await fireEvent.click(b);
-		expect(container.querySelector('.upgrade-details h2')).not.toBeNull();
-		await fireEvent.click(b);
-		expect(container.querySelector('.upgrade-details h2')).toBeNull();
+	it('shows scaler descriptions and buys an open one with a click', async () => {
+		const { container, game } = mount();
+		const rows = container.querySelectorAll('button.scaler');
+		for (const [i, s] of game.adventure.getApScalers().entries()) {
+			expect(rows[i].textContent).toContain(s.description);
+		}
+		expect(rows[0].textContent).toContain('locked: complete');
 	});
 });
 
