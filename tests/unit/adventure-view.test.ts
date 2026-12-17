@@ -179,7 +179,7 @@ describe('Adventure view', () => {
 		expect(blows.some((b) => b.startsWith('you '))).toBe(false);
 	});
 
-	it("shows the blows, then this run's kills with their AP, in the log panel only", async () => {
+	it("shows the blows, then this run's kills with no AP, in the log panel only", async () => {
 		const game = readyGame();
 		game.adventure.start('zone-1/area-1');
 		const ready = () => {
@@ -191,16 +191,8 @@ describe('Adventure view', () => {
 		const status = game.adventure.getRunStatus()!;
 		const { container } = render(AdventureHarness, { props: { game } });
 		const kill = status.kills[0];
-		expect(kill.ap).toBeGreaterThan(0);
-		// The log floors fractional values under 10 to one decimal, the way the view's
-		// fine() does; AP multipliers (0018, 0007) make values like 2.25 common
-		const shownAp =
-			kill.ap < 10 && !Number.isInteger(kill.ap)
-				? (Math.floor(kill.ap * 10) / 10).toFixed(1)
-				: String(kill.ap);
-		expect(labels(container, '.log .kills li')[0]).toBe(
-			`${kill.name} x${kill.count} · ${shownAp} AP`
-		);
+		expect(labels(container, '.log .kills li')[0]).toBe(`${kill.name} x${kill.count}`);
+		expect(container.querySelector('.log .kills')!.textContent).not.toContain('AP');
 		expect(container.querySelector('.stage .kills')).toBeNull();
 		expect(container.querySelector('.stage .hits')).toBeNull();
 		// Two things only, in this order (0006 §17): blows, then kills; no past-fights list
@@ -208,18 +200,34 @@ describe('Adventure view', () => {
 		expect([...body.children].map((el) => el.className.split(' ')[0])).toEqual(['hits', 'kills']);
 	});
 
-	it('floors a fractional kill AP to one decimal: 2.25 AP reads 2.2 AP', async () => {
+	it('shows the run AP so far at the top, never the unspent AP or a chest', async () => {
 		const game = readyGame();
 		game.adventure.start('zone-1/area-1');
 		const real = game.adventure.getRunStatus()!;
-		// A literal AP, independent of which enemies the run's seed spawns
-		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({
-			...real,
-			kills: [{ key: 'zone-1/enemy-3', id: 'enemy-3', name: 'Foe', count: 1, ap: 2.25 }]
-		});
+		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({ ...real, potentialAp: 12 });
 		const { container } = render(AdventureHarness, { props: { game } });
-		await fireEvent.click(container.querySelector('.log-toggle')!);
-		expect(labels(container, '.log .kills li')).toEqual(['Foe x1 · 2.2 AP']);
+		expect(container.querySelector('.run .potential')!.textContent!.replace(/\s+/g, ' ')).toContain(
+			'this run: 12 AP so far'
+		);
+		const text = container.textContent!;
+		expect(text).not.toContain('unspent');
+		expect(text).not.toContain('chest');
+	});
+
+	it('shows a rough AP estimate on each area tile', () => {
+		const game = readyGame();
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(labels(container, '.area-stats')[0]).toMatch(/~\d[\d.,]*\S* AP a run/);
+	});
+
+	it('lists past runs apart from the fight log', () => {
+		const game = readyGame();
+		vi.spyOn(game.adventure, 'getPastRuns').mockReturnValue([
+			{ areaKey: 'zone-1/area-1', areaName: 'Somewhere', result: 'died' }
+		]);
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(labels(container, '.past-list li')).toEqual(['Somewhere died']);
+		expect(container.querySelector('.log .past-list')).toBeNull();
 	});
 
 	it('keeps the fight log closed until opened, with nothing to show before a run', async () => {
@@ -263,7 +271,7 @@ describe('Adventure view', () => {
 		expect(run.querySelector('.run-line.phase')!.textContent).toBe('returning');
 		expect(run.querySelector('.bar.travel')!.getAttribute('aria-valuenow')).toBe('100');
 		expect(run.querySelector('.stop-button')).toBeNull();
-		expect(run.textContent).toContain('the chest stays behind.');
+		expect(run.textContent).not.toContain('chest');
 	});
 
 	it('says the player made it home after a stop', () => {
