@@ -180,3 +180,7 @@ quests. Records unlock in tiers by defeat count:
 - Resolved (operator, 2026-12-14): **quest creatures add records to the
   same bestiary bonus**, so collecting stays one system and the cap grows
   with each quest (0008).
+- Open (operator, 2026-12-17, for later): **the bestiary may get its own
+  data file.** Today each record's story lives on its enemy in
+  `src/lib/config/zones.yaml`; quest creatures (0008) and longer prose
+  may fit better in a separate file keyed by enemy.
