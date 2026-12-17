@@ -77,7 +77,7 @@ chapters:
       # chapter 2, right after the act II interlude: a loss is expected early (operator,
       # 2026-12-15).
       - id: ch2-first-death
-        text: 'TODO(operator): first death entry.'
+        text: "That didn't go well at all...I was easily dispatched by enemies along the way. I need to get stronger if I hope to survive out there."
         trigger:
           type: adventureDeath
 
@@ -101,7 +101,7 @@ chapters:
       # open together on the first won run (its AP and its safe return); a first
       # safe return from a stopped run opens the Bestiary alone, and it fires then.
       - id: ch2-journal-ap-bestiary
-        text: 'TODO(operator): AP and bestiary unlock entry.'
+        text: 'After defeating a slew of foes, I come across a chest filled with loot. I should bring this back home to see how I can put it to use.'
         trigger:
           type: adventureRecordsOpen
 
