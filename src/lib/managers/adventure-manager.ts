@@ -360,7 +360,25 @@ export interface RunStatus {
 	hits: readonly LogEntry[];
 	/** Kills this run, by enemy type, in order of first kill */
 	kills: readonly RunKill[];
+	/**
+	 * What the run's beaten enemies would pay in AP, multipliers included. Potential:
+	 * it is paid only at a safe end of a won run (0006 §18), never mid-run.
+	 */
+	potentialAp: number;
 }
+
+/** How a finished run ended, for the past-runs list (0006 §18). */
+export type PastRunResult = 'won' | 'died' | 'stopped';
+
+/** One finished run, kept in memory only (not saved). */
+export interface PastRun {
+	areaKey: string;
+	areaName: string;
+	result: PastRunResult;
+}
+
+/** How many past runs the manager remembers. */
+export const PAST_RUNS_KEPT = 5;
 
 /** One finished fight of the run in progress, for the fight log. */
 export interface RunLogFight {
@@ -390,6 +408,8 @@ export class AdventureManager {
 	private deathLog: RunLogFight[] = [];
 	/** Win chance per area, kept while the player's combat block is unchanged */
 	private readonly winChances = new Map<string, { player: string; chance: number }>();
+	/** The last few finished runs, newest first. Not saved: a reload forgets them */
+	private pastRuns: PastRun[] = [];
 	/** effects() folded over the owned cells; null after purchases change */
 	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
 
@@ -702,7 +722,8 @@ export class AdventureManager {
 			hp: phase === 'prepare' ? run.saved.player.maxHp : (lastHit('enemy')?.targetHp ?? startHp),
 			maxHp: run.saved.player.maxHp,
 			hits,
-			kills: [...kills.values()]
+			kills: [...kills.values()],
+			potentialAp: [...kills.values()].reduce((sum, k) => sum + k.ap, 0) * this.getApMultiplier()
 		};
 	}
 
@@ -728,6 +749,37 @@ export class AdventureManager {
 		const clock = this.clockOf(run);
 		const done = run.fightEnds.filter((end) => end <= clock).length;
 		return this.logOf(run, done);
+	}
+
+	/** The last few finished runs, newest first, kept in memory only (0006 §18) */
+	getPastRuns(): readonly PastRun[] {
+		return this.pastRuns;
+	}
+
+	private recordRun(run: ActiveRun, result: PastRunResult): void {
+		this.pastRuns = [
+			{ areaKey: run.area.key, areaName: run.area.name, result },
+			...this.pastRuns
+		].slice(0, PAST_RUNS_KEPT);
+	}
+
+	/**
+	 * A rough AP for one full run of an area (0006 §18): the lineup's mean AP per
+	 * fight (spawn weights; the boss area's last fight is the boss) times the AP
+	 * multiplier now. A guide, not a promise: it assumes the run is won. 0 for an
+	 * unknown area.
+	 */
+	getExpectedRunAp(key: string): number {
+		const area = this.byKey.get(key);
+		if (!area) return 0;
+		const weight = area.spawns.reduce((sum, s) => sum + s.weight, 0);
+		const mean =
+			weight > 0
+				? area.spawns.reduce((sum, s) => sum + s.value.rewards.ap * s.weight, 0) / weight
+				: 0;
+		const { fights } = this.adventure.run;
+		const ordinary = area.boss ? fights - 1 : fights;
+		return (mean * ordinary + (area.boss?.rewards.ap ?? 0)) * this.getApMultiplier();
 	}
 
 	/**
@@ -829,6 +881,7 @@ export class AdventureManager {
 	private finish(run: ActiveRun): void {
 		if (this.isStopped(run)) {
 			// Home safe: kills were paid as they fell; the chest, character EXP and AP stay behind
+			this.recordRun(run, 'stopped');
 			this.active = null;
 			this.unlockRecords();
 			this.deps.onStopped('stopped');
@@ -841,6 +894,7 @@ export class AdventureManager {
 		// The run's character EXP and AP were never paid; the entry cost is forfeit
 		this.deathLog = this.logOf(run, run.result.fights.length);
 		this.state.deaths++;
+		this.recordRun(run, 'died');
 		this.active = null;
 		this.deps.onStopped('death');
 	}
@@ -857,6 +911,7 @@ export class AdventureManager {
 		for (const enemy of run.enemies) ap += enemy.rewards.ap;
 		this.earnAp(ap * this.getApMultiplier());
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
+		this.recordRun(run, 'won');
 		this.active = null;
 		this.unlockRecords();
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {

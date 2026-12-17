@@ -38,7 +38,7 @@
 	// memoized values, so these re-run with the tick signal
 	const zones = $derived(game.adventure.getZones());
 	const status = $derived(game.adventure.getRunStatus());
-	const ap = $derived(game.adventure.getAp());
+	const pastRuns = $derived(game.adventure.getPastRuns());
 	const stop = $derived(game.adventureStop);
 
 	let logOpen = $state(false);
@@ -160,7 +160,7 @@
 	});
 
 	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
-	// A stopped run's recover is the trip home without the chest (0006 §15)
+	// A stopped run's recover is the trip home with nothing banked (0006 §15)
 	const phaseText = $derived(
 		status ? (status.returning ? 'returning' : phaseLabel[status.phase]) : ''
 	);
@@ -310,7 +310,7 @@
 							{:else if stop === 'finished'}
 								the run is done and auto-retry is off. pick an area to go again.
 							{:else if stop === 'stopped'}
-								you made it home. the chest stayed behind, so pick an area to go again.
+								you made it home. the run paid no AP, so pick an area to go again.
 							{:else}
 								you couldn't pay the next entry, so research took over.
 							{/if}
@@ -335,6 +335,9 @@
 									<div class="fill" style:width="{travel * 100}%"></div>
 								</div>
 							{/if}
+							<p class="run-line potential">
+								this run: {formatCondensed(status.potentialAp, narrowScreen.value)} AP so far
+							</p>
 							<p class="run-line">
 								fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
 								· {status.fightsBeaten} beaten
@@ -384,12 +387,9 @@
 								</div>
 							</div>
 
-							<p class="run-line">unspent AP: {formatCondensed(ap, narrowScreen.value)}</p>
 							{#if status.phase === 'recover'}
 								<p class="hint">
-									{status.returning
-										? 'heading home. the chest stays behind.'
-										: 'heading home with the chest.'}
+									{status.returning ? 'heading home. this run pays no AP.' : 'heading home.'}
 								</p>
 							{:else if status.phase === 'fight'}
 								<!-- Stopping is offered only mid-fight (operator, 2026-12-15) and asks first
@@ -397,13 +397,11 @@
 								<button class="stop-button" bind:this={returnButton} onclick={openConfirm}>
 									return home
 								</button>
-								<p class="hint">heading home leaves the chest behind.</p>
+								<p class="hint">heading home now forfeits this run's AP.</p>
 							{/if}
 						</div>
 					{:else}
-						<p class="run-line idle">
-							no run going. unspent AP: {formatCondensed(ap, narrowScreen.value)}
-						</p>
+						<p class="run-line idle">no run going.</p>
 					{/if}
 				</section>
 
@@ -432,7 +430,7 @@
 						{#if status && status.kills.length > 0}
 							<ul class="kills" aria-label="enemies beaten this run">
 								{#each status.kills as kill (kill.key)}
-									<li>{kill.name} x{kill.count} · {fine(kill.ap)} AP</li>
+									<li>{kill.name} x{kill.count}</li>
 								{/each}
 							</ul>
 						{/if}
@@ -441,6 +439,23 @@
 							<p class="hint">no fights yet.</p>
 						{/if}
 					</div>
+				</section>
+
+				<!-- Apart from the fight log: runs already over, kept in memory only (0006 §18) -->
+				<section class="past" aria-label="past runs">
+					<h3>past runs</h3>
+					{#if pastRuns.length > 0}
+						<ol class="past-list">
+							{#each pastRuns as past, n (n)}
+								<li class={past.result}>
+									<span>{past.areaName}</span>
+									<span class="result">{past.result}</span>
+								</li>
+							{/each}
+						</ol>
+					{:else}
+						<p class="hint">no runs yet.</p>
+					{/if}
 				</section>
 			</div>
 
@@ -488,7 +503,10 @@
 											wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
 												game.adventure.getEntryCost(area.key),
 												narrowScreen.value
-											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))}
+											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))} · ~{formatCondensed(
+												game.adventure.getExpectedRunAp(area.key),
+												narrowScreen.value
+											)} AP a run
 										</p>
 										{#if hint}<p class="hint">{hint}</p>{/if}
 										<button
@@ -694,6 +712,50 @@
 		gap: 1rem;
 		color: var(--text);
 		font-family: Lato, sans-serif;
+	}
+
+	/* Fixed width for anything stats-wise and for helper text (operator, 2026-12-17);
+	   Lato stays for real prose: the area and zone descriptions */
+	.run-line,
+	.hint,
+	.stop-note,
+	.area-stats,
+	.kills,
+	.past,
+	.auto-retry,
+	.tag {
+		font-family: 'JetBrains Mono', monospace;
+	}
+
+	.past {
+		background: var(--alt-bg);
+		border: 1px solid var(--text);
+		border-radius: 8px;
+		padding: 0.75rem;
+	}
+
+	.past-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 0.8rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.past-list li {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.past-list .won .result {
+		color: var(--green);
+	}
+
+	.past-list .died .result {
+		color: var(--red);
 	}
 
 	.adventure h2,
