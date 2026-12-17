@@ -530,6 +530,8 @@ export class AdventureManager {
 	isUnlocked(key: string): boolean {
 		const area = this.byKey.get(key);
 		if (!area) return false;
+		const { openZones } = this.world.rules;
+		if (openZones !== undefined && area.zoneIndex >= openZones) return false;
 		const index = this.areas.indexOf(area);
 		if (index === 0) return true;
 		const req = this.getUnlockRequirement(key)!;

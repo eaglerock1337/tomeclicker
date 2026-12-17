@@ -174,7 +174,12 @@ const ZonesFileSchema = z
 				 * Entry growth with the area's victories this journey (0018, draft §1):
 				 * × (1 + perVictory × victories)^exponent
 				 */
-				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict()
+				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict(),
+				/**
+				 * How many zones can be entered; later ones stay locked whatever the
+				 * player has beaten. Optional: no limit when absent
+				 */
+				openZones: positiveInt.optional()
 			})
 			.strict(),
 		templates: z.object({ regular: TemplateSchema, boss: TemplateSchema }).strict(),

@@ -34,6 +34,9 @@ rules:
   # victories are the area's won runs, which reset at retreat. AP upgrades
   # (packed lunch, supply lines) then discount it.
   entryScaling: { perVictory: 0.1, exponent: 1 }
+  # Zone 2 stays shut until gear v1 ships (operator, 2026-12-17): a gearless
+  # player shouldn't get past New York. Raise or remove it with gear (0017).
+  openZones: 1
 
 # An enemy is an explicit stat block (maxHp, attack, defense, speed) or λ times
 # a template (draft §3: λ is roughly the stat level it is matched against).

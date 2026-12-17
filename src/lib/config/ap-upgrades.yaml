@@ -130,9 +130,9 @@ cells:
   # auto-retry and shortcuts there; this row isn't exclusive, so either side
   # can buy it. (The draft's D2 "restless" stays a later QoL unlock, 0018.)
   haggling:
-    # The id stays haggling so saves keep their levels; the name is the fare
-    # (the entry) coming back, like the subway's free transfer
-    name: free transfer
+    # The id stays haggling so saves keep their levels. Doing a run again and
+    # again takes less out of you (operator, 2026-12-17)
+    name: muscle memory
     description: a won run has a 25% chance a level to give back half its entry EXP.
     column: passive
     row: 2

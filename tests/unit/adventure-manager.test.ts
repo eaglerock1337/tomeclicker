@@ -15,6 +15,20 @@ import { GameBuilder } from '../helpers/gameFactory';
 import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
 import { grantAutoRetry } from '../helpers/adventure-fixtures';
 
+// These tests cover how zones open, so they lift zones.yaml's openZones lock
+// (zone 2 is shut until gear ships, operator 2026-12-17); adventure-zone-lock
+// tests the lock itself
+vi.mock('#lib/config/zones.ts', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/config/zones.ts')>();
+	return {
+		...actual,
+		loadZones: () => {
+			const world = actual.loadZones();
+			return { ...world, rules: { ...world.rules, openZones: undefined } };
+		}
+	};
+});
+
 const adventure = loadAdventure();
 const world = loadZones();
 const A1 = 'zone-1/area-1';

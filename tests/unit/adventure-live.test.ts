@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
 	AdventureManager,
 	emptyAdventureState,
@@ -10,6 +10,20 @@ import { prepareSeconds } from '#lib/adventure/time.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
+
+// These tests cover how zones open, so they lift zones.yaml's openZones lock
+// (zone 2 is shut until gear ships, operator 2026-12-17); adventure-zone-lock
+// tests the lock itself
+vi.mock('#lib/config/zones.ts', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/config/zones.ts')>();
+	return {
+		...actual,
+		loadZones: () => {
+			const world = actual.loadZones();
+			return { ...world, rules: { ...world.rules, openZones: undefined } };
+		}
+	};
+});
 
 // The blow-by-blow state and discovery rules a view reads (0006 §14)
 const adventure = loadAdventure();
