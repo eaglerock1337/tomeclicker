@@ -390,6 +390,8 @@ export class AdventureManager {
 	private deathLog: RunLogFight[] = [];
 	/** Win chance per area, kept while the player's combat block is unchanged */
 	private readonly winChances = new Map<string, { player: string; chance: number }>();
+	/** effects() folded over the owned cells; null after purchases change */
+	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
 
 	/** Every bestiary record in number order, with its rank and prose */
 	private readonly records: {
@@ -1042,6 +1044,7 @@ export class AdventureManager {
 		if (!this.canBuyApUpgrade(id)) return false;
 		this.state.ap -= this.getApUpgradeCost(id)!;
 		this.state.apUpgrades[id] = this.getApUpgradeLevel(id) + 1;
+		this.invalidateEffects();
 		return true;
 	}
 
@@ -1121,6 +1124,7 @@ export class AdventureManager {
 		this.state.ap = 0;
 		this.state.journeyAp = 0;
 		this.state.apUpgrades = {};
+		this.invalidateEffects();
 		this.state.areaCompletions = {};
 		this.state.selectedArea = null;
 	}
@@ -1160,6 +1164,22 @@ export class AdventureManager {
 	 * config doesn't know (a newer build's) are ignored.
 	 */
 	private effects(): ApEffects {
+		// Read on every click and tick (stat EXP, research, practice), so the fold
+		// over the grid runs only when purchases change; Discipline's echo stays
+		// live because Discipline moves with level
+		this.effectsCache ??= this.computeEffects();
+		const { base, echoShare } = this.effectsCache;
+		if (echoShare === 0) return base;
+		const echo = (this.deps.getDisciplineFactor?.() ?? 1) ** echoShare;
+		return { ...base, statExp: base.statExp * echo };
+	}
+
+	/** Purchases changed: the next effects() read folds the grid again */
+	private invalidateEffects(): void {
+		this.effectsCache = null;
+	}
+
+	private computeEffects(): { base: ApEffects; echoShare: number } {
 		const add = (key: string) =>
 			this.sumEffect(
 				key,
@@ -1184,7 +1204,7 @@ export class AdventureManager {
 		let refundShare = 0;
 		let entryDivisor = 1;
 		let apFactor = 1;
-		let echo = 1;
+		let echoShare = 0;
 		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
 			if (this.getApUpgradeLevel(id) > 0 && cell.effect.refundShare !== undefined) {
 				refundShare = Math.max(refundShare, cell.effect.refundShare);
@@ -1197,17 +1217,16 @@ export class AdventureManager {
 			if (e.entryDivisorAdd !== undefined) entryDivisor *= 1 + e.entryDivisorAdd * n;
 			if (e.apAdd !== undefined) apFactor *= 1 + e.apAdd * n;
 			if (e.shareCap !== undefined && e.shareDecay !== undefined) {
-				const share = e.shareCap * (1 - e.shareDecay ** n);
-				echo *= (this.deps.getDisciplineFactor?.() ?? 1) ** share;
+				echoShare += e.shareCap * (1 - e.shareDecay ** n);
 			}
 		}
-		return {
+		const base: ApEffects = {
 			autoRetry: owned('unlock'),
 			entry: factor('entryFactor') / entryDivisor,
 			refundChance: add('refundChanceAdd'),
 			refundShare,
 			phase: factor('phaseFactor'),
-			statExp: (1 + add('statExpAdd')) * factor('statExpFactor') * echo,
+			statExp: (1 + add('statExpAdd')) * factor('statExpFactor'),
 			unlockCompletionsAdd: add('unlockCompletionsAdd'),
 			favouredShareAdd: add('favouredShareAdd'),
 			practiceInRun: (1 + add('practiceInRunAdd')) * factor('practiceInRunFactor'),
@@ -1217,6 +1236,7 @@ export class AdventureManager {
 			skipRecoverOnRetry: owned('skipRecoverOnRetry'),
 			ap: apFactor
 		};
+		return { base, echoShare };
 	}
 
 	/** Folds one effect key over the owned cells */
@@ -1389,6 +1409,7 @@ export class AdventureManager {
 	 * build doesn't know is kept and written back, but not played.
 	 */
 	load(saved: AdventureState): void {
+		this.invalidateEffects();
 		this.state = {
 			areaCompletions: { ...saved.areaCompletions },
 			selectedArea: saved.selectedArea,

@@ -293,6 +293,29 @@ describe('permanent scalers (draft §3)', () => {
 		// Approaches the 25% share, never reaches it
 		expect(manager.getApStatExpMultiplier()).toBeLessThan(512 ** 0.25);
 	});
+
+	it('follows Discipline as it changes, with no purchase in between', () => {
+		// effects() is cached between purchases; the echo must not be
+		const options = { state: { apUpgrades: { 'disciplines-echo': 1 } }, discipline: 16 };
+		const { manager } = harness(options);
+		const share = 0.25 * (1 - 0.75);
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(16 ** share, 9);
+		options.discipline = 512;
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(512 ** share, 9);
+	});
+
+	it('picks up purchases, reloads and resets after effects were read', () => {
+		const { manager } = withAp(1000);
+		const before = manager.getApStatExpMultiplier();
+		expect(manager.buyApUpgrade('hard-lessons')).toBe(true);
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * 2, 9);
+		manager.load({ ...manager.serialize(), apUpgrades: {} });
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before, 9);
+		manager.load({ ...manager.serialize(), apUpgrades: { 'hard-lessons': 2 } });
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * 3, 9);
+		manager.resetJourney();
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before, 9);
+	});
 });
 
 describe('cell effects (draft §2 table)', () => {
