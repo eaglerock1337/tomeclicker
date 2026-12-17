@@ -91,6 +91,44 @@ Settled with the operator (2026-12-16):
   - **Shortcuts much later**, about 500 AP or more (draft Q2).
   - **The retreat's stats-25 gate stays.** Ease area 5's victory scaling
     instead (draft Q5).
+  - **Early AP cells trim prepare and recover in small steps** (operator,
+    2026-12-17). Field guide (draft Q6) is on hold: training row 4 stays
+    empty.
+- **Applied, round 4** (2026-12-17, `ap-upgrades.yaml`, `zones.yaml`; not yet
+  re-run through the sim). Costs are per level; effects stack as the YAML
+  header says.
+
+  | Column   | Row | Cell         | Costs (AP)                     | Effect a level                        |
+  | -------- | --- | ------------ | ------------------------------ | ------------------------------------- |
+  | supplies | 1   | light pack   | 15, 30, 60, 120, 240           | prepare and recover ×0.95 (×0.77 max) |
+  | supplies | 2   | packed lunch | 25, 50, 100                    | entry ×0.9                            |
+  | supplies | 3   | auto-retry   | 600                            | unlocks auto-retry                    |
+  | supplies | 4   | shortcuts    | 500, 1,500                     | −2 wins to open the next area         |
+  | training | 1   | hard lessons | 25, 50, 100, 200               | +25% adventure stat EXP (×2 max)      |
+  | training | 2   | well rounded | 100, 200                       | favoured share −10%                   |
+  | training | 3   | seasoned     | 600                            | adventure stat EXP ×1.5               |
+  | training | 4   | (empty)      |                                |                                       |
+  | active   | 1–4 | as the draft | 30/60/120, 100/200, 600, 1,000 | unchanged effects                     |
+  | passive  | 1   | quiet study  | 30, 60, 120                    | +25% research EXP                     |
+  | passive  | 2   | haggling     | 100, 200                       | 25% chance to refund half the entry   |
+  | passive  | 3–4 | as the draft | 600, 1,000                     | unchanged effects                     |
+
+  Scalers: supply lines 200 × 1.5^n, discipline's echo 300 × 1.6^n (decay
+  0.85), bounty 500 × 1.6^n. Zone 1's kill stat EXP is ×1.5 (draft §3's
+  numbers; its λ changes wait for gear). Zone 1's area 5 grows entry by
+  `perVictory: 0.05` (an area-level `entryScaling` override, new in the
+  schema); the rule stays 0.1 elsewhere. Columns total 3,240 / 1,275 / 2,110
+  / 2,110 AP; one side's grid is 7,135.
+
+  Where it departs from the draft: supplies had five cells for four rows
+  (light pack, packed lunch, haggling, auto-retry, shortcuts), so haggling
+  moved to passive row 2, which isn't exclusive. Auto-retry sits above
+  shortcuts, so the first shortcut needs about 1,140 AP of supplies, against
+  the draft's 925. Without field guide, training costs 1,275, not 2,075, so
+  the echo opens earlier than the draft modelled. The draft's pacing table
+  assumed a 25-run auto-retry unlock and the old light pack, so it doesn't
+  describe this grid: re-check with the sim once it can buy AP upgrades.
+  Saves keep every id; a pre-rebalance save loads with its levels.
 
 To fill from gamey-boi's draft
 ([../drafts/ap-upgrades-and-bestiary.md](../drafts/ap-upgrades-and-bestiary.md)):

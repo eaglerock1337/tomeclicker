@@ -87,6 +87,12 @@ function withAp(ap: number, apUpgrades: Record<string, number> = {}, extra = {})
 const status = (manager: AdventureManager, id: string) =>
 	manager.getApGrid().find((c) => c.id === id)!.status;
 
+/** A cell's or scaler's effect value, read from the YAML so retuning needs no test edit */
+const cellEffect = (id: string, key: string) =>
+	(config.cells[id].effect as Record<string, number>)[key];
+const scalerEffect = (id: string, key: string) =>
+	(config.scalers[id].effect as Record<string, number>)[key];
+
 describe('entry cost: victories and discounts (0018, draft §1)', () => {
 	const base = world.zones[0].areas[0].entryCharExp;
 
@@ -108,10 +114,20 @@ describe('entry cost: victories and discounts (0018, draft §1)', () => {
 		expect(scaled.getEntryCost(A1)).toBeCloseTo(base * 768 * 2, 6);
 	});
 
-	it('packed lunch multiplies by 0.85 a level and supply lines divides by 1 + 0.1n', () => {
+	it('an area’s own perVictory replaces the rule’s: zone 1’s area 5 grows more slowly', () => {
+		const penn = world.zones[0].areas[4];
+		const perVictory = penn.entryScaling?.perVictory ?? world.rules.entryScaling.perVictory;
+		expect(perVictory).toBeLessThan(world.rules.entryScaling.perVictory);
+		const key = 'zone-1/area-5';
+		const { manager } = harness({ state: { areaCompletions: { [key]: 20 } } });
+		expect(manager.getEntryCost(key)).toBeCloseTo(penn.entryCharExp * (1 + perVictory * 20), 6);
+	});
+
+	it('packed lunch multiplies by its factor a level and supply lines divides by 1 + 0.1n', () => {
 		const { manager } = withAp(0, { 'packed-lunch': 3, 'supply-lines': 3 });
-		// The draft's discount row: 0.85³ / 1.3 = 0.47
-		expect(manager.getEntryCost(A1) / base).toBeCloseTo(0.85 ** 3 / 1.3, 9);
+		const lunch = cellEffect('packed-lunch', 'entryFactor');
+		const lines = scalerEffect('supply-lines', 'entryDivisorAdd');
+		expect(manager.getEntryCost(A1) / base).toBeCloseTo(lunch ** 3 / (1 + 3 * lines), 9);
 	});
 
 	it('charges the run the price of its victories so far, and wins raise the next', () => {
@@ -126,56 +142,64 @@ describe('entry cost: victories and discounts (0018, draft §1)', () => {
 
 describe('buying (0018, draft §2 rules)', () => {
 	it('buys a level for its cost, levels up to the cell’s maximum, then refuses', () => {
-		const { manager } = withAp(1000);
-		expect(manager.getApUpgradeCost('packed-lunch')).toBe(20);
-		expect(manager.buyApUpgrade('auto-retry')).toBe(true);
-		expect(manager.getAp()).toBe(990);
-		expect(manager.buyApUpgrade('auto-retry')).toBe(false);
-		expect(manager.getApUpgradeCost('auto-retry')).toBeNull();
-		for (const cost of [20, 40, 80]) {
+		const { manager } = withAp(10_000);
+		const costs = config.cells['light-pack'].costs;
+		expect(costs.length).toBeGreaterThan(1);
+		expect(manager.getApUpgradeCost('light-pack')).toBe(costs[0]);
+		for (const cost of costs) {
 			const before = manager.getAp();
-			expect(manager.buyApUpgrade('packed-lunch')).toBe(true);
+			expect(manager.buyApUpgrade('light-pack')).toBe(true);
 			expect(before - manager.getAp()).toBe(cost);
 		}
-		expect(manager.getApUpgradeLevel('packed-lunch')).toBe(3);
-		expect(status(manager, 'packed-lunch')).toBe('maxed');
-		expect(manager.buyApUpgrade('packed-lunch')).toBe(false);
+		expect(manager.getApUpgradeLevel('light-pack')).toBe(costs.length);
+		expect(status(manager, 'light-pack')).toBe('maxed');
+		expect(manager.buyApUpgrade('light-pack')).toBe(false);
+		expect(manager.getApUpgradeCost('light-pack')).toBeNull();
+		// A one-level cell, once its column is open down to it
+		manager.buyApUpgrade('packed-lunch');
+		expect(manager.buyApUpgrade('auto-retry')).toBe(true);
+		expect(manager.buyApUpgrade('auto-retry')).toBe(false);
+		expect(manager.getApUpgradeCost('auto-retry')).toBeNull();
 		expect(manager.buyApUpgrade('no-such-cell')).toBe(false);
 	});
 
 	it('refuses what the unspent AP can’t cover, and spends nothing', () => {
-		const { manager } = withAp(9);
-		expect(manager.canBuyApUpgrade('auto-retry')).toBe(false);
-		expect(manager.buyApUpgrade('auto-retry')).toBe(false);
-		expect(manager.getAp()).toBe(9);
-		expect(manager.getApGrid().find((c) => c.id === 'auto-retry')).toMatchObject({
+		const cost = config.cells['light-pack'].costs[0];
+		const { manager } = withAp(cost - 1);
+		expect(manager.canBuyApUpgrade('light-pack')).toBe(false);
+		expect(manager.buyApUpgrade('light-pack')).toBe(false);
+		expect(manager.getAp()).toBe(cost - 1);
+		expect(manager.getApGrid().find((c) => c.id === 'light-pack')).toMatchObject({
 			status: 'open',
 			affordable: false,
-			nextCost: 10
+			nextCost: cost
 		});
 	});
 
 	it('opens a column top to bottom: a cell once the cell above has its first level', () => {
 		const { manager } = withAp(10_000);
-		expect(status(manager, 'hard-lessons')).toBe('open');
-		expect(status(manager, 'shortcuts')).toBe('locked');
-		expect(manager.buyApUpgrade('shortcuts')).toBe(false);
-		expect(manager.buyApUpgrade('hard-lessons')).toBe(true);
-		// The first level is enough; the cell above can keep levelling after
-		expect(status(manager, 'shortcuts')).toBe('open');
-		expect(status(manager, 'well-rounded')).toBe('locked');
-		expect(manager.buyApUpgrade('shortcuts')).toBe(true);
-		expect(manager.buyApUpgrade('hard-lessons')).toBe(true);
-		expect(manager.getApUpgradeLevel('hard-lessons')).toBe(2);
-		// No cross-column prerequisites
+		expect(status(manager, 'light-pack')).toBe('open');
 		expect(status(manager, 'packed-lunch')).toBe('locked');
+		expect(manager.buyApUpgrade('packed-lunch')).toBe(false);
+		expect(manager.buyApUpgrade('light-pack')).toBe(true);
+		// The first level is enough; the cell above can keep levelling after
+		expect(status(manager, 'packed-lunch')).toBe('open');
+		expect(status(manager, 'auto-retry')).toBe('locked');
+		expect(manager.buyApUpgrade('packed-lunch')).toBe(true);
+		expect(manager.buyApUpgrade('light-pack')).toBe(true);
+		expect(manager.getApUpgradeLevel('light-pack')).toBe(2);
+		// No cross-column prerequisites
+		expect(status(manager, 'well-rounded')).toBe('locked');
 		expect(status(manager, 'elbow-grease')).toBe('open');
 	});
 
-	it('skips the empty passive row 2: deep study opens from quiet study', () => {
+	it('opens passive top to bottom too: haggling from quiet study, deep study from haggling', () => {
 		const { manager } = withAp(10_000);
-		expect(status(manager, 'deep-study')).toBe('locked');
+		expect(status(manager, 'haggling')).toBe('locked');
 		manager.buyApUpgrade('quiet-study');
+		expect(status(manager, 'haggling')).toBe('open');
+		expect(status(manager, 'deep-study')).toBe('locked');
+		manager.buyApUpgrade('haggling');
 		expect(status(manager, 'deep-study')).toBe('open');
 	});
 
@@ -189,12 +213,12 @@ describe('buying (0018, draft §2 rules)', () => {
 			'training/1',
 			'training/2',
 			'training/3',
-			'training/4',
 			'active/1',
 			'active/2',
 			'active/3',
 			'active/4',
 			'passive/1',
+			'passive/2',
 			'passive/3',
 			'passive/4'
 		]);
@@ -202,7 +226,7 @@ describe('buying (0018, draft §2 rules)', () => {
 });
 
 describe('the active/passive choice (0018: rows 3-4 exclusive)', () => {
-	const open = { 'elbow-grease': 1, 'steady-hand': 1, 'quiet-study': 1 };
+	const open = { 'elbow-grease': 1, 'steady-hand': 1, 'quiet-study': 1, haggling: 1 };
 
 	it('buying active row 3 locks passive rows 3-4 until the retreat; rows 1-2 stay open', () => {
 		const { manager } = withAp(10_000, open);
@@ -231,14 +255,18 @@ describe('the active/passive choice (0018: rows 3-4 exclusive)', () => {
 });
 
 describe('permanent scalers (draft §3)', () => {
-	const columnA = { 'auto-retry': 1, 'packed-lunch': 3, haggling: 2, 'light-pack': 1 };
-	const columnB = { 'hard-lessons': 4, shortcuts: 2, 'well-rounded': 2, seasoned: 1 };
+	const columnA = { 'light-pack': 5, 'packed-lunch': 3, 'auto-retry': 1, shortcuts: 2 };
+	const columnB = { 'hard-lessons': 4, 'well-rounded': 2, seasoned: 1 };
+	const trainingMax =
+		(1 + 4 * cellEffect('hard-lessons', 'statExpAdd')) * cellEffect('seasoned', 'statExpFactor');
+	const scalerCost = (id: string, n: number) =>
+		Math.round(config.scalers[id].baseCost * config.scalers[id].costGrowth ** n);
 
 	it('open when their column is complete', () => {
-		const { manager } = withAp(10_000, { ...columnA, haggling: 1 });
+		const { manager } = withAp(10_000, { ...columnA, shortcuts: 1 });
 		expect(manager.isColumnComplete('supplies')).toBe(false);
 		expect(manager.buyApUpgrade('supply-lines')).toBe(false);
-		manager.buyApUpgrade('haggling');
+		manager.buyApUpgrade('shortcuts');
 		expect(manager.isColumnComplete('supplies')).toBe(true);
 		expect(manager.getApScalers()[0]).toMatchObject({ id: 'supply-lines', open: true });
 		expect(manager.buyApUpgrade('supply-lines')).toBe(true);
@@ -252,53 +280,59 @@ describe('permanent scalers (draft §3)', () => {
 			costs.push(manager.getApUpgradeCost('supply-lines')!);
 			expect(manager.buyApUpgrade('supply-lines')).toBe(true);
 		}
-		// The draft's table: levels 1, 2, 3, 5, 10, 20
-		expect([costs[0], costs[1], costs[2], costs[4], costs[9], costs[19]]).toEqual([
-			100, 150, 225, 506, 3844, 221684
-		]);
+		expect(costs).toEqual(costs.map((_, n) => scalerCost('supply-lines', n)));
+		expect(costs[19]).toBeGreaterThan(costs[0] * 1000);
 		expect(manager.getApUpgradeLevel('supply-lines')).toBe(20);
-		// Entry ÷ (1 + 0.1 × 20), on top of packed lunch's 0.85³
+		// Entry ÷ (1 + 0.1 × 20), on top of packed lunch's three levels
+		const lines = scalerEffect('supply-lines', 'entryDivisorAdd');
 		expect(manager.getEntryCost(A1)).toBeCloseTo(
-			(world.zones[0].areas[0].entryCharExp * 0.85 ** 3) / 3,
+			(world.zones[0].areas[0].entryCharExp * cellEffect('packed-lunch', 'entryFactor') ** 3) /
+				(1 + lines * 20),
 			6
 		);
 	});
 
-	it('bounty opens with the whole grid (one side chosen) and costs 400 × 1.6^n', () => {
+	it('bounty opens with the whole grid (one side chosen) and costs base × growth^n', () => {
 		const active = { 'elbow-grease': 3, 'steady-hand': 2, 'in-the-zone': 1, 'quick-march': 1 };
-		const { manager } = withAp(1e6, { ...columnA, ...columnB, ...active, 'quiet-study': 2 });
+		const passive = { 'quiet-study': 2, haggling: 2 };
+		const { manager } = withAp(1e6, { ...columnA, ...columnB, ...active, ...passive });
 		expect(manager.isColumnComplete('passive')).toBe(false);
 		expect(manager.isColumnComplete('grid')).toBe(false);
 		manager.buyApUpgrade('quiet-study');
 		// The passive side's rows 3-4 are locked out, so quiet study completes it
 		expect(manager.isColumnComplete('passive')).toBe(true);
 		expect(manager.isColumnComplete('grid')).toBe(true);
-		expect(manager.getApUpgradeCost('bounty')).toBe(400);
+		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 0));
 		manager.buyApUpgrade('bounty');
-		expect(manager.getApUpgradeCost('bounty')).toBe(640);
+		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 1));
 		manager.buyApUpgrade('bounty');
-		expect(manager.getApMultiplier()).toBeCloseTo(1.2, 9);
+		expect(manager.getApMultiplier()).toBeCloseTo(1 + 2 * scalerEffect('bounty', 'apAdd'), 9);
 	});
 
-	it('Discipline’s echo: stat EXP × Discipline^(0.25 × (1 − 0.75^n))', () => {
-		// Discipline 9 = 2^9 = 512 (0006 §8's example); the draft's table row
-		const expected: Record<number, number> = { 1: 1.48, 2: 1.98, 3: 2.46, 5: 3.29, 10: 4.36 };
+	it('Discipline’s echo: stat EXP × Discipline^(shareCap × (1 − shareDecay^n))', () => {
+		const cap = scalerEffect('disciplines-echo', 'shareCap');
+		const decay = scalerEffect('disciplines-echo', 'shareDecay');
+		// Discipline 9 = 2^9 = 512 (0006 §8's example)
+		let last = 1;
 		for (const n of [1, 2, 3, 5, 10]) {
 			const { manager } = withAp(0, { ...columnB, 'disciplines-echo': n }, { discipline: 512 });
-			const echo = manager.getApStatExpMultiplier() / (5 * 2);
-			expect(echo).toBeCloseTo(512 ** (0.25 * (1 - 0.75 ** n)), 9);
-			expect(echo).toBeCloseTo(expected[n], 1);
+			const echo = manager.getApStatExpMultiplier() / trainingMax;
+			expect(echo).toBeCloseTo(512 ** (cap * (1 - decay ** n)), 9);
+			expect(echo).toBeGreaterThan(last);
+			last = echo;
 		}
 		const { manager } = withAp(0, { 'disciplines-echo': 100 }, { discipline: 512 });
-		// Approaches the 25% share, never reaches it
-		expect(manager.getApStatExpMultiplier()).toBeLessThan(512 ** 0.25);
+		// Approaches the share cap, never reaches it
+		expect(manager.getApStatExpMultiplier()).toBeLessThan(512 ** cap);
 	});
 
 	it('follows Discipline as it changes, with no purchase in between', () => {
 		// effects() is cached between purchases; the echo must not be
 		const options = { state: { apUpgrades: { 'disciplines-echo': 1 } }, discipline: 16 };
 		const { manager } = harness(options);
-		const share = 0.25 * (1 - 0.75);
+		const share =
+			scalerEffect('disciplines-echo', 'shareCap') *
+			(1 - scalerEffect('disciplines-echo', 'shareDecay'));
 		expect(manager.getApStatExpMultiplier()).toBeCloseTo(16 ** share, 9);
 		options.discipline = 512;
 		expect(manager.getApStatExpMultiplier()).toBeCloseTo(512 ** share, 9);
@@ -306,30 +340,33 @@ describe('permanent scalers (draft §3)', () => {
 
 	it('picks up purchases, reloads and resets after effects were read', () => {
 		const { manager } = withAp(1000);
+		const add = cellEffect('hard-lessons', 'statExpAdd');
 		const before = manager.getApStatExpMultiplier();
 		expect(manager.buyApUpgrade('hard-lessons')).toBe(true);
-		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * 2, 9);
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * (1 + add), 9);
 		manager.load({ ...manager.serialize(), apUpgrades: {} });
 		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before, 9);
 		manager.load({ ...manager.serialize(), apUpgrades: { 'hard-lessons': 2 } });
-		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * 3, 9);
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before * (1 + 2 * add), 9);
 		manager.resetJourney();
 		expect(manager.getApStatExpMultiplier()).toBeCloseTo(before, 9);
 	});
 });
 
 describe('cell effects (draft §2 table)', () => {
-	it('hard lessons adds +100% a level and seasoned doubles adventure stat EXP', () => {
+	it('hard lessons adds a share a level and seasoned multiplies adventure stat EXP', () => {
 		const plain = harness();
 		const trained = withAp(0, { 'hard-lessons': 2, seasoned: 1 });
-		expect(trained.manager.getApStatExpMultiplier()).toBe(6);
+		const expected =
+			(1 + 2 * cellEffect('hard-lessons', 'statExpAdd')) * cellEffect('seasoned', 'statExpFactor');
+		expect(trained.manager.getApStatExpMultiplier()).toBeCloseTo(expected, 9);
 		for (const { manager } of [plain, trained]) {
 			manager.start(A1);
 			manager.advance(manager.getRunEndSeconds()!);
 		}
 		const total = (s: Record<PhysicalStat, number>) =>
 			s.strength + s.agility + s.willpower + s.endurance;
-		expect(total(trained.paid.statExp)).toBeCloseTo(6 * total(plain.paid.statExp), 3);
+		expect(total(trained.paid.statExp)).toBeCloseTo(expected * total(plain.paid.statExp), 3);
 	});
 
 	it('shortcuts opens the next area after 8, then 6 wins', () => {
@@ -375,14 +412,16 @@ describe('cell effects (draft §2 table)', () => {
 		expect(bounty.manager.getJourneyAp()).toBeCloseTo(bounty.manager.getAp(), 9);
 	});
 
-	it('light pack shortens both phases and snapshots the multiplier into the run', () => {
+	it('light pack shortens both phases a step a level and snapshots the multiplier into the run', () => {
 		const plain = harness();
-		const packed = withAp(0, { 'light-pack': 1 });
+		const packed = withAp(0, { 'light-pack': 3 });
+		const factor = cellEffect('light-pack', 'phaseFactor') ** 3;
+		expect(factor).toBeLessThan(1);
 		plain.manager.start(A1);
 		packed.manager.start(A1);
 		const prepare = (m: AdventureManager) => m.getRunStatus()!.phaseSecondsTotal!;
-		expect(prepare(packed.manager)).toBeCloseTo(prepare(plain.manager) * 0.7, 9);
-		expect(packed.manager.serialize().run!.phaseMultiplier).toBeCloseTo(0.7, 9);
+		expect(prepare(packed.manager)).toBeCloseTo(prepare(plain.manager) * factor, 9);
+		expect(packed.manager.serialize().run!.phaseMultiplier).toBeCloseTo(factor, 9);
 		expect(plain.manager.serialize().run!.phaseMultiplier).toBeUndefined();
 
 		// A reload replays with the snapshot, even with the cell gone (a retreat mid-run can't)
@@ -487,6 +526,38 @@ describe('cell effects (draft §2 table)', () => {
 	});
 });
 
+describe('a save bought on the pre-rebalance grid (playtest 1, 0018 round 4)', () => {
+	// Every id survived the rebalance; some moved column or changed price, and
+	// an id this build doesn't know (a draft cell) must still round-trip
+	const old = {
+		'auto-retry': 1,
+		'packed-lunch': 3,
+		haggling: 2,
+		'light-pack': 1,
+		'hard-lessons': 4,
+		shortcuts: 2,
+		'well-rounded': 2,
+		seasoned: 1,
+		'field-guide': 1
+	};
+
+	it('keeps every level, applies the new effects, and round-trips unknown ids', () => {
+		const { manager } = withAp(0, old);
+		expect(manager.serialize().apUpgrades).toEqual(old);
+		expect(manager.hasAutoRetry()).toBe(true);
+		expect(manager.getUnlockCompletions()).toBe(world.rules.areaUnlockCompletions - 4);
+		expect(manager.getApStatExpMultiplier()).toBeCloseTo(
+			(1 + 4 * cellEffect('hard-lessons', 'statExpAdd')) * cellEffect('seasoned', 'statExpFactor'),
+			9
+		);
+		expect(manager.getApGrid().some((c) => c.id === 'field-guide')).toBe(false);
+		// Light pack now has more levels to buy
+		expect(status(manager, 'light-pack')).toBe('open');
+		manager.load({ ...manager.serialize() });
+		expect(manager.serialize().apUpgrades).toEqual(old);
+	});
+});
+
 describe('the retreat resets the journey (0018)', () => {
 	it('clears AP, journey AP, purchases and victories; keeps the unlock and the bestiary', () => {
 		const { manager } = harness();
@@ -576,9 +647,13 @@ describe('Game: AP upgrades', () => {
 		const game = ready();
 		const before = game.idleExpRate;
 		expect(before).toBeGreaterThan(0);
-		game.adventure.load({ ...game.adventure.serialize(), ap: 25 });
+		const cost = config.cells['quiet-study'].costs[0];
+		game.adventure.load({ ...game.adventure.serialize(), ap: cost });
 		expect(game.buyApUpgrade('quiet-study')).toBe(true);
-		expect(game.idleExpRate).toBeCloseTo(before * 1.25, 6);
+		expect(game.idleExpRate).toBeCloseTo(
+			before * (1 + cellEffect('quiet-study', 'researchAdd')),
+			6
+		);
 		const reloaded = new Game();
 		expect(reloaded.importSave(game.exportSave()).success).toBe(true);
 		expect(reloaded.idleExpRate).toBeCloseTo(game.idleExpRate, 6);
@@ -609,8 +684,11 @@ describe('Game: AP upgrades', () => {
 
 	it('buyApUpgrade goes through the manager', () => {
 		const game = ready();
+		const above = { 'light-pack': 1, 'packed-lunch': 1 };
+		game.adventure.load({ ...game.adventure.serialize(), apUpgrades: above });
 		expect(game.buyApUpgrade('auto-retry')).toBe(false);
-		game.adventure.load({ ...game.adventure.serialize(), ap: 10 });
+		const cost = config.cells['auto-retry'].costs[0];
+		game.adventure.load({ ...game.adventure.serialize(), ap: cost });
 		expect(game.buyApUpgrade('auto-retry')).toBe(true);
 		expect(game.adventure.hasAutoRetry()).toBe(true);
 	});

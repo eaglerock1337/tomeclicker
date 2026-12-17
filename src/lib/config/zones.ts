@@ -88,7 +88,13 @@ const AreaSchema = z
 		/** Character EXP to set out (0006 §8b); forfeited on a death */
 		entryCharExp: nonNegative,
 		/** Zone enemy id → spawn weight (0006 §8a) */
-		spawns: z.record(structuralId('enemy'), positive)
+		spawns: z.record(structuralId('enemy'), positive),
+		/** Overrides rules.entryScaling for this area, key by key (zone 1's area 5, 0018 round 4) */
+		entryScaling: z
+			.object({ perVictory: z.number().min(0), exponent: positive })
+			.partial()
+			.strict()
+			.optional()
 	})
 	.strict();
 

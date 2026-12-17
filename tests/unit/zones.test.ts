@@ -16,7 +16,12 @@ type RawZone = {
 	enemies: Record<string, Record<string, unknown> & { items: { hand: { kind: string } } }>;
 	boss: Record<string, unknown> & { jewelry: { slot: string } };
 	roamingBoss: Record<string, unknown> & { jewelry: { slot: string } };
-	areas: { id: string; favouredStats: string[]; spawns: Record<string, number> }[];
+	areas: {
+		id: string;
+		favouredStats: string[];
+		spawns: Record<string, number>;
+		entryScaling?: Record<string, number>;
+	}[];
 };
 function raw(): { rules: Record<string, number>; zones: RawZone[] } {
 	return structuredClone(zonesYaml) as never;
@@ -178,5 +183,26 @@ describe('worldAreas (design 0006 §8a, §10)', () => {
 		expect(first).toMatchObject({ id: 'enemy-1', name: 'Sewer Rat' });
 		expect(first).not.toHaveProperty('items');
 		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'Giant Penn Station Sewer Rat' });
+	});
+});
+
+describe('entry scaling per area (0018 round 4)', () => {
+	it('takes the rule, with an area’s keys over it: zone 1’s area 5 grows more slowly', () => {
+		const world = loadZones();
+		const scaling = (key: string) => worldAreas(world).find((a) => a.key === key)!.entryScaling;
+		const rule = world.rules.entryScaling;
+		expect(scaling('zone-1/area-4')).toEqual(rule);
+		const penn = scaling('zone-1/area-5');
+		expect(penn.exponent).toBe(rule.exponent);
+		expect(penn.perVictory).toBeLessThan(rule.perVictory);
+	});
+
+	it('rejects a negative or unknown override key', () => {
+		const negative = raw();
+		negative.zones[0].areas[0].entryScaling = { perVictory: -1 };
+		expect(() => loadZonesFromData(negative)).toThrow(/areas\.0\.entryScaling\.perVictory/);
+		const typo = raw();
+		typo.zones[0].areas[0].entryScaling = { perVictry: 0.1 };
+		expect(() => loadZonesFromData(typo)).toThrow(/areas\.0\.entryScaling/);
 	});
 });
