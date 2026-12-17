@@ -2,29 +2,19 @@
 	import { Ban, Lock } from '@lucide/svelte';
 	import type { ApCellView } from '#lib/managers/adventure-manager.ts';
 	import { formatCompact } from '#lib/utils/format.ts';
+	import { cellStatusNote } from '#lib/utils/ap-display.ts';
 
 	interface Props {
 		cell: ApCellView;
-		selected?: boolean;
 		flash?: boolean;
-		// With tap to buy, an affordable cell buys at once
-		tapToBuy?: boolean;
-		onselect: () => void;
 		onbuy: () => void;
 	}
 
-	let {
-		cell,
-		selected = false,
-		flash = false,
-		tapToBuy = false,
-		onselect,
-		onbuy
-	}: Props = $props();
+	let { cell, flash = false, onbuy }: Props = $props();
 
+	// AD-style: the face says everything, and a click buys when it can
 	function tap() {
-		if (tapToBuy && cell.affordable) onbuy();
-		else onselect();
+		if (cell.affordable) onbuy();
 	}
 
 	const look = $derived(
@@ -36,30 +26,37 @@
 					: 'unaffordable'
 				: cell.status
 	);
+	const note = $derived(cellStatusNote(cell.status));
 </script>
 
 <button
 	class="cell {look}"
-	class:selected
 	class:flash
 	onclick={tap}
-	aria-label="{cell.name}, level {cell.level} of {cell.maxLevel}, {cell.status === 'maxed'
+	aria-disabled={!cell.affordable}
+	aria-label="{cell.name}, level {cell.level} of {cell.maxLevel}, {cell.description} {cell.status ===
+	'maxed'
 		? 'maxed'
 		: cell.status === 'open'
 			? `next level costs ${formatCompact(cell.nextCost ?? 0, 1)} AP`
 			: cell.status}"
 >
-	<span class="name">{cell.name}</span>
-	<span class="foot">
+	<span class="top">
+		<span class="name">{cell.name}</span>
 		<span class="level">{cell.level}/{cell.maxLevel}</span>
+	</span>
+	<span class="desc">{cell.description}</span>
+	<span class="foot">
 		{#if cell.status === 'locked'}
 			<Lock size={14} aria-hidden="true" />
+			<span class="why">{note}</span>
 		{:else if cell.status === 'excluded'}
 			<Ban size={14} aria-hidden="true" />
+			<span class="why">{note}</span>
 		{:else if cell.status === 'maxed'}
-			<span class="pill">max</span>
+			<span class="pill">maxed</span>
 		{:else}
-			<span class="pill">{formatCompact(cell.nextCost ?? 0, 1)}</span>
+			<span class="pill">{formatCompact(cell.nextCost ?? 0, 1)} AP</span>
 		{/if}
 	</span>
 </button>
@@ -68,12 +65,11 @@
 	.cell {
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
 		gap: 0.3rem;
 		width: 100%;
 		min-width: 0;
-		min-height: 4.5rem;
-		padding: 0.4rem;
+		min-height: 5rem;
+		padding: 0.45rem;
 		text-align: left;
 		color: var(--text);
 		background-color: var(--alt-bg);
@@ -91,29 +87,54 @@
 			opacity 0.2s ease;
 	}
 
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.3rem;
+	}
+
 	.name {
-		font-size: 0.7rem;
+		font-size: 0.8rem;
+		font-weight: 700;
 		line-height: 1.2;
-		hyphens: auto;
+		overflow-wrap: anywhere;
+	}
+
+	.level {
+		font-size: 0.7rem;
+		opacity: 0.8;
+		white-space: nowrap;
+	}
+
+	.desc {
+		flex: 1;
+		font-size: 0.7rem;
+		line-height: 1.3;
 		overflow-wrap: anywhere;
 	}
 
 	.foot {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		gap: 0.2rem;
+		gap: 0.3rem;
 		font-size: 0.65rem;
+		line-height: 1.2;
 	}
 
-	.level {
-		opacity: 0.8;
+	.foot :global(svg) {
+		flex: none;
+	}
+
+	.why {
+		opacity: 0.85;
 	}
 
 	.pill {
-		padding: 0 0.35rem;
+		padding: 0 0.4rem;
 		border-radius: 999px;
 		white-space: nowrap;
+		font-size: 0.75rem;
 	}
 
 	.affordable {
@@ -127,10 +148,12 @@
 
 	.unaffordable {
 		opacity: 0.6;
+		cursor: default;
 	}
 
 	.maxed {
 		border-color: var(--yellow);
+		cursor: default;
 	}
 
 	.maxed .pill {
@@ -142,7 +165,8 @@
 	.locked,
 	.excluded {
 		border-style: dashed;
-		opacity: 0.45;
+		opacity: 0.55;
+		cursor: default;
 	}
 
 	.excluded {
@@ -153,36 +177,28 @@
 		);
 	}
 
-	.selected {
-		background-color: var(--text);
-		border-color: var(--text);
-		color: var(--alt-bg);
-		opacity: 1;
-	}
-
-	.selected.unaffordable .pill,
-	.selected.maxed .pill {
-		color: var(--alt-bg);
-	}
-
 	@media (hover: hover) {
-		.cell:not(.selected):hover {
-			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
+		.affordable:hover {
+			background-color: color-mix(in srgb, var(--green) 15%, var(--alt-bg));
 		}
 	}
 
 	@media (min-width: 1024px) {
 		.cell {
-			min-height: 5.5rem;
-			padding: 0.55rem;
+			padding: 0.6rem;
 		}
 
 		.name {
-			font-size: 0.8rem;
+			font-size: 0.85rem;
+		}
+
+		.level,
+		.desc {
+			font-size: 0.75rem;
 		}
 
 		.foot {
-			font-size: 0.75rem;
+			font-size: 0.7rem;
 		}
 	}
 

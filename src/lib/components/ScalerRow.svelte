@@ -2,61 +2,53 @@
 	import { Lock } from '@lucide/svelte';
 	import type { ApScalerView } from '#lib/managers/adventure-manager.ts';
 	import { formatCompact } from '#lib/utils/format.ts';
+	import { scalerOpenNote } from '#lib/utils/ap-display.ts';
 
 	interface Props {
 		scaler: ApScalerView;
-		selected?: boolean;
 		flash?: boolean;
-		// With tap to buy, an affordable row buys at once
-		tapToBuy?: boolean;
-		onselect: () => void;
 		onbuy: () => void;
 	}
 
-	let {
-		scaler,
-		selected = false,
-		flash = false,
-		tapToBuy = false,
-		onselect,
-		onbuy
-	}: Props = $props();
+	let { scaler, flash = false, onbuy }: Props = $props();
 
 	function tap() {
-		if (tapToBuy && scaler.affordable) onbuy();
-		else onselect();
+		if (scaler.affordable) onbuy();
 	}
 </script>
 
 <button
 	class="scaler"
-	class:selected
 	class:affordable={scaler.affordable}
 	class:closed={!scaler.open}
 	class:unaffordable={scaler.open && !scaler.affordable}
 	class:flash
 	onclick={tap}
-	aria-label="{scaler.name}, level {scaler.level}, {scaler.open
+	aria-disabled={!scaler.affordable}
+	aria-label="{scaler.name}, level {scaler.level}, {scaler.description} {scaler.open
 		? `next level costs ${formatCompact(scaler.nextCost, 1)} AP`
 		: 'locked'}"
 >
-	<span class="name">{scaler.name}</span>
-	<span class="level">lv {scaler.level}</span>
+	<span class="top">
+		<span class="name">{scaler.name}</span>
+		<span class="level">lv {scaler.level}</span>
+	</span>
+	<span class="desc">{scaler.description}</span>
 	<span class="cost">
 		{#if scaler.open}
 			{formatCompact(scaler.nextCost, 1)} AP
 		{:else}
-			<Lock size={14} aria-hidden="true" /> locked
+			<Lock size={14} aria-hidden="true" />
+			<span class="note">{scalerOpenNote(scaler.opensWith)}</span>
 		{/if}
 	</span>
 </button>
 
 <style>
 	.scaler {
-		display: grid;
-		grid-template-columns: 1fr auto auto;
-		align-items: center;
-		gap: 0.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
 		width: 100%;
 		padding: 0.6rem 0.75rem;
 		text-align: left;
@@ -77,8 +69,20 @@
 			opacity 0.2s ease;
 	}
 
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+
 	.name {
-		font-weight: 400;
+		font-weight: 700;
+	}
+
+	.desc {
+		font-size: 0.75rem;
+		line-height: 1.3;
 	}
 
 	.level {
@@ -86,13 +90,18 @@
 		white-space: nowrap;
 	}
 
+	.note {
+		font-size: 0.75rem;
+	}
+
 	.cost {
+		align-self: flex-start;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
 		padding: 0.1rem 0.5rem;
 		border-radius: 999px;
-		white-space: nowrap;
+		font-size: 0.8rem;
 	}
 
 	.affordable {
@@ -106,29 +115,19 @@
 
 	.unaffordable {
 		opacity: 0.6;
+		cursor: default;
 	}
 
 	/* Dashed + lock glyph: the shape says locked, not just the fade (0003 rule 5) */
 	.closed {
 		border-style: dashed;
 		opacity: 0.5;
-	}
-
-	.selected {
-		background-color: var(--text);
-		border-color: var(--text);
-		color: var(--alt-bg);
-		opacity: 1;
-	}
-
-	.selected.unaffordable .cost,
-	.selected.closed .cost {
-		color: var(--alt-bg);
+		cursor: default;
 	}
 
 	@media (hover: hover) {
-		.scaler:not(.selected):hover {
-			background-color: color-mix(in srgb, var(--text) 12%, var(--alt-bg));
+		.affordable:hover {
+			background-color: color-mix(in srgb, var(--green) 15%, var(--alt-bg));
 		}
 	}
 
