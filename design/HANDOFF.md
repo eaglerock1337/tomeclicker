@@ -100,34 +100,55 @@ load them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-_Last updated 2026-12-16._
+_Last updated 2026-12-17._
 
 **In flight: AP upgrades, the Bestiary and the act II interlude** (0018, 0007,
-0019, built on gamey-boi's draft `drafts/ap-upgrades-and-bestiary.md`). Four
-stacked PRs, bottom first, to merge together:
+0019). Stack #80, four PRs to merge together, bottom first: #76
+`…-ui-refactor`, #77 `…-ap-logic`, #78 `…-interlude`, #79
+`claude/elegant-brahmagupta-k4nub6` (the pages; `preview` label). Branch names
+start `claude/elegant-brahmagupta-k4nub6`. **Don't merge yet**: the operator's
+playtest (0006 §18, 0018 round 4) found the balance off. New work goes on top
+of #79 unless it fixes a lower PR.
 
-1. `claude/elegant-brahmagupta-k4nub6-ui-refactor`: the design docs for this
-   work, plus `DetailsPanel` and `UpgradeCard` pulled out of the Upgrades page.
-2. `claude/elegant-brahmagupta-k4nub6-ap-logic`: the AP grid and scalers, the
-   bestiary's defeat tiers and bonus, entry cost by victories, save format 2.5.
-3. `claude/elegant-brahmagupta-k4nub6-interlude`: the act II interlude
-   (replaces `ch2-adventure-unlock`).
-4. `claude/elegant-brahmagupta-k4nub6`: the AP page and the Bestiary tab, and
-   this page.
+**Next, in order** (each is one slice; play the role named):
 
-Open after the stack:
+1. **Rebalance the AP grid** (gamey-boi sizes, buildy-boi builds): apply
+   [drafts/ap-rebalance-playtest-1.md](drafts/ap-rebalance-playtest-1.md) §2
+   with the operator's round-4 answers in 0018: AP gains are small and steady
+   ("evolutionary"); auto-retry stays a cell at about 600 AP, low enough in its
+   column that it doesn't gate the rest of supplies; Shortcuts at about 500 +
+   1,500 AP at the foot of supplies; hard lessons ×2 at max, seasoned ×1.5,
+   zone-1 kill stat EXP ×1.5; area 5's victory scaling eased (the stats-25
+   gate stays). Open, use the draft's recommendation unless the operator
+   says otherwise: field guide in training row 4 (Q6). YAML only where
+   possible; `ap-upgrades.yaml`, `zones.yaml`, `adventure.yaml`.
+2. **Adventure page feel** (fronty-boi, 0006 §18): all numbers and helper
+   text in JetBrains Mono; no unspent AP and no chest wording on the page;
+   "this run: X AP so far" at the top (potential, paid at a safe end); no AP
+   per kill in the fight log; each area tile shows a rough AP estimate for a
+   full run; a separate "past runs" section with the last few runs and their
+   result; blows much slower, speeding up with agility (and later AP/KP
+   upgrades, which need a speed effect key). Show the operator screenshots
+   before pushing.
+3. **Bestiary story font**: Lato is wrong for the prose. Show the operator
+   one story in a book serif (EB Garamond or Lora), Caveat and JetBrains Mono;
+   he picks.
+4. **Merge the stack** once he's happy with a preview.
+5. **Gear v1** ([0017](decisions/0017-gear-v1.md)): the tougher zone-1
+   enemies from the draft's §3 ship with gear, not before (the boss would take
+   ~11 h gearless). Size zone-1 items to the draft's budget (+k to every stat,
+   k = areas cleared).
 
-- The operator's text still to write (`TODO(operator)`): zone 2's seven
-  bestiary stories in `src/lib/config/zones.yaml`, and the shared journal
-  entry (`ch2-journal-ap-bestiary`) in `src/lib/data/story-content.yaml`.
-  Zone 1's stories and the interlude lines are written.
-- AP numbers are provisional, tuned from the operator's playtest. The sim
-  can't buy AP upgrades yet (draft §7).
+Also open:
+
+- The operator's text: zone 2's seven bestiary stories (`zones.yaml`) and the
+  shared journal entry `ch2-journal-ap-bestiary` (`story-content.yaml`).
+- Enemy lines in fights: later, their own design doc (0006 §18).
+- Library action names ("study kinetics"…) hint at a locked stat; whether to
+  mask them is undecided.
 - Retreat isn't wired: `AdventureManager.resetJourney()` exists but nothing
   calls it. When it is, also call `Game.recalculateIdleExpRate()`.
-- UX left for later: tap to buy on the AP page buys at once, so on mobile an
-  affordable cell's details can't be read first; the mobile story sheet is the
-  standard height, so long prose scrolls.
-- Later: move the bestiary's stories out of `zones.yaml` into their own
-  data file (operator, 2026-12-17; 0007 Open questions).
-- Next after this: gear v1 ([0017](decisions/0017-gear-v1.md)).
+- The sim can't buy AP upgrades yet (draft ap-upgrades-and-bestiary §7);
+  gamey-boi's rebalance used a scratch model instead.
+- Later: move the bestiary's stories out of `zones.yaml` into their own data
+  file (0007 Open questions).

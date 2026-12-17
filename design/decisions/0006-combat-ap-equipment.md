@@ -955,8 +955,12 @@ unless a line here changes it.
   too fast now. They get faster over time as the player progresses.
 - **Enemies occasionally say something** in the blow-by-blow, NGU-style
   (moves §17's "enemy flavour lines" forward from "later").
-- Maybe: a few previous runs' results at the bottom of the details
-  (unsure).
+- **Past runs get their own section** in the details, apart from the
+  fight log: the last few runs and how each ended.
+- **Fight speed** rises with agility and with AP and KP upgrades
+  (operator, 2026-12-17).
+- **Enemy lines come later**, as their own design doc and feature: said
+  only occasionally, a few times a fight at most, depending on its length.
 - **Fight balance (same day)**: zone 1 area 3 is easy at stats 16–18 with no
   gear; gear must become necessary as the player progresses. Shortcuts
   belongs much later (about 500 AP); auto-retry after 25–50 won runs. See

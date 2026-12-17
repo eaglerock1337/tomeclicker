@@ -81,6 +81,16 @@ Settled with the operator (2026-12-16):
     ([../SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md) § Version 2.5).
   - **The four PRs merge together as one stack**, since the logic gates
     auto-retry behind a page that only the top PR adds.
+- **Answers, round 4** (operator, 2026-12-17, after playtesting; see
+  [../drafts/ap-rebalance-playtest-1.md](../drafts/ap-rebalance-playtest-1.md)):
+  - **AP upgrades are evolutionary, KP upgrades revolutionary**: AP gives
+    small steady gains, KP the big jumps. Size every AP cell to that.
+  - **Auto-retry stays an AP cell**, priced to arrive after about 25–50 won
+    runs (the draft's ~600 AP). It may move to a QoL unlock, such as an
+    achievement, later.
+  - **Shortcuts much later**, about 500 AP or more (draft Q2).
+  - **The retreat's stats-25 gate stays.** Ease area 5's victory scaling
+    instead (draft Q5).
 
 To fill from gamey-boi's draft
 ([../drafts/ap-upgrades-and-bestiary.md](../drafts/ap-upgrades-and-bestiary.md)):
