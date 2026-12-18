@@ -1,3 +1,25 @@
+# [0.22.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.21.2...v0.22.0) (2026-12-18)
+
+### Bug Fixes
+
+- **adventure:** address AP upgrade and bestiary review findings ([bd10f72](https://github.com/eaglerock1337/tomeclicker/commit/bd10f72f3392e347a10dd07c6c9600edc2322e60))
+- **ui:** hide locked stats on the stats and practice pages ([8f303d2](https://github.com/eaglerock1337/tomeclicker/commit/8f303d292547bc61d342ba37741b08c107a7f641))
+- **ui:** put the bestiary story on the right and fix the wording ([8b3c5f8](https://github.com/eaglerock1337/tomeclicker/commit/8b3c5f876229c7c4ffb1f6b9b3fcebc8a6b6e37d))
+
+### Features
+
+- **adventure:** add AP grid, bestiary tier and entry scaling data ([2a291d3](https://github.com/eaglerock1337/tomeclicker/commit/2a291d37ee3cba927de9a00d4212d18bf7bb7a46))
+- **adventure:** add AP upgrades, bestiary tiers and save format 2.5 ([97da499](https://github.com/eaglerock1337/tomeclicker/commit/97da4995f045a762dd306edf365ff657d76bb6dc))
+- **adventure:** lock zone 2 until gear, haggling becomes muscle memory ([a50dabe](https://github.com/eaglerock1337/tomeclicker/commit/a50dabe4df5bb183a6fb6d9737b442290d252e21))
+- **adventure:** rebalance the AP grid after playtest 1 ([30bb1d0](https://github.com/eaglerock1337/tomeclicker/commit/30bb1d024befc742a5dc2a127bc796820c69d333))
+- **story:** add the act II interlude cutscene ([93b3d39](https://github.com/eaglerock1337/tomeclicker/commit/93b3d395ff08aecd36cb6301c69c930fc7f4b130)), closes [#7](https://github.com/eaglerock1337/tomeclicker/issues/7)
+- **ui:** add the AP upgrades page and the bestiary tab ([7fd0f84](https://github.com/eaglerock1337/tomeclicker/commit/7fd0f843613e6161fc51b70c14816e002cbeb6c9))
+- **ui:** lay out the AP page like AD's upgrade grids ([2f794b4](https://github.com/eaglerock1337/tomeclicker/commit/2f794b4811b676c7f43c5ae795e846a8e6904140))
+
+### Performance Improvements
+
+- **adventure:** cache AP upgrade effects between purchases ([f93261a](https://github.com/eaglerock1337/tomeclicker/commit/f93261a7f17172aca15201e2e29c63017658f1ca))
+
 ## [0.21.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.21.1...v0.21.2) (2026-12-16)
 
 ### Bug Fixes
