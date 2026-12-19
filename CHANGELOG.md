@@ -1,3 +1,9 @@
+# [0.32.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.31.0...v0.32.0) (2026-12-19)
+
+### Features
+
+- **adventure:** make the logs disclosures and show AP earned ([5d2790c](https://github.com/eaglerock1337/tomeclicker/commit/5d2790c957f8b5b33c9984866ed7e6d28145eabb))
+
 # [0.31.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.30.0...v0.31.0) (2026-12-19)
 
 ### Features
