@@ -1,3 +1,9 @@
+# [0.29.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.28.0...v0.29.0) (2026-12-19)
+
+### Features
+
+- **adventure:** gate the reveal on the interlude and add the mystery tab ([4b3916b](https://github.com/eaglerock1337/tomeclicker/commit/4b3916bb3ee2676efc1e35f89d2effc99d20356c))
+
 # [0.28.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.27.0...v0.28.0) (2026-12-19)
 
 ### Features
