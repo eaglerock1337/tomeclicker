@@ -1,3 +1,9 @@
+# [0.24.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.23.0...v0.24.0) (2026-12-19)
+
+### Features
+
+- **ui:** one font token for numbers and stats ([3e75a9d](https://github.com/eaglerock1337/tomeclicker/commit/3e75a9d50322cedb4ddf5d348bd46000477d31e8))
+
 # [0.23.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.22.0...v0.23.0) (2026-12-19)
 
 ### Bug Fixes
