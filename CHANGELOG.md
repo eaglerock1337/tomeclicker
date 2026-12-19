@@ -1,3 +1,9 @@
+# [0.30.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.29.0...v0.30.0) (2026-12-19)
+
+### Features
+
+- **ui:** keep numbers under 10,000 exact and show AP in the header ([96e7bc9](https://github.com/eaglerock1337/tomeclicker/commit/96e7bc9fea00457a58264b972f3d6716b6d67de3))
+
 # [0.29.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.28.0...v0.29.0) (2026-12-19)
 
 ### Features
