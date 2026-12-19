@@ -6,8 +6,8 @@
  * How large numbers are written (ROADMAP §4). A display preference: it lives in
  * the config, not the save, and the root page pushes it here on load and change.
  * - suffix: short suffixes, 1.2K, 3.4M (and comma-separated exact counts)
- * - suffix-long: as suffix, but condensed numbers spell it out (33.751 billion);
- *   everywhere else (formatCompact, formatNumber) it reads like suffix
+ * - suffix-long: as suffix, but spells the suffix out (33.751 billion) unless
+ *   the caller says `narrow`
  * - scientific: 1.2e6, any exponent
  * - engineering: 1.2e6, 12.3e3; exponents in steps of 3, like the suffixes
  */
@@ -24,7 +24,7 @@ export function isNumberNotation(value: unknown): value is NumberNotation {
 	return typeof value === 'string' && (NUMBER_NOTATIONS as readonly string[]).includes(value);
 }
 
-// Module state rather than a parameter on every call: the formatters are used
+// Module state rather than a parameter on every call: the formatter is used
 // across many views, and they all want the same answer.
 let notation: NumberNotation = 'suffix';
 
@@ -41,72 +41,21 @@ function isSuffixFamily(value: NumberNotation): boolean {
 }
 
 /**
- * Exact counts (formatNumber) stay comma-separated below this in every
- * notation: up to 6 digits read fine, and the exact value is what the player
- * is tracking. Display only, not balance.
+ * Exact counts stay comma-separated below this in every notation: up to 6
+ * digits read fine, and the exact value is what the player is tracking. In
+ * the exponential notations it caps `exactBelow`. Display only, not balance.
  */
 const EXACT_DIGITS_LIMIT = 1_000_000;
 
-/**
- * Mantissa and exponent, with the exponent a multiple of `step` (1 for
- * scientific, 3 for engineering). Re-normalizes when rounding carries the
- * mantissa over, so 9.96e6 at one decimal is "1.0e7", not "10.0e6".
- */
-function formatExponential(value: number, decimals: number, step: 1 | 3): string {
-	const sign = value < 0 ? '-' : '';
-	const abs = Math.abs(value);
-	let exponent = Math.floor(Math.log10(abs) / step) * step;
-	// log10 can land a hair under an exact power of ten
-	if (abs / 10 ** exponent >= 10 ** step) exponent += step;
-	let text = (abs / 10 ** exponent).toFixed(decimals);
-	if (Number(text) >= 10 ** step) {
-		exponent += step;
-		text = (abs / 10 ** exponent).toFixed(decimals);
-	}
-	return `${sign}${text}e${exponent}`;
-}
+/** Digits after the point in condensed numbers: enough to see progress tick (operator, 2026-12-15). */
+export const CONDENSED_DECIMALS = 3;
 
 /**
- * Formats an exact count: thousand separators, or the chosen exponential
- * notation from a million up
- * @param value - Number to format
- * @returns Formatted string (e.g., "1,234,567", or "1.23e6" in scientific)
+ * Exact counts stay exact (comma-separated) in the header until they get close
+ * to not fitting it on a phone, then condense. Measured at 390px beside "max
+ * level: 5": "EXP: 999,999,999" fits (4px to spare), "EXP: 1,000,000,000" would collide.
  */
-export function formatNumber(value: number): string {
-	const floored = Math.floor(value);
-	if (!isSuffixFamily(notation) && Math.abs(floored) >= EXACT_DIGITS_LIMIT) {
-		return formatExponential(floored, 2, notation === 'scientific' ? 1 : 3);
-	}
-	return floored.toLocaleString();
-}
-
-/**
- * Formats large numbers short, in the chosen notation
- * @param value - Number to format
- * @param decimals - Number of decimal places (default: 1)
- * @returns Formatted string (e.g., "1.2K", "3.4M"; "3.4e6" in scientific)
- */
-export function formatCompact(value: number, decimals: number = 1): string {
-	if (value < 1000) return Math.floor(value).toString();
-
-	if (!isSuffixFamily(notation)) {
-		return formatExponential(value, decimals, notation === 'scientific' ? 1 : 3);
-	}
-
-	const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-	let tier = Math.floor(Math.log10(Math.abs(value)) / 3);
-
-	if (tier === 0) return Math.floor(value).toString();
-
-	let text = (value / Math.pow(10, tier * 3)).toFixed(decimals);
-	// Rounding can carry into the next tier: 999,960 is "1.0M", not "1000.0K"
-	if (Number(text) >= 1000) {
-		tier += 1;
-		text = (value / Math.pow(10, tier * 3)).toFixed(decimals);
-	}
-
-	return text + (suffixes[tier] || 'e' + tier * 3);
-}
+export const HEADER_CONDENSE_FROM = 1e9;
 
 const SHORT_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 const LONG_SUFFIXES = [
@@ -124,51 +73,81 @@ const LONG_SUFFIXES = [
 	'decillion'
 ];
 
-/** Digits after the point in condensed numbers: enough to see progress tick (operator, 2026-12-15). */
-export const CONDENSED_DECIMALS = 3;
+/**
+ * Mantissa and exponent, with the exponent a multiple of `step` (1 for
+ * scientific, 3 for engineering). Re-normalizes when rounding carries the
+ * mantissa over, so 9.9996e6 at three decimals is "1.000e7", not "10.000e6".
+ */
+function formatExponential(value: number, decimals: number, step: 1 | 3): string {
+	const sign = value < 0 ? '-' : '';
+	const abs = Math.abs(value);
+	let exponent = Math.floor(Math.log10(abs) / step) * step;
+	// log10 can land a hair under an exact power of ten
+	if (abs / 10 ** exponent >= 10 ** step) exponent += step;
+	let text = (abs / 10 ** exponent).toFixed(decimals);
+	if (Number(text) >= 10 ** step) {
+		exponent += step;
+		text = (abs / 10 ** exponent).toFixed(decimals);
+	}
+	return `${sign}${text}e${exponent}`;
+}
+
+export interface FormatOptions {
+	/**
+	 * Whole numbers below this print exact, comma-separated; from it up they
+	 * condense to 3 fixed decimals. Default 1000 (condense from the first
+	 * thousand); `Infinity` keeps exact counts exact. The exponential
+	 * notations cap it at a million, where exact counts stop fitting.
+	 */
+	exactBelow?: number;
+	/** Narrow screens: never spell suffixes out (suffix-long reads like suffix). */
+	narrow?: boolean;
+}
+
+/** For counts the player tracks exactly (stat EXP progress, costs): comma-separated at any size in suffix notation. */
+export const EXACT_COUNT: FormatOptions = { exactBelow: Infinity };
 
 /**
- * Condenses a number to a fixed 3 decimals in the chosen notation: "33.751 B",
- * or "33.751 billion" when the notation is suffix-long and `forceShort` is off
- * (callers pass it where the long form is too wide). Under 1000 it is the
- * plain integer. Past decillion, suffix notation falls back to e-notation.
+ * The one formatter for live numbers (0020 §6), in the chosen notation. Always
+ * the same shape for a given magnitude, with a fixed 3 decimals once condensed
+ * ("33.751 B", or "33.751 billion" in suffix-long unless `narrow`), so digits
+ * don't jitter as the value ticks. Values are floored, never rounded up to a
+ * whole. Past decillion, suffix notation falls back to e-notation.
  */
-export function formatCondensed(value: number, forceShort: boolean = false): string {
-	if (value < 1000) return Math.floor(value).toString();
-	if (!isSuffixFamily(notation)) {
+export function formatValue(value: number, options: FormatOptions = {}): string {
+	// Infinity reaches here as "nothing left to buy" (header.svelte); NaN is a bug upstream
+	if (!Number.isFinite(value)) return Number.isNaN(value) ? '0' : value > 0 ? '∞' : '-∞';
+	const { exactBelow = 1000, narrow = false } = options;
+	const suffixFamily = isSuffixFamily(notation);
+	const limit = suffixFamily ? exactBelow : Math.min(exactBelow, EXACT_DIGITS_LIMIT);
+	const abs = Math.abs(value);
+	if (abs < limit || abs < 1000) return Math.floor(value).toLocaleString();
+
+	const sign = value < 0 ? '-' : '';
+	if (!suffixFamily) {
 		return formatExponential(value, CONDENSED_DECIMALS, notation === 'scientific' ? 1 : 3);
 	}
 
-	let tier = Math.floor(Math.log10(value) / 3);
+	let tier = Math.floor(Math.log10(abs) / 3);
 	// log10 can land a hair under an exact power of ten
-	if (value / 1000 ** (tier + 1) >= 1) tier += 1;
-	let text = (value / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+	if (abs / 1000 ** (tier + 1) >= 1) tier += 1;
+	let text = (abs / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
 	// 999.9996 B rounds to 1000.000: carry to 1.000 T
 	if (Number(text) >= 1000) {
 		tier += 1;
-		text = (value / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+		text = (abs / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
 	}
 
-	if (tier >= SHORT_SUFFIXES.length) return `${text}e${tier * 3}`;
-	const long = notation === 'suffix-long' && !forceShort;
-	return `${text} ${(long ? LONG_SUFFIXES : SHORT_SUFFIXES)[tier]}`;
+	if (tier >= SHORT_SUFFIXES.length) return `${sign}${text}e${tier * 3}`;
+	const long = notation === 'suffix-long' && !narrow;
+	return `${sign}${text} ${(long ? LONG_SUFFIXES : SHORT_SUFFIXES)[tier]}`;
 }
 
-/**
- * Exact counts stay exact (comma-separated) until they get close to not fitting
- * the header on a phone, then condense. Measured at 390px beside "max level: 5":
- * "EXP: 999,999,999" fits (4px to spare), "EXP: 1,000,000,000" would collide.
- */
-export const HEADER_CONDENSE_FROM = 1e9;
+export type RateUnit = 's' | 'min' | 'hr';
 
-/**
- * A header number: exact while it fits, condensed to 3 decimals once it is
- * large. Exponential notations condense from a million, as formatNumber does.
- */
-export function formatHeaderNumber(value: number, forceShort: boolean = false): string {
-	const floored = Math.floor(value);
-	const from = isSuffixFamily(notation) ? HEADER_CONDENSE_FROM : EXACT_DIGITS_LIMIT;
-	return floored >= from ? formatCondensed(floored, forceShort) : formatNumber(floored);
+/** A rate is never a bare number: always "/s", "/min" or "/hr" (0020 §6). */
+export function formatRate(value: number, unit: RateUnit, options: FormatOptions = {}): string {
+	return `${formatValue(value, options)}/${unit}`;
 }
 
 /**

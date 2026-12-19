@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Ban, Lock } from '@lucide/svelte';
 	import type { ApCellView } from '#lib/managers/adventure-manager.ts';
-	import { formatCompact } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 	import { cellStatusNote } from '#lib/utils/ap-display.ts';
 
 	interface Props {
@@ -38,7 +38,7 @@
 	'maxed'
 		? 'maxed'
 		: cell.status === 'open'
-			? `next level costs ${formatCompact(cell.nextCost ?? 0, 1)} AP`
+			? `next level costs ${formatValue(cell.nextCost ?? 0)} AP`
 			: cell.status}"
 >
 	<span class="top">
@@ -56,7 +56,7 @@
 		{:else if cell.status === 'maxed'}
 			<span class="pill">maxed</span>
 		{:else}
-			<span class="pill">{formatCompact(cell.nextCost ?? 0, 1)} AP</span>
+			<span class="pill">{formatValue(cell.nextCost ?? 0, { narrow: true })} AP</span>
 		{/if}
 	</span>
 </button>

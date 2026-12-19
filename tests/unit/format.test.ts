@@ -1,192 +1,184 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
 	statExpLabel,
-	formatNumber,
-	formatCompact,
+	formatValue,
+	formatRate,
+	EXACT_COUNT,
 	formatPercent,
 	formatDuration,
 	formatMultiplier,
 	formatUpgradeEffect,
 	setNumberNotation,
-	formatCondensed,
-	formatHeaderNumber,
 	HEADER_CONDENSE_FROM,
 	getNumberNotation,
 	isNumberNotation
 } from '#lib/utils/format.ts';
 
-describe('Number Formatting', () => {
-	describe('formatNumber', () => {
-		it('should format single digit numbers', () => {
-			expect(formatNumber(5)).toBe('5');
+describe('formatValue', () => {
+	afterEach(() => setNumberNotation('suffix'));
+
+	describe('suffix notation', () => {
+		it('floors values under a thousand to plain integers', () => {
+			expect(formatValue(0)).toBe('0');
+			expect(formatValue(999.9)).toBe('999');
+			expect(formatValue(0.5)).toBe('0');
 		});
 
-		it('should format numbers under 1000 without separators', () => {
-			expect(formatNumber(999)).toBe('999');
+		it('condenses to a fixed 3 decimals from a thousand', () => {
+			expect(formatValue(1_000)).toBe('1.000 K');
+			expect(formatValue(1_500)).toBe('1.500 K');
+			expect(formatValue(33_751_000_000)).toBe('33.751 B');
+			expect(formatValue(42_800_000_000_000)).toBe('42.800 T');
 		});
 
-		it('should format thousands with comma separator', () => {
-			expect(formatNumber(1000)).toBe('1,000');
+		it('shows non-finite values readably', () => {
+			expect(formatValue(Infinity)).toBe('∞');
+			expect(formatValue(-Infinity)).toBe('-∞');
+			expect(formatValue(NaN)).toBe('0');
 		});
 
-		it('should format millions with comma separators', () => {
-			expect(formatNumber(1234567)).toBe('1,234,567');
+		it('uses the short suffix in suffix-long when narrow', () => {
+			setNumberNotation('suffix-long');
+			expect(formatValue(1_500)).toBe('1.500 thousand');
+			expect(formatValue(1_500, { narrow: true })).toBe('1.500 K');
 		});
 
-		it('should format billions', () => {
-			expect(formatNumber(1000000000)).toBe('1,000,000,000');
+		it('keeps the same width as a value ticks', () => {
+			const widths = [1_200, 1_200.5, 1_234.5678, 1_999.9].map((v) => formatValue(v).length);
+			expect(new Set(widths).size).toBe(1);
 		});
 
-		it('should floor decimal values', () => {
-			expect(formatNumber(1234.99)).toBe('1,234');
+		it('carries rounding into the next tier', () => {
+			expect(formatValue(999.9996e9)).toBe('1.000 T');
+			expect(formatValue(999_999_999)).toBe('1.000 B');
 		});
 
-		it('should floor decimal values for large numbers', () => {
-			expect(formatNumber(1234567.89)).toBe('1,234,567');
+		it('names every short tier, then falls back to e-notation', () => {
+			expect(formatValue(1e33)).toBe('1.000 Dc');
+			expect(formatValue(1e30)).toBe('1.000 No');
+			expect(formatValue(1.5e36)).toBe('1.500e36');
 		});
 
-		it('should handle zero', () => {
-			expect(formatNumber(0)).toBe('0');
-		});
-
-		it('should handle very small decimals', () => {
-			expect(formatNumber(0.1)).toBe('0');
-		});
-
-		it('should handle negative numbers', () => {
-			expect(formatNumber(-1234)).toBe('-1,234');
-		});
-
-		it('should handle negative decimals', () => {
-			// Math.floor(-1234.99) = -1235 (floors toward negative infinity)
-			expect(formatNumber(-1234.99)).toBe('-1,235');
-		});
-
-		it('should handle very large numbers', () => {
-			expect(formatNumber(999999999999)).toBe('999,999,999,999');
+		it('keeps the sign', () => {
+			expect(formatValue(-1_500)).toBe('-1.500 K');
+			expect(formatValue(-5)).toBe('-5');
 		});
 	});
 
-	describe('formatCompact', () => {
-		it('should return plain number for values under 1000', () => {
-			expect(formatCompact(0)).toBe('0');
+	describe('exactBelow', () => {
+		it('prints exact comma-separated counts below the threshold', () => {
+			expect(formatValue(1_234_567, { exactBelow: 1e9 })).toBe('1,234,567');
+			expect(formatValue(HEADER_CONDENSE_FROM - 1, { exactBelow: HEADER_CONDENSE_FROM })).toBe(
+				'999,999,999'
+			);
 		});
 
-		it('should return plain number for 999', () => {
-			expect(formatCompact(999)).toBe('999');
+		it('condenses at the threshold', () => {
+			expect(formatValue(HEADER_CONDENSE_FROM, { exactBelow: HEADER_CONDENSE_FROM })).toBe(
+				'1.000 B'
+			);
 		});
 
-		it('should format thousands with K suffix', () => {
-			expect(formatCompact(1000)).toBe('1.0K');
+		it('keeps exact counts exact at any size with EXACT_COUNT', () => {
+			expect(formatValue(12_345_678, EXACT_COUNT)).toBe('12,345,678');
+			expect(formatValue(1234.99, EXACT_COUNT)).toBe('1,234');
+			expect(formatValue(-1234.99, EXACT_COUNT)).toBe('-1,235');
+		});
+	});
+
+	describe('suffix-long notation', () => {
+		it('spells the suffix out', () => {
+			setNumberNotation('suffix-long');
+			expect(formatValue(33_751_000_000)).toBe('33.751 billion');
+			expect(formatValue(2_000)).toBe('2.000 thousand');
+			expect(formatValue(1e33)).toBe('1.000 decillion');
+			expect(formatValue(999.9996e9)).toBe('1.000 trillion');
+			expect(formatValue(1.5e36)).toBe('1.500e36');
 		});
 
-		it('should format 1500 as 1.5K', () => {
-			expect(formatCompact(1500)).toBe('1.5K');
+		it('reads like suffix when narrow', () => {
+			setNumberNotation('suffix-long');
+			expect(formatValue(33_751_000_000, { narrow: true })).toBe('33.751 B');
 		});
 
-		it('should format millions with M suffix', () => {
-			expect(formatCompact(1000000)).toBe('1.0M');
+		it('ignores narrow in the other notations', () => {
+			expect(formatValue(33_751_000_000, { narrow: true })).toBe('33.751 B');
 		});
 
-		it('should format billions with B suffix', () => {
-			expect(formatCompact(1000000000)).toBe('1.0B');
+		it('keeps exact counts comma-separated', () => {
+			setNumberNotation('suffix-long');
+			expect(formatValue(12_345_678, EXACT_COUNT)).toBe('12,345,678');
+		});
+	});
+
+	describe('scientific notation', () => {
+		it('writes condensed values as mantissa and exponent, 3 decimals', () => {
+			setNumberNotation('scientific');
+			expect(formatValue(1500)).toBe('1.500e3');
+			expect(formatValue(12_345_678)).toBe('1.235e7');
+			expect(formatValue(1e15)).toBe('1.000e15');
 		});
 
-		it('should format trillions with T suffix', () => {
-			expect(formatCompact(1000000000000)).toBe('1.0T');
+		it('carries a rounded-up mantissa into the exponent', () => {
+			setNumberNotation('scientific');
+			expect(formatValue(9_999_600)).toBe('1.000e7');
 		});
 
-		it('should format quadrillions with Qa suffix', () => {
-			expect(formatCompact(1000000000000000)).toBe('1.0Qa');
+		it('leaves values under 1000 alone', () => {
+			setNumberNotation('scientific');
+			expect(formatValue(999)).toBe('999');
 		});
 
-		it('should format quintillions with Qi suffix', () => {
-			expect(formatCompact(1000000000000000000)).toBe('1.0Qi');
+		it('caps exactBelow at a million', () => {
+			setNumberNotation('scientific');
+			expect(formatValue(999_999, EXACT_COUNT)).toBe('999,999');
+			expect(formatValue(1_000_000, EXACT_COUNT)).toBe('1.000e6');
+			expect(formatValue(999_999, { exactBelow: HEADER_CONDENSE_FROM })).toBe('999,999');
+			expect(formatValue(12_345_678, { exactBelow: HEADER_CONDENSE_FROM })).toBe('1.235e7');
 		});
 
-		it('should format sextillions with Sx suffix', () => {
-			expect(formatCompact(1000000000000000000000)).toBe('1.0Sx');
+		it('keeps the sign', () => {
+			setNumberNotation('scientific');
+			expect(formatValue(-12_345_678)).toBe('-1.235e7');
+		});
+	});
+
+	describe('engineering notation', () => {
+		it('uses exponents in steps of three', () => {
+			setNumberNotation('engineering');
+			expect(formatValue(1500)).toBe('1.500e3');
+			expect(formatValue(12_345_678)).toBe('12.346e6');
+			expect(formatValue(123_456_789)).toBe('123.457e6');
 		});
 
-		it('should format septillions with Sp suffix', () => {
-			expect(formatCompact(1000000000000000000000000)).toBe('1.0Sp');
+		it('carries 999.9996e3 into 1.000e6', () => {
+			setNumberNotation('engineering');
+			expect(formatValue(999_999.6)).toBe('1.000e6');
 		});
 
-		it('should format octillions with Oc suffix', () => {
-			expect(formatCompact(1000000000000000000000000000)).toBe('1.0Oc');
+		it('writes exact counts from a million up', () => {
+			setNumberNotation('engineering');
+			expect(formatValue(999_999, EXACT_COUNT)).toBe('999,999');
+			expect(formatValue(12_345_678, EXACT_COUNT)).toBe('12.346e6');
 		});
+	});
+});
 
-		it('should format nonillions with No suffix', () => {
-			expect(formatCompact(1000000000000000000000000000000)).toBe('1.0No');
-		});
+describe('formatRate', () => {
+	afterEach(() => setNumberNotation('suffix'));
 
-		it('should format decillions with Dc suffix', () => {
-			expect(formatCompact(1000000000000000000000000000000000)).toBe('1.0Dc');
-		});
+	it('always appends the unit', () => {
+		expect(formatRate(5, 's')).toBe('5/s');
+		expect(formatRate(5, 'min')).toBe('5/min');
+		expect(formatRate(5, 'hr')).toBe('5/hr');
+	});
 
-		it('should format values beyond defined suffixes with e notation', () => {
-			expect(formatCompact(1e39)).toBe('1.0e39');
-		});
-
-		it('should handle edge case around 999.9', () => {
-			// Edge case: just below 1000
-			expect(formatCompact(999.9)).toBe('999');
-		});
-
-		it('should handle custom decimal places', () => {
-			expect(formatCompact(1234, 0)).toBe('1K');
-		});
-
-		it('should handle custom decimal places for larger numbers', () => {
-			expect(formatCompact(1234567, 2)).toBe('1.23M');
-		});
-
-		it('should handle custom decimal places for 3 decimals', () => {
-			expect(formatCompact(1234567, 3)).toBe('1.235M');
-		});
-
-		it('should format 5550 with default 1 decimal', () => {
-			expect(formatCompact(5550)).toBe('5.5K');
-		});
-
-		it('should format 999500 with default decimal', () => {
-			expect(formatCompact(999500)).toBe('999.5K');
-		});
-
-		it('should handle negative numbers', () => {
-			// formatCompact uses Math.abs() for tier calculation, doesn't format negatives with suffixes
-			expect(formatCompact(-1000)).toBe('-1000');
-		});
-
-		it('should handle negative millions', () => {
-			// formatCompact uses Math.abs() for tier calculation, doesn't format negatives with suffixes
-			expect(formatCompact(-1000000)).toBe('-1000000');
-		});
-
-		it('should handle negative with custom decimals', () => {
-			// formatCompact uses Math.abs() for tier calculation, doesn't format negatives with suffixes
-			expect(formatCompact(-1234567, 2)).toBe('-1234567');
-		});
-
-		it('should handle zero', () => {
-			expect(formatCompact(0)).toBe('0');
-		});
-
-		it('should handle very small positive values below 1000', () => {
-			expect(formatCompact(0.5)).toBe('0');
-		});
-
-		it('should handle exactly 1000', () => {
-			expect(formatCompact(1000)).toBe('1.0K');
-		});
-
-		it('should handle 9999 correctly', () => {
-			expect(formatCompact(9999)).toBe('10.0K');
-		});
-
-		it('should handle tier 0 edge case (values 0-999)', () => {
-			expect(formatCompact(500)).toBe('500');
-		});
+	it('condenses like formatValue and takes its options', () => {
+		expect(formatRate(1_500, 's')).toBe('1.500 K/s');
+		expect(formatRate(1_500, 's', EXACT_COUNT)).toBe('1,500/s');
+		setNumberNotation('suffix-long');
+		expect(formatRate(2_000, 'hr')).toBe('2.000 thousand/hr');
+		expect(formatRate(2_000, 'hr', { narrow: true })).toBe('2.000 K/hr');
 	});
 });
 
@@ -546,152 +538,12 @@ describe('number notation', () => {
 		expect(getNumberNotation()).toBe('suffix');
 	});
 
-	it('recognises only the three notations', () => {
+	it('recognises only the four notations', () => {
 		expect(isNumberNotation('suffix')).toBe(true);
+		expect(isNumberNotation('suffix-long')).toBe(true);
 		expect(isNumberNotation('scientific')).toBe(true);
 		expect(isNumberNotation('engineering')).toBe(true);
 		expect(isNumberNotation('roman')).toBe(false);
 		expect(isNumberNotation(undefined)).toBe(false);
-	});
-
-	describe('suffix', () => {
-		it('rounds up into the next suffix instead of showing 1000.0K', () => {
-			expect(formatCompact(999_960)).toBe('1.0M');
-			expect(formatCompact(999_999_999)).toBe('1.0B');
-		});
-
-		it('keeps exact counts comma-separated at any size', () => {
-			expect(formatNumber(12_345_678)).toBe('12,345,678');
-		});
-	});
-
-	describe('scientific', () => {
-		it('writes compact values as mantissa and exponent', () => {
-			setNumberNotation('scientific');
-			expect(formatCompact(1500)).toBe('1.5e3');
-			expect(formatCompact(12_345_678)).toBe('1.2e7');
-			expect(formatCompact(1e15)).toBe('1.0e15');
-		});
-
-		it('carries a rounded-up mantissa into the exponent', () => {
-			setNumberNotation('scientific');
-			expect(formatCompact(9_960_000)).toBe('1.0e7');
-		});
-
-		it('leaves values under 1000 alone', () => {
-			setNumberNotation('scientific');
-			expect(formatCompact(999)).toBe('999');
-		});
-
-		it('keeps exact counts below a million comma-separated', () => {
-			setNumberNotation('scientific');
-			expect(formatNumber(999_999)).toBe('999,999');
-			expect(formatNumber(1_000_000)).toBe('1.00e6');
-			expect(formatNumber(12_345_678.9)).toBe('1.23e7');
-		});
-
-		it('keeps the sign', () => {
-			setNumberNotation('scientific');
-			expect(formatNumber(-12_345_678)).toBe('-1.23e7');
-		});
-	});
-
-	describe('engineering', () => {
-		it('uses exponents in steps of three', () => {
-			setNumberNotation('engineering');
-			expect(formatCompact(1500)).toBe('1.5e3');
-			expect(formatCompact(12_345_678)).toBe('12.3e6');
-			expect(formatCompact(123_456_789)).toBe('123.5e6');
-		});
-
-		it('carries 999.96e3 into 1.0e6', () => {
-			setNumberNotation('engineering');
-			expect(formatCompact(999_960)).toBe('1.0e6');
-		});
-
-		it('writes exact counts from a million up', () => {
-			setNumberNotation('engineering');
-			expect(formatNumber(999_999)).toBe('999,999');
-			expect(formatNumber(12_345_678)).toBe('12.35e6');
-		});
-	});
-});
-
-describe('condensed numbers (3 decimals, short and long)', () => {
-	afterEach(() => {
-		setNumberNotation('suffix');
-	});
-
-	it('validates the four notations', () => {
-		expect(isNumberNotation('suffix-long')).toBe(true);
-		expect(isNumberNotation('long')).toBe(false);
-	});
-
-	it('long suffix reads like short in formatCompact and formatNumber', () => {
-		setNumberNotation('suffix-long');
-		expect(formatCompact(12_345_678)).toBe('12.3M');
-		expect(formatNumber(12_345_678)).toBe(formatNumber(12_345_678));
-		setNumberNotation('suffix');
-		expect(formatNumber(12_345_678)).toBe(formatNumber(12_345_678));
-	});
-
-	it('writes short suffixes with 3 decimals', () => {
-		expect(formatCondensed(33_751_000_000)).toBe('33.751 B');
-		expect(formatCondensed(1_500)).toBe('1.500 K');
-		expect(formatCondensed(42_800_000_000_000)).toBe('42.800 T');
-	});
-
-	it('leaves values under a thousand as plain integers', () => {
-		expect(formatCondensed(999.9)).toBe('999');
-	});
-
-	it('writes long names, and forceShort overrides them', () => {
-		setNumberNotation('suffix-long');
-		expect(formatCondensed(33_751_000_000)).toBe('33.751 billion');
-		expect(formatCondensed(2_000)).toBe('2.000 thousand');
-		expect(formatCondensed(33_751_000_000, true)).toBe('33.751 B');
-	});
-
-	it('carries rounding into the next tier', () => {
-		expect(formatCondensed(999.9996e9)).toBe('1.000 T');
-		setNumberNotation('suffix-long');
-		expect(formatCondensed(999.9996e9)).toBe('1.000 trillion');
-	});
-
-	it('names every tier up to decillion, then falls back to e-notation', () => {
-		setNumberNotation('suffix-long');
-		expect(formatCondensed(1e33)).toBe('1.000 decillion');
-		expect(formatCondensed(1e30)).toBe('1.000 nonillion');
-		expect(formatCondensed(1.5e36)).toBe('1.500e36');
-		setNumberNotation('suffix');
-		expect(formatCondensed(1e33)).toBe('1.000 Dc');
-		expect(formatCondensed(1.5e36)).toBe('1.500e36');
-	});
-
-	it('uses 3 decimals in scientific and engineering notation too', () => {
-		setNumberNotation('scientific');
-		expect(formatCondensed(12_345_678)).toBe('1.235e7');
-		setNumberNotation('engineering');
-		expect(formatCondensed(12_345_678)).toBe('12.346e6');
-	});
-
-	describe('formatHeaderNumber', () => {
-		it('stays exact below the threshold and condenses at it', () => {
-			expect(formatHeaderNumber(HEADER_CONDENSE_FROM - 1)).toBe('999,999,999');
-			expect(formatHeaderNumber(HEADER_CONDENSE_FROM)).toBe('1.000 B');
-			expect(formatHeaderNumber(42_800_000_000_000)).toBe('42.800 T');
-		});
-
-		it('honours the long style except where short is forced', () => {
-			setNumberNotation('suffix-long');
-			expect(formatHeaderNumber(42_800_000_000_000)).toBe('42.800 trillion');
-			expect(formatHeaderNumber(42_800_000_000_000, true)).toBe('42.800 T');
-		});
-
-		it('condenses from a million in the exponential notations', () => {
-			setNumberNotation('scientific');
-			expect(formatHeaderNumber(999_999)).toBe('999,999');
-			expect(formatHeaderNumber(12_345_678)).toBe('1.235e7');
-		});
 	});
 });

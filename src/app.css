@@ -11,6 +11,12 @@
  */
 :root {
 	font-size: 18px;
+
+	/* Page width tiers (0020 §3), used by ViewLayout's `width` prop. rem, so they grow
+	   with the fluid root size above. Same-tier pages line up when you switch tabs. */
+	--width-text: 44.44rem; /* prose: journal, notes, about, meditation, retreat */
+	--width-medium: 55.56rem; /* single-column panels: stats, settings */
+	--width-dashboard: 70rem; /* card grids and panes: adventure, library, upgrades, bestiary */
 }
 
 /* pointer: fine keeps landscape tablets (iPad at 1180px) at the 18px base */

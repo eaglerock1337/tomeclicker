@@ -3,7 +3,7 @@
 	import type { Game, Upgrade } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatCompact } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import UpgradeCard, { type CardModel } from '#lib/components/UpgradeCard.svelte';
@@ -189,7 +189,8 @@
 	}
 
 	function formatCost(cost: number): string {
-		return formatCompact(cost, 1);
+		// Narrow: the cost pill is nowrap on cards as small as ~171px
+		return formatValue(cost, { narrow: true });
 	}
 
 	const visibleCategories = $derived(game.getVisibleUpgradeCategories());
@@ -287,7 +288,7 @@
 	/>
 {/snippet}
 
-<ViewLayout title="upgrades" maxWidth="66.67rem" bottomFade>
+<ViewLayout title="upgrades" width="dashboard" bottomFade>
 	<div class="upgrades-layout" class:details-open={selectedId || isLevelUpSelected}>
 		<!-- Toggles + details share a column: above the grid on mobile (details is a
              popup there), a sticky sidebar on desktop so the cards start at the top -->
@@ -459,7 +460,6 @@
 	.upgrades-layout {
 		display: flex;
 		flex-direction: column;
-		max-width: 66.67rem;
 		margin: 0 auto;
 	}
 
@@ -513,7 +513,6 @@
 		justify-content: flex-end;
 		flex-wrap: wrap;
 		gap: 0.5rem 1rem;
-		max-width: 66.67rem;
 		margin: 0 auto 0.75rem;
 	}
 

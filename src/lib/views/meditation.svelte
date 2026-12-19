@@ -41,7 +41,7 @@
 	);
 </script>
 
-<ViewLayout title="meditation" maxWidth="44.44rem">
+<ViewLayout title="meditation">
 	<p class="description">meditate on the mysteries of the tomes</p>
 
 	{#if availableActions.length === 0}

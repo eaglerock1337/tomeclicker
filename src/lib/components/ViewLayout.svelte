@@ -3,19 +3,13 @@
 
 	interface Props {
 		title?: string; // Page heading for screen readers (the nav label names the page on screen)
-		maxWidth?: string; // Content max-width (default: '44.44rem'; rem so it grows with the fluid root size)
+		width?: 'text' | 'medium' | 'dashboard'; // Width tier (0020 §3), sizes in app.css
 		noPadding?: boolean; // Disable all padding (for special cases like practice)
 		bottomFade?: boolean; // Fade the bottom edge while more content is below (opt-in)
 		children: Snippet; // Content slot
 	}
 
-	let {
-		title,
-		maxWidth = '44.44rem',
-		noPadding = false,
-		bottomFade = false,
-		children
-	}: Props = $props();
+	let { title, width = 'text', noPadding = false, bottomFade = false, children }: Props = $props();
 
 	let scroller: HTMLDivElement | undefined = $state();
 	let content: HTMLDivElement | undefined = $state();
@@ -50,7 +44,7 @@
 		<h1 class="visually-hidden">{title}</h1>
 	{/if}
 
-	<div class="view-content" style:max-width={maxWidth} bind:this={content}>
+	<div class="view-content" style:max-width="var(--width-{width})" bind:this={content}>
 		{@render children()}
 	</div>
 

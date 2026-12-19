@@ -63,7 +63,7 @@
 	}
 </script>
 
-<ViewLayout title="bestiary" maxWidth="66.67rem" bottomFade>
+<ViewLayout title="bestiary" width="dashboard" bottomFade>
 	<div class="bestiary-layout" class:details-open={storyEntry}>
 		<aside class="side-column">
 			{#if storyEntry}
@@ -151,7 +151,6 @@
 	.bestiary-layout {
 		display: flex;
 		flex-direction: column;
-		max-width: 66.67rem;
 		margin: 0 auto;
 		font-family:
 			JetBrains Mono,
