@@ -73,6 +73,9 @@ Settled with the operator (2026-12-19).
   idle slot is doing (a research action, or the adventure run: area and
   fight) and its progress.
 - No AP in the header: AP stays on the AP page only (0006 §18).
+- **The nav cues stay** (operator, 2026-12-19): the line doesn't replace
+  the empty-slot cue or the running dot. The cues point to a page; the
+  line says what is happening.
 
 ### 3. Page widths: named tiers
 
@@ -186,9 +189,6 @@ Rollback: each slice is its own commit and reverts on its own.
 
 ## Open questions
 
-- **The running-action line and the nav cues.** It may repeat what the
-  nav's cues already show (the empty-slot cue, the running dot). Does it
-  replace any of them?
 - **The Retreat teaser's wording and how much the requirement reveals**:
   the operator's, with story-boi's options.
 - Tier sizes and which page goes in which tier (fronty-boi).
