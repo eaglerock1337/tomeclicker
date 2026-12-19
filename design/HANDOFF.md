@@ -110,8 +110,7 @@ _Last updated 2026-12-19._
 
 **Stack [#83](https://github.com/eaglerock1337/tomeclicker/pull/83)** is fully
 merged: docs #81, slice 1 #82 (0.23.0), slice 2 #84, slice 3 #86 and the docs
-condense #87 (by 0.25.0). Open: the status-line setting PR (branch
-`claude/peaceful-keller-uk6cj1-status-setting`, off `main`). Multi-PR work goes
+condense #87 (by 0.25.0). The status-line setting is in the 0.26.0 checkout. Multi-PR work goes
 in a native GitHub stack, each PR built linearly on the one below (no
 merge-ups). Delivered so far:
 
@@ -137,51 +136,43 @@ merge-ups). Delivered so far:
   1024px+ the area at the EXP row's size, centered, with a full
   width blue bar flush on the EXP bar.
 - **Status-line setting**
-  ([#88](https://github.com/eaglerock1337/tomeclicker/pull/88), open, validate
-  green): Settings "status line: everywhere / not on adventure / off"
+  ([#88](https://github.com/eaglerock1337/tomeclicker/pull/88), in 0.26.0): Settings "status line: everywhere / not on adventure / off"
   (`Config.statusLine`, default `not-adventure`, in `tomeclicker_config`, not
   the save). Also drops "won n" from the line (`RunningActionSummary.won` is
-  gone; "fight n of m" implies it). Waits on the operator's merge.
+  gone; "fight n of m" implies it).
 - **Stray remote branch `status-setting`**: pushed by mistake, same commit as
   #88. Delete it only with the operator's OK.
 - **Defeat stops the run** (checked 2026-12-19, operator asked): any lost fight
   is a death; `finish()` ends the run with no recover and no repeat. If he
   reports a run continuing after a loss, ask what the header showed.
 
-**Next, in order** (each is one slice; play the role named):
+**Phase 2 stack off 0.26.0** (2026-12-19). The design decisions are on
+`codex/phase2-docs`. Implementation follows in order on
+`codex/phase2-ap` and `codex/phase2-ui`.
 
-0. **Long haul rework** (waits on the operator's answers below), then buildy-boi.
-   Operator, 2026-12-19: the full recover skip is too strong; he wants several
-   purchases totalling a 50% shorter recover on a won, repeating run. gamey-boi
-   proposes: 2 levels × 25%, additive, costs `[400, 800]`, effect
-   `recoverCutAdd: 0.25` (zod `positive.max(1)`, replaces `skipRecoverOnRetry`
-   in `config-loader.ts`); in `AdventureManager.skipsRecover`/`advance`, jump
-   `elapsed = max(elapsed, fightsEnd + cut × recoverSeconds)` instead of to
-   `totalSeconds`; description "with auto-retry on, a won run's recover phase
-   is 25% shorter a level." Worth +13% runs/h at capped z1/a1 (skip: +32%),
-   +4.5% at z1/a5 (skip: +9%). Existing level 1 stays valid (= 25%); no
-   migration. Tests to change: `tests/unit/ap-upgrades.test.ts` ~471 (now
-   "cuts 25% a level") and ~488 (the unaffordable case). Record the answer in 0018. **Open, ask him:** (a) approve the numbers; (b) no AP refund for
-   current owners (recommended; resets at retreat); (c) drop the "next entry
-   affordable" check, keep "repeat on" (recommended); (d) quick march (active
-   row 4, halves a phase per click, ~+88% runs/h at 5 clicks/s) is now much
-   stronger than long haul: nerf it too? (e) where long haul felt too strong
-   (area, stats) to confirm 50% fixes it.
-1. **0020 slice 4: Settings as grouped cards** (display, save, gameplay, danger).
-2. **0020 slice 5: the Adventure page's three logs:** combat log (the fight log),
-   journey log (today's "past runs" renamed), session log (in memory only, since
-   the window opened; no save change).
-3. **0020 slice 6: Retreat as a locked teaser**, reusing the Adventure page's
-   locked-state pattern. Waits on the operator's text (story-boi drafted tone
-   options; he writes it).
-4. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
+- 0018 row 4 now has ten levels per path. Quick march trims 0.1 s per
+  level per click. Long haul trims 5% per level on a win with auto-retry
+  enabled and enough EXP for entry. Trial prices total 1,200 AP per path.
+- 0020 slices 4 and 5 group Settings and separate the Adventure logs.
+  Session totals live in memory only.
+- 0020 slice 6 shows Retreat at level 5. Five won runs and 75 enemies
+  defeated reveal the original intro and physical stat checklist (0020 §9).
+  Keep max level, repeat wins and lifetime Bestiary kills visible in both stages.
+
+**Next, in order**:
+
+1. **Phase 2 playtest**: revisit Journal width, Bestiary type and the new UI.
+2. **Before Gear** (operator, 2026-12-19): collect the operator's remaining
+   playtest list, remove issues already resolved by phase 2, then address
+   outstanding UI and scaling feedback. Recheck both AP paths.
+3. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
    and their sizes, what the armor set bonus boosts, then teach the sim gear. Then
    gear v1 for zone 1 (0017), which also unlocks zone 2 (`rules.openZones` in
    `zones.yaml`).
-5. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
-6. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
+4. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
+5. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
    agility and AP/KP upgrades speed it up later.
-7. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+6. **Teach the sim to buy AP upgrades** (buildy-boi; draft
    [ap-upgrades-and-bestiary](drafts/ap-upgrades-and-bestiary.md) §7), then check
    zone-1 pacing (1–2 h).
 

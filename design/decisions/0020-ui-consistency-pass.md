@@ -153,16 +153,15 @@ Adventure page.
 
 ### 9. Unfinished pages: locked teasers
 
-- **Retreat becomes a locked teaser**: its tab shows greyed out, with its
-  unlock requirement, before the player can retreat. It replaces the "coming
-  soon" line and placeholder rewards.
-- The operator writes the teaser text, working with story-boi.
-- **The pattern to reuse is the Adventure page's locked state**
-  (`adventure.svelte`): an in-character sentence, then a "requirements"
-  checklist with live values and a mark when each is met. (`TabLockOverlay` is
-  the other-tab lock, not this.) What's new is showing the tab before it opens:
-  the nav shows Retreat greyed out ahead of `showRetreat()`. fronty-boi makes
-  the locked state a shared piece other future pages can reuse.
+- Operator, 2026-12-19: hide Retreat until level 5. Show a dimmed, selectable
+  tab with “I keep growing stronger, but I know I can’t keep this up forever...”
+  above one checklist. Keep max level first, then two live goals. Count five won runs (the journey log’s journeys,
+  including repeats) and 75 lifetime enemy defeats (Bestiary, including
+  partial runs). At 12 fights per run, the seventh flawless run reaches
+  the kill target. Both goals use saved counters and balance.yaml.
+- After both goals, append the four stat rows below the completed goals and replace the teaser with the operator’s line:
+  “The farther I go, the more I want to head home and rest up. It’ll put me right back where I started, but I’ll be all the stronger and wiser for it.”
+- This controls the teaser only. Actual retreat mechanics remain in 0012.
 
 ### 10. Statistics page
 
@@ -200,12 +199,9 @@ is its own commit and reverts on its own.
 4. **Settings cards**. Verify: every setting still works (settings tests).
 5. **The Adventure page's three logs**, the session log in memory only. Verify:
    a reload clears the session log; the save snapshot tests don't change.
-6. **The locked-tab treatment and the Retreat teaser**, once the operator has
-   its text. Verify: the tab shows locked before the cap and opens at it.
+6. **The locked-tab treatment and the Retreat teaser**. Verify: the tab appears at cap and reveals the checklist after both goals.
 7. **Statistics links to Gear** once the Gear page exists.
 
 ## Open questions
 
-- **The Retreat teaser's wording and how much the requirement reveals**: the
-  operator's, with story-boi's options.
 - Tier sizes and which page goes in which tier (fronty-boi).
