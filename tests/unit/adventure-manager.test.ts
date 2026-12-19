@@ -509,6 +509,32 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(game.idleSlotEmpty()).toBe(false);
 	});
 
+	it('runningActionSummary: a run, then a studying action, then nothing as the slot empties', () => {
+		vi.useFakeTimers();
+		const game = ready(5);
+		expect(game.runningActionSummary()).toBeNull();
+		game.startAdventure(A1);
+		const run = game.runningActionSummary();
+		expect(run?.kind).toBe('adventure');
+		expect(run?.label).toBeTruthy();
+		expect(run?.progress).toBeGreaterThanOrEqual(0);
+		expect(run?.progress).toBeLessThanOrEqual(1);
+		expect(run?.hp?.max).toBeGreaterThan(0);
+		expect(run?.won).toBe(0);
+		game.updateIdleActions();
+		for (let i = 0; i < 20 && game.adventure.isRunning(); i++) {
+			vi.advanceTimersByTime(60_000);
+			game.updateIdleActions();
+		}
+		// The slot is empty: the orange nav cue says so, the line collapses
+		expect(game.runningActionSummary()).toBeNull();
+		game.startIdleAction('studying', 'study-research');
+		const study = game.runningActionSummary();
+		expect(study?.kind).toBe('study');
+		expect(study?.label).toBe(game.studyingActions['study-research'].name);
+		expect(study?.detail).toBeNull();
+	});
+
 	it('idleSlotEmpty: true at a fresh Library unlock, false while studying or on a run', () => {
 		vi.useFakeTimers();
 		const fresh = new GameBuilder().withLevel(2).withExp(1e15).build();

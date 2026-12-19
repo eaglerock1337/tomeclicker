@@ -151,6 +151,16 @@ export function formatRate(value: number, unit: RateUnit, options: FormatOptions
 }
 
 /**
+ * HP and damage: like formatValue, but one decimal under 10, where a fractional
+ * value (a floor-damage hit of 0.4) would otherwise floor to "0".
+ */
+export function formatFine(value: number, options: FormatOptions = {}): string {
+	return value < 10 && value > -10 && !Number.isInteger(value)
+		? (Math.floor(value * 10) / 10).toFixed(1)
+		: formatValue(value, options);
+}
+
+/**
  * Formats a percentage value
  * @param value - Decimal value (e.g., 0.5 for 50%)
  * @param decimals - Number of decimal places (default: 0)

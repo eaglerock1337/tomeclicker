@@ -119,6 +119,23 @@ function emptyUnknownSaved(): UnknownSaved {
  * Main game state and logic controller
  * Manages player progression, upgrades, level system, and save/load functionality
  */
+/** The header's running-action line (0020 §2): what holds the idle slot and how far along it is. */
+export interface RunningActionSummary {
+	kind: 'adventure' | 'study';
+	/** The area, or the studying action's name */
+	label: string;
+	/** A run's step: "fight n of m", "heading out", "heading home" or "returning"; null for study */
+	detail: string | null;
+	/** 0..1 */
+	progress: number;
+	/** A run only: the player's HP */
+	hp?: { current: number; max: number };
+	/** A run only, while fighting: the enemy's name (??? until met) and HP */
+	enemy?: { name: string; current: number; max: number } | null;
+	/** A run only: fights won so far */
+	won?: number;
+}
+
 export class Game {
 	public name: string;
 	public tickrate: number;
@@ -1321,6 +1338,65 @@ export class Game {
 	 */
 	adventureNavState(): 'running' | null {
 		return this.adventureManager.isRunning() ? 'running' : null;
+	}
+
+	/**
+	 * What the idle slot is doing, for the header's running-action line (0020 §2):
+	 * the adventure run (area, phase and fight) or the active studying action, with
+	 * progress 0..1. Null when the slot is empty: the orange nav cue (0003) already
+	 * says so, so the line collapses instead of repeating it. Derived, nothing saved.
+	 */
+	runningActionSummary(): RunningActionSummary | null {
+		const status = this.adventureManager.getRunStatus();
+		if (status) {
+			const fights = Math.max(status.fights, 1);
+			let detail: string;
+			let progress: number;
+			let enemy: RunningActionSummary['enemy'] = null;
+			if (status.phase === 'fight') {
+				if (status.enemy) {
+					enemy = {
+						name: this.adventureManager.getEnemyName(status.area.zoneId, status.enemy),
+						current: status.enemyHp,
+						max: status.enemyMaxHp
+					};
+				}
+				detail = `fight ${Math.min(status.fightIndex + 1, status.fights)} of ${status.fights}`;
+				const foe = status.enemyMaxHp > 0 ? 1 - status.enemyHp / status.enemyMaxHp : 0;
+				progress = (status.fightIndex + Math.min(1, Math.max(0, foe))) / fights;
+			} else {
+				// Travel: the prepare bar fills on the way out, the recover bar empties on the way home
+				detail = status.returning
+					? 'returning'
+					: status.phase === 'prepare'
+						? 'heading out'
+						: 'heading home';
+				const left =
+					status.phaseSecondsLeft !== null && status.phaseSecondsTotal
+						? Math.min(1, Math.max(0, status.phaseSecondsLeft / status.phaseSecondsTotal))
+						: 0;
+				progress = status.phase === 'prepare' ? 1 - left : left;
+			}
+			return {
+				kind: 'adventure',
+				label: status.area.name,
+				detail,
+				progress,
+				hp: { current: status.hp, max: status.maxHp },
+				enemy,
+				won: status.fightsBeaten
+			};
+		}
+		const action = Object.values(this.studyingActions).find((a) => a.isActive);
+		if (action) {
+			return {
+				kind: 'study',
+				label: action.name,
+				detail: null,
+				progress: Math.min(1, Math.max(0, action.progress))
+			};
+		}
+		return null;
 	}
 
 	/**

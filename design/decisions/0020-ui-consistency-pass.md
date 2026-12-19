@@ -76,6 +76,15 @@ Settled with the operator (2026-12-19).
 - **The nav cues stay** (operator, 2026-12-19): the line doesn't replace
   the empty-slot cue or the running dot. The cues point to a page; the
   line says what is happening.
+- **Built (slice 3)**: `Game.runningActionSummary()` feeds the line. A
+  fight shows "fight n of m", your HP and the foe's HP at every width
+  (operator, 2026-12-19: phones skip the area so both HP bars fit). From
+  768px the foe's name replaces "foe" (unmet enemies as ???); from 1024px
+  the area name and "won n" join. Travel shows heading out / heading home /
+  returning; a Library action shows its name. Progress is the run's (or
+  action's) fraction. An empty slot collapses the line (the orange nav cue
+  already says so). Meditation isn't included yet. The header grows about
+  20px while the line shows.
 
 ### 3. Page widths: named tiers
 

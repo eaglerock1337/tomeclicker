@@ -4,7 +4,7 @@
 	import type { Config } from '#lib/config.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatValue, formatPercent } from '#lib/utils/format.ts';
+	import { formatValue, formatFine, formatPercent } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
@@ -144,13 +144,8 @@
 		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
 	}
 
-	// formatValue floors under 1000, so a floor-damage hit of 0.4 would read "0":
-	// show one decimal under 10 (damage and HP can be fractional)
-	function fine(value: number): string {
-		return value < 10 && !Number.isInteger(value)
-			? (Math.floor(value * 10) / 10).toFixed(1)
-			: formatValue(value);
-	}
+	// One decimal under 10: damage and HP can be fractional (formatFine)
+	const fine = (value: number) => formatFine(value);
 
 	// Travel bar fill, 0..1: 0 -> 1 while preparing, 1 -> 0 while recovering; null while fighting
 	const travel = $derived.by(() => {

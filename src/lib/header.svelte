@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
-	import { formatValue, HEADER_CONDENSE_FROM } from '#lib/utils/format.ts';
+	import {
+		formatFine,
+		formatPercent,
+		formatValue,
+		HEADER_CONDENSE_FROM
+	} from '#lib/utils/format.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 
 	interface Props {
@@ -52,6 +57,11 @@
 		};
 	});
 
+	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
+	const running = $derived(game.runningActionSummary());
+	const hpText = (v: { current: number; max: number }) =>
+		`${formatFine(v.current, { narrow: true })}/${formatValue(v.max, { narrow: true })}`;
+
 	// Edge-triggered: pulse when "can afford" turns on during play, never at page load
 	// (design 0003 rule 2). The bar then stays solid via .full.
 	let pulsing = $state(false);
@@ -74,6 +84,33 @@
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
 		</div>
 	</div>
+	{#if running}
+		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
+		<div class="running">
+			<!-- Phones get the fight at a glance (both HPs); wider screens add the area,
+			     the enemy's name and fights won (operator, 2026-12-19) -->
+			<span class="running-text">
+				{#if running.kind === 'adventure'}
+					<span class="wide">{running.label} · </span><span>{running.detail}</span>
+					{#if running.hp}<span> · HP {hpText(running.hp)}</span>{/if}
+					{#if running.enemy}
+						<span> · </span><span class="medium">{running.enemy.name}</span><span
+							class="narrow-only"
+						>
+							foe
+						</span><span> {hpText(running.enemy)}</span>
+					{/if}
+					{#if running.won !== undefined}<span class="wide"> · won {running.won}</span>{/if}
+				{:else}
+					{running.label}
+				{/if}
+			</span>
+			<span class="running-percent">{formatPercent(running.progress)}</span>
+			<div class="running-track" aria-hidden="true">
+				<div class="running-fill" style="width: {running.progress * 100}%"></div>
+			</div>
+		</div>
+	{/if}
 	{#if game.lastSaveError}
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
 		<div class="save-warning" role="alert">save failed: go to settings to back up your save</div>
@@ -156,6 +193,77 @@
 
 	.item.capped {
 		color: var(--yellow);
+	}
+
+	/* One thin line: truncates rather than wrapping, so it costs ~1 line of height at 375px */
+	.running {
+		position: relative;
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 0 5px 3px;
+		font-size: 0.65em;
+		color: var(--text);
+		opacity: 0.85;
+		box-sizing: border-box;
+	}
+
+	.running-text {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	/* Wider screens show more of the run; phones keep both HPs in view */
+	.running-text .medium,
+	.running-text .wide {
+		display: none;
+	}
+
+	@media (min-width: 768px) {
+		.running-text .medium {
+			display: inline;
+		}
+
+		.running-text .narrow-only {
+			display: none;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.running-text .wide {
+			display: inline;
+		}
+	}
+
+	.running-percent {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.running-track {
+		position: absolute;
+		left: 5px;
+		right: 5px;
+		bottom: 0;
+		height: 1px;
+		background-color: rgba(0, 0, 0, 0.1);
+	}
+
+	.running-fill {
+		height: 100%;
+		background-color: var(--text);
+		opacity: 0.6;
+		transition: width 0.3s linear;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.running-fill {
+			transition: none;
+		}
 	}
 
 	.save-warning {
