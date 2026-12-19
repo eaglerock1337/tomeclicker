@@ -57,6 +57,9 @@ export const CONDENSED_DECIMALS = 3;
  */
 export const HEADER_CONDENSE_FROM = 1e9;
 
+/** AP in the header shares the row with EXP and level, so it condenses sooner (6 digits fit beside them at 375px). */
+export const HEADER_AP_CONDENSE_FROM = 1e6;
+
 const SHORT_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 const LONG_SUFFIXES = [
 	'',
@@ -92,12 +95,15 @@ function formatExponential(value: number, decimals: number, step: 1 | 3): string
 	return `${sign}${text}e${exponent}`;
 }
 
+/** Whole values below this are plain comma-separated digits in every notation (0021 §4). */
+export const ALWAYS_EXACT_BELOW = 10_000;
+
 export interface FormatOptions {
 	/**
 	 * Whole numbers below this print exact, comma-separated; from it up they
-	 * condense to 3 fixed decimals. Default 1000 (condense from the first
-	 * thousand); `Infinity` keeps exact counts exact. The exponential
-	 * notations cap it at a million, where exact counts stop fitting.
+	 * condense to 3 fixed decimals. Default and floor: ALWAYS_EXACT_BELOW
+	 * (10,000). `Infinity` keeps exact counts exact. The exponential notations
+	 * cap it at a million, where exact counts stop fitting.
 	 */
 	exactBelow?: number;
 	/** Narrow screens: never spell suffixes out (suffix-long reads like suffix). */
@@ -117,11 +123,11 @@ export const EXACT_COUNT: FormatOptions = { exactBelow: Infinity };
 export function formatValue(value: number, options: FormatOptions = {}): string {
 	// Infinity reaches here as "nothing left to buy" (header.svelte); NaN is a bug upstream
 	if (!Number.isFinite(value)) return Number.isNaN(value) ? '0' : value > 0 ? '∞' : '-∞';
-	const { exactBelow = 1000, narrow = false } = options;
+	const { exactBelow = ALWAYS_EXACT_BELOW, narrow = false } = options;
 	const suffixFamily = isSuffixFamily(notation);
 	const limit = suffixFamily ? exactBelow : Math.min(exactBelow, EXACT_DIGITS_LIMIT);
 	const abs = Math.abs(value);
-	if (abs < limit || abs < 1000) return Math.floor(value).toLocaleString();
+	if (abs < limit || abs < ALWAYS_EXACT_BELOW) return Math.floor(value).toLocaleString();
 
 	const sign = value < 0 ? '-' : '';
 	if (!suffixFamily) {

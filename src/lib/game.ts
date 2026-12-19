@@ -126,7 +126,7 @@ export interface RunningActionSummary {
 	kind: 'adventure' | 'study';
 	/** The area, or the studying action's name */
 	label: string;
-	/** A run's step: "fight n of m", "heading out", "heading home" or "returning"; null for study */
+	/** A run's step: "fight n of m", "heading out" or "returning"; null for study */
 	detail: string | null;
 	/** While fighting: the same step as "n/m", for narrow screens */
 	shortDetail?: string;
@@ -1425,11 +1425,7 @@ export class Game {
 				progress = (status.fightIndex + Math.min(1, Math.max(0, foe))) / fights;
 			} else {
 				// Travel: the prepare bar fills on the way out, the recover bar empties on the way home
-				detail = status.returning
-					? 'returning'
-					: status.phase === 'prepare'
-						? 'heading out'
-						: 'heading home';
+				detail = status.phase === 'prepare' ? 'heading out' : 'returning';
 				const left =
 					status.phaseSecondsLeft !== null && status.phaseSecondsTotal
 						? Math.min(1, Math.max(0, status.phaseSecondsLeft / status.phaseSecondsTotal))

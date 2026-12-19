@@ -612,7 +612,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		}
 	});
 
-	it('runningActionSummary: heading out fills, heading home empties, all clamped to 0..1', () => {
+	it('runningActionSummary: heading out fills, returning empties, all clamped to 0..1', () => {
 		vi.useFakeTimers();
 		const game = ready(60);
 		game.startAdventure(A1);
@@ -623,7 +623,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		}
 		const out = samples.filter((s) => s.detail === 'heading out');
 		expect(out.every((s) => s.shortDetail === undefined)).toBe(true);
-		const home = samples.filter((s) => s.detail === 'heading home');
+		const home = samples.filter((s) => s.detail === 'returning');
 		expect(out.length).toBeGreaterThan(1);
 		expect(home.length).toBeGreaterThan(0);
 		expect(out.at(-1)!.progress).toBeGreaterThan(out[0].progress);

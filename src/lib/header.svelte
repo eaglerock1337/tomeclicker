@@ -6,7 +6,8 @@
 		formatFine,
 		formatPercent,
 		formatValue,
-		HEADER_CONDENSE_FROM
+		HEADER_CONDENSE_FROM,
+		HEADER_AP_CONDENSE_FROM
 	} from '#lib/utils/format.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 
@@ -89,8 +90,23 @@
 
 <header>
 	<div class="container">
-		<div class="item">
-			EXP: {formatValue(game.exp, { exactBelow: HEADER_CONDENSE_FROM, narrow: narrowScreen.value })}
+		<!-- Phones have no room for a third column beside EXP and level, so AP stacks small under
+		     EXP; from 768px the group dissolves and AP takes the middle of the row (0021 §3) -->
+		<div class="exp-group">
+			<div class="item">
+				EXP: {formatValue(game.exp, {
+					exactBelow: HEADER_CONDENSE_FROM,
+					narrow: narrowScreen.value
+				})}
+			</div>
+			{#if game.showApUpgrades()}
+				<div class="item ap" data-testid="header-ap">
+					AP: {formatValue(game.adventure.getAp(), {
+						exactBelow: HEADER_AP_CONDENSE_FROM,
+						narrow: narrowScreen.value
+					})}
+				</div>
+			{/if}
 		</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
@@ -120,7 +136,7 @@
 					{#if running.enemy}
 						<span class="sep-before enemy">
 							<span class="medium">{running.enemy.name}</span>
-							<span class="narrow-only">foe</span>
+							<span class="narrow-only">enemy</span>
 							<span>{hpText(running.enemy)}</span>
 						</span>
 					{/if}
@@ -186,6 +202,29 @@
 		display: inline-flex;
 		padding: 0px 5px;
 		text-align: center;
+	}
+
+	/* Phones: AP is secondary, so it sits small under EXP and costs one thin line */
+	.exp-group {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.item.ap {
+		font-size: 0.65em;
+		opacity: 0.85;
+	}
+
+	@media (min-width: 768px) {
+		.exp-group {
+			display: contents;
+		}
+
+		.item.ap {
+			font-size: 1em;
+			opacity: 1;
+		}
 	}
 
 	.progress-container {
@@ -274,7 +313,7 @@
 		}
 	}
 
-	/* Name (or "foe") and its HP are one segment; the gap supplies the space between them */
+	/* Name (or "enemy") and its HP are one segment; the gap supplies the space between them */
 	.running-text .enemy {
 		display: flex;
 		gap: 1ch;

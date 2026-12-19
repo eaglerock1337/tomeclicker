@@ -21,7 +21,7 @@ describe('formatFine', () => {
 		expect(formatFine(9.99)).toBe('9.9');
 		expect(formatFine(7)).toBe('7');
 		expect(formatFine(250.7)).toBe('250');
-		expect(formatFine(1_500)).toBe('1.500 K');
+		expect(formatFine(15_000)).toBe('15.000 K');
 	});
 });
 
@@ -35,9 +35,9 @@ describe('formatValue', () => {
 			expect(formatValue(0.5)).toBe('0');
 		});
 
-		it('condenses to a fixed 3 decimals from a thousand', () => {
-			expect(formatValue(1_000)).toBe('1.000 K');
-			expect(formatValue(1_500)).toBe('1.500 K');
+		it('condenses to a fixed 3 decimals from ten thousand', () => {
+			expect(formatValue(10_000)).toBe('10.000 K');
+			expect(formatValue(15_000)).toBe('15.000 K');
 			expect(formatValue(33_751_000_000)).toBe('33.751 B');
 			expect(formatValue(42_800_000_000_000)).toBe('42.800 T');
 		});
@@ -50,12 +50,12 @@ describe('formatValue', () => {
 
 		it('uses the short suffix in suffix-long when narrow', () => {
 			setNumberNotation('suffix-long');
-			expect(formatValue(1_500)).toBe('1.500 thousand');
-			expect(formatValue(1_500, { narrow: true })).toBe('1.500 K');
+			expect(formatValue(15_000)).toBe('15.000 thousand');
+			expect(formatValue(15_000, { narrow: true })).toBe('15.000 K');
 		});
 
 		it('keeps the same width as a value ticks', () => {
-			const widths = [1_200, 1_200.5, 1_234.5678, 1_999.9].map((v) => formatValue(v).length);
+			const widths = [12_000, 12_000.5, 12_345.678, 19_999.9].map((v) => formatValue(v).length);
 			expect(new Set(widths).size).toBe(1);
 		});
 
@@ -71,7 +71,7 @@ describe('formatValue', () => {
 		});
 
 		it('keeps the sign', () => {
-			expect(formatValue(-1_500)).toBe('-1.500 K');
+			expect(formatValue(-15_000)).toBe('-15.000 K');
 			expect(formatValue(-5)).toBe('-5');
 		});
 	});
@@ -101,7 +101,7 @@ describe('formatValue', () => {
 		it('spells the suffix out', () => {
 			setNumberNotation('suffix-long');
 			expect(formatValue(33_751_000_000)).toBe('33.751 billion');
-			expect(formatValue(2_000)).toBe('2.000 thousand');
+			expect(formatValue(20_000)).toBe('20.000 thousand');
 			expect(formatValue(1e33)).toBe('1.000 decillion');
 			expect(formatValue(999.9996e9)).toBe('1.000 trillion');
 			expect(formatValue(1.5e36)).toBe('1.500e36');
@@ -125,7 +125,7 @@ describe('formatValue', () => {
 	describe('scientific notation', () => {
 		it('writes condensed values as mantissa and exponent, 3 decimals', () => {
 			setNumberNotation('scientific');
-			expect(formatValue(1500)).toBe('1.500e3');
+			expect(formatValue(15_000)).toBe('1.500e4');
 			expect(formatValue(12_345_678)).toBe('1.235e7');
 			expect(formatValue(1e15)).toBe('1.000e15');
 		});
@@ -135,7 +135,7 @@ describe('formatValue', () => {
 			expect(formatValue(9_999_600)).toBe('1.000e7');
 		});
 
-		it('leaves values under 1000 alone', () => {
+		it('leaves values under 10,000 alone', () => {
 			setNumberNotation('scientific');
 			expect(formatValue(999)).toBe('999');
 		});
@@ -157,7 +157,7 @@ describe('formatValue', () => {
 	describe('engineering notation', () => {
 		it('uses exponents in steps of three', () => {
 			setNumberNotation('engineering');
-			expect(formatValue(1500)).toBe('1.500e3');
+			expect(formatValue(15_000)).toBe('15.000e3');
 			expect(formatValue(12_345_678)).toBe('12.346e6');
 			expect(formatValue(123_456_789)).toBe('123.457e6');
 		});
@@ -175,6 +175,43 @@ describe('formatValue', () => {
 	});
 });
 
+describe('exact below 10,000 in every notation (0021 §4)', () => {
+	afterEach(() => setNumberNotation('suffix'));
+
+	const condensed: Record<string, string> = {
+		suffix: '10.000 K',
+		'suffix-long': '10.000 thousand',
+		scientific: '1.000e4',
+		engineering: '10.000e3'
+	};
+
+	for (const notation of ['suffix', 'suffix-long', 'scientific', 'engineering'] as const) {
+		it(`${notation}: 999 to 9,999 stay as digits, 10,000 condenses`, () => {
+			setNumberNotation(notation);
+			expect(formatValue(999)).toBe('999');
+			expect(formatValue(1_000)).toBe('1,000');
+			expect(formatValue(1_500)).toBe('1,500');
+			expect(formatValue(9_999)).toBe('9,999');
+			expect(formatValue(10_000)).toBe(condensed[notation]);
+		});
+
+		it(`${notation}: a narrow pill and a rate follow the same threshold`, () => {
+			setNumberNotation(notation);
+			expect(formatValue(9_999, { narrow: true })).toBe('9,999');
+			expect(formatRate(1_500, 's')).toBe('1,500/s');
+		});
+	}
+
+	it('keeps fractional damage under 10 as one decimal', () => {
+		expect(formatFine(0.46)).toBe('0.4');
+		expect(formatFine(1_500)).toBe('1,500');
+	});
+
+	it('floors a fractional value in the exact range', () => {
+		expect(formatValue(9_999.9)).toBe('9,999');
+	});
+});
+
 describe('formatRate', () => {
 	afterEach(() => setNumberNotation('suffix'));
 
@@ -185,11 +222,11 @@ describe('formatRate', () => {
 	});
 
 	it('condenses like formatValue and takes its options', () => {
-		expect(formatRate(1_500, 's')).toBe('1.500 K/s');
-		expect(formatRate(1_500, 's', EXACT_COUNT)).toBe('1,500/s');
+		expect(formatRate(15_000, 's')).toBe('15.000 K/s');
+		expect(formatRate(15_000, 's', EXACT_COUNT)).toBe('15,000/s');
 		setNumberNotation('suffix-long');
-		expect(formatRate(2_000, 'hr')).toBe('2.000 thousand/hr');
-		expect(formatRate(2_000, 'hr', { narrow: true })).toBe('2.000 K/hr');
+		expect(formatRate(20_000, 'hr')).toBe('20.000 thousand/hr');
+		expect(formatRate(20_000, 'hr', { narrow: true })).toBe('20.000 K/hr');
 	});
 });
 

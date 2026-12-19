@@ -51,7 +51,7 @@
 			['runs', totals.runs],
 			['wins', totals.won],
 			['stopped', totals.stopped],
-			['deaths', totals.died],
+			['defeats', totals.died],
 			['kills', totals.kills],
 			['character levels', totals.levels],
 			['stat levels', totals.statLevels],
@@ -174,11 +174,12 @@
 		return status.phase === 'prepare' ? 1 - left : left;
 	});
 
-	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'recovering' } as const;
-	// A stopped run's recover is the trip home with nothing banked (0006 §15)
-	const phaseText = $derived(
-		status ? (status.returning ? 'returning' : phaseLabel[status.phase]) : ''
-	);
+	// The whole trip home reads "returning", won or stopped; "recovering" is kept for the
+	// post-defeat phase (0021 §2). A stopped run's trip banks nothing (0006 §15)
+	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'returning' } as const;
+	const phaseText = $derived(status ? phaseLabel[status.phase] : '');
+	// The journey log names the outcome in player words; the CSS class keeps the save-side key
+	const resultLabel = { won: 'won', died: 'defeated', stopped: 'stopped' } as const;
 
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
@@ -277,7 +278,7 @@
 					{#if stop}
 						<p class="stop-note" class:death={stop === 'death'} role="status">
 							{#if stop === 'death'}
-								the run ended in a death. nothing is running now, so pick an area to go again.
+								you were defeated. nothing is running now, so pick an area to go again.
 							{:else if stop === 'finished'}
 								the run is done and auto-retry is off. pick an area to go again.
 							{:else if stop === 'stopped'}
@@ -362,7 +363,7 @@
 
 							{#if status.phase === 'recover'}
 								<p class="hint">
-									{status.returning ? 'heading home. this run pays no AP.' : 'heading home.'}
+									{status.returning ? 'returning home. this run pays no AP.' : 'returning home.'}
 								</p>
 							{:else if status.phase === 'fight'}
 								<!-- Stopping is offered only mid-fight (operator, 2026-12-15) and asks first
@@ -370,7 +371,7 @@
 								<button class="stop-button" bind:this={returnButton} onclick={openConfirm}>
 									return home
 								</button>
-								<p class="hint">heading home now forfeits this run's AP.</p>
+								<p class="hint">returning home now forfeits this run's AP.</p>
 							{/if}
 						</div>
 					{:else}
@@ -422,7 +423,7 @@
 							{#each pastRuns as past, n (n)}
 								<li class={past.result}>
 									<span>{past.areaName}</span>
-									<span class="result">{past.result}</span>
+									<span class="result">{resultLabel[past.result]}</span>
 								</li>
 							{/each}
 						</ol>
