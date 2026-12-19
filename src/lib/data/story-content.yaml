@@ -123,7 +123,7 @@ interludes:
         - 'Walking down the front steps and looking around, someone body checks me, yelling, "Hey, I''m walkin'' here!"'
         - "It soon dawns on me that I'm in Brooklyn, New York."
         - 'I was not expecting that.'
-        - 'Well, I wanted an adventure, so I got it. Now I just need to make my way of this city if I want to get anywhere.'
+        - 'Well, I wanted an adventure, so I got it. Now I just need to make my way out of this city if I want to get anywhere.'
       trigger:
         type: adventureUnlocked
 
