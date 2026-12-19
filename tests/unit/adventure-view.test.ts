@@ -289,7 +289,7 @@ describe('Adventure view', () => {
 		const { container } = render(AdventureHarness, { props: { game } });
 		for (const name of ['combat', 'journey', 'session'])
 			expect(container.querySelector('[aria-label="' + name + ' log"]')).not.toBeNull();
-		expect(labels(container, '.past-list li')).toEqual(['Somewhere died']);
+		expect(labels(container, '.past-list li')).toEqual(['Somewhere defeated']);
 		expect(container.querySelector('.log .past-list')).toBeNull();
 	});
 
@@ -307,7 +307,7 @@ describe('Adventure view', () => {
 		const game = readyGame();
 		game.adventureStop = 'death';
 		const { container } = render(AdventureHarness, { props: { game } });
-		expect(container.querySelector('.stop-note.death')?.textContent).toContain('death');
+		expect(container.querySelector('.stop-note.death')?.textContent).toContain('defeated');
 	});
 
 	it('stopping mid-fight reads as returning, with no stop button on the way home', async () => {
