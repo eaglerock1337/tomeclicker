@@ -118,7 +118,10 @@ The operator's answer for "left open for hours": a session log, on the
 Adventure page.
 
 - **combat log**: the current fight, blow by blow (today's fight log);
-- **journey log**: see Open questions;
+- **journey log**: today's "past runs" section, renamed: the last few
+  runs and how each ended (operator, 2026-12-19). Nothing new is saved.
+  The name doesn't mean the code's "journey" (since the last retreat,
+  0012 §28);
 - **session log**: what happened since this window opened: runs finished
   and how each ended, kills, deaths, levels and purchases. Kept in memory
   only, so a reload clears it and the save is untouched.
@@ -183,10 +186,6 @@ Rollback: each slice is its own commit and reverts on its own.
 
 ## Open questions
 
-- **The journey log.** "Journey" in the code means everything since the
-  last retreat (0012 §28). Is the journey log that (a record across many
-  runs, which would need saved state), or today's "past runs" section
-  renamed (the last few runs)?
 - **The running-action line and the nav cues.** It may repeat what the
   nav's cues already show (the empty-slot cue, the running dot). Does it
   replace any of them?
