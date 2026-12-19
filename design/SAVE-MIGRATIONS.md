@@ -30,15 +30,15 @@ One line per `SAVE_VERSION` bump. The snapshot test in
 `tests/unit/save-schema.test.ts` fails when the schema's field names change
 without a bump, so update it, the constant and this table together.
 
-| Version | Change                                                                                                                                                                                                                                                                                                                                                                                                  | App release  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                                                           | to 0.9.1     |
-| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations`                                            | 0.10.0       |
-| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                                                                       | 0.13.0       |
-| 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                                                                       | next release |
-| 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                                                                         | next release |
-| 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level                                                  | next release |
-| 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP | next release |
+| Version | Change                                                                                                                                                                                                                                                                                                                                                                                                  | App release |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1.0     | Implicit: written as `version: '0.2.0'`, never versioned. Full upgrade and action definitions, derived fields                                                                                                                                                                                                                                                                                           | to 0.9.1    |
+| 2.0     | Migration `v1ToV2`: slim upgrades and actions, upgrade levels rescaled to Variant B (`rescaleUpgradesVariantB`, [0015](decisions/0015-early-upgrade-structure.md): ÷5, ÷10 or ÷4, nearest, min 1, capped at the new maximum), legacy stats and action ids renamed, `clickMultiplier` and `idleExpRate` dropped. Adds `playTimeMs`, `seenNotes`, `migrations`                                            | 0.10.0      |
+| 2.1     | Adds `journeyExp`: EXP earned this journey, for the retreat gate ([0012](decisions/0012-retreat-and-knowledge.md) §28). A save without it is seeded with `journeyExp = lifetimeExp` on load (operator, 2026-12-13): nobody has retreated yet, so the whole history is one journey                                                                                                                       | 0.13.0      |
+| 2.2     | Adds `adventure`: area completions, the selected area, the run in progress (seed, elapsed seconds, the player's combat block) and unspent AP (0006 §8a, §10). A save without it starts with no adventure progress                                                                                                                                                                                       | 0.19.0      |
+| 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                                                                         | 0.20.0      |
+| 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level                                                  | 0.21.0      |
+| 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP | 0.22.0      |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -112,11 +112,11 @@ files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `sec
 
 Gone from 1.0, and why:
 
-- `critChance`, `critDamage` and `studyingCritChance`: derived too, recalculated from upgrades on load (operator decision, 2026-12-13).
-
-- `clickMultiplier` and `idleExpRate`: derived. Both are recalculated from
-  upgrades, level and stats at the end of every load, so the saved values
-  were never read.
+- `critChance`, `critDamage` and `studyingCritChance`: derived, recalculated
+  from upgrades on load (operator, 2026-12-13).
+- `clickMultiplier` and `idleExpRate`: derived, recalculated from upgrades,
+  level and stats at the end of every load, so the saved values were never
+  read.
 - Upgrade and action definitions: the game supplies them from config, so
   balance changes apply to existing saves with no migration.
 - Legacy stat names and pre-rebrand study action ids: renamed once by
@@ -146,13 +146,13 @@ the pause. (UI preferences under their own keys, such as the Upgrades page's
 collapsed categories, write directly; the game is inert while blocked.) Builds
 before this one don't take the lock, so they can still overwrite a save.
 
-**Deploy hazard.** Any pre-2.0 build still served on the same origin (a
-Pages preview restoring main, a cached `index.html`, a production rollback)
-will play the old 1.0 save, not the 2.0 one. Worse, a pre-2.0 build's Hard
-Reset runs `localStorage.clear()`, which wipes the 2.0 save, the copies and
-the config on that origin. That can't be fixed in old code, so it is an
-operational rule: never serve a pre-2.0 build on an origin where 2.0 has run. Progress made there goes to the
-1.0 key and is not carried into 2.0 once a 2.0 save exists.
+**Deploy hazard.** Any pre-2.0 build still served on the same origin (a Pages
+preview restoring main, a cached `index.html`, a production rollback) plays
+the old 1.0 save, not the 2.0 one, and its Hard Reset runs
+`localStorage.clear()`, wiping the 2.0 save, the copies and the config. Old
+code can't be fixed, so it is an operational rule: never serve a pre-2.0 build
+on an origin where 2.0 has run. Progress made there goes to the 1.0 key and is
+not carried into 2.0 once a 2.0 save exists.
 
 ### Version 2.1
 
@@ -184,11 +184,10 @@ Additive: everything in 2.2, plus one field inside `adventure`.
 | ---------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `adventure.metEnemies` | Enemy keys met so far, `zone-1/enemy-2` (zone id, enemy id; ids repeat between zones), a list | Added when an enemy's fight starts as the view shows it. A 2.2 save loads with an empty list, even with completions (operator-facing: names show as "???" until met again). A run in progress on load marks the fights already started. The bestiary (0007) will build on it |
 
-The run timeline also changed with 2.3's build (0006 §14: prepare and recover
-phases replace travel), with no save change: a 2.2 run in progress resumes at
-the same elapsed second of the new timeline, which can land in a different
-phase or fight than it did, and replays fights from its saved seed and player
-block as before.
+2.3's build also changed the run timeline (0006 §14: prepare and recover
+phases replace travel) with no save change: a 2.2 run in progress resumes at
+the same elapsed second of the new timeline, possibly in a different phase or
+fight, replaying fights from its saved seed and player block as before.
 
 ### Version 2.4
 
@@ -225,37 +224,33 @@ migration). It only fills fields the save lacks, and it isn't recorded in
 | `adventure.bestiary`            | `{ [enemyKey]: { read } }`: unlocked records and whether each has been opened                  | A record unlocks on the safe return (a won or stopped run) after its first defeat; a roaming boss needs its zone boss's record. Kept through retreats. Seeded unlocked and unread per met enemy. Unknown keys and per-record fields round-trip |
 | `adventure.run.phaseMultiplier` | The prepare/recover multiplier the run started with                                            | Written only when an AP upgrade (light pack) changes it, so a run without one saves as in 2.4. A replay uses it, so a purchase mid-run can't move the run's timeline                                                                           |
 
-Not migrated on purpose: `adventure.areaCompletions` (each area's victories) keeps its 2.4
-counts, so a farmed area's entry cost rises on load (0018's ×(1 + 0.1 × victories)) until the
-retreat resets it. The operator chose this over zeroing it (2026-12-16).
+Not migrated on purpose: `adventure.areaCompletions` (each area's victories)
+keeps its 2.4 counts, so a farmed area's entry cost rises on load (0018's
+×(1 + 0.1 × victories)) until the retreat resets it. The operator chose this
+over zeroing it (2026-12-16).
 
-Planned 2.x additions:
-
-- the rest of adventure: gear (items and loadout are saved from 2.4), focus runs (0005–0008)
-- the backup-nudge flag (0010 §6)
+Planned 2.x additions: the rest of adventure (gear items and loadout are saved
+from 2.4; focus runs; 0005–0008) and the backup-nudge flag (0010 §6).
 
 ## Ledger
 
-Add an entry whenever you choose a workaround over changing the save shape.
-Remove it in the commit whose migration resolves it.
+Add an entry whenever you choose a workaround over changing the save shape;
+remove it in the commit whose migration resolves it. Each entry gives
+**Where** (file and function), **Workaround** (what the code does instead) and
+**Migration fix** (what the migration would change).
 
-Each entry gives:
-
-- **Where**: file and function.
-- **Workaround**: what the code does instead of changing the save.
-- **Migration fix**: what the migration would change.
-
-Unknown ids inside known maps (ledger #6) are now kept; see the unknown-value policy above.
+(Former #6, unknown ids inside known maps, is resolved: see the unknown-value
+policy above.)
 
 ### 7. Retired story id `ch2-adventure-unlock` (2026-12-16)
 
 - **Where**: `Game.keepUnknownSaved` / `toGameState` (`game.ts`), `story.entryStates`.
 - **Workaround**: the act II interlude ([0019](decisions/0019-act-interludes.md))
-  replaced the entry, under a new id (`act2-interlude`) so existing players see
-  the scene once. No format change: the old id's state is an unknown id now,
+  replaced the entry under a new id (`act2-interlude`) so existing players see
+  the scene once. No format change: the old id's state is now an unknown id,
   ignored by the story manager and written back unchanged. The new entry
-  unlocks on the first trigger check after a load, since `adventureUnlocked`
-  already holds. Tested in `tests/unit/act-interlude.test.ts` (old saves).
+  unlocks on the first trigger check after a load (`adventureUnlocked` already
+  holds). Tested in `tests/unit/act-interlude.test.ts` (old saves).
 - **Migration fix**: drop retired story ids (this one, and any later) from
   `story.entryStates`, keeping the unknown-id policy for ids from newer builds.
   Low priority: the cost is one small dead record per save.
