@@ -188,10 +188,12 @@
 		return status.phase === 'prepare' ? 1 - left : left;
 	});
 
-	// The whole trip home reads "returning", won or stopped; "recovering" is kept for the
-	// post-defeat phase (0021 §2). A stopped run's trip banks nothing (0006 §15)
+	// The whole trip home reads "returning", won or stopped; the longer post-defeat wait reads
+	// "recovering" (0021 §2). A stopped run's trip banks nothing (0006 §15)
 	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'returning' } as const;
-	const phaseText = $derived(status ? phaseLabel[status.phase] : '');
+	const phaseText = $derived(
+		status ? (status.defeated ? 'recovering' : phaseLabel[status.phase]) : ''
+	);
 	// The journey log names the outcome in player words; the CSS class keeps the save-side key
 	const resultLabel = { won: 'won', died: 'defeated', stopped: 'stopped' } as const;
 
@@ -377,7 +379,11 @@
 
 							{#if status.phase === 'recover'}
 								<p class="hint">
-									{status.returning ? 'returning home. this run pays no AP.' : 'returning home.'}
+									{status.defeated
+										? 'recovering from defeat. this run pays nothing and the slot stays held.'
+										: status.returning
+											? 'returning home. this run pays no AP.'
+											: 'returning home.'}
 								</p>
 							{:else if status.phase === 'fight'}
 								<!-- Stopping is offered only mid-fight (operator, 2026-12-15) and asks first

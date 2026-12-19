@@ -214,18 +214,25 @@ describe('stopping a run turns for home (0006 §15)', () => {
 		manager.start(A1);
 		const end = manager.getRunEndSeconds()!;
 		const saved = manager.serialize();
-		saved.run = { ...saved.run!, elapsedSeconds: end - 0.5, stoppedAt: end + 1 };
+		// The fatal fight ends one defeat recovery before the run does
+		playUntil(manager, () => manager.getRunStatus()!.defeated);
+		const recovery = manager.getRunStatus()!.phaseSecondsTotal!;
+		const fatalEnd = end - recovery;
+		saved.run = { ...saved.run!, elapsedSeconds: fatalEnd - 0.5, stoppedAt: end + 1 };
 		const again = make();
 		again.load(saved);
 		expect(again.getRunStatus()!.returning).toBe(false);
 		again.advance(1);
+		expect(again.isRecovering()).toBe(true);
+		expect(again.getDeaths()).toBe(1);
+		again.advance(recovery);
 		expect(paid.stops).toEqual(['death']);
 		expect(again.getDeaths()).toBe(1);
 	});
 });
 
 describe('deaths (save 2.4)', () => {
-	it('counts every death, keeps the count in the save, and skips recover (0006 §14)', () => {
+	it('counts every defeat, keeps the count in the save, and ends after its recovery (0021 §2)', () => {
 		const { manager, make } = harness(uniform(5));
 		for (let n = 1; n <= 2; n++) {
 			manager.start(A1);

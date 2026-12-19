@@ -184,3 +184,12 @@ scalers:
     baseCost: 100
     costGrowth: 1.6
     effect: { apAdd: 0.1 }
+  # The extra time of a lost run's recovery × decay^n (adventure.yaml time.defeatRecover).
+  # Quick march and long haul never touch it (0021 §6).
+  defeat-recovery:
+    name: defeat recovery
+    description: defeat recovery loses 15% of its extra time per level.
+    opens: { defeats: 1 }
+    baseCost: 25
+    costGrowth: 1.5
+    effect: { defeatExtraDecay: 0.85 }

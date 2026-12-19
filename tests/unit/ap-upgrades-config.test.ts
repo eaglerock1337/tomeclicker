@@ -12,7 +12,7 @@ import { loadZones } from '#lib/config/zones.ts';
 const config = loadApUpgrades();
 
 describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
-	it('loads the rebalanced grid: four columns, two empty slots, three scalers', () => {
+	it('loads the rebalanced grid: four columns, two empty slots, four scalers', () => {
 		const cells = Object.entries(config.cells);
 		expect(cells).toHaveLength(15);
 		const at = (column: string, row: number) =>
@@ -28,7 +28,12 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(at('training', 4)).toBeUndefined();
 		expect(at('passive', 2)).toBe('haggling');
 		expect(at('passive', 3)).toBe('deep-study');
-		expect(Object.keys(config.scalers)).toEqual(['supply-lines', 'disciplines-echo', 'bounty']);
+		expect(Object.keys(config.scalers)).toEqual([
+			'supply-lines',
+			'disciplines-echo',
+			'bounty',
+			'defeat-recovery'
+		]);
 		expect(config.grid.exclusive).toEqual({ rows: [3, 4], columns: ['active', 'passive'] });
 	});
 

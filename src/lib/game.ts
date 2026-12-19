@@ -126,7 +126,7 @@ export interface RunningActionSummary {
 	kind: 'adventure' | 'study';
 	/** The area, or the studying action's name */
 	label: string;
-	/** A run's step: "fight n of m", "heading out" or "returning"; null for study */
+	/** A run's step: "fight n of m", "heading out", "returning" or "recovering"; null for study */
 	detail: string | null;
 	/** While fighting: the same step as "n/m", for narrow screens */
 	shortDetail?: string;
@@ -370,7 +370,12 @@ export class Game {
 
 	/** Whether startAdventure(areaKey) would succeed now: mode unlocked, area open, entry affordable */
 	canStartAdventure(areaKey: string): boolean {
-		return this.adventureModeUnlocked && this.adventureManager.canStart(areaKey);
+		// A defeat holds the slot until its recovery ends: no restarting past it (0021 §2)
+		return (
+			this.adventureModeUnlocked &&
+			!this.adventureManager.isRecovering() &&
+			this.adventureManager.canStart(areaKey)
+		);
 	}
 
 	/**
@@ -1427,7 +1432,8 @@ export class Game {
 				progress = (status.fightIndex + Math.min(1, Math.max(0, foe))) / fights;
 			} else {
 				// Travel: the prepare bar fills on the way out, the recover bar empties on the way home
-				detail = status.phase === 'prepare' ? 'heading out' : 'returning';
+				detail =
+					status.phase === 'prepare' ? 'heading out' : status.defeated ? 'recovering' : 'returning';
 				const left =
 					status.phaseSecondsLeft !== null && status.phaseSecondsTotal
 						? Math.min(1, Math.max(0, status.phaseSecondsLeft / status.phaseSecondsTotal))

@@ -193,12 +193,13 @@ describe('run phases (0006 §14)', () => {
 		}
 	});
 
-	it('a death skips recover: the run ends with the fatal fight and the player is idle (§14)', () => {
+	it('a death recovers before the player is idle, and shows as defeated meanwhile (0021 §2)', () => {
 		const { manager, stops } = harness(uniform(5));
 		manager.start(A1);
 		const seen = walk(manager, 0.25, () => false);
 		expect(stops).toEqual(['death']);
-		expect(seen.some((s) => s.phase === 'recover')).toBe(false);
+		expect(seen.some((s) => s.defeated)).toBe(true);
+		expect(seen.filter((s) => s.defeated).every((s) => s.phase === 'recover')).toBe(true);
 		expect(manager.isRunning()).toBe(false);
 		// The fatal fight stays in the log, the enemy still up
 		const fatal = manager.getRunLog().at(-1)!;
@@ -207,7 +208,7 @@ describe('run phases (0006 §14)', () => {
 		expect(fatal.log.at(-1)!.targetHp).toBe(0);
 	});
 
-	it('ends a death at the fatal fight’s end, with no recover seconds', () => {
+	it('ends a death one defeat recovery after the fatal fight’s end', () => {
 		const { manager } = harness(uniform(5));
 		manager.start(A1);
 		const total = manager.getRunEndSeconds()!;
@@ -220,7 +221,12 @@ describe('run phases (0006 §14)', () => {
 		expect(manager.isRunning()).toBe(false);
 		const fights = manager.getRunLog();
 		const roundsPlayed = fights.reduce((n, f) => n + f.rounds, 0);
-		expect(total).toBeCloseTo(prepare + roundsPlayed * adventure.time.secondsPerRound, 9);
+		const extra = 1 + adventure.time.defeatRecover.extraShare;
+		const fightsEnd = prepare + roundsPlayed * adventure.time.secondsPerRound;
+		const recovery = (total - fightsEnd) / extra;
+		// R is a normal return for this player and area
+		expect(recovery).toBeGreaterThan(0);
+		expect(total - fightsEnd).toBeCloseTo(recovery * extra, 9);
 	});
 
 	it('tags each log fight with its zone id, mid-run and after a death', () => {

@@ -13,7 +13,8 @@ import {
 	runSeconds,
 	runTimeFromEstimate,
 	prepareSeconds,
-	recoverSeconds
+	recoverSeconds,
+	defeatRecoverSeconds
 } from '#lib/adventure/time.ts';
 import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
@@ -116,10 +117,16 @@ describe('run time (0006 §11, §14)', () => {
 		);
 	});
 
-	it('a death skips recover: prepare + rounds only (§14)', () => {
+	it('a loss recovers for R × (1 + extraShare × decay), longer than a return (0021 §6)', () => {
 		const speeds = { player: 5, enemyMean: 4 };
+		const R = recoverSeconds(speeds, time);
+		const share = time.defeatRecover.extraShare;
+		expect(defeatRecoverSeconds(speeds, time)).toBeCloseTo(R * (1 + share), 10);
+		expect(defeatRecoverSeconds(speeds, time, 1, 0.5)).toBeCloseTo(R * (1 + share * 0.5), 10);
+		// Fully decayed it is a plain return, never shorter
+		expect(defeatRecoverSeconds(speeds, time, 1, 0)).toBeCloseTo(R, 10);
 		expect(runSeconds({ rounds: 30, won: false }, speeds, time)).toBeCloseTo(
-			prepareSeconds(speeds, time) + 30 * time.secondsPerRound,
+			prepareSeconds(speeds, time) + 30 * time.secondsPerRound + defeatRecoverSeconds(speeds, time),
 			10
 		);
 	});
@@ -132,12 +139,13 @@ describe('run time (0006 §11, §14)', () => {
 		expect(t.runsPerHour).toBeCloseTo(3600 / expected, 10);
 	});
 
-	it('mean time counts recover only for the share of runs won', () => {
+	it('mean time mixes the return and the defeat recovery by win rate', () => {
 		const speeds = { player: 5, enemyMean: 4 };
 		const none = runTimeFromEstimate({ meanRounds: 20, winRate: 0 }, speeds, time).meanSeconds;
 		const half = runTimeFromEstimate({ meanRounds: 20, winRate: 0.5 }, speeds, time).meanSeconds;
 		expect(none).toBeCloseTo(runSeconds({ rounds: 20, won: false }, speeds, time), 10);
-		expect(half - none).toBeCloseTo(0.5 * recoverSeconds(speeds, time), 10);
+		const gap = recoverSeconds(speeds, time) - defeatRecoverSeconds(speeds, time);
+		expect(half - none).toBeCloseTo(0.5 * gap, 10);
 	});
 });
 
