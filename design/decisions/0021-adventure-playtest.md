@@ -1,6 +1,6 @@
 # 0021: Adventure playtest, Bestiary intel and defeat recovery
 
-- **Status**: Draft. Operator confirmed scope and both feedback waves on 2026-12-19. Open questions answered the same day; trial numbers wait on gamey-boi's sim check.
+- **Status**: Draft, parts shipped. Operator confirmed scope, both feedback waves and the open questions on 2026-12-19; gamey-boi's sim set the trial prices (§6). Slice 1 shipped in 0.29.0, 2a in 0.30.0, 2b in 0.31.0, 2c in 0.32.0, 4a in 0.33.0, 3 in 0.34.0. Slices 4b, 5 and the locked-story button are built and open in stack [#99](https://github.com/eaglerock1337/tomeclicker/pull/99).
 - **Date**: 2026-12-19
 - **Scope**: Adventure, story triggers, Bestiary, AP, Retreat teaser, Settings, header, shared formatting and the Adventure simulator.
 
