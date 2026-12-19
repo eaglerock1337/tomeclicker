@@ -1,3 +1,9 @@
+# [0.28.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.27.0...v0.28.0) (2026-12-19)
+
+### Features
+
+- **ui:** group settings, add session totals and reveal retreat in stages ([afcbb77](https://github.com/eaglerock1337/tomeclicker/commit/afcbb77a5fea19fffe5e8264cf1860ea5d5fd1ec))
+
 # [0.27.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.26.0...v0.27.0) (2026-12-19)
 
 ### Features
