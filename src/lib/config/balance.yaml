@@ -27,8 +27,10 @@ levels:
   # EXP multiplier per character level above 1 (click, idle, Research reward)
   powerMultiplier: 10
   # Max level a retreat adds for the next run (0012 §26: run 2 caps at L6).
-  # Shown on the Retreat page; retreating itself isn't built yet.
   retreatCapGain: 1
+  # Won runs and enemies defeated to reveal the stat checklist (0020 §9).
+  retreatRevealRuns: 5
+  retreatRevealKills: 75
 
 # Stat training
 stats:

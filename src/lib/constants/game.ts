@@ -64,6 +64,8 @@ export const LEVEL_CAP = balance.levels.cap;
 
 /** Max level a retreat adds for the next run (0012 §26) */
 export const RETREAT_CAP_GAIN = balance.levels.retreatCapGain;
+export const RETREAT_REVEAL_RUNS = balance.levels.retreatRevealRuns;
+export const RETREAT_REVEAL_KILLS = balance.levels.retreatRevealKills;
 
 // ============================================================================
 // STAT STUDYING SYSTEM

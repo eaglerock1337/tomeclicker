@@ -410,6 +410,12 @@ export class AdventureManager {
 	private readonly winChances = new Map<string, { player: string; chance: number }>();
 	/** The last few finished runs, newest first. Not saved: a reload forgets them */
 	private pastRuns: PastRun[] = [];
+	// Bounded counters survive view changes without keeping hours of events.
+	private session = { won: 0, stopped: 0, died: 0, kills: 0 };
+
+	getSessionTotals() {
+		return { ...this.session };
+	}
 	/** effects() folded over the owned cells; null after purchases change */
 	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
 
@@ -508,6 +514,14 @@ export class AdventureManager {
 
 	getCompletions(key: string): number {
 		return this.state.areaCompletions[key] ?? 0;
+	}
+
+	/** Wins this journey and lifetime bestiary kills, including partial runs. */
+	getRetreatProgress() {
+		return {
+			wins: Object.values(this.state.areaCompletions).reduce((sum, n) => sum + n, 0),
+			kills: Object.values(this.state.defeats).reduce((sum, n) => sum + n, 0)
+		};
 	}
 
 	getAp(): number {
@@ -770,6 +784,7 @@ export class AdventureManager {
 	}
 
 	private recordRun(run: ActiveRun, result: PastRunResult): void {
+		this.session[result]++;
 		this.pastRuns = [
 			{ areaKey: run.area.key, areaName: run.area.name, result },
 			...this.pastRuns
@@ -854,6 +869,7 @@ export class AdventureManager {
 		const clock = this.clockOf(run);
 		while (run.settled < run.fightEnds.length && run.fightEnds[run.settled] <= clock) {
 			if (run.result.fights[run.settled].winner === 'player') {
+				this.session.kills++;
 				this.payKill(run.area, run.enemies[run.settled]);
 			}
 			run.settled++;

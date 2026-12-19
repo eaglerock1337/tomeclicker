@@ -110,7 +110,9 @@ const BalanceSchema = z
 				costMultiplier: positive,
 				powerMultiplier: positive,
 				cap: positiveInt,
-				retreatCapGain: positiveInt
+				retreatCapGain: positiveInt,
+				retreatRevealRuns: positiveInt,
+				retreatRevealKills: positiveInt
 			})
 			.strict(),
 		stats: z

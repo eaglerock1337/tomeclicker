@@ -234,17 +234,28 @@ describe('Adventure view', () => {
 		expect(labels(container, '.area-stats')[0]).toMatch(/~\d[\d.,]*\S* AP a run/);
 	});
 
-	it('lists past runs apart from the fight log', () => {
+	it('counts levels and purchases before opening adventure, excluding failed attempts', () => {
+		const game = new GameBuilder().withExp(0).build();
+		expect(game.purchaseUpgrade('click-power')).toBe(false);
+		game.exp = 1e9;
+		expect(game.purchaseUpgrade('click-power')).toBe(true);
+		expect(game.levelUp()).toBe(true);
+		expect(game.getSessionLog()).toMatchObject({ levels: 1, purchases: 1 });
+	});
+
+	it('separates combat, journey and session logs', () => {
 		const game = readyGame();
 		vi.spyOn(game.adventure, 'getPastRuns').mockReturnValue([
 			{ areaKey: 'zone-1/area-1', areaName: 'Somewhere', result: 'died' }
 		]);
 		const { container } = render(AdventureHarness, { props: { game } });
+		for (const name of ['combat', 'journey', 'session'])
+			expect(container.querySelector('[aria-label="' + name + ' log"]')).not.toBeNull();
 		expect(labels(container, '.past-list li')).toEqual(['Somewhere died']);
 		expect(container.querySelector('.log .past-list')).toBeNull();
 	});
 
-	it('keeps the fight log closed until opened, with nothing to show before a run', async () => {
+	it('keeps the combat log closed until opened, with nothing to show before a run', async () => {
 		const game = readyGame();
 		const { container } = render(AdventureHarness, { props: { game } });
 		const toggle = container.querySelector<HTMLButtonElement>('.log-toggle')!;

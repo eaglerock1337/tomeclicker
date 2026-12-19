@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
+	import Requirements from '#lib/components/Requirements.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatValue, formatFine, formatPercent } from '#lib/utils/format.ts';
@@ -22,12 +23,15 @@
 
 	// Derived reactive states
 	let isUnlocked = $derived(game.adventureModeUnlocked);
-	let meetsStatRequirements = $derived(
-		game.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT
+	const requirements = $derived(
+		(['strength', 'agility', 'willpower', 'endurance'] as const).map((label) => ({
+			label,
+			current: game.stats[label],
+			required: ADVENTURE_STAT_REQUIREMENT,
+			met: game.stats[label] >= ADVENTURE_STAT_REQUIREMENT
+		}))
 	);
+	const meetsStatRequirements = $derived(requirements.every((req) => req.met));
 
 	// Show identity requirement after first click, until adventure is unlocked
 	let showIdentityRequirement = $derived(
@@ -38,6 +42,19 @@
 	// memoized values, so these re-run with the tick signal
 	const zones = $derived(game.adventure.getZones());
 	const status = $derived(game.adventure.getRunStatus());
+	const sessionRows = $derived.by(() => {
+		const totals = game.getSessionLog();
+		return [
+			['runs', totals.runs],
+			['wins', totals.won],
+			['stopped', totals.stopped],
+			['deaths', totals.died],
+			['kills', totals.kills],
+			['character levels', totals.levels],
+			['stat levels', totals.statLevels],
+			['purchases', totals.purchases]
+		] as const;
+	});
 	const pastRuns = $derived(game.adventure.getPastRuns());
 	const stop = $derived(game.adventureStop);
 
@@ -207,56 +224,10 @@
 
 			<div class="requirements-section">
 				<h3>requirements</h3>
-				<div class="requirements-grid">
-					<div
-						class="requirement-item"
-						class:met={game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}
-					>
-						<span class="requirement-label">strength:</span>
-						<span class="requirement-value">
-							{game.stats.strength} / {ADVENTURE_STAT_REQUIREMENT}
-							{#if game.stats.strength >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
-						</span>
-					</div>
-					<div
-						class="requirement-item"
-						class:met={game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}
-					>
-						<span class="requirement-label">agility:</span>
-						<span class="requirement-value">
-							{game.stats.agility} / {ADVENTURE_STAT_REQUIREMENT}
-							{#if game.stats.agility >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
-						</span>
-					</div>
-					<div
-						class="requirement-item"
-						class:met={game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}
-					>
-						<span class="requirement-label">willpower:</span>
-						<span class="requirement-value">
-							{game.stats.willpower} / {ADVENTURE_STAT_REQUIREMENT}
-							{#if game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
-						</span>
-					</div>
-					<div
-						class="requirement-item"
-						class:met={game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}
-					>
-						<span class="requirement-label">endurance:</span>
-						<span class="requirement-value">
-							{game.stats.endurance} / {ADVENTURE_STAT_REQUIREMENT}
-							{#if game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT}✓{/if}
-						</span>
-					</div>
-					{#if showIdentityRequirement}
-						<div class="requirement-item identity-requirement" class:met={game.nameChanged}>
-							<span class="requirement-label">define your identity:</span>
-							<span class="requirement-value">
-								{game.nameChanged ? '✓' : '✗'}
-							</span>
-						</div>
-					{/if}
-				</div>
+				<Requirements
+					{requirements}
+					identity={showIdentityRequirement ? game.nameChanged : undefined}
+				/>
 
 				{#if meetsStatRequirements && !showIdentityRequirement}
 					<div class="unlock-ready">
@@ -402,18 +373,18 @@
 					{/if}
 				</section>
 
-				<section class="log" aria-label="fight log">
+				<section class="log" aria-label="combat log">
 					<button
 						class="log-toggle"
 						aria-expanded={logOpen}
-						aria-controls="fight-log-body"
+						aria-controls="combat-log-body"
 						onclick={() => (logOpen = !logOpen)}
 					>
-						{logOpen ? 'hide' : 'show'} fight log
+						{logOpen ? 'hide' : 'show'} combat log
 					</button>
 					<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
 					     what the run has beaten and what each dropped. Gear joins the drops once it exists. -->
-					<div class="log-body" id="fight-log-body">
+					<div class="log-body" id="combat-log-body">
 						{#if status && status.hits.length > 0}
 							<ol class="hits" aria-label="blows this fight">
 								{#each [...status.hits].reverse() as hit, n (n)}
@@ -438,9 +409,9 @@
 					</div>
 				</section>
 
-				<!-- Apart from the fight log: runs already over, kept in memory only (0006 §18) -->
-				<section class="past" aria-label="past runs">
-					<h3>past runs</h3>
+				<!-- Apart from the combat log: runs already over, kept in memory only (0006 §18) -->
+				<section class="past" aria-label="journey log">
+					<h3>journey log</h3>
 					{#if pastRuns.length > 0}
 						<ol class="past-list">
 							{#each pastRuns as past, n (n)}
@@ -453,6 +424,18 @@
 					{:else}
 						<p class="hint">no runs yet.</p>
 					{/if}
+				</section>
+				<section class="past" aria-label="session log">
+					<h3>session log</h3>
+					<p class="hint">since this window opened.</p>
+					<dl class="session">
+						{#each sessionRows as [label, count] (label)}
+							<div>
+								<dt>{label}</dt>
+								<dd>{formatValue(count)}</dd>
+							</div>
+						{/each}
+					</dl>
 				</section>
 			</div>
 
@@ -585,71 +568,8 @@
 		text-align: center;
 	}
 
-	/* The grid follows its own width, not the viewport's: stacked on phones,
-	   two columns once a box has room for its label and value (operator, 2026-12-13) */
 	.requirements-section {
 		margin-top: 1rem;
-		container-type: inline-size;
-	}
-
-	.requirements-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-	}
-
-	@container (min-width: 30rem) {
-		.requirements-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
-	/* Waiting on a name: yellow (stalled, like the navbar's Adventure icon) with a red ✗,
-	   so it's clear what holds adventure up (operator, 2026-12-13, 0003) */
-	.identity-requirement:not(.met) {
-		border-color: var(--yellow);
-	}
-
-	.identity-requirement:not(.met) .requirement-value {
-		color: var(--red);
-	}
-
-	.identity-requirement {
-		grid-column: 1 / -1; /* Span full width */
-		justify-content: center;
-		font-weight: 600;
-	}
-
-	.requirement-item {
-		display: flex;
-		justify-content: space-between;
-		padding: 0.5rem;
-		background: var(--bg);
-		border: 2px solid var(--text);
-		border-radius: 4px;
-		transition: border-color 0.3s;
-		font-size: 0.9rem;
-	}
-
-	.requirement-item.met {
-		border-color: var(--green);
-	}
-
-	.requirement-label {
-		color: var(--text);
-		font-family: Lato, sans-serif;
-		font-weight: 400;
-	}
-
-	.requirement-value {
-		color: var(--text);
-		font-family: var(--font-data);
-		font-weight: 700;
-	}
-
-	.requirement-item.met .requirement-value {
-		color: var(--green);
 	}
 
 	.unlock-ready,
@@ -729,6 +649,18 @@
 		border: 1px solid var(--text);
 		border-radius: 8px;
 		padding: 0.75rem;
+	}
+
+	.session {
+		margin: 0.5rem 0 0;
+		font-size: 0.85rem;
+	}
+	.session div {
+		display: flex;
+		justify-content: space-between;
+	}
+	.session dd {
+		margin: 0;
 	}
 
 	.past-list {

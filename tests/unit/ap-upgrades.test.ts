@@ -715,6 +715,7 @@ describe('Game: AP upgrades', () => {
 		const cost = config.cells['auto-retry'].costs[0];
 		game.adventure.load({ ...game.adventure.serialize(), ap: cost });
 		expect(game.buyApUpgrade('auto-retry')).toBe(true);
+		expect(game.getSessionLog().purchases).toBe(1);
 		expect(game.adventure.hasAutoRetry()).toBe(true);
 	});
 });

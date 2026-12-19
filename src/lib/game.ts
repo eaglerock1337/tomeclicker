@@ -69,6 +69,8 @@ import {
 	MENU_UNLOCK_THRESHOLD,
 	UPGRADES_UNLOCK_THRESHOLD,
 	LEVEL_CAP,
+	RETREAT_REVEAL_RUNS,
+	RETREAT_REVEAL_KILLS,
 	LEVEL_POWER_MULTIPLIER,
 	RUMINATE_BASE_REWARD,
 	ADVENTURE_STAT_REQUIREMENT,
@@ -176,6 +178,19 @@ export class Game {
 	private storyManager: StoryManager;
 	private notesManager: NotesManager;
 	private adventureManager: AdventureManager;
+	private sessionLevels = 0;
+	private sessionPurchases = 0;
+
+	getSessionLog() {
+		const totals = this.adventureManager.getSessionTotals();
+		return {
+			...totals,
+			runs: totals.won + totals.died + totals.stopped,
+			levels: this.sessionLevels,
+			statLevels: this.statsManager.sessionLevels,
+			purchases: this.sessionPurchases
+		};
+	}
 	/** Why adventure runs last stopped on their own, for the view; null once seen or restarted */
 	public adventureStop: AdventureStopReason | null = null;
 	/**
@@ -428,7 +443,10 @@ export class Game {
 		// Effects are read when they pay (a kill, a click, a Research completion);
 		// only the displayed idle rate is cached, and it includes the research cells
 		const bought = this.adventureManager.buyApUpgrade(id);
-		if (bought) this.recalculateIdleExpRate();
+		if (bought) {
+			this.sessionPurchases++;
+			this.recalculateIdleExpRate();
+		}
 		return bought;
 	}
 
@@ -1310,6 +1328,28 @@ export class Game {
 		return this.isAtLevelCap();
 	}
 
+	getRetreatGoals() {
+		const { wins, kills } = this.adventure.getRetreatProgress();
+		return [
+			{
+				label: 'journeys completed',
+				current: wins,
+				required: RETREAT_REVEAL_RUNS,
+				met: wins >= RETREAT_REVEAL_RUNS
+			},
+			{
+				label: 'enemies defeated',
+				current: kills,
+				required: RETREAT_REVEAL_KILLS,
+				met: kills >= RETREAT_REVEAL_KILLS
+			}
+		];
+	}
+
+	showRetreatStats(): boolean {
+		return this.showRetreat() && this.getRetreatGoals().every((goal) => goal.met);
+	}
+
 	/**
 	 * Determines if Adventure page should be accessible
 	 * Requires: Level 4+
@@ -1571,6 +1611,7 @@ export class Game {
 		if (!this.canLevelUp()) return false;
 		this.exp -= this.getLevelUpCost();
 		this.level++;
+		this.sessionLevels++;
 		// Click value includes the level power, so it must follow the new level
 		// at once, not at the next upgrade purchase or load.
 		this.recalculateClickMultiplier();
@@ -1620,6 +1661,7 @@ export class Game {
 		const result = this.upgradeManager.purchaseUpgrade(upgradeId);
 
 		if (result.success && result.expCost) {
+			this.sessionPurchases++;
 			// Deduct EXP cost
 			this.exp -= result.expCost;
 

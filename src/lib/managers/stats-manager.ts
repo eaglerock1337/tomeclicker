@@ -42,6 +42,7 @@ export interface StatsManagerDependencies {
  */
 export class StatsManager {
 	private stats: Stats;
+	sessionLevels = 0;
 	private deps?: StatsManagerDependencies;
 
 	/**
@@ -245,6 +246,7 @@ export class StatsManager {
 
 			// Subtract the required EXP for the level
 			(this.stats[expKey] as number) = newExp - requiredExp;
+			this.sessionLevels++;
 			leveledUp = true;
 		}
 
