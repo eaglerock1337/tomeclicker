@@ -59,6 +59,12 @@
 
 	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
 	const running = $derived(game.runningActionSummary());
+	// Fight progress spans the whole run; travel and Library bars fill per phase (game.ts)
+	const progressLabel = $derived(
+		running?.kind === 'adventure' && running.detail?.startsWith('fight')
+			? 'run progress'
+			: 'progress'
+	);
 	const hpText = (v: { current: number; max: number }) =>
 		`${formatFine(v.current, { narrow: true })}/${formatFine(v.max, { narrow: true })}`;
 
@@ -104,10 +110,13 @@
 					{/if}
 					{#if running.won !== undefined}<span class="wide sep-before">won {running.won}</span>{/if}
 				{:else}
-					{running.label}
+					<span>{running.label}</span>
 				{/if}
+				<!-- One more centred segment; phones show the number alone, wider screens say what it is -->
+				<span class="sep-before running-percent">
+					<span class="medium label">{progressLabel}</span>{formatPercent(running.progress)}
+				</span>
 			</span>
-			<span class="running-percent">{formatPercent(running.progress)}</span>
 			<div class="running-track" aria-hidden="true">
 				<div class="running-fill" style="width: {running.progress * 100}%"></div>
 			</div>
@@ -202,8 +211,7 @@
 		position: relative;
 		width: 100%;
 		display: flex;
-		justify-content: space-between;
-		gap: 8px;
+		justify-content: center;
 		padding: 0 5px 3px;
 		font-size: 0.65em;
 		color: var(--text);
@@ -212,14 +220,15 @@
 	}
 
 	/* A flex row: the gap spaces the segments, so source whitespace never matters and a
-	   display:none segment takes its own separator with it. Clips instead of ellipsizing. */
+	   display:none segment takes its own separator with it. Wraps (centred) rather than overflowing. */
 	.running-text {
-		flex: 1 1 auto;
 		min-width: 0;
-		overflow: hidden;
+		max-width: 100%;
 		white-space: nowrap;
 		display: flex;
-		gap: 1ch;
+		flex-wrap: wrap;
+		justify-content: center;
+		column-gap: 1ch;
 	}
 
 	.running-text > * {
@@ -238,6 +247,17 @@
 	.running-text .sep-after::after {
 		content: '·';
 		margin-left: 1ch;
+	}
+
+	/* Phones: tighter separators so both HPs and the percent stay on one row at 375px */
+	@media (max-width: 767px) {
+		.running-text {
+			column-gap: 0.6ch;
+		}
+
+		.running-text .sep-before::before {
+			margin-right: 0.6ch;
+		}
 	}
 
 	/* Name (or "foe") and its HP are one segment; the gap supplies the space between them */
@@ -262,30 +282,38 @@
 		}
 	}
 
+	/* Big screens: same size as the EXP / level row above */
 	@media (min-width: 1024px) {
+		.running {
+			font-size: 1em;
+		}
+
 		.running-text .wide {
 			display: inline;
 		}
 	}
 
 	.running-percent {
-		flex: none;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.running-text .label {
+		margin-right: 1ch;
 	}
 
 	.running-track {
 		position: absolute;
-		left: 5px;
-		right: 5px;
+		left: 0;
+		right: 0;
 		bottom: 0;
-		height: 1px;
+		height: 3px; /* same as the EXP bar below */
 		background-color: rgba(0, 0, 0, 0.1);
 	}
 
+	/* Blue like the special-upgrade EXP bar: neither the orange nor the yellow cue colours (0003) */
 	.running-fill {
 		height: 100%;
-		background-color: var(--text);
-		opacity: 0.6;
+		background-color: var(--blue);
 		transition: width 0.3s linear;
 	}
 
