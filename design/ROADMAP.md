@@ -10,6 +10,7 @@ doc that holds the detail; this page stays short.
 | [OUTLINE.md](OUTLINE.md)                 | The operator's original ideas. Historical; design docs win.               |
 | [STORY.md](STORY.md)                     | The original story and lore (the operator's). Archival.                   |
 | [decisions/](decisions/README.md)        | Design docs, one per mechanic or technical decision, with all the detail. |
+| [drafts/](drafts/)                       | Balance working notes behind the adventure design docs.                   |
 | [reference/](reference/README.md)        | Notes on prior art (Antimatter Dimensions, NGU Idle, ITRTG and others).   |
 | [SAVE-MIGRATIONS.md](SAVE-MIGRATIONS.md) | The save format and the workarounds waiting for the next migration.       |
 | `tomes*.yaml`, `tiers*.yaml`             | The operator's Tomes of Magic and tier data.                              |
@@ -74,138 +75,116 @@ The first run, from the first click to being ready for the first retreat.
 - **Meditation unlock**: the dev-only unlock is removed, ahead of its redesign
   ([0013](decisions/0013-meditation.md)).
 
-## 3. Adventure 📝 Designed, numbers next
+## 3. Adventure 📝 Designed, v1 in playtest
 
 Zones, combat, gear and adventure points, which carry the player from level 5
-to the first retreat and on to the Tomes. The design was settled with the
-operator on 2026-12-13/14; the numbers come next, then the build. Combat
-takes after Idling to Rule the Gods and NGU Idle
-([reference](reference/README.md)).
+to the first retreat and on to the Tomes. Combat takes after Idling to Rule
+the Gods and NGU Idle ([reference](reference/README.md)). Design settled with
+the operator 2026-12-13/14; 0005–0007 accepted 2026-12-14, numbers still
+provisional.
 
-- **World** ([0005](decisions/0005-adventure-mode.md)): 10 zones of 5
-  areas, in two pairs, the turning-point zone 5, two more pairs and the
-  final zone 10. The apartment is home.
-- **Bosses**: each zone has a zone boss and a roaming boss. Zone 5's Yeti
-  and zone 10's Hydra are Great-tome creatures that fight with Tome
-  spells, and each gives a piece of the map (0005 §3–5).
+Design:
+
+- **World** ([0005](decisions/0005-adventure-mode.md)): 10 zones of 5 areas,
+  in two pairs, the turning-point zone 5, two more pairs and the final zone 10. The apartment is home. Each zone has a zone boss and a roaming boss;
+  zone 5's Yeti and zone 10's Hydra are Great-tome creatures that fight with
+  Tome spells and each give a piece of the map (0005 §3–5).
 - **Combat** ([0006](decisions/0006-combat-ap-equipment.md) §9a):
-  auto-resolved rounds, ITRTG-style, with stances and range-based
-  movesets. Fully idle in v1, with a hook for later Unleash-style buffs.
-  Each area shows a win chance, and the fight log sits in a details panel.
-- **Runs** (0006 §8a, §10): 12 fights that auto-repeat, ending in a
-  treasure chest. Death loses the run's AP and loot but keeps its stat
-  EXP. Focus runs farm a single enemy.
-- **Rewards**: stat EXP straight from kills, character EXP paid back on
-  a level-scaled curve (0006 §8b), and KP from each boss's first defeat
-  ([0012](decisions/0012-retreat-and-knowledge.md) §29).
-- **Gear**: each zone is a gear set, with jewelry from its bosses (0006
-  §4, §8a).
+  auto-resolved rounds, ITRTG-style, with stances and range-based movesets.
+  Fully idle in v1, with a hook for later Unleash-style buffs. Each area shows
+  a win chance.
+- **Runs** (0006 §8a, §10): 12 fights that auto-repeat, ending in a treasure
+  chest. Death loses the run's AP and loot but keeps its stat EXP. Focus runs
+  farm a single enemy.
+- **Rewards**: stat EXP straight from kills, character EXP paid back on a
+  level-scaled curve (0006 §8b), EXP as entry fuel (0006 §15–16), and KP from
+  each boss's first defeat
+  ([0012](decisions/0012-retreat-and-knowledge.md) §29). EXP is fuel: AP makes
+  entry cheaper, KP makes it profitable later (operator, 2026-12-15).
+- **Gear**: each zone is a gear set, with jewelry from its bosses (0006 §4,
+  §8a, §19).
 - **Bestiary** ([0007](decisions/0007-bestiary-and-mastery.md)):
   Pokédex-numbered, #001–#070, with an adventure-only bonus.
-- **Scaling**: compounding multipliers are the intended answer to the
-  ×1000 cost per level. They add within a source and multiply across
-  sources, and stats grow linearly until a KP upgrade makes them
-  exponential (0006 Open questions).
-- **Active, idle and offline** (0006 §9a): runs repeat at full rate
-  while the game is open. Offline (the game closed) pays nothing at
-  first; AP and KP upgrades buy a share of the rewards for a growing
-  time, up to about 24 hours.
+- **Scaling**: compounding multipliers answer the ×1000 cost per level. They
+  add within a source and multiply across sources; stats grow linearly until a
+  KP upgrade makes them exponential (0006 Open questions).
+- **Active, idle and offline** (0006 §9a): runs repeat at full rate while the
+  game is open. Offline pays nothing at first; AP and KP upgrades buy a share
+  of the rewards for a growing time, up to about 24 hours.
 - **Quests** ([0008](decisions/0008-quests.md)): a new chapter of Act II,
-  opened by the Hydra. Quest 1 ends at the Light Golem with the first
-  Tomes, which starts Act III; later quests are radiant.
+  opened by the Hydra. Quest 1 ends at the Light Golem with the first Tomes,
+  which starts Act III; later quests are radiant.
 
-Next:
+Shipped and built:
 
-- [ ] **Scaling pass** (gamey-boi and the sim, its own ticket): combat
-      constants, per-zone EXP/AP/cost steps, spawn weights, drop and boss
-      rates, focus thresholds, the boss KP curve, the decaying boss bonus,
-      offline steps, and the stretch from level 5 to the first retreat
-  - Done (2026-12-14): a pure combat core (`src/lib/adventure/`) and an
-    adventure sim harness (`npm run sim`), the operator's anchors and
-    answers (0006 §11–12, 0012 §29), and gamey-boi's rounds 1–2 in
-    [design/drafts/adventure-scaling.md](drafts/adventure-scaling.md)
-    (proposal, analytic, not sim)
-  - Done (2026-12-14): round 2's combat changes in the core and its
-    sim check (the per-area table holds within one stat level), and
-    round 3 (Concentration as momentum, the KP resize), with the
-    operator's answers in 0006 §13
-  - Next: Phase B, the persona stretch in the harness (the draft's
-    R3.6), to verify round 3's pacing
-- [x] Zone, enemy and item YAML schema with a zod loader and tests
-  - Done (2026-12-14): `src/lib/config/zones.yaml` holds zones 1–2
-    (placeholder names, round 2's numbers, each zone's gear set and boss
-    jewelry as names and slots), validated by `zones.ts` against the
-    settled structure. Ids are structural (`zone-1/area-3`) so saves can
-    key on them. The sim now fights these zones instead of its own copy
-- [ ] Adventure v1: zones 1–2 end to end, on a Pages preview (0005
-      Rollout, with v1's scope). 0005–0007 accepted 2026-12-14 for the
-      settled design; numbers stay provisional
-  - Done (2026-12-14): the adventure manager and save format 2.2
-    (`src/lib/managers/adventure-manager.ts`). Runs auto-repeat in the
-    idle slot and replay from a saved seed, so a reload resumes them;
-    closing the game pauses them. An unaffordable entry hands the slot
-    back to Research; a death just stops the run
-  - Done (2026-12-15): the adventure view (area list with win chances,
-    run status, the stop reason, a fight log), adventure-era save
-    fixtures for zones 1–2 and a perf baseline for the view
-  - Done (2026-12-15): the operator's playtest round 1 (0006 §14):
-    prepare and recover phases replace travel (a won run recovers, a
-    death returns to idle at once), no pause between fights, a
-    blow-by-blow view with both HP bars and no run total, three panes
-    with zone and area carousels, and no spoilers (enemies met are
-    saved, format 2.3). Scaling rounds 4–5 checked the pacing and the
-    hits-to-kill curve
-  - Done (2026-12-15): PR #71 merged (0.20.0)
-  - Playtest round 2 (operator, 2026-12-15, 0006 §15): EXP is fuel
-    (AP makes entry cheaper, KP makes it profitable later), stopping a
-    run returns home with its loot, a travel bar instead of a
-    countdown, a first-death journal entry, and condensed numbers with
-    three decimals and a short or long suffix
-  - Done (2026-12-15, PR #72): the travel bar, condensed numbers,
-    save format 2.4, stop-and-return (stop only during combat) and the
-    first-death trigger; scaling round 6 and the operator's answers
-    (0006 §16): no AP slice in v1, so v1 playtests zone 1 only; flat
-    gear stats with NGU-style special properties
-  - Layout round 3 (operator, 2026-12-16, 0006 §17): an upgrades-style
-    layout with the fight and log on the left, zones as collapsible
-    headers listing only open zones, the blow-by-blow in the log under
-    a kill summary. Waiting on the operator's mockups
-  - Next: gamey-boi resizes gear for flat stats and properties, and
-    the entry (what scales it is open), then gear in zone 1
-    ([0017](decisions/0017-gear-v1.md)); then playtest and polish
-    rounds on the Pages preview
-- [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),
-      Draft): zone 2 can't be won without most of zone 1's set, partly
-      levelled (scaling draft round 5). The gear model (15-item tier
-      sets, trinket drops, specials with multipliers, the armor set
-      bonus, a gear page with the fight pane) is in 0006 §19
-      (operator, 2026-12-19)
-- [ ] Fight-pane numbers (0006 §19): damage per second, kills per
-      minute, AP per hour and stat EXP per hour ticking on Adventure,
-      plus the player's stat sheet there
-- [ ] AP upgrades: their own AD-style grid page after Upgrades, opened
-      by the first AP (0006 §8, operator 2026-12-16); before gear
-- [ ] Bestiary tab and mastery (0007), with the self-narrated prose
-      story; before gear (operator, 2026-12-16)
-- [ ] Story cutscenes (operator, 2026-12-16): vital milestones (starting
-      adventure, finding the Tomes) play several short blurbs in sequence,
-      kept in the journal as one monologue. Each is its own page in the
-      journal's chapter carousel, between two chapters, titled "act II
-      interlude" (operator, 2026-12-16), and only
-      opens a major story arc: adventure opens Act II, the Tomes Act III.
-      The Act II scene replaces `ch2-adventure-unlock`; the operator
-      writes its lines
+- **Scaling pass** (gamey-boi and the sim, 2026-12-14 to 2026-12-17): a pure
+  combat core (`src/lib/adventure/`) and an adventure sim harness
+  (`npm run sim`); the operator's anchors and answers (0006 §11–17, 0012 §29);
+  rounds 1–6 in [drafts/adventure-scaling.md](drafts/adventure-scaling.md) and
+  [round 6](drafts/adventure-scaling-round-6.md), the AP rebalance in
+  [drafts/ap-rebalance-playtest-1.md](drafts/ap-rebalance-playtest-1.md).
+- **Data**: `src/lib/config/zones.yaml` holds zones 1–2 (placeholder names, each
+  zone's gear set and boss jewelry as names and slots), validated by `zones.ts`.
+  Ids are structural (`zone-1/area-3`) so saves can key on them.
+- **Adventure v1** (0.19.0–0.21.0: PR #71 in 0.20.0, PR #72 in 0.21.0; save
+  formats 2.2 in 0.19.0, 2.3 in 0.20.0, 2.4 in 0.21.0): the adventure
+  manager (`adventure-manager.ts`; runs auto-repeat in the idle slot, replay
+  from a saved seed, pause when the game closes; an unaffordable entry hands the
+  slot back to Research), the view (win chances, blow-by-blow with both HP bars,
+  three panes with zone and area carousels, no spoilers), prepare and recover
+  phases, a travel bar, condensed numbers, stop-and-return, the first-death
+  journal entry, and nav colours while a run is going (neutral dot running,
+  yellow after a death, [0003](decisions/0003-ui-cue-vocabulary.md)). Playtest
+  rounds 1–3: 0006 §14–17.
+- **AP upgrades** ([0018](decisions/0018-ap-upgrades.md)) and the **Bestiary tab**
+  ([0007](decisions/0007-bestiary-and-mastery.md)), shipped in 0.22.0 with save
+  format 2.5: own AD-style grid page after Upgrades, opened by
+  the first AP (0006 §8); rebalanced after the 2026-12-17 playtest.
+- **Gear design** recorded in 0006 §19 (operator, 2026-12-19): 15-item tier sets,
+  trinket drops, specials with multipliers, the armor set bonus, a gear page with
+  the fight pane.
+
+Left:
+
+- [ ] **Gear sizing** (gamey-boi), then **gear v1**, the zone-1 loadout
+      ([0017](decisions/0017-gear-v1.md), Draft). Zone 2 can't be won without most
+      of zone 1's set, partly levelled (scaling draft round 5); gear is flat stats with NGU-style
+      specials (0006 §16, §19). Sizing: specials per item per tier, what the
+      armor set bonus boosts, and teaching the sim gear. Gear also opens zone 2
+      (`rules.openZones` in `zones.yaml`)
+- [ ] **Scaling pass, remainder**: focus thresholds, the boss KP curve, the
+      decaying boss bonus, offline steps, and the stretch from level 5 to the
+      first retreat
+- [ ] What scales the entry is open (with gear sizing)
+- [ ] Playtest and polish rounds on the Pages preview
+- [ ] Phase B, the persona stretch in the sim harness (scaling draft R3.6), to
+      verify round 3's pacing
+- [ ] Fight-pane numbers (0006 §19): damage per second, kills per minute, AP per
+      hour and stat EXP per hour ticking on Adventure, plus the player's stat
+      sheet there
+- [ ] Fight speed (0006 §18, gamey-boi first): the blow-by-blow is far too fast;
+      agility and AP/KP upgrades speed it up later
+- [ ] Teach the sim to buy AP upgrades, then check zone-1 pacing at 1–2 h
+      ([drafts/ap-upgrades-and-bestiary.md](drafts/ap-upgrades-and-bestiary.md) §7)
+- [ ] Layout round 3 (operator, 2026-12-16, 0006 §17): upgrades-style layout with
+      the fight and log on the left, zones as collapsible headers listing only
+      open zones, the blow-by-blow under a kill summary. Waiting on the
+      operator's mockups
+- [ ] Bestiary mastery and the self-narrated prose stories (0007); zone 2's seven
+      stories are `TODO(operator)`
+- [ ] Story cutscenes (operator, 2026-12-16, [0019](decisions/0019-act-interludes.md)):
+      the Act II interlude shipped in 0.22.0 (`act2-interlude` in
+      `story-content.yaml`, replacing `ch2-adventure-unlock`; the operator writes
+      its lines). Still unbuilt: the Tomes (Act III) scene
+      ([layout draft](drafts/bestiary-ap-interlude-layouts.md) §3)
 - [ ] Glimpses of magic, from zone 3 or 4 (0005 §5)
 - [ ] The map and Quest 1, once retreats exist (0008)
-- [x] Adventure nav colours while a run is going: a neutral dot while
-      running, yellow after a death ([0003](decisions/0003-ui-cue-vocabulary.md))
 - [ ] Later: each enemy's own named attacks in the fight log (0006 §14)
-- [ ] Later, maybe with quests: varied combat (attack spread, blocking,
-      dodging) and enemy flavour lines during fights (0006 §17)
-- [ ] Later: some randomness in attack and defense, if win chances can
-      still be predicted (0006 §16, tabled)
-- [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest
-      1's zones
+- [ ] Later, maybe with quests: varied combat (attack spread, blocking, dodging)
+      and enemy flavour lines during fights (0006 §17)
+- [ ] Later: some randomness in attack and defense, if win chances can still be
+      predicted (0006 §16, tabled)
+- [ ] The operator's: names for zones 6–10 and all 50 areas, and Quest 1's zones
 
 ## 4. Retreat and beyond 📝 Designing
 
@@ -220,6 +199,32 @@ Shipped so far:
 - [ ] Meditation, at the first or second retreat, redesigned as a Progress
       Knight-style list ([0013](decisions/0013-meditation.md))
 - [ ] Save profiles and backups ([0010](decisions/0010-profiles-and-backups.md))
+
+## 5. App-wide UI pass 📝 In progress
+
+[0020](decisions/0020-ui-consistency-pass.md) (Draft): pages line up, numbers
+read the same everywhere, and the Gear page lands in a consistent frame. UI
+only, no save change.
+
+Shipped:
+
+- **Slice 1** (0.23.0): page width tiers (`width` prop on `ViewLayout`, CSS
+  variables in `app.css`) and one shared number formatter (`formatValue` /
+  `formatRate` in `utils/format.ts`).
+- **Slice 2** (PR #84, merged, unreleased): the `--font-data` number font token (0020 §5).
+- **Slice 3** (PR #86, with a story typo fix): the header's running-action
+  line (0020 §2), responsive: phones show the fight step and both HPs, 768px+
+  adds the enemy name, 1024px+ the area and fights won.
+
+Trials (operator, 2026-12-19; either may revert): the journal on the text width
+tier, and "max level" lowercase.
+
+Left:
+
+- [ ] Slice 4: Settings as grouped cards
+- [ ] Slice 5: the Adventure page's three logs (combat, journey, session)
+- [ ] Slice 6: Retreat as a locked teaser (waits on the operator's text)
+- [ ] Slice 7: Statistics links to the Gear breakdown (once Gear exists)
 
 ## Later
 

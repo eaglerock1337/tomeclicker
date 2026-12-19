@@ -15,7 +15,7 @@ import { z } from 'zod';
 export const SAVE_VERSION = '2.5';
 
 /**
- * The live save key, one per major (lead decision 2026-12-13, 0009 "As built").
+ * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
  * Major 1 is the original `tomeclicker_save`, which a 2.x build never writes or
  * deletes except on a hard reset: a pre-2.0 build served on the same origin
  * then finds its own intact (stale, never blank) save and can't see the new one.
