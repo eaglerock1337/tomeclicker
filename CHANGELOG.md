@@ -1,3 +1,9 @@
+# [0.34.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.33.0...v0.34.0) (2026-12-19)
+
+### Features
+
+- **bestiary:** add kill-based intel, ordered stories and a story pane ([c85d00e](https://github.com/eaglerock1337/tomeclicker/commit/c85d00e031fd07d953311706077c9aebf132d895))
+
 # [0.33.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.32.0...v0.33.0) (2026-12-19)
 
 ### Bug Fixes
