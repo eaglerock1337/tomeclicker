@@ -43,6 +43,8 @@ part already built) landed; the doc's own Status line has the detail.
 | **Retreat and beyond**                  |                                             |             |                               |
 | [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       | §26–28 in 0.11.0–0.13.0       |
 | [0013](0013-meditation.md)              | Meditation                                  | Draft       |                               |
+| **UI**                                  |                                             |             |                               |
+| [0020](0020-ui-consistency-pass.md)     | App-wide UI pass before the Gear page       | Draft       |                               |
 | **Technical**                           |                                             |             |                               |
 | [0009](0009-save-migrations.md)         | Save format versioning and migrations       | Implemented | 0.10.0 (2.0), 0.13.0 (2.1)    |
 | [0010](0010-profiles-and-backups.md)    | Save profiles and backups                   | Draft       | save details in 0.13.0        |
