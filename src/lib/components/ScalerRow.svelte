@@ -2,7 +2,7 @@
 	import { Lock } from '@lucide/svelte';
 	import type { ApScalerView } from '#lib/managers/adventure-manager.ts';
 	import { formatValue } from '#lib/utils/format.ts';
-	import { scalerOpenNote } from '#lib/utils/ap-display.ts';
+	import { scalerOpenNote, scalerNextEffect } from '#lib/utils/ap-display.ts';
 
 	interface Props {
 		scaler: ApScalerView;
@@ -15,6 +15,8 @@
 	function tap() {
 		if (scaler.affordable) onbuy();
 	}
+
+	const nextEffect = $derived(scalerNextEffect(scaler.id, scaler.level));
 </script>
 
 <button
@@ -27,19 +29,24 @@
 	aria-disabled={!scaler.affordable}
 	aria-label="{scaler.name}, level {scaler.level}, {scaler.description} {scaler.open
 		? `next level costs ${formatValue(scaler.nextCost)} AP`
-		: 'locked'}"
+		: `locked, next level costs ${formatValue(scaler.nextCost)} AP`}"
 >
 	<span class="top">
 		<span class="name">{scaler.name}</span>
 		<span class="level">lv {scaler.level}</span>
 	</span>
 	<span class="desc">{scaler.description}</span>
+	{#if nextEffect}<span class="next">{nextEffect}</span>{/if}
 	<span class="cost">
-		{#if scaler.open}
+		<span class="pill" class:preview={!scaler.open}>
 			{formatValue(scaler.nextCost, { narrow: true })} AP
-		{:else}
-			<Lock size={14} aria-hidden="true" />
-			<span class="note">{scalerOpenNote(scaler.opensWith)}</span>
+		</span>
+		{#if !scaler.open}
+			<span class="why">
+				<Lock size={14} aria-hidden="true" /><span class="note">
+					{scalerOpenNote(scaler.opensWith)}
+				</span>
+			</span>
 		{/if}
 	</span>
 </button>
@@ -92,21 +99,47 @@
 		font-size: 0.75rem;
 	}
 
+	.next {
+		font-size: 0.75rem;
+		opacity: 0.85;
+	}
+
 	.cost {
-		align-self: flex-start;
-		display: inline-flex;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.3rem 0.5rem;
+		margin-top: auto;
+		font-size: 0.8rem;
+	}
+
+	.pill {
 		padding: 0.1rem 0.5rem;
 		border-radius: 999px;
-		font-size: 0.8rem;
+		white-space: nowrap;
+	}
+
+	/* A locked scaler's price is a preview: outlined, beside its unlock condition */
+	.preview {
+		border: 1px solid currentColor;
+	}
+
+	.why {
+		display: inline-flex;
+		align-items: flex-start;
+		gap: 0.25rem;
+	}
+
+	.why :global(svg) {
+		flex: none;
+		margin-top: 0.1rem;
 	}
 
 	.affordable {
 		border-color: var(--green);
 	}
 
-	.affordable .cost {
+	.affordable .pill {
 		background-color: var(--green);
 		color: var(--alt-bg);
 	}
@@ -119,7 +152,7 @@
 	/* Dashed + lock glyph: the shape says locked, not just the fade (0003 rule 5) */
 	.closed {
 		border-style: dashed;
-		opacity: 0.5;
+		opacity: 0.75;
 		cursor: default;
 	}
 

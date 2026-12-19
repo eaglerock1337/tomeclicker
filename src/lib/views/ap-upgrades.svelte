@@ -5,7 +5,9 @@
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import ApCell from '#lib/components/ApCell.svelte';
 	import ScalerRow from '#lib/components/ScalerRow.svelte';
+	import { Ban, Check } from '@lucide/svelte';
 	import { formatValue } from '#lib/utils/format.ts';
+	import { choiceRows } from '#lib/utils/ap-display.ts';
 
 	interface Props {
 		game: Game;
@@ -30,6 +32,20 @@
 	const rows = $derived([...new Set(grid.map((c) => c.row))].sort((a, b) => a - b));
 	const cellAt = (column: string, row: number) =>
 		grid.find((c) => c.column === column && c.row === row);
+
+	// Which slots form the active/passive choice comes from the data, like the grid itself
+	const choice = choiceRows();
+	const inChoice = (column: string, row: number) =>
+		choice.columns.includes(column) && choice.rows.includes(row);
+	const plainRows = (column: string) => rows.filter((r) => !inChoice(column, r));
+	const choiceSlots = (column: string) => rows.filter((r) => inChoice(column, r));
+	// One tint per column, from theme tokens so every theme and mode follows (0021 §5)
+	const tints: Record<string, string> = {
+		supplies: 'var(--blue)',
+		training: 'var(--yellow)',
+		active: 'var(--red)',
+		passive: 'var(--green)'
+	};
 
 	let flashId = $state<string | null>(null);
 	let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -56,19 +72,43 @@
 
 		<!-- One group per column: two cells across under each heading on a phone, four groups
 		     side by side from 900px, where subgrid keeps each row level across the groups -->
+		{#snippet slot(column: string, row: number)}
+			{@const cell = cellAt(column, row)}
+			{#if cell}
+				<ApCell
+					{cell}
+					flash={flashId === cell.id}
+					retreatNamed={game.showRetreatStats()}
+					onbuy={() => buy(cell.id)}
+				/>
+			{:else}
+				<!-- A slot the design leaves empty: shown so the grid stays square -->
+				<div class="empty" aria-hidden="true"></div>
+			{/if}
+		{/snippet}
+
 		<div class="grid" role="group" aria-label="AP upgrade grid">
 			{#each columns as column (column)}
-				<section class="group" aria-label={column}>
+				<section class="group" aria-label={column} style:--tint={tints[column] ?? 'var(--text)'}>
 					<div class="col-head">{column}</div>
-					{#each rows as row (row)}
-						{@const cell = cellAt(column, row)}
-						{#if cell}
-							<ApCell {cell} flash={flashId === cell.id} onbuy={() => buy(cell.id)} />
-						{:else}
-							<!-- A slot the design leaves empty: shown so the grid stays square -->
-							<div class="empty" aria-hidden="true"></div>
-						{/if}
+					{#each plainRows(column) as row (row)}
+						{@render slot(column, row)}
 					{/each}
+					{#if choiceSlots(column).length}
+						<div class="choice" class:chosen={side === column} class:out={side && side !== column}>
+							<div class="choice-label">
+								<span>choose one</span>
+								{#if side === column}
+									<span class="mark"><Check size={14} aria-hidden="true" /> chosen</span>
+								{:else if side}
+									<span class="mark"><Ban size={14} aria-hidden="true" /> excluded</span>
+								{/if}
+							</div>
+							{#each choiceSlots(column) as row (row)}
+								{@render slot(column, row)}
+							{/each}
+						</div>
+					{/if}
 				</section>
 			{/each}
 		</div>
@@ -120,6 +160,44 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.4rem;
+		padding: 0.4rem;
+		border-radius: 10px;
+		background-color: color-mix(in srgb, var(--tint) 14%, var(--bg));
+	}
+
+	/* Rows 3-4 of active and passive: a deeper tint inside lines, so the choice reads as a
+	   unit. The label carries the state in words and icons, never colour alone */
+	.choice {
+		position: relative;
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.4rem;
+		padding: 0.4rem;
+		margin: 0 -0.2rem;
+		border-block: 2px solid color-mix(in srgb, var(--tint) 75%, var(--text));
+		border-radius: 6px;
+		background-color: color-mix(in srgb, var(--tint) 28%, var(--bg));
+	}
+
+	.choice.out {
+		border-style: dashed;
+	}
+
+	.choice-label {
+		grid-column: 1 / -1;
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+	}
+
+	.mark {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
 	}
 
 	.col-head {
@@ -151,10 +229,23 @@
 		margin-bottom: 0.5rem;
 	}
 
+	/* One card across on a phone, two from 600px, four from 1100px */
 	.scalers {
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.5rem;
+	}
+
+	@media (min-width: 600px) {
+		.scalers {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1100px) {
+		.scalers {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 
 	@media (min-width: 900px) {
@@ -170,6 +261,23 @@
 			grid-template-rows: subgrid;
 			grid-row: span 5;
 			gap: 0.6rem;
+		}
+
+		/* Rows 3-4 stay on the parent's rows so cells line up across groups; the label sits
+		   in the frame's top padding rather than taking a row of its own */
+		.choice {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: subgrid;
+			grid-row: span 2;
+			gap: 0.6rem;
+			padding-top: 1.5rem;
+		}
+
+		.choice-label {
+			position: absolute;
+			top: 0.3rem;
+			left: 0.5rem;
+			right: 0.5rem;
 		}
 
 		.col-head {

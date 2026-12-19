@@ -7,10 +7,12 @@
 	interface Props {
 		cell: ApCellView;
 		flash?: boolean;
+		/** Whether the retreat has been named yet (0021 §1) */
+		retreatNamed?: boolean;
 		onbuy: () => void;
 	}
 
-	let { cell, flash = false, onbuy }: Props = $props();
+	let { cell, flash = false, retreatNamed = false, onbuy }: Props = $props();
 
 	// AD-style: the face says everything, and a click buys when it can
 	function tap() {
@@ -26,7 +28,7 @@
 					: 'unaffordable'
 				: cell.status
 	);
-	const note = $derived(cellStatusNote(cell.status));
+	const note = $derived(cellStatusNote(cell.status, retreatNamed));
 </script>
 
 <button
@@ -37,9 +39,9 @@
 	aria-label="{cell.name}, level {cell.level} of {cell.maxLevel}, {cell.description} {cell.status ===
 	'maxed'
 		? 'maxed'
-		: cell.status === 'open'
-			? `next level costs ${formatValue(cell.nextCost ?? 0)} AP`
-			: cell.status}"
+		: cell.status === 'excluded'
+			? (note ?? 'excluded')
+			: `${cell.status === 'locked' ? 'locked, ' : ''}next level costs ${formatValue(cell.nextCost ?? 0)} AP`}"
 >
 	<span class="top">
 		<span class="name">{cell.name}</span>
@@ -48,8 +50,8 @@
 	<span class="desc">{cell.description}</span>
 	<span class="foot">
 		{#if cell.status === 'locked'}
-			<Lock size={14} aria-hidden="true" />
-			<span class="why">{note}</span>
+			<span class="pill preview">{formatValue(cell.nextCost ?? 0, { narrow: true })} AP</span>
+			<span class="why"><Lock size={14} aria-hidden="true" />{note}</span>
 		{:else if cell.status === 'excluded'}
 			<Ban size={14} aria-hidden="true" />
 			<span class="why">{note}</span>
@@ -114,6 +116,7 @@
 
 	.foot {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.3rem;
 		font-size: 0.65rem;
@@ -125,7 +128,15 @@
 	}
 
 	.why {
-		opacity: 0.85;
+		display: inline-flex;
+		align-items: flex-start;
+		gap: 0.25rem;
+		opacity: 0.9;
+	}
+
+	/* A locked cell's price is a preview, not an offer: outlined rather than filled */
+	.preview {
+		border: 1px solid currentColor;
 	}
 
 	.pill {
@@ -163,7 +174,7 @@
 	.locked,
 	.excluded {
 		border-style: dashed;
-		opacity: 0.55;
+		opacity: 0.75;
 		cursor: default;
 	}
 
