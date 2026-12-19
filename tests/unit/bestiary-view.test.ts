@@ -98,15 +98,17 @@ describe('Bestiary view', () => {
 		expect((getByLabelText('previous entry') as HTMLButtonElement).disabled).toBe(true);
 	});
 
-	it('points a blocked story at the earliest missing enemy, without naming it', async () => {
+	it('shows a blocked story only as a disabled button, without naming the missing enemy', async () => {
 		const game = bestiaryGame();
 		const { container, getByLabelText } = render(PageHarness, { props: { page: Bestiary, game } });
 		await fireEvent.click(getByLabelText('next entry'));
 		await fireEvent.click(getByLabelText('next entry')); // the boss: #003 to #005 have no kills
 		expect(container.querySelector('.number')!.textContent).toBe('#006');
-		expect(container.querySelector('.story-btn')).toBeNull();
-		const text = container.querySelector('.locked-story')!.textContent!;
-		expect(text).toContain('#003');
+		const locked = container.querySelector<HTMLButtonElement>('.story-btn')!;
+		expect(locked.disabled).toBe(true);
+		expect(locked.textContent!.trim()).not.toBe('');
+		// The first missing number is named, never its name
+		expect(locked.title).toContain('#003');
 		const missing = game.adventure.getBestiary().find((e) => e.number === 3)!;
 		const real = world.zones[0].enemies['enemy-3'].name;
 		expect(missing.name).toBe('');
@@ -230,7 +232,7 @@ describe('Bestiary story pane (wide screens)', () => {
 		expect(game.adventure.getUnreadBestiaryCount()).toBe(0);
 	});
 
-	it('never renders blocked prose, and points at the earliest missing enemy', async () => {
+	it('never renders blocked prose: only a disabled button naming the first missing number', async () => {
 		const open = new GameBuilder().withLevel(5).build();
 		open.adventure.load({
 			...emptyAdventureState(),
@@ -251,7 +253,9 @@ describe('Bestiary story pane (wide screens)', () => {
 		expect(container.querySelector('.number')!.textContent).toBe('#006');
 		expect(container.textContent).not.toContain(bossProse.trim().slice(0, 40));
 		expect(pane(container).querySelector('.story')).toBeNull();
-		expect(pane(container).textContent).toContain('#003');
+		const locked = pane(container).querySelector<HTMLButtonElement>('.story-btn')!;
+		expect(locked.disabled).toBe(true);
+		expect(locked.title).toContain('#003');
 	});
 });
 
