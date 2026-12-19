@@ -31,8 +31,8 @@ export interface AdventureEstimate extends RunEstimate, RunTime {
 	perRun: RunRewards;
 	/**
 	 * Payout per hour of repeated runs: mean per run × runs per hour, the
-	 * long-run rate (total paid / total time). Ignores what happens after a
-	 * death (0006 §8a: a death stops the run, with no recover phase).
+	 * long-run rate (total paid / total time). A defeat's recovery is counted at
+	 * scaler level 0 (0021 §6); the defeat-recovery scaler isn't modelled.
 	 */
 	perHour: RunRewards;
 }

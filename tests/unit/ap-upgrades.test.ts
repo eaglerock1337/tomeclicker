@@ -300,7 +300,12 @@ describe('permanent scalers (draft §3)', () => {
 	});
 
 	it('an owned scaler never relocks, even on a save with its gate unmet', () => {
-		const { manager } = withAp(0, { 'supply-lines': 2, bounty: 1, 'disciplines-echo': 1 });
+		const { manager } = withAp(0, {
+			'supply-lines': 2,
+			bounty: 1,
+			'disciplines-echo': 1,
+			'defeat-recovery': 1
+		});
 		for (const s of manager.getApScalers()) expect(s.open).toBe(true);
 	});
 
@@ -313,11 +318,22 @@ describe('permanent scalers (draft §3)', () => {
 		expect(second.canBuyApUpgrade('bounty')).toBe(true);
 	});
 
+	it('defeat recovery opens on the first defeat and prices from its YAML', () => {
+		expect(config.scalers['defeat-recovery'].opens).toEqual({ defeats: 1 });
+		const none = withAp(1e6).manager;
+		expect(none.canBuyApUpgrade('defeat-recovery')).toBe(false);
+		const lost = harness({ state: { ap: 1e6, deaths: 1 } }).manager;
+		expect(lost.getApUpgradeCost('defeat-recovery')).toBe(scalerCost('defeat-recovery', 0));
+		expect(lost.buyApUpgrade('defeat-recovery')).toBe(true);
+		expect(lost.getApUpgradeCost('defeat-recovery')).toBe(scalerCost('defeat-recovery', 1));
+	});
+
 	it('first prices and growth match the 0021 §6 table', () => {
 		const table: Record<string, [number, number]> = {
 			'supply-lines': [100, 1.5],
 			'disciplines-echo': [125, 1.6],
-			bounty: [100, 1.6]
+			bounty: [100, 1.6],
+			'defeat-recovery': [25, 1.5]
 		};
 		for (const [id, [base, growth]] of Object.entries(table)) {
 			expect([config.scalers[id].baseCost, config.scalers[id].costGrowth]).toEqual([base, growth]);

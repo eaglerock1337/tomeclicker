@@ -2,8 +2,8 @@
  * Adventure run time (design 0006 §11, §14).
  *
  * Pure: a run's game-time length is a prepare phase, the fights themselves
- * (attack, attack speed and enemy HP set the round count) and, after a won
- * run only, a recover phase (a death goes straight back to idle, §14). Speed shortens both phases somewhat. Constants come from
+ * (attack, attack speed and enemy HP set the round count) and, after the
+ * fights a recover phase, longer after a defeat (0021 §6). Speed shortens both phases somewhat. Constants come from
  * adventure.yaml's `time:` block (all placeholders for the scaling pass).
  */
 
@@ -63,25 +63,42 @@ export function recoverSeconds(speeds: TravelSpeeds, time: TimeConstants, multip
 	return phaseSeconds(time.recover.baseSeconds, speeds, time, multiplier);
 }
 
+/**
+ * A lost run's recovery: R × (1 + extraShare × decay), R a normal return (0021 §6).
+ * `decay` is the defeat-recovery scaler's decay^level (1 at level 0). Quick march and
+ * long haul never apply to it.
+ */
+export function defeatRecoverSeconds(
+	speeds: TravelSpeeds,
+	time: TimeConstants,
+	multiplier = 1,
+	decay = 1
+): number {
+	return recoverSeconds(speeds, time, multiplier) * (1 + time.defeatRecover.extraShare * decay);
+}
+
 /** What a run's length depends on besides speed (no pause between fights, §14). */
 export interface RunShape {
 	/** Combat rounds over the whole run, the fatal fight included */
 	rounds: number;
-	/** A won run recovers; a death ends with its fatal fight */
+	/** Every run recovers after its last fight, a lost one for longer (0021 §6) */
 	won: boolean;
 }
 
-/** Seconds of game time for one run: prepare, the fights and, if won, recover. */
+/** Seconds of game time for one run: prepare, the fights, then recover (a lost run's is longer). */
 export function runSeconds(
 	run: RunShape,
 	speeds: TravelSpeeds,
 	time: TimeConstants,
-	phaseMultiplier = 1
+	phaseMultiplier = 1,
+	defeatDecay = 1
 ): number {
 	return (
 		prepareSeconds(speeds, time, phaseMultiplier) +
 		run.rounds * time.secondsPerRound +
-		(run.won ? recoverSeconds(speeds, time, phaseMultiplier) : 0)
+		(run.won
+			? recoverSeconds(speeds, time, phaseMultiplier)
+			: defeatRecoverSeconds(speeds, time, phaseMultiplier, defeatDecay))
 	);
 }
 
@@ -94,17 +111,26 @@ export interface RunTime {
 
 /**
  * Mean run time from a Monte Carlo estimate. Run time is linear in rounds and
- * in whether the run was won (only a win recovers), so the mean rounds and the
- * win rate give the exact mean.
+ * in whether the run was won (a win recovers for R, a loss for longer), so the
+ * mean rounds and the win rate give the exact mean.
  */
 export function runTimeFromEstimate(
 	estimate: Pick<RunEstimate, 'meanRounds' | 'winRate'>,
 	speeds: TravelSpeeds,
-	time: TimeConstants
+	time: TimeConstants,
+	defeatDecay = 1
 ): RunTime {
+	const lost = runSeconds(
+		{ rounds: estimate.meanRounds, won: false },
+		speeds,
+		time,
+		1,
+		defeatDecay
+	);
 	const meanSeconds =
-		runSeconds({ rounds: estimate.meanRounds, won: false }, speeds, time) +
-		estimate.winRate * recoverSeconds(speeds, time);
+		lost +
+		estimate.winRate *
+			(recoverSeconds(speeds, time) - defeatRecoverSeconds(speeds, time, 1, defeatDecay));
 	// A zero-length run (no phases, no rounds) would mean infinite runs per hour
 	return { meanSeconds, runsPerHour: meanSeconds > 0 ? SECONDS_PER_HOUR / meanSeconds : 0 };
 }

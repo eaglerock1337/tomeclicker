@@ -215,6 +215,9 @@ const AdventureSchema = z
 				// The two phases around a run's fights (0006 §14)
 				prepare: z.object({ baseSeconds: z.number().min(0) }).strict(),
 				recover: z.object({ baseSeconds: z.number().min(0) }).strict(),
+				// A lost run recovers for R × (1 + extraShare × decay^n), R being a normal return
+				// and n the defeat-recovery scaler's level (0021 §6)
+				defeatRecover: z.object({ extraShare: z.number().min(0) }).strict(),
 				// How speed shortens both: linearly from the base at a ratio of 1 down to
 				// base × minShare at maxSpeedRatio, where ratio = player speed / the
 				// area's mean enemy speed
@@ -372,7 +375,9 @@ const ApScalerSchema = z
 				shareCap: positive.max(1).optional(),
 				shareDecay: positive.lt(1).optional(),
 				/** AP × (1 + value × level) */
-				apAdd: positive.optional()
+				apAdd: positive.optional(),
+				/** Defeat recovery's extra time × value^level (0021 §6) */
+				defeatExtraDecay: positive.lt(1).optional()
 			})
 			.strict()
 			.refine((e) => Object.keys(e).length > 0, { message: 'a scaler needs an effect' })

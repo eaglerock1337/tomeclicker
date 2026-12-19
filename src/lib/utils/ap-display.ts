@@ -56,6 +56,10 @@ export function scalerNextEffect(id: string, level: number): string | null {
 		const share = e.shareCap * (1 - e.shareDecay ** next) * 100;
 		return `next level: a ${tidy(share, 1)}% share of discipline.`;
 	}
+	if (e.defeatExtraDecay !== undefined) {
+		// The extra recovery time that is left, as a share of the penalty at level 0
+		return `next level: ${tidy(e.defeatExtraDecay ** next * 100, 1)}% of the extra recovery time is left.`;
+	}
 	if (e.apAdd !== undefined) return `next level: +${tidy(e.apAdd * next * 100, 0)}% AP in total.`;
 	return null;
 }

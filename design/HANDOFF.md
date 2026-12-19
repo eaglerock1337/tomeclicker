@@ -194,9 +194,10 @@ can be cut from them.
    catalog story order with roaming bosses as side stories.
 4. **Slice 4, AP grid** (§5): column tints and locked price previews are done;
    gamey-boi's scaler prices and `opens` gates (4b) are done on
-   `claude/0021-s4b-scalers` (the defeat-recovery scaler arrives with slice 5).
-5. **Slice 5, recovery and the fourth scaler** (§6), with the sim check.
-   Then revisit Journal width and the Bestiary font on preview.
+   `claude/0021-s4b-scalers`.
+5. **Slice 5, recovery and the fourth scaler** (§6): done on the same branch,
+   no save change (see 0021 "Slice 5 as built"). Still to do: preview playtest, then
+   revisit Journal width and the Bestiary font on preview.
 6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
    and their sizes, what the armor set bonus boosts, then teach the sim gear. Then
    gear v1 for zone 1 (0017), which also unlocks zone 2 (`rules.openZones` in

@@ -331,6 +331,19 @@ instant end before light pack.
    and no retry after defeat. Measure time to first win, first scaler,
    auto-retry and area 5 with both AP paths before Gear.
 
+**Slice 5 as built (2026-12-19).** A lost run keeps its fights' timeline and
+ends one defeat recovery after its last fight, `R × (1 + extraShare ×
+decay^n)`, read live from the AP level. The defeat counts when the fatal
+fight ends. Stop does nothing during recovery, as in a won run's return. The
+Game refuses to start an area or a Library action until the slot is released.
+Quick march and long haul skip it. Nothing new is saved: seed, elapsed
+seconds and the AP map replay it, and a reload never recounts the defeat. A
+scaler level bought mid-recovery shortens what is left at once. A run saved
+mid-fight under the old rule now recovers instead of ending, which is the
+only visible difference for an old save. The sim models recovery through
+`runSeconds` at level 0: zone 1 area 1 clears at 14.1 min and area 5 at
+258.4 min, against 11.4 and 253.5 min before (seed 1, `unlock`, no AP spending).
+
 **Save contract.** Prefer existing run seed, elapsed time, defeat counters,
 story IDs and AP level map. Derive recovery on replay and ensure old finished
 runs stay finished. If exact replay or once-only settlement needs new saved
