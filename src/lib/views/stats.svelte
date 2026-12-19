@@ -255,7 +255,9 @@
 
 	<!-- Upgrades Owned - Condensed -->
 	<div class="section-header">
-		upgrades owned ({Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)} total)
+		upgrades owned (<span class="count">
+			{Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)}
+		</span> total)
 	</div>
 	<div class="upgrades-section">
 		{#each Object.values(game.upgrades).filter((u) => u.currentLevel > 0) as upgrade (upgrade.id)}
@@ -272,6 +274,10 @@
 
 <style>
 	/* Section Headers */
+	.section-header .count {
+		font-family: var(--font-data);
+	}
+
 	.section-header {
 		color: var(--text);
 		font-family: Lato, sans-serif;

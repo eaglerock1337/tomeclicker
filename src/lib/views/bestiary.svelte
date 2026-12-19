@@ -152,9 +152,7 @@
 		display: flex;
 		flex-direction: column;
 		margin: 0 auto;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 	}
 
 	.bonus {
@@ -337,7 +335,7 @@
 
 	/* The operator's pick for the prose (2026-12-17), trying mono first */
 	.story {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		line-height: 1.6;
 	}
 </style>

@@ -118,7 +118,7 @@
 		border-bottom: 2px solid var(--text);
 		/* Headings in monospace for a reference-manual feel; the notes stay in
 		   Lato for easy reading (operator, 2026-12-13) */
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 1.25rem;
 		font-weight: 700;
 	}
@@ -139,7 +139,7 @@
 		padding: 0.75rem 1rem;
 		background-color: var(--alt-bg);
 		border: none;
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 1rem;
 		font-weight: 400;
 	}
@@ -161,7 +161,7 @@
 	}
 
 	.toggle {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 1.25rem;
 		font-weight: 700;
 		min-width: 2rem;

@@ -60,9 +60,7 @@
 		width: 100%;
 		background-color: var(--bg);
 		color: var(--text);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 300;
 		overflow-y: auto;
 		overflow-x: hidden;

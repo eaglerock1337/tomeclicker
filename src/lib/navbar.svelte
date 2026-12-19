@@ -496,9 +496,7 @@
 	.menu {
 		color: var(--text);
 		background-color: var(--bg);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		/* Gestures are handled in JS (elastic-scroll): no native horizontal panning */
 		overflow: hidden;
@@ -565,9 +563,7 @@
 		color: var(--text);
 		background-color: var(--alt-bg);
 		font-size: 1.2em;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		margin: 2px 2px 4px;
 		padding: 5px 10px;
@@ -587,9 +583,7 @@
 	.page-name {
 		color: var(--text);
 		background-color: var(--bg);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 300;
 		display: flex;
 		justify-content: center;
