@@ -31,9 +31,10 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import type { ZonesConfig } from '#lib/config/zones.ts';
+import type { StatBlock, ZonesConfig } from '#lib/config/zones.ts';
 import {
 	combatantFromStats,
+	damage,
 	expectedRun,
 	resolveRun,
 	type Combatant,
@@ -236,6 +237,25 @@ export interface ApScalerView {
 	affordable: boolean;
 }
 
+/** The 10-kill intel: resolved combat stats and expected damage against the current player. */
+export interface BestiaryStats {
+	maxHp: number;
+	attack: number;
+	defense: number;
+	speed: number;
+	/** Expected damage per hit the player deals to it, from the combat resolver */
+	damageDealt: number;
+	/** Expected damage per hit it deals to the player; follows the player's current stats */
+	damageTaken: number;
+}
+
+/** What one kill of the enemy pays, the 100-kill sheet (stat EXP before the area's split). */
+export interface BestiarySheet {
+	statExp: number;
+	charExp: number;
+	ap: number;
+}
+
 /** A bestiary record's rank, which sets its tier thresholds (0007 §3). */
 export type BestiaryRank = 'regular' | 'elite' | 'boss' | 'roamingBoss';
 
@@ -249,10 +269,25 @@ export interface BestiaryEntry {
 	zoneName: string;
 	/** `enemy-2`, `boss`, `roaming-boss` */
 	id: string;
-	/** The real name: a view shows it only once met (the bestiary hides unmet enemies) */
+	/** The real name; empty until the enemy has a kill (0021 §4: undiscovered entries are hidden) */
 	name: string;
 	rank: BestiaryRank;
 	met: boolean;
+	/** At least `bestiaryIntel.discover` lifetime kills: only then may a view list it at all */
+	discovered: boolean;
+	/** Intel reached by lifetime kills: 0 hidden, 1 name, 2 stats, 3 full sheet (0021 §4) */
+	intel: 0 | 1 | 2 | 3;
+	/** Combat stats and expected damage per hit, from `intel` 2; null before */
+	stats: BestiaryStats | null;
+	/** The reward half of the data sheet, from `intel` 3; null before */
+	sheet: BestiarySheet | null;
+	/** Its story may be read: it has a kill and the story order is met (0021 §4) */
+	storyAvailable: boolean;
+	/**
+	 * For a discovered entry whose story is blocked: the number of the earliest
+	 * main-sequence enemy still unkilled ("defeat enemy #001 to continue"), never its name.
+	 */
+	storyBlockedBy: number | null;
 	/** Its first defeat has been brought home safe: the story and bonus count */
 	unlocked: boolean;
 	read: boolean;
@@ -262,7 +297,7 @@ export interface BestiaryEntry {
 	thresholds: readonly number[];
 	/** Defeats for the next tier, or null once every tier is reached */
 	nextThreshold: number | null;
-	/** The prose once unlocked, else null */
+	/** The prose while the story is available, else null: blocked prose never leaves the manager */
 	story: string | null;
 	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
 	bonus: number;
@@ -437,6 +472,8 @@ export class AdventureManager {
 		name: string;
 		rank: BestiaryRank;
 		story: string;
+		combat: StatBlock;
+		rewards: BestiarySheet;
 	}[];
 
 	constructor(
@@ -453,16 +490,40 @@ export class AdventureManager {
 					id,
 					name: e.name,
 					story: e.story,
-					rank: 'regular' as BestiaryRank
+					rank: 'regular' as BestiaryRank,
+					source: e
 				})),
-				{ id: 'boss', name: zone.boss.name, story: zone.boss.story, rank: 'boss' as BestiaryRank },
+				{
+					id: 'boss',
+					name: zone.boss.name,
+					story: zone.boss.story,
+					rank: 'boss' as BestiaryRank,
+					source: zone.boss
+				},
 				{
 					id: ROAMING_BOSS_ID,
 					name: zone.roamingBoss.name,
 					story: zone.roamingBoss.story,
-					rank: 'roamingBoss' as BestiaryRank
+					rank: 'roamingBoss' as BestiaryRank,
+					source: zone.roamingBoss
 				}
-			].map((r) => ({ ...r, key: enemyKey(zone.id, r.id), zoneId: zone.id, zoneName: zone.name }))
+			].map(({ source, ...r }) => ({
+				...r,
+				key: enemyKey(zone.id, r.id),
+				zoneId: zone.id,
+				zoneName: zone.name,
+				combat: {
+					maxHp: source.maxHp,
+					attack: source.attack,
+					defense: source.defense,
+					speed: source.speed
+				},
+				rewards: {
+					statExp: source.rewards.statExp,
+					charExp: source.rewards.charExp,
+					ap: source.rewards.ap
+				}
+			}))
 		);
 	}
 
@@ -1398,34 +1459,85 @@ export class AdventureManager {
 	// Bestiary (design 0007, draft ap-upgrades-and-bestiary §6)
 	// -------------------------------------------------------------------------
 
-	/** Every record in bestiary number order; a view shows only the met ones (0007) */
+	/**
+	 * Every record in number order, undiscovered ones included (their name is
+	 * blank): story order needs the whole catalog (0021 §4). A view lists
+	 * `getDiscoveredBestiary()`. Intel and story availability derive from the
+	 * defeat map alone, so old saves need no migration.
+	 */
 	getBestiary(): BestiaryEntry[] {
 		const { perRecordBonus, tierShares, thresholds } = this.adventure.bestiary;
+		const at = this.adventure.bestiaryIntel;
+		const constants = this.adventure.combat;
+		const story = this.storyOrder();
+		const player = combatantFromStats(this.deps.getStats(), constants);
 		return this.records.map((record, i) => {
 			const defeats = this.state.defeats[record.key] ?? 0;
 			const saved = this.state.bestiary[record.key];
 			const unlocked = saved !== undefined;
 			const list = thresholds[record.rank];
 			const tier = unlocked ? list.filter((n) => defeats >= n).length : 0;
+			const intel =
+				defeats >= at.sheet ? 3 : defeats >= at.stats ? 2 : defeats >= at.discover ? 1 : 0;
+			const { available, blockedBy } = story[i];
 			return {
 				key: record.key,
 				number: i + 1,
 				zoneId: record.zoneId,
 				zoneName: record.zoneName,
 				id: record.id,
-				name: record.name,
+				name: intel > 0 ? record.name : '',
 				rank: record.rank,
 				met: this.met.has(record.key),
+				discovered: intel > 0,
+				intel,
+				stats:
+					intel >= 2
+						? {
+								...record.combat,
+								damageDealt: damage(player.attack, record.combat.defense, constants),
+								damageTaken: damage(record.combat.attack, player.defense, constants)
+							}
+						: null,
+				sheet: intel >= 3 ? { ...record.rewards } : null,
+				storyAvailable: available,
+				storyBlockedBy: intel > 0 && !available ? blockedBy : null,
 				unlocked,
 				read: saved?.read ?? false,
 				defeats,
 				tier,
 				thresholds: list,
 				nextThreshold: tier < list.length ? list[tier] : null,
-				story: unlocked ? record.story : null,
+				story: available ? record.story : null,
 				bonus: perRecordBonus * tierShares.slice(0, tier).reduce((a, b) => a + b, 0)
 			};
 		});
+	}
+
+	/** The entries a view may list: those with the discovery kills, in number order */
+	getDiscoveredBestiary(): BestiaryEntry[] {
+		return this.getBestiary().filter((e) => e.discovered);
+	}
+
+	/**
+	 * Story availability by catalog position (0021 §4). A main story opens with
+	 * its own kill and a kill of every earlier main enemy; reading is never
+	 * required. A roaming boss is a side story: it opens with its own kill and
+	 * the story unlock of the entry just before it, and no main story waits on
+	 * it. `blockedBy` is the earliest main number before this one with no kill.
+	 */
+	private storyOrder(): { available: boolean; blockedBy: number | null }[] {
+		const out: { available: boolean; blockedBy: number | null }[] = [];
+		let firstMissingMain: number | null = null;
+		this.records.forEach((record, i) => {
+			const killed = (this.state.defeats[record.key] ?? 0) >= this.adventure.bestiaryIntel.discover;
+			const roaming = record.rank === 'roamingBoss';
+			const available =
+				killed && firstMissingMain === null && (!roaming || (out[i - 1]?.available ?? false));
+			out.push({ available, blockedBy: firstMissingMain });
+			if (!roaming && !killed && firstMissingMain === null) firstMissingMain = i + 1;
+		});
+		return out;
 	}
 
 	/** Whether the Bestiary tab is open: its first record has unlocked */
@@ -1433,15 +1545,23 @@ export class AdventureManager {
 		return Object.keys(this.state.bestiary).length > 0;
 	}
 
-	/** Unlocked records not opened yet, for the unread badge */
+	/** Available stories not marked read, for the unread badge (0021 §4: blocked ones don't count) */
 	getUnreadBestiaryCount(): number {
-		return this.records.filter((r) => this.state.bestiary[r.key]?.read === false).length;
+		// Only stories the player can mark read count: read state lives on the
+		// saved record, which the safe return creates, so a story opened by a kill
+		// on a lost run waits for that return rather than sticking in the badge
+		return this.getBestiary().filter((e) => e.storyAvailable && e.unlocked && !e.read).length;
 	}
 
-	/** Marks an unlocked record as read; does nothing for a locked or unknown one */
+	/**
+	 * Marks an available story as read: the only thing that clears unread (0021
+	 * §4). Does nothing for a blocked or unknown one, or for a record the safe
+	 * return hasn't unlocked yet (read state lives on the saved record).
+	 */
 	markBestiaryRead(key: string): void {
 		const record = this.state.bestiary[key];
-		if (record) record.read = true;
+		const entry = this.getBestiary().find((e) => e.key === key);
+		if (record && entry?.storyAvailable) record.read = true;
 	}
 
 	/** Kills of an enemy, ever, deaths included (0007) */

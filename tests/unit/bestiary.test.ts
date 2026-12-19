@@ -120,7 +120,12 @@ describe('bestiary records (0007)', () => {
 		const dead = deathRunWithKills();
 		expect(dead.manager.getDefeats(RAT)).toBeGreaterThan(0);
 		expect(dead.manager.isBestiaryUnlocked()).toBe(false);
-		expect(entry(dead.manager, RAT)).toMatchObject({ unlocked: false, tier: 0, story: null });
+		// The bonus waits for the safe return; the story (kill-based, 0021 §4) does not
+		expect(entry(dead.manager, RAT)).toMatchObject({
+			unlocked: false,
+			tier: 0,
+			storyAvailable: true
+		});
 
 		// A stopped run is a safe return too, even with no kills of its own
 		const after = harness({ state: dead.manager.serialize() });
@@ -149,18 +154,34 @@ describe('bestiary records (0007)', () => {
 	it('saves read state, for the unread badge', () => {
 		const { manager } = harness({
 			state: {
-				defeats: { [RAT]: 3, [BOSS]: 1 },
-				bestiary: { [RAT]: { read: false }, [BOSS]: { read: false } }
+				defeats: {
+					[RAT]: 3,
+					[enemyKey('zone-1', 'enemy-2')]: 1,
+					[enemyKey('zone-1', 'enemy-3')]: 1,
+					[enemyKey('zone-1', 'enemy-4')]: 1,
+					[enemyKey('zone-1', 'enemy-5')]: 1,
+					[BOSS]: 1
+				},
+				// #004 has a kill but no record yet (a lost run), so its story can't be marked read
+				bestiary: Object.fromEntries(
+					[
+						RAT,
+						enemyKey('zone-1', 'enemy-2'),
+						enemyKey('zone-1', 'enemy-3'),
+						enemyKey('zone-1', 'enemy-5'),
+						BOSS
+					].map((k) => [k, { read: false }])
+				)
 			}
 		});
-		expect(manager.getUnreadBestiaryCount()).toBe(2);
+		// Every story is open; only the five with a saved record count for the badge
+		expect(manager.getUnreadBestiaryCount()).toBe(5);
 		manager.markBestiaryRead(RAT);
-		manager.markBestiaryRead('zone-1/enemy-4'); // locked: nothing to mark
-		expect(manager.getUnreadBestiaryCount()).toBe(1);
-		expect(manager.serialize().bestiary).toEqual({
-			[RAT]: { read: true },
-			[BOSS]: { read: false }
-		});
+		manager.markBestiaryRead('zone-1/enemy-4'); // no record yet: nothing to mark
+		expect(manager.getUnreadBestiaryCount()).toBe(4);
+		expect(manager.serialize().bestiary[RAT]).toEqual({ read: true });
+		expect(manager.serialize().bestiary[BOSS]).toEqual({ read: false });
+		expect(manager.serialize().bestiary['zone-1/enemy-4']).toBeUndefined();
 	});
 });
 

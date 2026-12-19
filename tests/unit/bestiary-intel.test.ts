@@ -1,0 +1,265 @@
+import { describe, it, expect } from 'vitest';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	enemyKey,
+	type AdventureDeps
+} from '#lib/managers/adventure-manager.ts';
+import type { PhysicalStats } from '#lib/adventure/combat.ts';
+import { damage } from '#lib/adventure/combat.ts';
+import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
+import { loadZones } from '#lib/config/zones.ts';
+import { createSeededRng } from '#lib/utils/rng.ts';
+
+// Bestiary discovery, intel and story order (0021 §4), all derived from the defeat map
+const adventure = loadAdventure();
+const world = loadZones();
+
+const uniform = (n: number): PhysicalStats => ({
+	strength: n,
+	agility: n,
+	willpower: n,
+	endurance: n
+});
+
+/** Zone 1's catalog numbers: #001-#005 regulars, #006 boss, #007 roaming; zone 2 starts at #008 */
+const Z1 = (n: number) => enemyKey('zone-1', `enemy-${n}`);
+const KEY: Record<number, string> = {
+	1: Z1(1),
+	2: Z1(2),
+	3: Z1(3),
+	4: Z1(4),
+	5: Z1(5),
+	6: enemyKey('zone-1', 'boss'),
+	7: enemyKey('zone-1', 'roaming-boss'),
+	8: enemyKey('zone-2', 'enemy-1')
+};
+
+function harness(defeats: Record<string, number>, stats = { current: uniform(10) }) {
+	const deps: AdventureDeps = {
+		getStats: () => stats.current,
+		getCharacterExp: () => 1e12,
+		spendCharacterExp: () => {},
+		addCharacterExp: () => {},
+		addStatExp: () => {},
+		getCharExpMultiplier: () => 1,
+		getStatExpMultiplier: () => 1,
+		onStopped: () => {},
+		shouldRepeat: () => false,
+		rng: createSeededRng(3)
+	};
+	const manager = new AdventureManager(world, adventure, deps);
+	manager.load({ ...emptyAdventureState(), defeats });
+	return { manager, stats };
+}
+
+const at = (m: AdventureManager, n: number) => m.getBestiary().find((e) => e.number === n)!;
+const kills = (...numbers: number[]) =>
+	Object.fromEntries(numbers.map((n) => [KEY[n], 1])) as Record<string, number>;
+
+describe('intel thresholds (config)', () => {
+	it('loads 1, 10 and 100', () => {
+		expect(adventure.bestiaryIntel).toEqual({ discover: 1, stats: 10, sheet: 100 });
+	});
+
+	it('rejects thresholds that do not rise', () => {
+		expect(() =>
+			loadAdventureFromData({
+				...adventure,
+				bestiaryIntel: { discover: 10, stats: 10, sheet: 100 }
+			})
+		).toThrow(/invalid adventure configuration/);
+	});
+});
+
+describe('discovery and intel by lifetime kills', () => {
+	it('hides an enemy with no kills: no name, not in the listed entries', () => {
+		const { manager } = harness({ [KEY[1]]: 0 });
+		expect(at(manager, 1)).toMatchObject({ discovered: false, intel: 0, name: '', stats: null });
+		expect(manager.getDiscoveredBestiary()).toEqual([]);
+	});
+
+	it('reveals number and name at 1 kill, with no stats yet', () => {
+		const { manager } = harness({ [KEY[1]]: 1 });
+		const e = at(manager, 1);
+		expect(e).toMatchObject({ discovered: true, intel: 1, stats: null, sheet: null });
+		expect(e.name).toBe(world.zones[0].enemies['enemy-1'].name);
+		expect(manager.getDiscoveredBestiary().map((x) => x.number)).toEqual([1]);
+	});
+
+	it('adds resolved combat stats at 10 kills, not at 9', () => {
+		expect(at(harness({ [KEY[1]]: 9 }).manager, 1).stats).toBeNull();
+		const e = at(harness({ [KEY[1]]: 10 }).manager, 1);
+		const src = world.zones[0].enemies['enemy-1'];
+		expect(e.intel).toBe(2);
+		expect(e.stats).toMatchObject({
+			maxHp: src.maxHp,
+			attack: src.attack,
+			defense: src.defense,
+			speed: src.speed
+		});
+		expect(e.sheet).toBeNull();
+	});
+
+	it('adds the reward sheet at 100 kills, not at 99, keeping the stats', () => {
+		const before = at(harness({ [KEY[1]]: 99 }).manager, 1);
+		expect(before.intel).toBe(2);
+		expect(before.sheet).toBeNull();
+		const e = at(harness({ [KEY[1]]: 100 }).manager, 1);
+		expect(e.intel).toBe(3);
+		expect(e.stats).not.toBeNull();
+		expect(e.sheet).toEqual(world.zones[0].enemies['enemy-1'].rewards);
+	});
+
+	it('uses the same thresholds for a boss, independent of its bonus tiers', () => {
+		const { manager } = harness({ ...kills(1, 2, 3, 4, 5), [KEY[6]]: 10 });
+		expect(at(manager, 6).intel).toBe(2);
+		expect(at(manager, 6).thresholds).not.toContain(10);
+	});
+
+	it('counts kills from a lost run: derived from the defeat map, no record needed', () => {
+		const { manager } = harness({ [KEY[1]]: 10 });
+		expect(manager.serialize().bestiary).toEqual({});
+		expect(at(manager, 1)).toMatchObject({ unlocked: false, intel: 2 });
+	});
+
+	it('refreshes the expected damage when the player changes', () => {
+		const { manager, stats } = harness({ [KEY[1]]: 10 });
+		const first = at(manager, 1).stats!;
+		const src = world.zones[0].enemies['enemy-1'];
+		// The resolver's own numbers, in both directions
+		const weak = { attack: 10 * adventure.combat.stats.attackPerStrength };
+		expect(first.damageDealt).toBeCloseTo(damage(weak.attack, src.defense, adventure.combat));
+		stats.current = uniform(1000);
+		const after = at(manager, 1).stats!;
+		expect(after.damageDealt).toBeGreaterThan(first.damageDealt);
+		const strong = 1000 * adventure.combat.stats.defensePerWillpower;
+		expect(after.damageTaken).toBeCloseTo(damage(src.attack, strong, adventure.combat));
+		expect(after.damageTaken).toBeLessThanOrEqual(first.damageTaken);
+	});
+});
+
+describe('story order', () => {
+	it('blocks #004 killed before #001-#003 and points at #001 without the name', () => {
+		const { manager } = harness(kills(4));
+		const e = at(manager, 4);
+		expect(e).toMatchObject({
+			discovered: true,
+			storyAvailable: false,
+			storyBlockedBy: 1,
+			story: null
+		});
+		expect(manager.getUnreadBestiaryCount()).toBe(0);
+		// #001 is undiscovered: the API gives no name for it
+		expect(at(manager, 1).name).toBe('');
+	});
+
+	it('never exposes blocked prose anywhere in the API', () => {
+		const { manager } = harness(kills(4, 6));
+		const json = JSON.stringify(manager.getBestiary());
+		for (const n of [4, 6]) {
+			const prose =
+				Object.values(world.zones[0].enemies)[n - 1]?.story ?? world.zones[0].boss.story;
+			expect(json).not.toContain(prose.slice(0, 40));
+		}
+	});
+
+	it('opens #004 once #001-#003 fall, and several stories at once when a gap fills', () => {
+		const { manager } = harness(kills(2, 3, 4));
+		expect([2, 3, 4].map((n) => at(manager, n).storyAvailable)).toEqual([false, false, false]);
+		expect([2, 3, 4].map((n) => at(manager, n).storyBlockedBy)).toEqual([1, 1, 1]);
+		// Filling #001 opens all of them with no further kill
+		const filled = harness(kills(1, 2, 3, 4));
+		expect([1, 2, 3, 4].every((n) => at(filled.manager, n).storyAvailable)).toBe(true);
+		// The badge waits for the safe return that creates the records (read state lives there)
+		expect(filled.manager.getUnreadBestiaryCount()).toBe(0);
+	});
+
+	it('points at the earliest missing number when several are missing', () => {
+		const { manager } = harness(kills(1, 4, 6));
+		expect(at(manager, 4).storyBlockedBy).toBe(2);
+		expect(at(manager, 6).storyBlockedBy).toBe(2);
+		expect(at(manager, 1).storyAvailable).toBe(true);
+	});
+
+	it('counts only available, unread stories; only an explicit mark clears one', () => {
+		const state = {
+			...emptyAdventureState(),
+			defeats: kills(1, 2, 3, 4, 5),
+			// #003 has no record yet (a kill on a lost run): its story is open but
+			// can't be marked read, so it stays out of the badge until a safe return
+			bestiary: {
+				[KEY[1]]: { read: false },
+				[KEY[2]]: { read: false },
+				[KEY[4]]: { read: false }
+			}
+		};
+		const { manager } = harness({});
+		manager.load(state);
+		expect(at(manager, 3).storyAvailable).toBe(true);
+		expect(at(manager, 3).unlocked).toBe(false);
+		// #001, #002 and #004 count; #003 waits for its record
+		expect(manager.getUnreadBestiaryCount()).toBe(3);
+		// Reading the catalog changes nothing
+		manager.getBestiary();
+		manager.getDiscoveredBestiary();
+		expect(manager.getUnreadBestiaryCount()).toBe(3);
+		manager.markBestiaryRead(KEY[1]);
+		expect(at(manager, 1).read).toBe(true);
+		expect(manager.getUnreadBestiaryCount()).toBe(2);
+		// No record yet: nothing to mark
+		manager.markBestiaryRead(KEY[3]);
+		expect(manager.getUnreadBestiaryCount()).toBe(2);
+	});
+
+	it('cannot mark a blocked story read, even with its record', () => {
+		const { manager } = harness({});
+		manager.load({
+			...emptyAdventureState(),
+			defeats: kills(1, 3),
+			bestiary: { [KEY[1]]: { read: false }, [KEY[3]]: { read: false } }
+		});
+		expect(at(manager, 3).storyAvailable).toBe(false);
+		manager.markBestiaryRead(KEY[3]);
+		expect(at(manager, 3).read).toBe(false);
+		expect(manager.getUnreadBestiaryCount()).toBe(1);
+	});
+
+	it('derives everything from an old save: a defeat map and records, nothing new', () => {
+		const old = {
+			...emptyAdventureState(),
+			defeats: { ...kills(1, 2, 3, 6), [KEY[1]]: 12 },
+			bestiary: { [KEY[1]]: { read: true }, [KEY[6]]: { read: false } }
+		};
+		const { manager } = harness({});
+		manager.load(old);
+		expect(at(manager, 1)).toMatchObject({ intel: 2, storyAvailable: true, read: true });
+		// #006 has a record but #004 and #005 are unkilled: it locks, with no grandfathering
+		expect(at(manager, 6)).toMatchObject({ storyAvailable: false, storyBlockedBy: 4 });
+		expect(manager.serialize().bestiary).toEqual(old.bestiary);
+	});
+
+	it('opens #008 without #007, and #007 never blocks any main story', () => {
+		const main = kills(1, 2, 3, 4, 5, 6, 8);
+		expect(at(harness(main).manager, 8).storyAvailable).toBe(true);
+		// With the roaming boss killed too, the answer is the same
+		expect(at(harness({ ...main, ...kills(7) }).manager, 8).storyAvailable).toBe(true);
+		// A missing #007 is never named as the next required enemy
+		const blocked = harness(kills(1, 2, 3, 4, 5, 8)).manager;
+		expect(at(blocked, 8).storyBlockedBy).toBe(6);
+	});
+
+	it('needs #006 unlocked before #007, and counts an early #007 kill once it opens', () => {
+		const early = harness(kills(1, 2, 7)).manager;
+		expect(at(early, 7)).toMatchObject({
+			discovered: true,
+			storyAvailable: false,
+			storyBlockedBy: 3
+		});
+		const open = harness(kills(1, 2, 3, 4, 5, 6, 7)).manager;
+		expect(at(open, 7).storyAvailable).toBe(true);
+		// #006 itself unkilled: #007 stays blocked, pointing at the main number
+		const noBoss = harness(kills(1, 2, 3, 4, 5, 7)).manager;
+		expect(at(noBoss, 7)).toMatchObject({ storyAvailable: false, storyBlockedBy: 6 });
+	});
+});
