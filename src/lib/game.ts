@@ -134,8 +134,6 @@ export interface RunningActionSummary {
 	hp?: { current: number; max: number };
 	/** A run only, while fighting: the enemy's name (??? until met) and HP */
 	enemy?: { name: string; current: number; max: number } | null;
-	/** A run only: fights won so far */
-	won?: number;
 }
 
 export class Game {
@@ -1393,8 +1391,7 @@ export class Game {
 				shortDetail,
 				progress,
 				hp: { current: status.hp, max: status.maxHp },
-				enemy,
-				won: status.fightsBeaten
+				enemy
 			};
 		}
 		const action = Object.values(this.studyingActions).find((a) => a.isActive);

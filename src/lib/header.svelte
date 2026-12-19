@@ -101,7 +101,8 @@
 		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
 		<div class="running">
 			<!-- Phones get the fight at a glance (both HPs); wider screens add the area,
-			     the enemy's name and fights won (operator, 2026-12-19) -->
+			     and the enemy's name (operator, 2026-12-19); no fights-won count,
+			     since "fight n of m" already implies it -->
 			<span class="running-text">
 				{#if running.kind === 'adventure'}
 					<!-- Separators are CSS, owned by the segment that is hidden with them, so a
@@ -123,7 +124,6 @@
 							<span>{hpText(running.enemy)}</span>
 						</span>
 					{/if}
-					{#if running.won !== undefined}<span class="wide sep-before">won {running.won}</span>{/if}
 				{:else}
 					<span>{running.label}</span>
 				{/if}
