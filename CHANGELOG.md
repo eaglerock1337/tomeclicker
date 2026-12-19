@@ -1,3 +1,9 @@
+# [0.35.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.34.0...v0.35.0) (2026-12-19)
+
+### Features
+
+- **ap:** set scaler prices and open them earlier ([445a3bd](https://github.com/eaglerock1337/tomeclicker/commit/445a3bdf3f8c39d8720810f6d9dfda5e1098e1a5))
+
 # [0.34.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.33.0...v0.34.0) (2026-12-19)
 
 ### Features
