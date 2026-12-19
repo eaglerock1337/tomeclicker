@@ -1,3 +1,9 @@
+# [0.37.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.36.0...v0.37.0) (2026-12-19)
+
+### Features
+
+- **bestiary:** show a blocked story as a disabled button ([5ae63f2](https://github.com/eaglerock1337/tomeclicker/commit/5ae63f24478309e5030c6c7de55342666b4376cf))
+
 # [0.36.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.35.0...v0.36.0) (2026-12-19)
 
 ### Features
