@@ -211,19 +211,21 @@ Shipped:
 - **Slice 1** (0.23.0): page width tiers (`width` prop on `ViewLayout`, CSS
   variables in `app.css`) and one shared number formatter (`formatValue` /
   `formatRate` in `utils/format.ts`).
-- **Slice 2** (PR #84, merged, unreleased): the `--font-data` number font token (0020 §5).
+- **Slice 2** (PR #84): the `--font-data` number font token (0020 §5).
 - **Slice 3** (PR #86, with a story typo fix): the header's running-action
   line (0020 §2), responsive: phones show the fight step and both HPs, 768px+
-  adds the enemy name, 1024px+ the area and fights won.
+  adds the enemy name, 1024px+ the area. The 0.26.0 status setting controls visibility and drops the won count.
 
 Trials (operator, 2026-12-19; either may revert): the journal on the text width
 tier, and "max level" lowercase.
 
 Left:
 
-- [ ] Slice 4: Settings as grouped cards
-- [ ] Slice 5: the Adventure page's three logs (combat, journey, session)
-- [ ] Slice 6: Retreat as a locked teaser (waits on the operator's text)
+- [x] Slice 4: Settings as grouped cards (phase 2 stack)
+- [x] Slice 5: the Adventure page's three logs (combat, journey, session, phase 2 stack)
+- [x] Slice 6: Retreat at level 5 with a five-journey and 75-enemy teaser and later stat checklist (phase 2 stack)
+- [ ] Before Gear, replay phase 2 and process remaining UI and scaling feedback
+      with the operator, including the ten-level AP paths (0018).
 - [ ] Slice 7: Statistics links to the Gear breakdown (once Gear exists)
 
 ## Later

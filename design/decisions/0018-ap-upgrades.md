@@ -89,20 +89,20 @@ Settled with the operator (2026-12-16):
   re-run through the sim). Costs are per level; effects stack as the YAML header
   says.
 
-  | Column   | Row | Cell         | Costs (AP)                     | Effect a level                        |
-  | -------- | --- | ------------ | ------------------------------ | ------------------------------------- |
-  | supplies | 1   | light pack   | 15, 30, 60, 120, 240           | prepare and recover ×0.95 (×0.77 max) |
-  | supplies | 2   | packed lunch | 25, 50, 100                    | entry ×0.9                            |
-  | supplies | 3   | auto-retry   | 600                            | unlocks auto-retry                    |
-  | supplies | 4   | shortcuts    | 500, 1,500                     | −2 wins to open the next area         |
-  | training | 1   | hard lessons | 25, 50, 100, 200               | +25% adventure stat EXP (×2 max)      |
-  | training | 2   | well rounded | 100, 200                       | favoured share −10%                   |
-  | training | 3   | seasoned     | 600                            | adventure stat EXP ×1.5               |
-  | training | 4   | (empty)      |                                |                                       |
-  | active   | 1–4 | as the draft | 30/60/120, 100/200, 600, 1,000 | unchanged effects                     |
-  | passive  | 1   | quiet study  | 30, 60, 120                    | +25% research EXP                     |
-  | passive  | 2   | haggling     | 100, 200                       | 25% chance to refund half the entry   |
-  | passive  | 3–4 | as the draft | 600, 1,000                     | unchanged effects                     |
+  | Column   | Row | Cell         | Costs (AP)              | Effect a level                        |
+  | -------- | --- | ------------ | ----------------------- | ------------------------------------- |
+  | supplies | 1   | light pack   | 15, 30, 60, 120, 240    | prepare and recover ×0.95 (×0.77 max) |
+  | supplies | 2   | packed lunch | 25, 50, 100             | entry ×0.9                            |
+  | supplies | 3   | auto-retry   | 600                     | unlocks auto-retry                    |
+  | supplies | 4   | shortcuts    | 500, 1,500              | −2 wins to open the next area         |
+  | training | 1   | hard lessons | 25, 50, 100, 200        | +25% adventure stat EXP (×2 max)      |
+  | training | 2   | well rounded | 100, 200                | favoured share −10%                   |
+  | training | 3   | seasoned     | 600                     | adventure stat EXP ×1.5               |
+  | training | 4   | (empty)      |                         |                                       |
+  | active   | 1–3 | as the draft | 30/60/120, 100/200, 600 | unchanged effects                     |
+  | passive  | 1   | quiet study  | 30, 60, 120             | +25% research EXP                     |
+  | passive  | 2   | haggling     | 100, 200                | 25% chance to refund half the entry   |
+  | passive  | 3   | as the draft | 600                     | unchanged effects                     |
 
   Scalers: supply lines 200 × 1.5^n, discipline's echo 300 × 1.6^n (decay
   0.85), bounty 500 × 1.6^n. Zone 1's kill stat EXP is ×1.5 (draft §3's
@@ -128,6 +128,18 @@ Still open: a zone-1 pacing table, once the sim can buy AP upgrades.
 - **Save**: purchases need a new field (`adventure.apUpgrades`, id → level), in
   format 2.5 with the bestiary's defeat counts (0007): an additive migration and
   an old-save test (hard rule 2). Unknown ids round-trip.
+
+### Row 4 pacing (operator, 2026-12-19)
+
+Both paths take ten levels. Trial prices per path are 30 to 210 AP in
+steps of 20 (1,200 total). Existing owners keep level one without a refund.
+
+- Quick march trims 0.1 seconds per level per Practice click from preparation
+  or recovery, bounded by the phase. At five clicks/s a 6 s phase takes
+  about 4 s at level one and 1 s at ten (duration / (1 + clicks/s × cut)).
+- Long haul removes 5% per level from recovery after an affordable auto-retry
+  win. A 6 s recovery takes 5.7 s at level one and 3 s at ten. The next
+  entry still costs EXP. Reserve full passive removal for higher prestige.
 
 ## Alternatives considered
 
