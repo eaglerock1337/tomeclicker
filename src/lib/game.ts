@@ -627,6 +627,7 @@ export class Game {
 			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted,
 			getAdventureDeaths: () => this.adventureManager.getDeaths(),
 			isBestiaryOpen: () => this.showBestiary(),
+			isRetreatRevealed: () => this.showRetreatStats(),
 			isApUnlocked: () => this.showApUpgrades()
 		};
 	}
