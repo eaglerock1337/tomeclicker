@@ -180,7 +180,7 @@
 	}
 
 	/* A card under ~180px (phones, and 16px-root desktop columns at ~171px) can't fit a long
-	   name, "Lv 8/10" and a "216.9B EXP" pill side by side: the cost gets its own row and the
+	   name, "Lv 8/10" and a "216.900 B EXP" pill side by side: the cost gets its own row and the
 	   name may hyphenate ("Compre-hension"), so nothing spills past the border. */
 	@container (max-width: 178px) {
 		.upgrade-btn {

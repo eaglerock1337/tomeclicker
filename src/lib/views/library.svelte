@@ -1,9 +1,12 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatNumber, formatDuration, formatCompact, statExpLabel } from '#lib/utils/format.ts';
+	import { formatValue, EXACT_COUNT, formatDuration, statExpLabel } from '#lib/utils/format.ts';
 	import { onDestroy } from 'svelte';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+
+	// Cost and reward share a row in halves: always the short suffix there
+	const HALF_ROW = { narrow: true };
 	import type { TrainingPauseReason } from '#lib/managers/idle-action-manager.ts';
 
 	interface Props {
@@ -69,7 +72,7 @@
 	const statExpGain = $derived(game.getStatExpGainPerStudying());
 </script>
 
-<ViewLayout title="library" maxWidth="66.67rem">
+<ViewLayout title="library" width="dashboard">
 	{#if adventuring}
 		<p class="away-hint">you're out adventuring. the library waits until you're home.</p>
 	{/if}
@@ -172,7 +175,10 @@
 							></div>
 						</div>
 						<div class="stat-exp-text">
-							{formatNumber(currentStatExp)} / {formatNumber(requiredStatExp)}
+							{formatValue(currentStatExp, EXACT_COUNT)} / {formatValue(
+								requiredStatExp,
+								EXACT_COUNT
+							)}
 							{statExpLabel(action.trainsStat, game.isStatLocked(action.trainsStat))}
 						</div>
 					</div>
@@ -191,7 +197,7 @@
 							<span class="detail-label">cost:</span>
 							{#if cost > 0}
 								<span class="detail-value cost-value" class:cannot-afford={!canAfford}>
-									{formatCompact(cost, 1)} EXP
+									{formatValue(cost, HALF_ROW)} EXP
 								</span>
 							{:else}
 								<span class="detail-value">free</span>
@@ -211,11 +217,11 @@
 							<span class="detail-label">reward:</span>
 							{#if action.id === 'study-research'}
 								<span class="detail-value reward-value">
-									+{formatCompact(game.getRuminateReward(), 1)} EXP
+									+{formatValue(game.getRuminateReward(), HALF_ROW)} EXP
 								</span>
 							{:else if action.trainsStat && !game.isStatLocked(action.trainsStat)}
 								<span class="detail-value reward-value">
-									+{formatCompact(statExpGain, 1)}
+									+{formatValue(statExpGain, HALF_ROW)}
 									{statExpLabel(action.trainsStat)}
 								</span>
 							{:else if action.trainsStat}

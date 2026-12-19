@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Lock } from '@lucide/svelte';
 	import type { ApScalerView } from '#lib/managers/adventure-manager.ts';
-	import { formatCompact } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 	import { scalerOpenNote } from '#lib/utils/ap-display.ts';
 
 	interface Props {
@@ -26,7 +26,7 @@
 	onclick={tap}
 	aria-disabled={!scaler.affordable}
 	aria-label="{scaler.name}, level {scaler.level}, {scaler.description} {scaler.open
-		? `next level costs ${formatCompact(scaler.nextCost, 1)} AP`
+		? `next level costs ${formatValue(scaler.nextCost)} AP`
 		: 'locked'}"
 >
 	<span class="top">
@@ -36,7 +36,7 @@
 	<span class="desc">{scaler.description}</span>
 	<span class="cost">
 		{#if scaler.open}
-			{formatCompact(scaler.nextCost, 1)} AP
+			{formatValue(scaler.nextCost, { narrow: true })} AP
 		{:else}
 			<Lock size={14} aria-hidden="true" />
 			<span class="note">{scalerOpenNote(scaler.opensWith)}</span>

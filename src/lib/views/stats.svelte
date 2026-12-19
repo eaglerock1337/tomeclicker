@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatNumber, formatCompact, statExpLabel } from '#lib/utils/format.ts';
+	import { formatValue, formatRate, EXACT_COUNT, statExpLabel } from '#lib/utils/format.ts';
 
 	interface Props {
 		game: Game;
@@ -96,7 +96,7 @@
 	);
 </script>
 
-<ViewLayout title="statistics" maxWidth="38.89rem">
+<ViewLayout title="statistics" width="medium">
 	<!-- Player Information - Compact single column -->
 	<div class="info-section">
 		<div class="info-row">
@@ -133,11 +133,11 @@
 		{/if}
 		<div class="info-row">
 			<span class="info-label">current EXP:</span>
-			<span class="info-value">{formatCompact(game.exp, 1)}</span>
+			<span class="info-value">{formatValue(game.exp)}</span>
 		</div>
 		<div class="info-row">
 			<span class="info-label">lifetime EXP:</span>
-			<span class="info-value">{formatCompact(game.lifetimeExp, 1)}</span>
+			<span class="info-value">{formatValue(game.lifetimeExp)}</span>
 		</div>
 	</div>
 
@@ -202,7 +202,7 @@
 								<span class="progress-text locked-text">unlock at level 3</span>
 							{:else if stat.isLocked}
 								<span class="progress-text locked-text">
-									train to unlock (0 / {formatNumber(stat.requiredExp)}
+									train to unlock (0 / {formatValue(stat.requiredExp, EXACT_COUNT)}
 									{statExpLabel(stat.id, true)})
 								</span>
 							{:else if stat.atCap}
@@ -211,10 +211,15 @@
 								</span>
 							{:else}
 								<span class="progress-text">
-									{formatNumber(stat.currentExp)} / {formatNumber(stat.requiredExp)}
+									{formatValue(stat.currentExp, EXACT_COUNT)} / {formatValue(
+										stat.requiredExp,
+										EXACT_COUNT
+									)}
 									{statExpLabel(stat.id)}
 								</span>
-								<span class="progress-cost">training: {formatNumber(stat.trainingCost)} EXP</span>
+								<span class="progress-cost">
+									training: {formatValue(stat.trainingCost, EXACT_COUNT)} EXP
+								</span>
 							{/if}
 						</div>
 					</div>
@@ -228,12 +233,12 @@
 	<div class="rates-section">
 		<div class="rate-row">
 			<span class="rate-label">click value:</span>
-			<span class="rate-value">{formatNumber(game.getClickValue())} EXP</span>
+			<span class="rate-value">{formatValue(game.getClickValue(), EXACT_COUNT)} EXP</span>
 		</div>
 		{#if game.idleExpRate > 0}
 			<div class="rate-row">
 				<span class="rate-label">idle EXP:</span>
-				<span class="rate-value">{formatNumber(game.idleExpRate)}/s</span>
+				<span class="rate-value">{formatRate(game.idleExpRate, 's', EXACT_COUNT)}</span>
 			</div>
 		{/if}
 		{#if game.level >= 3}

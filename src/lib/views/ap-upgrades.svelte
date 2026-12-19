@@ -5,7 +5,7 @@
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import ApCell from '#lib/components/ApCell.svelte';
 	import ScalerRow from '#lib/components/ScalerRow.svelte';
-	import { formatCompact } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 
 	interface Props {
 		game: Game;
@@ -42,10 +42,10 @@
 		flashTimer = setTimeout(() => (flashId = null), 450);
 	}
 
-	const fmt = (n: number) => formatCompact(n, 1);
+	const fmt = (n: number) => formatValue(n);
 </script>
 
-<ViewLayout title="AP upgrades" maxWidth="66.67rem" bottomFade>
+<ViewLayout title="AP upgrades" width="dashboard" bottomFade>
 	<div class="ap-layout">
 		<div class="balance" aria-live="polite">
 			<span>AP</span>
@@ -90,7 +90,6 @@
 
 <style>
 	.ap-layout {
-		max-width: 66.67rem;
 		margin: 0 auto;
 		font-family:
 			JetBrains Mono,

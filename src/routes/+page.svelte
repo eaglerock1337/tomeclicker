@@ -325,6 +325,8 @@
 		padding: 0;
 		height: 100%;
 		width: 100%;
+		/* Ticking numbers keep a fixed digit width in any font (0020 §6) */
+		font-variant-numeric: tabular-nums;
 		position: fixed;
 		/* Prevent any scrolling on html/body */
 		overflow: hidden;

@@ -4,7 +4,7 @@
 	import type { Config } from '#lib/config.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatCompact, formatCondensed, formatPercent } from '#lib/utils/format.ts';
+	import { formatValue, formatPercent } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
@@ -144,12 +144,12 @@
 		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
 	}
 
-	// formatCompact floors under 1000, so a floor-damage hit of 0.4 would read "0":
+	// formatValue floors under 1000, so a floor-damage hit of 0.4 would read "0":
 	// show one decimal under 10 (damage and HP can be fractional)
 	function fine(value: number): string {
 		return value < 10 && !Number.isInteger(value)
 			? (Math.floor(value * 10) / 10).toFixed(1)
-			: formatCompact(value, 0);
+			: formatValue(value);
 	}
 
 	// Travel bar fill, 0..1: 0 -> 1 while preparing, 1 -> 0 while recovering; null while fighting
@@ -201,7 +201,7 @@
 	}
 </script>
 
-<ViewLayout title="adventure" maxWidth="72rem">
+<ViewLayout title="adventure" width="dashboard">
 	{#if !isUnlocked}
 		<!-- Locked State -->
 		<div class="locked-content narrow">
@@ -336,7 +336,7 @@
 								</div>
 							{/if}
 							<p class="run-line potential">
-								this run: {formatCondensed(status.potentialAp, narrowScreen.value)} AP so far
+								this run: {formatValue(status.potentialAp, { narrow: narrowScreen.value })} AP so far
 							</p>
 							<p class="run-line">
 								fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
@@ -357,7 +357,7 @@
 										<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
 									</div>
 									<span class="bar-value">
-										{fine(status.hp)} / {formatCompact(status.maxHp, 0)}
+										{fine(status.hp)} / {formatValue(status.maxHp, { narrow: narrowScreen.value })}
 									</span>
 								</div>
 								<div class="duel-side">
@@ -379,7 +379,9 @@
 									</div>
 									<span class="bar-value">
 										{#if status.enemy}
-											{fine(status.enemyHp)} / {formatCompact(status.enemyMaxHp, 0)}
+											{fine(status.enemyHp)} / {formatValue(status.enemyMaxHp, {
+												narrow: narrowScreen.value
+											})}
 										{:else}
 											&nbsp;
 										{/if}
@@ -500,12 +502,12 @@
 											<p class="area-description">{area.description}</p>
 										{/if}
 										<p class="area-stats">
-											wins {game.adventure.getCompletions(area.key)} · cost {formatCondensed(
+											wins {game.adventure.getCompletions(area.key)} · cost {formatValue(
 												game.adventure.getEntryCost(area.key),
-												narrowScreen.value
-											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))} · ~{formatCondensed(
+												{ narrow: narrowScreen.value }
+											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))} · ~{formatValue(
 												game.adventure.getExpectedRunAp(area.key),
-												narrowScreen.value
+												{ narrow: narrowScreen.value }
 											)} AP a run
 										</p>
 										{#if hint}<p class="hint">{hint}</p>{/if}
