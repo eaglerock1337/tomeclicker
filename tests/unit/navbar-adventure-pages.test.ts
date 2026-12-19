@@ -90,8 +90,8 @@ describe('navbar: AP upgrades and bestiary', () => {
 
 	it('badges the bestiary with the unread count', () => {
 		const { container } = mount({
-			defeats: { 'zone-1/enemy-1': 2, 'zone-1/boss': 1 },
-			bestiary: { 'zone-1/enemy-1': { read: false }, 'zone-1/boss': { read: false } }
+			defeats: { 'zone-1/enemy-1': 2, 'zone-1/enemy-2': 1 },
+			bestiary: { 'zone-1/enemy-1': { read: false }, 'zone-1/enemy-2': { read: false } }
 		});
 		expect(bestiary(container)!.querySelector('.notification-badge')!.textContent).toBe('2');
 	});

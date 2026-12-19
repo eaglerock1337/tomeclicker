@@ -61,7 +61,8 @@ describe('adventure config (0006 §9a)', () => {
 					boss: [1, 5, 25],
 					roamingBoss: [1, 3, 10]
 				}
-			}
+			},
+			bestiaryIntel: { discover: 1, stats: 10, sheet: 100 }
 		});
 	});
 

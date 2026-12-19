@@ -261,6 +261,13 @@ const AdventureSchema = z
 						});
 					}
 				}
+			}),
+		// Bestiary intel milestones, in lifetime kills of one enemy (0021 §4)
+		bestiaryIntel: z
+			.object({ discover: positiveInt, stats: positiveInt, sheet: positiveInt })
+			.strict()
+			.refine((i) => i.discover < i.stats && i.stats < i.sheet, {
+				message: 'intel thresholds must rise: discover < stats < sheet'
 			})
 	})
 	.strict();
