@@ -423,7 +423,7 @@ describe('Config', () => {
 					autoRetry: false,
 					showOwned: false,
 					numberNotation: 'suffix',
-					statusLine: 'not-adventure',
+					statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -452,7 +452,7 @@ describe('Config', () => {
 						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
-						statusLine: 'not-adventure',
+						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -475,7 +475,7 @@ describe('Config', () => {
 						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
-						statusLine: 'not-adventure',
+						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -920,45 +920,68 @@ describe('Config', () => {
 		});
 	});
 
-	describe('statusLine', () => {
-		it('defaults to not-adventure', () => {
-			expect(new Config().statusLine).toBe('not-adventure');
+	describe('statusLineSwitches', () => {
+		it('defaults to show on, hide on active page on, show idle off', () => {
+			expect(new Config().statusLineSwitches).toEqual({
+				show: true,
+				hideOnActivePage: true,
+				showIdle: false
+			});
 		});
 
-		it('round-trips every value through localStorage', () => {
-			for (const value of ['everywhere', 'not-adventure', 'off'] as const) {
-				const config = new Config();
-				config.statusLine = value;
-				config.saveToLocalStorage();
+		it('round-trips through localStorage', () => {
+			const config = new Config();
+			config.statusLineSwitches = { show: false, hideOnActivePage: false, showIdle: true };
+			config.saveToLocalStorage();
+			const loaded = new Config();
+			expect(loaded.loadFromLocalStorage()).toBe(true);
+			expect(loaded.statusLineSwitches).toEqual({
+				show: false,
+				hideOnActivePage: false,
+				showIdle: true
+			});
+		});
+
+		it('ignores the old statusLine value, whatever it was', () => {
+			for (const old of ['everywhere', 'not-adventure', 'off']) {
+				localStorageMock['tomeclicker_config'] = JSON.stringify({ statusLine: old });
 				const loaded = new Config();
-				expect(loaded.loadFromLocalStorage()).toBe(true);
-				expect(loaded.statusLine).toBe(value);
+				loaded.loadFromLocalStorage();
+				expect(loaded.statusLineSwitches).toEqual({
+					show: true,
+					hideOnActivePage: true,
+					showIdle: false
+				});
 			}
 		});
 
-		it('falls back to the default for an invalid value', () => {
-			localStorageMock['tomeclicker_config'] = JSON.stringify({ statusLine: 'sometimes' });
-			const loaded = new Config();
-			loaded.loadFromLocalStorage();
-			expect(loaded.statusLine).toBe('not-adventure');
+		it('no longer writes the old key', () => {
+			new Config().saveToLocalStorage();
+			expect(localStorageMock['tomeclicker_config']).not.toContain('"statusLine"');
 		});
 
-		it('gives a config saved before the field existed the default', () => {
+		it('falls back per field for partial or mistyped switches', () => {
 			localStorageMock['tomeclicker_config'] = JSON.stringify({
-				theme: 'prussian-blue',
-				displayMode: 'dark',
-				numberNotation: 'suffix'
+				statusLineSwitches: { show: false, hideOnActivePage: 'yes', showIdle: true }
 			});
 			const loaded = new Config();
 			loaded.loadFromLocalStorage();
-			expect(loaded.statusLine).toBe('not-adventure');
+			expect(loaded.statusLineSwitches).toEqual({
+				show: false,
+				hideOnActivePage: true,
+				showIdle: true
+			});
 		});
 
-		it('resets to the default', () => {
+		it('resets to the defaults', () => {
 			const config = new Config();
-			config.statusLine = 'off';
+			config.statusLineSwitches = { show: false, hideOnActivePage: false, showIdle: true };
 			config.resetToDefaults();
-			expect(config.statusLine).toBe('not-adventure');
+			expect(config.statusLineSwitches).toEqual({
+				show: true,
+				hideOnActivePage: true,
+				showIdle: false
+			});
 		});
 	});
 

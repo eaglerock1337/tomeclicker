@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
-	import type { StatusLine } from '#lib/config.ts';
+	import { DEFAULT_STATUS_LINE_SWITCHES, type StatusLineSwitches } from '#lib/config.ts';
+	import { statusLineMode } from '#lib/utils/status-line.ts';
+	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 	import {
 		formatFine,
@@ -13,11 +15,11 @@
 
 	interface Props {
 		game: Game;
-		/** Setting: where the running-action line shows */
-		statusLine?: StatusLine;
+		/** Settings: when the running-action line shows */
+		switches?: StatusLineSwitches;
 	}
 
-	let { game, statusLine = 'not-adventure' }: Props = $props();
+	let { game, switches = DEFAULT_STATUS_LINE_SWITCHES }: Props = $props();
 
 	trackNarrowScreen();
 
@@ -62,16 +64,22 @@
 	});
 
 	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
-	const running = $derived(game.runningActionSummary());
+	const running = $derived(fromGame(game, (g) => g.runningActionSummary()));
 	// Fight progress spans the whole run; travel and Library bars fill per phase (game.ts)
 	const progressLabel = $derived(
 		running?.kind === 'adventure' && running.detail?.startsWith('fight')
 			? 'run progress'
 			: 'progress'
 	);
-	// The Adventure page's fight pane shows the same info, so 'not-adventure' hides the line there
-	const showStatusLine = $derived(
-		statusLine === 'everywhere' || (statusLine === 'not-adventure' && game.menu !== 'adventure')
+	// Which page is up decides too: the Library and the fight pane already show their own action
+	const lineMode = $derived(
+		fromGame(game, (g) =>
+			statusLineMode(switches, {
+				revealed: g.adventureRevealed(),
+				menu: g.menu,
+				running: running?.kind ?? null
+			})
+		)
 	);
 	const hpText = (v: { current: number; max: number }) =>
 		`${formatFine(v.current, { narrow: true })}/${formatFine(v.max, { narrow: true })}`;
@@ -113,7 +121,7 @@
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
 		</div>
 	</div>
-	{#if running && showStatusLine}
+	{#if running && lineMode === 'action'}
 		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
 		<div class="running">
 			<!-- Phones get the fight at a glance (both HPs); wider screens add the area,
@@ -151,6 +159,11 @@
 			<div class="running-track" aria-hidden="true">
 				<div class="running-fill" style="width: {running.progress * 100}%"></div>
 			</div>
+		</div>
+	{/if}
+	{#if lineMode === 'idle'}
+		<div class="running idle" data-testid="status-idle">
+			<span class="running-text">nothing running.</span>
 		</div>
 	{/if}
 	{#if game.lastSaveError}

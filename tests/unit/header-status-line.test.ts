@@ -3,37 +3,131 @@ import { render, cleanup } from '@testing-library/svelte';
 import Header from '#lib/header.svelte';
 import { createTestGame } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
-import type { StatusLine } from '#lib/config.ts';
+import { DEFAULT_STATUS_LINE_SWITCHES, type StatusLineSwitches } from '#lib/config.ts';
+import { tick } from '#lib/game-tick.svelte.ts';
+import { flushSync } from 'svelte';
 
 afterEach(() => cleanup());
 
-function lineShown(statusLine: StatusLine | undefined, menu: string): boolean {
+type Kind = 'study' | 'adventure' | null;
+type Game = ReturnType<typeof createTestGame>;
+
+const summaries = {
+	study: { kind: 'study', label: 'reading', detail: null, progress: 0.5 },
+	adventure: {
+		kind: 'adventure',
+		label: 'Somewhere',
+		detail: 'heading out',
+		progress: 0.5,
+		hp: { current: 10, max: 10 },
+		enemy: null
+	}
+} as const;
+
+function stubbedGame(menu: string, kind: Kind, revealed = true): Game {
 	const game = createTestGame();
 	game.menu = menu as typeof game.menu;
-	game.runningActionSummary = () => ({
-		kind: 'study',
-		label: 'reading',
-		detail: '',
-		progress: 0.5
-	});
-	const { container } = render(Header, { props: { game, statusLine } });
-	return container.querySelector('.running') !== null;
+	game.adventureRevealed = () => revealed;
+	game.runningActionSummary = () => (kind ? { ...summaries[kind] } : null);
+	return game;
 }
 
-describe('Header status line setting', () => {
-	it('defaults to hiding the line on the adventure page only', () => {
-		expect(lineShown(undefined, 'upgrades')).toBe(true);
-		expect(lineShown(undefined, 'adventure')).toBe(false);
+function lineOf(
+	kind: Kind,
+	menu: string,
+	switches?: Partial<StatusLineSwitches>,
+	revealed = true
+): 'action' | 'idle' | 'hidden' {
+	const game = stubbedGame(menu, kind, revealed);
+	const { container } = render(Header, {
+		props: { game, switches: { ...DEFAULT_STATUS_LINE_SWITCHES, ...switches } }
+	});
+	const found = container.querySelector('.running:not(.idle)')
+		? 'action'
+		: container.querySelector('.running.idle')
+			? 'idle'
+			: 'hidden';
+	cleanup();
+	return found;
+}
+
+describe('Header status line switches (0021 §3)', () => {
+	const pages = ['practice', 'upgrades', 'library', 'adventure', 'settings'];
+
+	it('visibility matrix with the defaults: hide on active page, no idle line', () => {
+		for (const menu of pages) {
+			// Research or training is shown everywhere but the Library
+			expect(lineOf('study', menu), `study on ${menu}`).toBe(
+				menu === 'library' ? 'hidden' : 'action'
+			);
+			// A run is shown everywhere but Adventure
+			expect(lineOf('adventure', menu), `run on ${menu}`).toBe(
+				menu === 'adventure' ? 'hidden' : 'action'
+			);
+			expect(lineOf(null, menu), `idle on ${menu}`).toBe('hidden');
+		}
 	});
 
-	it('everywhere shows it on adventure too', () => {
-		expect(lineShown('everywhere', 'adventure')).toBe(true);
-		expect(lineShown('everywhere', 'upgrades')).toBe(true);
+	it('shows research on Adventure and a run on the Library', () => {
+		expect(lineOf('study', 'adventure')).toBe('action');
+		expect(lineOf('adventure', 'library')).toBe('action');
 	});
 
-	it('off hides it on every page', () => {
-		expect(lineShown('off', 'upgrades')).toBe(false);
-		expect(lineShown('off', 'adventure')).toBe(false);
+	it('with hide on active page off, shows the action on every page', () => {
+		for (const menu of pages) {
+			expect(lineOf('study', menu, { hideOnActivePage: false })).toBe('action');
+			expect(lineOf('adventure', menu, { hideOnActivePage: false })).toBe('action');
+		}
+	});
+
+	it('with show off, hides everything including the idle line', () => {
+		for (const menu of pages) {
+			expect(lineOf('study', menu, { show: false })).toBe('hidden');
+			expect(lineOf('adventure', menu, { show: false })).toBe('hidden');
+			expect(lineOf(null, menu, { show: false, showIdle: true })).toBe('hidden');
+		}
+	});
+
+	it('shows the idle line only when show idle is on and nothing runs', () => {
+		for (const menu of pages) {
+			expect(lineOf(null, menu, { showIdle: true })).toBe('idle');
+			expect(lineOf('study', menu, { showIdle: true, hideOnActivePage: false })).toBe('action');
+		}
+	});
+
+	it('stays out of the way until Adventure is revealed, EXP header included', () => {
+		expect(lineOf('study', 'upgrades', {}, false)).toBe('hidden');
+		expect(lineOf(null, 'upgrades', { showIdle: true }, false)).toBe('hidden');
+		const { container } = render(Header, {
+			props: { game: stubbedGame('upgrades', 'study', false) }
+		});
+		expect(container.textContent).toContain('EXP:');
+	});
+
+	it('follows an action switch without navigating', async () => {
+		let kind: Kind = 'study';
+		const game = stubbedGame('library', null);
+		game.runningActionSummary = () => (kind ? { ...summaries[kind] } : null);
+		const { container } = render(Header, { props: { game } });
+		const shown = () => container.querySelector('.running') !== null;
+
+		expect(shown()).toBe(false); // research on the Library
+		kind = 'adventure';
+		tick.bump();
+		flushSync();
+		expect(shown()).toBe(true); // a run starts: the Library shows it
+		kind = 'study';
+		tick.bump();
+		flushSync();
+		expect(shown()).toBe(false); // back to research
+		game.menu = 'adventure';
+		tick.bump();
+		flushSync();
+		expect(shown()).toBe(true); // research is shown on Adventure
+		kind = 'adventure';
+		tick.bump();
+		flushSync();
+		expect(shown()).toBe(false); // a run is hidden on Adventure
 	});
 });
 
@@ -74,6 +168,7 @@ describe('Header fight line', () => {
 	it('labels the enemy on phones as enemy', () => {
 		const game = createTestGame();
 		game.menu = 'library' as typeof game.menu;
+		game.adventureRevealed = () => true;
 		game.runningActionSummary = () => ({
 			kind: 'adventure',
 			label: 'Somewhere',

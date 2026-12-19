@@ -4,6 +4,8 @@
 	import type { Config } from '#lib/config.ts';
 	import Requirements from '#lib/components/Requirements.svelte';
 	import Switch from '#lib/components/Switch.svelte';
+	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
+	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatValue, formatFine, formatPercent } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
@@ -106,6 +108,11 @@
 		config.autoRetry = value;
 		config = config; // Force Svelte reactivity (page persists it)
 		game.autoRetry = value;
+	}
+
+	function setStatusLine(next: Switches) {
+		config.statusLineSwitches = next;
+		config = config; // Force Svelte reactivity (root persists it, header and Settings follow)
 	}
 
 	function stopRun() {
@@ -453,6 +460,10 @@
 						<p class="hint">repeat the area after a won run.</p>
 					</div>
 				{/if}
+				<div class="status-line-setting">
+					<h3>status line</h3>
+					<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
+				</div>
 				{#each openZones as zone (zone.id)}
 					{@const expanded = isCategoryExpanded(collapsedZones, zone.id)}
 					<div class="zone-section">
@@ -763,6 +774,18 @@
 
 	.auto-retry {
 		padding: 0 0.25rem;
+	}
+
+	.status-line-setting {
+		padding: 0 0.25rem;
+		font-family: var(--font-data);
+	}
+
+	.status-line-setting h3 {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 400;
+		opacity: 0.85;
 	}
 
 	.zone-section {
