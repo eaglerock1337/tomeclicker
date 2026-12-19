@@ -245,6 +245,7 @@
 		config.autoRetry;
 		config.showOwned;
 		config.numberNotation;
+		config.statusLine;
 		/* eslint-enable @typescript-eslint/no-unused-expressions */
 		config.saveToLocalStorage();
 	}
@@ -275,7 +276,7 @@
 	<div class="game-layer" inert={tabState !== 'active'}>
 		{#if game}
 			{#if game.showHeader()}
-				<Header {game} />
+				<Header {game} statusLine={config.statusLine} />
 			{/if}
 			<main class="main-content">
 				<View bind:game bind:config />

@@ -86,6 +86,9 @@ Settled with the operator (2026-12-19).
   a fight, "progress" otherwise); the bar is `--blue` and as tall as the EXP
   bar, flush on top of it. Phones show the fight step as "5/12" so the line
   stays on one row at 375px.
+- **Setting** (operator, 2026-12-19): Settings has one 3-way control, "status
+  line: everywhere / not on adventure / off" (`Config.statusLine`), defaulting
+  to not on adventure, where the fight pane already shows the same.
 
 ### 3. Page widths: named tiers
 

@@ -33,3 +33,23 @@ describe('Settings theme picker', () => {
 		expect(onTheme).toHaveBeenLastCalledWith(config.getTheme());
 	});
 });
+
+describe('Settings status line', () => {
+	it('renders three buttons, defaulting to not on adventure, and a click reaches the parent', async () => {
+		const config = new Config();
+		const onTheme = vi.fn();
+		const { getByRole } = render(SettingsHarness, {
+			props: { game: createTestGame(), config, onTheme }
+		});
+		const everywhere = getByRole('button', { name: 'everywhere' });
+		const notAdventure = getByRole('button', { name: 'not on adventure' });
+		const off = getByRole('button', { name: 'off' });
+		expect(notAdventure.getAttribute('aria-pressed')).toBe('true');
+		expect(everywhere.getAttribute('aria-pressed')).toBe('false');
+
+		await fireEvent.click(off);
+		expect(config.statusLine).toBe('off');
+		expect(off.getAttribute('aria-pressed')).toBe('true');
+		expect(notAdventure.getAttribute('aria-pressed')).toBe('false');
+	});
+});
