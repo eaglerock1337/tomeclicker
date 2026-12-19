@@ -185,6 +185,7 @@ export class Game {
 		const totals = this.adventureManager.getSessionTotals();
 		return {
 			...totals,
+			ap: this.adventureManager.getSessionAp(),
 			runs: totals.won + totals.died + totals.stopped,
 			levels: this.sessionLevels,
 			statLevels: this.statsManager.sessionLevels,
