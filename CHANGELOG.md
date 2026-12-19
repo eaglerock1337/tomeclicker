@@ -1,3 +1,13 @@
+# [0.33.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.32.0...v0.33.0) (2026-12-19)
+
+### Bug Fixes
+
+- **notes:** unlock the max-level note when the retreat is named ([d16e108](https://github.com/eaglerock1337/tomeclicker/commit/d16e108c06491dab137ccb8dbea6cf5e068ec753))
+
+### Features
+
+- **ui:** tint the AP grid columns and preview locked prices ([0a4464c](https://github.com/eaglerock1337/tomeclicker/commit/0a4464cbdf22cbac869ddcd9810d96c70556127c))
+
 # [0.32.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.31.0...v0.32.0) (2026-12-19)
 
 ### Features
