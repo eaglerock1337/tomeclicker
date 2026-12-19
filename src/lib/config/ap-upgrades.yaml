@@ -113,11 +113,11 @@ cells:
     effect: { practiceInRunFactor: 1.5 }
   quick-march:
     name: quick march
-    description: each practice click while preparing or recovering halves what's left of it.
+    description: each practice click trims 0.1 seconds per level from preparation or recovery.
     column: active
     row: 4
-    costs: [1000]
-    effect: { clickedPhaseFactor: 0.5 }
+    costs: [30, 50, 70, 90, 110, 130, 150, 170, 190, 210]
+    effect: { clickedPhaseSeconds: 0.1 }
 
   quiet-study:
     name: quiet study
@@ -147,11 +147,11 @@ cells:
     effect: { researchFactor: 1.5 }
   long-haul:
     name: long haul
-    description: a won run that repeats skips its recover phase.
+    description: a win with auto-retry and enough EXP for the next entry shortens recovery by 5% per level.
     column: passive
     row: 4
-    costs: [1000]
-    effect: { skipRecoverOnRetry: true }
+    costs: [30, 50, 70, 90, 110, 130, 150, 170, 190, 210]
+    effect: { recoverCutAdd: 0.05 }
 
 # Permanent scalers (draft §3): no level cap; the (n+1)-th level costs
 # round(baseCost × costGrowth^n). Diminishing returns are in the effect.

@@ -293,7 +293,7 @@ describe('permanent scalers (draft §3)', () => {
 	});
 
 	it('bounty opens with the whole grid (one side chosen) and costs base × growth^n', () => {
-		const active = { 'elbow-grease': 3, 'steady-hand': 2, 'in-the-zone': 1, 'quick-march': 1 };
+		const active = { 'elbow-grease': 3, 'steady-hand': 2, 'in-the-zone': 1, 'quick-march': 10 };
 		const passive = { 'quiet-study': 2, haggling: 2 };
 		const { manager } = withAp(1e6, { ...columnA, ...columnB, ...active, ...passive });
 		expect(manager.isColumnComplete('passive')).toBe(false);
@@ -468,39 +468,50 @@ describe('cell effects (draft §2 table)', () => {
 		expect(refunds.size).toBe(2);
 	});
 
-	it('long haul skips the recover phase of a won run that repeats', () => {
+	it.each([1, 5, 10])('long haul shortens recovery once at level %i', (level) => {
 		const plain = harness({ repeat: true });
-		const haul = harness({ repeat: true, state: { apUpgrades: { 'long-haul': 1 } } });
-		const noRepeat = harness({ repeat: false, state: { apUpgrades: { 'long-haul': 1 } } });
+		const haul = harness({ repeat: true, state: { apUpgrades: { 'long-haul': level } } });
+		const noRepeat = harness({ repeat: false, state: { apUpgrades: { 'long-haul': level } } });
 		for (const { manager } of [plain, haul, noRepeat]) manager.start(A1);
 		const total = plain.manager.getRunEndSeconds()!;
-		const recover = adventure.time.recover.baseSeconds;
-		// Played to just after the fights: the long haul's run is already done
-		const fightsEnd = total - plain.manager.getRunStatus()!.elapsedSeconds;
-		haul.manager.advance(fightsEnd - recover / 4);
+		plain.manager.advance(total - 0.01);
+		const recover = plain.manager.getRunStatus()!.phaseSecondsTotal!;
+		const fightsEnd = total - recover;
+		haul.manager.advance(fightsEnd);
+		const remaining = recover * (1 - level * 0.05);
+		expect(haul.manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(remaining);
+		haul.manager.advance(remaining - 0.01);
+		expect(haul.manager.getCompletions(A1)).toBe(0);
+		haul.manager.advance(0.02);
 		expect(haul.manager.getCompletions(A1)).toBe(1);
-		noRepeat.manager.advance(fightsEnd - recover / 4);
+		const single = harness({ repeat: true, state: { apUpgrades: { 'long-haul': level } } });
+		single.manager.start(A1);
+		single.manager.advance(fightsEnd + remaining + 0.01);
+		expect(single.manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(0.01);
+		expect(single.paid.exp).toBe(haul.paid.exp);
+		noRepeat.manager.advance(total - 0.01);
 		expect(noRepeat.manager.getCompletions(A1)).toBe(0);
-		plain.manager.advance(fightsEnd - recover / 4);
 		expect(plain.manager.getCompletions(A1)).toBe(0);
 	});
 
 	it('long haul keeps the recover phase when the next entry is unaffordable', () => {
-		const state = { apUpgrades: { 'long-haul': 1 }, areaCompletions: { [A1]: 100 } };
+		const state = { apUpgrades: { 'long-haul': 10 }, areaCompletions: { [A1]: 100 } };
 		const probe = harness({ state }).manager;
 		const entry = probe.getEntryCost(A1);
 		// Exactly one entry: the run's pay can't cover the next, 100 wins in
 		const broke = harness({ repeat: true, exp: entry, state });
 		broke.manager.start(A1);
 		const total = broke.manager.getRunEndSeconds()!;
-		const recover = adventure.time.recover.baseSeconds;
+		probe.start(A1);
+		probe.advance(total - 0.01);
+		const recover = probe.getRunStatus()!.phaseSecondsTotal!;
 		broke.manager.advance(total - recover / 4);
 		expect(broke.manager.getCompletions(A1)).toBe(100);
 		broke.manager.advance(recover);
 		expect(broke.manager.getCompletions(A1)).toBe(101);
 		expect(broke.paid.stops).toEqual(['unaffordable']);
 
-		// With the next entry in hand it skips, and goes on
+		// With the next entry in hand it shortens recovery, and goes on
 		const flush = harness({ repeat: true, exp: entry * 3, state });
 		flush.manager.start(A1);
 		flush.manager.advance(total - recover / 4);
@@ -508,7 +519,21 @@ describe('cell effects (draft §2 table)', () => {
 		expect(flush.paid.stops).toEqual([]);
 	});
 
-	it('quick march: a click while preparing halves what is left of it, not mid-fight', () => {
+	it('max quick march trims one second and stops at the phase boundary', () => {
+		const { manager } = withAp(0, { 'quick-march': 10 });
+		manager.start(A1);
+		const prepare = manager.getRunStatus()!.phaseSecondsLeft!;
+		manager.hurryPhase();
+		expect(manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(prepare - 1);
+		manager.advance(prepare - 1.05);
+		manager.hurryPhase();
+		expect(manager.getRunStatus()!.elapsedSeconds).toBeCloseTo(prepare);
+		manager.advance(manager.getRunEndSeconds()! - prepare - 0.05);
+		expect(manager.hurryPhase()).toBe(true);
+		expect(manager.getCompletions(A1)).toBe(1);
+	});
+
+	it('quick march: a click while preparing trims a tenth of a second, not mid-fight', () => {
 		const none = harness();
 		none.manager.start(A1);
 		expect(none.manager.hurryPhase()).toBe(false);
@@ -517,9 +542,9 @@ describe('cell effects (draft §2 table)', () => {
 		manager.start(A1);
 		const total = manager.getRunStatus()!.phaseSecondsLeft!;
 		expect(manager.hurryPhase()).toBe(true);
-		expect(manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(total / 2, 9);
+		expect(manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(total - 0.1, 9);
 		expect(manager.hurryPhase()).toBe(true);
-		expect(manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(total / 4, 9);
+		expect(manager.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(total - 0.2, 9);
 		manager.advance(total);
 		expect(manager.getRunStatus()!.phase).toBe('fight');
 		expect(manager.hurryPhase()).toBe(false);
@@ -665,7 +690,7 @@ describe('Game: AP upgrades', () => {
 		game.startAdventure(A1);
 		const left = game.adventure.getRunStatus()!.phaseSecondsLeft!;
 		game.click();
-		expect(game.adventure.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(left / 2, 9);
+		expect(game.adventure.getRunStatus()!.phaseSecondsLeft).toBeCloseTo(left - 0.1, 9);
 	});
 
 	it('steady hand shortens the hold interval by a click a second a level', () => {
