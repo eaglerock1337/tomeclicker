@@ -52,6 +52,12 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(() => loadApUpgradesFromData(shared)).toThrow(/also names a cell/);
 	});
 
+	it('rejects a gate naming a cell that does not exist', () => {
+		const bad = structuredClone(config);
+		bad.scalers['bounty'].opens = { cell: 'no-such-cell' };
+		expect(() => loadApUpgradesFromData(bad)).toThrow(/unknown cell/);
+	});
+
 	it('rejects a cell or scaler with no effect, and half of the echo’s share', () => {
 		const empty = structuredClone(config);
 		empty.cells['seasoned'].effect = {};

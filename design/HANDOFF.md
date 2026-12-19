@@ -192,8 +192,9 @@ can be cut from them.
    disclosures, combat-log alignment, earned AP.
 3. **Slice 3, Bestiary** (§4): wide-screen story pane, 1/10/100 intel,
    catalog story order with roaming bosses as side stories.
-4. **Slice 4, AP grid** (§5): column tints and locked price previews first,
-   then gamey-boi's scaler prices and gates in `ap-upgrades.yaml`.
+4. **Slice 4, AP grid** (§5): column tints and locked price previews are done;
+   gamey-boi's scaler prices and `opens` gates (4b) are done on
+   `claude/0021-s4b-scalers` (the defeat-recovery scaler arrives with slice 5).
 5. **Slice 5, recovery and the fourth scaler** (§6), with the sim check.
    Then revisit Journal width and the Bestiary font on preview.
 6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier

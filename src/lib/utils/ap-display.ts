@@ -27,10 +27,15 @@ export function cellStatusNote(status: ApCellView['status'], retreatNamed = fals
 }
 
 /** The scaler's unlock condition, in a player's words */
-export function scalerOpenNote(opensWith: ApScalerView['opensWith']): string {
-	return opensWith === 'grid'
-		? 'locked: complete the whole grid first.'
-		: `locked: complete the ${opensWith} column first.`;
+export function scalerOpenNote(opens: ApScalerView['opens']): string {
+	if ('cell' in opens)
+		return `locked: buy ${apConfig.cells[opens.cell]?.name ?? opens.cell} first.`;
+	if ('anyColumn' in opens) {
+		return `locked: buy a level in any ${opens.anyColumn.join(' or ')} cell first.`;
+	}
+	return opens.defeats === 1
+		? 'locked: lose a fight first.'
+		: `locked: lose ${opens.defeats} fights first.`;
 }
 
 /** Rounds away float fuzz for display: 1.1 rather than 1.1000000000000001 */
