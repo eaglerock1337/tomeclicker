@@ -46,6 +46,7 @@ describe('adventure config (0006 §9a)', () => {
 			time: {
 				prepare: { baseSeconds: 30 },
 				recover: { baseSeconds: 30 },
+				defeatRecover: { extraShare: 1 },
 				phaseSpeed: { maxSpeedRatio: 3, minShare: 0.5 },
 				secondsPerRound: 2.5,
 				maxTickSeconds: 90
@@ -61,7 +62,8 @@ describe('adventure config (0006 §9a)', () => {
 					boss: [1, 5, 25],
 					roamingBoss: [1, 3, 10]
 				}
-			}
+			},
+			bestiaryIntel: { discover: 1, stats: 10, sheet: 100 }
 		});
 	});
 

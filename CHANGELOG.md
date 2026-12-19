@@ -1,3 +1,31 @@
+# [0.36.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.35.0...v0.36.0) (2026-12-19)
+
+### Features
+
+- **adventure:** recover for longer after a defeat ([8c66980](https://github.com/eaglerock1337/tomeclicker/commit/8c66980b3265f5803cd5141b56b0295723ff3a7f))
+
+# [0.35.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.34.0...v0.35.0) (2026-12-19)
+
+### Features
+
+- **ap:** set scaler prices and open them earlier ([445a3bd](https://github.com/eaglerock1337/tomeclicker/commit/445a3bdf3f8c39d8720810f6d9dfda5e1098e1a5))
+
+# [0.34.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.33.0...v0.34.0) (2026-12-19)
+
+### Features
+
+- **bestiary:** add kill-based intel, ordered stories and a story pane ([c85d00e](https://github.com/eaglerock1337/tomeclicker/commit/c85d00e031fd07d953311706077c9aebf132d895))
+
+# [0.33.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.32.0...v0.33.0) (2026-12-19)
+
+### Bug Fixes
+
+- **notes:** unlock the max-level note when the retreat is named ([d16e108](https://github.com/eaglerock1337/tomeclicker/commit/d16e108c06491dab137ccb8dbea6cf5e068ec753))
+
+### Features
+
+- **ui:** tint the AP grid columns and preview locked prices ([0a4464c](https://github.com/eaglerock1337/tomeclicker/commit/0a4464cbdf22cbac869ddcd9810d96c70556127c))
+
 # [0.32.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.31.0...v0.32.0) (2026-12-19)
 
 ### Features

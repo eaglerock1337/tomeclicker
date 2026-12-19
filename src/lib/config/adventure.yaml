@@ -59,8 +59,8 @@ estimate:
 # PLACEHOLDER: every number in this block is a proposal for the scaling pass
 # (0006 §14: the two phases at about 30 s each).
 #
-# run seconds = prepare + rounds × secondsPerRound + recover, where a death has
-# no recover (it returns to idle at once); no pause between fights
+# run seconds = prepare + rounds × secondsPerRound + recover, where a defeat
+# recovers for longer (time.defeatRecover, 0021 §6); no pause between fights
 # phase       = baseSeconds × (1 − (1 − minShare) × (clamp(r, 1, maxSpeedRatio) − 1) / (maxSpeedRatio − 1))
 # where r = player speed / the area's mean enemy speed: the full base at r = 1,
 # base × minShare at r >= maxSpeedRatio. A later upgrade that shortens or
@@ -74,6 +74,12 @@ time:
   phaseSpeed:
     maxSpeedRatio: 3 # at 3× the area's mean enemy speed the saving stops
     minShare: 0.5 # each phase bottoms out at half its base
+  # A lost run recovers for R × (1 + extraShare × decay^n), where R is a normal
+  # return (after speed and light pack, before long haul) and n is the level of
+  # the defeat-recovery scaler, whose effect holds the decay (ap-upgrades.yaml).
+  # 1.0 means twice a return at level 0 (operator, 2026-12-19; 0021 §6).
+  defeatRecover:
+    extraShare: 1.0
   secondsPerRound: 2.5 # (r2) one combat round on screen
   # Longest gap between two game ticks that a run plays through. v1 has no
   # offline (0006 §9a), so a longer gap (the machine slept, the game was
@@ -102,3 +108,14 @@ bestiary:
     elite: [1, 10, 50] # (doc) 0007 §3
     boss: [1, 5, 25] # (doc) 0007 §3
     roamingBoss: [1, 3, 10] # (doc) operator 2026-12-16, pays as much as any boss
+
+# Bestiary intel (0021 §4, operator 2026-12-19): lifetime kills of that one
+# enemy, deaths included, the same for every rank and independent of the bonus
+# thresholds above. Derived from the defeat map, so it needs no save field.
+#   discover: its number and name are revealed (0 kills = hidden entirely)
+#   stats:    + max HP, attack, defense, speed and the expected damage per hit
+#   sheet:    + the full combat and reward data sheet
+bestiaryIntel:
+  discover: 1 # (doc) 0021 §4
+  stats: 10 # (doc) 0021 §4
+  sheet: 100 # (doc) 0021 §4

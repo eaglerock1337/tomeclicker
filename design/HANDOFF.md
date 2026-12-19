@@ -105,51 +105,35 @@ them as skills, read the file when the operator names one and follow it.
   root page's `$:` blocks: change config through a handler and reassign it.
 - **Subagent worktrees are created from `main`**, not from your branch. To base
   one on the stack tip, run `git checkout -B <name> <sha>` inside it first.
+- **A worktree's branch can't be rebased from the main checkout**: remove the
+  worktree first (`git worktree remove --force <path>`).
+- **After amending a lower stack branch, rebase the upper ones with
+  `--onto`**: a plain `git rebase <lower>` replays the old, pre-amend commit and
+  conflicts.
+- happy-dom's `matchMedia` reports a match for every query: tests of
+  width-dependent defaults must stub it (see `stubWidth` in
+  `adventure-view.test.ts`).
+- `[hidden]` loses to any `display:` rule on the same element; add
+  `.x[hidden] { display: none; }` when a component hides a flex or grid box.
 - **Never `pkill -f <pattern>` when the pattern also appears in your own shell
   command**: it matches and kills the shell. Stop dev servers by PID, and include
   the node child process.
 
 ## Where we are
 
-_Last updated 2026-12-19._
+_Last updated 2026-12-19 (debrief after the 0021 stack)._
 
-**Stack [#83](https://github.com/eaglerock1337/tomeclicker/pull/83)** is fully
-merged: docs #81, slice 1 #82 (0.23.0), slice 2 #84, slice 3 #86 and the docs
-condense #87 (by 0.25.0). The status-line setting is in the 0.26.0 checkout. Multi-PR work goes
-in a native GitHub stack, each PR built linearly on the one below (no
-merge-ups). Delivered so far:
+**Main is at 0.34.0.** Earlier work, all merged: the 0020 UI pass slices 1–6
+(stack #83 and phase 2), the gear design in
+[0006](decisions/0006-combat-ap-equipment.md) §19, and the status-line setting
+([#88](https://github.com/eaglerock1337/tomeclicker/pull/88), now superseded by
+`statusLineSwitches`). ROADMAP §3 and §5 summarize them. Still true from then:
 
-- **Gear design** recorded in [0006](decisions/0006-combat-ap-equipment.md) §19
-  (15-item tier sets, main- and off-hand slots, trinket drops, 1 amulet + 2 rings
-  \+ 2 charms to start, specials with multipliers that add within gear, the
-  5-armor set bonus scaled by the lowest level, a gear page with the full fight
-  pane), with pointers in 0006 §6, §8a and [0017](decisions/0017-gear-v1.md).
-- **[0020](decisions/0020-ui-consistency-pass.md), the app-wide UI pass** (Draft),
-  from a fronty-boi huddle with the operator's answers.
-- **0020 slice 1** (`6d11314`, 0.23.0): page width tiers (`width` prop on
-  `ViewLayout`, CSS variables in `app.css`) and one shared number formatter
-  (`formatValue` / `formatRate` in `utils/format.ts`; 3 decimals once condensed;
-  `narrow` forces the short suffix in tight pills).
-- **Follow-ups to slice 1** (operator, 2026-12-19): `MAX_LEVEL_LABEL` is lowercase
-  "max level"; the journal uses the text tier **on trial** (it was 66rem on
-  desktop; revert if he dislikes it); the "level:" colon stays.
-- **0020 slice 2** (#84): the `--font-data` token for every number and stat (0020
-  §5).
-- **0020 slice 3** (#86): the header's running-action line
-  (`Game.runningActionSummary()`; 0020 §2), responsive per the operator: phones
-  show "5/12" and both HPs, 768px+ the enemy name and a labelled percent,
-  1024px+ the area at the EXP row's size, centered, with a full
-  width blue bar flush on the EXP bar.
-- **Status-line setting**
-  ([#88](https://github.com/eaglerock1337/tomeclicker/pull/88), in 0.26.0): Settings "status line: everywhere / not on adventure / off"
-  (`Config.statusLine`, default `not-adventure`, in `tomeclicker_config`, not
-  the save). Also drops "won n" from the line (`RunningActionSummary.won` is
-  gone; "fight n of m" implies it).
+- **Follow-ups to 0020 slice 1** (operator, 2026-12-19): `MAX_LEVEL_LABEL` is
+  lowercase "max level"; the journal uses the text width tier **on trial**
+  (revert if he dislikes it); the "level:" colon stays.
 - **Stray remote branch `status-setting`**: pushed by mistake, same commit as
   #88. Delete it only with the operator's OK.
-- **Defeat stops the run** (checked 2026-12-19, operator asked): any lost fight
-  is a death; `finish()` ends the run with no recover and no repeat. If he
-  reports a run continuing after a loss, ask what the header showed.
 
 **Phase 2 is on main through 0.28.0** (93b81fb). The design decisions
 landed in #89, AP changes in #90 and UI changes in #91.
@@ -163,47 +147,79 @@ landed in #89, AP changes in #90 and UI changes in #91.
   defeated reveal the original intro and physical stat checklist (0020 §9).
   Keep max level, repeat wins and lifetime Bestiary kills visible in both stages.
 
-**0021 docs are on main** (8ef82ac, after 0.28.0): the playtest design
-[0021](decisions/0021-adventure-playtest.md) and the boi-squad skill. The
-`codex/adventure-playtest-docs` branch is merged and gone. Work continues
-on `claude/adoring-johnson-6chxhl`, one slice per commit, so a native stack
-can be cut from them.
+**0021 stack [#99](https://github.com/eaglerock1337/tomeclicker/pull/99)**: every
+slice was built, reviewed by reviewy-boi and validated on 2026-12-19 in an
+unattended run. The operator previews and merges bottom-up with rebase-merge;
+GitHub rebases the PRs above on the server. **Fetch before touching any upper
+branch**, and expect its SHAs to have changed.
+
+| PR                                                            | Branch                              | Slice                                                                   | State          |
+| ------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------- | -------------- |
+| [#94](https://github.com/eaglerock1337/tomeclicker/pull/94)   | `claude/adoring-johnson-6chxhl`     | docs: operator answers on 0021, HANDOFF                                 | merged         |
+| [#95](https://github.com/eaglerock1337/tomeclicker/pull/95)   | `claude/0021-s1-story`              | 1: interlude-gated reveal, Bestiary journal entry, mystery Retreat      | merged, 0.29.0 |
+| [#96](https://github.com/eaglerock1337/tomeclicker/pull/96)   | `claude/0021-s2a-hud`               | 2a: numbers under 10,000 exact, header AP, "defeat" wording             | merged, 0.30.0 |
+| [#97](https://github.com/eaglerock1337/tomeclicker/pull/97)   | `claude/0021-s2b-settings`          | 2b: status-line switches, Settings disclosures                          | merged, 0.31.0 |
+| [#98](https://github.com/eaglerock1337/tomeclicker/pull/98)   | `claude/0021-s2c-logs`              | 2c: log disclosures, combat columns, AP earned                          | merged, 0.32.0 |
+| [#100](https://github.com/eaglerock1337/tomeclicker/pull/100) | `claude/0021-s4a-ap-grid`           | 4a: AP column tints, locked prices; max-level note at the reveal        | merged, 0.33.0 |
+| [#101](https://github.com/eaglerock1337/tomeclicker/pull/101) | `claude/0021-s3-bestiary`           | 3: intel 1/10/100, ordered stories, story pane                          | merged, 0.34.0 |
+| [#102](https://github.com/eaglerock1337/tomeclicker/pull/102) | `claude/0021-s4b-scalers`           | 4b: gamey-boi's scaler prices and `opens` gates                         | open           |
+| [#103](https://github.com/eaglerock1337/tomeclicker/pull/103) | `claude/0021-s5-recovery`           | 5: timed defeat recovery, defeat-recovery scaler, HANDOFF               | open           |
+| [#104](https://github.com/eaglerock1337/tomeclicker/pull/104) | `claude/0021-bestiary-locked-story` | a blocked Bestiary story is a disabled "unlock previous enemies" button | open           |
+| this PR                                                       | `claude/0021-debrief`               | docs: session debrief, HANDOFF for a Codex takeover                     | open           |
+
+None of the open PRs changes the save format. The branch coverage floor dropped to 86 on #101 (operator-approved; that slice
+measured 86.99% in CI). The hook raised it back to 87 in this PR, where the
+stack tip measures 87.04%. If the operator asks for a fix on
+an open PR, commit it on that PR's branch, then rebuild every branch above it
+with `git rebase --onto <new-lower-tip> <old-lower-tip> <upper-branch>` (one at
+a time, bottom-up) and push with `--force-with-lease`, after he OKs the force
+push. Never merge a lower branch up.
+
+Slice 4a sits below 3 because they were built in that order.
 
 **Operator answers, 2026-12-19** (recorded in 0021):
 
-- Status-line switches go under a new config key and ignore the old
-  `statusLine` value. Config isn't the save, so no migration.
-- Bestiary story order: no grandfathering of old unread entries. He
-  expects players to reset, so no save change.
-- Defeat recovery starts at **2×** a normal return:
-  `R × (1 + 1.0 × 0.85^n)`. Quick march never shortens recovery.
-- The 100-kill sheet uses existing combat and reward data for now.
-- Scaler prices: 100 AP is only a baseline. gamey-boi picks each
-  scaler's first price and growth from the sim.
+- Status-line switches use a new config key (`statusLineSwitches`); the old
+  `statusLine` value is ignored, no migration.
+- Bestiary story order: no grandfathering of old unread entries (players will
+  reset). The unread badge counts only stories that can be marked read
+  (`storyAvailable && unlocked && !read`): read state lives on the record a
+  safe return creates.
+- Recovery is `R × (1 + 1.0 × 0.85^n)`; quick march and long haul never shorten
+  it. A stop during recovery is a no-op.
+- The 100-kill sheet uses existing combat and reward data.
+- Scaler prices are gamey-boi's (0021 §6): supply lines 100 ×1.5, echo 125 ×1.6,
+  bounty 100 ×1.6, defeat recovery 25 ×1.5.
+- The max-level Notes topic unlocks when the Retreat is named (`retreatRevealed`).
+- Story text keeps straight apostrophes for now; he may switch to curly later.
 
-**Next, in order** (0021 rollout; nothing in it is blocked now):
+**Next, in order**:
 
-1. **Slice 1, story and mystery tab** (0021 §1): interlude gating, the
-   Bestiary journal entry before the chest story, chest story on the first
-   paying win, the locked-Adventure panel, the mystery Retreat tab.
-2. **Slice 2, HUD, Settings and logs** (§2–§4 formatting): (a) whole
-   numbers under 10,000, AP in the header, "defeat" wording, the "enemy"
-   label; (b) status-line switches and collapsible Settings cards; (c) log
-   disclosures, combat-log alignment, earned AP.
-3. **Slice 3, Bestiary** (§4): wide-screen story pane, 1/10/100 intel,
-   catalog story order with roaming bosses as side stories.
-4. **Slice 4, AP grid** (§5): column tints and locked price previews first,
-   then gamey-boi's scaler prices and gates in `ap-upgrades.yaml`.
-5. **Slice 5, recovery and the fourth scaler** (§6), with the sim check.
-   Then revisit Journal width and the Bestiary font on preview.
-6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
+1. **Operator previews the rest of the stack** (#102 up) and merges. Things to
+   eyeball are listed in each PR's Additional Notes (light-theme contrast on the
+   AP grid, the 375px header and logs, the phone Bestiary sheet, a finished
+   run's card still saying "fighting" under the "run is done" banner). Nobody
+   has clicked through these slices in a real browser yet beyond the agents'
+   screenshots. Pacing to check while playing: gamey-boi's sim puts the zone-1
+   boss at about 130 min with the new prices (258 min with no AP spending),
+   just over the 1–2 h target; he keeps 2× and 0.85 unless play says otherwise.
+2. **Small follow-ups found in review** (not blocking): the Bestiary badge
+   rebuilds the full catalog each tick (memoize); share the 1024px breakpoint
+   between `bestiary.svelte` and `DetailsPanel.svelte`; a phone test for the
+   "mark it read after a safe return" note; the stale header comment in
+   `ap-upgrades.yaml`; the 0021 §6 recovery table still uses the 100 AP baseline;
+   the hits list scrolls inside the log body on phones; the sim models recovery
+   at scaler level 0 only. When Retreat is wired, decide whether it may cut a
+   defeat's recovery short (`resetJourney()` abandons the run).
+3. Revisit Journal width and the Bestiary font on preview.
+4. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
    and their sizes, what the armor set bonus boosts, then teach the sim gear. Then
    gear v1 for zone 1 (0017), which also unlocks zone 2 (`rules.openZones` in
    `zones.yaml`).
-7. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
-8. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
+5. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
+6. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
    agility and AP/KP upgrades speed it up later.
-9. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+7. **Teach the sim to buy AP upgrades** (buildy-boi; draft
    [ap-upgrades-and-bestiary](drafts/ap-upgrades-and-bestiary.md) §7), then check
    zone-1 pacing (1–2 h).
 

@@ -155,13 +155,16 @@ cells:
 
 # Permanent scalers (draft §3): no level cap; the (n+1)-th level costs
 # round(baseCost × costGrowth^n). Diminishing returns are in the effect.
+# `opens` is the gate (0021 §6): `cell` = that cell bought once, `anyColumn` =
+# any level in a cell of those columns, `defeats` = that many lost runs ever.
+# An owned scaler never relocks. First prices and growth: gamey-boi, 2026-12-19.
 scalers:
   # entry ÷ (1 + perLevel × n)
   supply-lines:
     name: supply lines
     description: entry costs ÷(1 + 0.1 per level).
-    opensWith: supplies
-    baseCost: 200
+    opens: { cell: light-pack }
+    baseCost: 100
     costGrowth: 1.5
     effect: { entryDivisorAdd: 0.1 }
   # stat EXP × Discipline^share, share = shareCap × (1 − shareDecay^n), where
@@ -169,15 +172,24 @@ scalers:
   disciplines-echo:
     name: discipline's echo
     description: adventure stat EXP × a share of discipline that rises per level toward 25%.
-    opensWith: training
-    baseCost: 300
+    opens: { cell: hard-lessons }
+    baseCost: 125
     costGrowth: 1.6
     effect: { shareCap: 0.25, shareDecay: 0.85 }
   # AP × (1 + perLevel × n); the retreat's AP gate counts AP after it (0018)
   bounty:
     name: bounty
     description: +10% AP per level.
-    opensWith: grid
-    baseCost: 500
+    opens: { anyColumn: [active, passive] }
+    baseCost: 100
     costGrowth: 1.6
     effect: { apAdd: 0.1 }
+  # The extra time of a lost run's recovery × decay^n (adventure.yaml time.defeatRecover).
+  # Quick march and long haul never touch it (0021 §6).
+  defeat-recovery:
+    name: defeat recovery
+    description: defeat recovery loses 15% of its extra time per level.
+    opens: { defeats: 1 }
+    baseCost: 25
+    costGrowth: 1.5
+    effect: { defeatExtraDecay: 0.85 }

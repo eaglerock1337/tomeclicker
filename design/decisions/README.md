@@ -40,7 +40,7 @@ part already built) landed; the doc's own Status line has the detail.
 | [0017](0017-gear-v1.md)                 | Gear in adventure v1, the zone-1 loadout    | Draft       |                               |
 | [0018](0018-ap-upgrades.md)             | AP upgrades, the adventure grid             | Draft       |                               |
 | [0019](0019-act-interludes.md)          | Act interludes, the journal's cutscenes     | Draft       |                               |
-| [0021](0021-adventure-playtest.md)      | Adventure playtest, intel and recovery      | Draft       |                               |
+| [0021](0021-adventure-playtest.md)      | Adventure playtest, intel and recovery      | Draft       | slices 1–3 in 0.29.0–0.34.0   |
 | **Retreat and beyond**                  |                                             |             |                               |
 | [0012](0012-retreat-and-knowledge.md)   | Retreat and knowledge                       | Draft       | §26–28 in 0.11.0–0.13.0       |
 | [0013](0013-meditation.md)              | Meditation                                  | Draft       |                               |

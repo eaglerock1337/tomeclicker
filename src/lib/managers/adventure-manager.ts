@@ -11,10 +11,12 @@
  * combat block at that moment, with the pure combat core. It is then played
  * out over game time (0006 §14): a prepare phase, the fights (each ends at a
  * known second, and its rounds land `secondsPerRound` apart so a view can
- * show the blows as they come), then, after a win, a recover phase. A kill
+ * show the blows as they come), then a recover phase: a return after a win or
+ * a stop, a longer recovery after a defeat (0021 §2). A kill
  * pays stat EXP when its fight ends; a won run pays character EXP and AP when
- * it recovers, and a death ends the run the moment its fatal fight does, with
- * no recover (operator, 2026-12-15). Stopping a run mid-fight turns for home
+ * it recovers. A lost run counts its defeat when its fatal fight ends, then holds
+ * the idle slot for a longer recovery (0021 §6), paying nothing more and never
+ * repeating. Stopping a run mid-fight turns for home
  * (0006 §15): the fight in progress is dropped and the recover phase starts
  * from there; once it ends the player is home, with the stat EXP already paid
  * and no chest, character EXP or AP. The save keeps only the seed, the
@@ -31,9 +33,10 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import type { ZonesConfig } from '#lib/config/zones.ts';
+import type { StatBlock, ZonesConfig } from '#lib/config/zones.ts';
 import {
 	combatantFromStats,
+	damage,
 	expectedRun,
 	resolveRun,
 	type Combatant,
@@ -228,12 +231,31 @@ export interface ApScalerView {
 	id: string;
 	name: string;
 	description: string;
-	/** The column whose completion opens it, or 'grid' */
-	opensWith: ApColumn | 'grid';
+	/** What opens it (ap-upgrades.yaml) */
+	opens: ApScalerConfig['opens'];
 	level: number;
 	nextCost: number;
 	open: boolean;
 	affordable: boolean;
+}
+
+/** The 10-kill intel: resolved combat stats and expected damage against the current player. */
+export interface BestiaryStats {
+	maxHp: number;
+	attack: number;
+	defense: number;
+	speed: number;
+	/** Expected damage per hit the player deals to it, from the combat resolver */
+	damageDealt: number;
+	/** Expected damage per hit it deals to the player; follows the player's current stats */
+	damageTaken: number;
+}
+
+/** What one kill of the enemy pays, the 100-kill sheet (stat EXP before the area's split). */
+export interface BestiarySheet {
+	statExp: number;
+	charExp: number;
+	ap: number;
 }
 
 /** A bestiary record's rank, which sets its tier thresholds (0007 §3). */
@@ -249,10 +271,25 @@ export interface BestiaryEntry {
 	zoneName: string;
 	/** `enemy-2`, `boss`, `roaming-boss` */
 	id: string;
-	/** The real name: a view shows it only once met (the bestiary hides unmet enemies) */
+	/** The real name; empty until the enemy has a kill (0021 §4: undiscovered entries are hidden) */
 	name: string;
 	rank: BestiaryRank;
 	met: boolean;
+	/** At least `bestiaryIntel.discover` lifetime kills: only then may a view list it at all */
+	discovered: boolean;
+	/** Intel reached by lifetime kills: 0 hidden, 1 name, 2 stats, 3 full sheet (0021 §4) */
+	intel: 0 | 1 | 2 | 3;
+	/** Combat stats and expected damage per hit, from `intel` 2; null before */
+	stats: BestiaryStats | null;
+	/** The reward half of the data sheet, from `intel` 3; null before */
+	sheet: BestiarySheet | null;
+	/** Its story may be read: it has a kill and the story order is met (0021 §4) */
+	storyAvailable: boolean;
+	/**
+	 * For a discovered entry whose story is blocked: the number of the earliest
+	 * main-sequence enemy still unkilled ("defeat enemy #001 to continue"), never its name.
+	 */
+	storyBlockedBy: number | null;
 	/** Its first defeat has been brought home safe: the story and bonus count */
 	unlocked: boolean;
 	read: boolean;
@@ -262,7 +299,7 @@ export interface BestiaryEntry {
 	thresholds: readonly number[];
 	/** Defeats for the next tier, or null once every tier is reached */
 	nextThreshold: number | null;
-	/** The prose once unlocked, else null */
+	/** The prose while the story is available, else null: blocked prose never leaves the manager */
 	story: string | null;
 	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
 	bonus: number;
@@ -287,6 +324,8 @@ interface ApEffects {
 	research: number;
 	recoverCutAdd: number;
 	ap: number;
+	/** Defeat recovery's extra time share × this (the scaler's decay^level; 1 at level 0) */
+	defeatDecay: number;
 }
 
 /** A run being played out: the saved part plus everything replayed from it. */
@@ -300,11 +339,12 @@ interface ActiveRun {
 	/** Prepare ends (the first fight starts) here */
 	prepareSeconds: number;
 	/**
-	 * The run ends here: the last fight's end, plus recover if it was won; for
-	 * a stopped run, the stop plus recover. Internal: a view must not show it (§14).
+	 * The run ends here: the last fight's end plus recover (a won run), or for a
+	 * stopped run, the stop plus recover. A lost run's end depends on the live
+	 * defeat-recovery level: read it through endOf. Internal: a view must not show it (§14).
 	 */
 	totalSeconds: number;
-	/** Length of the recover phase, for a win or a stop */
+	/** Length of a normal recover phase, for a win or a stop (a loss: see defeatRecoverOf) */
 	recoverSeconds: number;
 	/** Fights whose outcome has been applied */
 	settled: number;
@@ -336,6 +376,8 @@ export interface RunStatus {
 	phase: RunPhase;
 	/** The player stopped the run and is on the way home (0006 §15): recover with no chest */
 	returning: boolean;
+	/** The run was lost and its recovery is running: the log is frozen, nothing is paid (0021 §2) */
+	defeated: boolean;
 	/** Seconds left in the prepare or recover phase; null while fighting */
 	phaseSecondsLeft: number | null;
 	/** Full length of the prepare or recover phase, so a view can draw progress; null while fighting */
@@ -437,6 +479,8 @@ export class AdventureManager {
 		name: string;
 		rank: BestiaryRank;
 		story: string;
+		combat: StatBlock;
+		rewards: BestiarySheet;
 	}[];
 
 	constructor(
@@ -453,16 +497,40 @@ export class AdventureManager {
 					id,
 					name: e.name,
 					story: e.story,
-					rank: 'regular' as BestiaryRank
+					rank: 'regular' as BestiaryRank,
+					source: e
 				})),
-				{ id: 'boss', name: zone.boss.name, story: zone.boss.story, rank: 'boss' as BestiaryRank },
+				{
+					id: 'boss',
+					name: zone.boss.name,
+					story: zone.boss.story,
+					rank: 'boss' as BestiaryRank,
+					source: zone.boss
+				},
 				{
 					id: ROAMING_BOSS_ID,
 					name: zone.roamingBoss.name,
 					story: zone.roamingBoss.story,
-					rank: 'roamingBoss' as BestiaryRank
+					rank: 'roamingBoss' as BestiaryRank,
+					source: zone.roamingBoss
 				}
-			].map((r) => ({ ...r, key: enemyKey(zone.id, r.id), zoneId: zone.id, zoneName: zone.name }))
+			].map(({ source, ...r }) => ({
+				...r,
+				key: enemyKey(zone.id, r.id),
+				zoneId: zone.id,
+				zoneName: zone.name,
+				combat: {
+					maxHp: source.maxHp,
+					attack: source.attack,
+					defense: source.defense,
+					speed: source.speed
+				},
+				rewards: {
+					statExp: source.rewards.statExp,
+					charExp: source.rewards.charExp,
+					ap: source.rewards.ap
+				}
+			}))
 		);
 	}
 
@@ -581,7 +649,12 @@ export class AdventureManager {
 	}
 
 	canStart(key: string): boolean {
-		return this.isUnlocked(key) && this.deps.getCharacterExp() >= this.getEntryCost(key);
+		// A defeat holds the slot until its recovery ends, for any caller (0021 §2)
+		return (
+			!this.isRecovering() &&
+			this.isUnlocked(key) &&
+			this.deps.getCharacterExp() >= this.getEntryCost(key)
+		);
 	}
 
 	/**
@@ -652,8 +725,9 @@ export class AdventureManager {
 
 	/**
 	 * Plays `seconds` of game time. A finished run pays out and the next one
-	 * starts in the same area, carrying the leftover time; a death ends the
-	 * run at once (no recover phase), an unaffordable entry stops the repeats, and
+	 * starts in the same area, carrying the leftover time; a death counts at its
+	 * fatal fight and recovers for longer before the slot is released, an
+	 * unaffordable entry stops the repeats, and
 	 * with repeating off the run that just paid is the last.
 	 */
 	advance(seconds: number): void {
@@ -666,8 +740,11 @@ export class AdventureManager {
 			const cut = this.effects().recoverCutAdd;
 			const split =
 				cut > 0 && run.result.won && !this.isStopped(run) && run.saved.elapsedSeconds < fightsEnd;
-			const end = split ? fightsEnd : run.totalSeconds;
-			const step = Math.min(left, end - run.saved.elapsedSeconds);
+			const total = this.endOf(run);
+			const end = split ? fightsEnd : total;
+			// Never negative: a defeat-recovery level bought mid-recovery can pull
+			// the end below the time already spent
+			const step = Math.max(0, Math.min(left, end - run.saved.elapsedSeconds));
 			run.saved.elapsedSeconds += step;
 			left -= step;
 			this.noteMet(run);
@@ -678,7 +755,7 @@ export class AdventureManager {
 					fightsEnd + cut * run.recoverSeconds
 				);
 			}
-			if (run.saved.elapsedSeconds < run.totalSeconds) continue;
+			if (run.saved.elapsedSeconds < this.endOf(run)) continue;
 			this.finish(run);
 		}
 	}
@@ -696,6 +773,7 @@ export class AdventureManager {
 		// Fights stand still at the stop: the one in progress shows as it was
 		const clock = this.clockOf(run);
 		const returning = this.isStopped(run) && elapsed >= run.saved.stoppedAt!;
+		const total = this.endOf(run);
 		const played = run.result.fights.length;
 		const done = run.fightEnds.filter((end) => end <= clock).length;
 		const phase: RunPhase = returning
@@ -705,6 +783,7 @@ export class AdventureManager {
 				: done < played
 					? 'fight'
 					: 'recover';
+		const defeated = phase === 'recover' && !returning && !run.result.won;
 		const index = phase === 'prepare' ? 0 : done < played ? done : played - 1;
 		const fight = run.result.fights[index];
 		const enemy = phase === 'prepare' ? null : run.enemies[index];
@@ -741,14 +820,21 @@ export class AdventureManager {
 			elapsedSeconds: elapsed,
 			phase,
 			returning,
+			defeated,
 			phaseSecondsLeft:
 				phase === 'prepare'
 					? run.prepareSeconds - elapsed
 					: phase === 'recover'
-						? Math.max(0, run.totalSeconds - elapsed)
+						? Math.max(0, total - elapsed)
 						: null,
 			phaseSecondsTotal:
-				phase === 'prepare' ? run.prepareSeconds : phase === 'recover' ? run.recoverSeconds : null,
+				phase === 'prepare'
+					? run.prepareSeconds
+					: phase === 'recover'
+						? defeated
+							? this.defeatRecoverOf(run)
+							: run.recoverSeconds
+						: null,
 			fightIndex: index,
 			fights: this.adventure.run.fights,
 			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
@@ -769,7 +855,7 @@ export class AdventureManager {
 	 * it reads as a fixed timer and gives the outcome away (0006 §14).
 	 */
 	getRunEndSeconds(): number | null {
-		return this.active?.totalSeconds ?? null;
+		return this.active ? this.endOf(this.active) : null;
 	}
 
 	/**
@@ -873,7 +959,7 @@ export class AdventureManager {
 
 	/**
 	 * Pays the stat EXP of every won fight that has ended by now, which a death
-	 * keeps (0006 §8a). A lost fight pays nothing; a death ends the run there.
+	 * keeps (0006 §8a). A lost fight pays nothing but counts the defeat.
 	 */
 	private settle(run: ActiveRun): void {
 		const clock = this.clockOf(run);
@@ -881,6 +967,11 @@ export class AdventureManager {
 			if (run.result.fights[run.settled].winner === 'player') {
 				this.session.kills++;
 				this.payKill(run.area, run.enemies[run.settled]);
+			} else if (!this.isStopped(run)) {
+				// The fatal fight: the defeat counts once, here, and recovery runs on. A reload
+				// replays with these fights already settled, so it never counts twice (0021 save contract)
+				this.state.deaths++;
+				this.recordRun(run, 'died');
 			}
 			run.settled++;
 		}
@@ -914,8 +1005,8 @@ export class AdventureManager {
 	}
 
 	/**
-	 * The run is over (a win's recover phase, a death's fatal fight, or a
-	 * stopped run's trip home): pay a win, or end on a death or the stop.
+	 * The run is over (a win's recover phase, a defeat's recovery, or a stopped
+	 * run's trip home): pay a win, or release the slot on a death or the stop.
 	 */
 	private finish(run: ActiveRun): void {
 		if (this.isStopped(run)) {
@@ -930,10 +1021,9 @@ export class AdventureManager {
 			this.complete(run);
 			return;
 		}
-		// The run's character EXP and AP were never paid; the entry cost is forfeit
+		// Recovery is over. The defeat was counted at the fatal fight; the run's character EXP
+		// and AP were never paid and the entry cost is forfeit
 		this.deathLog = this.logOf(run, run.result.fights.length);
-		this.state.deaths++;
-		this.recordRun(run, 'died');
 		this.active = null;
 		this.deps.onStopped('death');
 	}
@@ -983,8 +1073,8 @@ export class AdventureManager {
 			result,
 			fightEnds,
 			prepareSeconds: prepare,
-			// A death returns to idle at once; only a won run recovers (0006 §14)
-			totalSeconds: t + (result.won ? recover : 0),
+			// A lost run's end is live (endOf): the scaler may be bought mid-recovery
+			totalSeconds: t + recover,
 			recoverSeconds: recover,
 			settled: 0
 		};
@@ -997,6 +1087,34 @@ export class AdventureManager {
 		// Fights that ended before the save (or the stop) were paid before it
 		run.settled = fightEnds.filter((end) => end <= this.clockOf(run)).length;
 		return run;
+	}
+
+	/** A lost run's recovery: a return stretched by the penalty, which the scaler decays (0021 §6) */
+	private defeatRecoverOf(run: ActiveRun): number {
+		return (
+			run.recoverSeconds *
+			(1 + this.adventure.time.defeatRecover.extraShare * this.effects().defeatDecay)
+		);
+	}
+
+	/**
+	 * Where the run ends. A lost, unstopped run ends one defeat recovery after its last
+	 * fight, read live so the saved seed and elapsed seconds are all a reload needs.
+	 */
+	private endOf(run: ActiveRun): number {
+		if (run.result.won || this.isStopped(run)) return run.totalSeconds;
+		return run.fightEnds[run.fightEnds.length - 1] + this.defeatRecoverOf(run);
+	}
+
+	/** Whether a lost run is recovering: it holds the idle slot and can't be restarted or stopped */
+	isRecovering(): boolean {
+		const run = this.active;
+		return (
+			run !== null &&
+			!run.result.won &&
+			!this.isStopped(run) &&
+			run.saved.elapsedSeconds >= run.fightEnds[run.fightEnds.length - 1]
+		);
 	}
 
 	private isStopped(run: ActiveRun): boolean {
@@ -1084,12 +1202,12 @@ export class AdventureManager {
 		return Object.entries(this.apConfig.scalers).map(([id, scaler]) => {
 			const level = this.getApUpgradeLevel(id);
 			const nextCost = this.scalerCost(scaler, level);
-			const open = this.isScalerOpen(scaler);
+			const open = this.isScalerOpen(id, scaler);
 			return {
 				id,
 				name: scaler.name,
 				description: scaler.description,
-				opensWith: scaler.opensWith,
+				opens: scaler.opens,
 				level,
 				nextCost,
 				open,
@@ -1129,7 +1247,7 @@ export class AdventureManager {
 		if (cost === null || this.state.ap < cost) return false;
 		const cell = this.apConfig.cells[id];
 		if (cell) return this.cellStatus(id, cell) === 'open';
-		return this.isScalerOpen(this.apConfig.scalers[id]);
+		return this.isScalerOpen(id, this.apConfig.scalers[id]);
 	}
 
 	/**
@@ -1186,7 +1304,7 @@ export class AdventureManager {
 	}
 
 	/**
-	 * Quick march (0018): a Practice click while preparing or recovering skips
+	 * Quick march (0018): a Practice click while preparing or returning home skips
 	 * a fixed amount without spilling into the next phase. The run just plays
 	 * on, so the timeline and the save are unchanged.
 	 * @returns whether it skipped anything
@@ -1199,10 +1317,11 @@ export class AdventureManager {
 		const fightsEnd = this.isStopped(run)
 			? run.saved.stoppedAt!
 			: run.fightEnds[run.fightEnds.length - 1];
+		// Quick march never shortens a defeat's recovery (0021 §6)
 		const left =
 			elapsed < run.prepareSeconds
 				? run.prepareSeconds - elapsed
-				: elapsed >= fightsEnd
+				: elapsed >= fightsEnd && (run.result.won || this.isStopped(run))
 					? run.totalSeconds - elapsed
 					: 0;
 		if (left <= 0) return false;
@@ -1245,8 +1364,18 @@ export class AdventureManager {
 		return above === null || this.getApUpgradeLevel(above) > 0 ? 'open' : 'locked';
 	}
 
-	private isScalerOpen(scaler: ApScalerConfig): boolean {
-		return this.isColumnComplete(scaler.opensWith);
+	/** Open once its gate is met, and for good once a level is owned (0021 §6) */
+	private isScalerOpen(id: string, scaler: ApScalerConfig): boolean {
+		if (this.getApUpgradeLevel(id) > 0) return true;
+		const { opens } = scaler;
+		if ('cell' in opens) return this.getApUpgradeLevel(opens.cell) > 0;
+		if ('anyColumn' in opens) {
+			return Object.entries(this.apConfig.cells).some(
+				([cellId, cell]) =>
+					opens.anyColumn.includes(cell.column) && this.getApUpgradeLevel(cellId) > 0
+			);
+		}
+		return this.state.deaths >= opens.defeats;
 	}
 
 	/** The (n+1)-th level costs round(baseCost × costGrowth^n), so prices read as whole AP */
@@ -1301,6 +1430,7 @@ export class AdventureManager {
 		let entryDivisor = 1;
 		let apFactor = 1;
 		let echoShare = 0;
+		let defeatDecay = 1;
 		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
 			if (this.getApUpgradeLevel(id) > 0 && cell.effect.refundShare !== undefined) {
 				refundShare = Math.max(refundShare, cell.effect.refundShare);
@@ -1312,6 +1442,7 @@ export class AdventureManager {
 			const e = scaler.effect;
 			if (e.entryDivisorAdd !== undefined) entryDivisor *= 1 + e.entryDivisorAdd * n;
 			if (e.apAdd !== undefined) apFactor *= 1 + e.apAdd * n;
+			if (e.defeatExtraDecay !== undefined) defeatDecay *= e.defeatExtraDecay ** n;
 			if (e.shareCap !== undefined && e.shareDecay !== undefined) {
 				echoShare += e.shareCap * (1 - e.shareDecay ** n);
 			}
@@ -1330,7 +1461,8 @@ export class AdventureManager {
 			clickedPhaseSeconds: add('clickedPhaseSeconds'),
 			research: (1 + add('researchAdd')) * factor('researchFactor'),
 			recoverCutAdd: add('recoverCutAdd'),
-			ap: apFactor
+			ap: apFactor,
+			defeatDecay
 		};
 		return { base, echoShare };
 	}
@@ -1398,34 +1530,85 @@ export class AdventureManager {
 	// Bestiary (design 0007, draft ap-upgrades-and-bestiary §6)
 	// -------------------------------------------------------------------------
 
-	/** Every record in bestiary number order; a view shows only the met ones (0007) */
+	/**
+	 * Every record in number order, undiscovered ones included (their name is
+	 * blank): story order needs the whole catalog (0021 §4). A view lists
+	 * `getDiscoveredBestiary()`. Intel and story availability derive from the
+	 * defeat map alone, so old saves need no migration.
+	 */
 	getBestiary(): BestiaryEntry[] {
 		const { perRecordBonus, tierShares, thresholds } = this.adventure.bestiary;
+		const at = this.adventure.bestiaryIntel;
+		const constants = this.adventure.combat;
+		const story = this.storyOrder();
+		const player = combatantFromStats(this.deps.getStats(), constants);
 		return this.records.map((record, i) => {
 			const defeats = this.state.defeats[record.key] ?? 0;
 			const saved = this.state.bestiary[record.key];
 			const unlocked = saved !== undefined;
 			const list = thresholds[record.rank];
 			const tier = unlocked ? list.filter((n) => defeats >= n).length : 0;
+			const intel =
+				defeats >= at.sheet ? 3 : defeats >= at.stats ? 2 : defeats >= at.discover ? 1 : 0;
+			const { available, blockedBy } = story[i];
 			return {
 				key: record.key,
 				number: i + 1,
 				zoneId: record.zoneId,
 				zoneName: record.zoneName,
 				id: record.id,
-				name: record.name,
+				name: intel > 0 ? record.name : '',
 				rank: record.rank,
 				met: this.met.has(record.key),
+				discovered: intel > 0,
+				intel,
+				stats:
+					intel >= 2
+						? {
+								...record.combat,
+								damageDealt: damage(player.attack, record.combat.defense, constants),
+								damageTaken: damage(record.combat.attack, player.defense, constants)
+							}
+						: null,
+				sheet: intel >= 3 ? { ...record.rewards } : null,
+				storyAvailable: available,
+				storyBlockedBy: intel > 0 && !available ? blockedBy : null,
 				unlocked,
 				read: saved?.read ?? false,
 				defeats,
 				tier,
 				thresholds: list,
 				nextThreshold: tier < list.length ? list[tier] : null,
-				story: unlocked ? record.story : null,
+				story: available ? record.story : null,
 				bonus: perRecordBonus * tierShares.slice(0, tier).reduce((a, b) => a + b, 0)
 			};
 		});
+	}
+
+	/** The entries a view may list: those with the discovery kills, in number order */
+	getDiscoveredBestiary(): BestiaryEntry[] {
+		return this.getBestiary().filter((e) => e.discovered);
+	}
+
+	/**
+	 * Story availability by catalog position (0021 §4). A main story opens with
+	 * its own kill and a kill of every earlier main enemy; reading is never
+	 * required. A roaming boss is a side story: it opens with its own kill and
+	 * the story unlock of the entry just before it, and no main story waits on
+	 * it. `blockedBy` is the earliest main number before this one with no kill.
+	 */
+	private storyOrder(): { available: boolean; blockedBy: number | null }[] {
+		const out: { available: boolean; blockedBy: number | null }[] = [];
+		let firstMissingMain: number | null = null;
+		this.records.forEach((record, i) => {
+			const killed = (this.state.defeats[record.key] ?? 0) >= this.adventure.bestiaryIntel.discover;
+			const roaming = record.rank === 'roamingBoss';
+			const available =
+				killed && firstMissingMain === null && (!roaming || (out[i - 1]?.available ?? false));
+			out.push({ available, blockedBy: firstMissingMain });
+			if (!roaming && !killed && firstMissingMain === null) firstMissingMain = i + 1;
+		});
+		return out;
 	}
 
 	/** Whether the Bestiary tab is open: its first record has unlocked */
@@ -1433,15 +1616,23 @@ export class AdventureManager {
 		return Object.keys(this.state.bestiary).length > 0;
 	}
 
-	/** Unlocked records not opened yet, for the unread badge */
+	/** Available stories not marked read, for the unread badge (0021 §4: blocked ones don't count) */
 	getUnreadBestiaryCount(): number {
-		return this.records.filter((r) => this.state.bestiary[r.key]?.read === false).length;
+		// Only stories the player can mark read count: read state lives on the
+		// saved record, which the safe return creates, so a story opened by a kill
+		// on a lost run waits for that return rather than sticking in the badge
+		return this.getBestiary().filter((e) => e.storyAvailable && e.unlocked && !e.read).length;
 	}
 
-	/** Marks an unlocked record as read; does nothing for a locked or unknown one */
+	/**
+	 * Marks an available story as read: the only thing that clears unread (0021
+	 * §4). Does nothing for a blocked or unknown one, or for a record the safe
+	 * return hasn't unlocked yet (read state lives on the saved record).
+	 */
 	markBestiaryRead(key: string): void {
 		const record = this.state.bestiary[key];
-		if (record) record.read = true;
+		const entry = this.getBestiary().find((e) => e.key === key);
+		if (record && entry?.storyAvailable) record.read = true;
 	}
 
 	/** Kills of an enemy, ever, deaths included (0007) */
@@ -1534,7 +1725,7 @@ export class AdventureManager {
 		this.noteMet(active);
 		// An honest save never holds a finished run (it pays out in the same
 		// tick); a hand-edited one might: finish it
-		if (run.elapsedSeconds >= active.totalSeconds) this.finish(active);
+		if (run.elapsedSeconds >= this.endOf(active)) this.finish(active);
 	}
 }
 

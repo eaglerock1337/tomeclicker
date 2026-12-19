@@ -357,6 +357,20 @@ describe('Adventure view', () => {
 		expect(run.textContent).not.toContain('chest');
 	});
 
+	it('a defeat reads as recovering, with no stop button, and holds the run on screen (0021 §2)', () => {
+		const game = readyGame();
+		game.setStats({ ...game.stats, strength: 5, agility: 5, willpower: 5, endurance: 5 });
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && !game.adventure.getRunStatus()!.defeated; i++) {
+			game.adventure.advance(0.5);
+		}
+		const { container } = render(AdventureHarness, { props: { game } });
+		const run = container.querySelector('.run')!;
+		expect(run.querySelector('.run-line.phase')!.textContent).toBe('recovering');
+		expect(run.querySelector('.stop-button')).toBeNull();
+		expect(container.querySelector('.stop-note')).toBeNull();
+	});
+
 	it('says the player made it home after a stop', () => {
 		const game = readyGame();
 		game.adventureStop = 'stopped';

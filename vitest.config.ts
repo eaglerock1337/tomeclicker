@@ -27,7 +27,8 @@ export default defineConfig({
 				lines: 93,
 				functions: 93,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
-				branches: 86,
+				// 86, not 87: the 0021 Bestiary slice lands at 86.99% in CI (operator-approved drop, PR #101).
+				branches: 87,
 				statements: 92,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}

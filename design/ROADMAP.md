@@ -150,6 +150,9 @@ Left:
       both playtest waves. Fix story order and reveals, then HUD, logs and
       Settings, ordered Bestiary stories and 1/10/100 intel, AP grid and earlier scalers, timed defeat
       recovery and the pacing check. Gear and prestige remain separate.
+      Slices 1–3 (with 4a) shipped in 0.29.0–0.34.0. The rest (4b scaler
+      prices, 5 defeat recovery, the locked-story button) are open in stack
+      [#99](https://github.com/eaglerock1337/tomeclicker/pull/99), awaiting preview.
 - [ ] **Gear sizing** (gamey-boi), then **gear v1**, the zone-1 loadout
       ([0017](decisions/0017-gear-v1.md), Draft). Zone 2 can't be won without most
       of zone 1's set, partly levelled (scaling draft round 5); gear is flat stats with NGU-style
@@ -220,14 +223,15 @@ Shipped:
   line (0020 §2), responsive: phones show the fight step and both HPs, 768px+
   adds the enemy name, 1024px+ the area. The 0.26.0 status setting controls visibility and drops the won count.
 
+- **Slices 4–6** (phase 2, 0.28.0): Settings as grouped cards, the Adventure
+  page's three logs, and Retreat at level 5 with a five-journey and 75-enemy
+  teaser and later stat checklist.
+
 Trials (operator, 2026-12-19; either may revert): the journal on the text width
 tier, and "max level" lowercase.
 
 Left:
 
-- [x] Slice 4: Settings as grouped cards (phase 2 stack)
-- [x] Slice 5: the Adventure page's three logs (combat, journey, session, phase 2 stack)
-- [x] Slice 6: Retreat at level 5 with a five-journey and 75-enemy teaser and later stat checklist (phase 2 stack)
 - [ ] Verify the [0021 playtest changes](decisions/0021-adventure-playtest.md) on both AP paths before Gear.
 - [ ] Slice 7: Statistics links to the Gear breakdown (once Gear exists)
 

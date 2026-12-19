@@ -215,6 +215,9 @@ const AdventureSchema = z
 				// The two phases around a run's fights (0006 §14)
 				prepare: z.object({ baseSeconds: z.number().min(0) }).strict(),
 				recover: z.object({ baseSeconds: z.number().min(0) }).strict(),
+				// A lost run recovers for R × (1 + extraShare × decay^n), R being a normal return
+				// and n the defeat-recovery scaler's level (0021 §6)
+				defeatRecover: z.object({ extraShare: z.number().min(0) }).strict(),
 				// How speed shortens both: linearly from the base at a ratio of 1 down to
 				// base × minShare at maxSpeedRatio, where ratio = player speed / the
 				// area's mean enemy speed
@@ -261,6 +264,13 @@ const AdventureSchema = z
 						});
 					}
 				}
+			}),
+		// Bestiary intel milestones, in lifetime kills of one enemy (0021 §4)
+		bestiaryIntel: z
+			.object({ discover: positiveInt, stats: positiveInt, sheet: positiveInt })
+			.strict()
+			.refine((i) => i.discover < i.stats && i.stats < i.sheet, {
+				message: 'intel thresholds must rise: discover < stats < sheet'
 			})
 	})
 	.strict();
@@ -345,8 +355,15 @@ const ApScalerSchema = z
 	.object({
 		name: z.string().min(1),
 		description: z.string().min(1),
-		/** A column whose completion opens it, or `grid` for every column */
-		opensWith: z.enum([...AP_COLUMNS, 'grid']),
+		/**
+		 * What opens it (0021 §6): a cell bought once, any level in one of some columns, or
+		 * that many lost runs ever. An owned scaler never relocks.
+		 */
+		opens: z.union([
+			z.object({ cell: z.string().min(1) }).strict(),
+			z.object({ anyColumn: z.array(z.enum(AP_COLUMNS)).min(1) }).strict(),
+			z.object({ defeats: positiveInt }).strict()
+		]),
 		baseCost: positive,
 		/** The (n+1)-th level costs round(baseCost × costGrowth^n) */
 		costGrowth: z.number().gt(1),
@@ -358,7 +375,9 @@ const ApScalerSchema = z
 				shareCap: positive.max(1).optional(),
 				shareDecay: positive.lt(1).optional(),
 				/** AP × (1 + value × level) */
-				apAdd: positive.optional()
+				apAdd: positive.optional(),
+				/** Defeat recovery's extra time × value^level (0021 §6) */
+				defeatExtraDecay: positive.lt(1).optional()
 			})
 			.strict()
 			.refine((e) => Object.keys(e).length > 0, { message: 'a scaler needs an effect' })
@@ -398,6 +417,14 @@ const ApUpgradesSchema = z
 		for (const id of Object.keys(file.scalers)) {
 			if (id in file.cells) {
 				ctx.addIssue({ code: 'custom', path: ['scalers', id], message: 'id also names a cell' });
+			}
+			const opens = file.scalers[id].opens;
+			if ('cell' in opens && !(opens.cell in file.cells)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['scalers', id, 'opens'],
+					message: `opens with unknown cell ${opens.cell}`
+				});
 			}
 		}
 	});

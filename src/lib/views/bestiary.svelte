@@ -2,8 +2,11 @@
 	import { untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
+	import type { BestiaryEntry } from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
+	import { loadAdventure } from '#lib/config/config-loader.ts';
+	import { formatFine } from '#lib/utils/format.ts';
 	import {
 		entryNumber,
 		formatBonusMultiplier,
@@ -16,18 +19,40 @@
 		game: Game;
 	}
 
-	// Bindable like the other pages: reading a story re-signals `game` so the root saves and
-	// the nav badge updates (0011 §4).
+	// Bindable like the other pages: marking a story read re-signals `game` so the root saves
+	// and the nav badge updates (0011 §4).
 	let { game = $bindable() }: Props = $props();
 
-	// Unmet enemies stay hidden entirely (operator, 2026-12-16)
-	const entries = $derived(game.adventure.getBestiary().filter((e) => e.met));
+	// Enemies with no kill yet stay hidden entirely (0021 §4)
+	const entries = $derived(game.adventure.getDiscoveredBestiary());
 	const multiplier = $derived(game.adventure.getBestiaryMultiplier());
+	// The kill counts that unlock each intel tier, from adventure.yaml
+	const intelAt = loadAdventure().bestiaryIntel;
 
-	// Starts on the first unread entry, else the first one, and is then pinned: reading that
-	// entry must not move the card to the next unread one
+	// The same breakpoint where the details panel becomes a sidebar (DetailsPanel.svelte)
+	const QUERY = '(min-width: 1024px)';
+	let wide = $state(typeof matchMedia === 'function' && matchMedia(QUERY).matches);
+	$effect(() => {
+		if (typeof matchMedia !== 'function') return;
+		const query = matchMedia(QUERY);
+		const update = () => (wide = query.matches);
+		update();
+		query.addEventListener?.('change', update);
+		return () => query.removeEventListener?.('change', update);
+	});
+
+	// Starts on the first unread story the player can mark, else the first open story, else the
+	// first entry, and is then pinned to the player's own selection: neither this default nor
+	// any selection marks anything read (0021 §4)
 	let selectedKey = $state<string | null>(
-		untrack(() => (entries.find((e) => e.unlocked && !e.read) ?? entries[0])?.key ?? null)
+		untrack(
+			() =>
+				(
+					entries.find((e) => e.storyAvailable && e.unlocked && !e.read) ??
+					entries.find((e) => e.storyAvailable) ??
+					entries[0]
+				)?.key ?? null
+		)
 	);
 	const index = $derived(
 		Math.max(
@@ -38,8 +63,18 @@
 	const entry = $derived(entries[index]);
 	const progress = $derived(entry ? tierProgress(entry) : null);
 
+	// Phones only: the sheet opened from the card's story button
 	let storyKey = $state<string | null>(null);
-	const storyEntry = $derived(entries.find((e) => e.key === storyKey && e.story !== null));
+	const sheetEntry = $derived(
+		wide ? undefined : entries.find((e) => e.key === storyKey && e.story !== null)
+	);
+	// Wide screens: the pane follows the selected card
+	const paneEntry = $derived(wide ? entry : undefined);
+
+	/** The next intel threshold the entry has not reached, or null at full intel */
+	function nextIntel(e: BestiaryEntry): number | null {
+		return e.intel === 1 ? intelAt.stats : e.intel === 2 ? intelAt.sheet : null;
+	}
 
 	function go(to: number) {
 		const next = entries[to];
@@ -50,26 +85,67 @@
 
 	function toggleStory() {
 		if (!entry || entry.story === null) return;
-		if (storyKey === entry.key) {
-			storyKey = null;
-			return;
-		}
-		storyKey = entry.key;
-		if (!entry.read) {
-			game.markBestiaryRead(entry.key);
-			game = game; // Re-signal so the nav badge drops
-			game.autoSave();
-		}
+		storyKey = storyKey === entry.key ? null : entry.key;
 	}
+
+	// The only thing that clears unread
+	function markRead(e: BestiaryEntry) {
+		game.markBestiaryRead(e.key);
+		game = game; // Re-signal so the nav badge drops
+		game.autoSave();
+	}
+
+	const canMark = (e: BestiaryEntry) => e.storyAvailable && e.unlocked && !e.read;
 </script>
 
+<!-- A blocked story is only a greyed-out button: no prose and no hint of what it says
+     until the earlier entries are filled in (operator, 2026-12-19). The title names the
+     first missing number, never its name. -->
+{#snippet lockedStory(e: BestiaryEntry)}
+	<button
+		class="story-btn locked"
+		disabled
+		title={e.storyBlockedBy !== null
+			? `defeat enemy ${entryNumber(e.storyBlockedBy)} first.`
+			: undefined}
+	>
+		unlock previous enemies
+	</button>
+{/snippet}
+
+{#snippet storyBody(e: BestiaryEntry)}
+	{#if e.story !== null}
+		<p class="story">{e.story}</p>
+		{#if !e.unlocked}
+			<p class="story-note">you can mark it read after a safe return.</p>
+		{/if}
+	{:else}
+		{@render lockedStory(e)}
+	{/if}
+{/snippet}
+
+{#snippet panel(e: BestiaryEntry)}
+	{#if canMark(e)}
+		<DetailsPanel title={e.name} onclose={() => (storyKey = null)}>
+			{@render storyBody(e)}
+			{#snippet actions()}
+				<button class="purchase-btn" onclick={() => markRead(e)}>mark as read</button>
+			{/snippet}
+		</DetailsPanel>
+	{:else}
+		<DetailsPanel title={e.name} onclose={() => (storyKey = null)}>
+			{@render storyBody(e)}
+		</DetailsPanel>
+	{/if}
+{/snippet}
+
 <ViewLayout title="bestiary" width="dashboard" bottomFade>
-	<div class="bestiary-layout" class:details-open={storyEntry}>
+	<div class="bestiary-layout" class:details-open={sheetEntry}>
 		<aside class="side-column">
-			{#if storyEntry}
-				<DetailsPanel title={storyEntry.name} onclose={() => (storyKey = null)}>
-					<p class="story">{storyEntry.story}</p>
-				</DetailsPanel>
+			{#if paneEntry}
+				{@render panel(paneEntry)}
+			{:else if sheetEntry}
+				{@render panel(sheetEntry)}
 			{:else}
 				<DetailsPanel emptyText="read an entry's story to see it here" />
 			{/if}
@@ -131,13 +207,53 @@
 						<strong>bonus:</strong>
 						{entry.unlocked ? formatEntryBonus(entry.bonus) : 'none until it unlocks'}
 					</p>
-					{#if entry.story !== null}
-						<button class="story-btn" onclick={toggleStory}>
-							{storyKey === entry.key ? 'close story' : 'read its story'}
-							{#if !entry.read}<span class="unread" role="img" aria-label="unread"></span>{/if}
-						</button>
-					{:else}
-						<p class="locked-story">its story unlocks when you bring a win home safe.</p>
+
+					<div class="intel" data-testid="bestiary-intel">
+						{#if entry.stats}
+							<dl>
+								<dt>max hp</dt>
+								<dd data-stat="maxHp">{formatFine(entry.stats.maxHp)}</dd>
+								<dt>attack</dt>
+								<dd data-stat="attack">{formatFine(entry.stats.attack)}</dd>
+								<dt>defense</dt>
+								<dd data-stat="defense">{formatFine(entry.stats.defense)}</dd>
+								<dt>speed</dt>
+								<dd data-stat="speed">{formatFine(entry.stats.speed)}</dd>
+								<dt>you deal</dt>
+								<dd data-stat="damageDealt">{formatFine(entry.stats.damageDealt)} per hit</dd>
+								<dt>it deals</dt>
+								<dd data-stat="damageTaken">{formatFine(entry.stats.damageTaken)} per hit</dd>
+							</dl>
+						{/if}
+						{#if entry.sheet}
+							<p class="sheet-title"><strong>per defeat:</strong></p>
+							<dl>
+								<dt>stat EXP</dt>
+								<dd data-stat="statExp">{formatFine(entry.sheet.statExp)}</dd>
+								<dt>char EXP</dt>
+								<dd data-stat="charExp">{formatFine(entry.sheet.charExp)}</dd>
+								<dt>AP</dt>
+								<dd data-stat="ap">{formatFine(entry.sheet.ap)}</dd>
+							</dl>
+						{/if}
+						{#if nextIntel(entry) !== null}
+							<p class="intel-hint">more intel at {nextIntel(entry)} defeats.</p>
+						{/if}
+					</div>
+
+					{#if !wide}
+						{#if entry.story !== null}
+							<button class="story-btn" onclick={toggleStory}>
+								{storyKey === entry.key ? 'close story' : 'read its story'}
+								{#if canMark(entry)}<span class="unread" role="img" aria-label="unread"></span>{/if}
+							</button>
+						{:else}
+							{@render lockedStory(entry)}
+						{/if}
+					{:else if canMark(entry)}
+						<p class="unread-line">
+							<span class="unread" role="img" aria-label="unread"></span> story unread
+						</p>
 					{/if}
 				</article>
 			{:else}
@@ -222,7 +338,7 @@
 
 	h2 {
 		font-family: Lato, sans-serif;
-		font-weight: 400;
+		font-weight: 700;
 		font-size: 1.3rem;
 	}
 
@@ -252,6 +368,11 @@
 		background-color: var(--text);
 	}
 
+	.story-btn.locked {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
 	.story-btn {
 		display: inline-flex;
 		align-items: center;
@@ -277,7 +398,41 @@
 		background-color: var(--blue);
 	}
 
-	.locked-story,
+	.intel {
+		margin-top: 0.5rem;
+		font-size: 0.85rem;
+	}
+
+	.intel dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.2rem 1rem;
+		margin-bottom: 0.4rem;
+	}
+
+	.intel dd {
+		text-align: right;
+	}
+
+	.intel-hint,
+	.story-note {
+		font-size: 0.85rem;
+		opacity: 0.7;
+		font-style: italic;
+	}
+
+	.unread-line {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+		font-size: 0.85rem;
+	}
+
+	.bestiary-layout :global(.details-header h2) {
+		font-weight: 700;
+	}
+
 	.empty {
 		margin-top: 0.75rem;
 		font-size: 0.85rem;
@@ -306,13 +461,15 @@
 		}
 
 		.main-column {
-			flex: 1;
+			flex: 1 1 0;
+			min-width: 0;
 		}
 
 		.side-column {
 			/* Details on the right, like Upgrades (operator): after the card visually, first in the DOM for the mobile order */
 			order: 2;
-			flex: 0 0 24rem;
+			flex: 1 1 0;
+			min-width: 0;
 			position: sticky;
 			top: 0;
 			--details-offset: 8rem;

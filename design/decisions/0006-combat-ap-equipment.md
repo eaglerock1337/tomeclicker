@@ -617,9 +617,9 @@ From the operator's first look at PR #71's adventure view.
   about 30 s each** (placeholders, in `adventure.yaml`). Agility shortens
   both somewhat, and a mid-game upgrade (later; AP or KP) shortens or
   removes them.
-- **No pause between enemies, and no recover after a death**: a death
-  returns the player to idle at once. Only a won run, coming back with its
-  loot, waits out the recover phase.
+- **No pause between enemies.** A death no longer returns the player to idle
+  at once: it recovers for longer than a return (0021 §2, §6, which revises
+  this).
 - **Hits to kill**: at first a fight is a long exchange of small hits, and
   the player isn't killed at once either. A very strong player kills an
   enemy in one or two hits (one hit takes about half its HP). Gear is the
@@ -659,7 +659,7 @@ From the operator's first look at PR #71's adventure view.
   phase; once it finishes the player is home safe and keeps the items that
   dropped during the run, including a first-kill guaranteed item. The chest
   is forfeit: it is only for a completed run. A death still loses everything
-  (§4) and skips recovery (§14). (Stop rules: §16, §17.)
+  (§4) and, since 0021, recovers for longer than a return (§14). (Stop rules: §16, §17.)
 - **Entry starts slow and tough** (operator, 2026-12-15): early runs are
   expensive against Research income, AP upgrades make them cheaper and
   easier, and rising costs push the player to retreat. gamey-boi sizes it
