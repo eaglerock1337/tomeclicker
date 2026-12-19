@@ -150,6 +150,8 @@ Left:
       both playtest waves. Fix story order and reveals, then HUD, logs and
       Settings, ordered Bestiary stories and 1/10/100 intel, AP grid and earlier scalers, timed defeat
       recovery and the pacing check. Gear and prestige remain separate.
+      All five slices are built in stack
+      [#99](https://github.com/eaglerock1337/tomeclicker/pull/99), awaiting preview.
 - [ ] **Gear sizing** (gamey-boi), then **gear v1**, the zone-1 loadout
       ([0017](decisions/0017-gear-v1.md), Draft). Zone 2 can't be won without most
       of zone 1's set, partly levelled (scaling draft round 5); gear is flat stats with NGU-style
