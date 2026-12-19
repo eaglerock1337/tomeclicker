@@ -96,14 +96,22 @@ chapters:
           type: upgradeOwned
           upgradeId: second-wind
 
-      # PLACEHOLDER: the operator writes this entry (0018, 0007). One entry for
-      # both new pages: it fires when the AP page or the Bestiary opens. They
-      # open together on the first won run (its AP and its safe return); a first
-      # safe return from a stopped run opens the Bestiary alone, and it fires then.
+      # The operator supplied this text (0021 §1, 2026-12-19). It fires when the
+      # Bestiary opens: the first safe return with a record. It sits before the
+      # chest entry so a first win, which opens both pages in one tick, queues it
+      # first (entries unlock in file order).
+      - id: ch2-journal-bestiary
+        text: "I managed to defeat an enemy and grab some of their gear. The more intel I collect, the better prepared I'll be."
+        trigger:
+          type: bestiaryOpen
+
+      # PLACEHOLDER: the operator writes this entry (0018, 0021 §1). It fires once
+      # on the first win that pays out AP, when the AP page opens. A stopped run
+      # that only opens the Bestiary doesn't fire it; a later win does.
       - id: ch2-journal-ap-bestiary
         text: 'After defeating a slew of foes, I come across a chest filled with loot. I should bring this back home to see how I can put it to use.'
         trigger:
-          type: adventureRecordsOpen
+          type: apUnlocked
 
 # Act interludes (0019): cutscenes that open a major story arc. Each is its
 # own page in the journal's carousel, placed before chapter `before`, and one

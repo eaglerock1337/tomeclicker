@@ -403,10 +403,15 @@ export class Game {
 		if (last === null || !this.adventureManager.isRunning()) return;
 		const ms = Math.min(Math.max(now - last, 0), this.adventureMaxTickMs);
 		this.adventureStatLevelUp = false;
-		const recordsWereOpen = this.areAdventureRecordsOpen();
+		const bestiaryWasOpen = this.showBestiary();
+		const apWasOpen = this.showApUpgrades();
 		this.adventureManager.advance(ms / 1000);
-		// The AP page and Bestiary opening has a journal entry (ch2-journal-ap-bestiary)
-		if (this.adventureStatLevelUp || recordsWereOpen !== this.areAdventureRecordsOpen()) {
+		// Each page opening has its own journal entry (ch2-journal-bestiary, ch2-journal-ap-bestiary)
+		if (
+			this.adventureStatLevelUp ||
+			bestiaryWasOpen !== this.showBestiary() ||
+			apWasOpen !== this.showApUpgrades()
+		) {
 			this.recalculateClickMultiplier();
 			this.storyManager.checkForNewUnlocks();
 		}
@@ -426,12 +431,18 @@ export class Game {
 	}
 
 	/**
-	 * Either page is open: what the shared journal entry waits for. They open
-	 * together on a first won run; a first safe return from a stopped run opens
-	 * the Bestiary before any AP, and the entry fires then.
+	 * Whether the Adventure view may show the playable page: unlocked, and the
+	 * act II interlude has been dismissed (0021 §1), so no zone or enemy name
+	 * shows behind its modal. A loaded save that already saw it counts: the
+	 * modal queue isn't saved, so an unlocked entry that isn't queued was seen.
 	 */
-	areAdventureRecordsOpen(): boolean {
-		return this.showApUpgrades() || this.showBestiary();
+	adventureRevealed(): boolean {
+		const interlude = this.storyManager.getEntry('act2-interlude');
+		return (
+			this.adventureModeUnlocked &&
+			!!interlude?.unlocked &&
+			!this.storyManager.isPending(interlude.id)
+		);
 	}
 
 	/**
@@ -614,7 +625,8 @@ export class Game {
 			isAdventureModeUnlocked: () => this.adventureModeUnlocked,
 			isAdventureUnlockAttempted: () => this.adventureUnlockAttempted,
 			getAdventureDeaths: () => this.adventureManager.getDeaths(),
-			areAdventureRecordsOpen: () => this.areAdventureRecordsOpen()
+			isBestiaryOpen: () => this.showBestiary(),
+			isApUnlocked: () => this.showApUpgrades()
 		};
 	}
 
@@ -1459,7 +1471,7 @@ export class Game {
 		if (this.isAdventuring()) return false;
 		return (
 			actions.some((a) => this.canStartStudying(a.id)) ||
-			(this.adventureModeUnlocked &&
+			(this.adventureRevealed() &&
 				this.adventureManager.getAreas().some((area) => this.canStartAdventure(area.key)))
 		);
 	}

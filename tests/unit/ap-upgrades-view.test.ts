@@ -25,6 +25,12 @@ const cellButton = (c: Element, name: string) =>
 	c.querySelector<HTMLButtonElement>(`button.cell[aria-label^="${name},"]`)!;
 
 describe('AP upgrades view', () => {
+	it('keeps the retreat unnamed until its teaser reveals (0021 §1)', () => {
+		const { container } = mount();
+		expect(container.textContent).not.toMatch(/retreat/i);
+		expect(container.querySelector('.note')!.textContent).toContain('reopens later');
+	});
+
 	it('shows the balance and the whole 4x4 grid, 15 cells and the empty training slot', () => {
 		const { container, game } = mount();
 		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe('100');

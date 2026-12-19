@@ -92,7 +92,7 @@ migration: old saves just lack it and it starts at its default. Leave
 `V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
 `tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
 files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `second-wind` and `ch2-second-wind`
-(2026-12-13); `ch2-first-death` (2026-12-15); `ch2-journal-ap-bestiary` (2026-12-16).
+(2026-12-13); `ch2-first-death` (2026-12-15); `ch2-journal-ap-bestiary` (2026-12-16); `ch2-journal-bestiary` (2026-12-19).
 
 `gameState`, where every field has a schema default:
 

@@ -28,6 +28,9 @@ function readyGame() {
 	const game = new GameBuilder().withLevel(5).withExp(1e15).build();
 	game.setStats({ ...game.stats, strength: 60, agility: 60, willpower: 60, endurance: 60 });
 	game.adventureModeUnlocked = true;
+	// Revealed means the act II interlude was seen too (0021 §1)
+	game.checkStoryUnlocks();
+	game.dismissStoryModal('act2-interlude');
 	return game;
 }
 
@@ -36,6 +39,41 @@ function labels(container: Element, selector: string): string[] {
 		(el.textContent ?? '').replace(/\s+/g, ' ').trim()
 	);
 }
+
+describe('Adventure view reveal (0021 §1)', () => {
+	it('stays on the locked view, with no zone or enemy names, while the interlude is pending', async () => {
+		const game = readyGame();
+		// Back to just-unlocked: the interlude is queued but not yet dismissed
+		const fresh = new GameBuilder().withLevel(5).withExp(1e15).build();
+		fresh.setStats(game.stats);
+		fresh.adventureModeUnlocked = true;
+		fresh.checkStoryUnlocks();
+		expect(fresh.adventureRevealed()).toBe(false);
+		const { container, component } = render(AdventureHarness, { props: { game: fresh } });
+		void component;
+		expect(container.querySelector('.locked-content')).not.toBeNull();
+		expect(container.querySelector('.zone-header')).toBeNull();
+		const text = container.textContent ?? '';
+		for (const zone of fresh.adventure.getZones()) {
+			expect(text).not.toContain(zone.name);
+			for (const area of zone.areas) expect(text).not.toContain(area.name);
+		}
+	});
+
+	it('shows the playable page once the interlude is dismissed', async () => {
+		const fresh = new GameBuilder().withLevel(5).withExp(1e15).build();
+		fresh.adventureModeUnlocked = true;
+		fresh.checkStoryUnlocks();
+		const { container, rerender } = render(AdventureHarness, { props: { game: fresh } });
+		expect(container.querySelector('.zone-header')).toBeNull();
+		fresh.dismissStoryModal('act2-interlude');
+		// The root re-signals the game every tick; a new prop stands in for that
+		await rerender({ game: fresh });
+		await Promise.resolve();
+		expect(container.querySelector('.locked-content')).toBeNull();
+		expect(container.querySelector('.zone-header')).not.toBeNull();
+	});
+});
 
 describe('Adventure view', () => {
 	it('lists only open zones, each with its description, and no ??? for the next', () => {

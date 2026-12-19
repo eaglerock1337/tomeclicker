@@ -147,6 +147,11 @@
 				"acknowledged": false
 			},
 			{
+				"id": "ch2-journal-bestiary",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
 				"id": "ch2-journal-ap-bestiary",
 				"unlocked": false,
 				"acknowledged": false

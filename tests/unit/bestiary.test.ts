@@ -221,21 +221,27 @@ function manager1Keys(): string[] {
 describe('the AP and bestiary journal entry', () => {
 	afterEach(() => vi.useRealTimers());
 
-	it('has an adventureRecordsOpen trigger', () => {
-		expect(parseTrigger({ type: 'adventureRecordsOpen' })).toEqual({
-			type: 'adventureRecordsOpen'
-		});
+	it('has bestiaryOpen and apUnlocked triggers', () => {
+		expect(parseTrigger({ type: 'bestiaryOpen' })).toEqual({ type: 'bestiaryOpen' });
+		expect(parseTrigger({ type: 'apUnlocked' })).toEqual({ type: 'apUnlocked' });
 		const deps = (open: boolean) =>
-			({ areAdventureRecordsOpen: () => open }) as unknown as TriggerDependencies;
-		expect(evaluateTrigger({ type: 'adventureRecordsOpen' }, deps(true))).toBe(true);
-		expect(evaluateTrigger({ type: 'adventureRecordsOpen' }, deps(false))).toBe(false);
-		expect(evaluateTrigger({ type: 'adventureRecordsOpen' }, {} as TriggerDependencies)).toBe(
-			false
-		);
-		const story = loadStoryEntries().find((e) => e.id === 'ch2-journal-ap-bestiary')!;
-		expect(story.chapter).toBe(2);
-		expect(story.text.trim()).not.toBe('');
-		expect(story.trigger).toEqual({ type: 'adventureRecordsOpen' });
+			({ isBestiaryOpen: () => open, isApUnlocked: () => open }) as unknown as TriggerDependencies;
+		for (const type of ['bestiaryOpen', 'apUnlocked'] as const) {
+			expect(evaluateTrigger({ type }, deps(true))).toBe(true);
+			expect(evaluateTrigger({ type }, deps(false))).toBe(false);
+			expect(evaluateTrigger({ type }, {} as TriggerDependencies)).toBe(false);
+		}
+		const entries = loadStoryEntries();
+		const chest = entries.find((e) => e.id === 'ch2-journal-ap-bestiary')!;
+		expect(chest.chapter).toBe(2);
+		expect(chest.text.trim()).not.toBe('');
+		expect(chest.trigger).toEqual({ type: 'apUnlocked' });
+		const intro = entries.find((e) => e.id === 'ch2-journal-bestiary')!;
+		expect(intro.chapter).toBe(2);
+		expect(intro.text.trim()).not.toBe('');
+		expect(intro.trigger).toEqual({ type: 'bestiaryOpen' });
+		// File order is unlock order within a check: the introduction comes first
+		expect(entries.indexOf(intro)).toBeLessThan(entries.indexOf(chest));
 	});
 
 	it('fires when the first won run opens both pages', () => {

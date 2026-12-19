@@ -22,7 +22,10 @@
 	trackNarrowScreen();
 
 	// Derived reactive states
-	let isUnlocked = $derived(game.adventureModeUnlocked);
+	// Revealed, not just unlocked: the act II interlude's modal sits over this page, and the
+	// playable page names zones and enemies (0021 §1). `game` is re-signalled every tick (0011 §2),
+	// so dismissing the modal re-evaluates this.
+	let isUnlocked = $derived(game.adventureRevealed());
 	const requirements = $derived(
 		(['strength', 'agility', 'willpower', 'endurance'] as const).map((label) => ({
 			label,
@@ -217,10 +220,12 @@
 	{#if !isUnlocked}
 		<!-- Locked State -->
 		<div class="locked-content narrow">
-			<p class="locked-message">
-				There's a whole world out there for you to explore, but you still don't feel like you're
-				ready for action.
-			</p>
+			<div class="locked-intro">
+				<p class="locked-message">
+					There's a whole world out there for you to explore, but you still don't feel like you're
+					ready for action.
+				</p>
+			</div>
 
 			<div class="requirements-section">
 				<h3>requirements</h3>
@@ -559,12 +564,19 @@
 		margin: 0 auto;
 	}
 
+	.locked-intro {
+		background: var(--bg);
+		border: 1px solid var(--text);
+		border-radius: 4px;
+		padding: 0.75rem 1rem;
+	}
+
 	.locked-message {
 		color: var(--text);
 		font-family: Lato, sans-serif;
 		font-size: 0.95rem;
 		line-height: 1.4;
-		margin-bottom: 1rem;
+		margin: 0;
 		text-align: center;
 	}
 

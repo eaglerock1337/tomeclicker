@@ -22,6 +22,8 @@
 	const scalers = $derived(game.adventure.getApScalers());
 	const ap = $derived(game.adventure.getAp());
 	const side = $derived(game.adventure.getExclusiveSide());
+	// The retreat stays unnamed until its teaser reveals (0021 §1)
+	const reopens = $derived(game.showRetreatStats() ? 'at the retreat' : 'later');
 
 	// Columns and rows come from the data, so a new column needs no change here
 	const columns = $derived([...new Set(grid.map((c) => c.column))]);
@@ -72,10 +74,10 @@
 		</div>
 		<p class="note">
 			{#if side}
-				you took the {side} side of the choice. the other side is excluded and reopens at the retreat.
+				you took the {side} side of the choice. the other side is excluded and reopens {reopens}.
 			{:else}
 				rows 3 and 4 of active and passive are a choice: taking one side excludes the other, which
-				reopens at the retreat.
+				reopens {reopens}.
 			{/if}
 		</p>
 
