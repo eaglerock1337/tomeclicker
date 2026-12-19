@@ -7,6 +7,7 @@
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import Disclosure from '#lib/components/Disclosure.svelte';
 	import { formatValue, formatFine, formatPercent } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
@@ -55,6 +56,7 @@
 			['stopped', totals.stopped],
 			['defeats', totals.died],
 			['kills', totals.kills],
+			['AP earned', totals.ap],
 			['character levels', totals.levels],
 			['stat levels', totals.statLevels],
 			['purchases', totals.purchases]
@@ -63,7 +65,12 @@
 	const pastRuns = $derived(game.adventure.getPastRuns());
 	const stop = $derived(game.adventureStop);
 
-	let logOpen = $state(false);
+	// Which logs are open. Component-local on purpose: not saved, and a tick re-reads `game`
+	// without touching this, so the player's choice survives combat.
+	// The combat log starts open on desktop, where it always showed before 0021,
+	// and closed on phones, where it would push the logs below off-screen
+	const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches;
+	let logs = $state({ combat: !!wide, journey: true, session: true });
 
 	// Collapse state is component-local on purpose: unlike the upgrades page it is not
 	// persisted, so no new saved field or migration. Anything not in the set is expanded
@@ -279,7 +286,7 @@
 			</div>
 		</div>
 	{:else}
-		<div class="adventure" class:log-open={logOpen}>
+		<div class="adventure">
 			<div class="side">
 				<section class="stage" aria-label="fight stage">
 					{#if stop}
@@ -386,26 +393,34 @@
 					{/if}
 				</section>
 
+				<!-- Each log is its own disclosure; the choice lives here, so a tick never resets it -->
 				<section class="log" aria-label="combat log">
-					<button
-						class="log-toggle"
-						aria-expanded={logOpen}
-						aria-controls="combat-log-body"
-						onclick={() => (logOpen = !logOpen)}
-					>
-						{logOpen ? 'hide' : 'show'} combat log
-					</button>
 					<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
 					     what the run has beaten and what each dropped. Gear joins the drops once it exists. -->
-					<div class="log-body" id="combat-log-body">
+					<Disclosure
+						title="combat log"
+						id="combat-log-body"
+						bodyClass="log-body"
+						bind:open={logs.combat}
+					>
 						{#if status && status.hits.length > 0}
-							<ol class="hits" aria-label="blows this fight">
-								{#each [...status.hits].reverse() as hit, n (n)}
-									<li class:foe-hit={hit.actor !== 'player'}>
-										{hit.actor === 'player' ? game.name : enemyName} hit for {fine(hit.damage)}.
-									</li>
-								{/each}
-							</ol>
+							<!-- One blow a row, newest first, in the column of whoever struck -->
+							<div class="hits">
+								<div class="hit-heads" aria-hidden="true">
+									<span>{game.name}</span>
+									<span>{enemyName ?? '...'}</span>
+								</div>
+								<ol class="hit-rows" aria-label="blows this fight">
+									{#each [...status.hits].reverse() as hit, n (n)}
+										{@const mine = hit.actor === 'player'}
+										<li class:foe-hit={!mine}>
+											<span class="blow">
+												{mine ? game.name : enemyName} hit for {fine(hit.damage)}.
+											</span>
+										</li>
+									{/each}
+								</ol>
+							</div>
 						{/if}
 
 						{#if status && status.kills.length > 0}
@@ -419,36 +434,41 @@
 						{#if !status || (status.hits.length === 0 && status.kills.length === 0)}
 							<p class="hint">no fights yet.</p>
 						{/if}
-					</div>
+					</Disclosure>
 				</section>
 
 				<!-- Apart from the combat log: runs already over, kept in memory only (0006 §18) -->
 				<section class="past" aria-label="journey log">
-					<h3>journey log</h3>
-					{#if pastRuns.length > 0}
-						<ol class="past-list">
-							{#each pastRuns as past, n (n)}
-								<li class={past.result}>
-									<span>{past.areaName}</span>
-									<span class="result">{resultLabel[past.result]}</span>
-								</li>
-							{/each}
-						</ol>
-					{:else}
-						<p class="hint">no runs yet.</p>
-					{/if}
+					<Disclosure title="journey log" id="journey-log-body" bind:open={logs.journey}>
+						{#if pastRuns.length > 0}
+							<ol class="past-list">
+								{#each pastRuns as past, n (n)}
+									<li class={past.result}>
+										<span class="area">{past.areaName}</span>
+										<span class="result">{resultLabel[past.result]}</span>
+										<span class="earned">
+											{formatValue(past.ap, { narrow: narrowScreen.value })} AP
+										</span>
+									</li>
+								{/each}
+							</ol>
+						{:else}
+							<p class="hint">no runs yet.</p>
+						{/if}
+					</Disclosure>
 				</section>
 				<section class="past" aria-label="session log">
-					<h3>session log</h3>
-					<p class="hint">since this window opened.</p>
-					<dl class="session">
-						{#each sessionRows as [label, count] (label)}
-							<div>
-								<dt>{label}</dt>
-								<dd>{formatValue(count)}</dd>
-							</div>
-						{/each}
-					</dl>
+					<Disclosure title="session log" id="session-log-body" bind:open={logs.session}>
+						<p class="hint">since this window opened.</p>
+						<dl class="session">
+							{#each sessionRows as [label, count] (label)}
+								<div>
+									<dt>{label}</dt>
+									<dd>{formatValue(count, { narrow: narrowScreen.value })}</dd>
+								</div>
+							{/each}
+						</dl>
+					</Disclosure>
 				</section>
 			</div>
 
@@ -697,10 +717,20 @@
 		gap: 0.15rem;
 	}
 
+	/* area, outcome and AP earned on one row; the area name wraps before the figures do */
 	.past-list li {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
 		gap: 0.75rem;
+	}
+
+	.past-list .area {
+		overflow-wrap: anywhere;
+	}
+
+	.past-list .earned {
+		min-width: 4.5rem;
+		text-align: right;
 	}
 
 	.past-list .won .result {
@@ -962,7 +992,7 @@
 		}
 	}
 
-	.hits,
+	.hit-rows,
 	.kills {
 		list-style: none;
 		margin: 0 0 0.5rem;
@@ -971,27 +1001,70 @@
 	}
 
 	.hits {
+		margin: 0 0 0.5rem;
+		font-size: 0.8rem;
 		max-height: 9rem;
 		overflow-y: auto;
 		font-family: var(--font-data);
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
 	}
 
-	.hits li.foe-hit {
+	.hit-rows {
+		margin: 0;
+	}
+
+	.hits li,
+	.hit-heads {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+
+	/* Stays put while the rows scroll under it */
+	.hit-heads {
+		position: sticky;
+		top: 0;
+		background: var(--alt-bg);
+		margin: 0 0 0.25rem;
+		font-family: var(--font-data);
+		font-size: 0.75rem;
+		font-weight: 700;
+		border-bottom: 1px solid var(--text);
+		padding-bottom: 0.15rem;
+	}
+
+	.hit-heads span {
+		overflow-wrap: anywhere;
+	}
+
+	.hits li {
+		padding: 0.1rem 0;
+	}
+
+	/* The blow sits in its striker's column: yours left, the enemy's right */
+	.hits .blow {
+		overflow-wrap: anywhere;
+	}
+
+	.hits li.foe-hit .blow {
+		grid-column: 2;
 		color: var(--red);
 	}
 
+	/* The summary, set apart from the blow rows: boxed, with its own fill */
 	.kills {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem 0.75rem;
+		margin-top: 0.5rem;
+		padding: 0.4rem 0.5rem;
+		border: 1px solid var(--green);
+		border-radius: 4px;
+		background: var(--bg);
+		font-weight: 700;
 	}
 
 	button.stop-button,
-	button.start-button,
-	button.log-toggle {
+	button.start-button {
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem;
 		font-family: Lato, sans-serif;
@@ -1093,16 +1166,6 @@
 		color: var(--green);
 	}
 
-	.log-body {
-		display: none;
-	}
-
-	.log-open .log-body {
-		display: block;
-		max-height: 50vh;
-		overflow-y: auto;
-	}
-
 	@media (min-width: 1024px) {
 		.adventure {
 			display: grid;
@@ -1118,18 +1181,6 @@
 			top: 0;
 			max-height: calc(100dvh / var(--zoom, 1) - 9rem);
 			overflow-y: auto;
-		}
-
-		/* Docked, so always open and nothing to toggle */
-		.log-toggle {
-			display: none;
-		}
-
-		.log-body,
-		.log-open .log-body {
-			display: block;
-			max-height: none;
-			overflow: visible;
 		}
 
 		.zone-header {

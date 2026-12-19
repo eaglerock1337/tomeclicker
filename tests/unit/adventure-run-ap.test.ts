@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	AdventureManager,
+	emptyAdventureState,
 	PAST_RUNS_KEPT,
 	type AdventureStopReason
 } from '#lib/managers/adventure-manager.ts';
@@ -120,5 +121,60 @@ describe('past runs', () => {
 		playUntil(manager, () => false);
 		expect(manager.getSessionTotals().stopped).toBe(1);
 		expect(manager.getPastRuns()[0].result).toBe('stopped');
+	});
+});
+
+describe('AP earned, for the journey and session logs (0021 §2)', () => {
+	it('records what a won run paid, bonus included, and 0 for a defeat and a stop', () => {
+		const { manager } = make(uniform(60));
+		manager.start(A1);
+		playUntil(manager, () => false);
+		const won = manager.getPastRuns()[0];
+		expect(won.result).toBe('won');
+		expect(won.ap).toBeGreaterThan(0);
+		// What the run paid is what the pool gained, multiplier included
+		expect(won.ap).toBeCloseTo(manager.getAp(), 9);
+
+		const weak = make(uniform(1));
+		weak.manager.start(A1);
+		playUntil(weak.manager, () => false);
+		expect(weak.manager.getPastRuns()[0]).toMatchObject({ result: 'died', ap: 0 });
+
+		const stopper = make(uniform(40));
+		stopper.manager.start(A1);
+		playUntil(stopper.manager, () => stopper.manager.getRunStatus()!.phase === 'fight');
+		stopper.manager.stop();
+		playUntil(stopper.manager, () => false);
+		expect(stopper.manager.getPastRuns()[0]).toMatchObject({ result: 'stopped', ap: 0 });
+		expect(stopper.manager.getSessionAp()).toBe(0);
+	});
+
+	it('adds up gross AP and is not lowered by a purchase', () => {
+		const { manager } = make(uniform(60));
+		manager.start(A1);
+		playUntil(manager, () => false);
+		const gross = manager.getSessionAp();
+		expect(gross).toBeGreaterThan(0);
+		expect(gross).toBeCloseTo(manager.getAp(), 9);
+		const spent = manager.getApUpgradeCost('light-pack')!;
+		manager.load({ ...manager.serialize(), ap: spent + 5 });
+		const before = manager.getAp();
+		expect(manager.buyApUpgrade('light-pack')).toBe(true);
+		expect(manager.getAp()).toBeLessThan(before);
+		expect(manager.getSessionAp()).toBe(gross);
+	});
+
+	it('starts at 0 on a reload and never reaches the save', () => {
+		const { manager } = make(uniform(60));
+		manager.start(A1);
+		playUntil(manager, () => false);
+		const saved = manager.serialize();
+		expect(JSON.stringify(saved)).not.toContain('sessionAp');
+		// Nothing new under any name: the saved keys are the save shape's keys
+		expect(Object.keys(saved).sort()).toEqual(Object.keys(emptyAdventureState()).sort());
+		const { manager: fresh } = make(uniform(60));
+		fresh.load(saved);
+		expect(fresh.getSessionAp()).toBe(0);
+		expect(fresh.getPastRuns()).toEqual([]);
 	});
 });

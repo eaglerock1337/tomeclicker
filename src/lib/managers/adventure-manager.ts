@@ -375,6 +375,8 @@ export interface PastRun {
 	areaKey: string;
 	areaName: string;
 	result: PastRunResult;
+	/** AP this run actually paid, multipliers included; 0 for a stop or a defeat */
+	ap: number;
 }
 
 /** How many past runs the manager remembers. */
@@ -413,8 +415,15 @@ export class AdventureManager {
 	// Bounded counters survive view changes without keeping hours of events.
 	private session = { won: 0, stopped: 0, died: 0, kills: 0 };
 
+	/** Gross AP earned since the window opened. Memory only, and spending never lowers it. */
+	private sessionAp = 0;
+
 	getSessionTotals() {
 		return { ...this.session };
+	}
+
+	getSessionAp(): number {
+		return this.sessionAp;
 	}
 	/** effects() folded over the owned cells; null after purchases change */
 	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
@@ -783,10 +792,11 @@ export class AdventureManager {
 		return this.pastRuns;
 	}
 
-	private recordRun(run: ActiveRun, result: PastRunResult): void {
+	private recordRun(run: ActiveRun, result: PastRunResult, ap = 0): void {
 		this.session[result]++;
+		this.sessionAp += ap;
 		this.pastRuns = [
-			{ areaKey: run.area.key, areaName: run.area.name, result },
+			{ areaKey: run.area.key, areaName: run.area.name, result, ap },
 			...this.pastRuns
 		].slice(0, PAST_RUNS_KEPT);
 	}
@@ -938,9 +948,10 @@ export class AdventureManager {
 		if (refund > 0) (this.deps.refundCharacterExp ?? this.deps.addCharacterExp)(refund);
 		let ap = 0;
 		for (const enemy of run.enemies) ap += enemy.rewards.ap;
-		this.earnAp(ap * this.getApMultiplier());
+		const earned = ap * this.getApMultiplier();
+		this.earnAp(earned);
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
-		this.recordRun(run, 'won');
+		this.recordRun(run, 'won', Number.isFinite(earned) ? Math.max(0, earned) : 0);
 		this.active = null;
 		this.unlockRecords();
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {
