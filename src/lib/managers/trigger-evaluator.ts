@@ -39,7 +39,8 @@ export type TriggerCondition =
 
 	// Adventure system
 	| { type: 'adventureDeath'; count: number } // nth run ended in a death (1 = the first)
-	| { type: 'adventureRecordsOpen' } // The AP page or the Bestiary has opened (0018, 0007)
+	| { type: 'bestiaryOpen' } // The Bestiary has opened: the first safe return with a record (0021 §1)
+	| { type: 'apUnlocked' } // The AP page has opened: the first win that pays AP (0021 §1)
 	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
 	| { type: 'chestOpened'; count: number } // Opened nth chest
 	| { type: 'itemDuplicate'; count: number } // Found nth duplicate
@@ -87,7 +88,8 @@ export interface TriggerDependencies {
 	/** Runs that ended in a death, ever (2.4) */
 	getAdventureDeaths?: () => number;
 	/** The AP page or the Bestiary is open (2.5) */
-	areAdventureRecordsOpen?: () => boolean;
+	isBestiaryOpen?: () => boolean;
+	isApUnlocked?: () => boolean;
 	getAdventureCount?: () => number;
 	getChestCount?: () => number;
 	getDuplicateCount?: () => number;
@@ -175,8 +177,10 @@ export function evaluateTrigger(
 		// Adventure system (graceful degradation)
 		case 'adventureDeath':
 			return (deps.getAdventureDeaths?.() ?? 0) >= trigger.count;
-		case 'adventureRecordsOpen':
-			return deps.areAdventureRecordsOpen?.() ?? false;
+		case 'bestiaryOpen':
+			return deps.isBestiaryOpen?.() ?? false;
+		case 'apUnlocked':
+			return deps.isApUnlocked?.() ?? false;
 		case 'adventureCompleted':
 			return (deps.getAdventureCount?.() ?? 0) >= trigger.count;
 		case 'chestOpened':

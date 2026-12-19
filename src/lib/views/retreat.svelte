@@ -25,7 +25,9 @@
 	});
 </script>
 
-<ViewLayout title="retreat">
+<!-- Until the teaser reveals, the page's name stays hidden everywhere the player or a screen
+     reader can see it (0021 §1): title, button and the nav's aria-label -->
+<ViewLayout title={showStats ? 'retreat' : '???'}>
 	{#if showStats}
 		<p class="intro">
 			The farther I go, the more I want to head home and rest up. It’ll put me right back where I
@@ -36,6 +38,8 @@
 	{/if}
 	<h2>requirements</h2>
 	<Requirements {requirements} wideFirst />
+	<!-- Not wired up yet: the retreat itself isn't built, so the button is disabled in both stages -->
+	<button class="action-button" type="button" disabled>{showStats ? 'retreat' : '???'}</button>
 </ViewLayout>
 
 <style>
@@ -44,6 +48,21 @@
 		font-size: 1.05rem;
 		line-height: 1.5;
 		margin: 0 0 1.5rem;
+	}
+
+	.action-button {
+		margin-top: 1.5rem;
+		padding: 0.625rem 1.5rem;
+		font-family: Lato, sans-serif;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--text);
+		background: var(--alt-bg);
+		border: 1px solid var(--text);
+		border-radius: 4px;
+		opacity: 0.55;
+		cursor: not-allowed;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	h2 {

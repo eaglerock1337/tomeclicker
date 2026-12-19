@@ -106,10 +106,45 @@ describe('navbar: AP upgrades and bestiary', () => {
 });
 
 describe('retreat teaser', () => {
+	it('keeps the name out of the DOM and accessibility tree until the reveal (0021 §1)', () => {
+		const game = new GameBuilder().withLevel(LEVEL_CAP).build();
+		expect(game.showRetreatStats()).toBe(false);
+		const nav = render(PageHarness, { props: { page: Navbar, game } });
+		const tab = nav.container.querySelector<HTMLButtonElement>('button.locked')!;
+		expect(tab.getAttribute('aria-label')).toBe('???');
+		expect(tab.title).toBe('');
+		expect(tab.querySelector('svg')).not.toBeNull();
+		const view = render(Retreat, { props: { game } });
+		const html = view.container.innerHTML.toLowerCase();
+		expect(html).not.toContain('retreat');
+		const button = view.container.querySelector<HTMLButtonElement>('.action-button')!;
+		expect(button.disabled).toBe(true);
+		expect(button.textContent?.trim()).toBe('???');
+		expect(view.container.querySelector('h1')?.textContent).toBe('???');
+		// Completed goals still show
+		expect(view.container.querySelectorAll('.requirement-item')).toHaveLength(3);
+		expect(nav.container.innerHTML.toLowerCase()).not.toContain('retreat');
+	});
+	it('names the page and keeps the button disabled after the reveal', () => {
+		const game = new GameBuilder().withLevel(LEVEL_CAP).build();
+		game.adventure.load({
+			...emptyAdventureState(),
+			areaCompletions: { 'zone-1/area-1': RETREAT_REVEAL_RUNS },
+			defeats: { 'zone-1/enemy-1': RETREAT_REVEAL_KILLS }
+		});
+		const nav = render(PageHarness, { props: { page: Navbar, game } });
+		const tab = nav.container.querySelector<HTMLButtonElement>('button[aria-label="retreat"]')!;
+		expect(tab.querySelector('svg')).not.toBeNull();
+		const view = render(Retreat, { props: { game } });
+		const button = view.container.querySelector<HTMLButtonElement>('.action-button')!;
+		expect(button.disabled).toBe(true);
+		expect(button.textContent?.trim()).toBe('retreat');
+		expect(view.container.querySelector('h1')?.textContent).toBe('retreat');
+	});
 	it('hides the tab before level cap', () => {
 		const game = new GameBuilder().withLevel(LEVEL_CAP - 1).build();
 		const { container } = render(PageHarness, { props: { page: Navbar, game } });
-		expect(container.querySelector('button[aria-label^="retreat"]')).toBeNull();
+		expect(container.querySelector('button.locked, button[aria-label="retreat"]')).toBeNull();
 	});
 	it('counts won journeys across areas and enemies across records', async () => {
 		const { game, container } = mount({
@@ -117,7 +152,7 @@ describe('retreat teaser', () => {
 			defeats: { 'zone-1/enemy-1': 30, 'zone-1/enemy-2': 32 }
 		});
 		expect(game.adventure.getRetreatProgress()).toEqual({ wins: 5, kills: 62 });
-		const tab = container.querySelector<HTMLButtonElement>('button[aria-label^="retreat"]')!;
+		const tab = container.querySelector<HTMLButtonElement>('button.locked')!;
 		expect(tab.classList.contains('locked')).toBe(true);
 		await fireEvent.click(tab);
 		expect(game.menu).toBe('retreat');

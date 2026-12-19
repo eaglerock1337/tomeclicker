@@ -13,6 +13,7 @@
 		Sparkles,
 		PawPrint,
 		House,
+		CircleQuestionMark,
 		NotebookTabs,
 		ChevronLeft,
 		ChevronRight
@@ -101,7 +102,8 @@
 
 	// Nothing running and something could start: orange on the pages that can fill the slot
 	const idleSlotEmpty = $derived(game.idleSlotEmpty());
-	const adventureIdle = $derived(game.adventureModeUnlocked && idleSlotEmpty);
+	// Not before the reveal: the page is still locked behind the interlude (0021 §1)
+	const adventureIdle = $derived(game.adventureRevealed() && idleSlotEmpty);
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
@@ -388,12 +390,18 @@
 					<button
 						use:navButton={'retreat'}
 						class:locked={!game.showRetreatStats()}
-						aria-label={game.showRetreatStats() ? 'retreat' : 'retreat (locked)'}
+						aria-label={game.showRetreatStats() ? 'retreat' : '???'}
 						class:current={game.menu === 'retreat'}
 						aria-current={game.menu === 'retreat' ? 'page' : undefined}
 						onclick={() => goTo('retreat')}
 					>
-						<p><House size={24} /></p>
+						<p>
+							{#if game.showRetreatStats()}
+								<House size={24} />
+							{:else}
+								<CircleQuestionMark size={24} />
+							{/if}
+						</p>
 					</button>
 				{/if}
 

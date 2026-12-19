@@ -108,6 +108,9 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 
 			// Just short of the end, then over it: the same fights, kills and payout
 			for (const game of [a, b]) {
+				// Same clock for both, so story unlock timestamps (the Bestiary entry
+				// unlocks on the first safe return) match
+				vi.setSystemTime(SNAPSHOT_NOW);
 				play(game, toEnd - 1);
 				expect(game.adventure.getCompletions('zone-1/area-2')).toBe(
 					saved.areaCompletions['zone-1/area-2']

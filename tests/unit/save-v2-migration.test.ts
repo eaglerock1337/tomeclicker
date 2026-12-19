@@ -373,6 +373,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 			'ch2-max-level',
 			'ch2-second-wind',
 			'ch2-first-death',
+			'ch2-journal-bestiary',
 			'ch2-journal-ap-bestiary',
 			'act2-interlude'
 		],

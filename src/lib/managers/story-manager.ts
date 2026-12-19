@@ -135,6 +135,11 @@ export class StoryManager {
 		return false;
 	}
 
+	/** Whether an entry has unlocked but its modal hasn't been dismissed yet */
+	isPending(entryId: string): boolean {
+		return this.unlockedQueue.some((e) => e.id === entryId);
+	}
+
 	/**
 	 * Mark a story entry as acknowledged (player read it in journal)
 	 * Does NOT remove from queue (dismissModal handles that)
