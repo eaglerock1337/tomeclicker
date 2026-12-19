@@ -1,3 +1,13 @@
+# [0.26.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.25.0...v0.26.0) (2026-12-19)
+
+### Bug Fixes
+
+- **ui:** drop the fights-won count from the header status line ([6bca0ae](https://github.com/eaglerock1337/tomeclicker/commit/6bca0aea6d0e69794702d37e03d5da9a92ff0554))
+
+### Features
+
+- **ui:** setting for where the header status line shows ([ae127c2](https://github.com/eaglerock1337/tomeclicker/commit/ae127c2e1f65b974bab6bd2cd48856e68f1571e0))
+
 # [0.25.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.24.0...v0.25.0) (2026-12-19)
 
 ### Bug Fixes
