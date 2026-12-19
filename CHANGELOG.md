@@ -1,3 +1,9 @@
+# [0.36.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.35.0...v0.36.0) (2026-12-19)
+
+### Features
+
+- **adventure:** recover for longer after a defeat ([8c66980](https://github.com/eaglerock1337/tomeclicker/commit/8c66980b3265f5803cd5141b56b0295723ff3a7f))
+
 # [0.35.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.34.0...v0.35.0) (2026-12-19)
 
 ### Features
