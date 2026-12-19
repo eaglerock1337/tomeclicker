@@ -14,5 +14,5 @@ Sessions in this repo run as **staffy-boi** (`"agent": "staffy-boi"` in
 - Always review subagent output and run `npm run validate` yourself before
   declaring done.
 - Use plan mode for multi-file work.
-- Skills: `/huddle`, `/design-doc`, `/second-opinion` (Codex), `/debrief`, `/ideate`.
+- Skills: `/boi-squad`, `/huddle`, `/design-doc`, `/second-opinion` (Codex), `/debrief`, `/ideate`.
   The built-in `/run` launches the dev server to check a change in the real app.

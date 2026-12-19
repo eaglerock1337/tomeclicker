@@ -4,6 +4,15 @@ Canonical context for any AI agent (Claude Code, Codex, …) working in this rep
 Status and goals: [design/ROADMAP.md](design/ROADMAP.md). Game vision:
 [design/OUTLINE.md](design/OUTLINE.md). Story (archival): [design/STORY.md](design/STORY.md).
 
+## Default lead
+
+In Codex, start every main session as [staffy-boi](.claude/agents/staffy-boi.md).
+Read that prompt after this file. Own the plan, choose specialists from
+§ Team, integrate their work and verify the result. Use
+[boi-squad](.agents/skills/boi-squad/SKILL.md) for routing without waiting for
+a command. A delegated specialist follows its assigned role and reports to
+the lead. Only the lead dispatches.
+
 ## What this is
 
 TomeClicker is an open-source incremental RPG for the web by Peter Marks
@@ -117,25 +126,27 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 
 ## Team
 
-Each role's prompt is `.claude/agents/<role>.md`. Claude Code runs them as
-subagents. In Codex (or any agent without subagents), say "act as <role>": the
-agent reads that file and plays the role itself, one slice at a time.
+Use [boi-squad](.agents/skills/boi-squad/SKILL.md) for team work in Codex
+and Claude Code. Each role's prompt lives in `.claude/agents/<role>.md`.
+For a named role, read its prompt. Delegate when supported and authorized,
+or apply the role in session. Keep implementation slices sequential.
+Codex maps the Claude tier using the [dispatch table](.agents/skills/boi-squad/SKILL.md#codex-dispatch).
 [design/HANDOFF.md](design/HANDOFF.md) explains how, and holds the working
 knowledge and current state a new session needs; read it after this file.
 
-| Role              | Model   | Responsibility                                                                                                     |
-| ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| staffy-boi (lead) | inherit | Talks with the operator, owns design docs and architecture, decomposes, dispatches, integrates, runs the done-gate |
-| gamey-boi         | opus    | Game design and balance math: curves, pacing, consistency with OUTLINE and prior art                               |
-| story-boi         | sonnet  | Drafts journal/story text in the operator's voice for his approval                                                 |
-| fronty-boi        | sonnet  | Svelte views, components, themes, mobile layout                                                                    |
-| buildy-boi        | sonnet  | TypeScript game logic, managers, saves, YAML loaders, with tests                                                   |
-| reviewy-boi       | sonnet  | Read-only review of a diff against these rules                                                                     |
-| docy-boi          | haiku   | ROADMAP, design-doc index, README upkeep                                                                           |
-| learny-boi        | haiku   | Tutor: explains concepts with sources                                                                              |
+| Role              | Claude tier | Responsibility                                                                                                     |
+| ----------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| staffy-boi (lead) | inherit     | Talks with the operator, owns design docs and architecture, decomposes, dispatches, integrates, runs the done-gate |
+| gamey-boi         | opus        | Game design and balance math: curves, pacing, consistency with OUTLINE and prior art                               |
+| story-boi         | sonnet      | Drafts journal/story text in the operator's voice for his approval                                                 |
+| fronty-boi        | sonnet      | Svelte views, components, themes, mobile layout                                                                    |
+| buildy-boi        | sonnet      | TypeScript game logic, managers, saves, YAML loaders, with tests                                                   |
+| reviewy-boi       | sonnet      | Read-only review of a diff against these rules                                                                     |
+| docy-boi          | haiku       | ROADMAP, design-doc index, README upkeep                                                                           |
+| learny-boi        | haiku       | Tutor: explains concepts with sources                                                                              |
 
 Shared workflow skills live in `.agents/skills/` (symlinked into
-`.claude/skills/`): `huddle`, `design-doc`, `second-opinion`, `debrief`, `ideate`.
+`.claude/skills/`): `boi-squad`, `huddle`, `design-doc`, `second-opinion`, `debrief`, `ideate`.
 
 ## Hosting
 

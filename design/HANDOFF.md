@@ -17,27 +17,32 @@ the branch, what's committed, what's in flight, and the next slices in order.
    and commits skip the pre-commit checks.
 3. Check `git status` and `git log --oneline -10` on the branch named below.
 
-## Playing the team roles without subagents
+## Using boi-squad
 
-The roles in AGENTS.md § Team are prompts in `.claude/agents/<role>.md`. Claude
-Code runs them as subagents; any other agent plays them itself:
+Codex starts as staffy-boi and routes work automatically. To request a
+specific role, use `$boi-squad` in Codex or `/boi-squad` in Claude Code. If skill discovery
+is unavailable, read [the skill](../.agents/skills/boi-squad/SKILL.md)
+directly. The lead uses the prompts in `.claude/agents/<role>.md` for
+delegated work when supported and authorized, or applies them in session.
 
 - **Act as a role** by reading its file and following it for that piece of work.
-  The `model` and `tools` lines in the frontmatter are Claude Code settings;
-  ignore them.
+  In-session roles keep the current model. Only for delegated Codex
+  specialists, translate the role’s model tier using the
+  [dispatch table](../.agents/skills/boi-squad/SKILL.md#codex-dispatch).
+  Use the host’s tools within the role’s boundaries.
 - **The lead role is the default.** A session talks to the operator as staffy-boi
   (`.claude/agents/staffy-boi.md`): it owns the design docs, splits work into
   slices, and runs `npm run validate` before calling anything done.
 - **Slices run one after another**, not in parallel. Commit each slice on its own
   (see Commits below) so a stack can be cut from them.
-- **Review before reporting done:** switch to reviewy-boi and read the whole diff
+- **Review before reporting done:** use reviewy-boi to check the whole diff
   against the hard rules (saves, balance numbers in YAML, coverage, the
   operator's text). Fix what it finds.
 - **Balance numbers come from gamey-boi** (curves, costs, pacing tables, with
   derivations). **Story text is the operator's:** story-boi only drafts options,
   and placeholders start with `TODO(operator):`.
 
-The workflow skills are in `.agents/skills/<name>/SKILL.md`: `huddle`,
+The workflow skills are in `.agents/skills/<name>/SKILL.md`: `boi-squad`, `huddle`,
 `design-doc`, `ideate`, `debrief`, `second-opinion`. If your agent doesn't load
 them as skills, read the file when the operator names one and follow it.
 `second-opinion` calls Codex, so from Codex skip it (the skill says so).
@@ -146,9 +151,8 @@ merge-ups). Delivered so far:
   is a death; `finish()` ends the run with no recover and no repeat. If he
   reports a run continuing after a loss, ask what the header showed.
 
-**Phase 2 stack off 0.26.0** (2026-12-19). The design decisions are on
-`codex/phase2-docs`. Implementation follows in order on
-`codex/phase2-ap` and `codex/phase2-ui`.
+**Phase 2 is on main through 0.28.0** (93b81fb). The design decisions
+landed in #89, AP changes in #90 and UI changes in #91.
 
 - 0018 row 4 now has ten levels per path. Quick march trims 0.1 s per
   level per click. Long haul trims 5% per level on a win with auto-retry
@@ -161,10 +165,18 @@ merge-ups). Delivered so far:
 
 **Next, in order**:
 
-1. **Phase 2 playtest**: revisit Journal width, Bestiary type and the new UI.
-2. **Before Gear** (operator, 2026-12-19): collect the operator's remaining
-   playtest list, remove issues already resolved by phase 2, then address
-   outstanding UI and scaling feedback. Recheck both AP paths.
+1. **Playtest plan and boi-squad workflow** on `codex/adventure-playtest-docs`
+   off 0.28.0.
+   [0021](decisions/0021-adventure-playtest.md) is the design for both waves.
+   Scope confirmed. Roaming bosses are optional side stories even when
+   available. They never block the next zone or its main stories. Use
+   boi-squad for implementation. No gameplay changes yet. Resolve §6 recovery tuning and
+   Bestiary profile questions before implementing those mechanics.
+2. **Before Gear**, follow the 0021 rollout. Start with §1 interlude gating,
+   Bestiary before Chest and the mystery Retreat tab. Then tackle HUD and logs,
+   ordered Bestiary stories and 1/10/100 intel, AP grid and scaler access, then timed defeat recovery
+   with the fourth scaler and sim check. Revisit Journal width and Bestiary
+   type on preview. Immediate defeat in the baseline is superseded in 0021.
 3. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
    and their sizes, what the armor set bonus boosts, then teach the sim gear. Then
    gear v1 for zone 1 (0017), which also unlocks zone 2 (`rules.openZones` in

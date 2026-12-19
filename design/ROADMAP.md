@@ -146,6 +146,10 @@ Shipped and built:
 
 Left:
 
+- [ ] **Before Gear** — [0021](decisions/0021-adventure-playtest.md) folds in
+      both playtest waves. Fix story order and reveals, then HUD, logs and
+      Settings, ordered Bestiary stories and 1/10/100 intel, AP grid and earlier scalers, timed defeat
+      recovery and the pacing check. Gear and prestige remain separate.
 - [ ] **Gear sizing** (gamey-boi), then **gear v1**, the zone-1 loadout
       ([0017](decisions/0017-gear-v1.md), Draft). Zone 2 can't be won without most
       of zone 1's set, partly levelled (scaling draft round 5); gear is flat stats with NGU-style
@@ -224,8 +228,7 @@ Left:
 - [x] Slice 4: Settings as grouped cards (phase 2 stack)
 - [x] Slice 5: the Adventure page's three logs (combat, journey, session, phase 2 stack)
 - [x] Slice 6: Retreat at level 5 with a five-journey and 75-enemy teaser and later stat checklist (phase 2 stack)
-- [ ] Before Gear, replay phase 2 and process remaining UI and scaling feedback
-      with the operator, including the ten-level AP paths (0018).
+- [ ] Verify the [0021 playtest changes](decisions/0021-adventure-playtest.md) on both AP paths before Gear.
 - [ ] Slice 7: Statistics links to the Gear breakdown (once Gear exists)
 
 ## Later
