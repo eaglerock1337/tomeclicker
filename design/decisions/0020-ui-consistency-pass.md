@@ -84,7 +84,8 @@ Settled with the operator (2026-12-19).
   Follow-up (operator, 2026-12-19): the whole line is centered; from 1024px it
   is the EXP row's size; from 768px the percent is labelled ("run progress" in
   a fight, "progress" otherwise); the bar is `--blue` and as tall as the EXP
-  bar.
+  bar, flush on top of it. Phones show the fight step as "5/12" so the line
+  stays on one row at 375px.
 
 ### 3. Page widths: named tiers
 
