@@ -3,6 +3,7 @@ import {
 	statExpLabel,
 	formatValue,
 	formatRate,
+	formatFine,
 	EXACT_COUNT,
 	formatPercent,
 	formatDuration,
@@ -13,6 +14,16 @@ import {
 	getNumberNotation,
 	isNumberNotation
 } from '#lib/utils/format.ts';
+
+describe('formatFine', () => {
+	it('keeps one decimal under 10 and defers to formatValue above', () => {
+		expect(formatFine(0.46)).toBe('0.4');
+		expect(formatFine(9.99)).toBe('9.9');
+		expect(formatFine(7)).toBe('7');
+		expect(formatFine(250.7)).toBe('250');
+		expect(formatFine(1_500)).toBe('1.500 K');
+	});
+});
 
 describe('formatValue', () => {
 	afterEach(() => setNumberNotation('suffix'));
