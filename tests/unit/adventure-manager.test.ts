@@ -521,7 +521,6 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(run?.progress).toBeGreaterThanOrEqual(0);
 		expect(run?.progress).toBeLessThanOrEqual(1);
 		expect(run?.hp?.max).toBeGreaterThan(0);
-		expect(run?.won).toBe(0);
 		game.updateIdleActions();
 		for (let i = 0; i < 20 && game.adventure.isRunning(); i++) {
 			vi.advanceTimersByTime(60_000);
@@ -570,8 +569,6 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 			expect(s.progress).toBeLessThanOrEqual(1);
 			expect(s.hp!.max).toBeGreaterThan(0);
 			expect(s.enemy).not.toBeNull();
-			// Won counts fights beaten before this one
-			expect(s.won).toBeLessThanOrEqual(n);
 		}
 
 		// Within one fight progress never drops, and it rises as the enemy takes damage
@@ -589,9 +586,6 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		const lastOfFirst = fights.filter((s) => s.detail!.startsWith('fight 1 ')).at(-1)!;
 		if (firstOfSecond)
 			expect(firstOfSecond.progress).toBeLessThanOrEqual(lastOfFirst.progress + 1e-9 + 1 / total);
-		// won rises with the kills, one per fight beaten
-		expect(Math.max(...fights.map((s) => s.won!))).toBeGreaterThan(0);
-		expect(fights.at(-1)!.won).toBe(total - 1);
 	});
 
 	it('runningActionSummary: enemy is the unmet placeholder until met, then its real name', () => {
@@ -637,8 +631,6 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		for (let i = 1; i < home.length; i++)
 			expect(home[i].progress).toBeLessThanOrEqual(home[i - 1].progress);
 		expect(home[0].progress).toBeGreaterThan(home.at(-1)!.progress);
-		// The last fight is won on the way home
-		expect(home[0].won).toBeGreaterThan(0);
 	});
 
 	it('runningActionSummary: stopping mid-fight turns for home as returning, bar emptying', () => {

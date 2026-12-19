@@ -134,7 +134,7 @@ merge-ups). Delivered so far:
 - **0020 slice 3** (#86): the header's running-action line
   (`Game.runningActionSummary()`; 0020 §2), responsive per the operator: phones
   show "5/12" and both HPs, 768px+ the enemy name and a labelled percent,
-  1024px+ the area and fights won at the EXP row's size, centered, with a full
+  1024px+ the area at the EXP row's size, centered, with a full
   width blue bar flush on the EXP bar.
 - **Status-line setting** (open PR): Settings "status line: everywhere / not on
   adventure / off" (`Config.statusLine`, default `not-adventure`, in
