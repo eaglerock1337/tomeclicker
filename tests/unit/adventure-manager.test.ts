@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
 	AdventureManager,
+	UNMET_ENEMY_NAME,
 	emptyAdventureState,
 	type AdventureDeps,
 	type AdventureStopReason
@@ -13,7 +14,7 @@ import { createSeededRng } from '#lib/utils/rng.ts';
 import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory';
 import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
-import { grantAutoRetry } from '../helpers/adventure-fixtures';
+import { grantAutoRetry, play } from '../helpers/adventure-fixtures';
 
 // These tests cover how zones open, so they lift zones.yaml's openZones lock
 // (zone 2 is shut until gear ships, operator 2026-12-17); adventure-zone-lock
@@ -534,6 +535,135 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(study?.label).toBe(game.studyingActions['study-research'].name);
 		expect(study?.detail).toBeNull();
 	});
+
+	/** Plays a won run in quarter-second steps, summarising the slot after each */
+	function sampleRun(game: Game) {
+		const samples: NonNullable<ReturnType<Game['runningActionSummary']>>[] = [];
+		for (let i = 0; i < 20_000 && game.adventure.isRunning(); i++) {
+			play(game, 0.25);
+			const s = game.runningActionSummary();
+			if (s) samples.push(s);
+		}
+		return samples;
+	}
+
+	it('runningActionSummary: fight phase reads fight n of m, fills within a fight and restarts at the next', () => {
+		vi.useFakeTimers();
+		const game = ready(60);
+		game.startAdventure(A1);
+		const samples = sampleRun(game);
+		const fights = samples.filter((s) => /^fight \d+ of \d+$/.test(s.detail ?? ''));
+		expect(fights.length).toBeGreaterThan(0);
+		const total = game.adventure.getRunStatus()?.fights ?? Number(fights[0].detail!.split(' ')[3]);
+
+		for (const s of fights) {
+			const [, n, m] = s.detail!.match(/^fight (\d+) of (\d+)$/)!.map(Number);
+			expect(n).toBeGreaterThanOrEqual(1);
+			expect(n).toBeLessThanOrEqual(m);
+			expect(m).toBe(total);
+			// Inside its own slice of the bar, never outside 0..1
+			expect(s.progress).toBeGreaterThanOrEqual((n - 1) / m - 1e-9);
+			expect(s.progress).toBeLessThanOrEqual(n / m + 1e-9);
+			expect(s.progress).toBeGreaterThanOrEqual(0);
+			expect(s.progress).toBeLessThanOrEqual(1);
+			expect(s.hp!.max).toBeGreaterThan(0);
+			expect(s.enemy).not.toBeNull();
+			// Won counts fights beaten before this one
+			expect(s.won).toBeLessThanOrEqual(n);
+		}
+
+		// Within one fight progress never drops, and it rises as the enemy takes damage
+		let rose = false;
+		for (let i = 1; i < fights.length; i++) {
+			if (fights[i].detail !== fights[i - 1].detail) continue;
+			expect(fights[i].progress).toBeGreaterThanOrEqual(fights[i - 1].progress);
+			expect(fights[i].enemy!.current).toBeLessThanOrEqual(fights[i - 1].enemy!.current);
+			if (fights[i].progress > fights[i - 1].progress) rose = true;
+		}
+		expect(rose).toBe(true);
+
+		// Per phase, not monotonic: the next fight restarts the bar below where the last ended
+		const firstOfSecond = fights.find((s) => s.detail!.startsWith('fight 2 '));
+		const lastOfFirst = fights.filter((s) => s.detail!.startsWith('fight 1 ')).at(-1)!;
+		if (firstOfSecond)
+			expect(firstOfSecond.progress).toBeLessThanOrEqual(lastOfFirst.progress + 1e-9 + 1 / total);
+		// won rises with the kills, one per fight beaten
+		expect(Math.max(...fights.map((s) => s.won!))).toBeGreaterThan(0);
+		expect(fights.at(-1)!.won).toBe(total - 1);
+	});
+
+	it('runningActionSummary: enemy is the unmet placeholder until met, then its real name', () => {
+		vi.useFakeTimers();
+		const game = ready(60);
+		game.startAdventure(A1);
+		// Enemies count as met the moment their fight starts, so the unmet case
+		// needs the lookup forced (no public way to reach a fight unmet)
+		const met = vi.spyOn(game.adventure, 'isEnemyMet').mockReturnValue(false);
+		let samples = sampleRun(game);
+		const unmet = samples.filter((s) => s.enemy);
+		expect(unmet.length).toBeGreaterThan(0);
+		expect(unmet.every((s) => s.enemy!.name === UNMET_ENEMY_NAME)).toBe(true);
+
+		met.mockRestore();
+		game.startAdventure(A1);
+		samples = sampleRun(game);
+		const named = samples.filter((s) => s.enemy);
+		expect(named.length).toBeGreaterThan(0);
+		for (const s of named) {
+			expect(s.enemy!.name).not.toBe(UNMET_ENEMY_NAME);
+			expect(s.enemy!.name.length).toBeGreaterThan(0);
+			expect(s.enemy!.max).toBeGreaterThan(0);
+		}
+	});
+
+	it('runningActionSummary: heading out fills, heading home empties, all clamped to 0..1', () => {
+		vi.useFakeTimers();
+		const game = ready(60);
+		game.startAdventure(A1);
+		const samples = sampleRun(game);
+		for (const s of samples) {
+			expect(s.progress).toBeGreaterThanOrEqual(0);
+			expect(s.progress).toBeLessThanOrEqual(1);
+		}
+		const out = samples.filter((s) => s.detail === 'heading out');
+		const home = samples.filter((s) => s.detail === 'heading home');
+		expect(out.length).toBeGreaterThan(1);
+		expect(home.length).toBeGreaterThan(0);
+		expect(out.at(-1)!.progress).toBeGreaterThan(out[0].progress);
+		expect(out.every((s) => s.enemy === null)).toBe(true);
+		for (let i = 1; i < home.length; i++)
+			expect(home[i].progress).toBeLessThanOrEqual(home[i - 1].progress);
+		expect(home[0].progress).toBeGreaterThan(home.at(-1)!.progress);
+		// The last fight is won on the way home
+		expect(home[0].won).toBeGreaterThan(0);
+	});
+
+	it('runningActionSummary: stopping mid-fight turns for home as returning, bar emptying', () => {
+		vi.useFakeTimers();
+		const game = ready(60);
+		game.startAdventure(A1);
+		for (let i = 0; i < 20_000 && !game.runningActionSummary()?.detail?.startsWith('fight'); i++)
+			play(game, 0.25);
+		expect(game.runningActionSummary()?.detail).toMatch(/^fight /);
+		game.adventure.stop();
+		const samples: NonNullable<ReturnType<Game['runningActionSummary']>>[] = [];
+		samples.push(game.runningActionSummary()!);
+		for (let i = 0; i < 20_000 && game.adventure.isRunning(); i++) {
+			play(game, 0.25);
+			const s = game.runningActionSummary();
+			if (s) samples.push(s);
+		}
+		expect(samples.every((s) => s.detail === 'returning')).toBe(true);
+		for (const s of samples) {
+			expect(s.progress).toBeGreaterThanOrEqual(0);
+			expect(s.progress).toBeLessThanOrEqual(1);
+		}
+		expect(samples[0].progress).toBeGreaterThan(samples.at(-1)!.progress);
+	});
+
+	// enemyMaxHp 0 (the progress guard's divide-by-zero branch) is not reachable:
+	// the status reports it only when enemy is null, which is the prepare phase,
+	// and every configured enemy has HP above 0.
 
 	it('idleSlotEmpty: true at a fresh Library unlock, false while studying or on a run', () => {
 		vi.useFakeTimers();

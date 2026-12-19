@@ -60,7 +60,7 @@
 	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
 	const running = $derived(game.runningActionSummary());
 	const hpText = (v: { current: number; max: number }) =>
-		`${formatFine(v.current, { narrow: true })}/${formatValue(v.max, { narrow: true })}`;
+		`${formatFine(v.current, { narrow: true })}/${formatFine(v.max, { narrow: true })}`;
 
 	// Edge-triggered: pulse when "can afford" turns on during play, never at page load
 	// (design 0003 rule 2). The bar then stays solid via .full.
@@ -91,16 +91,18 @@
 			     the enemy's name and fights won (operator, 2026-12-19) -->
 			<span class="running-text">
 				{#if running.kind === 'adventure'}
-					<span class="wide">{running.label} · </span><span>{running.detail}</span>
-					{#if running.hp}<span> · HP {hpText(running.hp)}</span>{/if}
+					<!-- Separators are CSS, owned by the segment that is hidden with them, so a
+					     hidden segment never leaves a stray or doubled dot -->
+					<span class="wide sep-after">{running.label}</span><span>{running.detail}</span>
+					{#if running.hp}<span class="sep-before">HP {hpText(running.hp)}</span>{/if}
 					{#if running.enemy}
-						<span> · </span><span class="medium">{running.enemy.name}</span><span
-							class="narrow-only"
-						>
-							foe
-						</span><span> {hpText(running.enemy)}</span>
+						<span class="sep-before enemy">
+							<span class="medium">{running.enemy.name}</span>
+							<span class="narrow-only">foe</span>
+							<span>{hpText(running.enemy)}</span>
+						</span>
 					{/if}
-					{#if running.won !== undefined}<span class="wide"> · won {running.won}</span>{/if}
+					{#if running.won !== undefined}<span class="wide sep-before">won {running.won}</span>{/if}
 				{:else}
 					{running.label}
 				{/if}
@@ -209,12 +211,39 @@
 		box-sizing: border-box;
 	}
 
+	/* A flex row: the gap spaces the segments, so source whitespace never matters and a
+	   display:none segment takes its own separator with it. Clips instead of ellipsizing. */
 	.running-text {
 		flex: 1 1 auto;
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
-		text-overflow: ellipsis;
+		display: flex;
+		gap: 1ch;
+	}
+
+	.running-text > * {
+		flex: none;
+	}
+
+	.running-text .sep-before::before {
+		content: '·';
+		margin-right: 1ch;
+	}
+
+	.running-text .enemy.sep-before::before {
+		margin-right: 0;
+	}
+
+	.running-text .sep-after::after {
+		content: '·';
+		margin-left: 1ch;
+	}
+
+	/* Name (or "foe") and its HP are one segment; the gap supplies the space between them */
+	.running-text .enemy {
+		display: flex;
+		gap: 1ch;
 	}
 
 	/* Wider screens show more of the run; phones keep both HPs in view */
