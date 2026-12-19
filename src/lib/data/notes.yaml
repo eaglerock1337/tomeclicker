@@ -85,7 +85,9 @@ acts:
 
       - id: max-level
         title: 'max level and retreating'
-        trigger: { type: level, threshold: 5 }
+        # Unlocks with the Retreat's name, not at level 5, so it doesn't name the
+        # mystery tab early (operator, 2026-12-19; 0021 §1)
+        trigger: { type: retreatRevealed }
         text: >-
           I won't be able to keep leveling up like this forever. Eventually I'm going to hit a limit
           that I can't surpass without taking time to retreat, recover, and come back stronger. I can

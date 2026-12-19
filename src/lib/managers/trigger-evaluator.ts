@@ -39,6 +39,7 @@ export type TriggerCondition =
 
 	// Adventure system
 	| { type: 'adventureDeath'; count: number } // nth run ended in a death (1 = the first)
+	| { type: 'retreatRevealed' } // The Retreat teaser goals are met and its name shows (0021 §1)
 	| { type: 'bestiaryOpen' } // The Bestiary has opened: the first safe return with a record (0021 §1)
 	| { type: 'apUnlocked' } // The AP page has opened: the first win that pays AP (0021 §1)
 	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
@@ -89,6 +90,7 @@ export interface TriggerDependencies {
 	getAdventureDeaths?: () => number;
 	/** The AP page or the Bestiary is open (2.5) */
 	isBestiaryOpen?: () => boolean;
+	isRetreatRevealed?: () => boolean;
 	isApUnlocked?: () => boolean;
 	getAdventureCount?: () => number;
 	getChestCount?: () => number;
@@ -177,6 +179,8 @@ export function evaluateTrigger(
 		// Adventure system (graceful degradation)
 		case 'adventureDeath':
 			return (deps.getAdventureDeaths?.() ?? 0) >= trigger.count;
+		case 'retreatRevealed':
+			return deps.isRetreatRevealed?.() ?? false;
 		case 'bestiaryOpen':
 			return deps.isBestiaryOpen?.() ?? false;
 		case 'apUnlocked':

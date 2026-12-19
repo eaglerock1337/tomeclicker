@@ -83,13 +83,23 @@ describe('notes unlocks', () => {
 		]);
 	});
 
-	it('level 3 adds Stats, level 4 Adventure, level 5 Max level', () => {
+	it('level 3 adds Stats, level 4 Adventure', () => {
 		expect(titles(3)).toContain('stats and training');
 		expect(titles(3)).not.toContain('adventure');
 		expect(titles(4)).toContain('adventure');
-		expect(titles(4)).not.toContain('max level and retreating');
-		expect(titles(5)).toContain('max level and retreating');
-		expect(titles(5)).toHaveLength(9);
+		expect(titles(5)).toHaveLength(8);
+	});
+
+	it('keeps the max-level topic hidden until the Retreat is named (0021 §1)', () => {
+		const maxLevel = loadNotes()
+			.flatMap((a) => a.topics)
+			.find((t) => t.id === 'max-level')!;
+		expect(titles(5)).not.toContain(maxLevel.title);
+		const game = createGameAtLevel(5);
+		game.showRetreatStats = () => true;
+		const shown = game.getNotesActs().flatMap((a) => a.topics.map((t) => t.id));
+		expect(shown).toContain('max-level');
+		expect(shown).toHaveLength(9);
 	});
 });
 
