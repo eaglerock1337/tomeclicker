@@ -423,6 +423,7 @@ describe('Config', () => {
 					autoRetry: false,
 					showOwned: false,
 					numberNotation: 'suffix',
+					statusLine: 'not-adventure',
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -451,6 +452,7 @@ describe('Config', () => {
 						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
+						statusLine: 'not-adventure',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -473,6 +475,7 @@ describe('Config', () => {
 						autoRetry: false,
 						showOwned: false,
 						numberNotation: 'suffix',
+						statusLine: 'not-adventure',
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -914,6 +917,48 @@ describe('Config', () => {
 			config.numberNotation = 'scientific';
 			config.resetToDefaults();
 			expect(config.numberNotation).toBe('suffix');
+		});
+	});
+
+	describe('statusLine', () => {
+		it('defaults to not-adventure', () => {
+			expect(new Config().statusLine).toBe('not-adventure');
+		});
+
+		it('round-trips every value through localStorage', () => {
+			for (const value of ['everywhere', 'not-adventure', 'off'] as const) {
+				const config = new Config();
+				config.statusLine = value;
+				config.saveToLocalStorage();
+				const loaded = new Config();
+				expect(loaded.loadFromLocalStorage()).toBe(true);
+				expect(loaded.statusLine).toBe(value);
+			}
+		});
+
+		it('falls back to the default for an invalid value', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({ statusLine: 'sometimes' });
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.statusLine).toBe('not-adventure');
+		});
+
+		it('gives a config saved before the field existed the default', () => {
+			localStorageMock['tomeclicker_config'] = JSON.stringify({
+				theme: 'prussian-blue',
+				displayMode: 'dark',
+				numberNotation: 'suffix'
+			});
+			const loaded = new Config();
+			loaded.loadFromLocalStorage();
+			expect(loaded.statusLine).toBe('not-adventure');
+		});
+
+		it('resets to the default', () => {
+			const config = new Config();
+			config.statusLine = 'off';
+			config.resetToDefaults();
+			expect(config.statusLine).toBe('not-adventure');
 		});
 	});
 

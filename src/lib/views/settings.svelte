@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Download, Upload, TriangleAlert, CircleCheck } from '@lucide/svelte';
-	import type { Config } from '#lib/config.ts';
+	import type { Config, StatusLine } from '#lib/config.ts';
+	import { STATUS_LINES } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
 	import { NUMBER_NOTATIONS, type NumberNotation } from '#lib/utils/format.ts';
@@ -17,6 +18,11 @@
 		'suffix-long': 'long suffix',
 		scientific: 'scientific',
 		engineering: 'engineering'
+	};
+	const STATUS_LINE_LABELS: Record<StatusLine, string> = {
+		everywhere: 'everywhere',
+		'not-adventure': 'not on adventure',
+		off: 'off'
 	};
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Switch from '#lib/components/Switch.svelte';
@@ -336,6 +342,24 @@
 						>
 							<span>{NOTATION_LABELS[notation]}</span>
 							<span>{NOTATION_EXAMPLES[notation]}</span>
+						</button>
+					{/each}
+				</div>
+
+				<h2 style="margin-top: 1.5rem;">status line</h2>
+				<p class="description">the line under the header that shows what is running.</p>
+				<div class="mode-selector notation-selector">
+					{#each STATUS_LINES as option (option)}
+						<button
+							class="mode-btn notation-btn"
+							class:active={config.statusLine === option}
+							aria-pressed={config.statusLine === option}
+							onclick={() => {
+								config.statusLine = option;
+								config = config; // Force Svelte reactivity
+							}}
+						>
+							{STATUS_LINE_LABELS[option]}
 						</button>
 					{/each}
 				</div>

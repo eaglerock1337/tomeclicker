@@ -3,6 +3,13 @@ import { type NumberNotation, isNumberNotation } from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
 
+/** Where the header's running-action line shows (the fight pane already says the same on Adventure). */
+export type StatusLine = 'everywhere' | 'not-adventure' | 'off';
+export const STATUS_LINES: readonly StatusLine[] = ['everywhere', 'not-adventure', 'off'];
+export function isStatusLine(v: unknown): v is StatusLine {
+	return typeof v === 'string' && (STATUS_LINES as readonly string[]).includes(v);
+}
+
 /**
  * Tips the player has seen. UI state, kept in the config (not the game save)
  * so no save migration is needed. New hints add fields here with a default.
@@ -42,6 +49,8 @@ export class Config {
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
 	public numberNotation: NumberNotation = 'suffix';
+	/** Where the header's running-action line shows. UI preference, not game state. */
+	public statusLine: StatusLine = 'not-adventure';
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -66,6 +75,7 @@ export class Config {
 		this.autoRetry = fresh.autoRetry;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
+		this.statusLine = fresh.statusLine;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -169,6 +179,7 @@ export class Config {
 				autoRetry: this.autoRetry,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
+				statusLine: this.statusLine,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -205,6 +216,9 @@ export class Config {
 				}
 				if (isNumberNotation(configData.numberNotation)) {
 					this.numberNotation = configData.numberNotation;
+				}
+				if (isStatusLine(configData.statusLine)) {
+					this.statusLine = configData.statusLine;
 				}
 				// dfb9fe2 kept the wording in a separate suffixStyle field; fold it in
 				if (this.numberNotation === 'suffix' && configData.suffixStyle === 'long') {

@@ -108,21 +108,12 @@ them as skills, read the file when the operator names one and follow it.
 
 _Last updated 2026-12-19._
 
-**Stack [#83](https://github.com/eaglerock1337/tomeclicker/pull/83)** (native
-GitHub stack, open). The docs PR [#81](https://github.com/eaglerock1337/tomeclicker/pull/81)
-and slice 1 [#82](https://github.com/eaglerock1337/tomeclicker/pull/82) merged
-and shipped in 0.23.0; slice 2 [#84](https://github.com/eaglerock1337/tomeclicker/pull/84)
-merged to `main` (not yet released). Still open, bottom to top:
-
-1. [#86](https://github.com/eaglerock1337/tomeclicker/pull/86): slice 3 (branch
-   `claude/peaceful-keller-uk6cj1-slice3`; also carries the adventure-unlock
-   story typo fix from closed #85).
-2. The docs-condense PR (branch `claude/peaceful-keller-uk6cj1-docs-condense`),
-   condensing ROADMAP, HANDOFF, the design docs and `design/drafts/`; the only
-   code change is one comment in `save-schema.ts`.
-
-Each new slice goes on top as its own PR, built linearly on the branch below (no
-merge-ups). The stack has delivered:
+**Stack [#83](https://github.com/eaglerock1337/tomeclicker/pull/83)** is fully
+merged: docs #81, slice 1 #82 (0.23.0), slice 2 #84, slice 3 #86 and the docs
+condense #87 (by 0.25.0). Open: the status-line setting PR (branch
+`claude/peaceful-keller-uk6cj1-status-setting`, off `main`). Multi-PR work goes
+in a native GitHub stack, each PR built linearly on the one below (no
+merge-ups). Delivered so far:
 
 - **Gear design** recorded in [0006](decisions/0006-combat-ap-equipment.md) §19
   (15-item tier sets, main- and off-hand slots, trinket drops, 1 amulet + 2 rings
@@ -138,12 +129,16 @@ merge-ups). The stack has delivered:
 - **Follow-ups to slice 1** (operator, 2026-12-19): `MAX_LEVEL_LABEL` is lowercase
   "max level"; the journal uses the text tier **on trial** (it was 66rem on
   desktop; revert if he dislikes it); the "level:" colon stays.
-- **0020 slice 2** (#84, merged): the `--font-data` token for every number and stat (0020
+- **0020 slice 2** (#84): the `--font-data` token for every number and stat (0020
   §5).
 - **0020 slice 3** (#86): the header's running-action line
   (`Game.runningActionSummary()`; 0020 §2), responsive per the operator: phones
-  show the fight step and both HP bars, 768px+ adds the enemy name, 1024px+ the
-  area and fights won.
+  show "5/12" and both HPs, 768px+ the enemy name and a labelled percent,
+  1024px+ the area and fights won at the EXP row's size, centered, with a full
+  width blue bar flush on the EXP bar.
+- **Status-line setting** (open PR): Settings "status line: everywhere / not on
+  adventure / off" (`Config.statusLine`, default `not-adventure`, in
+  `tomeclicker_config`, not the save).
 
 **Next, in order** (each is one slice; play the role named):
 

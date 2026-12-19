@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
+	import type { StatusLine } from '#lib/config.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 	import {
 		formatFine,
@@ -11,9 +12,11 @@
 
 	interface Props {
 		game: Game;
+		/** Setting: where the running-action line shows */
+		statusLine?: StatusLine;
 	}
 
-	let { game }: Props = $props();
+	let { game, statusLine = 'not-adventure' }: Props = $props();
 
 	trackNarrowScreen();
 
@@ -65,6 +68,10 @@
 			? 'run progress'
 			: 'progress'
 	);
+	// The Adventure page's fight pane shows the same info, so 'not-adventure' hides the line there
+	const showStatusLine = $derived(
+		statusLine === 'everywhere' || (statusLine === 'not-adventure' && game.menu !== 'adventure')
+	);
 	const hpText = (v: { current: number; max: number }) =>
 		`${formatFine(v.current, { narrow: true })}/${formatFine(v.max, { narrow: true })}`;
 
@@ -90,7 +97,7 @@
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
 		</div>
 	</div>
-	{#if running}
+	{#if running && showStatusLine}
 		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
 		<div class="running">
 			<!-- Phones get the fight at a glance (both HPs); wider screens add the area,
@@ -216,7 +223,6 @@
 
 	/* One thin line: truncates rather than wrapping, so it costs ~1 line of height at 375px */
 	.running {
-		position: relative;
 		width: 100%;
 		display: flex;
 		justify-content: center;
@@ -313,9 +319,9 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		/* The header's 2px bottom padding leaves 1px of the EXP bar under this
-		   box: lift the track by that much so the two bars sit flush */
-		bottom: 1px;
+		/* Anchored to the header, not this box, so it spans the full width like the
+		   EXP bar (the header's 2px padding would inset it) and sits flush on top of it */
+		bottom: 3px;
 		height: 3px; /* same as the EXP bar below */
 		background-color: rgba(0, 0, 0, 0.1);
 	}
