@@ -1,3 +1,9 @@
+# [0.31.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.30.0...v0.31.0) (2026-12-19)
+
+### Features
+
+- **ui:** split the status line into switches and fold Settings cards ([63a0a3d](https://github.com/eaglerock1337/tomeclicker/commit/63a0a3d6579e432698dbce334c873b4ce629f387))
+
 # [0.30.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.29.0...v0.30.0) (2026-12-19)
 
 ### Features
