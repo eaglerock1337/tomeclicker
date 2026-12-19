@@ -1,3 +1,13 @@
+# [0.23.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.22.0...v0.23.0) (2026-12-19)
+
+### Bug Fixes
+
+- **ui:** lowercase max level, journal on the text tier, handoff current ([c6d53e8](https://github.com/eaglerock1337/tomeclicker/commit/c6d53e8b3459205e37353b85cdcaf993acd060b9))
+
+### Features
+
+- **ui:** page width tiers and one shared number formatter ([0b7c4f3](https://github.com/eaglerock1337/tomeclicker/commit/0b7c4f399e83632f6eb787224879bfc618c01356))
+
 # [0.22.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.21.2...v0.22.0) (2026-12-18)
 
 ### Bug Fixes
