@@ -145,8 +145,9 @@ waiting for another return. Leave the existing safe-return bonus gate alone.
 **Story order.** Use the canonical numbered catalog, including undiscovered
 enemies, rather than the filtered list on screen. An earlier story need only
 be unlocked. The player never has to mark it read to progress. If #004 falls
-first, show its identity and “defeat enemy #001 to continue.” Point to the
-earliest missing number without spoiling its name. Once #001–#003 fall,
+first, show its identity, and in place of the story a greyed-out, disabled
+“unlock previous enemies” button (operator, 2026-12-19). Its tooltip points to
+the earliest missing number without spoiling its name. Once #001–#003 fall,
 #004’s story opens automatically without another kill. Filling a gap can open
 multiple stories at once. The 10- and 100-kill intel still appears if the
 story is blocked. Count only available, unread stories in the badge. Do not

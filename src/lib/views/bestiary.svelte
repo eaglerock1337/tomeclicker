@@ -98,6 +98,21 @@
 	const canMark = (e: BestiaryEntry) => e.storyAvailable && e.unlocked && !e.read;
 </script>
 
+<!-- A blocked story is only a greyed-out button: no prose and no hint of what it says
+     until the earlier entries are filled in (operator, 2026-12-19). The title names the
+     first missing number, never its name. -->
+{#snippet lockedStory(e: BestiaryEntry)}
+	<button
+		class="story-btn locked"
+		disabled
+		title={e.storyBlockedBy !== null
+			? `defeat enemy ${entryNumber(e.storyBlockedBy)} first.`
+			: undefined}
+	>
+		unlock previous enemies
+	</button>
+{/snippet}
+
 {#snippet storyBody(e: BestiaryEntry)}
 	{#if e.story !== null}
 		<p class="story">{e.story}</p>
@@ -105,11 +120,7 @@
 			<p class="story-note">you can mark it read after a safe return.</p>
 		{/if}
 	{:else}
-		<p class="story-note">
-			{e.storyBlockedBy !== null
-				? `defeat enemy ${entryNumber(e.storyBlockedBy)} to continue.`
-				: 'its story is not available yet.'}
-		</p>
+		{@render lockedStory(e)}
 	{/if}
 {/snippet}
 
@@ -237,11 +248,7 @@
 								{#if canMark(entry)}<span class="unread" role="img" aria-label="unread"></span>{/if}
 							</button>
 						{:else}
-							<p class="locked-story">
-								{entry.storyBlockedBy !== null
-									? `defeat enemy ${entryNumber(entry.storyBlockedBy)} to continue.`
-									: 'its story is not available yet.'}
-							</p>
+							{@render lockedStory(entry)}
 						{/if}
 					{:else if canMark(entry)}
 						<p class="unread-line">
@@ -361,6 +368,11 @@
 		background-color: var(--text);
 	}
 
+	.story-btn.locked {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
 	.story-btn {
 		display: inline-flex;
 		align-items: center;
@@ -421,7 +433,6 @@
 		font-weight: 700;
 	}
 
-	.locked-story,
 	.empty {
 		margin-top: 0.75rem;
 		font-size: 0.85rem;

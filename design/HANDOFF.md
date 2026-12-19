@@ -166,17 +166,18 @@ every slice built and validated (2026-12-19, an unattended run). The operator
 previews and merges bottom-up with rebase-merge; GitHub rebases the PRs above.
 Fetch before touching any upper branch.
 
-| PR                                                            | Branch                          | Slice                                                                 |
-| ------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------- |
-| [#94](https://github.com/eaglerock1337/tomeclicker/pull/94)   | `claude/adoring-johnson-6chxhl` | docs: operator answers on 0021, HANDOFF                               |
-| [#95](https://github.com/eaglerock1337/tomeclicker/pull/95)   | `claude/0021-s1-story`          | 1: interlude-gated reveal, Bestiary journal entry, mystery Retreat    |
-| [#96](https://github.com/eaglerock1337/tomeclicker/pull/96)   | `claude/0021-s2a-hud`           | 2a: numbers under 10,000 exact, header AP, "defeat" wording           |
-| [#97](https://github.com/eaglerock1337/tomeclicker/pull/97)   | `claude/0021-s2b-settings`      | 2b: status-line switches, Settings disclosures                        |
-| [#98](https://github.com/eaglerock1337/tomeclicker/pull/98)   | `claude/0021-s2c-logs`          | 2c: log disclosures, combat columns, AP earned                        |
-| [#100](https://github.com/eaglerock1337/tomeclicker/pull/100) | `claude/0021-s4a-ap-grid`       | 4a: AP column tints, locked prices; max-level note at the reveal      |
-| [#101](https://github.com/eaglerock1337/tomeclicker/pull/101) | `claude/0021-s3-bestiary`       | 3: intel 1/10/100, ordered stories, story pane                        |
-| [#102](https://github.com/eaglerock1337/tomeclicker/pull/102) | `claude/0021-s4b-scalers`       | 4b: gamey-boi's scaler prices and `opens` gates                       |
-| [#103](https://github.com/eaglerock1337/tomeclicker/pull/103) | `claude/0021-s5-recovery`       | 5: timed defeat recovery, defeat-recovery scaler (this commit on top) |
+| PR                                                            | Branch                              | Slice                                                                   |
+| ------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| [#94](https://github.com/eaglerock1337/tomeclicker/pull/94)   | `claude/adoring-johnson-6chxhl`     | docs: operator answers on 0021, HANDOFF                                 |
+| [#95](https://github.com/eaglerock1337/tomeclicker/pull/95)   | `claude/0021-s1-story`              | 1: interlude-gated reveal, Bestiary journal entry, mystery Retreat      |
+| [#96](https://github.com/eaglerock1337/tomeclicker/pull/96)   | `claude/0021-s2a-hud`               | 2a: numbers under 10,000 exact, header AP, "defeat" wording             |
+| [#97](https://github.com/eaglerock1337/tomeclicker/pull/97)   | `claude/0021-s2b-settings`          | 2b: status-line switches, Settings disclosures                          |
+| [#98](https://github.com/eaglerock1337/tomeclicker/pull/98)   | `claude/0021-s2c-logs`              | 2c: log disclosures, combat columns, AP earned                          |
+| [#100](https://github.com/eaglerock1337/tomeclicker/pull/100) | `claude/0021-s4a-ap-grid`           | 4a: AP column tints, locked prices; max-level note at the reveal        |
+| [#101](https://github.com/eaglerock1337/tomeclicker/pull/101) | `claude/0021-s3-bestiary`           | 3: intel 1/10/100, ordered stories, story pane                          |
+| [#102](https://github.com/eaglerock1337/tomeclicker/pull/102) | `claude/0021-s4b-scalers`           | 4b: gamey-boi's scaler prices and `opens` gates                         |
+| [#103](https://github.com/eaglerock1337/tomeclicker/pull/103) | `claude/0021-s5-recovery`           | 5: timed defeat recovery, defeat-recovery scaler, HANDOFF               |
+| [#104](https://github.com/eaglerock1337/tomeclicker/pull/104) | `claude/0021-bestiary-locked-story` | a blocked Bestiary story is a disabled "unlock previous enemies" button |
 
 Slice 4a sits below 3 because they were built in that order.
 
