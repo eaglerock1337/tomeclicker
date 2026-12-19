@@ -14,6 +14,7 @@ permissions:
   pages: write
   id-token: write
   pull-requests: read # list open PRs labelled `preview`
+  actions: read # count earlier test runs of the same change (plan job)
 
 # One run per PR at a time: a new push (or label) cancels the PR's run still in
 # progress, since only the newest commit matters. Pushes to main fall back to
@@ -27,11 +28,73 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.action != 'unlabeled' }}
 
 jobs:
-  test:
-    name: Test & Validate
+  # A merge in a stacked PR chain rebases every PR above it, and each rebase
+  # reruns the tests. Cap that: a PR's change (its diff against the merge
+  # base, as a patch-id) is tested at most twice, once when pushed and once
+  # after its first rebase. Later rebases skip the tests. A PR based on main
+  # always runs, since it's next to merge and main may have moved; so does a
+  # manual re-run, and so does any new content (a new patch-id).
+  plan:
+    name: Plan test run
     runs-on: ubuntu-latest
     # Closing or unlabelling a PR only decides whether to redeploy main.
     if: github.event.action != 'closed' && github.event.action != 'unlabeled'
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+
+    steps:
+      - name: Check out the PR head
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Decide whether to test
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          ATTEMPT: ${{ github.run_attempt }}
+          MAX_RUNS: 2
+        run: |
+          run=true
+          fp=""
+          if [[ "$EVENT" == "pull_request" ]]; then
+            fp="$(git diff "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" "$HEAD_SHA" \
+              | git patch-id --stable | cut -d' ' -f1)"
+            if [[ "$BASE_REF" == "main" ]]; then
+              echo "Based on main: always test."
+            elif [[ "$ATTEMPT" -gt 1 ]]; then
+              echo "Manual re-run: always test."
+            elif [[ -z "$fp" ]]; then
+              echo "Empty diff: test anyway."
+            else
+              # Each passing run uploads a `tested-<patch-id>` artifact.
+              n="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-$fp&per_page=100" \
+                --jq "[.artifacts[] | select(.expired | not)
+                       | select(.workflow_run.head_branch == \"$HEAD_REF\")] | length")"
+              echo "This change has passed $n time(s) on $HEAD_REF."
+              if (( n >= MAX_RUNS )); then
+                run=false
+                echo "::notice::Skipping tests: this change already passed $n times; only a rebase changed. Re-run the workflow to force it."
+              fi
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test & Validate
+    runs-on: ubuntu-latest
+    needs: plan
+    # A skipped job reports success to required checks.
+    if: needs.plan.outputs.run == 'true'
 
     steps:
       - name: Check out repository code
@@ -66,10 +129,25 @@ jobs:
           git fetch --depth=1 origin "$BASE_REF"
           node scripts/check-coverage-floors.mjs "origin/$BASE_REF"
 
+      # Read by the plan job to count passing runs of this change.
+      - name: Record the tested change
+        if: github.event_name == 'pull_request' && needs.plan.outputs.fingerprint != ''
+        env:
+          FP: ${{ needs.plan.outputs.fingerprint }}
+        run: echo "$FP" > tested.txt
+
+      - name: Upload the tested-change marker
+        if: github.event_name == 'pull_request' && needs.plan.outputs.fingerprint != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-${{ needs.plan.outputs.fingerprint }}
+          path: tested.txt
+          retention-days: 14
+
   gate:
     name: Decide Pages deploy
     runs-on: ubuntu-latest
-    needs: test # Wait for tests to pass
+    needs: [plan, test] # Wait for tests to pass
     # Run even when tests were skipped (close/unlabel) or failed
     # (crash-override); without a status function GitHub adds success().
     if: ${{ !cancelled() }}
@@ -88,7 +166,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           REF: ${{ github.ref }}
-          TEST_RESULT: ${{ needs.test.result }}
+          # A change the plan job skipped already passed twice: count it.
+          TEST_RESULT: ${{ needs.plan.outputs.run == 'false' && 'success' || needs.test.result }}
           HAS_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
           HAS_OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'crash-override') }}
           MERGED: ${{ github.event.pull_request.merged }}
