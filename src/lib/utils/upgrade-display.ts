@@ -161,7 +161,7 @@ export function toggleCollapsed(collapsed: ReadonlySet<string>, category: string
 }
 
 /** Placeholder wording (operator owns the final text): the one place to change it. */
-export const MAX_LEVEL_LABEL = 'Max Level';
+export const MAX_LEVEL_LABEL = 'max level';
 
 export type LevelCardState = 'capped' | 'affordable' | 'unaffordable';
 

@@ -4,7 +4,11 @@ How a new agent session (Codex, or a fresh Claude Code session) picks up where
 the last one stopped. [AGENTS.md](../AGENTS.md) has the rules; this page has
 the working knowledge that isn't in the code, and the current state of work.
 
-Update **Where we are** at the end of every session that leaves work in flight.
+Keep **Where we are** current **with every commit that changes the plan or
+the state of work**, not only at the end of a session: the operator wants
+Codex (or a fresh session) able to take over at any point (operator,
+2026-12-19). It names the branch, what's committed, what's in flight, and
+the next slices in order.
 
 ## Starting a session
 
@@ -100,37 +104,52 @@ load them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-_Last updated 2026-12-17._
+_Last updated 2026-12-19._
 
-**Just shipped (stack #80, merged as one):** AP upgrades (0018), the Bestiary
-(0007), the act II interlude (0019) and save format 2.5, then the operator's
-first playtest fixes: the AP grid rebalanced (0018 "Applied, round 4"), an
-AD-style AP page, the adventure page's feel pass (0006 §18), locked stats
-masked as ???, Bestiary stories in JetBrains Mono, haggling shown as "muscle
-memory" (id `haggling` kept for saves), and **zone 2 locked** by
-`rules.openZones: 1` in `zones.yaml`.
+**Branch `claude/peaceful-keller-uk6cj1`** (pushed, no PR yet; work from it,
+not `main`, until it merges). On top of 0.22.0 it holds:
 
-Start new work on a fresh branch from `main`.
+- **Gear design** recorded in [0006](decisions/0006-combat-ap-equipment.md)
+  §19 (15-item tier sets, main- and off-hand slots, trinket drops, 1 amulet
+  - 2 rings + 2 charms to start, specials with multipliers that add within
+    gear, the 5-armor set bonus scaled by the lowest level, a gear page with
+    the full fight pane), with pointers in 0006 §6, §8a and
+    [0017](decisions/0017-gear-v1.md).
+- **[0020](decisions/0020-ui-consistency-pass.md), the app-wide UI pass**
+  (Draft), from a fronty-boi huddle with the operator's answers.
+- **0020 slice 1, built** (`6d11314`): page width tiers (`width` prop on
+  `ViewLayout`, CSS variables in `app.css`) and one shared number formatter
+  (`formatValue` / `formatRate` in `utils/format.ts`; 3 decimals once
+  condensed; `narrow` forces the short suffix in tight pills).
+- **Follow-ups to slice 1** (operator, 2026-12-19): `MAX_LEVEL_LABEL` is
+  lowercase "max level"; the journal uses the text tier **on trial** (it
+  was 66rem on desktop; revert if he dislikes it); the "level:" colon stays.
 
 **Next, in order** (each is one slice; play the role named):
 
-1. **Make zone 1 need gear, then unlock zone 2 with gear v1** (gamey-boi
-   sizes, buildy-boi builds; [0017](decisions/0017-gear-v1.md)). The
-   operator coasted through zone 1 area 3 at stats 16–18 with no gear;
-   gear must become necessary as the player progresses. The draft
-   [drafts/ap-rebalance-playtest-1.md](drafts/ap-rebalance-playtest-1.md) §3
-   has a tougher zone-1 enemy curve, but it ships **with** gear (without it
-   the zone-1 boss takes ~11 h). Size zone-1 items to the draft's budget (+k
-   to every stat, k = areas cleared). When gear lands, raise or remove
-   `openZones`. 0017's open questions need the operator first.
-2. **Fight speed** (gamey-boi, then buildy-boi and fronty-boi; 0006 §18):
-   the blow-by-blow is far too fast. Slow it down, then let agility and AP
-   and KP upgrades speed it up (AP upgrades need a speed effect key). This
-   changes run length and AP per hour, so size it with gamey-boi first.
-3. **Teach the sim to buy AP upgrades** (buildy-boi; draft
-   ap-upgrades-and-bestiary §7), then have gamey-boi check zone-1 pacing
-   (1–2 h target) against the rebalanced grid. Round 4's numbers are
-   unsimulated.
+1. **0020 slice 2: typography** (fronty-boi): every number and stat in
+   JetBrains Mono, labels per 0016.
+2. **0020 slice 3: the header's running-action line** (fronty-boi): what
+   the idle slot is doing and its progress, on every page. The nav cues
+   stay.
+3. **0020 slice 4: Settings as grouped cards** (display, save, gameplay,
+   danger).
+4. **0020 slice 5: the Adventure page's three logs**: combat log (the
+   fight log), journey log (today's "past runs" renamed), session log (in
+   memory only, since the window opened; no save change).
+5. **0020 slice 6: Retreat as a locked teaser**, reusing the Adventure
+   page's locked-state pattern. Waits on the operator's text (story-boi
+   drafted tone options; he writes it).
+6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per
+   tier and their sizes, what the armor set bonus boosts, then teach the
+   sim gear. Then gear v1 for zone 1 (0017), which also unlocks zone 2
+   (`rules.openZones` in `zones.yaml`).
+7. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear
+   exists.
+8. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too
+   fast; agility and AP/KP upgrades speed it up later.
+9. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+   ap-upgrades-and-bestiary §7), then check zone-1 pacing (1–2 h).
 
 Also open:
 
