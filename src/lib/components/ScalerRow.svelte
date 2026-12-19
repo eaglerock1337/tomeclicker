@@ -56,9 +56,7 @@
 		background-color: var(--alt-bg);
 		border: 2px solid var(--text);
 		border-radius: 10px;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-size: 0.85rem;
 		cursor: pointer;
 		touch-action: manipulation;

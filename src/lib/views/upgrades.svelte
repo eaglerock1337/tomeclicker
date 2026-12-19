@@ -506,9 +506,7 @@
 
 	/* Tap-to-buy switch */
 	.tap-mode-row {
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		display: flex;
 		justify-content: flex-end;
 		flex-wrap: wrap;
@@ -575,7 +573,7 @@
 
 	.lock-reason {
 		color: var(--text);
-		font-family: Lato, sans-serif;
+		font-family: var(--font-data); /* carries a level or a count */
 		font-size: 0.85rem;
 		opacity: 0.8;
 		text-align: left;
@@ -629,7 +627,7 @@
 
 	.category-toggle {
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 1.5rem;
 		font-weight: 700;
 		min-width: 2rem;

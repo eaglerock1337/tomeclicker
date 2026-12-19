@@ -649,7 +649,7 @@
 
 	.requirement-value {
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 	}
 
@@ -726,7 +726,7 @@
 	.past,
 	.auto-retry,
 	.tag {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 	}
 
 	.past {
@@ -877,7 +877,7 @@
 	}
 
 	.zone-toggle {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 1.25rem;
 		font-weight: 700;
 		min-width: 2rem;
@@ -958,7 +958,7 @@
 	}
 
 	.bar-value {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 0.75rem;
 	}
 
@@ -1010,7 +1010,7 @@
 	.hits {
 		max-height: 9rem;
 		overflow-y: auto;
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		display: flex;
 		flex-direction: column;
 		gap: 0.15rem;

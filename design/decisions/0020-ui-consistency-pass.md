@@ -107,6 +107,12 @@ Settled with the operator (2026-12-19).
   2026-12-19). Abbreviations such as EXP,
   AP and KP keep their capitals.
 - Body text stays as it is (Lato, light).
+- **Built (slice 2)**: one token, `--font-data` in `app.css`, replaces every
+  JetBrains Mono literal; numbers that rendered in Lato moved to it (the
+  upgrades lock reason, the journal's chapter number, the statistics
+  upgrade count, meditation's cost and duration). No label needed fixing.
+  Proper names with digits ("7th Avenue Subway") and story text keep their
+  fonts, including `StoryModal`'s own stack with its Courier New fallback.
 
 ### 6. Numbers: one shared formatter
 

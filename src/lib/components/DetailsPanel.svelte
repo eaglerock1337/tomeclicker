@@ -78,9 +78,7 @@
 	.details-actions :global(.purchase-btn) {
 		color: var(--alt-bg);
 		background-color: var(--green);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 1.1em;
 		padding: 0.8rem 2rem;

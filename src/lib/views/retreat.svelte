@@ -145,7 +145,7 @@
 
 	.requirement-value {
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 		white-space: nowrap;
 		margin-left: auto;

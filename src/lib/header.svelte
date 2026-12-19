@@ -98,9 +98,7 @@
 		padding: 2px 2px;
 		font-size: 1.2em;
 		font-weight: 400;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		display: flex;
 		flex-direction: column;
 		justify-content: space-around;

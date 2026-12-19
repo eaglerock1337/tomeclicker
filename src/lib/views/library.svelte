@@ -456,7 +456,7 @@
 
 	.stat-name {
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 0.9rem;
 		opacity: 0.8;
@@ -465,7 +465,7 @@
 
 	.stat-level {
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 		font-size: 0.9rem;
 		white-space: nowrap;
@@ -532,7 +532,7 @@
 	}
 
 	.stat-exp-text {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 0.75rem;
 		color: var(--text);
 		opacity: 0.8;
@@ -644,7 +644,7 @@
 	}
 
 	.detail-value {
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--text);
@@ -714,7 +714,7 @@
 		align-items: center;
 		justify-content: center;
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 		font-size: 0.8rem;
 		z-index: 1;

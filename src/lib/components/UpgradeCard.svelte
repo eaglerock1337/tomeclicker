@@ -127,9 +127,7 @@
 		color: inherit;
 		background: transparent;
 		border: none;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 300;
 		cursor: pointer;
 		touch-action: manipulation;
@@ -212,9 +210,7 @@
 		background: transparent;
 		border: none;
 		border-top: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-size: 0.7rem;
 		opacity: 0.8;
 		cursor: pointer;
@@ -277,9 +273,7 @@
 		justify-content: space-between;
 		gap: 0.25rem;
 		padding: 0.5rem 0.55rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 300;
 	}
 

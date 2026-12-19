@@ -75,9 +75,7 @@
 		background-color: var(--alt-bg);
 		border: 2px solid var(--text);
 		border-radius: 8px;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;

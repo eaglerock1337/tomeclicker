@@ -206,9 +206,7 @@
 		border: none;
 		margin: 0;
 		padding: 0;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		width: 100%;
 		height: 100%;
@@ -289,9 +287,7 @@
 	}
 
 	.click-text {
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 1em;
 		color: var(--text);

@@ -91,9 +91,7 @@
 <style>
 	.ap-layout {
 		margin: 0 auto;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 	}
 
 	.balance {

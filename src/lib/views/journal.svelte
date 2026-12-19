@@ -294,7 +294,7 @@
 	}
 
 	.chapter-number {
-		font-family: 'Lato', sans-serif;
+		font-family: var(--font-data);
 		font-weight: 300;
 		font-size: 1rem;
 		opacity: 0.8;
@@ -304,7 +304,7 @@
 	.nav-btn {
 		color: var(--text);
 		background-color: var(--alt-bg);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 		font-size: 1.5rem;
 		padding: 0.75rem;

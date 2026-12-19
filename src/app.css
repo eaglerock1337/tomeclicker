@@ -17,6 +17,9 @@
 	--width-text: 44.44rem; /* prose: journal, notes, about, meditation, retreat */
 	--width-medium: 55.56rem; /* single-column panels: stats, settings */
 	--width-dashboard: 70rem; /* card grids and panes: adventure, library, upgrades, bestiary */
+
+	/* Numbers and stats render in this (0020 §5); tabular figures are set globally in +page.svelte */
+	--font-data: 'JetBrains Mono', monospace;
 }
 
 /* pointer: fine keeps landscape tablets (iPad at 1180px) at the 18px base */

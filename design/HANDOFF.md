@@ -110,7 +110,8 @@ _Last updated 2026-12-19._
 GitHub stack, open): [#81](https://github.com/eaglerock1337/tomeclicker/pull/81)
 (docs only, branch `claude/peaceful-keller-uk6cj1-docs`) under
 [#82](https://github.com/eaglerock1337/tomeclicker/pull/82) (0020 slice 1,
-branch `claude/peaceful-keller-uk6cj1`). Each new slice goes on top as its
+branch `claude/peaceful-keller-uk6cj1`) under slice 2's PR (typography,
+branch `claude/peaceful-keller-uk6cj1-slice2`). Each new slice goes on top as its
 own PR, built linearly on the branch below (no merge-ups). On top of 0.22.0
 the stack holds:
 
@@ -130,30 +131,31 @@ the stack holds:
   lowercase "max level"; the journal uses the text tier **on trial** (it
   was 66rem on desktop; revert if he dislikes it); the "level:" colon stays.
 
+- **0020 slice 2, built**: the `--font-data` token for every number and
+  stat (0020 §5).
+
 **Next, in order** (each is one slice; play the role named):
 
-1. **0020 slice 2: typography** (fronty-boi): every number and stat in
-   JetBrains Mono, labels per 0016.
-2. **0020 slice 3: the header's running-action line** (fronty-boi): what
+1. **0020 slice 3: the header's running-action line** (fronty-boi): what
    the idle slot is doing and its progress, on every page. The nav cues
    stay.
-3. **0020 slice 4: Settings as grouped cards** (display, save, gameplay,
+2. **0020 slice 4: Settings as grouped cards** (display, save, gameplay,
    danger).
-4. **0020 slice 5: the Adventure page's three logs**: combat log (the
+3. **0020 slice 5: the Adventure page's three logs**: combat log (the
    fight log), journey log (today's "past runs" renamed), session log (in
    memory only, since the window opened; no save change).
-5. **0020 slice 6: Retreat as a locked teaser**, reusing the Adventure
+4. **0020 slice 6: Retreat as a locked teaser**, reusing the Adventure
    page's locked-state pattern. Waits on the operator's text (story-boi
    drafted tone options; he writes it).
-6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per
+5. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per
    tier and their sizes, what the armor set bonus boosts, then teach the
    sim gear. Then gear v1 for zone 1 (0017), which also unlocks zone 2
    (`rules.openZones` in `zones.yaml`).
-7. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear
+6. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear
    exists.
-8. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too
+7. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too
    fast; agility and AP/KP upgrades speed it up later.
-9. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+8. **Teach the sim to buy AP upgrades** (buildy-boi; draft
    ap-upgrades-and-bestiary §7), then check zone-1 pacing (1–2 h).
 
 Also open:

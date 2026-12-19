@@ -75,7 +75,7 @@
 							<span class="cannot-afford">(need {currentAction.expCost - game.exp} more)</span>
 						{/if}
 					</p>
-					<p>duration: {(currentAction.duration / 1000).toFixed(1)}s</p>
+					<p class="duration">duration: {(currentAction.duration / 1000).toFixed(1)}s</p>
 					{#if currentAction.oneTime}
 						<p class="one-time-notice">
 							<em>this meditation can only be completed once.</em>
@@ -195,6 +195,11 @@
 		margin-bottom: 0.5rem;
 	}
 
+	.action-info .cost,
+	.action-info .duration {
+		font-family: var(--font-data);
+	}
+
 	.cost {
 		font-weight: 700;
 	}
@@ -241,7 +246,7 @@
 		align-items: center;
 		justify-content: center;
 		color: var(--text);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 		z-index: 1;
 	}
@@ -329,7 +334,7 @@
 
 	.completed-badge {
 		color: var(--green);
-		font-family: 'JetBrains Mono', monospace;
+		font-family: var(--font-data);
 		font-weight: 700;
 	}
 

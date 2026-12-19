@@ -82,9 +82,7 @@
 	.placeholder {
 		color: var(--text);
 		background-color: var(--bg);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		text-align: center;
 		padding: 2rem;
 		height: 100%;

@@ -585,9 +585,7 @@
 		border-radius: 8px;
 		padding: 1rem;
 		margin-bottom: 1rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-size: 0.9rem;
 	}
 
@@ -661,9 +659,7 @@
 	.theme-select {
 		color: var(--text);
 		background-color: var(--bg);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 1rem;
 		padding: 0.5rem 1rem;
@@ -696,9 +692,7 @@
 	.mode-btn {
 		color: var(--text);
 		background-color: transparent;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 0.9rem;
 		padding: 0.5rem 0.875rem; /* Adjusted for better proportions */
@@ -739,9 +733,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		padding: 0.75rem 1rem;
 		border: 2px solid;
@@ -784,9 +776,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		padding: 0.75rem 1rem;
 		border: 2px solid;
@@ -814,9 +804,7 @@
 		width: 100%;
 		min-height: 100px;
 		padding: 0.75rem;
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-size: 0.9em;
 		background-color: var(--bg);
 		color: var(--text);
@@ -929,9 +917,7 @@
 		border: 2px solid var(--text);
 		background: var(--bg);
 		color: var(--text);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-size: 1rem;
 		transition: all 0.3s ease;
 		margin-bottom: 0.5rem;
@@ -956,9 +942,7 @@
 		background-color: var(--text);
 		color: var(--bg);
 		border: 2px solid var(--text);
-		font-family:
-			JetBrains Mono,
-			monospace;
+		font-family: var(--font-data);
 		font-weight: 400;
 		cursor: pointer;
 		transition: all 0.3s ease;
