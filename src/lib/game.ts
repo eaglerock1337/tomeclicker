@@ -1345,6 +1345,10 @@ export class Game {
 	 * the adventure run (area, phase and fight) or the active studying action, with
 	 * progress 0..1. Null when the slot is empty: the orange nav cue (0003) already
 	 * says so, so the line collapses instead of repeating it. Derived, nothing saved.
+	 *
+	 * `progress` is per phase, not monotonic across a run: prepare fills to 1, each
+	 * fight restarts the bar (fight n sits in its own 1/fights slice), and recover
+	 * (heading home or returning) empties it. That is intended; don't "fix" it.
 	 */
 	runningActionSummary(): RunningActionSummary | null {
 		const status = this.adventureManager.getRunStatus();

@@ -352,7 +352,7 @@
 										<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
 									</div>
 									<span class="bar-value">
-										{fine(status.hp)} / {formatValue(status.maxHp, { narrow: narrowScreen.value })}
+										{fine(status.hp)} / {formatFine(status.maxHp, { narrow: narrowScreen.value })}
 									</span>
 								</div>
 								<div class="duel-side">
@@ -374,7 +374,7 @@
 									</div>
 									<span class="bar-value">
 										{#if status.enemy}
-											{fine(status.enemyHp)} / {formatValue(status.enemyMaxHp, {
+											{fine(status.enemyHp)} / {formatFine(status.enemyMaxHp, {
 												narrow: narrowScreen.value
 											})}
 										{:else}
