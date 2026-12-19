@@ -136,12 +136,37 @@ merge-ups). Delivered so far:
   show "5/12" and both HPs, 768px+ the enemy name and a labelled percent,
   1024px+ the area at the EXP row's size, centered, with a full
   width blue bar flush on the EXP bar.
-- **Status-line setting** (open PR): Settings "status line: everywhere / not on
-  adventure / off" (`Config.statusLine`, default `not-adventure`, in
-  `tomeclicker_config`, not the save).
+- **Status-line setting**
+  ([#88](https://github.com/eaglerock1337/tomeclicker/pull/88), open, validate
+  green): Settings "status line: everywhere / not on adventure / off"
+  (`Config.statusLine`, default `not-adventure`, in `tomeclicker_config`, not
+  the save). Also drops "won n" from the line (`RunningActionSummary.won` is
+  gone; "fight n of m" implies it). Waits on the operator's merge.
+- **Stray remote branch `status-setting`**: pushed by mistake, same commit as
+  #88. Delete it only with the operator's OK.
+- **Defeat stops the run** (checked 2026-12-19, operator asked): any lost fight
+  is a death; `finish()` ends the run with no recover and no repeat. If he
+  reports a run continuing after a loss, ask what the header showed.
 
 **Next, in order** (each is one slice; play the role named):
 
+0. **Long haul rework** (waits on the operator's answers below), then buildy-boi.
+   Operator, 2026-12-19: the full recover skip is too strong; he wants several
+   purchases totalling a 50% shorter recover on a won, repeating run. gamey-boi
+   proposes: 2 levels × 25%, additive, costs `[400, 800]`, effect
+   `recoverCutAdd: 0.25` (zod `positive.max(1)`, replaces `skipRecoverOnRetry`
+   in `config-loader.ts`); in `AdventureManager.skipsRecover`/`advance`, jump
+   `elapsed = max(elapsed, fightsEnd + cut × recoverSeconds)` instead of to
+   `totalSeconds`; description "with auto-retry on, a won run's recover phase
+   is 25% shorter a level." Worth +13% runs/h at capped z1/a1 (skip: +32%),
+   +4.5% at z1/a5 (skip: +9%). Existing level 1 stays valid (= 25%); no
+   migration. Tests to change: `tests/unit/ap-upgrades.test.ts` ~471 (now
+   "cuts 25% a level") and ~488 (the unaffordable case). Record the answer in 0018. **Open, ask him:** (a) approve the numbers; (b) no AP refund for
+   current owners (recommended; resets at retreat); (c) drop the "next entry
+   affordable" check, keep "repeat on" (recommended); (d) quick march (active
+   row 4, halves a phase per click, ~+88% runs/h at 5 clicks/s) is now much
+   stronger than long haul: nerf it too? (e) where long haul felt too strong
+   (area, stats) to confirm 50% fixes it.
 1. **0020 slice 4: Settings as grouped cards** (display, save, gameplay, danger).
 2. **0020 slice 5: the Adventure page's three logs:** combat log (the fight log),
    journey log (today's "past runs" renamed), session log (in memory only, since
