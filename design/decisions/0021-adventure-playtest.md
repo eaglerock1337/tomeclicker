@@ -222,12 +222,29 @@ scaler's first price and growth, higher or lower, from the sim
 **Proposal:** four scalers. Preserve existing effects and cost growth.
 For level n already owned, next cost is `round(100 × growth^n)`.
 
-| Scaler                         | Current first AP | Trial first AP | Growth | First availability, once AP opens                     |
-| ------------------------------ | ---------------: | -------------: | -----: | ----------------------------------------------------- |
-| Supply lines                   |              200 |            100 |    1.5 | Buy light pack once                                   |
-| Discipline’s echo              |              300 |            100 |    1.6 | Buy hard lessons once                                 |
-| Bounty                         |              500 |            100 |    1.6 | First active **or** passive purchase, including row 1 |
-| Defeat recovery (working name) |                — |            100 |    1.5 | First defeat, including an earlier defeat             |
+| Scaler                         | Current first AP | First AP | Growth | Opens when (once AP opens)                        |
+| ------------------------------ | ---------------: | -------: | -----: | ------------------------------------------------- |
+| Supply lines                   |              200 |      100 |    1.5 | Light pack bought once                            |
+| Discipline’s echo              |              300 |      125 |    1.6 | Hard lessons bought once                          |
+| Bounty                         |              500 |      100 |    1.6 | Any level in an active or passive cell, row 1 too |
+| Defeat recovery (working name) |                — |       25 |    1.5 | Lifetime defeats of 1 or more (slice 5)           |
+
+**Chosen numbers (gamey-boi, 2026-12-19)**, from its sim (12 seeds, greedy
+policy). They give a zone 1 boss at about 130 min against 258 with no AP spending.
+
+- Supply lines 100 at 1.5: level 1 (÷1.1, -9.1%) matches packed lunch level 3
+  (-10% for 100 AP), so the two stay at parity.
+- Echo 125 at 1.6: at Discipline 7, level 1 is ×1.20 stat EXP (hard lessons
+  level 2), and levels 1-3 cost 645 AP for ×1.60, near seasoned (600 for ×1.5).
+- Bounty 100 at 1.6: early income is about 600 AP/h, so +10% pays back in about
+  1.7 h, one zone 1 length. Bounty-first costs about 13 min and crowds out nothing.
+- Defeat recovery 25 at 1.5: level 1 saves 0.15 R, about 3.3 s per defeat, and
+  players see 0.3-1.5 defeats/h once AP opens, so it is a cheap teaching buy.
+  Five levels total 330 AP.
+
+The gates are `opens` in `ap-upgrades.yaml` (`cell`, `anyColumn` or `defeats`),
+and an owned scaler stays open on any save. Slice 4b ships the first three; slice
+5 adds the fourth with its `defeats` gate.
 
 Bounty opens without committing to a side. The fourth gate uses the existing
 lifetime defeat count. Do not relock an owned scaler on an existing save.
@@ -240,8 +257,8 @@ before long haul. At recovery scaler level n, trial
 removes 15% of the remaining penalty, so a loss never beats an ordinary
 return. Long haul stays exclusive to affordable repeating wins. Quick march
 applies to preparation and travel only, never recovery, so it cannot erase
-defeat cost (operator, 2026-12-19). Cumulative AP assumes the 100 AP
-baseline at 1.5 growth; gamey-boi may change it.
+defeat cost (operator, 2026-12-19). Cumulative AP below assumes the earlier 100 AP
+baseline at 1.5 growth; the chosen 25 AP start makes each row cheaper.
 
 | Scaler level | Cumulative AP | Recovery for R = 30 s | Recovery for R = 15 s |
 | -----------: | ------------: | --------------------: | --------------------: |

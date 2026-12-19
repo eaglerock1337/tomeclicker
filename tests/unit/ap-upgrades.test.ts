@@ -262,15 +262,66 @@ describe('permanent scalers (draft §3)', () => {
 	const scalerCost = (id: string, n: number) =>
 		Math.round(config.scalers[id].baseCost * config.scalers[id].costGrowth ** n);
 
-	it('open when their column is complete', () => {
-		const { manager } = withAp(10_000, { ...columnA, shortcuts: 1 });
-		expect(manager.isColumnComplete('supplies')).toBe(false);
+	it('supply lines opens once light pack is bought, not before', () => {
+		const { manager } = withAp(10_000);
+		const gate = (config.scalers['supply-lines'].opens as { cell: string }).cell;
+		expect(gate).toBe('light-pack');
 		expect(manager.buyApUpgrade('supply-lines')).toBe(false);
-		manager.buyApUpgrade('shortcuts');
-		expect(manager.isColumnComplete('supplies')).toBe(true);
+		expect(manager.getApScalers()[0]).toMatchObject({ id: 'supply-lines', open: false });
+		manager.buyApUpgrade(gate);
 		expect(manager.getApScalers()[0]).toMatchObject({ id: 'supply-lines', open: true });
 		expect(manager.buyApUpgrade('supply-lines')).toBe(true);
+		// Echo waits on its own cell, not supplies
 		expect(manager.getApScalers()[1]).toMatchObject({ id: 'disciplines-echo', open: false });
+	});
+
+	it('echo opens with hard lessons, and bounty with a level in an active or passive cell', () => {
+		const { manager } = withAp(10_000);
+		const echoGate = (config.scalers['disciplines-echo'].opens as { cell: string }).cell;
+		expect(echoGate).toBe('hard-lessons');
+		manager.buyApUpgrade(echoGate);
+		expect(manager.buyApUpgrade('disciplines-echo')).toBe(true);
+
+		const columns = (config.scalers['bounty'].opens as { anyColumn: string[] }).anyColumn;
+		expect(columns).toEqual(['active', 'passive']);
+		// Supplies and training levels do not open it
+		expect(manager.canBuyApUpgrade('bounty')).toBe(false);
+		// Row 1 of either side opens it without committing to a side
+		const row1 = Object.entries(config.cells).filter(
+			([, c]) => columns.includes(c.column) && c.row === 1
+		);
+		for (const [id] of row1) {
+			const fresh = withAp(10_000).manager;
+			expect(fresh.canBuyApUpgrade('bounty')).toBe(false);
+			fresh.buyApUpgrade(id);
+			expect(fresh.canBuyApUpgrade('bounty')).toBe(true);
+			expect(fresh.getExclusiveSide()).toBeNull();
+		}
+	});
+
+	it('an owned scaler never relocks, even on a save with its gate unmet', () => {
+		const { manager } = withAp(0, { 'supply-lines': 2, bounty: 1, 'disciplines-echo': 1 });
+		for (const s of manager.getApScalers()) expect(s.open).toBe(true);
+	});
+
+	it('a defeats gate opens on lifetime deaths', () => {
+		const custom = structuredClone(config);
+		custom.scalers['bounty'].opens = { defeats: 2 };
+		const first = harness({ apConfig: custom, state: { ap: 1e6, deaths: 1 } }).manager;
+		expect(first.canBuyApUpgrade('bounty')).toBe(false);
+		const second = harness({ apConfig: custom, state: { ap: 1e6, deaths: 2 } }).manager;
+		expect(second.canBuyApUpgrade('bounty')).toBe(true);
+	});
+
+	it('first prices and growth match the 0021 §6 table', () => {
+		const table: Record<string, [number, number]> = {
+			'supply-lines': [100, 1.5],
+			'disciplines-echo': [125, 1.6],
+			bounty: [100, 1.6]
+		};
+		for (const [id, [base, growth]] of Object.entries(table)) {
+			expect([config.scalers[id].baseCost, config.scalers[id].costGrowth]).toEqual([base, growth]);
+		}
 	});
 
 	it('cost round(base × growth^n), with no cap', () => {
@@ -292,16 +343,8 @@ describe('permanent scalers (draft §3)', () => {
 		);
 	});
 
-	it('bounty opens with the whole grid (one side chosen) and costs base × growth^n', () => {
-		const active = { 'elbow-grease': 3, 'steady-hand': 2, 'in-the-zone': 1, 'quick-march': 10 };
-		const passive = { 'quiet-study': 2, haggling: 2 };
-		const { manager } = withAp(1e6, { ...columnA, ...columnB, ...active, ...passive });
-		expect(manager.isColumnComplete('passive')).toBe(false);
-		expect(manager.isColumnComplete('grid')).toBe(false);
-		manager.buyApUpgrade('quiet-study');
-		// The passive side's rows 3-4 are locked out, so quiet study completes it
-		expect(manager.isColumnComplete('passive')).toBe(true);
-		expect(manager.isColumnComplete('grid')).toBe(true);
+	it('bounty costs base × growth^n and multiplies AP', () => {
+		const { manager } = withAp(1e6, { 'elbow-grease': 1 });
 		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 0));
 		manager.buyApUpgrade('bounty');
 		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 1));

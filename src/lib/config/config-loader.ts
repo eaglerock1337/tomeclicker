@@ -352,8 +352,15 @@ const ApScalerSchema = z
 	.object({
 		name: z.string().min(1),
 		description: z.string().min(1),
-		/** A column whose completion opens it, or `grid` for every column */
-		opensWith: z.enum([...AP_COLUMNS, 'grid']),
+		/**
+		 * What opens it (0021 §6): a cell bought once, any level in one of some columns, or
+		 * that many lost runs ever. An owned scaler never relocks.
+		 */
+		opens: z.union([
+			z.object({ cell: z.string().min(1) }).strict(),
+			z.object({ anyColumn: z.array(z.enum(AP_COLUMNS)).min(1) }).strict(),
+			z.object({ defeats: positiveInt }).strict()
+		]),
 		baseCost: positive,
 		/** The (n+1)-th level costs round(baseCost × costGrowth^n) */
 		costGrowth: z.number().gt(1),
@@ -405,6 +412,14 @@ const ApUpgradesSchema = z
 		for (const id of Object.keys(file.scalers)) {
 			if (id in file.cells) {
 				ctx.addIssue({ code: 'custom', path: ['scalers', id], message: 'id also names a cell' });
+			}
+			const opens = file.scalers[id].opens;
+			if ('cell' in opens && !(opens.cell in file.cells)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['scalers', id, 'opens'],
+					message: `opens with unknown cell ${opens.cell}`
+				});
 			}
 		}
 	});

@@ -229,8 +229,8 @@ export interface ApScalerView {
 	id: string;
 	name: string;
 	description: string;
-	/** The column whose completion opens it, or 'grid' */
-	opensWith: ApColumn | 'grid';
+	/** What opens it (ap-upgrades.yaml) */
+	opens: ApScalerConfig['opens'];
 	level: number;
 	nextCost: number;
 	open: boolean;
@@ -1145,12 +1145,12 @@ export class AdventureManager {
 		return Object.entries(this.apConfig.scalers).map(([id, scaler]) => {
 			const level = this.getApUpgradeLevel(id);
 			const nextCost = this.scalerCost(scaler, level);
-			const open = this.isScalerOpen(scaler);
+			const open = this.isScalerOpen(id, scaler);
 			return {
 				id,
 				name: scaler.name,
 				description: scaler.description,
-				opensWith: scaler.opensWith,
+				opens: scaler.opens,
 				level,
 				nextCost,
 				open,
@@ -1190,7 +1190,7 @@ export class AdventureManager {
 		if (cost === null || this.state.ap < cost) return false;
 		const cell = this.apConfig.cells[id];
 		if (cell) return this.cellStatus(id, cell) === 'open';
-		return this.isScalerOpen(this.apConfig.scalers[id]);
+		return this.isScalerOpen(id, this.apConfig.scalers[id]);
 	}
 
 	/**
@@ -1306,8 +1306,18 @@ export class AdventureManager {
 		return above === null || this.getApUpgradeLevel(above) > 0 ? 'open' : 'locked';
 	}
 
-	private isScalerOpen(scaler: ApScalerConfig): boolean {
-		return this.isColumnComplete(scaler.opensWith);
+	/** Open once its gate is met, and for good once a level is owned (0021 §6) */
+	private isScalerOpen(id: string, scaler: ApScalerConfig): boolean {
+		if (this.getApUpgradeLevel(id) > 0) return true;
+		const { opens } = scaler;
+		if ('cell' in opens) return this.getApUpgradeLevel(opens.cell) > 0;
+		if ('anyColumn' in opens) {
+			return Object.entries(this.apConfig.cells).some(
+				([cellId, cell]) =>
+					opens.anyColumn.includes(cell.column) && this.getApUpgradeLevel(cellId) > 0
+			);
+		}
+		return this.state.deaths >= opens.defeats;
 	}
 
 	/** The (n+1)-th level costs round(baseCost × costGrowth^n), so prices read as whole AP */

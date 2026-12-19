@@ -145,7 +145,7 @@ describe('AP upgrades view', () => {
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
 			expect(s.open).toBe(false);
 			expect(cards[i].textContent).toContain(`${s.nextCost} AP`);
-			expect(cards[i].textContent).toContain('locked: complete');
+			expect(cards[i].textContent).toContain(scalerOpenNote(s.opens));
 			expect(cards[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
 		}
 	});
@@ -202,7 +202,7 @@ describe('AP upgrades view', () => {
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
 			expect(rows[i].textContent).toContain(s.description);
 		}
-		expect(rows[0].textContent).toContain('locked: complete');
+		expect(rows[0].textContent).toContain(scalerOpenNote(game.adventure.getApScalers()[0].opens));
 	});
 });
 
@@ -230,7 +230,11 @@ describe('AP display helpers', () => {
 		// Unnamed until the retreat teaser reveals (0021 §1)
 		expect(cellStatusNote('excluded')).not.toMatch(/retreat/);
 		expect(cellStatusNote('excluded', true)).toMatch(/retreat/);
-		expect(scalerOpenNote('grid')).toBe('locked: complete the whole grid first.');
-		expect(scalerOpenNote('supplies')).toBe('locked: complete the supplies column first.');
+		expect(scalerOpenNote({ cell: 'light-pack' })).toBe('locked: buy light pack first.');
+		expect(scalerOpenNote({ anyColumn: ['active', 'passive'] })).toBe(
+			'locked: buy a level in any active or passive cell first.'
+		);
+		expect(scalerOpenNote({ defeats: 1 })).toBe('locked: lose a fight first.');
+		expect(scalerOpenNote({ defeats: 3 })).toBe('locked: lose 3 fights first.');
 	});
 });
