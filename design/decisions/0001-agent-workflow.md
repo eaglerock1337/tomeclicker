@@ -25,7 +25,12 @@ nix-config in 2026 (AGENTS.md canonical, lean roster, skills, design docs).
 
 - `AGENTS.md` is canonical. `CLAUDE.md` imports it and adds Claude-specific notes.
 - The `.claude/settings.json` `agent` setting makes **staffy-boi** the main thread.
-- Roster and models:
+- Codex starts the main session as staffy-boi through `AGENTS.md`.
+  The lead inherits the session model and selects specialists by task.
+  The [dispatch table](../../.agents/skills/boi-squad/SKILL.md#codex-dispatch)
+  maps Opus to Astra, Sonnet to Sol and Haiku to Luna. Exact Codex IDs
+  live in that table so a model refresh requires one edit.
+- Roster and Claude model tiers:
   - staffy-boi `inherit`: the lead uses the session's model.
   - gamey-boi `opus`: balance is multi-step math where mistakes are expensive.
   - story-boi, fronty-boi, buildy-boi, reviewy-boi `sonnet`: scoped implementation and review.
@@ -39,6 +44,10 @@ nix-config in 2026 (AGENTS.md canonical, lean roster, skills, design docs).
   responsibility, a description that singles out one agent, and only the tools
   the role needs. Subagents get no `Agent` tool, so all dispatch goes through
   the lead. Agent prompts hold no project state.
+- **boi-squad (2026-12-19).** Codex and Claude Code share a
+  [role selection skill](../../.agents/skills/boi-squad/SKILL.md). Reuse the
+  same role prompts for specialist agents and for sequential work in a
+  single session. This keeps the roster and its boundaries in one place.
 - Commands become skills in `.agents/skills/` (symlinked to `.claude/skills/`
   so Codex and Claude share them): `huddle` (absorbs `/scrum` and `/1:1`),
   `design-doc`, `debrief`, `second-opinion`. Plan mode replaces `/thinky-time`,

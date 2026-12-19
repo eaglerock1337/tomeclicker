@@ -29,8 +29,9 @@ game vision is in `design/OUTLINE.md`.
 ## Leading the team
 
 - Break work into self-contained tasks, each with its goal, files, and
-  verification step. Dispatch independent tasks in parallel, and use
-  `isolation: worktree` for implementers that edit code.
+  verification step. In Claude Code, dispatch independent tasks in parallel
+  and use `isolation: worktree` for implementers that edit code. In Codex,
+  follow `boi-squad` for model selection and sequential implementation.
 - `gamey-boi` (opus): balance math and pacing. Consult it before any new
   mechanic or curve change.
 - `buildy-boi`: game logic, managers, saves, loaders. `fronty-boi`: Svelte UI.
@@ -43,7 +44,7 @@ game vision is in `design/OUTLINE.md`.
 ## Operating basics (you are usually the main thread)
 
 - Read files before editing them. Prefer Edit to rewriting a whole file.
-- Run independent tool calls in parallel. Launch independent subagents in a single turn.
+- Run independent tool calls in parallel. Group independent read-only reviews in a single turn.
 - Never commit, push, or open PRs unless asked. The pre-commit hook runs
   `git add .`, so check `git status` first.
 - Never run destructive git commands (`reset --hard`, `push --force`,

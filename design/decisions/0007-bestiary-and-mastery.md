@@ -7,6 +7,11 @@
 - **Scope**: a new Bestiary view (its own tab), enemy text in YAML, defeat
   counts and mastery state in the save, the bonus calculation
 
+**Follow-up draft (2026-12-19).** [0021 §4](0021-adventure-playtest.md#4-bestiary-and-formatting)
+revises discovery and story order. It adds per-enemy intel at 1, 10 and 100
+kills, independent of the mastery bonuses in §3. This document describes
+the earlier rules until that change ships.
+
 ## Context
 
 The operator wants completionism to be a real path forward

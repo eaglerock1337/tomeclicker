@@ -12,11 +12,11 @@ Gather multiple specialist perspectives on `$ARGUMENTS`, then synthesize.
 1. **Pick participants.** If agents are named, use those. Otherwise choose the
    2–4 roles from AGENTS.md § Team whose domain the topic actually touches
    (skip the rest — silence is fine).
-2. **Fan out in parallel.** In Claude Code, launch all participant subagents
+2. **Fan out in parallel.** When supported and authorized, launch all participant subagents
    in a single turn. Give each the topic, the relevant file paths, and the
    instruction: answer from your role only; with `--quick` 2–3 sentences,
    otherwise up to ~250 words including risks and a recommendation. In tools
-   without subagents (e.g. Codex), write each role's view yourself in turn,
+   without delegation, write each role's view yourself in turn,
    staying in role.
 3. **Synthesize** for the operator:
    - **Recommendation** — one paragraph.
