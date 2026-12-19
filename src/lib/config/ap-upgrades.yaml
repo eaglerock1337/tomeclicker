@@ -36,14 +36,14 @@ cells:
   # Early cells trim prepare and recover in small steps (operator, 2026-12-17).
   light-pack:
     name: light pack
-    description: prepare and recover take ×0.95 as long a level.
+    description: prepare and recover take ×0.95 as long per level.
     column: supplies
     row: 1
     costs: [15, 30, 60, 120, 240]
     effect: { phaseFactor: 0.95 }
   packed-lunch:
     name: packed lunch
-    description: entry costs ×0.9 a level.
+    description: entry costs ×0.9 per level.
     column: supplies
     row: 2
     costs: [25, 50, 100]
@@ -60,7 +60,7 @@ cells:
   # A late cell: it removes grind, so it comes around the zone-1 boss.
   shortcuts:
     name: shortcuts
-    description: 2 fewer wins a level to open the next area.
+    description: 2 fewer wins per level to open the next area.
     column: supplies
     row: 4
     costs: [500, 1500]
@@ -68,14 +68,14 @@ cells:
 
   hard-lessons:
     name: hard lessons
-    description: +25% adventure stat EXP a level.
+    description: +25% adventure stat EXP per level.
     column: training
     row: 1
     costs: [25, 50, 100, 200]
     effect: { statExpAdd: 0.25 }
   well-rounded:
     name: well rounded
-    description: the area's favoured stats take 10% less of a kill's stat EXP a level, so the others catch up.
+    description: the area's favoured stats take 10% less of a kill's stat EXP per level, so the others catch up.
     column: training
     row: 2
     costs: [100, 200]
@@ -92,14 +92,14 @@ cells:
 
   elbow-grease:
     name: elbow grease
-    description: +25% practice EXP a level while on an adventure.
+    description: +25% practice EXP per level while on an adventure.
     column: active
     row: 1
     costs: [30, 60, 120]
     effect: { practiceInRunAdd: 0.25 }
   steady-hand:
     name: steady hand
-    description: hold practice 1 more click a second a level.
+    description: hold practice 1 more click a second per level.
     column: active
     row: 2
     costs: [100, 200]
@@ -121,7 +121,7 @@ cells:
 
   quiet-study:
     name: quiet study
-    description: +25% research EXP a level.
+    description: +25% research EXP per level.
     column: passive
     row: 1
     costs: [30, 60, 120]
@@ -133,7 +133,7 @@ cells:
     # The id stays haggling so saves keep their levels. Doing a run again and
     # again takes less out of you (operator, 2026-12-17)
     name: muscle memory
-    description: a won run has a 25% chance a level to give back half its entry EXP.
+    description: a won run has a 25% chance per level to give back half its entry EXP.
     column: passive
     row: 2
     costs: [100, 200]
@@ -159,7 +159,7 @@ scalers:
   # entry ÷ (1 + perLevel × n)
   supply-lines:
     name: supply lines
-    description: entry costs ÷(1 + 0.1 a level).
+    description: entry costs ÷(1 + 0.1 per level).
     opensWith: supplies
     baseCost: 200
     costGrowth: 1.5
@@ -168,7 +168,7 @@ scalers:
   # Discipline is Discipline's own factor (2^level, no Breakthrough). 0006 §8.
   disciplines-echo:
     name: discipline's echo
-    description: adventure stat EXP × a share of discipline, rising toward 25%.
+    description: adventure stat EXP × a share of discipline that rises per level toward 25%.
     opensWith: training
     baseCost: 300
     costGrowth: 1.6
@@ -176,7 +176,7 @@ scalers:
   # AP × (1 + perLevel × n); the retreat's AP gate counts AP after it (0018)
   bounty:
     name: bounty
-    description: +10% AP a level.
+    description: +10% AP per level.
     opensWith: grid
     baseCost: 500
     costGrowth: 1.6

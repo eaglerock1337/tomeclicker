@@ -5,7 +5,13 @@ import PageHarness from '../components/PageHarness.svelte';
 import { Config } from '#lib/config.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
-import { hasAffordableAp, cellStatusNote, scalerOpenNote } from '#lib/utils/ap-display.ts';
+import {
+	hasAffordableAp,
+	cellStatusNote,
+	scalerOpenNote,
+	scalerNextEffect
+} from '#lib/utils/ap-display.ts';
+import { loadApUpgrades } from '#lib/config/config-loader.ts';
 
 afterEach(() => cleanup());
 
@@ -29,6 +35,21 @@ describe('AP upgrades view', () => {
 		const { container } = mount();
 		expect(container.textContent).not.toMatch(/retreat/i);
 		expect(container.querySelector('.note')!.textContent).toContain('reopens later');
+	});
+
+	it('names the retreat on excluded cells only once it is revealed', () => {
+		// Owning an active row-3 cell takes that side, so passive rows 3-4 show excluded
+		const row3 = gameWithAp(0)
+			.adventure.getApGrid()
+			.find((c) => c.column === 'active' && c.row === 3)!;
+		const game = gameWithAp(100, { [row3.id]: 1 });
+		expect(game.adventure.getApGrid().some((c) => c.status === 'excluded')).toBe(true);
+		const hidden = mount(game).container;
+		expect(hidden.innerHTML).not.toMatch(/retreat/i);
+		cleanup();
+		game.showRetreatStats = () => true;
+		const shown = mount(game).container;
+		expect(shown.innerHTML).toMatch(/reopens at the retreat/);
 	});
 
 	it('shows the balance and the whole 4x4 grid, 15 cells and the empty training slot', () => {
@@ -82,6 +103,62 @@ describe('AP upgrades view', () => {
 		}
 		const open = cellButton(container, 'light pack');
 		expect(open.textContent).toContain(`${game.adventure.getApUpgradeCost('light-pack')} AP`);
+	});
+
+	it('previews the price of a locked cell next to its unlock condition', () => {
+		const { container } = mount();
+		const autoRetry = cellButton(container, 'auto-retry');
+		expect(autoRetry.classList.contains('locked')).toBe(true);
+		const price = loadApUpgrades().cells['auto-retry'].costs[0];
+		expect(autoRetry.textContent).toContain(`${price} AP`);
+		expect(autoRetry.textContent).toContain('locked: buy a level of the cell above it first.');
+		expect(autoRetry.getAttribute('aria-label')).toContain(`costs ${price} AP`);
+		// still not buyable
+		expect(autoRetry.getAttribute('aria-disabled')).toBe('true');
+	});
+
+	it('words the choice in text: choose one, then chosen and excluded sides', () => {
+		const fresh = mount();
+		const labels = [...fresh.container.querySelectorAll('.choice-label')];
+		expect(labels).toHaveLength(2);
+		for (const l of labels) expect(l.textContent).toContain('choose one');
+		expect(fresh.container.querySelector('.mark')).toBeNull();
+		cleanup();
+
+		const { container } = mount(
+			gameWithAp(0, { 'elbow-grease': 1, 'steady-hand': 1, 'in-the-zone': 1 })
+		);
+		const marks = [...container.querySelectorAll('.mark')].map((m) => m.textContent!.trim());
+		expect(marks).toEqual(['chosen', 'excluded']);
+		expect(container.querySelectorAll('.choice-label svg')).toHaveLength(2);
+	});
+
+	it('buying a row 1-2 cell commits no side', () => {
+		const { container } = mount(gameWithAp(1000, { 'elbow-grease': 1, 'steady-hand': 1 }));
+		expect(container.querySelector('.mark')).toBeNull();
+		expect(cellButton(container, 'deep study').classList.contains('excluded')).toBe(false);
+	});
+
+	it('shows every scaler price, unlock condition and next effect from the start', () => {
+		const { container, game } = mount();
+		const cards = container.querySelectorAll('button.scaler');
+		for (const [i, s] of game.adventure.getApScalers().entries()) {
+			expect(s.open).toBe(false);
+			expect(cards[i].textContent).toContain(`${s.nextCost} AP`);
+			expect(cards[i].textContent).toContain('locked: complete');
+			expect(cards[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
+		}
+	});
+
+	it('says per level in every AP description', () => {
+		const { container, game } = mount();
+		const per = game.adventure
+			.getApGrid()
+			.filter((c) => c.maxLevel > 1)
+			.map((c) => c.description);
+		for (const d of per) expect(d).toContain('per level');
+		for (const s of game.adventure.getApScalers()) expect(s.description).toContain('per level');
+		expect(container.textContent).not.toMatch(/ a level( to| while|[.,])/);
 	});
 
 	it('has no details panel or tap-to-buy toggle', () => {
@@ -139,9 +216,20 @@ describe('AP display helpers', () => {
 		);
 	});
 
+	it('words a scaler\u2019s next level from its data', () => {
+		expect(scalerNextEffect('supply-lines', 0)).toContain('÷1.1');
+		expect(scalerNextEffect('supply-lines', 1)).toContain('÷1.2');
+		expect(scalerNextEffect('bounty', 0)).toContain('+10% AP');
+		expect(scalerNextEffect('disciplines-echo', 0)).toContain('share of discipline');
+		expect(scalerNextEffect('nope', 0)).toBeNull();
+	});
+
 	it('words the locked and excluded notes', () => {
 		expect(cellStatusNote('open')).toBeNull();
 		expect(cellStatusNote('excluded')).toContain('other side');
+		// Unnamed until the retreat teaser reveals (0021 §1)
+		expect(cellStatusNote('excluded')).not.toMatch(/retreat/);
+		expect(cellStatusNote('excluded', true)).toMatch(/retreat/);
 		expect(scalerOpenNote('grid')).toBe('locked: complete the whole grid first.');
 		expect(scalerOpenNote('supplies')).toBe('locked: complete the supplies column first.');
 	});
