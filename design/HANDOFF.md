@@ -163,28 +163,47 @@ landed in #89, AP changes in #90 and UI changes in #91.
   defeated reveal the original intro and physical stat checklist (0020 §9).
   Keep max level, repeat wins and lifetime Bestiary kills visible in both stages.
 
-**Next, in order**:
+**0021 docs are on main** (8ef82ac, after 0.28.0): the playtest design
+[0021](decisions/0021-adventure-playtest.md) and the boi-squad skill. The
+`codex/adventure-playtest-docs` branch is merged and gone. Work continues
+on `claude/adoring-johnson-6chxhl`, one slice per commit, so a native stack
+can be cut from them.
 
-1. **Playtest plan and boi-squad workflow** on `codex/adventure-playtest-docs`
-   off 0.28.0.
-   [0021](decisions/0021-adventure-playtest.md) is the design for both waves.
-   Scope confirmed. Roaming bosses are optional side stories even when
-   available. They never block the next zone or its main stories. Use
-   boi-squad for implementation. No gameplay changes yet. Resolve §6 recovery tuning and
-   Bestiary profile questions before implementing those mechanics.
-2. **Before Gear**, follow the 0021 rollout. Start with §1 interlude gating,
-   Bestiary before Chest and the mystery Retreat tab. Then tackle HUD and logs,
-   ordered Bestiary stories and 1/10/100 intel, AP grid and scaler access, then timed defeat recovery
-   with the fourth scaler and sim check. Revisit Journal width and Bestiary
-   type on preview. Immediate defeat in the baseline is superseded in 0021.
-3. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
+**Operator answers, 2026-12-19** (recorded in 0021):
+
+- Status-line switches go under a new config key and ignore the old
+  `statusLine` value. Config isn't the save, so no migration.
+- Bestiary story order: no grandfathering of old unread entries. He
+  expects players to reset, so no save change.
+- Defeat recovery starts at **2×** a normal return:
+  `R × (1 + 1.0 × 0.85^n)`. Quick march never shortens recovery.
+- The 100-kill sheet uses existing combat and reward data for now.
+- Scaler prices: 100 AP is only a baseline. gamey-boi picks each
+  scaler's first price and growth from the sim.
+
+**Next, in order** (0021 rollout; nothing in it is blocked now):
+
+1. **Slice 1, story and mystery tab** (0021 §1): interlude gating, the
+   Bestiary journal entry before the chest story, chest story on the first
+   paying win, the locked-Adventure panel, the mystery Retreat tab.
+2. **Slice 2, HUD, Settings and logs** (§2–§4 formatting): (a) whole
+   numbers under 10,000, AP in the header, "defeat" wording, the "enemy"
+   label; (b) status-line switches and collapsible Settings cards; (c) log
+   disclosures, combat-log alignment, earned AP.
+3. **Slice 3, Bestiary** (§4): wide-screen story pane, 1/10/100 intel,
+   catalog story order with roaming bosses as side stories.
+4. **Slice 4, AP grid** (§5): column tints and locked price previews first,
+   then gamey-boi's scaler prices and gates in `ap-upgrades.yaml`.
+5. **Slice 5, recovery and the fourth scaler** (§6), with the sim check.
+   Then revisit Journal width and the Bestiary font on preview.
+6. **Gear sizing** (gamey-boi, 0006 §19 open items): specials per item per tier
    and their sizes, what the armor set bonus boosts, then teach the sim gear. Then
    gear v1 for zone 1 (0017), which also unlocks zone 2 (`rules.openZones` in
    `zones.yaml`).
-4. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
-5. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
+7. **0020 slice 7: Statistics links to the Gear breakdown**, once Gear exists.
+8. **Fight speed** (gamey-boi first; 0006 §18): the blow-by-blow is far too fast;
    agility and AP/KP upgrades speed it up later.
-6. **Teach the sim to buy AP upgrades** (buildy-boi; draft
+9. **Teach the sim to buy AP upgrades** (buildy-boi; draft
    [ap-upgrades-and-bestiary](drafts/ap-upgrades-and-bestiary.md) §7), then check
    zone-1 pacing (1–2 h).
 

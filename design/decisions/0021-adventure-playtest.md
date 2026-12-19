@@ -1,6 +1,6 @@
 # 0021: Adventure playtest, Bestiary intel and defeat recovery
 
-- **Status**: Draft. Operator confirmed scope and both feedback waves on 2026-12-19. Trial numbers and open choices are identified below.
+- **Status**: Draft. Operator confirmed scope and both feedback waves on 2026-12-19. Open questions answered the same day; trial numbers wait on gamey-boi's sim check.
 - **Date**: 2026-12-19
 - **Scope**: Adventure, story triggers, Bestiary, AP, Retreat teaser, Settings, header, shared formatting and the Adventure simulator.
 
@@ -101,8 +101,9 @@ The shipped behavior remains the baseline until these changes land.
   Keep the EXP header. Offer the same switches on Adventure and in Settings,
   backed by one config. Changing either location updates the other.
   Proposed switches are show status line, hide on active page and show when
-  idle. Preserve existing off/everywhere preferences. Map the old
-  `not-adventure` preference to hide on active page.
+  idle. Store them under a new config key and ignore the old
+  `statusLine` value: it is config, not the save, so no migration
+  (operator, 2026-12-19).
 - With active-page hiding enabled, training or research hides the line on
   Library and shows it on Adventure. A run hides it on Adventure and shows
   it on Library. Other pages show the active action. Show idle only if
@@ -164,10 +165,10 @@ journey. The Pigeon King is a detour.
   counts when #006 opens. A missing roaming story never appears as the
   next required enemy for the main sequence.
 
-Preserve previously read stories and stable numbers on upgrade.
-Check existing saves for previously accessible but unread entries before
-enforcing a new lock. The current read flag alone cannot distinguish those
-from new out-of-order kills.
+Preserve previously read stories and stable numbers on upgrade. No
+grandfathering for unread entries: an old save may see some of them lock
+until the gap fills. The operator expects players to reset before release
+(operator, 2026-12-19), so this needs no save change.
 
 **Data and mechanics.** Start with 1/10/100 for all ranks, independently of
 bonus thresholds. Derive intel from the existing defeat map, including old
@@ -215,6 +216,9 @@ guarantee and the win chest. A spawn rate is not an item drop rate.
 
 **Operator direction:** earlier gated access, roughly 100 AP to start,
 uncapped scaling and an AP upgrade for the longer defeat recovery.
+The 100 AP figure is a baseline, not a fixed price: gamey-boi sets each
+scaler's first price and growth, higher or lower, from the sim
+(operator, 2026-12-19). The table below is the starting point.
 **Proposal:** four scalers. Preserve existing effects and cost growth.
 For level n already owned, next cost is `round(100 × growth^n)`.
 
@@ -231,17 +235,20 @@ Auto-retry stays at 600 AP. Track whether early Bounty crowds out the others.
 
 **Recovery.** Let R be normal return duration after speed and light pack,
 before long haul. At recovery scaler level n, trial
-`R × (1 + 0.5 × 0.85^n)`. This starts 50% longer. Each purchase removes
-15% of the remaining penalty, so a loss never beats an ordinary return.
-Long haul stays exclusive to affordable repeating wins. Propose keeping
-quick march on preparation and travel only so it cannot erase defeat cost.
+`R × (1 + 1.0 × 0.85^n)`. This starts at twice a normal return
+(operator chose 2× over the drafted 1.5×, 2026-12-19). Each purchase
+removes 15% of the remaining penalty, so a loss never beats an ordinary
+return. Long haul stays exclusive to affordable repeating wins. Quick march
+applies to preparation and travel only, never recovery, so it cannot erase
+defeat cost (operator, 2026-12-19). Cumulative AP assumes the 100 AP
+baseline at 1.5 growth; gamey-boi may change it.
 
 | Scaler level | Cumulative AP | Recovery for R = 30 s | Recovery for R = 15 s |
 | -----------: | ------------: | --------------------: | --------------------: |
-|            0 |             0 |                45.0 s |                22.5 s |
-|            1 |           100 |                42.8 s |                21.4 s |
-|            3 |           475 |                39.2 s |                19.6 s |
-|            5 |         1,319 |                36.7 s |                18.3 s |
+|            0 |             0 |                60.0 s |                30.0 s |
+|            1 |           100 |                55.5 s |                27.8 s |
+|            3 |           475 |                48.4 s |                24.2 s |
+|            5 |         1,319 |                43.3 s |                21.7 s |
 
 **Pacing check.** Baseline from `npm run sim -- tests/sim/adventure.sim.ts`,
 seed 1, Flatbush Avenue. Fixed all-15 stats give 100% wins, 92.48 s/run
@@ -267,21 +274,21 @@ active rate, a 60% spawn in 12 fights averages 7.2 kills/run, about 2.1
 and 21.4 minutes for 10 and 100 kills by mean rate. A single guaranteed
 boss per run requires 10 and 100 wins for intel. Its bonus tiers still
 advance at 1, 5 and 25 wins.
-Measure actual boss timing separately. Level-zero recovery adds 7.5–15 s
-per defeat **over the 1× return alternative**, and 22.5–45 s over today's
+Measure actual boss timing separately. Level-zero recovery adds 15–30 s
+per defeat **over the 1× return alternative**, and 30–60 s over today's
 instant end before light pack.
 
 ## Alternatives considered
 
-| Choice                               | Benefit                      | Trade-off                                                          |
-| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------ |
-| Immediate end on loss                | Fast re-entry                | Rejected by operator. No recovery to improve.                      |
-| Same duration as a win               | Less early downtime          | Misses the longer defeat penalty.                                  |
-| 2× normal duration                   | Stronger incentive to invest | 60 s at base speed before players may have earned AP.              |
-| Full-column gates at current prices  | Preserves late sinks         | Delays the first investment beyond the intended early choice.      |
-| Open all scalers with AP             | Simplest access              | Loses the requested unlock milestones.                             |
-| Use mastery thresholds for intel     | Faster boss profiles         | Conflates information with bonuses. Trial 10/100 first.            |
-| Gate the entire entry by story order | Simple sequence              | Hides earned identity and combat intel after an out-of-order kill. |
+| Choice                               | Benefit              | Trade-off                                                          |
+| ------------------------------------ | -------------------- | ------------------------------------------------------------------ |
+| Immediate end on loss                | Fast re-entry        | Rejected by operator. No recovery to improve.                      |
+| Same duration as a win               | Less early downtime  | Misses the longer defeat penalty.                                  |
+| 1.5× normal duration (first draft)   | Less early downtime  | Operator chose 2× for a stronger incentive to invest.              |
+| Full-column gates at current prices  | Preserves late sinks | Delays the first investment beyond the intended early choice.      |
+| Open all scalers with AP             | Simplest access      | Loses the requested unlock milestones.                             |
+| Use mastery thresholds for intel     | Faster boss profiles | Conflates information with bonuses. Trial 10/100 first.            |
+| Gate the entire entry by story order | Simple sequence      | Hides earned identity and combat intel after an out-of-order kill. |
 
 ## Rollout & verification
 
@@ -323,10 +330,12 @@ recovery safely before reverting timing behavior.
 
 ## Open questions
 
-1. Approve the recovery curve and fourth scaler in §6, including no quick
-   march on defeat, or adjust the penalty and click interaction?
-2. Should the 100-kill sheet include separately authored physical attributes
-   or use the complete existing combat and reward data until those exist?
+Both answered by the operator on 2026-12-19:
+
+1. Recovery starts at 2× (§6), the fourth scaler stays, and quick march
+   never shortens recovery. Scaler prices are gamey-boi's call from the sim.
+2. The 100-kill sheet uses the existing combat and reward data. Authored
+   physical attributes come later, when he writes them.
 
 Later: Statistics ideation, configurable header currencies, further reward
 breakdowns, lowercase display trial and KP explanations. Gear design remains
