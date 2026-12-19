@@ -315,14 +315,14 @@ const ApCellEffectSchema = z
 		practiceInRunFactor: positive.optional(),
 		/** Hold rate +value clicks a second a level */
 		holdRateAdd: positive.optional(),
-		/** A Practice click while preparing or recovering leaves value of what's left */
-		clickedPhaseFactor: positive.max(1).optional(),
+		/** A Practice click while preparing or recovering trims seconds per level */
+		clickedPhaseSeconds: positive.optional(),
 		/** Research EXP +value a level */
 		researchAdd: positive.optional(),
 		/** Research EXP × value^level */
 		researchFactor: positive.optional(),
-		/** A won run that repeats skips its recover phase */
-		skipRecoverOnRetry: z.literal(true).optional()
+		/** Fraction of recovery removed per level on an affordable repeat */
+		recoverCutAdd: positive.max(1).optional()
 	})
 	.strict()
 	.refine((e) => Object.keys(e).length > 0, { message: 'a cell needs an effect' });

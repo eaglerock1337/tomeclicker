@@ -283,9 +283,9 @@ interface ApEffects {
 	favouredShareAdd: number;
 	practiceInRun: number;
 	holdRateAdd: number;
-	clickedPhaseFactor: number;
+	clickedPhaseSeconds: number;
 	research: number;
-	skipRecoverOnRetry: boolean;
+	recoverCutAdd: number;
 	ap: number;
 }
 
@@ -637,14 +637,25 @@ export class AdventureManager {
 		let left = Math.max(0, seconds);
 		while (this.active && left > 0) {
 			const run = this.active;
-			const step = Math.min(left, run.totalSeconds - run.saved.elapsedSeconds);
+			// Stop at the boundary so a large tick carries all its remaining
+			// time through shortened recovery, just like many small ticks.
+			const fightsEnd = run.fightEnds[run.fightEnds.length - 1];
+			const cut = this.effects().recoverCutAdd;
+			const split =
+				cut > 0 && run.result.won && !this.isStopped(run) && run.saved.elapsedSeconds < fightsEnd;
+			const end = split ? fightsEnd : run.totalSeconds;
+			const step = Math.min(left, end - run.saved.elapsedSeconds);
 			run.saved.elapsedSeconds += step;
 			left -= step;
 			this.noteMet(run);
 			this.settle(run);
-			// Long haul (0018): a won run that repeats goes straight on, with no recover
-			if (this.skipsRecover(run)) run.saved.elapsedSeconds = run.totalSeconds;
-			if (run.saved.elapsedSeconds < run.totalSeconds) return;
+			if (cut && this.canShortenRecovery(run)) {
+				run.saved.elapsedSeconds = Math.max(
+					run.saved.elapsedSeconds,
+					fightsEnd + cut * run.recoverSeconds
+				);
+			}
+			if (run.saved.elapsedSeconds < run.totalSeconds) continue;
 			this.finish(run);
 		}
 	}
@@ -1149,14 +1160,14 @@ export class AdventureManager {
 
 	/**
 	 * Quick march (0018): a Practice click while preparing or recovering skips
-	 * part of what is left of the phase (half, as priced). The run just plays
+	 * a fixed amount without spilling into the next phase. The run just plays
 	 * on, so the timeline and the save are unchanged.
 	 * @returns whether it skipped anything
 	 */
 	hurryPhase(): boolean {
 		const run = this.active;
-		const factor = this.effects().clickedPhaseFactor;
-		if (!run || factor >= 1) return false;
+		const seconds = this.effects().clickedPhaseSeconds;
+		if (!run || seconds <= 0) return false;
 		const elapsed = run.saved.elapsedSeconds;
 		const fightsEnd = this.isStopped(run)
 			? run.saved.stoppedAt!
@@ -1168,7 +1179,7 @@ export class AdventureManager {
 					? run.totalSeconds - elapsed
 					: 0;
 		if (left <= 0) return false;
-		this.advance(left * (1 - factor));
+		this.advance(Math.min(left, seconds));
 		return true;
 	}
 
@@ -1289,9 +1300,9 @@ export class AdventureManager {
 			favouredShareAdd: add('favouredShareAdd'),
 			practiceInRun: (1 + add('practiceInRunAdd')) * factor('practiceInRunFactor'),
 			holdRateAdd: add('holdRateAdd'),
-			clickedPhaseFactor: factor('clickedPhaseFactor'),
+			clickedPhaseSeconds: add('clickedPhaseSeconds'),
 			research: (1 + add('researchAdd')) * factor('researchFactor'),
-			skipRecoverOnRetry: owned('skipRecoverOnRetry'),
+			recoverCutAdd: add('recoverCutAdd'),
 			ap: apFactor
 		};
 		return { base, echoShare };
@@ -1306,7 +1317,7 @@ export class AdventureManager {
 	): number {
 		let total = start;
 		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
-			const level = this.getApUpgradeLevel(id);
+			const level = Math.min(this.getApUpgradeLevel(id), cell.costs.length);
 			const value = (cell.effect as Record<string, unknown>)[key];
 			if (level === 0 || value === undefined) continue;
 			total = fold(total, term(typeof value === 'number' ? value : 1, level));
@@ -1336,14 +1347,13 @@ export class AdventureManager {
 	}
 
 	/**
-	 * Long haul: a won run that will repeat skips its recover phase. Only if the
+	 * Long haul: a won run that will repeat shortens its recover phase. Only if the
 	 * next entry is affordable with this run's pay, or the run would stop as
-	 * 'unaffordable' having skipped the recover for nothing.
+	 * 'unaffordable' having shortened recovery for nothing.
 	 */
-	private skipsRecover(run: ActiveRun): boolean {
+	private canShortenRecovery(run: ActiveRun): boolean {
 		if (!run.result.won || this.isStopped(run)) return false;
 		if (run.saved.elapsedSeconds < run.fightEnds[run.fightEnds.length - 1]) return false;
-		if (!this.effects().skipRecoverOnRetry) return false;
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) return false;
 		const key = run.saved.area;
 		const purse = this.deps.getCharacterExp() + this.wonCharExp(run) + this.refundOf(run);
