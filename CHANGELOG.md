@@ -1,3 +1,17 @@
+# [0.25.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.24.0...v0.25.0) (2026-12-19)
+
+### Bug Fixes
+
+- **story:** add the missing "out" in the adventure-unlock line ([91b6771](https://github.com/eaglerock1337/tomeclicker/commit/91b6771b655cf016815654ed099a24caea9e3d63))
+- **ui:** center and enlarge the running-action line ([a07d2c7](https://github.com/eaglerock1337/tomeclicker/commit/a07d2c729ef50949ebf22dda109034ff68f2f966))
+- **ui:** show the fight step as n/m on phones ([602c877](https://github.com/eaglerock1337/tomeclicker/commit/602c877d99b4180f58aa2ae9db65b610aaeb2ad0))
+- **ui:** sit the running-action bar flush on the EXP bar ([cd218f0](https://github.com/eaglerock1337/tomeclicker/commit/cd218f09beb04685472311a6d36b5b9a5cd9f420))
+- **ui:** space the running-action segments and test every run phase ([5dca195](https://github.com/eaglerock1337/tomeclicker/commit/5dca1954eff7e430882e1491a044cd5cc9d87a7a))
+
+### Features
+
+- **ui:** running-action line in the header ([c409694](https://github.com/eaglerock1337/tomeclicker/commit/c4096948b2bcce304d85280895cf9ae776b2e0f3))
+
 # [0.24.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.23.0...v0.24.0) (2026-12-19)
 
 ### Features
