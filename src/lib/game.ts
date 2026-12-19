@@ -126,6 +126,8 @@ export interface RunningActionSummary {
 	label: string;
 	/** A run's step: "fight n of m", "heading out", "heading home" or "returning"; null for study */
 	detail: string | null;
+	/** While fighting: the same step as "n/m", for narrow screens */
+	shortDetail?: string;
 	/** 0..1 */
 	progress: number;
 	/** A run only: the player's HP */
@@ -1355,6 +1357,7 @@ export class Game {
 		if (status) {
 			const fights = Math.max(status.fights, 1);
 			let detail: string;
+			let shortDetail: string | undefined;
 			let progress: number;
 			let enemy: RunningActionSummary['enemy'] = null;
 			if (status.phase === 'fight') {
@@ -1365,7 +1368,9 @@ export class Game {
 						max: status.enemyMaxHp
 					};
 				}
-				detail = `fight ${Math.min(status.fightIndex + 1, status.fights)} of ${status.fights}`;
+				const step = Math.min(status.fightIndex + 1, status.fights);
+				detail = `fight ${step} of ${status.fights}`;
+				shortDetail = `${step}/${status.fights}`;
 				const foe = status.enemyMaxHp > 0 ? 1 - status.enemyHp / status.enemyMaxHp : 0;
 				progress = (status.fightIndex + Math.min(1, Math.max(0, foe))) / fights;
 			} else {
@@ -1385,6 +1390,7 @@ export class Game {
 				kind: 'adventure',
 				label: status.area.name,
 				detail,
+				shortDetail,
 				progress,
 				hp: { current: status.hp, max: status.maxHp },
 				enemy,

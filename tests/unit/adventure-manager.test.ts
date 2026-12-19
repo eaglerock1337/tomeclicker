@@ -561,6 +561,8 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 			expect(n).toBeGreaterThanOrEqual(1);
 			expect(n).toBeLessThanOrEqual(m);
 			expect(m).toBe(total);
+			// The phone form is the same step
+			expect(s.shortDetail).toBe(`${n}/${m}`);
 			// Inside its own slice of the bar, never outside 0..1
 			expect(s.progress).toBeGreaterThanOrEqual((n - 1) / m - 1e-9);
 			expect(s.progress).toBeLessThanOrEqual(n / m + 1e-9);
@@ -626,6 +628,7 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 			expect(s.progress).toBeLessThanOrEqual(1);
 		}
 		const out = samples.filter((s) => s.detail === 'heading out');
+		expect(out.every((s) => s.shortDetail === undefined)).toBe(true);
 		const home = samples.filter((s) => s.detail === 'heading home');
 		expect(out.length).toBeGreaterThan(1);
 		expect(home.length).toBeGreaterThan(0);

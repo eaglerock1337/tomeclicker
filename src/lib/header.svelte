@@ -99,7 +99,15 @@
 				{#if running.kind === 'adventure'}
 					<!-- Separators are CSS, owned by the segment that is hidden with them, so a
 					     hidden segment never leaves a stray or doubled dot -->
-					<span class="wide sep-after">{running.label}</span><span>{running.detail}</span>
+					<span class="wide sep-after">{running.label}</span>
+					{#if running.shortDetail}
+						<!-- Phones: "5/12" keeps the line on one row at 375px (operator, 2026-12-19) -->
+						<span class="medium">{running.detail}</span><span class="narrow-only">
+							{running.shortDetail}
+						</span>
+					{:else}
+						<span>{running.detail}</span>
+					{/if}
 					{#if running.hp}<span class="sep-before">HP {hpText(running.hp)}</span>{/if}
 					{#if running.enemy}
 						<span class="sep-before enemy">
