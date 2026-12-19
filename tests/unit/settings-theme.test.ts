@@ -35,22 +35,104 @@ describe('Settings theme picker', () => {
 });
 
 describe('Settings status line', () => {
-	it('renders three buttons, defaulting to not on adventure, and a click reaches the parent', async () => {
+	it('shows three switches with the defaults, and a click reaches the parent', async () => {
 		const config = new Config();
-		const onTheme = vi.fn();
 		const { getByRole } = render(SettingsHarness, {
-			props: { game: createTestGame(), config, onTheme }
+			props: { game: createTestGame(), config, onTheme: vi.fn() }
 		});
-		const everywhere = getByRole('button', { name: 'everywhere' });
-		const notAdventure = getByRole('button', { name: 'not on adventure' });
-		const off = getByRole('button', { name: 'off' });
-		expect(notAdventure.getAttribute('aria-pressed')).toBe('true');
-		expect(everywhere.getAttribute('aria-pressed')).toBe('false');
+		const show = getByRole('switch', { name: 'show status line' });
+		const hide = getByRole('switch', { name: 'hide on the page it is running on' });
+		const idle = getByRole('switch', { name: 'show when nothing is running' });
+		expect(show.getAttribute('aria-checked')).toBe('true');
+		expect(hide.getAttribute('aria-checked')).toBe('true');
+		expect(idle.getAttribute('aria-checked')).toBe('false');
 
-		await fireEvent.click(off);
-		expect(config.statusLine).toBe('off');
-		expect(off.getAttribute('aria-pressed')).toBe('true');
-		expect(notAdventure.getAttribute('aria-pressed')).toBe('false');
+		await fireEvent.click(idle);
+		expect(config.statusLineSwitches).toEqual({
+			show: true,
+			hideOnActivePage: true,
+			showIdle: true
+		});
+		expect(idle.getAttribute('aria-checked')).toBe('true');
+		await fireEvent.click(show);
+		expect(config.statusLineSwitches.show).toBe(false);
+		expect(show.getAttribute('aria-checked')).toBe('false');
+	});
+});
+
+describe('Settings cards', () => {
+	function setup(game = createTestGame()) {
+		return render(SettingsHarness, { props: { game, config: new Config(), onTheme: vi.fn() } });
+	}
+	const toggle = (c: Element, name: string) =>
+		Array.from(c.querySelectorAll<HTMLButtonElement>('.card-toggle')).find(
+			(b) => b.textContent?.trim() === name
+		)!;
+
+	it('starts all four open, each heading a button with aria-expanded and aria-controls', () => {
+		const { container } = setup();
+		for (const name of ['display', 'save', 'gameplay', 'danger']) {
+			const button = toggle(container, name);
+			expect(button.getAttribute('aria-expanded')).toBe('true');
+			const body = container.querySelector(`#${button.getAttribute('aria-controls')}`);
+			expect(body).not.toBeNull();
+		}
+	});
+
+	it('collapses and re-opens one card without touching the others', async () => {
+		const { container } = setup();
+		const save = toggle(container, 'save');
+		await fireEvent.click(save);
+		expect(save.getAttribute('aria-expanded')).toBe('false');
+		// Hidden, not unmounted, so aria-controls always resolves
+		expect(container.querySelector<HTMLElement>('#card-save')!.hidden).toBe(true);
+		expect(container.querySelector<HTMLElement>('#card-display')!.hidden).toBe(false);
+		expect(toggle(container, 'display').getAttribute('aria-expanded')).toBe('true');
+		await fireEvent.click(save);
+		expect(container.querySelector<HTMLElement>('#card-save')!.hidden).toBe(false);
+	});
+
+	it('uses real buttons, so Enter and Space operate them natively', () => {
+		const { container } = setup();
+		const button = toggle(container, 'danger');
+		expect(button.tagName).toBe('BUTTON');
+		expect(button.getAttribute('type')).toBe('button');
+		expect(button.closest('h2')).not.toBeNull();
+	});
+
+	it('shows an import error inside the save card as well as at the top', async () => {
+		const { container, getByPlaceholderText } = setup();
+		const save = toggle(container, 'save');
+		await fireEvent.input(getByPlaceholderText('paste your save data here...'), {
+			target: { value: 'not a save' }
+		});
+		// Collapsed first, so the failure has to reopen the card
+		await fireEvent.click(save);
+		expect(save.getAttribute('aria-expanded')).toBe('false');
+		const importButton = Array.from(container.querySelectorAll('button')).find((b) =>
+			/import from text/.test(b.textContent ?? '')
+		)!;
+		await fireEvent.click(importButton);
+		const alerts = Array.from(container.querySelectorAll('[role="alert"]'));
+		expect(alerts.length).toBeGreaterThan(0);
+		expect(container.querySelector('.import-error')?.textContent).not.toBe('');
+		expect(container.querySelector('.message.error')).not.toBeNull();
+		expect(save.getAttribute('aria-expanded')).toBe('true');
+	});
+
+	it('keeps the destructive confirmations: settings reset asks first', async () => {
+		const { container, getByRole } = setup();
+		expect(container.ownerDocument.body.textContent).not.toContain('confirm reset settings');
+		await fireEvent.click(getByRole('button', { name: /^reset settings$/ }));
+		expect(container.ownerDocument.body.textContent).toContain('confirm reset settings');
+	});
+
+	it('keeps the destructive confirmations: hard reset asks first', async () => {
+		const { container, getByRole, queryByText } = setup();
+		expect(queryByText('confirm hard reset')).toBeNull();
+		await fireEvent.click(getByRole('button', { name: /hard reset/ }));
+		expect(container.ownerDocument.body.textContent).toContain('confirm hard reset');
+		expect(container.ownerDocument.body.textContent).toContain('this action cannot be undone.');
 	});
 });
 
@@ -59,7 +141,7 @@ it('groups settings in four cards and keeps destructive actions together', () =>
 		props: { game: createTestGame(), config: new Config(), onTheme: vi.fn() }
 	});
 	expect(
-		Array.from(container.querySelectorAll('.settings-container h2'), (h) => h.textContent)
+		Array.from(container.querySelectorAll('.settings-container h2'), (h) => h.textContent?.trim())
 	).toEqual(['display', 'save', 'gameplay', 'danger']);
 	expect(container.querySelector('.danger-card .danger-btn')).not.toBeNull();
 });

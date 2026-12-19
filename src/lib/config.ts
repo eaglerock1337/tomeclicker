@@ -3,11 +3,36 @@ import { type NumberNotation, isNumberNotation } from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
 
-/** Where the header's running-action line shows (the fight pane already says the same on Adventure). */
-export type StatusLine = 'everywhere' | 'not-adventure' | 'off';
-export const STATUS_LINES: readonly StatusLine[] = ['everywhere', 'not-adventure', 'off'];
-export function isStatusLine(v: unknown): v is StatusLine {
-	return typeof v === 'string' && (STATUS_LINES as readonly string[]).includes(v);
+/**
+ * The header's running-action line (0021 §3). Stored under `statusLineSwitches`;
+ * the older single-valued `statusLine` setting is ignored, not migrated (it is
+ * config, not the save: operator, 2026-12-19).
+ */
+export interface StatusLineSwitches {
+	/** Show the line at all. */
+	show: boolean;
+	/** Hide it on the page that already shows the running action (Library for research, Adventure for a run). */
+	hideOnActivePage: boolean;
+	/** Say so when nothing is running. */
+	showIdle: boolean;
+}
+
+export const DEFAULT_STATUS_LINE_SWITCHES: StatusLineSwitches = {
+	show: true,
+	hideOnActivePage: true,
+	showIdle: false
+};
+
+/** Reads the switches from untrusted JSON, falling back to defaults per field. */
+function parseStatusLineSwitches(raw: unknown): StatusLineSwitches {
+	const switches = { ...DEFAULT_STATUS_LINE_SWITCHES };
+	if (raw && typeof raw === 'object') {
+		const r = raw as Record<string, unknown>;
+		if (typeof r.show === 'boolean') switches.show = r.show;
+		if (typeof r.hideOnActivePage === 'boolean') switches.hideOnActivePage = r.hideOnActivePage;
+		if (typeof r.showIdle === 'boolean') switches.showIdle = r.showIdle;
+	}
+	return switches;
 }
 
 /**
@@ -49,8 +74,8 @@ export class Config {
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
 	public numberNotation: NumberNotation = 'suffix';
-	/** Where the header's running-action line shows. UI preference, not game state. */
-	public statusLine: StatusLine = 'not-adventure';
+	/** The header's running-action line. UI preference, not game state. */
+	public statusLineSwitches: StatusLineSwitches = { ...DEFAULT_STATUS_LINE_SWITCHES };
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -75,7 +100,7 @@ export class Config {
 		this.autoRetry = fresh.autoRetry;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
-		this.statusLine = fresh.statusLine;
+		this.statusLineSwitches = fresh.statusLineSwitches;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -179,7 +204,7 @@ export class Config {
 				autoRetry: this.autoRetry,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
-				statusLine: this.statusLine,
+				statusLineSwitches: this.statusLineSwitches,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -217,9 +242,8 @@ export class Config {
 				if (isNumberNotation(configData.numberNotation)) {
 					this.numberNotation = configData.numberNotation;
 				}
-				if (isStatusLine(configData.statusLine)) {
-					this.statusLine = configData.statusLine;
-				}
+				// Missing, partial or mistyped switches fall back to defaults per field
+				this.statusLineSwitches = parseStatusLineSwitches(configData.statusLineSwitches);
 				// dfb9fe2 kept the wording in a separate suffixStyle field; fold it in
 				if (this.numberNotation === 'suffix' && configData.suffixStyle === 'long') {
 					this.numberNotation = 'suffix-long';

@@ -26,6 +26,7 @@
 		color: var(--text);
 		font-family: inherit;
 		font-size: 0.85rem;
+		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
