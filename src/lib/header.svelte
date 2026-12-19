@@ -305,7 +305,9 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		bottom: 0;
+		/* The header's 2px bottom padding leaves 1px of the EXP bar under this
+		   box: lift the track by that much so the two bars sit flush */
+		bottom: 1px;
 		height: 3px; /* same as the EXP bar below */
 		background-color: rgba(0, 0, 0, 0.1);
 	}
