@@ -106,8 +106,13 @@ load them as skills, read the file when the operator names one and follow it.
 
 _Last updated 2026-12-19._
 
-**Branch `claude/peaceful-keller-uk6cj1`** (pushed, no PR yet; work from it,
-not `main`, until it merges). On top of 0.22.0 it holds:
+**Stack [#83](https://github.com/eaglerock1337/tomeclicker/pull/83)** (native
+GitHub stack, open): [#81](https://github.com/eaglerock1337/tomeclicker/pull/81)
+(docs only, branch `claude/peaceful-keller-uk6cj1-docs`) under
+[#82](https://github.com/eaglerock1337/tomeclicker/pull/82) (0020 slice 1,
+branch `claude/peaceful-keller-uk6cj1`). Each new slice goes on top as its
+own PR, built linearly on the branch below (no merge-ups). On top of 0.22.0
+the stack holds:
 
 - **Gear design** recorded in [0006](decisions/0006-combat-ap-equipment.md)
   §19 (15-item tier sets, main- and off-hand slots, trinket drops, 1 amulet
