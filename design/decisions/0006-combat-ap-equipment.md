@@ -239,6 +239,10 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   which gates when each one arrives. **Deferred**: extra slots aren't
   needed until well into questing.
 
+_Updated by §19:_ two hand slots (main hand, off hand); 1 amulet, 2 rings
+and 2 charms to start; extra slots come from AP, KP, milestones and
+achievements.
+
 ### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
 
 - **Rare, special items**, much more powerful than regular gear.
@@ -362,6 +366,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     enemies, one item each"). Across the 5 enemies the hand items are **3
     weapons and 2 shields** (shields count as arm loadout), and the armor
     pieces cover the **5 armor slots** (§6). So each zone is a set of 10.
+    _Updated by §19:_ a 15-item set (5 armor, 5 hand items: a shield and
+    four weapons, 1 amulet, 2 rings, 2 charms), with new trinket sources.
   - **A run's drop picks one of the enemy's two items at random**
     (operator, 2026-12-13). The split is data: 50/50 to start, or one
     group (hand items or armor) made rarer to balance, tuned with the
@@ -375,6 +381,9 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
       The rare third piece is a **ring in some zones and an amulet in
       others**, set per zone in data, with more rings than amulets because
       more ring slots unlock (§6) (operator, 2026-12-13).
+      _Updated by §19:_ 5 trinkets per zone. The zone boss drops the
+      amulet, the roaming boss a ring, either boss a rarer ring, and 2
+      charms drop at a low chance from every enemy in the zone.
     - **The zone boss** is the tougher one and sits at the end of area 5.
     - **The roaming boss** can turn up at random in any area, in place of
       any single fight, except the area-5 boss fight: the zone boss
@@ -965,6 +974,74 @@ unless a line here changes it.
   gear; gear must become necessary as the player progresses. Shortcuts
   belongs much later (about 500 AP); auto-retry after 25–50 won runs. See
   gamey-boi's rebalance draft.
+
+### 19. Gear sets, trinkets and the gear page (operator, 2026-12-19)
+
+From a huddle (gamey-boi, fronty-boi) and two rounds of answers. This
+replaces parts of §6 (starting slots, weapon and offhand), §7 (jewelry
+sources) and §8a (a set of 10 plus 3 jewelry pieces). NGU Idle's item
+system is the main inspiration for the feel
+([ngu-idle.md](../reference/ngu-idle.md) "Items").
+
+- **Each tier (zone) is a 15-item set**: 5 armor pieces, 5 hand items,
+  1 amulet, 2 rings and 2 charms. Adventure has 10 tiers; the whole game
+  may reach several dozen if questing grows.
+- **Hand items**, per tier: a shield, a main-hand-only weapon, an
+  off-hand-only weapon, a weapon that fits either hand, and 1 extra
+  weapon (any of the three weapon kinds).
+- **Two hand slots, main hand and off hand.** Shields go only in the off
+  hand; each weapon says which slot it fits. A setting swaps which side
+  is the left and which the right hand, at any time. It's a UI
+  preference kept with the other settings, not in the save.
+- **Where trinkets drop** (trinkets = jewelry and charms):
+  - the 2 charms: at a low chance from every enemy in the zone;
+  - the amulet: the zone boss;
+  - a ring: the roaming boss;
+  - a rarer, stronger ring: either boss.
+- **Starting slots: 1 amulet, 2 rings, 2 charms.** More slots of all
+  three come from many places over time, to reward long play: AP, KP,
+  milestones and achievements all grant some (replaces §6's
+  achievements-only rule and its 1 ring to start). Longer-term; not v1.
+- **Charms are carried, not worn**, but they're picked on the same
+  loadout page as weapons, armor and jewelry.
+- **Charms level like jewelry** (§7): level = drop count, up to about
+  1,000, no item EXP.
+- **Every item has special properties.** Weapons and armor carry
+  smaller ones; jewelry and charms are much more powerful but rarer,
+  which is what farming a targeted zone is for.
+  - A bonus can go to one stat, to every stat, or to a stat group (for
+    example the magic stats).
+  - Jewelry and charms carry a broad bonus plus a large bonus to one
+    stat, so a piece stays useful as extra slots open.
+  - Specials can be multipliers (×) as well as flat bonuses: this is how
+    gear bridges the big gaps between tiers.
+  - **The number of specials per item grows with the tier.**
+- **Stacking: gear % adds within gear.** All gear % bonuses to a stat sum
+  into one (1 + Σ%), which multiplies with the other sources (bestiary,
+  mastery, KP, …), per this doc's rule: add within a source, multiply
+  across sources. (At +20% on 15 items, adding gives ×4.0; multiplying
+  each would give ×15.4.)
+- **Set bonus: all 5 armor pieces of one tier worn.** Its percentage
+  scales with the lowest item level in the set, so the whole set has to
+  be levelled. Hand items and trinkets don't count toward it.
+- **Each tier's jewelry is stronger than the last**, sometimes in
+  different stats, so a newer piece may not suit every play style.
+  NGU's item scaling is the model.
+- **The gear page** is its own loadout page with the **full fight pane**
+  docked on it, so combat stays in view while changing gear. Every stat
+  shows a breakdown listing every source, in the style of NGU and
+  Antimatter Dimensions.
+- **The Adventure page** keeps the player's stat sheet (not the gear
+  page), and the fight pane shows ticking numbers: damage per second,
+  kills per minute, AP per hour and stat EXP per hour.
+- **Open**:
+  - what the armor set bonus boosts (a stat %, drop chance, item EXP,
+    or set per tier), and its curve against the lowest level;
+  - how many specials per item at each tier, and their sizes
+    (gamey-boi, then the sim, which doesn't model gear yet);
+  - the full fight pane plus a 15-slot loadout at 375px (fronty-boi will
+    likely propose stacking or collapsing it on narrow screens);
+  - rings can't drop until the roaming boss spawns (it isn't in v1).
 
 ## Open questions
 

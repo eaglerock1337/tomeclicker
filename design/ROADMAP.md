@@ -176,7 +176,13 @@ Next:
     rounds on the Pages preview
 - [ ] Gear in v1, the zone-1 loadout ([0017](decisions/0017-gear-v1.md),
       Draft): zone 2 can't be won without most of zone 1's set, partly
-      levelled (scaling draft round 5)
+      levelled (scaling draft round 5). The gear model (15-item tier
+      sets, trinket drops, specials with multipliers, the armor set
+      bonus, a gear page with the fight pane) is in 0006 §19
+      (operator, 2026-12-19)
+- [ ] Fight-pane numbers (0006 §19): damage per second, kills per
+      minute, AP per hour and stat EXP per hour ticking on Adventure,
+      plus the player's stat sheet there
 - [ ] AP upgrades: their own AD-style grid page after Upgrades, opened
       by the first AP (0006 §8, operator 2026-12-16); before gear
 - [ ] Bestiary tab and mastery (0007), with the self-narrated prose
