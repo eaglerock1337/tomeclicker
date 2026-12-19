@@ -383,9 +383,12 @@
 						</p>
 					</button>
 				{/if}
+
 				{#if game.showRetreat()}
 					<button
 						use:navButton={'retreat'}
+						class:locked={!game.showRetreatStats()}
+						aria-label={game.showRetreatStats() ? 'retreat' : 'retreat (locked)'}
 						class:current={game.menu === 'retreat'}
 						aria-current={game.menu === 'retreat' ? 'page' : undefined}
 						onclick={() => goTo('retreat')}
@@ -393,6 +396,7 @@
 						<p><House size={24} /></p>
 					</button>
 				{/if}
+
 				<button
 					use:navButton={'journal'}
 					class:current={game.menu === 'journal'}
@@ -613,6 +617,10 @@
 
 	/* Neutral "you are here" marker: bar + aria-current, no cue colour. Instant, not the 1s theme fade.
 	   Status colours stay on the current page; only the goal ring turns off there (operator, 2026-12-13). */
+	.menu button.locked p {
+		opacity: 0.55;
+	}
+
 	.menu button.current {
 		position: relative;
 		transition: none;

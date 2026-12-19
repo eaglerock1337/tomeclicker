@@ -31,7 +31,7 @@
 
 <div class="view">
 	{#key currentMenu}
-		{#if game && game.menu === 'practice'}
+		{#if game && (game.menu === 'practice' || (game.menu === 'retreat' && !game.showRetreat()))}
 			<Practice bind:config bind:game />
 		{:else if game && game.menu === 'upgrades'}
 			<Upgrades bind:config bind:game />

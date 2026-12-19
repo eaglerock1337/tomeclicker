@@ -233,7 +233,9 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				costMultiplier: 1000,
 				powerMultiplier: 10,
 				cap: 5,
-				retreatCapGain: 1
+				retreatCapGain: 1,
+				retreatRevealRuns: 5,
+				retreatRevealKills: 75
 			},
 			stats: {
 				baseCost: 100,

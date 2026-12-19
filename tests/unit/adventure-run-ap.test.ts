@@ -96,17 +96,21 @@ describe('past runs', () => {
 			playUntil(manager, () => false);
 		}
 		const past = manager.getPastRuns();
+		expect(manager.getSessionTotals().won).toBe(PAST_RUNS_KEPT + 2);
+		expect(manager.getSessionTotals().kills).toBeGreaterThan(0);
 		expect(past).toHaveLength(PAST_RUNS_KEPT);
 		expect(past[0]).toMatchObject({ areaKey: A1, result: 'won' });
 		const { manager: fresh } = make(uniform(60));
 		fresh.load(manager.serialize());
 		expect(fresh.getPastRuns()).toEqual([]);
+		expect(fresh.getSessionTotals()).toEqual({ won: 0, died: 0, stopped: 0, kills: 0 });
 	});
 
 	it('records a death and a stop', () => {
 		const weak = make(uniform(1));
 		weak.manager.start(A1);
 		playUntil(weak.manager, () => false);
+		expect(weak.manager.getSessionTotals().died).toBe(1);
 		expect(weak.manager.getPastRuns()[0].result).toBe('died');
 
 		const { manager } = make(uniform(40));
@@ -114,6 +118,7 @@ describe('past runs', () => {
 		playUntil(manager, () => manager.getRunStatus()!.phase === 'fight');
 		manager.stop();
 		playUntil(manager, () => false);
+		expect(manager.getSessionTotals().stopped).toBe(1);
 		expect(manager.getPastRuns()[0].result).toBe('stopped');
 	});
 });

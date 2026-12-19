@@ -2,6 +2,8 @@ import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import PageHarness from '../components/PageHarness.svelte';
+import Retreat from '#lib/views/retreat.svelte';
+import { LEVEL_CAP, RETREAT_REVEAL_RUNS, RETREAT_REVEAL_KILLS } from '#lib/constants/game.ts';
 import Navbar from '#lib/navbar.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
@@ -100,5 +102,53 @@ describe('navbar: AP upgrades and bestiary', () => {
 			bestiary: { 'zone-1/enemy-1': { read: true } }
 		});
 		expect(bestiary(container)!.querySelector('.notification-badge')).toBeNull();
+	});
+});
+
+describe('retreat teaser', () => {
+	it('hides the tab before level cap', () => {
+		const game = new GameBuilder().withLevel(LEVEL_CAP - 1).build();
+		const { container } = render(PageHarness, { props: { page: Navbar, game } });
+		expect(container.querySelector('button[aria-label^="retreat"]')).toBeNull();
+	});
+	it('counts won journeys across areas and enemies across records', async () => {
+		const { game, container } = mount({
+			areaCompletions: { 'zone-1/area-1': 3, 'zone-1/area-2': 2 },
+			defeats: { 'zone-1/enemy-1': 30, 'zone-1/enemy-2': 32 }
+		});
+		expect(game.adventure.getRetreatProgress()).toEqual({ wins: 5, kills: 62 });
+		const tab = container.querySelector<HTMLButtonElement>('button[aria-label^="retreat"]')!;
+		expect(tab.classList.contains('locked')).toBe(true);
+		await fireEvent.click(tab);
+		expect(game.menu).toBe('retreat');
+		const view = render(Retreat, { props: { game } });
+		expect(view.container.querySelector('.intro')?.textContent?.trim()).toBeTruthy();
+		expect(
+			Array.from(view.container.querySelectorAll('.requirement-label'), (el) => el.textContent)
+		).toEqual(['max level:', 'journeys completed:', 'enemies defeated:']);
+		expect(view.container.querySelector('.requirement-item.wide.met')).not.toBeNull();
+		expect(view.container.querySelectorAll('.requirement-item.met')).toHaveLength(2);
+	});
+	it('reveals the final stat checklist only after both goals', () => {
+		const game = new GameBuilder().withLevel(LEVEL_CAP).build();
+		function progress(wins: number, kills: number) {
+			game.adventure.load({
+				...emptyAdventureState(),
+				areaCompletions: { 'zone-1/area-1': wins },
+				defeats: { 'zone-1/enemy-1': kills }
+			});
+		}
+		progress(RETREAT_REVEAL_RUNS - 1, RETREAT_REVEAL_KILLS);
+		expect(game.showRetreatStats()).toBe(false);
+		progress(RETREAT_REVEAL_RUNS, RETREAT_REVEAL_KILLS - 1);
+		expect(game.showRetreatStats()).toBe(false);
+		progress(RETREAT_REVEAL_RUNS, RETREAT_REVEAL_KILLS);
+		const nav = render(PageHarness, { props: { page: Navbar, game } });
+		expect(nav.container.querySelector('button[aria-label="retreat"]')).not.toBeNull();
+		const { container } = render(Retreat, { props: { game } });
+		expect(container.querySelector('.intro')?.textContent?.trim()).toBeTruthy();
+		expect(container.querySelectorAll('.requirement-item')).toHaveLength(7);
+		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(3);
+		expect(container.querySelector('.rewards, .soon')).toBeNull();
 	});
 });

@@ -53,3 +53,13 @@ describe('Settings status line', () => {
 		expect(notAdventure.getAttribute('aria-pressed')).toBe('false');
 	});
 });
+
+it('groups settings in four cards and keeps destructive actions together', () => {
+	const { container } = render(SettingsHarness, {
+		props: { game: createTestGame(), config: new Config(), onTheme: vi.fn() }
+	});
+	expect(
+		Array.from(container.querySelectorAll('.settings-container h2'), (h) => h.textContent)
+	).toEqual(['display', 'save', 'gameplay', 'danger']);
+	expect(container.querySelector('.danger-card .danger-btn')).not.toBeNull();
+});
