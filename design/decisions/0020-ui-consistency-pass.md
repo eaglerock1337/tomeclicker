@@ -87,6 +87,11 @@ Settled with the operator (2026-12-19).
     bestiary.
 - The tier sizes and each page's tier are for fronty-boi. `ViewLayout`
   takes a tier name instead of a raw width.
+- **Built (slice 1)**: text 44.44rem, medium 55.56rem, dashboard 70rem,
+  as CSS variables in `app.css`. Settings went to medium (its cards are one
+  column). The journal, which has its own layout, uses the text tier on
+  trial (operator, 2026-12-19): it was 66rem on desktop since 2026-12-12,
+  and goes back if he doesn't like the look.
 
 ### 4. Gear page layout (desktop)
 
@@ -97,7 +102,9 @@ Settled with the operator (2026-12-19).
 ### 5. Typography
 
 - **Every number and stat in JetBrains Mono with tabular figures.**
-- **Labels follow 0016**: "level", not "Level:". Abbreviations such as EXP,
+- **Labels follow 0016**: "level:" (the colon stays, like the other
+  labels), not "Level:", and "max level", not "Max Level" (operator,
+  2026-12-19). Abbreviations such as EXP,
   AP and KP keep their capitals.
 - Body text stays as it is (Lato, light).
 
