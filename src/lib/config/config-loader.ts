@@ -206,6 +206,15 @@ const AdventureSchema = z
 						message: 'thirdActionFullAt must be above secondActionFullAt',
 						path: ['thirdActionFullAt']
 					}),
+				// Follow-up hits after a surplus action (0023)
+				followUp: z
+					.object({
+						// Added to the base chance per step of excess speed ratio; 0 ignores speed
+						slope: z.number().min(0),
+						// Chance above this has diminishing returns and never reaches 1
+						softCap: z.number().gt(0).lt(1)
+					})
+					.strict(),
 				roundCap: positiveInt
 			})
 			.strict(),

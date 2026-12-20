@@ -31,7 +31,41 @@ export interface Combatant {
 	 * before anything sets it.
 	 */
 	damageRange?: number;
+	/**
+	 * Offhand effects (0023), either side. Unset today and never saved: slice 4
+	 * wires gear and enemy drops and must add it to the saved-run schema (with a
+	 * migration) before anything sets it. Without one, no effect rolls and no
+	 * new rng stream is drawn.
+	 */
+	offhand?: Offhand;
 }
+
+/**
+ * A shield defends: one roll per incoming hit, absolute bands. u below
+ * deflectChance deflects (0 damage); else u below deflectChance + blockChance
+ * blocks (damage × (1 − blockShare)); else the hit lands in full.
+ */
+export interface ShieldOffhand {
+	type: 'shield';
+	deflectChance: number;
+	blockChance: number;
+	blockShare: number;
+}
+
+/**
+ * A weapon offhand parries (one roll per incoming hit, damage × (1 − parryShare))
+ * and may follow up after a surplus action. followUpAttack is precomputed by
+ * the caller (50% of Strength attack plus the item's attack, 0023).
+ */
+export interface WeaponOffhand {
+	type: 'weapon';
+	followUpBase: number;
+	followUpAttack: number;
+	parryChance: number;
+	parryShare: number;
+}
+
+export type Offhand = ShieldOffhand | WeaponOffhand;
 
 /** The four physical stats that feed combat (0006 §1). */
 export interface PhysicalStats {
@@ -90,7 +124,15 @@ export interface LogEntry {
 	damage: number;
 	/** The target's HP after the hit */
 	targetHp: number;
+	/** Set only on a follow-up hit (0023) */
+	followUp?: true;
+	/** Set only when the target's offhand triggered on this hit */
+	defense?: Defense;
+	/** Damage the defense took off this hit; set with `defense` */
+	absorbed?: number;
 }
+
+export type Defense = 'deflect' | 'block' | 'parry';
 
 export interface FightResult {
 	/** 'none' when the round cap ended the fight */
@@ -164,6 +206,66 @@ export function rollDamage(
 ): number {
 	if (range === 0) return base;
 	return base * (1 + range * (2 * rng.next(stream) - 1));
+}
+
+/**
+ * Diminishing returns on a chance: identity up to `cap`, then
+ * cap + (1 − cap)(1 − e^(−(x − cap)/(1 − cap))), continuous with slope 1 at the
+ * cap and approaching but never reaching 1 (0023 numbers draft).
+ */
+export function softCap(x: number, cap: number): number {
+	if (x <= cap) return Math.max(0, x);
+	const room = 1 - cap;
+	return cap + room * (1 - Math.exp(-(x - cap) / room));
+}
+
+/** Own speed over the opponent's, by the same zero-speed rules as actionChances. */
+function speedRatio(speed: number, opponentSpeed: number): number {
+	return opponentSpeed > 0 ? speed / opponentSpeed : speed > 0 ? Infinity : 1;
+}
+
+/**
+ * Chance of a follow-up after a surplus action (0023): the weapon's base plus
+ * slope per step of excess speed ratio, through the soft cap. A slope of 0
+ * means speed adds nothing.
+ */
+export function followUpChance(
+	base: number,
+	speed: number,
+	opponentSpeed: number,
+	constants: CombatConstants
+): number {
+	const { slope, softCap: cap } = constants.followUp;
+	const excess = Math.max(0, speedRatio(speed, opponentSpeed) - 1);
+	// 0 × Infinity is NaN, so a zero slope short-circuits
+	return softCap(base + (slope === 0 ? 0 : slope * excess), cap);
+}
+
+/**
+ * The defender's offhand against one hit of `dealt`: one roll, drawn only when
+ * there is an offhand. Returns the damage that lands and what triggered.
+ */
+function defend(
+	offhand: Offhand | undefined,
+	dealt: number,
+	rng: Rng,
+	stream: 'defense-player' | 'defense-enemy'
+): { damage: number; defense?: Defense; absorbed?: number } {
+	if (!offhand) return { damage: dealt };
+	const u = rng.next(stream);
+	if (offhand.type === 'shield') {
+		if (u < offhand.deflectChance) return { damage: 0, defense: 'deflect', absorbed: dealt };
+		if (u < offhand.deflectChance + offhand.blockChance) {
+			const damage = dealt * (1 - offhand.blockShare);
+			return { damage, defense: 'block', absorbed: dealt - damage };
+		}
+		return { damage: dealt };
+	}
+	if (u < offhand.parryChance) {
+		const damage = dealt * (1 - offhand.parryShare);
+		return { damage, defense: 'parry', absorbed: dealt - damage };
+	}
+	return { damage: dealt };
 }
 
 function clamp01(x: number): number {
@@ -257,20 +359,63 @@ export function resolveFight(
 			enemy: actionsThisRound(enemy.speed, player.speed, rng, constants)
 		};
 
+		// One hit: damage roll, then the target's offhand. Returns what landed.
+		const strike = (actor: Side, attack: number, followUp: boolean) => {
+			const target: Side = actor === 'player' ? 'enemy' : 'player';
+			const attacker = actor === 'player' ? player : enemy;
+			const defender = actor === 'player' ? enemy : player;
+			const rolled = rollDamage(
+				damage(attack, stats[target].defense, constants),
+				effectiveDamageRange(attacker, constants),
+				rng,
+				actor === 'player' ? 'damage-player' : 'damage-enemy'
+			);
+			const hit = defend(
+				defender.offhand,
+				rolled,
+				rng,
+				target === 'player' ? 'defense-player' : 'defense-enemy'
+			);
+			hp[target] = Math.max(0, hp[target] - hit.damage);
+			if (keepLog) {
+				const entry: LogEntry = { round, actor, damage: hit.damage, targetHp: hp[target] };
+				if (followUp) entry.followUp = true;
+				if (hit.defense) {
+					entry.defense = hit.defense;
+					entry.absorbed = hit.absorbed;
+				}
+				log.push(entry);
+			}
+			return hit;
+		};
+		const finished = (actor: Side): FightResult => ({
+			winner: actor,
+			rounds: round,
+			playerHp: hp.player,
+			enemyHp: hp.enemy,
+			log
+		});
+
 		for (let i = 0; i < MAX_ACTIONS_PER_ROUND; i++) {
 			for (const actor of order) {
 				if (i >= actions[actor]) continue;
 				const target: Side = actor === 'player' ? 'enemy' : 'player';
-				const dealt = rollDamage(
-					damage(stats[actor].attack, stats[target].defense, constants),
-					effectiveDamageRange(actor === 'player' ? player : enemy, constants),
-					rng,
-					actor === 'player' ? 'damage-player' : 'damage-enemy'
+				const hit = strike(actor, stats[actor].attack, false);
+				if (hp[target] === 0) return finished(actor);
+				// A surplus action (the opponent has no action at this slot) that landed
+				// with no defense triggering opens one follow-up window (0023)
+				const attacker = actor === 'player' ? player : enemy;
+				const offhand = attacker.offhand;
+				if (offhand?.type !== 'weapon' || i < actions[target] || hit.defense) continue;
+				const chance = followUpChance(
+					offhand.followUpBase,
+					attacker.speed,
+					(actor === 'player' ? enemy : player).speed,
+					constants
 				);
-				hp[target] = Math.max(0, hp[target] - dealt);
-				if (keepLog) log.push({ round, actor, damage: dealt, targetHp: hp[target] });
-				if (hp[target] === 0) {
-					return { winner: actor, rounds: round, playerHp: hp.player, enemyHp: hp.enemy, log };
+				if (rng.next(actor === 'player' ? 'followup-player' : 'followup-enemy') < chance) {
+					strike(actor, offhand.followUpAttack, true);
+					if (hp[target] === 0) return finished(actor);
 				}
 			}
 		}
