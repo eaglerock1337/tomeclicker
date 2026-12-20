@@ -137,20 +137,26 @@ slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
 ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
 remains separate. The release uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
 
-**Claude handoff.** Branch `balance/zone-1-trials` starts from 0.40.0
-(`ba8df7f`). This PR records [damage and offhand trials](decisions/0023-damage-and-offhands.md).
-The simulations used the same gameplay as the merged stack. No live
-numbers, gameplay or saves changed. The scratch scripts are outside Git.
+**Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
+Codex's trial doc merged to main (`3ebb236`); its trial scripts stayed
+outside Git. On 2026-12-20 the operator answered the design in 0023's
+"Operator answers" section (branch `claude/peaceful-dijkstra-6jh8w7`, docs
+only): build first and balance once, cadence-window offhand extra hits,
+parry absorbing 25–50%, shield deflect/block bands, per-enemy traits,
+steeper per-zone enemy curves, and an optional saved-run rules field (no
+version bump). Next, in order:
 
-1. Review the proposed rates with the operator. Frequent shield blocks,
-   rarer partial weapon parries and future chance upgrades are the direction.
-   Get fresh approval before changing the save format.
-2. Start with seeded damage and offhand rolls in the shared combat resolver.
-   Verify replay, estimates and logs against the same rules. Keep the enemy
-   changes separate so gamey-boi can compare each effect independently.
-3. Recheck Flatbush at stats 5–9, later area transitions and Hoboken with
-   matched loadouts. Track first kills, clears and time per clear. Watch
-   the shield advantage at the zone 2 boundary before tuning upgrades.
+1. gamey-boi sizes the starting numbers (shield defense vs bands, offhand
+   extra-hit share and windows per round) against the two roles: weapon
+   wins time per clear, shield wins survival at zone boundaries.
+2. buildy-boi slices, each effect a YAML knob that turns off at 0, legacy
+   rules bit-identical: damage range; offhand hit, parry and shield bands;
+   per-enemy traits; slot resolution, saved-run rules field and estimate
+   cache key, with an old mid-run save test.
+3. fronty-boi: range line in the fight pane, blocked/parried suffix in the
+   log, checked at 375px.
+4. One balance pass with the knob-at-0 comparison committed; enemy curve
+   changes as their own commit. Then item EXP, drops and chests.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The

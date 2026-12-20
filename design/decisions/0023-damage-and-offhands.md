@@ -41,7 +41,51 @@ chance. Separate trigger chance from the share absorbed so both have room
 to grow. Only one defense can trigger per hit. The source, prices, stacking
 and caps for upgrades are open.
 
+### Operator answers, 2026-12-20
+
+These supersede the direction above where they differ.
+
+- **Build first, balance once.** Damage ranges and offhand rolls go into
+  the resolver before any further balance work, since they are wanted
+  anyway. Every new effect is a YAML knob where 0 turns it off. The
+  comparison by knob (offhand at 0, range at 0, old enemy stats) runs after
+  implementation, with the scripts committed, instead of as a gate before
+  it. Legacy rules must replay bit-identically.
+- **Two roles.** An offhand weapon is "I want to clear this faster"; a
+  shield is "I need to take this carefully". Balance checks both: the
+  weapon wins on time per clear, the shield wins on survival at zone
+  boundaries.
+- **Offhand weapon.** It adds damage through an extra hit and can parry.
+  - The extra hit uses a cadence window: after a landed main hit, the
+    offhand may strike only if the enemy has not acted yet this round (no
+    strike back, no block in between). More speed (agility) gives more such
+    windows, building on the existing per-round speed ordering. Size and
+    damage share are for gamey-boi.
+  - Parry absorbs 25–50% of a hit when it fires. Its chance starts low
+    (about 20%) and grows through AP, KP and gear later.
+- **Shield.** One roll per incoming hit with two bands: a smaller chance
+  to deflect the hit entirely, else a chance to block part of it, else a
+  full hit. This replaces "neither response negates the entire hit" for
+  the shield; deflect is the shield's own advantage.
+- **Enemies.** Enemies roll the same damage range. Per-enemy block, parry,
+  deflect and extra-hit values are allowed in `zones.yaml` from the start.
+- **Enemy curves.** Each enemy is harder than the one before on a
+  punishing scale, and each zone's scale is steeper still. Gear bridges
+  both gaps: unleveled gear helps short-term persistence to the boss, but
+  bridging a zone gap needs leveled gear. Enemy changes stay a separate
+  knob and commit within the same balance pass.
+- **Saves.** An optional rules field on the saved run, absent meaning the
+  old rules; no format version bump. Add a test that loads an old mid-run
+  save and log the leftover in [SAVE-MIGRATIONS.md](../SAVE-MIGRATIONS.md).
+  The operator expects such fields to accumulate until a major migration.
+- **Order.** This doc ships first; item EXP, drops and chests follow; then
+  the zone 2 gate is balanced with leveled gear.
+
 ## Trial options, pending playtest
+
+The Codex trial below predates the 2026-12-20 answers. Its table mixes
+trial enemy settings with live-setting baselines and its scripts are not
+in Git, so treat it as background, not as sized numbers.
 
 On both sides, roll each hit uniformly from 6/7 to 8/7 of the usual damage
 after defense. A 14-damage hit becomes 12–16 before a block. Keep fractional
@@ -91,5 +135,6 @@ scenarios, independent of when each item becomes available.
 ## Open questions
 
 How much mitigation should come from
-the shield's base defense versus its block roll? Enemy-specific defenses
-and counterattacks are outside this first trial.
+the shield's base defense versus its block and deflect bands? What share
+of main-hand damage does the offhand extra hit deal, and how many windows
+can one round hold? Upgrade sources, prices and caps stay open.
