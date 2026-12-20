@@ -26,6 +26,10 @@ combat:
   damage:
     defenseFactor: 0.5 # (doc) ITRTG's defense/2
     minDamageShare: 0.1 # (r2) floor as a share of the attacker's attack
+    # Half-width of the per-hit damage roll as a fraction: 0.14 is +-14%, so a
+    # 14-damage hit becomes 12-16 (0023). 0 is the legacy fixed damage and draws
+    # no rolls. A combatant's own damageRange (weapon kind, enemy) overrides it.
+    range: 0 # (0023) off until the weapon kinds and the saved-run rules field ship
   # Speed → extra actions per round, capped at 3 actions (0006 §9a).
   # Speed is a ratio against the opponent: x = max(0, own / opponent − 1). The
   # 2nd-action chance is x / secondActionFullAt (100% there); the 3rd-action
