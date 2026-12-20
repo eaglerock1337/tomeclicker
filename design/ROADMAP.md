@@ -1,9 +1,10 @@
 # Roadmap
 
-**Next decision — zone 1 pacing before Gear.** Compare both AP paths with
-playtests. In the [12-seed trial](decisions/0022-ui-and-fight-speed.md#ap-spending-trial),
-the median first boss win took 250 minutes active and 256 passive against
-a 60–120 minute target. The trial used fixed purchase orders.
+**Next — size Gear alongside first-run difficulty.** At level 20 across stats,
+progression already felt as easy as intended after several retreats. The
+[12-seed trial](decisions/0022-ui-and-fight-speed.md#ap-spending-trial) took
+a median 250 minutes active and 256 passive with fixed purchase orders.
+Treat 60–120 minutes as a rough guide. Judge difficulty by how fights play out.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -37,7 +38,7 @@ leads into [combat](decisions/0006-combat-ap-equipment.md),
 [Agility-based timing](decisions/0022-ui-and-fight-speed.md). The simulator
 models AP purchases and recovery. Zone 2 has data but remains closed.
 
-- [ ] Compare purchase order, restart delays and first boss times in both playstyles. Regroup before changing balance or sizing Gear.
+- [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Size [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
 - [ ] Build zone 1 drops and loadout, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and [Statistics links](decisions/0020-ui-consistency-pass.md) to Gear.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
