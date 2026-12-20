@@ -139,16 +139,24 @@ remains separate. The release uses 15% stronger zone 1 enemies. See [test saves]
 
 **Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
 0023 is Accepted, with numbers approved as starting values (operator,
-2026-12-20). Kind names are owed by the operator. The next slice is
-buildy-boi's damage range, the bottom of a new native PR stack that merges
-together as one release. Steps, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
+2026-12-20). Kind names are owed by the operator. Native stack 116 merges
+together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 
-1. Damage range (buildy-boi).
-2. Offhand and shield rolls.
-3. 0023 sim on the real code, as its own PR.
-4. Weapon kinds, gear data and saved-run field.
-5. Fight pane and log UI (fronty-boi, checked at 375px).
-6. Balance pass with enemy curves and the zone 2 gate, then a Pages preview.
+1. Done: docs, [#114](https://github.com/eaglerock1337/tomeclicker/pull/114) (`claude/peaceful-dijkstra-6jh8w7`).
+2. Done: damage range, [#115](https://github.com/eaglerock1337/tomeclicker/pull/115) (`claude/0023-damage-range`), range 0 in YAML.
+3. Done: offhand follow-ups, parry and shield bands, [#117](https://github.com/eaglerock1337/tomeclicker/pull/117)
+   (`claude/0023-offhand-rolls`); nothing sets an offhand yet.
+4. Done: `npm run sim -- offhand` on the real code, [#118](https://github.com/eaglerock1337/tomeclicker/pull/118) (`claude/0023-sim`).
+5. Next: weapon kinds, gear data (Jogger 0.7 → 0.5, either-hand 0.4 off hand),
+   enemy traits from drops, saved-run rules field plus an old mid-run save
+   test, estimate cache key; then turn the range on. Waits for the operator.
+6. Fight pane and log UI (fronty-boi, 375px), then the balance pass with
+   enemy curves and the zone 2 gate, then a Pages preview.
+
+To confirm with the operator: the code closes the follow-up window on any
+defense (deflect, block or parry); 0023 states only deflect. Follow-ups
+ignore round attack buffs (none exist yet). Whether the offhand weapon's
+attack should also add to main hits (the sim keeps it).
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The
