@@ -61,6 +61,8 @@ export interface WeaponOffhand {
 	type: 'weapon';
 	followUpBase: number;
 	followUpAttack: number;
+	/** False turns follow-ups off entirely (sim ablations); speed alone can't add them back. */
+	followUps?: boolean;
 	parryChance: number;
 	parryShare: number;
 }
@@ -219,6 +221,9 @@ export function softCap(x: number, cap: number): number {
 	return cap + room * (1 - Math.exp(-(x - cap) / room));
 }
 
+/** Excess speed ratio counted for follow-ups: far past where the soft cap flattens, but finite. */
+const MAX_FOLLOW_UP_EXCESS = 4;
+
 /** Own speed over the opponent's, by the same zero-speed rules as actionChances. */
 function speedRatio(speed: number, opponentSpeed: number): number {
 	return opponentSpeed > 0 ? speed / opponentSpeed : speed > 0 ? Infinity : 1;
@@ -237,8 +242,10 @@ export function followUpChance(
 ): number {
 	const { slope, softCap: cap } = constants.followUp;
 	const excess = Math.max(0, speedRatio(speed, opponentSpeed) - 1);
-	// 0 × Infinity is NaN, so a zero slope short-circuits
-	return softCap(base + (slope === 0 ? 0 : slope * excess), cap);
+	// 0 × Infinity is NaN, so a zero slope short-circuits. A stopped opponent
+	// (infinite ratio) would saturate the soft cap to exactly 1; keep it below.
+	const raw = base + (slope === 0 ? 0 : slope * Math.min(excess, MAX_FOLLOW_UP_EXCESS));
+	return softCap(raw, cap);
 }
 
 /**
@@ -406,7 +413,8 @@ export function resolveFight(
 				// with no defense triggering opens one follow-up window (0023)
 				const attacker = actor === 'player' ? player : enemy;
 				const offhand = attacker.offhand;
-				if (offhand?.type !== 'weapon' || i < actions[target] || hit.defense) continue;
+				if (offhand?.type !== 'weapon' || offhand.followUps === false) continue;
+				if (i < actions[target] || hit.defense) continue;
 				const chance = followUpChance(
 					offhand.followUpBase,
 					attacker.speed,
