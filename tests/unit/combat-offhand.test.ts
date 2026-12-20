@@ -91,7 +91,9 @@ describe('followUpChance', () => {
 	});
 	it('stays below 1 even for base 1 and huge speed', () => {
 		expect(followUpChance(1, 3, 1, combat)).toBeLessThan(1);
-		expect(followUpChance(1, 1e6, 1, combat)).toBeLessThanOrEqual(1);
+		expect(followUpChance(1, 1e6, 1, combat)).toBeLessThan(1);
+		// A stopped opponent is an infinite ratio; the chance still stays below 1
+		expect(followUpChance(1, 1, 0, combat)).toBeLessThan(1);
 	});
 });
 
@@ -223,6 +225,16 @@ describe('follow-up windows', () => {
 	it('does not follow up when the roll misses', () => {
 		const { fight } = run({ ...fast, offhand: weapon() }, {}, { 'followup-player': 0.999 });
 		expect(followUps(fight)).toHaveLength(0);
+	});
+
+	it('followUps: false turns them off even with surplus speed', () => {
+		const { fight, rng } = run(
+			{ ...fast, offhand: weapon({ followUps: false }) },
+			{},
+			{ 'followup-player': 0 }
+		);
+		expect(followUps(fight)).toHaveLength(0);
+		expect(rng.draws['followup-player']).toBeUndefined();
 	});
 
 	it('follow-ups do not consume the 3-action cap', () => {

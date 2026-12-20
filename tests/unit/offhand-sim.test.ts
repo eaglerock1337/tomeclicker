@@ -121,7 +121,7 @@ describe('building combatants', () => {
 			adventure,
 			offhand.rulesets['new-no-followups']
 		);
-		expect(player.offhand).toMatchObject({ type: 'weapon', followUpBase: 0, parryChance: 0.2 });
+		expect(player.offhand).toMatchObject({ type: 'weapon', followUps: false, parryChance: 0.2 });
 	});
 
 	it('leaves legacy players exactly as applyGear builds them', () => {
