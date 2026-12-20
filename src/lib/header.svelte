@@ -8,7 +8,8 @@
 		formatFine,
 		formatPercent,
 		formatValue,
-		HEADER_CONDENSE_FROM
+		HEADER_CONDENSE_FROM,
+		HEADER_AP_CONDENSE_FROM
 	} from '#lib/utils/format.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 
@@ -21,6 +22,11 @@
 	let { game, switches = DEFAULT_STATUS_LINE_SWITCHES }: Props = $props();
 
 	trackNarrowScreen();
+
+	// Measure the remaining space and the formatted amount independently. Keeping the
+	// hidden amount measurable lets it return as soon as a shorter value fits.
+	let slotWidth = $state(0);
+	let amountWidth = $state(0);
 
 	/**
 	 * Progress toward the cheapest next major purchase: Level Up or any
@@ -103,6 +109,21 @@
 				narrow: narrowScreen.value
 			})}
 		</div>
+		{#if game.showApUpgrades()}
+			<div class="ap-slot" bind:clientWidth={slotWidth}>
+				<span
+					class="item ap"
+					data-testid="header-ap"
+					bind:offsetWidth={amountWidth}
+					class:concealed={!amountWidth || amountWidth > slotWidth}
+				>
+					AP: {formatValue(game.adventure.getAp(), {
+						exactBelow: HEADER_AP_CONDENSE_FROM,
+						narrow: narrowScreen.value
+					})}
+				</span>
+			</div>
+		{/if}
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
@@ -190,6 +211,7 @@
 	}
 
 	.container {
+		container-type: inline-size;
 		width: 100%;
 		display: flex;
 		flex-direction: row;
@@ -198,10 +220,29 @@
 	}
 
 	.item {
+		/* Reserve one line for the longest exact EXP and max-level label on small phones. */
+		font-size: min(1em, 5.25cqw);
 		min-width: 50px;
 		display: inline-flex;
 		padding: 0px 5px;
 		text-align: center;
+	}
+
+	.ap-slot {
+		display: flex;
+		justify-content: center;
+		flex: 1 1 0;
+		min-width: 0;
+		overflow: clip;
+	}
+
+	.ap {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.concealed {
+		visibility: hidden;
 	}
 
 	.progress-container {

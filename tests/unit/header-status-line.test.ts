@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import Header from '#lib/header.svelte';
 import { createTestGame } from '../helpers/gameFactory.ts';
@@ -132,15 +132,34 @@ describe('Header status line switches (0021 §3)', () => {
 });
 
 describe('Header currencies (0022)', () => {
-	it.each([0, 1234, 999999, 1000000, 123456789])('keeps EXP and level alone at %i AP', (ap) => {
+	it('leaves the middle empty until AP unlocks', () => {
+		const { container } = render(Header, { props: { game: createTestGame() } });
+		expect(container.querySelector('.ap-slot')).toBeNull();
+	});
+
+	it.each([
+		[0, '0', 100, 100, true],
+		[1234, '1,234', 120, 119, false],
+		[999999, '999,999', 180, 200, true],
+		[1000000, '1.000 M', 180, 140, false],
+		[123456789, '123.457 M', 190, 300, true]
+	] as const)('fits %i AP between EXP and level', (ap, formatted, width, space, visible) => {
 		const game = createTestGame();
-		game.adventure.load({ ...emptyAdventureState(), ap, apUnlocked: ap > 0 });
-		const { container } = render(Header, { props: { game } });
-		const items = container.querySelectorAll('header .container .item');
-		expect(items).toHaveLength(2);
-		expect(items[0].textContent).toContain('EXP:');
-		expect(items[1].textContent).toContain('level:');
-		expect(container.querySelector('header')!.textContent).not.toMatch(/\bAP\b/);
+		game.adventure.load({ ...emptyAdventureState(), ap, apUnlocked: true });
+		const slot = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(space);
+		const amount = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width);
+		try {
+			const { container } = render(Header, { props: { game } });
+			const items = container.querySelectorAll('header .container .item');
+			expect(items).toHaveLength(3);
+			expect(items[0].textContent).toContain('EXP:');
+			expect(items[1].textContent?.trim()).toBe(`AP: ${formatted}`);
+			expect(items[1].classList.contains('concealed')).toBe(!visible);
+			expect(items[2].textContent).toContain('level:');
+		} finally {
+			slot.mockRestore();
+			amount.mockRestore();
+		}
 	});
 });
 

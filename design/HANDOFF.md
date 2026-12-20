@@ -125,7 +125,8 @@ _Updated 2026-12-20. Branch codex/0022-ui-fight-speed, based on 0.37.0._
 
 The 0021 stack including scaler prices, defeat recovery and the blocked story button
 is in the release history. [0022](decisions/0022-ui-and-fight-speed.md) is in [PR #107](https://github.com/eaglerock1337/tomeclicker/pull/107).
-Preview feedback moved the AP balance off the header. Keep it on AP upgrades. Save 2.6 and the speed trial have operator approval. Older runs retain their
+Show unlocked AP between EXP and level only when the formatted balance fits.
+Keep the status line unchanged and defer configurable slots. Save 2.6 and the speed trial have operator approval. Older runs retain their
 original timing. Keep 2.6 saves separate from older previews.
 
 Next, playtest the UI and measure both AP paths, then add AP purchases and recovery
