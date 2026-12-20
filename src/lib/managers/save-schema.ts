@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.5';
+export const SAVE_VERSION = '2.6';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -154,6 +154,7 @@ const AdventureSchema = z
 				seed: z.number().int().min(0),
 				elapsedSeconds: z.number().min(0),
 				player: CombatantSchema,
+				secondsPerRound: z.number().positive(),
 				/**
 				 * The elapsed second the player stopped the run and turned for home
 				 * (2.4, 0006 §15). Absent while the run isn't stopped

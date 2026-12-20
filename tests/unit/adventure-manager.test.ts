@@ -306,6 +306,7 @@ describe('AdventureManager: saves (format 2.4)', () => {
 				area: 'zone-9/area-2',
 				seed: 1,
 				elapsedSeconds: 12,
+				secondsPerRound: 2.5,
 				player: { maxHp: 1, attack: 1, defense: 1, speed: 1 }
 			},
 			ap: 42,

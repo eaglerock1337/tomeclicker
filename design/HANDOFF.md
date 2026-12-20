@@ -121,7 +121,18 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-_Last updated 2026-12-19 (debrief after the 0021 stack)._
+_Updated 2026-12-20. Branch codex/0022-ui-fight-speed, based on 0.37.0._
+
+The 0021 stack including scaler prices, defeat recovery and the blocked story button
+is in the release history. [0022](decisions/0022-ui-and-fight-speed.md) is in the working
+tree. Save 2.6 and the speed trial have operator approval. Older runs retain their
+original timing. Keep 2.6 saves separate from older previews.
+
+Next, playtest the UI and measure both AP paths, then add AP purchases and recovery
+levels to the simulator before sizing Gear. The earlier 130-minute estimate predates
+the new clock. Keep Statistics links for after Gear.
+
+### Historical 0021 debrief (2026-12-19)
 
 **Main is at 0.34.0.** Earlier work, all merged: the 0020 UI pass slices 1–6
 (stack #83 and phase 2), the gear design in

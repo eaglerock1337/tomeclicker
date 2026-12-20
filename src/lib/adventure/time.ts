@@ -85,6 +85,13 @@ export interface RunShape {
 	won: boolean;
 }
 
+/** Keep early blows readable, then shorten rounds as the player gains speed (0022). */
+export function roundSeconds(speed: number, time: TimeConstants): number {
+	const { startSpeed, endSpeed, endSeconds } = time.roundRamp;
+	const fraction = Math.max(0, Math.min(1, (speed - startSpeed) / (endSpeed - startSpeed)));
+	return time.secondsPerRound + fraction * (endSeconds - time.secondsPerRound);
+}
+
 /** Seconds of game time for one run: prepare, the fights, then recover (a lost run's is longer). */
 export function runSeconds(
 	run: RunShape,
@@ -95,7 +102,7 @@ export function runSeconds(
 ): number {
 	return (
 		prepareSeconds(speeds, time, phaseMultiplier) +
-		run.rounds * time.secondsPerRound +
+		run.rounds * roundSeconds(speeds.player, time) +
 		(run.won
 			? recoverSeconds(speeds, time, phaseMultiplier)
 			: defeatRecoverSeconds(speeds, time, phaseMultiplier, defeatDecay))

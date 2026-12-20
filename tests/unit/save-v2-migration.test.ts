@@ -417,13 +417,28 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	});
 });
 
+it.each(['2.5', '2.6'])('restores a run written by an older build in a %s envelope', (version) => {
+	const game = new GameBuilder().withLevel(5).withExp(1e15).build();
+	game.adventureModeUnlocked = true;
+	game.setStats({ ...game.stats, strength: 5, agility: 5, willpower: 5, endurance: 5 });
+	expect(game.adventure.start('zone-1/area-1')).toBe(true);
+	const old = JSON.parse(game.exportSave());
+	expect(old.gameState.adventure.run.secondsPerRound).toBe(5);
+	old.saveVersion = version;
+	delete old.gameState.adventure.run.secondsPerRound;
+	const restored = new Game();
+	expect(restored.importSave(JSON.stringify(old)).success).toBe(true);
+	expect(restored.adventure.serialize().run?.secondsPerRound).toBe(2.5);
+	expect(restored.adventure.getRunEndSeconds()).toBeLessThan(game.adventure.getRunEndSeconds()!);
+});
+
 describe('unknown values within a major round-trip untouched', () => {
 	// A save from a newer minor than this build's, played on this build
 	const future = () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.5';
+		save.saveVersion = '2.7';
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -459,7 +474,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.5');
+			expect(out.saveVersion).toBe('2.7');
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);

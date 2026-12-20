@@ -167,6 +167,8 @@ type ReadOutcome =
 
 /** The first format with AP upgrades and the bestiary */
 const V25 = { major: 2, minor: 5 };
+/** The first format with a per-run combat clock */
+const V26 = { major: 2, minor: 6 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -504,6 +506,20 @@ export class SaveManager {
 			known.adventure = v24ToV25Adventure(known.adventure);
 		}
 
+		// Before 2.6 every round took exactly 2.5s. Keep that timeline for paid fights.
+		if (
+			isRecord(known.adventure) &&
+			isRecord(known.adventure.run) &&
+			// A rollback to an older build keeps a newer envelope but drops the snapshot.
+			(migrating ||
+				compareSaveVersions(version, V26) < 0 ||
+				known.adventure.run.secondsPerRound === undefined)
+		) {
+			known.adventure = {
+				...known.adventure,
+				run: { ...known.adventure.run, secondsPerRound: 2.5 }
+			};
+		}
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))
 		);

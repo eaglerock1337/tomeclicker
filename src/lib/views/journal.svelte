@@ -218,8 +218,8 @@
 	}
 
 	.story-container {
-		/* The text tier, like the other reading pages (0020 §3; trial, operator 2026-12-19) */
-		max-width: var(--width-text);
+		/* Leave a little more margin than the AP grid (0022). */
+		max-width: calc(var(--width-dashboard) - 4rem);
 		width: 100%;
 		height: 100%;
 		display: flex;
@@ -410,15 +410,6 @@
 	/* An interlude's lines: paragraphs of one monologue, close together */
 	.interlude-line + .interlude-line {
 		margin-top: 0.75em;
-	}
-
-	/* Was 66rem on desktop so each entry took 1-2 lines (operator, 2026-12-12); on trial
-	   at the text tier instead (0020 §3). Caveat is proportional, so the ch cap is approximate */
-	@media (min-width: 769px) {
-		.entry-text {
-			max-width: 90ch;
-			margin: 0 auto;
-		}
 	}
 
 	/* Mobile Responsiveness */

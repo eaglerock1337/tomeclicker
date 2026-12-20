@@ -80,7 +80,9 @@ time:
   # 1.0 means twice a return at level 0 (operator, 2026-12-19; 0021 §6).
   defeatRecover:
     extraShare: 1.0
-  secondsPerRound: 2.5 # (r2) one combat round on screen
+  # 0022: speed currently equals Agility. New runs snapshot the interpolated duration.
+  secondsPerRound: 5
+  roundRamp: { startSpeed: 5, endSpeed: 25, endSeconds: 2.5 }
   # Longest gap between two game ticks that a run plays through. v1 has no
   # offline (0006 §9a), so a longer gap (the machine slept, the game was
   # closed) counts as this much. Above a minute because browsers can slow a

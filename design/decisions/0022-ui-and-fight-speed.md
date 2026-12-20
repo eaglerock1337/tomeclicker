@@ -1,0 +1,24 @@
+# 0022 Settings, Adventure and Bestiary cleanup
+
+**Status** — Draft. Operator approved the timing trial and save change on 2026-12-20.
+
+- Keep the three status switches independent. Wrap compact controls on narrow screens.
+  Try two independent Settings columns and split number formatting from Display.
+  Adventure access also permits renaming when older saves lack the separate flag.
+- Keep one blow per row under its attacker's name, with damage units. Keep the
+  Bestiary story pane and phone sheet, with the multiplier above the two columns.
+- Restore the Journal to 66rem, retain the mono story font and hide the repeated
+  heading visually. Join the two AP frames with one desktop choice label.
+- Start at 5 seconds per round through speed 5 (Agility 5 at the current conversion).
+  Interpolate to 2.5 at speed 25 and hold there. With two to four blows,
+  early spacing is 1–1.67 seconds. Travel, recovery and combat outcomes stay unchanged.
+  Use the same curve in estimates and the simulator. Check the zone 1 boss against
+  the 1–2 hour target on both AP paths before Gear.
+- Save 2.6 snapshots seconds per round at entry. Earlier runs keep the old 2.5
+  seconds so already paid fights stay settled on reload.
+
+## Trial baseline
+
+The seed 1 unlock simulation without AP purchases cleared area 1 in 23.2 minutes
+and area 5 in 351.9 minutes, up from 14.1 and 258.4. Check both spending paths
+before drawing conclusions about the boss target.

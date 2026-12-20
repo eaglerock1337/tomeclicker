@@ -16,11 +16,7 @@ function revealedGame() {
 	return game;
 }
 
-const NAMES = [
-	'show status line',
-	'hide on the page it is running on',
-	'show when nothing is running'
-];
+const NAMES = ['status line', 'hide on active', 'show idle'];
 
 describe('status line switches in two places (0021 §3)', () => {
 	it('shows the switches on the Adventure page', () => {

@@ -39,6 +39,7 @@ without a bump, so update it, the constant and this table together.
 | 2.3     | Adds `adventure.metEnemies`: the enemies the player has met, for the no-spoiler names (0006 §14). A save without it starts with none, completions don't seed it                                                                                                                                                                                                                                         | 0.20.0      |
 | 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, 0006 §15; gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level                                                  | 0.21.0      |
 | 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP | 0.22.0      |
+| 2.6     | Snapshots the duration of a combat round in an active run (0022).                                                                                                                                                                                                                                                                                                                                       | pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -206,7 +207,15 @@ Loot in flight needs no field (0017): a run replays from its seed, so a
 reload re-rolls the same drops, and the first-kill guarantee is derived
 from `items`.
 
-### Version 2.5 (current)
+### Version 2.6 (current)
+
+[0022](decisions/0022-ui-and-fight-speed.md) snapshots `adventure.run.secondsPerRound` at entry.
+SaveManager assigns 2.5 seconds to runs from earlier versions before validation.
+The same applies when an older build retained a newer envelope but dropped the snapshot.
+A save with Adventure unlocked also permits renaming even if the separate name
+flag was never set. Keep the earlier name prompt for players awaiting Adventure.
+
+### Version 2.5
 
 Additive: everything in 2.4, plus five fields inside `adventure` and one inside
 `adventure.run`. Unlike 2.1–2.4, some new fields are seeded from what an older

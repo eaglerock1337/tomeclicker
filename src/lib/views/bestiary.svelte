@@ -140,6 +140,9 @@
 {/snippet}
 
 <ViewLayout title="bestiary" width="dashboard" bottomFade>
+	<p class="bonus" data-testid="bestiary-bonus">
+		bestiary bonus <strong>{formatBonusMultiplier(multiplier)}</strong> to stat EXP and AP
+	</p>
 	<div class="bestiary-layout" class:details-open={sheetEntry}>
 		<aside class="side-column">
 			{#if paneEntry}
@@ -152,10 +155,6 @@
 		</aside>
 
 		<div class="main-column">
-			<p class="bonus" data-testid="bestiary-bonus">
-				bestiary bonus <strong>{formatBonusMultiplier(multiplier)}</strong> to stat EXP and AP
-			</p>
-
 			{#if entry && progress}
 				<div class="nav-row">
 					<button
@@ -272,6 +271,7 @@
 	}
 
 	.bonus {
+		font-family: var(--font-data);
 		text-align: center;
 		margin-bottom: 1rem;
 		font-size: 0.9rem;
@@ -429,8 +429,18 @@
 		font-size: 0.85rem;
 	}
 
+	/* Keep the heading for screen readers and the phone close button at the right. */
+	.bestiary-layout :global(.details-header) {
+		justify-content: flex-end;
+		margin-bottom: 0;
+	}
 	.bestiary-layout :global(.details-header h2) {
-		font-weight: 700;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		margin: 0;
 	}
 
 	.empty {

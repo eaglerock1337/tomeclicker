@@ -419,10 +419,11 @@
 								<ol class="hit-rows" aria-label="blows this fight">
 									{#each [...status.hits].reverse() as hit, n (n)}
 										{@const mine = hit.actor === 'player'}
-										<li class:foe-hit={!mine}>
-											<span class="blow">
-												{mine ? game.name : enemyName} hit for {fine(hit.damage)}.
-											</span>
+										<li
+											class:foe-hit={!mine}
+											aria-label={`${mine ? game.name : enemyName} dealt ${fine(hit.damage)} damage`}
+										>
+											<span class="blow">{fine(hit.damage)} dmg </span>
 										</li>
 									{/each}
 								</ol>
@@ -487,7 +488,6 @@
 					</div>
 				{/if}
 				<div class="status-line-setting">
-					<h3>status line</h3>
 					<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
 				</div>
 				{#each openZones as zone (zone.id)}
@@ -760,6 +760,11 @@
 		padding: 0.75rem;
 	}
 
+	.log {
+		width: 100%;
+		min-width: min(19rem, 100%);
+		box-sizing: border-box;
+	}
 	.run {
 		border-color: var(--green);
 	}
@@ -815,13 +820,6 @@
 	.status-line-setting {
 		padding: 0 0.25rem;
 		font-family: var(--font-data);
-	}
-
-	.status-line-setting h3 {
-		margin: 0;
-		font-size: 0.85rem;
-		font-weight: 400;
-		opacity: 0.85;
 	}
 
 	.zone-section {
@@ -1048,7 +1046,8 @@
 
 	/* The blow sits in its striker's column: yours left, the enemy's right */
 	.hits .blow {
-		overflow-wrap: anywhere;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.hits li.foe-hit .blow {

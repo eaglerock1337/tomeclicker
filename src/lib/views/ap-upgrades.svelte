@@ -96,8 +96,8 @@
 					{/each}
 					{#if choiceSlots(column).length}
 						<div class="choice" class:chosen={side === column} class:out={side && side !== column}>
-							<div class="choice-label">
-								<span>choose one</span>
+							<div class="choice-label" class:bridge={column === choice.columns[0]}>
+								{#if !side}<span class="prompt">choose one</span>{/if}
 								{#if side === column}
 									<span class="mark"><Check size={14} aria-hidden="true" /> chosen</span>
 								{:else if side}
@@ -280,6 +280,31 @@
 			right: 0.5rem;
 		}
 
+		/* The two inner margins and the grid gap leave 1rem between the frames.
+   Carry both tints over it and center a single label across the choice. */
+		.choice-label.bridge::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: calc(100% + 0.4rem);
+			width: 1.2rem;
+			height: 1rem;
+			background: linear-gradient(
+				to right,
+				color-mix(in srgb, var(--red) 28%, var(--bg)),
+				color-mix(in srgb, var(--green) 28%, var(--bg))
+			);
+		}
+		.choice-label:not(.bridge) .prompt {
+			display: none;
+		}
+		.bridge .prompt {
+			position: absolute;
+			left: calc(100% + 1rem);
+			transform: translateX(-50%);
+			white-space: nowrap;
+			z-index: 1;
+		}
 		.col-head {
 			text-align: center;
 			border-bottom: 0;

@@ -96,7 +96,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(status.elapsedSeconds).toBe(saved.run.elapsedSeconds);
 			expect(status.area.key).toBe(saved.run.area);
 			expect(status.elapsedSeconds).toBeLessThan(game.adventure.getRunEndSeconds()!);
-			expect(game.adventure.serialize().run).toEqual(saved.run);
+			expect(game.adventure.serialize().run).toEqual({ ...saved.run, secondsPerRound: 2.5 });
 		});
 
 		it('replays deterministically from its seed', () => {
@@ -186,8 +186,8 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(status.returning).toBe(false);
 			expect(status.elapsedSeconds).toBe(saved.run.elapsedSeconds);
 			expect(game.adventure.isEnemyMet('zone-1', 'enemy-1')).toBe(true);
-			// The run itself is unchanged: no stoppedAt written for an unstopped run
-			expect(game.adventure.serialize().run).toEqual(saved.run);
+			// Only the timing snapshot is added: no stoppedAt written for an unstopped run
+			expect(game.adventure.serialize().run).toEqual({ ...saved.run, secondsPerRound: 2.5 });
 		});
 
 		it('writes a current save with the new fields at their defaults, and seeds the seen upgrades', () => {
@@ -199,6 +199,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			const met = saved.metEnemies as string[];
 			expect(out.gameState.adventure).toEqual({
 				...saved,
+				run: { ...saved.run, secondsPerRound: 2.5 },
 				deaths: 0,
 				items: {},
 				loadout: {},
@@ -270,9 +271,9 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 			expect(game.getStoryEntry('ch2-journal-ap-bestiary')!.unlocked).toBe(true);
 		});
 
-		it('resumes its run unchanged and writes a 2.5 save with no recorded step', () => {
+		it('resumes its run with its original timing and writes a current save with no recorded step', () => {
 			const game = load(V24);
-			expect(game.adventure.serialize().run).toEqual(saved.run);
+			expect(game.adventure.serialize().run).toEqual({ ...saved.run, secondsPerRound: 2.5 });
 			const out = JSON.parse(game.exportSave());
 			expect(out.saveVersion).toBe(SAVE_VERSION);
 			expect(out.migrations).toEqual([]);
