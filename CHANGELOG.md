@@ -1,3 +1,9 @@
+# [0.39.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.38.0...v0.39.0) (2026-12-20)
+
+### Features
+
+- **sim:** model AP purchases and defeat recovery ([550a186](https://github.com/eaglerock1337/tomeclicker/commit/550a186b230bc46538998e22f3908b10e6c2494c))
+
 # [0.38.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.37.0...v0.38.0) (2026-12-20)
 
 ### Bug Fixes
