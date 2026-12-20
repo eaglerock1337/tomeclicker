@@ -39,6 +39,12 @@ combat:
   speed:
     secondActionFullAt: 1 # (r2) excess ratio: 2× the opponent's speed
     thirdActionFullAt: 2 # (r2) excess ratio: 3× the opponent's speed
+  # Follow-up hits (0023, design/drafts/0023-numbers.md): after a surplus action
+  # that lands undefended, a weapon offhand may strike again. Chance =
+  # softCap(base + slope × max(0, own speed / opponent speed − 1)). Provisional.
+  followUp:
+    slope: 0.25 # (0023, provisional) added per step of excess speed ratio
+    softCap: 0.6 # (0023, provisional) diminishing returns above this, never reaching 1
   # PLACEHOLDER: a fight still going after this many rounds ends with no
   # winner, which counts as a loss for the run
   roundCap: 50 # (r2)
