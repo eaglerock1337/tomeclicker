@@ -121,17 +121,20 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-_Updated 2026-12-20. Branch codex/0022-ui-fight-speed, based on 0.37.0._
+_Updated 2026-12-20. Simulator work based on 0.38.0._
 
 The 0021 stack including scaler prices, defeat recovery and the blocked story button
-is in the release history. [0022](decisions/0022-ui-and-fight-speed.md) is in [PR #107](https://github.com/eaglerock1337/tomeclicker/pull/107).
+is in the release history. [0022](decisions/0022-ui-and-fight-speed.md) shipped in [PR #107](https://github.com/eaglerock1337/tomeclicker/pull/107).
 Show unlocked AP between EXP and level only when the formatted balance fits.
 Keep the status line unchanged and defer configurable slots. Save 2.6 and the speed trial have operator approval. Older runs retain their
 original timing. Keep 2.6 saves separate from older previews.
 
-Next, playtest the UI and measure both AP paths, then add AP purchases and recovery
-levels to the simulator before sizing Gear. The earlier 130-minute estimate predates
-the new clock. Keep Statistics links for after Gear.
+The simulator now buys AP upgrades and models defeat recovery. Run
+`ADVENTURE_SEEDS=12 npm run sim -- adventure` to reproduce the
+[0022 comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial).
+Regroup before Gear. Both paths missed the 1–2 hour target. Compare purchase
+order and UI playtests with the simulation before changing balance. The
+operator wants a documentation pass after regrouping. Keep Statistics links for after Gear.
 
 ### Historical 0021 debrief (2026-12-19)
 

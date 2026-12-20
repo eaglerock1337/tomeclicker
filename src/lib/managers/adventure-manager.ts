@@ -1313,6 +1313,12 @@ export class AdventureManager {
 		return this.effects().ap * this.getBestiaryMultiplier();
 	}
 
+	/** AP travel modifiers for callers calculating a run without playing its timeline. */
+	getApTravelEffects() {
+		const { phase, clickedPhaseSeconds, recoverCutAdd, defeatDecay } = this.effects();
+		return { phase, clickedPhaseSeconds, recoverCutAdd, defeatDecay };
+	}
+
 	/**
 	 * Quick march (0018): a Practice click while preparing or returning home skips
 	 * a fixed amount without spilling into the next phase. The run just plays
@@ -1507,12 +1513,17 @@ export class AdventureManager {
 	 * ends rolls the same.
 	 */
 	private refundOf(run: ActiveRun): number {
+		return this.getEntryRefund(run.saved.area, createSeededRng(run.saved.seed));
+	}
+
+	/** Refund a won run's entry using its independent refunds stream. */
+	getEntryRefund(key: string, rng: Rng): number {
 		const { refundChance, refundShare } = this.effects();
 		if (refundChance <= 0 || refundShare <= 0) return 0;
-		if (createSeededRng(run.saved.seed).next('refunds') >= refundChance) return 0;
+		if (rng.next('refunds') >= refundChance) return 0;
 		// The entry as it stands now, not as paid: its victories haven't changed yet,
 		// but an AP purchase mid-run would move it. Accepted, to keep it out of the save.
-		return this.getEntryCost(run.saved.area) * refundShare;
+		return this.getEntryCost(key) * refundShare;
 	}
 
 	/**

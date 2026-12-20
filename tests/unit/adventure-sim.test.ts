@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadAdventure, loadApUpgrades } from '#lib/config/config-loader.ts';
 import {
 	areaLineup,
 	loadScenario,
@@ -11,6 +11,7 @@ import { toEnemy } from '#lib/adventure/areas.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { areaTable, compact, formatAreaTable } from '#lib/sim/adventure/table.ts';
 import { formatProgression, runProgression } from '#lib/sim/adventure/progression.ts';
+import { AdventureSpending } from '#lib/sim/adventure/spending.ts';
 import {
 	evaluate,
 	formatSensitivity,
@@ -52,6 +53,14 @@ describe('adventure scenario (design 0014, 0006 §11)', () => {
 		const raw = structuredClone(scenarioYaml) as { progression: { startProfiles: string[] } };
 		raw.progression.startProfiles = ['nobody'];
 		expect(() => loadScenario(raw)).toThrow(/unknown profile nobody/);
+	});
+
+	it('rejects an exclusive purchase from the opposite side', () => {
+		const raw = structuredClone(scenarioYaml) as {
+			progression: { spending: { active: { id: string; level: number }[] } };
+		};
+		raw.progression.spending.active = [{ id: 'long-haul', level: 1 }];
+		expect(() => loadScenario(raw)).toThrow(/progression\.spending\.active\.0.*long-haul/);
 	});
 
 	it('runs in the world it is given, the game’s zones by default', () => {
@@ -184,6 +193,75 @@ describe('adventure progression', () => {
 		expect(r.endReason).toBe('done');
 		expect(r.deaths).toBe(0);
 		expect(r.milestones.every((m) => m.seconds !== null)).toBe(true);
+	});
+
+	it('buys recovery at the first defeat if the AP is already available', () => {
+		const s = small();
+		s.progression.spending!.active = [{ id: 'defeat-recovery', level: 1 }];
+		const ap = loadApUpgrades().scalers['defeat-recovery'];
+		const buyer = new AdventureSpending(s, adventure, 'unlock', 'active', createSeededRng(s.seed));
+		expect(buyer.settle(ap.baseCost, 'zone-1/area-1', 'won', 10)).toBe(false);
+		expect(buyer.settle(0, 'zone-1/area-1', 'lost', 20)).toBe(true);
+		expect(buyer.purchases).toEqual([
+			{
+				id: 'defeat-recovery',
+				level: 1,
+				seconds: 20,
+				cost: ap.baseCost,
+				balance: 0,
+				exclusiveSide: null
+			}
+		]);
+		expect(buyer.manager.getJourneyAp()).toBe(ap.baseCost);
+		expect(buyer.manager.getApTravelEffects().defeatDecay).toBe(ap.effect.defeatExtraDecay);
+	});
+
+	it('banks repeat winnings until the player has a chance to spend them', () => {
+		const s = small();
+		s.progression.spending!.passive = [{ id: 'light-pack', level: 1 }];
+		const cost = loadApUpgrades().cells['light-pack'].costs[0];
+		const buyer = new AdventureSpending(s, adventure, 'unlock', 'passive', createSeededRng(s.seed));
+		expect(buyer.settle(cost, 'zone-1/area-1', 'repeat', 10)).toBe(false);
+		expect(buyer.manager.getAp()).toBe(cost);
+		expect(buyer.settle(1, 'zone-1/area-1', 'won', 20)).toBe(true);
+		expect(buyer.purchases[0]).toMatchObject({ seconds: 20, balance: 1 });
+	});
+
+	it('replays spending paths with exclusive purchases, balances and distinct travel savings', () => {
+		const s = small({ maxHours: 0.5 });
+		for (const zone of s.zones) {
+			for (const e of [...Object.values(zone.enemies), zone.boss]) {
+				e.maxHp = 1;
+				e.attack = 0;
+				e.rewards.ap *= 100;
+			}
+		}
+		const none = runProgression(s, adventure, 'capped');
+		const active = runProgression(s, adventure, 'capped', 'active');
+		const passive = runProgression(s, adventure, 'capped', 'passive');
+		expect(none).toEqual(runProgression(s, adventure, 'capped', 'none'));
+		expect(none.purchases).toEqual([]);
+		expect(none.apBalance).toBe(none.totals.ap);
+		for (const result of [active, passive]) {
+			expect(runProgression(s, adventure, 'capped', result.path)).toEqual(result);
+			expect(result.totals.ap - result.apSpent).toBeCloseTo(result.apBalance);
+			expect(
+				result.purchases.filter((p) => p.exclusiveSide !== null).map((p) => p.exclusiveSide)
+			).toEqual(expect.arrayContaining([result.path]));
+			expect(result.purchases.every((p) => p.balance >= 0)).toBe(true);
+		}
+		expect(active.purchases.some((p) => p.id === 'long-haul')).toBe(false);
+		expect(passive.purchases.some((p) => p.id === 'quick-march')).toBe(false);
+		expect(formatProgression(active)).toContain('quick-march level 1');
+		expect(formatProgression(passive)).toContain('long-haul level 1');
+		expect(active.quickMarchSecondsSaved).toBeGreaterThan(0);
+		expect(active.longHaulSecondsSaved).toBe(0);
+		expect(passive.quickMarchSecondsSaved).toBe(0);
+		expect(passive.longHaulSecondsSaved).toBeGreaterThan(0);
+		s.progression.runsPerDecision = 1;
+		const manual = runProgression(s, adventure, 'capped', 'passive');
+		expect(manual.purchases.some((p) => p.id === 'long-haul')).toBe(true);
+		expect(manual.longHaulSecondsSaved).toBe(0);
 	});
 });
 

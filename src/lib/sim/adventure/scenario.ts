@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import { worldAreas, type Area } from '#lib/adventure/areas.ts';
+import { loadApUpgrades, loadUpgrades } from '#lib/config/config-loader.ts';
 import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 
 export { AREAS_PER_ZONE } from '#lib/config/zones.ts';
@@ -19,6 +20,21 @@ export { areaLineup } from '#lib/adventure/areas.ts';
 const nonNegative = z.number().min(0);
 const positive = z.number().positive();
 const positiveInt = z.number().int().positive();
+const SpendingPath = z.enum(['none', 'active', 'passive']);
+const Purchase = z.object({ id: z.string(), level: positiveInt }).strict();
+const SpendingPolicy = z
+	.object({
+		paths: z.array(SpendingPath).min(1),
+		disciplineLevel: nonNegative.int().max(loadUpgrades().discipline.maxLevel),
+		/** Fraction of travel time spent holding Practice on the active path. */
+		holdShare: z.number().min(0).max(1),
+		active: z.array(Purchase),
+		passive: z.array(Purchase)
+	})
+	.strict();
+
+export type AdventurePath = z.infer<typeof SpendingPath>;
+export type ApPurchaseTarget = z.infer<typeof Purchase>;
 
 const StatsSchema = z
 	.object({
@@ -66,7 +82,8 @@ const ScenarioSchema = z
 				runsPerDecision: positiveInt,
 				/** Monte Carlo runs behind each win-rate estimate the policy reads */
 				estimateRuns: positiveInt,
-				maxHours: positive
+				maxHours: positive,
+				spending: SpendingPolicy.optional()
 			})
 			.strict(),
 		profiles: z.array(z.object({ id: z.string(), stats: StatsSchema }).strict()).min(1)
@@ -83,6 +100,29 @@ const ScenarioSchema = z
 				});
 			}
 		});
+		const spending = s.progression.spending;
+		if (!spending) return;
+		const ap = loadApUpgrades();
+		for (const path of ['active', 'passive'] as const) {
+			spending[path].forEach(({ id, level }, i) => {
+				const cell = Object.hasOwn(ap.cells, id) ? ap.cells[id] : undefined;
+				const exclusive = cell && ap.grid.exclusive.rows.includes(cell.row);
+				const opposite =
+					exclusive &&
+					ap.grid.exclusive.columns.some((column) => column === cell.column && column !== path);
+				if (
+					(!cell && !Object.hasOwn(ap.scalers, id)) ||
+					(cell && level > cell.costs.length) ||
+					opposite
+				) {
+					ctx.addIssue({
+						code: 'custom',
+						path: ['progression', 'spending', path, i],
+						message: `invalid purchase target ${id} level ${level} for ${path}`
+					});
+				}
+			});
+		}
 	});
 
 /** A validated scenario, with the game's world (zones.yaml) it runs in. */
