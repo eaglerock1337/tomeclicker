@@ -57,9 +57,6 @@ export const CONDENSED_DECIMALS = 3;
  */
 export const HEADER_CONDENSE_FROM = 1e9;
 
-/** AP in the header shares the row with EXP and level, so it condenses sooner (6 digits fit beside them at 375px). */
-export const HEADER_AP_CONDENSE_FROM = 1e6;
-
 const SHORT_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 const LONG_SUFFIXES = [
 	'',

@@ -8,8 +8,7 @@
 		formatFine,
 		formatPercent,
 		formatValue,
-		HEADER_CONDENSE_FROM,
-		HEADER_AP_CONDENSE_FROM
+		HEADER_CONDENSE_FROM
 	} from '#lib/utils/format.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 
@@ -98,23 +97,11 @@
 
 <header>
 	<div class="container">
-		<!-- Phones have no room for a third column beside EXP and level, so AP stacks small under
-		     EXP; from 768px the group dissolves and AP takes the middle of the row (0021 §3) -->
-		<div class="exp-group">
-			<div class="item">
-				EXP: {formatValue(game.exp, {
-					exactBelow: HEADER_CONDENSE_FROM,
-					narrow: narrowScreen.value
-				})}
-			</div>
-			{#if game.showApUpgrades()}
-				<div class="item ap" data-testid="header-ap">
-					AP: {formatValue(game.adventure.getAp(), {
-						exactBelow: HEADER_AP_CONDENSE_FROM,
-						narrow: narrowScreen.value
-					})}
-				</div>
-			{/if}
+		<div class="item">
+			EXP: {formatValue(game.exp, {
+				exactBelow: HEADER_CONDENSE_FROM,
+				narrow: narrowScreen.value
+			})}
 		</div>
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
@@ -215,29 +202,6 @@
 		display: inline-flex;
 		padding: 0px 5px;
 		text-align: center;
-	}
-
-	/* Phones: AP is secondary, so it sits small under EXP and costs one thin line */
-	.exp-group {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.item.ap {
-		font-size: 0.65em;
-		opacity: 0.85;
-	}
-
-	@media (min-width: 768px) {
-		.exp-group {
-			display: contents;
-		}
-
-		.item.ap {
-			font-size: 1em;
-			opacity: 1;
-		}
 	}
 
 	.progress-container {

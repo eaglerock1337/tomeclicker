@@ -2,6 +2,8 @@
 
 **Status** — Draft. Operator approved the timing trial and save change on 2026-12-20.
 
+- Keep EXP and level in the header. Leave AP on its upgrades page so it adds no
+  second line to the header or status bar.
 - Keep the three status switches independent. Wrap compact controls on narrow screens.
   Try two independent Settings columns and split number formatting from Display.
   Adventure access also permits renaming when older saves lack the separate flag.

@@ -131,36 +131,16 @@ describe('Header status line switches (0021 §3)', () => {
 	});
 });
 
-describe('Header AP (0021 §3)', () => {
-	const apText = (game: ReturnType<typeof createTestGame>) => {
+describe('Header currencies (0022)', () => {
+	it.each([0, 1234, 999999, 1000000, 123456789])('keeps EXP and level alone at %i AP', (ap) => {
+		const game = createTestGame();
+		game.adventure.load({ ...emptyAdventureState(), ap, apUnlocked: ap > 0 });
 		const { container } = render(Header, { props: { game } });
-		return container.querySelector('[data-testid="header-ap"]')?.textContent?.trim() ?? null;
-	};
-
-	it('is hidden before AP unlocks', () => {
-		expect(apText(createTestGame())).toBeNull();
-	});
-
-	it('shows the available AP once it unlocks', () => {
-		const game = createTestGame();
-		game.adventure.load({ ...emptyAdventureState(), ap: 1_234, apUnlocked: true });
-		expect(apText(game)).toBe('AP: 1,234');
-	});
-
-	it('keeps digits up to the header threshold and condenses from it', () => {
-		const at = (ap: number) => {
-			const game = createTestGame();
-			game.adventure.load({ ...emptyAdventureState(), ap, apUnlocked: true });
-			return apText(game);
-		};
-		expect(at(999_999)).toBe('AP: 999,999');
-		expect(at(1_000_000)).toBe('AP: 1.000 M');
-	});
-
-	it('condenses a big balance with the shared formatter', () => {
-		const game = createTestGame();
-		game.adventure.load({ ...emptyAdventureState(), ap: 123_456_789, apUnlocked: true });
-		expect(apText(game)).toBe('AP: 123.457 M');
+		const items = container.querySelectorAll('header .container .item');
+		expect(items).toHaveLength(2);
+		expect(items[0].textContent).toContain('EXP:');
+		expect(items[1].textContent).toContain('level:');
+		expect(container.querySelector('header')!.textContent).not.toMatch(/\bAP\b/);
 	});
 });
 
