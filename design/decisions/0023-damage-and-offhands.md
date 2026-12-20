@@ -81,6 +81,101 @@ These supersede the direction above where they differ.
 - **Order.** This doc ships first; item EXP, drops and chests follow; then
   the zone 2 gate is balanced with leveled gear.
 
+### Ideate round 1, 2026-12-20
+
+- **Extra-hit window: surplus actions** (operator, 2026-12-20). A window
+  opens only on actions the player has beyond the enemy's in that round
+  (player 2, enemy 1: one window). An evenly matched round gives none, so
+  Agility is what buys windows.
+- **Hand item attack ratios** (operator, 2026-12-20). Within a zone, an
+  offhand-only weapon has about 50% of a focused main weapon's attack. An
+  either-hand weapon has about 80% in the main hand and half that (about
+  40%) in the off hand. Example: main 100, offhand-only 50, either-hand 80
+  main / 40 off. Either-hand items let a player train one weapon for either
+  slot but never reach a specialist's peak.
+- **Follow-up hits: Agility sets the chance, Strength the damage**
+  (operator, 2026-12-20). Every surplus-action window rolls a chance to
+  fire; it never fires automatically. Formulas are in round 2.
+- **Defense rolls are flat per hit** (operator, 2026-12-20). Parry, block
+  and deflect roll a fixed chance on each incoming hit; upgrades raise the
+  chance later. Speed does not change them.
+- **Damage range comes from the main weapon type** (operator, 2026-12-20).
+  Hand items carry a range type in `gear.yaml` (e.g. steady, normal, wild).
+  Unarmed fighters and enemies default to the trial's ±14% (6/7–8/7), with
+  per-enemy overrides. Widths and kinds are in round 2.
+- **Shield starting bands** (operator, 2026-12-20): 10% deflect, else 50%
+  block absorbing 25%, else a full hit. Average mitigation 10% + 50% × 25%
+  = 22.5%, before the shield's defense stat. Provisional for gamey-boi.
+- **Enemy traits follow their drop** (operator, 2026-12-20). An enemy that
+  drops a shield blocks and deflects; one that drops an offhand weapon gets
+  follow-up hits and parries. Players see the trait before they earn the
+  item.
+
+### Ideate round 2, 2026-12-20
+
+- **Range widths** (operator, 2026-12-20): three widths, ±7%, ±14% and
+  ±28%. A 14-damage hit becomes 13–15, 12–16 or 10–18.
+- **Range follows weapon kind** (operator, 2026-12-20). Each main weapon
+  kind sets its range; kind names are the operator's. Wider kinds average
+  a little more damage in exchange for a lower floor (e.g. +5% at ±28%);
+  the premium per kind is for gamey-boi.
+- **Weapon kinds also set attack speed** (operator, 2026-12-20). Lighter,
+  faster kinds give more surplus actions, so more follow-up windows: they
+  pair with an offhand weapon. Heavier kinds are slower with a higher
+  ceiling and a wider range: they pair with a shield. Early zones keep the
+  choice simple so the offhand is a clear early decision; higher tiers add
+  kinds for more varied play. The zone 1 main weapons already differ this
+  way (one gives attack, one gives speed in `gear.yaml`).
+- **Follow-up chance** (operator, 2026-12-20): the offhand item's base
+  chance plus a bonus that grows as the player's speed beats the enemy's,
+  capped. This keeps combat scale-free. Upgrades add to the base. Base,
+  slope and cap are for gamey-boi.
+- **Follow-up damage** (operator, 2026-12-20): 50% of the player's Strength
+  attack plus the offhand item's attack, then the main weapon's range and
+  the enemy's defense. The main weapon's attack does not add to it.
+- **Gear data follows the ratios** (operator, 2026-12-20). In the build,
+  the zone 1 offhand weapon goes from 0.7 to 0.5 attack, and an either-hand
+  item gives half its attack in the off hand (0.8 to 0.4). Saves keep their
+  items; only the stats change.
+- **Parry starts at 20% chance absorbing 35%** (operator, 2026-12-20),
+  about 7% average mitigation against the shield's 22.5%.
+- **The shield keeps its defense stat** (operator, 2026-12-20) and adds the
+  bands. gamey-boi checks that the shield doesn't also win time per clear.
+
+### Ideate round 3, 2026-12-20
+
+- **Zone 1 kinds** (operator, 2026-12-20): the Sewer Rat's main weapon is
+  heavy (slow, ±28%) and pairs with the Influencer shield; the Angry
+  Commuter's is light (fast, ±7%) and pairs with the Jogger's offhand
+  weapon; the Bodega Cat's either-hand weapon is normal (±14%). Kind names
+  stay placeholders (`TODO(operator):`) until the operator names them.
+- **Enemy range follows the weapon it drops** (operator, 2026-12-20).
+  Enemies without a weapon drop stay at ±14%.
+- **Follow-ups sit outside the 3-action cap** (operator, 2026-12-20): at
+  most one per window, so at most two per round (3 actions against 1).
+- **Kind speed is ordinary speed** (operator, 2026-12-20). It feeds extra
+  actions, follow-up chance and the prepare/recover phase times (0006 §14).
+- **Combat log** (operator, 2026-12-20): a follow-up gets its own short
+  row; a block, parry or deflect adds a suffix to the hit's row.
+- **Delivery** (operator, 2026-12-20): a native stack of PRs, in order:
+  gamey-boi's numbers with the damage range; offhand and shield rolls;
+  kinds, gear data and the saved-run field; UI; balance pass.
+- **Sim first, preview after** (operator, 2026-12-20). gamey-boi balances on
+  the sim with the knob-at-0 comparison before the operator plays a Pages
+  preview.
+
+- **Leave room for distance** (operator, 2026-12-20; not built now). Later,
+  range posture should decide hits: a stance closes in or keeps distance,
+  the speed gap decides who holds the range, a reach weapon hits better at
+  its range, and a fully ranged weapon avoids being hit. It matters most for
+  quests and magic ([ROADMAP Later](../ROADMAP.md#later), 0006 §9a "Range
+  and movesets", §10 stances). For this build:
+  - each weapon kind carries a reach tag in data (the Tomes' subtypes:
+    melee, short-range, long-range, area), with no effect yet;
+  - the resolver keeps the existing `Stance` hook in `combat.ts`, so range
+    can later scale hit chance, damage and defense rolls without
+    reshaping the kind data or the saved-run rules field.
+
 ## Trial options, pending playtest
 
 The Codex trial below predates the 2026-12-20 answers. Its table mixes
@@ -134,7 +229,7 @@ scenarios, independent of when each item becomes available.
 
 ## Open questions
 
-How much mitigation should come from
-the shield's base defense versus its block and deflect bands? What share
-of main-hand damage does the offhand extra hit deal, and how many windows
-can one round hold? Upgrade sources, prices and caps stay open.
+- Weapon kind names (operator's), and each kind's speed modifier and
+  average damage premium (gamey-boi).
+- Follow-up base chance, speed-ratio slope and cap.
+- Upgrade sources, prices and caps for every chance.
