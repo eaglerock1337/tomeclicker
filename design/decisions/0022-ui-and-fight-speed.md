@@ -22,6 +22,17 @@
 - Save 2.6 snapshots seconds per round at entry. Earlier runs keep the old 2.5
   seconds so already paid fights stay settled on reload.
 
+## Gear playtest follow-up
+
+Show the estimated chance of completing the area beside Start. Use the
+displayed percentage for both the color and the label. The initial bands
+are red for very unlikely (0–24%), orange for risky (25–49%), yellow for
+fair (50–74%) and green for good (75–100%). They only guide the player.
+Even a failed run can unlock a first-kill reward.
+
+Keep the wins, entry cost, expected AP and unlock hint in smaller helper
+text. Use the same monospace heading for combat, journey and session logs.
+
 ## Trial baseline
 
 The seed 1 unlock simulation without AP purchases cleared area 1 in 23.2 minutes

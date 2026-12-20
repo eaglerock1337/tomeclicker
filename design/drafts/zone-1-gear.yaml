@@ -1,0 +1,48 @@
+# New York • Zone 1 gear worksheet
+# Edit this file freely. The game and unit tests use separate files in src/lib/config.
+# To rename an item, edit its quoted name in items below. Empty quotes mean undecided.
+# To move an item, swap its short key with another in drops. For example, swap
+# helm and boots to give the Sewer Rat boots and the Angry Commuter a helm.
+# Keep one hand item and one armor piece per regular enemy. Use each key once.
+# Names and notes can contain punctuation inside the quotes.
+
+zone: zone-1
+
+drops:
+  # Sewer Rat
+  enemy-1: { hand: weapon-1, armor: helm }
+  # TikTok Influencer
+  enemy-2: { hand: shield, armor: gauntlets }
+  # Bodega Cat
+  enemy-3: { hand: weapon-2, armor: breastplate }
+  # Overzealous Jogger
+  enemy-4: { hand: off-hand-weapon, armor: legs }
+  # Angry Commuter
+  enemy-5: { hand: weapon-3, armor: boots }
+
+# Current preview placeholders. Each key identifies the item even if you move it.
+# Add notes for special effects, flavor, or changes to the slot. Numbers can wait.
+items:
+  weapon-1: { name: 'subway weapon 1', slot: main-hand, notes: '' }
+  shield: { name: 'subway shield 1', slot: off-hand, notes: '' }
+  weapon-2: { name: 'subway weapon 2', slot: either-hand, notes: '' }
+  off-hand-weapon: { name: 'subway off-hand weapon', slot: off-hand, notes: '' }
+  weapon-3: { name: 'subway weapon 3', slot: main-hand, notes: '' }
+
+  helm: { name: 'subway helm', slot: helm, notes: '' }
+  gauntlets: { name: 'subway gauntlets', slot: gauntlets, notes: '' }
+  breastplate: { name: 'subway breastplate', slot: breastplate, notes: '' }
+  legs: { name: 'subway legs', slot: legs, notes: '' }
+  boots: { name: 'subway boots', slot: boots, notes: '' }
+
+# Planned drops. These five items are not yet playable.
+trinkets:
+  # Giant Penn Station Sewer Rat
+  amulet: { name: 'subway amulet', source: boss, notes: '' }
+  # The Pigeon King
+  ring: { name: 'subway ring', source: roaming-boss, notes: '' }
+  rare-ring: { name: 'subway rare ring', source: either-boss, notes: '' }
+  charm-1: { name: '', source: any-enemy, notes: '' }
+  charm-2: { name: '', source: any-enemy, notes: '' }
+
+set-notes: ''
