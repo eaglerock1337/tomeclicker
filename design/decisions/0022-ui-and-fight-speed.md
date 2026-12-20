@@ -24,3 +24,27 @@
 The seed 1 unlock simulation without AP purchases cleared area 1 in 23.2 minutes
 and area 5 in 351.9 minutes, up from 14.1 and 258.4. Check both spending paths
 before drawing conclusions about the boss target.
+
+## AP spending trial
+
+Run `ADVENTURE_SEEDS=12 npm run sim -- adventure` for paired progression
+runs from unlock. The default is one seed. The purchase orders live in
+`tests/sim/adventure-scenarios.yaml`. The report in `sim-report/adventure.json`
+includes purchase times, AP balances and time saved by recovery upgrades.
+
+| Zone 1 boss, minutes | Seed 1 | Median, seeds 1–12 | Range       |
+| -------------------- | -----: | -----------------: | ----------- |
+| No spending          |  351.9 |              351.7 | 343.7–425.9 |
+| Active               |  246.5 |              250.1 | 243.8–280.4 |
+| Passive              |  252.0 |              255.6 | 249.0–288.9 |
+
+The matched queues prioritize three defeat recovery levels once available
+and take Hard Lessons to level 2 before saving for the exclusive upgrades.
+Both paths reached row 4 and auto-retry before the boss in all 12 seeds.
+This tests the travel effects. It does not optimize time to the boss.
+
+The model assumes ample entry EXP, immediate restarts, fixed character level
+and no Bestiary bonuses. Active play approximates continuous Practice during
+travel. Long Haul applies on wins that auto-repeat within a farming batch.
+The player banks AP during repeats and can buy recovery at the fatal blow.
+Compare against playtests before changing the 0022 curve.

@@ -8,14 +8,13 @@
  * and the kills' stat EXP levels its stats through the game's own
  * StatsManager and stat EXP curve. It reports when each milestone falls.
  *
- * Not simulated yet (TODO, ROADMAP §3 Scaling pass; each waits on game code that doesn't exist):
+ * Not simulated:
  * - character levels: the level is fixed at the scenario's characterLevel,
  *   which sets the stat cap; character EXP is only totalled
- * - AP spending: AP is only totalled, no AP tree exists yet (0006 §8)
- * - the entry cost's affordability: the char EXP balance may go negative
+ * - entry affordability: assume ample EXP, including for auto-retries
  * - death's "back to Research" (0006 §8a): after a death the policy just
  *   sets out again, with no Research time in between
- * - area unlocks resetting at retreat, focus runs, the roaming boss, loot
+ * - area unlocks resetting at retreat, focus runs, bestiary bonuses, the roaming boss, loot
  */
 
 import type { Stats } from '#lib/game.ts';
@@ -29,7 +28,14 @@ import {
 	runRewards,
 	type RunRewards
 } from '#lib/adventure/rewards.ts';
-import { runSeconds } from '#lib/adventure/time.ts';
+import { splitStatExp } from '#lib/adventure/areas.ts';
+import {
+	defeatRecoverSeconds,
+	prepareSeconds,
+	recoverSeconds,
+	roundSeconds,
+	runSeconds
+} from '#lib/adventure/time.ts';
 import { StatsManager } from '#lib/managers/stats-manager.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import {
@@ -37,19 +43,24 @@ import {
 	areaLineup,
 	profileStats,
 	simAreas,
+	type AdventurePath,
 	type Scenario,
 	type SimArea
 } from '#lib/sim/adventure/scenario.ts';
+import { AdventureSpending, type ApPurchase } from '#lib/sim/adventure/spending.ts';
 
 export interface ProgressionMilestone {
 	id: string;
 	label: string;
 	/** Game seconds when it was first reached, null if never */
 	seconds: number | null;
+	apEarned?: number;
+	apBalance?: number;
 }
 
 export interface ProgressionResult {
 	profile: string;
+	path: AdventurePath;
 	seed: number;
 	endReason: 'done' | 'time-limit';
 	endSeconds: number;
@@ -59,6 +70,13 @@ export interface ProgressionResult {
 	totals: RunRewards;
 	runs: number;
 	deaths: number;
+	apSpent: number;
+	apBalance: number;
+	purchases: ApPurchase[];
+	defeatRecoverySeconds: number;
+	defeatRecoverySecondsSaved: number;
+	quickMarchSecondsSaved: number;
+	longHaulSecondsSaved: number;
 	/** Game seconds spent in each area, by key */
 	secondsByArea: Record<string, number>;
 }
@@ -117,10 +135,10 @@ function milestoneList(
 export function runProgression(
 	scenario: Scenario,
 	adventure: AdventureConfig,
-	profileId: string
+	profileId: string,
+	path: AdventurePath = 'none'
 ): ProgressionResult {
 	const policy = scenario.progression;
-	const unlockAt = scenario.rules.areaUnlockCompletions;
 	const fights = adventure.run.fights;
 	const manager = new StatsManager(startingStats(profileStats(scenario, profileId)), {
 		getCharacterLevel: () => scenario.characterLevel
@@ -132,22 +150,37 @@ export function runProgression(
 	const milestones = milestoneList(areas, scenario, statCap);
 	const hit = (id: string, t: number) => {
 		const m = milestones.find((x) => x.id === id);
-		if (m && m.seconds === null) m.seconds = t;
+		if (m && m.seconds === null) {
+			m.seconds = t;
+			if (id.startsWith('boss:')) {
+				m.apEarned = totals.ap;
+				m.apBalance = spending?.manager.getAp() ?? totals.ap;
+			}
+		}
 	};
 	const secondsByArea: Record<string, number> = Object.fromEntries(areas.map((a) => [a.key, 0]));
 	const totals = emptyRewards();
 	const rng = createSeededRng(scenario.seed);
+	const spending =
+		path === 'none' ? null : new AdventureSpending(scenario, adventure, profileId, path, rng);
+	const ap = spending?.manager;
 	const maxSeconds = policy.maxHours * 3600;
 	const winRates = new Map<string, number>();
 	let t = 0;
 	let runs = 0;
 	let deaths = 0;
+	let defeatRecoverySeconds = 0;
+	let defeatRecoverySecondsSaved = 0;
+	let quickMarchSecondsSaved = 0;
+	let longHaulSecondsSaved = 0;
 
 	const statsAtCap = () => PHYSICAL_STATS.every((s) => manager.getStatLevel(s) >= statCap);
+	const unlockAt = () => ap?.getUnlockCompletions() ?? scenario.rules.areaUnlockCompletions;
 	// Area i is open when it's the first area, or the previous one has enough
 	// wins; a zone's area 1 opens on the previous zone's first boss kill.
 	const isOpen = (i: number) =>
-		i === 0 || (areas[i].areaIndex === 0 ? completions[i - 1] > 0 : completions[i - 1] >= unlockAt);
+		i === 0 ||
+		(areas[i].areaIndex === 0 ? completions[i - 1] > 0 : completions[i - 1] >= unlockAt());
 	const winRate = (i: number, stats: PhysicalStats) => {
 		const key = `${i}|${PHYSICAL_STATS.map((s) => stats[s]).join(',')}`;
 		let rate = winRates.get(key);
@@ -162,7 +195,7 @@ export function runProgression(
 	};
 	// Still pays something the player needs: the next unlock, a first clear, or stat EXP below the cap
 	const isUseful = (i: number) =>
-		completions[i] < unlockAt ||
+		completions[i] < unlockAt() ||
 		areas[i].favouredStats.some((s) => manager.getStatLevel(s) < statCap);
 	const allHit = () => milestones.every((m) => m.seconds !== null);
 
@@ -184,17 +217,55 @@ export function runProgression(
 		for (let r = 0; r < policy.runsPerDecision && t < maxSeconds; r++) {
 			const enemies = lineups[choice](rng);
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
-			const seconds = runSeconds(
-				{ rounds: run.rounds, won: run.won },
-				{ player: player.speed, enemyMean: area.meanEnemySpeed },
-				adventure.time
-			);
+			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
+			const time = adventure.time;
+			const paid = runRewards(enemies, run, ap?.getEntryCost(area.key) ?? area.entryCharExp);
+			let seconds = runSeconds(run, speeds, time);
+			let bought = false;
+			if (spending && ap) {
+				const { phase, clickedPhaseSeconds, recoverCutAdd } = ap.getApTravelEffects();
+				const prepare = prepareSeconds(speeds, time, phase);
+				const marchPrepare = spending.marchedSeconds(prepare, clickedPhaseSeconds);
+				const fightEnd = marchPrepare + run.rounds * roundSeconds(player.speed, time);
+				quickMarchSecondsSaved += prepare - marchPrepare;
+
+				const statMultiplier = ap.getApStatExpMultiplier();
+				const totalStatExp = PHYSICAL_STATS.reduce((sum, stat) => sum + paid.statExp[stat], 0);
+				const split = splitStatExp(totalStatExp, area.favouredStats, ap.getFavouredShare());
+				for (const stat of PHYSICAL_STATS) paid.statExp[stat] = (split[stat] ?? 0) * statMultiplier;
+				paid.ap *= ap.getApMultiplier();
+				if (run.won) paid.charExp += ap.getEntryRefund(area.key, rng);
+				gainStatExp(manager, paid.statExp);
+
+				if (run.won) {
+					const recover = recoverSeconds(speeds, time, phase);
+					const levelChanged = PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s]);
+					// Assume ample entry EXP. Only auto-retry a win inside the current farming batch.
+					// The reporting horizon doesn't change the player's decision to repeat.
+					const repeats = ap.hasAutoRetry() && !levelChanged && r + 1 < policy.runsPerDecision;
+					const cut = repeats ? recover * recoverCutAdd : 0;
+					const marchReturn = spending.marchedSeconds(recover - cut, clickedPhaseSeconds);
+					longHaulSecondsSaved += cut;
+					quickMarchSecondsSaved += recover - cut - marchReturn;
+					seconds = fightEnd + marchReturn;
+					bought = spending.settle(paid.ap, area.key, repeats ? 'repeat' : 'won', t + seconds);
+				} else {
+					// The fatal blow opens the recovery scaler before recovery starts.
+					bought = spending.settle(0, area.key, 'lost', t + fightEnd);
+					const { defeatDecay } = ap.getApTravelEffects();
+					const recovery = defeatRecoverSeconds(speeds, time, phase, defeatDecay);
+					defeatRecoverySeconds += recovery;
+					defeatRecoverySecondsSaved += defeatRecoverSeconds(speeds, time, phase) - recovery;
+					seconds = fightEnd + recovery;
+				}
+			} else {
+				gainStatExp(manager, paid.statExp);
+				if (!run.won) defeatRecoverySeconds += defeatRecoverSeconds(speeds, time);
+			}
 			t += seconds;
 			secondsByArea[area.key] += seconds;
 			runs++;
-			const paid = runRewards(enemies, run, area.entryCharExp);
 			addRewards(totals, paid);
-			gainStatExp(manager, paid.statExp);
 			if (run.won) {
 				completions[choice]++;
 				hit(`clear:${area.key}`, t);
@@ -206,12 +277,13 @@ export function runProgression(
 			}
 			if (statsAtCap()) hit('stats:cap', t);
 			// Re-decide as soon as stats change, so the policy sees its new odds
-			if (PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) break;
+			if (bought || PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) break;
 		}
 	}
 
 	return {
 		profile: profileId,
+		path,
 		seed: scenario.seed,
 		endReason: allHit() ? 'done' : 'time-limit',
 		endSeconds: t,
@@ -221,6 +293,13 @@ export function runProgression(
 		totals,
 		runs,
 		deaths,
+		apSpent: spending?.purchases.reduce((sum, p) => sum + p.cost, 0) ?? 0,
+		apBalance: ap?.getAp() ?? totals.ap,
+		purchases: spending?.purchases ?? [],
+		defeatRecoverySeconds,
+		defeatRecoverySecondsSaved,
+		quickMarchSecondsSaved,
+		longHaulSecondsSaved,
 		secondsByArea
 	};
 }
@@ -230,7 +309,11 @@ const minutes = (s: number | null) => (s === null ? '-' : (s / 60).toFixed(1));
 export function formatProgression(result: ProgressionResult): string {
 	const width = Math.max(...result.milestones.map((m) => m.label.length));
 	const lines = result.milestones.map(
-		(m) => `  ${m.label.padEnd(width)}  ${minutes(m.seconds).padStart(7)}`
+		(m) =>
+			`  ${m.label.padEnd(width)}  ${minutes(m.seconds).padStart(7)}` +
+			(m.apEarned === undefined
+				? ''
+				: `  (${m.apEarned.toFixed(0)} AP earned, ${m.apBalance?.toFixed(0)} available)`)
 	);
 	const s = result.finalStats;
 	const spent = Object.entries(result.secondsByArea)
@@ -238,11 +321,17 @@ export function formatProgression(result: ProgressionResult): string {
 		.map(([key, sec]) => `${key} ${minutes(sec)}`)
 		.join(', ');
 	return [
-		`Adventure progression from profile "${result.profile}" (seed ${result.seed}, stat cap ${result.statCap}): minutes of game time (- = not reached)`,
+		`Adventure progression from profile "${result.profile}" (${result.path}, seed ${result.seed}, stat cap ${result.statCap}): minutes of game time (- = not reached)`,
 		...lines,
 		`  ended: ${result.endReason === 'done' ? 'done' : 'TIME LIMIT'} at ${minutes(result.endSeconds)} min; ${result.runs} runs, ${result.deaths} deaths`,
 		`  final stats: STR ${s.strength}  AGI ${s.agility}  WIL ${s.willpower}  END ${s.endurance}`,
-		`  totals: char EXP ${result.totals.charExp.toFixed(0)}, AP ${result.totals.ap.toFixed(0)} (unspent: TODO, no character levels or AP tree yet)`,
+		`  totals: net base char EXP ${result.totals.charExp.toFixed(0)} (ample entry EXP assumed), AP ${result.totals.ap.toFixed(0)} earned, ${result.apSpent} spent, ${result.apBalance.toFixed(2)} available`,
+		`  defeat recovery: ${minutes(result.defeatRecoverySeconds)} min, ${result.defeatRecoverySecondsSaved.toFixed(1)} s saved by the scaler`,
+		`  Quick March saved ${result.quickMarchSecondsSaved.toFixed(1)} s, Long Haul saved ${result.longHaulSecondsSaved.toFixed(1)} s`,
+		...result.purchases.map(
+			(p) =>
+				`  AP purchase at ${minutes(p.seconds)} min: ${p.id} level ${p.level} for ${p.cost} AP (${p.balance.toFixed(2)} left)`
+		),
 		`  minutes by area: ${spent}`
 	].join('\n');
 }

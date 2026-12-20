@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { z } from 'zod';
 import { describe, it } from 'vitest';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadScenario } from '#lib/sim/adventure/scenario.ts';
@@ -24,8 +25,18 @@ describe('balance sim: adventure', () => {
 		const scenario = loadScenario(scenarioYaml);
 
 		const table = areaTable(scenario, adventure);
-		const progression = scenario.progression.startProfiles.map((id) =>
-			runProgression(scenario, adventure, id)
+		// Sweep only progression. The area and threshold tables use the original seed.
+		const count = z.coerce
+			.number()
+			.int()
+			.positive()
+			.parse(process.env.ADVENTURE_SEEDS ?? 1);
+		const seeds = Array.from({ length: count }, (_, i) => scenario.seed + i);
+		const paths = scenario.progression.spending?.paths ?? (['none'] as const);
+		const progression = seeds.flatMap((seed) =>
+			scenario.progression.startProfiles.flatMap((id) =>
+				paths.map((path) => runProgression({ ...scenario, seed }, adventure, id, path))
+			)
 		);
 		const thresholds = scenario.thresholds.concentration.map((m) =>
 			thresholdTable(scenario, adventure, m)
@@ -37,7 +48,16 @@ describe('balance sim: adventure', () => {
 		writeFileSync(
 			'sim-report/adventure.json',
 			JSON.stringify(
-				{ version: 1, seed: scenario.seed, table, thresholds, sensitivity, progression, wallMs },
+				{
+					version: 2,
+					seed: scenario.seed,
+					spendingPolicy: scenario.progression.spending,
+					table,
+					thresholds,
+					sensitivity,
+					progression,
+					wallMs
+				},
 				null,
 				2
 			) + '\n'

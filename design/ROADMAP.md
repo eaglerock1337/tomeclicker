@@ -147,8 +147,9 @@ Shipped and built:
 Left:
 
 - [ ] **Before Gear** — [0021](decisions/0021-adventure-playtest.md) shipped in 0.29.0–0.37.0.
-      Verify the [0022](decisions/0022-ui-and-fight-speed.md) timing trial on both AP paths.
-      Model AP purchases and recovery upgrades in the simulator before sizing Gear.
+      The [0022 simulator trial](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
+      includes AP purchases and defeat recovery. Both paths missed the target.
+      Compare with playtests and review pacing before sizing Gear.
 - [ ] **Gear sizing** (gamey-boi), then **gear v1**, the zone-1 loadout
       ([0017](decisions/0017-gear-v1.md), Draft). Zone 2 can't be won without most
       of zone 1's set, partly levelled (scaling draft round 5); gear is flat stats with NGU-style

@@ -39,6 +39,51 @@ progression:
   runsPerDecision: 5 # real runs between decisions (sooner if a stat levels)
   estimateRuns: 200 # Monte Carlo runs behind each win rate the policy reads
   maxHours: 8
+  spending:
+    paths: [none, active, passive]
+    disciplineLevel: 7 # fixed for the echo, as in decision 0021 §6
+    holdShare: 1 # active route holds Practice throughout preparation and return
+    # Save for the first open purchase below its target level. Open gates and prices
+    # come from the game. Keep early training and bounty identical across the paths,
+    # then try each exclusive travel effect and auto-retry before maxing training.
+    active:
+      - { id: defeat-recovery, level: 3 }
+      - { id: light-pack, level: 1 }
+      - { id: hard-lessons, level: 1 }
+      - { id: packed-lunch, level: 1 }
+      - { id: elbow-grease, level: 1 }
+      - { id: bounty, level: 1 }
+      - { id: hard-lessons, level: 2 }
+      - { id: steady-hand, level: 1 }
+      - { id: in-the-zone, level: 1 }
+      - { id: quick-march, level: 1 }
+      - { id: auto-retry, level: 1 }
+      - { id: hard-lessons, level: 4 }
+      - { id: quick-march, level: 3 }
+      - { id: well-rounded, level: 1 }
+      - { id: shortcuts, level: 1 }
+      - { id: disciplines-echo, level: 1 }
+      - { id: seasoned, level: 1 }
+      - { id: supply-lines, level: 1 }
+    passive:
+      - { id: defeat-recovery, level: 3 }
+      - { id: light-pack, level: 1 }
+      - { id: hard-lessons, level: 1 }
+      - { id: packed-lunch, level: 1 }
+      - { id: quiet-study, level: 1 }
+      - { id: bounty, level: 1 }
+      - { id: hard-lessons, level: 2 }
+      - { id: haggling, level: 1 }
+      - { id: deep-study, level: 1 }
+      - { id: long-haul, level: 1 }
+      - { id: auto-retry, level: 1 }
+      - { id: hard-lessons, level: 4 }
+      - { id: long-haul, level: 3 }
+      - { id: well-rounded, level: 1 }
+      - { id: shortcuts, level: 1 }
+      - { id: disciplines-echo, level: 1 }
+      - { id: seasoned, level: 1 }
+      - { id: supply-lines, level: 1 }
 
 # Player stat profiles (stat levels). `unlock` is every physical stat at 5,
 # the adventure unlock (balance.yaml adventureRequirement).
