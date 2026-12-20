@@ -12,9 +12,22 @@
 // change to the spawn table doesn't shift the fight rolls. refunds: haggling's
 // chance to refund part of an entry (0018). damage-player, damage-enemy: each
 // side's per-hit damage roll (0023), apart from combat so turning the range on
-// never shifts the action rolls.
+// never shifts the action rolls. defense-player, defense-enemy: the offhand
+// roll of the side being hit (deflect, block, parry; 0023). followup-player,
+// followup-enemy: the follow-up roll of the side that acted. All four are drawn
+// only when the relevant offhand exists, so fights without one never shift.
 export type RngStream =
-	'crit' | 'combat' | 'drops' | 'spawns' | 'refunds' | 'damage-player' | 'damage-enemy';
+	| 'crit'
+	| 'combat'
+	| 'drops'
+	| 'spawns'
+	| 'refunds'
+	| 'damage-player'
+	| 'damage-enemy'
+	| 'defense-player'
+	| 'defense-enemy'
+	| 'followup-player'
+	| 'followup-enemy';
 
 export interface Rng {
 	/** A number in [0, 1) from the named stream. */
