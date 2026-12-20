@@ -1,3 +1,11 @@
+# [0.40.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.39.0...v0.40.0) (2026-12-20)
+
+### Features
+
+- **adventure:** highlight win chances and align log and hint typography ([92c840f](https://github.com/eaglerock1337/tomeclicker/commit/92c840fe57c4ce8c7fe8df3ec9fda15639159431))
+- **gear:** add first-kill pickups, loadout and zone 1 playtest ([e142532](https://github.com/eaglerock1337/tomeclicker/commit/e14253239192fba6c12cc0f6fc889bdd6c09aded))
+- **ui:** simplify gear notifications and show training and research progress ([8b4adde](https://github.com/eaglerock1337/tomeclicker/commit/8b4adde9ee58c010e36b84772caf7583464afc3a))
+
 # [0.39.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.38.0...v0.39.0) (2026-12-20)
 
 ### Features
