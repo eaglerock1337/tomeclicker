@@ -40,6 +40,7 @@ describe('adventure config (0006 §9a)', () => {
 				},
 				damage: { defenseFactor: 0.5, minDamageShare: 0.1, range: 0 },
 				speed: { secondActionFullAt: 1, thirdActionFullAt: 2 },
+				followUp: { slope: 0.25, softCap: 0.6 },
 				roundCap: 50
 			},
 			run: { fights: 12 },
