@@ -131,11 +131,24 @@ simulator. The `persona` label ran Balance sim successfully. It works
 independently of `preview`. Reproduce the [paired comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
 with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
 
-**Gear in progress** on `feat/gear-sizing`, based on docs PR #110. The first
+**[Gear PR #111](https://github.com/eaglerock1337/tomeclicker/pull/111)** on
+`feat/gear-sizing` follows docs PR #110. The first
 slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
 `npm run sim -- gear` for the fixed-stat comparison. Next, model acquisition,
 ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
 remains separate. The preview uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
+
+**Next after #111.** Use its final UI commit as the baseline for gamey-boi’s
+scaling trials. After the operator merges the stack, fetch main and verify
+the changes are already present before rebasing follow-up work. Avoid
+replaying the stack. Compare Flatbush at stats 5–9, the later area
+transitions and the zone 2 boundary. Keep experiments separate from live
+balance until reviewed.
+
+The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
+swapping drop assignments independently of the game and tests. The
+[deferred UI list](ROADMAP.md#deferred-ui-work-from-the-gear-playtest)
+includes the unresolved Adventure unlock and Retreat screens.
 
 **Playtest.** Follow the [roadmap](ROADMAP.md) and
 [Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery

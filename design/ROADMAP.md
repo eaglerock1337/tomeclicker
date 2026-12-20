@@ -45,6 +45,19 @@ models AP purchases and recovery. Zone 2 has data but remains closed.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
 
+### Deferred UI work from the Gear playtest
+
+The log typography, smaller unlock hint and win chance colors in #111
+are a first pass. Keep the following open after the stack merges.
+
+- [ ] **Adventure unlock page.** The pre-unlock layout still looks wrong. Review it separately from the playable area cards.
+- [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
+- [ ] **Gear.** Treat the current inventory, loadout and bonus breakdown as provisional. Keep live combat in the header while changing gear.
+- [ ] **Retreat page.** Revisit the layout of both the mystery tab and the revealed checklist. This visual issue is independent of enabling Retreat.
+
+Check these screens at 375px and desktop widths in light and dark themes
+with the operator before closing the visual review.
+
 ## 4. Retreat and beyond
 
 The level 5 mystery tab reveals the stat checklist after five wins and
