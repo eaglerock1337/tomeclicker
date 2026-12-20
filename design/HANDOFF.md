@@ -149,11 +149,13 @@ else 50% block 25%; enemy traits and range follow their drop; an optional
 saved-run rules field (no version bump); a reach tag for later distance
 play. Next, as a native PR stack merged together at the end (one release):
 
-1. gamey-boi sizes the open numbers (kind speed and damage premium,
-   follow-up base, slope and cap; checks shield and weapon roles) and
-   proposes the YAML shape. In flight as of this commit.
+1. Done: gamey-boi's [numbers draft](drafts/0023-numbers.md) (proposal),
+   reviewed by the operator in 0023 "Review of gamey-boi's numbers".
+   Approval of the draft's values is pending a debrief. Kind names are
+   owed by the operator.
 2. buildy-boi slices, each effect a YAML knob that turns off at 0, legacy
-   rules bit-identical: damage range; offhand and shield rolls; kinds,
+   rules bit-identical: damage range; offhand and shield rolls; the 0023
+   sim on the real code (its own PR); kinds,
    gear ratio fix, slot resolution, saved-run field and estimate cache key.
 3. fronty-boi: range line in the fight pane, follow-up rows and defense
    suffixes in the log, checked at 375px.

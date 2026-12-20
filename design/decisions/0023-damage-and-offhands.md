@@ -159,10 +159,46 @@ These supersede the direction above where they differ.
   row; a block, parry or deflect adds a suffix to the hit's row.
 - **Delivery** (operator, 2026-12-20): a native stack of PRs, in order:
   gamey-boi's numbers with the damage range; offhand and shield rolls;
-  kinds, gear data and the saved-run field; UI; balance pass.
+  the committed 0023 sim; kinds, gear data and the saved-run field; UI;
+  balance pass (order updated in the numbers review below).
 - **Sim first, preview after** (operator, 2026-12-20). gamey-boi balances on
   the sim with the knob-at-0 comparison before the operator plays a Pages
   preview.
+
+### Review of gamey-boi's numbers, 2026-12-20
+
+On [the numbers draft](../drafts/0023-numbers.md) (a proposal):
+
+- **The two roles hold** (operator, 2026-12-20): heavy+shield wins
+  survival at zone boundaries, light+offhand wins farming. Faster play
+  earns more rewards, and both pairings keep a valid use.
+- **Commit the sim as its own PR** (operator, 2026-12-20): the 0023 sim
+  moves from scratch scripts into `npm run sim`, as a separate PR ahead of
+  the balance pass.
+- **A harder gearless first kill is acceptable** (operator, 2026-12-20).
+  The Influencer's shield trait drops it from about 85% to 59% at level 5.
+  This supersedes 0017's softer first-kill aim for this change.
+- **The zone 2 gate must scale harder** (operator, 2026-12-20). The draft
+  makes Hoboken easier with level 5 gear (5% to 17% clears); the
+  enemy-curve pass fixes it, in line with each zone's steep scaling.
+- **A deflected hit opens no follow-up window** (operator, 2026-12-20).
+  Only a successful strike does.
+- **The kind split grows with tier** (operator, 2026-12-20). Kinds differ
+  slightly at first and more severely in higher tiers, so heavy becomes
+  more specialised and the choice more forced. Zone 1 uses the draft's
+  values; how the multipliers widen per zone or tier is for gamey-boi.
+- **The follow-up chance cap is soft** (operator, 2026-12-20). Past the
+  draft's 60%, extra chance from speed or upgrades has diminishing returns,
+  so it always helps a little but never makes a follow-up certain. The
+  curve is for gamey-boi.
+- **The Bodega Cat gets follow-ups only** (operator, 2026-12-20): quick
+  pounces at the either-hand base chance, no parry, normal ±14% range. The
+  Jogger then adds parry.
+- **The sim PR lands after the rolls slice** (operator, 2026-12-20), in
+  the stack right after the resolver gains rolls, so it drives the real
+  code and never keeps a second copy of the rules.
+- **Light keeps its −4% average damage** (operator, 2026-12-20) as the
+  price of speed; heavy stays at +8%.
 
 - **Leave room for distance** (operator, 2026-12-20; not built now). Later,
   range posture should decide hits: a stance closes in or keeps distance,
