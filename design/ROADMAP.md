@@ -1,10 +1,7 @@
 # Roadmap
 
-**Next — test progression with Gear.** At level 20 across stats,
-progression already felt as easy as intended after several retreats. The
-[12-seed trial](decisions/0022-ui-and-fight-speed.md#ap-spending-trial) took
-a median 250 minutes active and 256 passive with fixed purchase orders.
-Treat 60–120 minutes as a rough guide. Judge difficulty by how fights play out.
+**Next — damage ranges and offhand rolls.** The [0023 stack](#damage-and-offhands)
+starts with the damage range and merges together as one release.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -36,14 +33,27 @@ leads into [combat](decisions/0006-combat-ap-equipment.md),
 [AP upgrades](decisions/0018-ap-upgrades.md) and the [Bestiary](decisions/0007-bestiary-and-mastery.md).
 [Recovery and intel](decisions/0021-adventure-playtest.md) shipped, followed by
 [Agility-based timing](decisions/0022-ui-and-fight-speed.md). The simulator
-models AP purchases and recovery. Zone 2 has data but remains closed.
+models AP purchases and recovery. Zone 2 has data but remains closed. Zone 1
+pickups, equipment and the Gear page shipped in 0.40.0, and fixed-stat
+opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
-- [x] Model fixed-stat opening retries and zone 2 entry. Add zone 1 regular pickups, equipment and the Gear page on the feature branch.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
 - [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
+
+### Damage and offhands
+
+[0023](decisions/0023-damage-and-offhands.md) is accepted with provisional
+numbers. The stack below merges together as one release.
+
+- [ ] Damage range (buildy-boi, bottom of the stack)
+- [ ] Offhand and shield rolls
+- [ ] 0023 sim on the real code, as its own PR
+- [ ] Weapon kinds, gear data and saved-run field
+- [ ] Fight pane and log UI
+- [ ] Balance pass with enemy curves and the zone 2 gate, then a Pages preview
 
 ### Deferred UI work from the Gear playtest
 

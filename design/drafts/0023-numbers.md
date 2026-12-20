@@ -1,6 +1,8 @@
+> Approved as starting values 2026-12-20 (see [0023 Numbers](../decisions/0023-damage-and-offhands.md#numbers)); retire after the balance pass.
+
 # 0023 starting numbers (gamey-boi draft)
 
-- **Status**: Proposal, NOT approved. The operator decides.
+- **Status**: Approved as starting values (operator, 2026-12-20); see the note above.
 - **Date**: 2026-12-20
 - **For**: [0023](../decisions/0023-damage-and-offhands.md), first PR of the stack
   (numbers plus damage range), and the balance pass that follows.

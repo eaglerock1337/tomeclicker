@@ -138,30 +138,17 @@ ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
 remains separate. The release uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
 
 **Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
-Codex's trial doc merged to main (`3ebb236`); its trial scripts stayed
-outside Git. On 2026-12-20 the operator settled the design in 0023's
-"Operator answers" and three ideate rounds (branch
-`claude/peaceful-dijkstra-6jh8w7`, docs only): build first and balance
-once; weapon kinds set range (±7/14/28%) and speed, heavy pairs with a
-shield and light with an offhand weapon; surplus-action follow-up hits
-(Agility chance, Strength damage); parry 20% for 35%; shield 10% deflect,
-else 50% block 25%; enemy traits and range follow their drop; an optional
-saved-run rules field (no version bump); a reach tag for later distance
-play. Next, as a native PR stack merged together at the end (one release):
+0023 is Accepted, with numbers approved as starting values (operator,
+2026-12-20). Kind names are owed by the operator. The next slice is
+buildy-boi's damage range, the bottom of a new native PR stack that merges
+together as one release. Steps, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 
-1. Done: gamey-boi's [numbers draft](drafts/0023-numbers.md) (proposal),
-   reviewed by the operator in 0023 "Review of gamey-boi's numbers".
-   Approval of the draft's values is pending a debrief. Kind names are
-   owed by the operator.
-2. buildy-boi slices, each effect a YAML knob that turns off at 0, legacy
-   rules bit-identical: damage range; offhand and shield rolls; the 0023
-   sim on the real code (its own PR); kinds,
-   gear ratio fix, slot resolution, saved-run field and estimate cache key.
-3. fronty-boi: range line in the fight pane, follow-up rows and defense
-   suffixes in the log, checked at 375px.
-4. Balance pass on the sim with the knob-at-0 comparison committed, enemy
-   curves as their own commit; then a Pages preview. Then item EXP, drops
-   and chests.
+1. Damage range (buildy-boi).
+2. Offhand and shield rolls.
+3. 0023 sim on the real code, as its own PR.
+4. Weapon kinds, gear data and saved-run field.
+5. Fight pane and log UI (fronty-boi, checked at 375px).
+6. Balance pass with enemy curves and the zone 2 gate, then a Pages preview.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The
