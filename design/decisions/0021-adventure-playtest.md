@@ -124,7 +124,8 @@ timed recovery after defeat. Section 6 records the prices used for the trial.
 Bestiary discovery, story availability, reading and combat intel are separate.
 [0007](0007-bestiary-and-mastery.md) defines rank bonuses. Intel instead
 uses lifetime kills of each enemy, including kills on lost runs. Once the
-tab opens, reveal intel immediately. Safe returns still gate bonuses.
+tab opens, reveal intel immediately. Gear v1 opens the tab on the first
+kill even on defeat. Safe returns still gate bonuses.
 
 | Kills | What the player sees                                                                                                                                    |
 | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,8 +171,8 @@ combat values. Add authored base attributes before displaying strength,
 agility, willpower or endurance. Never infer fictional attributes from
 template multipliers. Until [Gear v1](0017-gear-v1.md) provides real loot
 rules, omit unavailable fields. Then show eligible item names at 10 and
-actual per-item odds at 100, separating normal kill drops, the first-kill
-guarantee and the win chest. A spawn rate is not an item drop rate.
+actual per-item odds at 100, separating normal kill drops, the one-time
+Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
 
 #### Titles and number formatting
 

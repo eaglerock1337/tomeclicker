@@ -124,17 +124,15 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
     items in the chest (for example a chance at a second, later a third).
     What raises them (AP, KP or milestone upgrades) and the numbers are
     open, for gamey-boi and the sim.
-  - **Loot requires a safe return.** The first kill of a regular enemy
-    guarantees one of its two items at random. A win or voluntary return
-    banks it. Defeat loses the loot and preserves the guarantee. Only wins
-    pay the chest. [Bestiary intel](0007-bestiary-and-mastery.md) follows
-    kill counts independently.
+  - **Bestiary pickup.** Every Adventure enemy across all ten zones offers
+    one guaranteed item on first kill via [Pick Up Gear](0017-gear-v1.md#bestiary-pickup).
+    Regular enemies award one of their two items at random. A safe return
+    banks ordinary drops. Defeat loses those drops. Only wins pay the chest.
 
   - **A later upgrade biases the split** between an enemy's two items. What
     unlocks it, and how far it goes, is open.
-  - **Bosses: the first kill always drops the boss's item.** After that,
-    boss items are random like everything else: a per-kill drop chance
-    during the run, and a share of the chest.
+  - **Bosses** offer their guaranteed boss item through the same pickup.
+    Boss kills still roll ordinary drops and contribute to the chest.
 - **Focus runs are how a player targets a specific item, or farms a
   jewelry piece** (operator, 2026-12-13); they need the whole zone unlocked
   first (the focus page in §8a).

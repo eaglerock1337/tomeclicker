@@ -10,6 +10,14 @@
 The tab and tier bonuses shipped in 0.22.0. [0021 §4](0021-adventure-playtest.md#4-bestiary-and-formatting)
 revised discovery and story order in 0.34.0. Gear mastery is separate.
 
+## Planned Gear action
+
+The first kill reveals the entry, even on defeat. Show the gear popup and,
+if unlocked, the story popup. Seeing an enemy alone reveals nothing.
+Place **Pick Up Gear** beside **Read Story** on desktop and in the phone
+detail sheet. Story locks, read status and intel thresholds remain independent.
+See [Gear v1](0017-gear-v1.md#bestiary-pickup) for the reward and confirmation.
+
 ## Goals / Non-goals
 
 - Goal: the bestiary is worth reading for its own sake (snark, creature
@@ -30,7 +38,9 @@ AD's achievement rows.
 
 ### 1. Bestiary
 
-The first safe return after a kill opens the tab and its own Journal entry.
+Before Gear, the first safe return after a kill opens the tab and its Journal entry.
+Gear v1 opens the tab on the first kill, even on defeat. Safe returns still
+gate bonuses. The following describes the shipped return behavior.
 Stopping qualifies even without a new kill. Kills from earlier defeats count.
 A roaming record also needs its zone boss record. Save 2.5 tracks lifetime
 kills separately from unlocked records and their read flags.

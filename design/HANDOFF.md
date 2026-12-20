@@ -131,9 +131,9 @@ simulator. The `persona` label ran Balance sim successfully. It works
 independently of `preview`. Reproduce the [paired comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
 with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
 
-**Regroup before Gear.** Follow the [roadmap](ROADMAP.md). Compare the same
-purchase queues with actual play, especially time between attempts. No
-balance change was approved. During playtests check the header, logs and
+**Next — Gear sizing and difficulty.** Follow the [roadmap](ROADMAP.md) and
+[Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
+unchanged pending a harder playtest. During playtests check the header, logs and
 Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
 
 ### Integration notes
