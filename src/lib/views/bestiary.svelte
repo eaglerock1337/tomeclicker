@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
 	import type { BestiaryEntry, OwnedGear } from '#lib/managers/adventure-manager.ts';
@@ -18,11 +18,12 @@
 
 	interface Props {
 		game: Game;
+		initialEntryKey?: string;
 	}
 
 	// Bindable like the other pages: marking a story read re-signals `game` so the root saves
 	// and the nav badge updates (0011 §4).
-	let { game = $bindable() }: Props = $props();
+	let { game = $bindable(), initialEntryKey }: Props = $props();
 
 	// Enemies with no kill yet stay hidden entirely (0021 §4)
 	const entries = $derived(game.adventure.getDiscoveredBestiary());
@@ -42,13 +43,13 @@
 		return () => query.removeEventListener?.('change', update);
 	});
 
-	// Starts on the first unread story the player can mark, else the first open story, else the
-	// first entry, and is then pinned to the player's own selection: neither this default nor
-	// any selection marks anything read (0021 §4)
+	// The reward notice supplies an initial entry; normal visits start at the first unread
+	// story, open story or entry. The selection stays with the player after opening.
 	let selectedKey = $state<string | null>(
 		untrack(
 			() =>
 				(
+					entries.find((e) => e.key === initialEntryKey && e.gearPickupAvailable) ??
 					entries.find((e) => e.storyAvailable && e.unlocked && !e.read) ??
 					entries.find((e) => e.storyAvailable) ??
 					entries[0]
@@ -63,6 +64,10 @@
 	);
 	const entry = $derived(entries[index]);
 	const progress = $derived(entry ? tierProgress(entry) : null);
+	let pickupButton = $state<HTMLButtonElement>();
+	onMount(() => {
+		if (entry?.key === initialEntryKey) pickupButton?.focus();
+	});
 
 	// Phones only: the sheet opened from the card's story button
 	let storyKey = $state<string | null>(null);
@@ -257,7 +262,9 @@
 
 					<div class="entry-actions">
 						{#if entry.gearPickupAvailable}
-							<button class="pickup-btn" onclick={() => pickUp(entry.key)}> pick up gear </button>
+							<button class="pickup-btn" bind:this={pickupButton} onclick={() => pickUp(entry.key)}>
+								pick up gear
+							</button>
 						{/if}
 						{#if !wide}
 							{#if entry.story !== null}

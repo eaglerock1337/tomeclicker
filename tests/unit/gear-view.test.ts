@@ -1,3 +1,5 @@
+import { tick } from '#lib/game-tick.svelte.ts';
+import { flushSync } from 'svelte';
 import { expect, it, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup, within } from '@testing-library/svelte';
 import Bestiary from '#lib/views/bestiary.svelte';
@@ -13,6 +15,7 @@ const EITHER_HAND = 'zone-1/enemy-3/hand';
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
+	vi.useRealTimers();
 });
 
 it('can collect gear and equip it even when the matching Bestiary story is locked', async () => {
@@ -48,7 +51,8 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 	});
 	const baseAttack = game.adventure.getPlayerCombatant().attack;
 	const page = render(PageHarness, { props: { game, page: Gear } });
-	expect(page.getByLabelText('fight stage')).toBeTruthy();
+	expect(page.queryByLabelText('fight stage')).toBeNull();
+	expect(page.queryByLabelText('combat log')).toBeNull();
 
 	await fireEvent.click(page.getByRole('button', { name: 'equip in main hand' }));
 	expect(game.adventure.getPlayerCombatant().attack).toBeGreaterThan(baseAttack);
@@ -71,19 +75,44 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 	).toBeNull();
 });
 
-it('announces available gear and story without locking the page and keeps an ignored pickup', async () => {
+it('offers one Bestiary link for multiple pending pickups and opens the first eligible entry', async () => {
 	const game = new GameBuilder().withLevel(5).build();
+	const pigeon = 'zone-1/enemy-2';
+	game.adventure.load({
+		...emptyAdventureState(),
+		defeats: { [RAT]: 1, [pigeon]: 1, 'zone-1/enemy-3': 1 },
+		bestiary: { [RAT]: { read: false } },
+		gearPickupClaims: { [RAT]: true }
+	});
+	const onopen = vi.fn();
+	const notice = render(FirstKillNotice, { props: { game, onopen } });
+	expect(notice.queryByRole('dialog')).toBeNull();
+	expect(notice.getAllByRole('button')).toHaveLength(1);
+	await fireEvent.click(
+		notice.getByRole('button', { name: '2 gear pickups available in the bestiary' })
+	);
+	expect(onopen).toHaveBeenCalledWith(pigeon);
+	expect(notice.queryByRole('button')).toBeNull();
+	expect(game.adventure.getAvailableGearPickupCount()).toBe(2);
+
+	const page = render(Bestiary, { props: { game, initialEntryKey: pigeon } });
+	const entry = game.adventure.getDiscoveredBestiary().find(({ key }) => key === pigeon)!;
+	expect(page.getByRole('article', { name: entry.name })).toBeTruthy();
+	expect(document.activeElement).toBe(page.getByRole('button', { name: 'pick up gear' }));
+});
+
+it('clears the notice after a delay and preserves the unclaimed pickup', async () => {
+	vi.useFakeTimers();
+	const game = new GameBuilder().withLevel(5).build();
+	const notice = render(FirstKillNotice, { props: { game, onopen: vi.fn() } });
+	expect(notice.queryByRole('button')).toBeNull();
 	game.adventure.load({ ...emptyAdventureState(), defeats: { [RAT]: 1 } });
-	const page = render(PageHarness, { props: { game, page: FirstKillNotice } });
-	expect(page.queryByRole('dialog')).toBeNull();
-	expect(page.getByRole('status').textContent).toContain('gear available');
-	expect(page.getByRole('status').textContent).toContain('story available');
+	tick.bump();
+	flushSync();
+	expect(notice.getByRole('button', { name: /gear available in the bestiary/ })).toBeTruthy();
 
-	await fireEvent.click(page.getByRole('button', { name: 'read its story' }));
-	const entry = game.adventure.getDiscoveredBestiary()[0];
-	expect(page.getByText(entry.story!.trim(), { exact: false })).toBeTruthy();
-	await fireEvent.click(page.getByRole('button', { name: 'later' }));
+	await vi.advanceTimersByTimeAsync(8000);
 
-	expect(page.queryByRole('status')).toBeNull();
+	expect(notice.queryByRole('button')).toBeNull();
 	expect(game.adventure.getAvailableGearPickupCount()).toBe(1);
 });
