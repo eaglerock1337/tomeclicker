@@ -232,7 +232,8 @@ export function buildPlayer(
 			const strengthAttack = scenario.offhand.followUpStrengthShare * unarmed.attack;
 			out.offhand = {
 				type: 'weapon',
-				followUpBase: rules.followUps ? scenario.offhand.followUpBase[off.held] : 0,
+				followUpBase: scenario.offhand.followUpBase[off.held],
+				followUps: rules.followUps,
 				followUpAttack:
 					(strengthAttack + offAttack) *
 					(1 + bonuses.percent.attack) *
@@ -268,7 +269,8 @@ export function buildEnemy(
 		const { parry, parryShare } = scenario.offhand.weapon;
 		out.offhand = {
 			type: 'weapon',
-			followUpBase: rules.followUps ? scenario.offhand.followUpBase.offhandOnly : 0,
+			followUpBase: scenario.offhand.followUpBase.offhandOnly,
+			followUps: rules.followUps,
 			followUpAttack: scenario.offhand.followUpStrengthShare * out.attack,
 			parryChance: parry,
 			parryShare
