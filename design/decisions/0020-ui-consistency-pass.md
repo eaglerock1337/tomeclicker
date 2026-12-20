@@ -1,6 +1,6 @@
 # 0020: App-wide UI pass before the Gear page
 
-- **Status**: Draft
+- **Status**: Draft. Slices 1–6 shipped through 0.28.0. Statistics links depend on Gear.
 - **Date**: 2026-12-19
 - **Scope**: `ViewLayout` and every view's width, `header.svelte`,
   `navbar.svelte`, `utils/format.ts` and its callers, `settings.svelte`,
@@ -9,30 +9,10 @@
 
 ## Context
 
-After the adventure feel passes (0006 §17–18) the operator finds the UI better
-but not there yet. The Gear page (0006 §19) is next and the densest so far: a
-docked fight pane, a 15-slot loadout and a stat breakdown listing every source.
-A huddle (fronty-boi, 2026-12-19) found drift that Gear would make worse:
-
-- **Page widths differ.** `ViewLayout`'s `maxWidth` is about 39rem on stats,
-  44rem on about and meditation, 67rem on library, bestiary and AP upgrades,
-  72rem on adventure, and the default on retreat and notes. Content jumps when
-  switching tabs on a wide screen.
-- **Numbers.** `utils/format.ts` holds `formatNumber`, `formatCompact` and
-  `formatHeaderNumber` (with a narrow variant), and pages pick among them.
-  Rates have no fixed suffix rule, and digits shift width as values tick.
-- **Typography.** The header reads "Level:" (0016 wants lowercase labels; "EXP"
-  is an abbreviation and may keep its capitals). JetBrains Mono is used for
-  stats on some pages and not others.
-- **Settings** is one long scroll of about 12 sections, some spaced with
-  one-off inline margins.
-- **Retreat** appears at the level cap with placeholder rewards and a "coming
-  soon" line under a disabled button.
-- **The header** shows only EXP, level and a progress bar.
-
-Phones are fine as they are (operator: "no complaints"), so the effort goes to
-desktop and wide screens, while 375px must not regress. The operator's answers
-(2026-12-19) are recorded below.
+Switching pages used to change widths, number styles and rate labels.
+Shared layout and formatting keep dense pages readable down to 375px.
+[0021](0021-adventure-playtest.md) and [0022](0022-ui-and-fight-speed.md)
+refine the header, settings, logs and Retreat teaser.
 
 ## Goals / Non-goals
 
@@ -69,7 +49,8 @@ Settled with the operator (2026-12-19).
 - **A second thin line under the header on every page** shows what the idle
   slot is doing (a research action, or the adventure run: area and fight) and
   its progress.
-- No AP in the header: AP stays on the AP page only (0006 §18).
+- Show unlocked AP between EXP and level when the formatted balance fits.
+
 - **The nav cues stay** (operator, 2026-12-19): the line doesn't replace the
   empty-slot cue or the running dot. The cues point to a page; the line says
   what is happening.
@@ -79,31 +60,22 @@ Settled with the operator (2026-12-19).
   name replaces "foe" (unmet enemies as ???); from 1024px the area name
   joins. ("won n" was dropped: "fight n of m" already implies it, operator
   2026-12-19.) Travel shows heading out / heading home / returning; a Library
-  action shows its name. Progress is the run's (or action's) fraction. An empty
-  slot collapses the line (the orange nav cue already says so). Meditation
+  action shows its name. Progress is the run's (or action's) fraction. Meditation
   isn't included yet. The header grows about 20px while the line shows.
   Follow-up (operator, 2026-12-19): the whole line is centered; from 1024px it
   is the EXP row's size; from 768px the percent is labelled ("run progress" in
   a fight, "progress" otherwise); the bar is `--blue` and as tall as the EXP
   bar, flush on top of it. Phones show the fight step as "5/12" so the line
   stays on one row at 375px.
-- **Setting** (operator, 2026-12-19): Settings has one 3-way control, "status
-  line: everywhere / not on adventure / off" (`Config.statusLine`), defaulting
-  to not on adventure, where the fight pane already shows the same.
+- **Visibility** uses `Config.statusLineSwitches` after Adventure unlock.
+  Settings and Adventure share the same three controls. Ignore the old
+  `statusLine` preference. Idle display is optional.
 
 ### 3. Page widths: named tiers
 
-- **Two or three named widths** replace the per-page `maxWidth` values, for
-  example **text** (journal, notes, about, meditation, retreat), **medium**
-  (stats, settings) and **dashboard** (adventure, Gear, library, upgrades, AP
-  upgrades, bestiary).
-- The tier sizes and each page's tier are for fronty-boi. `ViewLayout` takes a
-  tier name instead of a raw width.
-- **Built (slice 1)**: text 44.44rem, medium 55.56rem, dashboard 70rem, as CSS
-  variables in `app.css`. Settings went to medium (its cards are one column).
-  The journal, which has its own layout, uses the text tier on trial (operator,
-  2026-12-19): it was 66rem on desktop since 2026-12-12, and goes back if he
-  doesn't like the look.
+`ViewLayout` takes a tier name. The CSS tokens in `app.css` define text
+(44.44rem), medium (55.56rem) and dashboard (70rem). The Journal uses its
+own 66rem width again as of 0.38.0.
 
 ### 4. Gear page layout (desktop)
 
@@ -135,8 +107,9 @@ Settled with the operator (2026-12-19).
 
 ### 7. Settings: grouped cards
 
-- Sections become cards under four headings: **display, save, gameplay,
-  danger**. The one-off inline margins go.
+Settings uses independently collapsible cards for display, number format,
+gameplay, save and danger. [0022](0022-ui-and-fight-speed.md) separates
+number formatting from display and introduces two columns on wide screens.
 
 ### 8. Adventure page: three logs
 
@@ -148,12 +121,12 @@ Adventure page.
   how each ended (operator, 2026-12-19). Nothing new is saved. The name doesn't
   mean the code's "journey" (since the last retreat, 0012 §28);
 - **session log**: what happened since this window opened: runs finished and
-  how each ended, kills, deaths, levels and purchases. In memory only, so a
+  how each ended, kills, defeats and gross AP earned. In memory only, so a
   reload clears it and the save is untouched.
 
 ### 9. Unfinished pages: locked teasers
 
-- Operator, 2026-12-19: hide Retreat until level 5. Show a dimmed, selectable
+- Hide Retreat until level 5. Show a selectable mystery (`???`)
   tab with “I keep growing stronger, but I know I can’t keep this up forever...”
   above one checklist. Keep max level first, then two live goals. Count five won runs (the journey log’s journeys,
   including repeats) and 75 lifetime enemy defeats (Bestiary, including
@@ -181,27 +154,3 @@ Adventure page.
 | Away summary card                       | Needs a timestamp in the save; a session log on Adventure, in memory only    |
 | Hide stub pages until real              | No hint of what comes next; operator wants Retreat as a teaser               |
 | Breakdown on the Statistics page        | Splits gear from what it changes; 0006 §19 put it on Gear                    |
-
-## Rollout & verification
-
-Each step is one fronty-boi slice with `npm run validate`, checked at 375px and
-1280–1700px (HANDOFF's layout check). No save migration. Rollback: each slice
-is its own commit and reverts on its own.
-
-1. **Width tiers** in `ViewLayout`, then every view moved to a tier. Verify:
-   switching tabs on a wide screen no longer jumps between pages of the same
-   tier.
-2. **The shared formatter and the typography rule**: callers moved over, rates
-   suffixed, "Level:" fixed. Verify: unit tests for the formatter (tabular
-   widths, suffixes, every notation); existing format tests stay green.
-3. **The header's running-action line**. Verify: it shows research and an
-   adventure run, and empties when the slot does.
-4. **Settings cards**. Verify: every setting still works (settings tests).
-5. **The Adventure page's three logs**, the session log in memory only. Verify:
-   a reload clears the session log; the save snapshot tests don't change.
-6. **The locked-tab treatment and the Retreat teaser**. Verify: the tab appears at cap and reveals the checklist after both goals.
-7. **Statistics links to Gear** once the Gear page exists.
-
-## Open questions
-
-- Tier sizes and which page goes in which tier (fronty-boi).

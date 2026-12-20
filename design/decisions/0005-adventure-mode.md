@@ -176,32 +176,17 @@ learn and use in their loadout.
 
 ## Rollout & verification
 
-1. **Prerequisite**: save migration machinery ([0009](0009-save-migrations.md)).
-2. **Accept 0006 and 0007**: combat, equipment, bestiary and mastery numbers.
-3. **Data**: a zone/enemy/item YAML schema and zod loader, with tests.
-   Placeholder text until the operator writes it.
-4. **Adventure v1**: zones 1–2 end to end, playtested on a Pages preview.
-   - **Testing**: an adventure-era save fixture per zone as zones land
-     (`tests/fixtures/saves/`, with migration tests), and perf baselines
-     ([0011](0011-svelte-5-runes.md) §5). Moved here from 0011 (operator,
-     2026-12-13).
-   - **Scope (operator, 2026-12-14):** zones 1 and 2, for balancing. Left out
-     of v1: Concentration, and anything not needed for the basic loop (gear
-     and drops, the AP tree, focus runs, the roaming boss, stances, offline,
-     the bestiary, boss KP until retreats exist). Numbers are placeholders
-     from the scaling draft.
-   - **Revised (operator, 2026-12-15):** gear comes into v1. Zone 2 needs
-     zone-1 gear levelled somewhat with AP (0006 §14), so the playtest starts
-     with zone 1 and opens zone 2 once gear lands.
-5. **Bestiary tab and mastery.**
-6. **Glimpses**, from zone 3 or 4, tied to Tome data.
-7. **The map and Quest 1** (0008), once retreats exist (their own doc).
+[Zone data](../../src/lib/config/zones.yaml) defines two zones. Only zone 1
+is open. AP upgrades and the Bestiary are live. [Gear](0017-gear-v1.md)
+comes before zone 2. Equipped items gain EXP in fights and copies raise
+their ceiling. Add save fixtures and performance baselines as zones open.
+
+Roaming encounters, focus runs, stances, offline rewards and boss KP are
+later work. Glimpses start around zone 3 or 4. The map and [Quest 1](0008-quests.md)
+follow retreats. The apartment is home.
 
 ## Open questions
 
 - **Zone and area themes**: adventure zones 6–10, and the 5 areas inside each
   of the 10 zones. The operator will name them in a later session
   (2026-12-13).
-- Resolved (operator, 2026-12-14): the apartment is home ("Retreat home"
-  returns there); STORY.md is archival and isn't brought in line; zones 1–2
-  ship with placeholder text that is easy to fill in.

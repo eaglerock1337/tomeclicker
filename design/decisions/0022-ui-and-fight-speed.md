@@ -1,6 +1,9 @@
 # 0022 Settings, Adventure and Bestiary cleanup
 
-**Status** — Draft. Operator approved the timing trial and save change on 2026-12-20.
+- **Status**: Draft. UI and approved timing trial shipped in 0.38.0 with save 2.6.
+- **Date**: 2026-12-20
+
+## Decision
 
 - Keep EXP and level in the header. Show unlocked AP in the space between them
   only when the whole amount fits. Leave the status line alone. Slot selection is deferred.
@@ -22,11 +25,11 @@
 ## Trial baseline
 
 The seed 1 unlock simulation without AP purchases cleared area 1 in 23.2 minutes
-and area 5 in 351.9 minutes, up from 14.1 and 258.4. Check both spending paths
-before drawing conclusions about the boss target.
+and area 5 in 351.9 minutes, up from 14.1 and 258.4. The paired trial below includes spending.
 
 ## AP spending trial
 
+[PR #108](https://github.com/eaglerock1337/tomeclicker/pull/108) adds the spending model.
 Run `ADVENTURE_SEEDS=12 npm run sim -- adventure` for paired progression
 runs from unlock. The default is one seed. The purchase orders live in
 `tests/sim/adventure-scenarios.yaml`. The report in `sim-report/adventure.json`

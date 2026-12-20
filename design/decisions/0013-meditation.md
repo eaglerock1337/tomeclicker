@@ -40,7 +40,7 @@ best level carrying forward.
 - Goal: **EXP is the fuel for every system.** Meditation drains EXP while it
   runs, like training and adventure, so the player keeps a reserve charged.
 - Goal: **one model for meditations now and spells later** (operator).
-- Goal: Hindsight lets later runs keep a steady frontier (0012 §16), with its
+- Goal: Hindsight lets later runs keep a steady frontier ([0012 §16](../drafts/retreat-proposals.md#16-gamey-boi-round-6-overflow-stories-earning-hindsight-capstone-slots-2026-12-12-not-yet-approved)), with its
   floor at about ×200 level-cost growth.
 - Non-goal: Tome meditations and spells (Act III, but they reuse this model).
 - Non-goal: offline progress (separate decision, ROADMAP "Later").
@@ -85,12 +85,12 @@ best level carrying forward.
   slot at first, then two, then more.
 - This replaces OUTLINE's strict "selecting an idle action cancels any other"
   once the second slot unlocks. It also covers gamey-boi's Hermit capstone,
-  which ran two idle actions at once (0012 §8).
+  which ran two idle actions at once ([0012 §8](../drafts/retreat-proposals.md#8-tree-pages-and-kp-formula-gamey-boi-round-2-2026-12-12-not-yet-approved)).
 
 ### 4. Hindsight: the first meditation (operator)
 
 - **Effect**: lowers the level-cost growth above level 5, from ×1000 toward a
-  floor of about **×200** (0012 §16 sized the floor; the operator wants it
+  floor of about **×200** ([0012 §16](../drafts/retreat-proposals.md#16-gamey-boi-round-6-overflow-stories-earning-hindsight-capstone-slots-2026-12-12-not-yet-approved) sized the floor; the operator wants it
   mild).
 - **Unlock**: open (see §8). Candidates are OUTLINE's "after the second
   retreat" or the first retreat, when the cost curve starts to bite at level 6.
@@ -154,12 +154,12 @@ from the Tomes. Candidates for the operator, none decided:
 
 ## Alternatives considered
 
-| Option                                            | Why not                                                                   |
-| ------------------------------------------------- | ------------------------------------------------------------------------- |
-| Hindsight from areas completed (0012 §16)         | No idle play, no "levels over time" feel; operator chose meditation       |
-| Hindsight from all-time KP (0012 §12)             | Saturates erratically, double-dips with KP; superseded                    |
-| Upfront EXP cost per cycle (today's Disassociate) | A fixed fee, not maintenance; no leveling; replaced by a drain and levels |
-| Meditation in its own slot, outside idle slots    | No choice; operator: it uses an idle slot, and slots grow                 |
+| Option                                                                                                                                                                         | Why not                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Hindsight from areas completed ([0012 §16](../drafts/retreat-proposals.md#16-gamey-boi-round-6-overflow-stories-earning-hindsight-capstone-slots-2026-12-12-not-yet-approved)) | No idle play, no "levels over time" feel; operator chose meditation       |
+| Hindsight from all-time KP ([0012 §12](../drafts/retreat-proposals.md#12-gamey-boi-round-4-ad-scale-tree-and-the-slice-budget-2026-12-12-not-yet-approved))                    | Saturates erratically, double-dips with KP; superseded                    |
+| Upfront EXP cost per cycle (today's Disassociate)                                                                                                                              | A fixed fee, not maintenance; no leveling; replaced by a drain and levels |
+| Meditation in its own slot, outside idle slots                                                                                                                                 | No choice; operator: it uses an idle slot, and slots grow                 |
 
 ## Rollout & verification
 
