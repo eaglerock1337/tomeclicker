@@ -131,19 +131,26 @@ simulator. The `persona` label ran Balance sim successfully. It works
 independently of `preview`. Reproduce the [paired comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
 with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
 
-**[Gear PR #111](https://github.com/eaglerock1337/tomeclicker/pull/111)** on
-`feat/gear-sizing` follows docs PR #110. The first
+**[Gear PR #111](https://github.com/eaglerock1337/tomeclicker/pull/111)** shipped in 0.40.0 after docs PR #110. The first
 slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
 `npm run sim -- gear` for the fixed-stat comparison. Next, model acquisition,
 ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
-remains separate. The preview uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
+remains separate. The release uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
 
-**Next after #111.** Use its final UI commit as the baseline for gamey-boi’s
-scaling trials. After the operator merges the stack, fetch main and verify
-the changes are already present before rebasing follow-up work. Avoid
-replaying the stack. Compare Flatbush at stats 5–9, the later area
-transitions and the zone 2 boundary. Keep experiments separate from live
-balance until reviewed.
+**Claude handoff.** Branch `balance/zone-1-trials` starts from 0.40.0
+(`ba8df7f`). This PR records [damage and offhand trials](decisions/0023-damage-and-offhands.md).
+The simulations used the same gameplay as the merged stack. No live
+numbers, gameplay or saves changed. The scratch scripts are outside Git.
+
+1. Review the proposed rates with the operator. Frequent shield blocks,
+   rarer partial weapon parries and future chance upgrades are the direction.
+   Get fresh approval before changing the save format.
+2. Start with seeded damage and offhand rolls in the shared combat resolver.
+   Verify replay, estimates and logs against the same rules. Keep the enemy
+   changes separate so gamey-boi can compare each effect independently.
+3. Recheck Flatbush at stats 5–9, later area transitions and Hoboken with
+   matched loadouts. Track first kills, clears and time per clear. Watch
+   the shield advantage at the zone 2 boundary before tuning upgrades.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The
