@@ -190,7 +190,9 @@ const AdventureSchema = z
 					.object({
 						defenseFactor: z.number().min(0),
 						// A share of the attacker's attack, so the floor scales with it
-						minDamageShare: positive.max(1)
+						minDamageShare: positive.max(1),
+						// Half-width of the per-hit roll (0023); 0 is fixed damage
+						range: z.number().min(0).lt(1)
 					})
 					.strict(),
 				speed: z

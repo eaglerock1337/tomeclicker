@@ -10,8 +10,11 @@
 // drops: loot rolls (0006 §4), reserved for the drop tables. spawns: which
 // enemies a run meets (0006 §8a spawn weights), kept apart from combat so a
 // change to the spawn table doesn't shift the fight rolls. refunds: haggling's
-// chance to refund part of an entry (0018).
-export type RngStream = 'crit' | 'combat' | 'drops' | 'spawns' | 'refunds';
+// chance to refund part of an entry (0018). damage-player, damage-enemy: each
+// side's per-hit damage roll (0023), apart from combat so turning the range on
+// never shifts the action rolls.
+export type RngStream =
+	'crit' | 'combat' | 'drops' | 'spawns' | 'refunds' | 'damage-player' | 'damage-enemy';
 
 export interface Rng {
 	/** A number in [0, 1) from the named stream. */
