@@ -48,7 +48,8 @@ describe('adventure config (0006 §9a)', () => {
 				recover: { baseSeconds: 30 },
 				defeatRecover: { extraShare: 1 },
 				phaseSpeed: { maxSpeedRatio: 3, minShare: 0.5 },
-				secondsPerRound: 2.5,
+				secondsPerRound: 5,
+				roundRamp: { startSpeed: 5, endSpeed: 25, endSeconds: 2.5 },
 				maxTickSeconds: 90
 			},
 			// Draft ap-upgrades-and-bestiary §6, provisional for zone 1 (0018)

@@ -228,6 +228,10 @@ const AdventureSchema = z
 					})
 					.strict(),
 				secondsPerRound: positive,
+				roundRamp: z
+					.object({ startSpeed: positive, endSpeed: positive, endSeconds: positive })
+					.strict()
+					.refine((r) => r.endSpeed > r.startSpeed, 'endSpeed must exceed startSpeed'),
 				maxTickSeconds: positive
 			})
 			.strict(),

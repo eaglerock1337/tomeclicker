@@ -15,17 +15,17 @@
 <div class="status-line-switches">
 	<Switch
 		checked={switches.show}
-		label="show status line"
+		label="status line"
 		onchange={(v) => onchange({ ...switches, show: v })}
 	/>
 	<Switch
 		checked={switches.hideOnActivePage}
-		label="hide on the page it is running on"
+		label="hide on active"
 		onchange={(v) => onchange({ ...switches, hideOnActivePage: v })}
 	/>
 	<Switch
 		checked={switches.showIdle}
-		label="show when nothing is running"
+		label="show idle"
 		onchange={(v) => onchange({ ...switches, showIdle: v })}
 	/>
 </div>
@@ -33,7 +33,12 @@
 <style>
 	.status-line-switches {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		--switch-size: 0.75rem;
+		--switch-width: 34px;
+		--switch-height: 20px;
+		--switch-thumb: 12px;
 		align-items: flex-start;
 	}
 </style>

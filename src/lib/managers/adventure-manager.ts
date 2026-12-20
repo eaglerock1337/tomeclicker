@@ -52,7 +52,7 @@ import {
 	type AreaEnemy
 } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
-import { prepareSeconds, recoverSeconds } from '#lib/adventure/time.ts';
+import { prepareSeconds, recoverSeconds, roundSeconds } from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 /** The run in progress as the save keeps it. */
@@ -63,6 +63,8 @@ export interface SavedRun {
 	seed: number;
 	/** Game seconds played so far, prepare and recover included */
 	elapsedSeconds: number;
+	/** Fixed at entry so a balance change cannot replay paid fights (2.6). */
+	secondsPerRound: number;
 	/** The player's combat block when the run started; the replay fights with it */
 	player: Combatant;
 	/**
@@ -669,11 +671,13 @@ export class AdventureManager {
 		this.state.selectedArea = key;
 		this.unknownRun = null;
 		this.deathLog = [];
+		const player = combatantFromStats(this.deps.getStats(), this.adventure.combat);
 		const saved: SavedRun = {
 			area: key,
 			seed: Math.floor(this.deps.rng.next('spawns') * 2 ** 32),
 			elapsedSeconds: 0,
-			player: combatantFromStats(this.deps.getStats(), this.adventure.combat)
+			player,
+			secondsPerRound: roundSeconds(player.speed, this.adventure.time)
 		};
 		// Snapshot only when an upgrade changes it, so an unchanged run saves as before
 		const phase = this.effects().phase;
@@ -794,7 +798,8 @@ export class AdventureManager {
 			const start = index > 0 ? run.fightEnds[index - 1] : run.prepareSeconds;
 			hits = fight.log.filter(
 				(entry) =>
-					(phase === 'recover' && !returning) || this.blowSeconds(fight.log, entry, start) <= clock
+					(phase === 'recover' && !returning) ||
+					this.blowSeconds(fight.log, entry, start, run.saved.secondsPerRound) <= clock
 			);
 		}
 		const lastHit = (actor: LogEntry['actor']) => hits.findLast((entry) => entry.actor === actor);
@@ -911,10 +916,15 @@ export class AdventureManager {
 	 * at the round's start + (i+1)/(n+1) of it, so a round's blows never wait for
 	 * its end. Display only: fight ends, and so run length, don't depend on it.
 	 */
-	private blowSeconds(log: readonly LogEntry[], entry: LogEntry, fightStart: number): number {
+	private blowSeconds(
+		log: readonly LogEntry[],
+		entry: LogEntry,
+		fightStart: number,
+		secondsPerRound: number
+	): number {
 		const inRound = log.filter((e) => e.round === entry.round);
 		const i = inRound.indexOf(entry);
-		const { secondsPerRound } = this.adventure.time;
+
 		return fightStart + (entry.round - 1 + (i + 1) / (inRound.length + 1)) * secondsPerRound;
 	}
 
@@ -1062,7 +1072,7 @@ export class AdventureManager {
 		const prepare = prepareSeconds(speeds, time, multiplier);
 		let t = prepare;
 		const fightEnds = result.fights.map((fight) => {
-			t += fight.rounds * time.secondsPerRound;
+			t += fight.rounds * saved.secondsPerRound;
 			return t;
 		});
 		const recover = recoverSeconds(speeds, time, multiplier);

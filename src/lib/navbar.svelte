@@ -71,9 +71,7 @@
 
 	// Check if name change is blocking progression (yellow badge: needs attention)
 	// When adventure is unlocked but name hasn't been set, it's blocking story progression
-	const isNameChangeBlocking = $derived(
-		game.adventureModeUnlocked && game.nameChangeUnlocked && !game.nameChanged
-	);
+	const isNameChangeBlocking = $derived(game.adventureModeUnlocked && !game.nameChanged);
 
 	// Name change available but not blocking: green badge, something you can do
 	// (operator, 2026-12-13, 0003)

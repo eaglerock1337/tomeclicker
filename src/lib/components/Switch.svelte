@@ -18,14 +18,14 @@
 	.switch {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.35rem;
 		min-height: 44px;
 		padding: 0 0.25rem;
 		background: transparent;
 		border: none;
 		color: var(--text);
 		font-family: inherit;
-		font-size: 0.85rem;
+		font-size: var(--switch-size, 0.85rem);
 		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;
@@ -34,10 +34,10 @@
 
 	/* Geometry is derived from these vars so the thumb is centred by construction */
 	.switch-track {
-		--track-w: 44px;
-		--track-h: 24px;
+		--track-w: var(--switch-width, 44px);
+		--track-h: var(--switch-height, 24px);
 		--border: 2px;
-		--thumb: 16px;
+		--thumb: var(--switch-thumb, 16px);
 		--inset: 2px;
 		--inner-w: calc(var(--track-w) - 2 * var(--border));
 		--travel: calc(var(--inner-w) - var(--thumb) - 2 * var(--inset));

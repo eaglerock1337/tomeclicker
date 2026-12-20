@@ -9,6 +9,7 @@ import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import { addRewards, emptyRewards, runRewards, type Enemy } from '#lib/adventure/rewards.ts';
 import { drawLineup, pickWeighted } from '#lib/adventure/spawns.ts';
 import {
+	roundSeconds,
 	meanEnemySpeed,
 	runSeconds,
 	runTimeFromEstimate,
@@ -21,6 +22,11 @@ import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 const adventure = loadAdventure();
 const time = adventure.time;
+it('holds early rounds steady and ramps to the late game floor', () => {
+	expect([1, 5, 15, 25, 100].map((speed) => roundSeconds(speed, time))).toEqual([
+		5, 5, 3.75, 2.5, 2.5
+	]);
+});
 const fights = adventure.run.fights;
 
 /** An Rng that always returns the same roll. */

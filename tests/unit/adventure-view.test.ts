@@ -240,7 +240,10 @@ describe('Adventure view', () => {
 		await fireEvent.click(container.querySelector('.log-toggle')!);
 		expect(labels(container, '.stage .side-name')).toContain('Wanderer');
 		const blows = labels(container, '.log .hits li');
-		expect(blows.some((b) => b.startsWith('Wanderer hit for'))).toBe(true);
+		expect(labels(container, '.log .hit-heads span')[0]).toBe('Wanderer');
+		expect(container.querySelector('.log li:not(.foe-hit)')?.getAttribute('aria-label')).toMatch(
+			/^Wanderer dealt /
+		);
 		expect(blows.some((b) => b.startsWith('you '))).toBe(false);
 	});
 
@@ -543,10 +546,10 @@ describe('Adventure logs (0021 §2)', () => {
 		const foe = game.adventure.getEnemyName(real.area.zoneId, real.enemy!);
 		// Newest first, one row each; the figures go through the shared fine formatter
 		expect(rows).toEqual([
-			`Wanderer hit for ${formatFine(3.5)}.`,
-			`${foe} hit for ${formatFine(2.5)}.`,
-			`Wanderer hit for ${formatFine(7)}.`,
-			`Wanderer hit for ${formatFine(4.25)}.`
+			`${formatFine(3.5)} dmg`,
+			`${formatFine(2.5)} dmg`,
+			`${formatFine(7)} dmg`,
+			`${formatFine(4.25)} dmg`
 		]);
 		expect(formatFine(4.25)).toBe('4.2');
 		const foes = [...container.querySelectorAll('.log .hits li')].map((li) =>

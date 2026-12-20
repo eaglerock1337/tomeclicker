@@ -43,7 +43,7 @@
 	let showSettingsResetConfirm = $state(false);
 
 	// Which cards are open. Component-local on purpose: not persisted, so nothing to migrate.
-	let open = $state({ display: true, save: true, gameplay: true, danger: true });
+	let open = $state({ display: true, numbers: true, save: true, gameplay: true, danger: true });
 	// Shown inside the save card too, so a failed import is seen without scrolling to the top
 	let importError = $state('');
 
@@ -266,7 +266,7 @@
 	</h2>
 {/snippet}
 
-<ViewLayout title="settings" width="medium">
+<ViewLayout title="settings" width="dashboard">
 	{#if showMessage}
 		<div class="message {messageType}">
 			{#if messageType === 'success'}
@@ -298,216 +298,220 @@
 	{/if}
 
 	<div class="settings-container">
-		<section class="settings-card">
-			{@render cardHead('display', 'display')}
-			<div class="card-body" id="card-display" hidden={!open.display}>
-				<h3>color theme</h3>
-				<!-- Not bind:value: mutating config in place doesn't reach the legacy root page, which
+		<div class="settings-column">
+			<section class="settings-card">
+				{@render cardHead('display', 'display')}
+				<div class="card-body" id="card-display" hidden={!open.display}>
+					<h3>color theme</h3>
+					<!-- Not bind:value: mutating config in place doesn't reach the legacy root page, which
 					     applies and saves the theme. Reassign config like the other settings do. -->
-				<select
-					id="theme-select"
-					class="theme-select"
-					value={config.theme}
-					onchange={(e) => {
-						config.setTheme(e.currentTarget.value);
-						config = config; // Force Svelte reactivity
-					}}
-				>
-					{#each availableThemes as themeName (themeName)}
-						<option value={themeName}>
-							{getThemeDisplayName(themeName)}
-						</option>
-					{/each}
-				</select>
+					<select
+						id="theme-select"
+						class="theme-select"
+						value={config.theme}
+						onchange={(e) => {
+							config.setTheme(e.currentTarget.value);
+							config = config; // Force Svelte reactivity
+						}}
+					>
+						{#each availableThemes as themeName (themeName)}
+							<option value={themeName}>
+								{getThemeDisplayName(themeName)}
+							</option>
+						{/each}
+					</select>
 
-				<h3>display mode</h3>
-				<div class="mode-selector">
-					<button
-						class="mode-btn"
-						class:active={config.displayMode === 'light'}
-						onclick={() => {
-							config.setDisplayMode('light');
-							config = config; // Force Svelte reactivity
-						}}
-						aria-label="light mode"
-					>
-						light
-					</button>
-					<button
-						class="mode-btn"
-						class:active={config.displayMode === 'system'}
-						onclick={() => {
-							config.setDisplayMode('system');
-							config = config; // Force Svelte reactivity
-						}}
-						aria-label="system preference"
-					>
-						system
-					</button>
-					<button
-						class="mode-btn"
-						class:active={config.displayMode === 'dark'}
-						onclick={() => {
-							config.setDisplayMode('dark');
-							config = config; // Force Svelte reactivity
-						}}
-						aria-label="dark mode"
-					>
-						dark
-					</button>
-				</div>
-
-				<h3>number format</h3>
-				<!-- One row per notation, full width: the name on the left, what 12,345,678
-					     looks like on the right, so the choice explains itself (operator, 2026-12-14) -->
-				<div class="mode-selector notation-selector">
-					{#each NUMBER_NOTATIONS as notation (notation)}
+					<h3>display mode</h3>
+					<div class="mode-selector">
 						<button
-							class="mode-btn notation-btn"
-							class:active={config.numberNotation === notation}
-							aria-pressed={config.numberNotation === notation}
+							class="mode-btn"
+							class:active={config.displayMode === 'light'}
 							onclick={() => {
-								config.numberNotation = notation;
+								config.setDisplayMode('light');
 								config = config; // Force Svelte reactivity
 							}}
-							aria-label="{NOTATION_LABELS[notation]} notation"
+							aria-label="light mode"
 						>
-							<span>{NOTATION_LABELS[notation]}</span>
-							<span>{NOTATION_EXAMPLES[notation]}</span>
+							light
 						</button>
-					{/each}
-				</div>
-
-				<h3>status line</h3>
-				<p class="description">the line under the header that shows what is running.</p>
-				<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
-			</div>
-		</section>
-		<section class="settings-card">
-			{@render cardHead('save', 'save')}
-			<div class="card-body" id="card-save" hidden={!open.save}>
-				<h3>export save</h3>
-				<p class="description">download your save file to backup or transfer between devices.</p>
-				<button class="export-btn" onclick={exportSaveData}>
-					<Download size={20} /> export save
-				</button>
-				<h3>save details</h3>
-				<div class="save-info stacked">
-					<div class="info-row">
-						<span class="label">save version:</span>
-						<span class="value">{saveInfo.saveVersion}</span>
+						<button
+							class="mode-btn"
+							class:active={config.displayMode === 'system'}
+							onclick={() => {
+								config.setDisplayMode('system');
+								config = config; // Force Svelte reactivity
+							}}
+							aria-label="system preference"
+						>
+							system
+						</button>
+						<button
+							class="mode-btn"
+							class:active={config.displayMode === 'dark'}
+							onclick={() => {
+								config.setDisplayMode('dark');
+								config = config; // Force Svelte reactivity
+							}}
+							aria-label="dark mode"
+						>
+							dark
+						</button>
 					</div>
-					{#if game.lastSaveError}
-						<div class="info-row">
-							<span class="label">last save failed:</span>
-							<span class="value">{game.lastSaveError}</span>
-						</div>
+
+					<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
+				</div>
+			</section>
+			<section class="settings-card">
+				{@render cardHead('numbers', 'number format')}
+				<div class="card-body" id="card-numbers" hidden={!open.numbers}>
+					<!-- One row per notation, full width: the name on the left, what 12,345,678
+					     looks like on the right, so the choice explains itself (operator, 2026-12-14) -->
+					<div class="mode-selector notation-selector">
+						{#each NUMBER_NOTATIONS as notation (notation)}
+							<button
+								class="mode-btn notation-btn"
+								class:active={config.numberNotation === notation}
+								aria-pressed={config.numberNotation === notation}
+								onclick={() => {
+									config.numberNotation = notation;
+									config = config; // Force Svelte reactivity
+								}}
+								aria-label="{NOTATION_LABELS[notation]} notation"
+							>
+								<span>{NOTATION_LABELS[notation]}</span>
+								<span>{NOTATION_EXAMPLES[notation]}</span>
+							</button>
+						{/each}
+					</div>
+				</div>
+			</section>
+			<section class="settings-card">
+				{@render cardHead('gameplay', 'gameplay')}
+				<div class="card-body" id="card-gameplay" hidden={!open.gameplay}>
+					{#if game.nameChangeUnlocked || game.adventureModeUnlocked}
+						<h3>player name</h3>
+						<input
+							type="text"
+							bind:value={newName}
+							placeholder="enter your name"
+							maxlength="20"
+							class="name-input"
+							class:name-available={!game.nameChanged}
+						/>
+						<button
+							class="name-save-btn"
+							onclick={handleNameChange}
+							disabled={!newName.trim() || newName.trim() === game.name}
+						>
+							save name
+						</button>
 					{/if}
-					<div class="info-row">
-						<span class="label">saved:</span>
-						<span class="value">
-							{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
-						</span>
-					</div>
-					<div class="info-row">
-						<span class="label">character:</span>
-						<span class="value">{game.name}</span>
-					</div>
-					<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
-					<div class="info-row">
-						<span class="label">storage key:</span>
-						<span class="value">{saveInfo.liveKey}</span>
-					</div>
-				</div>
-				<h3>import save</h3>
-				<p>upload a save file or paste save data below.</p>
 
-				<!-- File upload option -->
-				<input
-					type="file"
-					accept=".json,application/json"
-					onchange={handleFileSelect}
-					style="display: none;"
-					id="save-file-input"
-				/>
-				<label for="save-file-input" class="file-upload-label">
-					<Upload size={20} /> select save file
-				</label>
-
-				<!-- Or paste option -->
-				<p class="or-divider"></p>
-				<textarea bind:value={importText} placeholder="paste your save data here..." rows="4"
-				></textarea>
-				<button class="import-btn" onclick={importSave} disabled={!importText.trim()}>
-					<Upload size={20} /> import from text
-				</button>
-				{#if importError}
-					<p class="import-error" role="alert">{importError}</p>
-				{/if}
-			</div>
-		</section>
-		<section class="settings-card">
-			{@render cardHead('gameplay', 'gameplay')}
-			<div class="card-body" id="card-gameplay" hidden={!open.gameplay}>
-				{#if game.nameChangeUnlocked}
-					<h3>player name</h3>
-					<input
-						type="text"
-						bind:value={newName}
-						placeholder="enter your name"
-						maxlength="20"
-						class="name-input"
-						class:name-available={!game.nameChanged}
+					<h3>upgrade taps</h3>
+					<Switch
+						checked={config.tapToBuy}
+						label="tap an upgrade to buy it"
+						onchange={(v) => {
+							config.tapToBuy = v;
+							config = config; // Force Svelte reactivity
+						}}
 					/>
-					<button
-						class="name-save-btn"
-						onclick={handleNameChange}
-						disabled={!newName.trim() || newName.trim() === game.name}
-					>
-						save name
+					<Switch
+						checked={config.showOwned}
+						label="show owned upgrades"
+						onchange={(v) => {
+							config.showOwned = v;
+							config = config; // Force Svelte reactivity
+						}}
+					/>
+
+					<h3>tips</h3>
+					<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>
+				</div>
+			</section>
+		</div>
+		<div class="settings-column">
+			<section class="settings-card">
+				{@render cardHead('save', 'save')}
+				<div class="card-body" id="card-save" hidden={!open.save}>
+					<h3>export save</h3>
+					<p class="description">download your save file to backup or transfer between devices.</p>
+					<button class="export-btn" onclick={exportSaveData}>
+						<Download size={20} /> export save
 					</button>
-				{/if}
+					<h3>save details</h3>
+					<div class="save-info stacked">
+						<div class="info-row">
+							<span class="label">save version:</span>
+							<span class="value">{saveInfo.saveVersion}</span>
+						</div>
+						{#if game.lastSaveError}
+							<div class="info-row">
+								<span class="label">last save failed:</span>
+								<span class="value">{game.lastSaveError}</span>
+							</div>
+						{/if}
+						<div class="info-row">
+							<span class="label">saved:</span>
+							<span class="value">
+								{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : 'never'}
+							</span>
+						</div>
+						<div class="info-row">
+							<span class="label">character:</span>
+							<span class="value">{game.name}</span>
+						</div>
+						<!-- Saves have no names of their own until profiles (0010); the storage key is it -->
+						<div class="info-row">
+							<span class="label">storage key:</span>
+							<span class="value">{saveInfo.liveKey}</span>
+						</div>
+					</div>
+					<h3>import save</h3>
+					<p>upload a save file or paste save data below.</p>
 
-				<h3>upgrade taps</h3>
-				<Switch
-					checked={config.tapToBuy}
-					label="tap an upgrade to buy it"
-					onchange={(v) => {
-						config.tapToBuy = v;
-						config = config; // Force Svelte reactivity
-					}}
-				/>
-				<Switch
-					checked={config.showOwned}
-					label="show owned upgrades"
-					onchange={(v) => {
-						config.showOwned = v;
-						config = config; // Force Svelte reactivity
-					}}
-				/>
+					<!-- File upload option -->
+					<input
+						type="file"
+						accept=".json,application/json"
+						onchange={handleFileSelect}
+						style="display: none;"
+						id="save-file-input"
+					/>
+					<label for="save-file-input" class="file-upload-label">
+						<Upload size={20} /> select save file
+					</label>
 
-				<h3>tips</h3>
-				<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>
-			</div>
-		</section>
-		<section class="settings-card danger-card">
-			{@render cardHead('danger', 'danger')}
-			<div class="card-body" id="card-danger" hidden={!open.danger}>
-				<h3>reset settings</h3>
-				<button class="name-save-btn" onclick={confirmSettingsReset}>reset settings</button>
-				<h3>hard reset</h3>
-				<p>
-					permanently delete all game progress and start over from the beginning. your settings
-					stay. every save and backup copy in this browser is deleted, so export first if you want
-					one.
-				</p>
-				<button class="danger-btn" onclick={confirmHardReset}>
-					<TriangleAlert size={20} /> hard reset
-				</button>
-			</div>
-		</section>
+					<!-- Or paste option -->
+					<p class="or-divider"></p>
+					<textarea bind:value={importText} placeholder="paste your save data here..." rows="4"
+					></textarea>
+					<button class="import-btn" onclick={importSave} disabled={!importText.trim()}>
+						<Upload size={20} /> import from text
+					</button>
+					{#if importError}
+						<p class="import-error" role="alert">{importError}</p>
+					{/if}
+				</div>
+			</section>
+			<section class="settings-card danger-card">
+				{@render cardHead('danger', 'danger')}
+				<div class="card-body" id="card-danger" hidden={!open.danger}>
+					<h3>reset settings</h3>
+					<button class="name-save-btn" onclick={confirmSettingsReset}>reset settings</button>
+					<h3>hard reset</h3>
+					<p>
+						permanently delete all game progress and start over from the beginning. your settings
+						stay. every save and backup copy in this browser is deleted, so export first if you want
+						one.
+					</p>
+					<button class="danger-btn" onclick={confirmHardReset}>
+						<TriangleAlert size={20} /> hard reset
+					</button>
+				</div>
+			</section>
+		</div>
 	</div>
-
 	{#if showResetConfirm}
 		<div class="modal-overlay">
 			<div class="modal">
@@ -626,6 +630,14 @@
 	}
 
 	.settings-container {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+		max-width: 70rem;
+		margin-inline: auto;
+		gap: 1.5rem;
+	}
+	.settings-column {
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;

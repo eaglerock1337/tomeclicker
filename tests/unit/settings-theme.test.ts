@@ -40,9 +40,9 @@ describe('Settings status line', () => {
 		const { getByRole } = render(SettingsHarness, {
 			props: { game: createTestGame(), config, onTheme: vi.fn() }
 		});
-		const show = getByRole('switch', { name: 'show status line' });
-		const hide = getByRole('switch', { name: 'hide on the page it is running on' });
-		const idle = getByRole('switch', { name: 'show when nothing is running' });
+		const show = getByRole('switch', { name: 'status line' });
+		const hide = getByRole('switch', { name: 'hide on active' });
+		const idle = getByRole('switch', { name: 'show idle' });
 		expect(show.getAttribute('aria-checked')).toBe('true');
 		expect(hide.getAttribute('aria-checked')).toBe('true');
 		expect(idle.getAttribute('aria-checked')).toBe('false');
@@ -69,9 +69,21 @@ describe('Settings cards', () => {
 			(b) => b.textContent?.trim() === name
 		)!;
 
-	it('starts all four open, each heading a button with aria-expanded and aria-controls', () => {
+	it('allows renaming after Adventure unlocked without the separate flag', async () => {
+		const game = createTestGame();
+		game.adventureModeUnlocked = true;
+		game.nameChangeUnlocked = false;
+		const { getByPlaceholderText, getByRole } = setup(game);
+		await fireEvent.input(getByPlaceholderText('enter your name'), {
+			target: { value: 'Wanderer' }
+		});
+		await fireEvent.click(getByRole('button', { name: 'save name' }));
+		expect(game.name).toBe('Wanderer');
+		expect(game.nameChanged).toBe(true);
+	});
+	it('starts all five open, each heading a button with aria-expanded and aria-controls', () => {
 		const { container } = setup();
-		for (const name of ['display', 'save', 'gameplay', 'danger']) {
+		for (const name of ['display', 'number format', 'gameplay', 'save', 'danger']) {
 			const button = toggle(container, name);
 			expect(button.getAttribute('aria-expanded')).toBe('true');
 			const body = container.querySelector(`#${button.getAttribute('aria-controls')}`);
@@ -136,12 +148,12 @@ describe('Settings cards', () => {
 	});
 });
 
-it('groups settings in four cards and keeps destructive actions together', () => {
+it('groups settings in five cards and keeps destructive actions together', () => {
 	const { container } = render(SettingsHarness, {
 		props: { game: createTestGame(), config: new Config(), onTheme: vi.fn() }
 	});
 	expect(
 		Array.from(container.querySelectorAll('.settings-container h2'), (h) => h.textContent?.trim())
-	).toEqual(['display', 'save', 'gameplay', 'danger']);
+	).toEqual(['display', 'number format', 'gameplay', 'save', 'danger']);
 	expect(container.querySelector('.danger-card .danger-btn')).not.toBeNull();
 });
