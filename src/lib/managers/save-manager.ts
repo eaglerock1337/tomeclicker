@@ -169,6 +169,8 @@ type ReadOutcome =
 const V25 = { major: 2, minor: 5 };
 /** The first format with a per-run combat clock */
 const V26 = { major: 2, minor: 6 };
+/** The first format with independent Bestiary pickup claims. */
+const V27 = { major: 2, minor: 7 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -519,6 +521,10 @@ export class SaveManager {
 				...known.adventure,
 				run: { ...known.adventure.run, secondsPerRound: 2.5 }
 			};
+		}
+		// Existing lifetime kills qualify. Preserve any claims kept by an older build.
+		if ((migrating || compareSaveVersions(version, V27) < 0) && isRecord(known.adventure)) {
+			known.adventure = { gearPickupClaims: {}, ...known.adventure };
 		}
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))

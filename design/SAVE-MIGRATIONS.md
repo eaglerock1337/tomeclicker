@@ -40,6 +40,7 @@ without a bump, so update it, the constant and this table together.
 | 2.4     | Adds `adventure.deaths`, `adventure.items`, `adventure.loadout`, `adventure.run.stoppedAt` (stop-and-return, [0006 §15](drafts/adventure-playtests.md#15-adventure-v1-playtest-round-2-operator-2026-12-15); gear, [0017](decisions/0017-gear-v1.md)) and `seenUpgrades` (the deferred "new" upgrade badges). A save without them starts with no deaths, items or loadout; its seen upgrades are seeded with every upgrade open at its level | 0.21.0      |
 | 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP                                      | 0.22.0      |
 | 2.6     | Snapshots the duration of a combat round in an active run (0022).                                                                                                                                                                                                                                                                                                                                                                            | 0.38.0      |
+| 2.7     | Adds first-kill pickup claims for [Gear](decisions/0017-gear-v1.md).                                                                                                                                                                                                                                                                                                                                                                         | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -199,15 +200,21 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `adventure.deaths`        | Runs that ended in a death, ever                                                                                                                                   | Drives the `adventureDeath` story trigger (`ch2-first-death`), and Stats later. A 2.3 save loads with 0: earlier deaths weren't counted, so a player who already died sees the entry on their next death (operator, 2026-12-15, [0006 §15](drafts/adventure-playtests.md#15-adventure-v1-playtest-round-2-operator-2026-12-15)) |
 | `adventure.run.stoppedAt` | The elapsed second the player stopped the run and turned for home ([0006 §15](drafts/adventure-playtests.md#15-adventure-v1-playtest-round-2-operator-2026-12-15)) | Written only while a stopped run is on its way home, so an unstopped run is saved exactly as in 2.3. A reload replays the run from its seed and resumes the trip; no fight after it counts. If a changed timeline puts the fatal fight of a lost run before it, the stop is dropped and it is a death                           |
-| `adventure.items`         | `{ [itemKey]: { drops, level, itemExp } }`: copies found (mastery), item level and item EXP ([0017](decisions/0017-gear-v1.md))                                    | Persisted only: nothing writes it until gear lands. Item keys a build doesn't know, and per-item fields it doesn't know, round-trip                                                                                                                                                                                             |
-| `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                              | Persisted only, as `items`                                                                                                                                                                                                                                                                                                      |
+| `adventure.items`         | `{ [itemKey]: { drops, level, itemExp } }`: copies found (mastery), item level and item EXP ([0017](decisions/0017-gear-v1.md))                                    | Bestiary pickups add one copy at level 1. Item keys a build doesn't know, and per-item fields it doesn't know, round-trip                                                                                                                                                                                                       |
+| `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                              | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                        | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-Loot in flight needs no field (0017): a run replays from its seed, so a
-reload re-rolls the same drops, and the first-kill guarantee is derived
-from `items`.
+### Version 2.7 (current)
 
-### Version 2.6 (current)
+| Field                        | Shape                | Migration                                             |
+| ---------------------------- | -------------------- | ----------------------------------------------------- |
+| `adventure.gearPickupClaims` | Enemy key to boolean | Start with an empty map and preserve existing claims. |
+
+Lifetime kills qualify even on lost runs. Each eligible enemy grants one
+pickup regardless of inventory or prior kill count. Save the claim together
+with the item. A paid run continues with its original combat snapshot.
+
+### Version 2.6
 
 [0022](decisions/0022-ui-and-fight-speed.md) snapshots `adventure.run.secondsPerRound` at entry.
 SaveManager assigns 2.5 seconds to runs from earlier versions before validation.

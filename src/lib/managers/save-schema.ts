@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.6';
+export const SAVE_VERSION = '2.7';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -194,7 +194,9 @@ const AdventureSchema = z
 		 */
 		defeats: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
 		/** Enemy key → unlocked record (2.5, 0007). Seeded like `defeats` */
-		bestiary: z.record(z.string(), BestiaryRecordSchema).default(() => ({}))
+		bestiary: z.record(z.string(), BestiaryRecordSchema).default(() => ({})),
+		/** Enemy key → claimed first-kill gear pickup (2.7, 0017). */
+		gearPickupClaims: z.record(z.string(), z.boolean()).default(() => ({}))
 	})
 	.loose();
 

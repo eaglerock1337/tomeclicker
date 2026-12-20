@@ -432,13 +432,57 @@ it.each(['2.5', '2.6'])('restores a run written by an older build in a %s envelo
 	expect(restored.adventure.getRunEndSeconds()).toBeLessThan(game.adventure.getRunEndSeconds()!);
 });
 
+it('defaults 2.6 pickup claims and saves a claim together with its item', () => {
+	const enemy = 'zone-1/enemy-1';
+	const old = {
+		saveVersion: '2.6',
+		gameState: {
+			exp: 10,
+			lifetimeExp: 10,
+			adventure: { defeats: { [enemy]: 4 } }
+		}
+	};
+	const game = new GameBuilder().build();
+	expect(game.importSave(JSON.stringify(old)).success).toBe(true);
+	expect(game.adventure.serialize().gearPickupClaims).toEqual({});
+	expect(game.adventure.getAvailableGearPickupCount()).toBe(1);
+	const item = game.claimBestiaryGear(enemy)!;
+	expect(item).toMatchObject({ level: 1, drops: 1 });
+	const persisted = JSON.parse(localStorage.getItem(SAVE_STORAGE_KEY)!);
+	expect(persisted.gameState.adventure.gearPickupClaims).toEqual({ [enemy]: true });
+	expect(persisted.gameState.adventure.items[item.key]).toMatchObject({ drops: 1, level: 1 });
+	expect(game.showGear()).toBe(true);
+	expect(game.equipGear(item.key)).toBe(true);
+
+	const saved = JSON.parse(game.exportSave());
+	expect(saved.saveVersion).toBe('2.7');
+	expect(saved.gameState.adventure.gearPickupClaims).toEqual({ [enemy]: true });
+	saved.saveVersion = '2.8';
+	saved.gameState.adventure.gearPickupClaims['zone-11/enemy-1'] = true;
+	saved.gameState.adventure.items['zone-11/enemy-1/trinket'] = {
+		drops: 2,
+		level: 2,
+		itemExp: 10,
+		futureProperty: { value: 'kept' }
+	};
+	saved.gameState.adventure.loadout.trinket = 'zone-11/enemy-1/trinket';
+	saved.gameState.adventure.futureField = 'kept';
+	const restored = new GameBuilder().build();
+	expect(restored.importSave(JSON.stringify(saved)).success).toBe(true);
+	expect(restored.claimBestiaryGear(enemy)).toBeUndefined();
+	expect(restored.adventure.getOwnedGear()[0].equippedSlot).not.toBeNull();
+	const roundTrip = JSON.parse(restored.exportSave());
+	expect(roundTrip.saveVersion).toBe('2.8');
+	expect(roundTrip.gameState.adventure).toEqual(saved.gameState.adventure);
+});
+
 describe('unknown values within a major round-trip untouched', () => {
 	// A save from a newer minor than this build's, played on this build
 	const future = () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.7';
+		save.saveVersion = '2.8';
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -474,7 +518,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.7');
+			expect(out.saveVersion).toBe('2.8');
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);

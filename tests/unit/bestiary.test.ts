@@ -12,7 +12,7 @@ import type { PhysicalStat } from '#lib/adventure/rewards.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { v24ToV25Adventure } from '#lib/managers/save-migrations.ts';
 import { loadZones } from '#lib/config/zones.ts';
-import { createSeededRng } from '#lib/utils/rng.ts';
+import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 import { evaluateTrigger, type TriggerDependencies } from '#lib/managers/trigger-evaluator.ts';
 import { parseTrigger, loadStoryEntries } from '#lib/data/story-loader.ts';
 import { Game } from '#lib/game.ts';
@@ -34,7 +34,7 @@ const uniform = (n: number): PhysicalStats => ({
 });
 
 function harness(
-	options: { stats?: PhysicalStats; state?: Partial<AdventureState>; seed?: number } = {}
+	options: { stats?: PhysicalStats; state?: Partial<AdventureState>; seed?: number; rng?: Rng } = {}
 ) {
 	const paid = {
 		statExp: { strength: 0, agility: 0, willpower: 0, endurance: 0 } as Record<
@@ -55,7 +55,7 @@ function harness(
 		getStatExpMultiplier: () => 1,
 		onStopped: (reason) => paid.stops.push(reason),
 		shouldRepeat: () => false,
-		rng: createSeededRng(options.seed ?? 7)
+		rng: options.rng ?? createSeededRng(options.seed ?? 7)
 	};
 	const manager = new AdventureManager(world, adventure, deps);
 	manager.load({ ...emptyAdventureState(), ...options.state });
@@ -65,15 +65,23 @@ function harness(
 const total = (s: Record<PhysicalStat, number>) =>
 	s.strength + s.agility + s.willpower + s.endurance;
 
-/** A run in area 1 that kills something and then dies: the weakest stats that do it */
+/** An area 1 run that kills exactly one enemy and then dies. */
 function deathRunWithKills() {
-	for (let level = 1; level <= 30; level++) {
-		const h = harness({ stats: uniform(level) });
-		h.manager.start(A1);
-		h.manager.advance(1e6);
-		if (h.paid.stops[0] === 'death' && h.manager.getDefeats(RAT) > 0) return h;
+	for (let level = 1; level <= 5; level++) {
+		for (let seed = 1; seed <= 20; seed++) {
+			const h = harness({ stats: uniform(level), seed });
+			h.manager.start(A1);
+			h.manager.advance(1e6);
+			if (
+				h.paid.stops[0] === 'death' &&
+				h.manager.getDefeats(RAT) === 1 &&
+				h.manager.getSessionTotals().kills === 1
+			) {
+				return h;
+			}
+		}
 	}
-	throw new Error('no area 1 run both killed and died');
+	throw new Error('no area 1 run killed one enemy and died');
 }
 
 const entry = (manager: AdventureManager, key: string) =>
@@ -100,13 +108,15 @@ describe('bestiary records (0007)', () => {
 		const { manager } = harness();
 		manager.start(A1);
 		const run = manager.getRunEndSeconds()!;
-		// Past the first fight but before the end: counted, not unlocked
+		// Past the first fight, the tab is visible, but bonuses wait for a safe return.
 		manager.advance(run / 2);
 		expect(manager.getDefeats(RAT) + manager.getDefeats(enemyKey('zone-1', 'enemy-2'))).toBe(
 			manager.getRunStatus()!.fightsBeaten
 		);
 		expect(manager.getRunStatus()!.fightsBeaten).toBeGreaterThan(0);
-		expect(manager.isBestiaryUnlocked()).toBe(false);
+		expect(manager.isBestiaryUnlocked()).toBe(true);
+		expect(entry(manager, RAT).unlocked).toBe(false);
+		expect(manager.getBestiaryMultiplier()).toBe(1);
 		manager.advance(run);
 		expect(manager.isBestiaryUnlocked()).toBe(true);
 		const rat = entry(manager, RAT);
@@ -116,19 +126,28 @@ describe('bestiary records (0007)', () => {
 		expect(rat.defeats).toBe(manager.getDefeats(RAT));
 	});
 
-	it('a death counts the kills but unlocks nothing; the next safe return does', () => {
+	it('a death opens first-kill pickups while a safe return unlocks record bonuses', () => {
 		const dead = deathRunWithKills();
 		expect(dead.manager.getDefeats(RAT)).toBeGreaterThan(0);
-		expect(dead.manager.isBestiaryUnlocked()).toBe(false);
+		expect(dead.manager.isBestiaryUnlocked()).toBe(true);
+		expect(dead.manager.serialize().ap).toBe(0);
+		expect(Object.keys(dead.manager.serialize().items)).toHaveLength(0);
 		// The bonus waits for the safe return; the story (kill-based, 0021 §4) does not
 		expect(entry(dead.manager, RAT)).toMatchObject({
 			unlocked: false,
 			tier: 0,
-			storyAvailable: true
+			storyAvailable: true,
+			gearPickupAvailable: true
 		});
+		dead.manager.markBestiaryRead(RAT);
+		expect(entry(dead.manager, RAT).read).toBe(false);
+		const pickup = dead.manager.claimBestiaryGear(RAT);
+		expect(pickup).toMatchObject({ level: 1, drops: 1, equippedSlot: null });
+		expect(dead.manager.claimBestiaryGear(RAT)).toBeUndefined();
 
 		// A stopped run is a safe return too, even with no kills of its own
 		const after = harness({ state: dead.manager.serialize() });
+		expect(after.manager.claimBestiaryGear(RAT)).toBeUndefined();
 		after.manager.start(A1);
 		after.manager.advance(after.manager.getRunStatus()!.phaseSecondsLeft! + 0.01);
 		after.manager.stop();
@@ -149,6 +168,77 @@ describe('bestiary records (0007)', () => {
 		withBoss.manager.advance(1e6);
 		expect(entry(withBoss.manager, BOSS).unlocked).toBe(true);
 		expect(entry(withBoss.manager, ROAMING).unlocked).toBe(true);
+	});
+
+	it('a defeat before any kill leaves the tab and pickup closed', () => {
+		const { manager, paid } = harness({ stats: uniform(1) });
+		manager.start(A1);
+		manager.advance(1e6);
+		expect(paid.stops).toEqual(['death']);
+		expect(manager.getSessionTotals().kills).toBe(0);
+		expect(manager.isBestiaryUnlocked()).toBe(false);
+		expect(manager.getAvailableGearPickupCount()).toBe(0);
+		expect(manager.claimBestiaryGear(RAT)).toBeUndefined();
+	});
+
+	it('claims from the drops stream even while the story is blocked and tracks copies independently', () => {
+		const influencer = enemyKey('zone-1', 'enemy-2');
+		const rng = { next: vi.fn(() => 0.99) };
+		const { manager } = harness({
+			rng,
+			state: {
+				defeats: { [influencer]: 2, [BOSS]: 1 },
+				items: {
+					[`${influencer}/armor`]: { drops: 3, level: 2, itemExp: 42, futureProperty: true }
+				}
+			}
+		});
+		expect(entry(manager, influencer).storyAvailable).toBe(false);
+		expect(manager.getAvailableGearPickupCount()).toBe(1);
+		expect(manager.claimBestiaryGear(BOSS)).toBeUndefined();
+		expect(manager.claimBestiaryGear(influencer)).toMatchObject({
+			key: `${influencer}/armor`,
+			drops: 4,
+			level: 2
+		});
+		expect(rng.next).toHaveBeenCalledExactlyOnceWith('drops');
+		expect(manager.serialize().items[`${influencer}/armor`]).toMatchObject({
+			itemExp: 42,
+			futureProperty: true
+		});
+		expect(manager.getAvailableGearPickupCount()).toBe(0);
+	});
+
+	it('equips owned gear into compatible slots and snapshots it for the next run only', () => {
+		const cat = enemyKey('zone-1', 'enemy-3');
+		const key = `${cat}/hand`;
+		const { manager } = harness({
+			state: {
+				defeats: { [cat]: 10 },
+				items: { [key]: { drops: 1, level: 1, itemExp: 0 } }
+			}
+		});
+		manager.start(A1);
+		const before = manager.serialize().run!;
+		const unarmed = manager.getPlayerCombatant();
+		const damageBefore = entry(manager, cat).stats!.damageDealt;
+		expect(manager.equipGear('unknown', 'off-hand')).toBe(false);
+		expect(manager.equipGear(key, 'helm')).toBe(false);
+		expect(manager.equipGear(key, 'off-hand')).toBe(true);
+		expect(manager.getOwnedGear()[0].equippedSlot).toBe('off-hand');
+		expect(manager.equipGear(key, 'main-hand')).toBe(true);
+		expect(manager.serialize().loadout).toEqual({ 'main-hand': key });
+		const equipped = manager.getPlayerCombatant();
+		expect(equipped.attack).toBeGreaterThan(unarmed.attack);
+		expect(entry(manager, cat).stats!.damageDealt).toBeGreaterThan(damageBefore);
+		expect(manager.serialize().run).toEqual(before);
+		expect(harness({ state: manager.serialize() }).manager.serialize().run).toEqual(before);
+		manager.start(A1);
+		expect(manager.serialize().run?.player).toEqual(equipped);
+		expect(manager.unequipGear('main-hand')).toBe(true);
+		expect(manager.unequipGear('main-hand')).toBe(false);
+		expect(manager.getPlayerCombatant()).toEqual(unarmed);
+		expect(manager.serialize().run?.player).toEqual(equipped);
 	});
 
 	it('saves read state, for the unread badge', () => {

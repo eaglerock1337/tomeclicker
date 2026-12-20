@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import { formatCombatStat } from '#lib/utils/gear-display.ts';
 	import { formatValue, formatRate, EXACT_COUNT, statExpLabel } from '#lib/utils/format.ts';
 
 	interface Props {
@@ -9,6 +10,8 @@
 
 	// Bindable only because the legacy parent still passes `bind:game` (0011 §4).
 	let { game = $bindable() }: Props = $props();
+
+	const combatant = $derived(game.showGear() ? game.adventure.getPlayerCombatant() : null);
 
 	// Define all 4 physical stats with their effects (v0.1.5+ stat system)
 	// Magic stats (INT/WIS) will be unlocked later through meditation
@@ -110,26 +113,45 @@
 		{#if !game.isStatLocked('endurance')}
 			<div class="info-row highlight">
 				<span class="info-label">HP:</span>
-				<span class="info-value level">{game.stats.endurance * 5}</span>
+				<span class="info-value level">
+					{combatant ? formatCombatStat(combatant.maxHp) : game.stats.endurance * 5}
+				</span>
 			</div>
 		{/if}
 		{#if !game.isStatLocked('strength')}
 			<div class="info-row highlight">
 				<span class="info-label">attack:</span>
-				<span class="info-value level">{game.stats.strength}</span>
+				<span class="info-value level">
+					{combatant ? formatCombatStat(combatant.attack) : game.stats.strength}
+				</span>
 			</div>
 		{/if}
 		{#if !game.isStatLocked('willpower')}
 			<div class="info-row highlight">
 				<span class="info-label">defense:</span>
-				<span class="info-value level">{game.stats.willpower}</span>
+				<span class="info-value level">
+					{combatant ? formatCombatStat(combatant.defense) : game.stats.willpower}
+				</span>
 			</div>
 		{/if}
 		{#if !game.isStatLocked('agility')}
 			<div class="info-row highlight">
 				<span class="info-label">attack speed:</span>
-				<span class="info-value level">{game.stats.agility}</span>
+				<span class="info-value level">
+					{combatant ? formatCombatStat(combatant.speed) : game.stats.agility}
+				</span>
 			</div>
+		{/if}
+		{#if combatant}
+			<button
+				class="gear-link"
+				onclick={() => {
+					game.menu = 'gear';
+					game = game;
+				}}
+			>
+				view gear bonuses
+			</button>
 		{/if}
 		<div class="info-row">
 			<span class="info-label">current EXP:</span>
@@ -273,6 +295,20 @@
 </ViewLayout>
 
 <style>
+	.gear-link {
+		min-height: 2.75rem;
+		margin: 0.25rem 0;
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--text);
+		border-radius: 6px;
+		color: var(--text);
+		background: var(--bg);
+		font: inherit;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
 	/* Section Headers */
 	.section-header .count {
 		font-family: var(--font-data);
