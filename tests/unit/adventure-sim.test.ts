@@ -99,8 +99,8 @@ describe('adventure scenario (design 0014, 0006 §11)', () => {
 
 	it('counts an area’s spawn-weighted mean enemy speed, boss excluded', () => {
 		const area = simAreas(scenario)[0];
-		// weights 60/35/5 over λ 3.2, 4.3, 6.5 at 0.9 λ
-		expect(area.meanEnemySpeed).toBeCloseTo(0.9 * (0.6 * 3.2 + 0.35 * 4.3 + 0.05 * 6.5), 10);
+		// weights 60/35/5 over λ 3.68, 4.945, 7.475 at 0.9 λ
+		expect(area.meanEnemySpeed).toBeCloseTo(0.9 * (0.6 * 3.68 + 0.35 * 4.945 + 0.05 * 7.475), 10);
 	});
 
 	it('ends only area 5’s run with the zone boss', () => {

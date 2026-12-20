@@ -46,18 +46,18 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 
 	it('resolves λ blocks against the templates (draft §3)', () => {
 		const e1 = world.zones[0].enemies['enemy-1'];
-		// λ 3.2 regular: 14 λ HP, 0.75 λ attack, 0.8 λ defense, 0.9 λ speed
-		expect(e1.maxHp).toBeCloseTo(44.8, 10);
-		expect(e1.attack).toBeCloseTo(2.4, 10);
-		expect(e1.defense).toBeCloseTo(2.56, 10);
-		expect(e1.speed).toBeCloseTo(2.88, 10);
+		// λ 3.68 regular: 14 λ HP, 0.75 λ attack, 0.8 λ defense, 0.9 λ speed
+		expect(e1.maxHp).toBeCloseTo(51.52, 10);
+		expect(e1.attack).toBeCloseTo(2.76, 10);
+		expect(e1.defense).toBeCloseTo(2.944, 10);
+		expect(e1.speed).toBeCloseTo(3.312, 10);
 		expect(e1).not.toHaveProperty('lambda');
 		expect(e1).not.toHaveProperty('template');
 		// λ 38 boss: 28 λ HP = 1,064 and 0.85 λ attack = 32.3
 		expect(world.zones[1].boss.maxHp).toBeCloseTo(1064, 10);
 		expect(world.zones[1].boss.attack).toBeCloseTo(32.3, 10);
-		// The roaming boss uses the boss template too: λ 12 → 336 HP
-		expect(world.zones[0].roamingBoss.maxHp).toBeCloseTo(336, 10);
+		// The roaming boss uses the boss template too: λ 13.8 → 386.4 HP
+		expect(world.zones[0].roamingBoss.maxHp).toBeCloseTo(386.4, 10);
 	});
 
 	it('takes explicit stat blocks as they are', () => {

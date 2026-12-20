@@ -33,7 +33,9 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import type { StatBlock, ZonesConfig } from '#lib/config/zones.ts';
+import { ARMOR_SLOTS, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
+import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
+import { applyGear, gearBonuses, type GearBonuses } from '#lib/adventure/gear.ts';
 import {
 	combatantFromStats,
 	damage,
@@ -81,7 +83,7 @@ export interface SavedRun {
 	phaseMultiplier?: number;
 }
 
-/** One item the player has found (2.4, 0017): persisted, not yet written by any build. */
+/** One item the player has found (2.4, 0017). */
 export interface SavedItem {
 	/** Copies found: the item's mastery, which sets its level ceiling (0006 §5) */
 	drops: number;
@@ -99,7 +101,28 @@ export interface BestiaryRecordState {
 	[field: string]: unknown;
 }
 
-/** The adventure section of the save (format 2.5). */
+const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['main-hand', 'off-hand', ...ARMOR_SLOTS];
+
+export interface OwnedGear {
+	key: string;
+	item: GearItem;
+	level: number;
+	drops: number;
+	equippedSlot: EquipmentSlot | null;
+}
+
+function gearKey(item: GearItem): string {
+	return `${item.zone}/${item.id}`;
+}
+
+function fitsSlot(item: GearItem, slot: EquipmentSlot): boolean {
+	return (
+		item.slot === slot ||
+		(item.slot === 'either-hand' && (slot === 'main-hand' || slot === 'off-hand'))
+	);
+}
+
+/** The adventure section of the save. */
 export interface AdventureState {
 	/** Area key → won runs */
 	areaCompletions: Record<string, number>;
@@ -112,9 +135,9 @@ export interface AdventureState {
 	metEnemies: string[];
 	/** Runs that ended in a death, ever (2.4): the first-death journal entry, and Stats later */
 	deaths: number;
-	/** Item key → what the player has of it (2.4, 0017). Nothing writes it yet: gear comes next */
+	/** Item key → what the player has of it (2.4, 0017) */
 	items: Record<string, SavedItem>;
-	/** Slot → item key (2.4, 0017). Nothing writes it yet */
+	/** Slot → item key (2.4, 0017) */
 	loadout: Record<string, string>;
 	/** AP earned this journey, after the AP multipliers (2.5): the retreat's AP gate (0018) */
 	journeyAp: number;
@@ -126,6 +149,8 @@ export interface AdventureState {
 	defeats: Record<string, number>;
 	/** Enemy key → its unlocked bestiary record (2.5, 0007). Kept through retreats */
 	bestiary: Record<string, BestiaryRecordState>;
+	/** Enemy key → its guaranteed first-kill pickup has been claimed (2.7, 0017) */
+	gearPickupClaims: Record<string, boolean>;
 }
 
 export function emptyAdventureState(): AdventureState {
@@ -142,7 +167,8 @@ export function emptyAdventureState(): AdventureState {
 		apUnlocked: false,
 		apUpgrades: {},
 		defeats: {},
-		bestiary: {}
+		bestiary: {},
+		gearPickupClaims: {}
 	};
 }
 
@@ -287,6 +313,8 @@ export interface BestiaryEntry {
 	sheet: BestiarySheet | null;
 	/** Its story may be read: it has a kill and the story order is met (0021 §4) */
 	storyAvailable: boolean;
+	/** This enemy has an unclaimed first-kill gear pickup. */
+	gearPickupAvailable: boolean;
 	/**
 	 * For a discovered entry whose story is blocked: the number of the earliest
 	 * main-sequence enemy still unkilled ("defeat enemy #001 to continue"), never its name.
@@ -445,6 +473,9 @@ export interface RunLogFight {
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
+	private readonly gear = loadGear();
+	private readonly gearByKey = new Map(this.gear.items.map((item) => [gearKey(item), item]));
+	private readonly gearByEnemy = new Map<string, GearItem[]>();
 	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
 	private met = new Set<string>();
 	private active: ActiveRun | null = null;
@@ -493,6 +524,13 @@ export class AdventureManager {
 	) {
 		this.areas = worldAreas(world);
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		for (const item of this.gear.items) {
+			if (!world.zones.find((zone) => zone.id === item.zone)?.enemies[item.enemyId]) continue;
+			const key = enemyKey(item.zone, item.enemyId);
+			const pool = this.gearByEnemy.get(key) ?? [];
+			pool.push(item);
+			this.gearByEnemy.set(key, pool);
+		}
 		this.records = world.zones.flatMap((zone) =>
 			[
 				...Object.entries(zone.enemies).map(([id, e]) => ({
@@ -671,7 +709,7 @@ export class AdventureManager {
 		this.state.selectedArea = key;
 		this.unknownRun = null;
 		this.deathLog = [];
-		const player = combatantFromStats(this.deps.getStats(), this.adventure.combat);
+		const player = this.getPlayerCombatant();
 		const saved: SavedRun = {
 			area: key,
 			seed: Math.floor(this.deps.rng.next('spawns') * 2 ** 32),
@@ -950,7 +988,7 @@ export class AdventureManager {
 	getWinChance(key: string): number {
 		const area = this.byKey.get(key);
 		if (!area) return 0;
-		const player = combatantFromStats(this.deps.getStats(), this.adventure.combat);
+		const player = this.getPlayerCombatant();
 		const id = JSON.stringify(player);
 		const cached = this.winChances.get(key);
 		if (cached?.player === id) return cached.chance;
@@ -1548,6 +1586,103 @@ export class AdventureManager {
 	}
 
 	// -------------------------------------------------------------------------
+	// Gear (design 0017)
+	// -------------------------------------------------------------------------
+
+	private canClaimBestiaryGear(key: string): boolean {
+		return (
+			this.gearByEnemy.has(key) && this.getDefeats(key) > 0 && !this.state.gearPickupClaims[key]
+		);
+	}
+
+	getAvailableGearPickupCount(): number {
+		let count = 0;
+		for (const key of this.gearByEnemy.keys()) {
+			if (this.canClaimBestiaryGear(key)) count++;
+		}
+		return count;
+	}
+
+	claimBestiaryGear(enemy: string): OwnedGear | undefined {
+		if (!this.canClaimBestiaryGear(enemy)) return;
+		const pool = this.gearByEnemy.get(enemy)!;
+		const item = pool[Math.floor(this.deps.rng.next('drops') * pool.length)];
+		const key = gearKey(item);
+		const saved = this.state.items[key];
+		this.state.items[key] = {
+			...saved,
+			drops: (saved?.drops ?? 0) + 1,
+			level: Math.max(1, saved?.level ?? 0),
+			itemExp: saved?.itemExp ?? 0
+		};
+		this.state.gearPickupClaims[enemy] = true;
+		return this.ownedGear(key);
+	}
+
+	private ownedGear(key: string): OwnedGear | undefined {
+		const item = this.gearByKey.get(key);
+		const saved = this.state.items[key];
+		if (!item || !saved?.drops) return;
+		const equippedSlot = EQUIPMENT_SLOTS.find(
+			(slot) => this.state.loadout[slot] === key && fitsSlot(item, slot)
+		);
+		return {
+			key,
+			item,
+			drops: saved.drops,
+			level: Math.min(this.gear.maxLevel, Math.max(1, saved.level)),
+			equippedSlot: equippedSlot ?? null
+		};
+	}
+
+	getOwnedGear(): OwnedGear[] {
+		return this.gear.items.flatMap((item) => {
+			const owned = this.ownedGear(gearKey(item));
+			return owned ? [owned] : [];
+		});
+	}
+
+	equipGear(key: string, slot?: EquipmentSlot): boolean {
+		const owned = this.ownedGear(key);
+		if (!owned) return false;
+		const preferred =
+			owned.item.slot === 'either-hand'
+				? (owned.equippedSlot ??
+					(this.state.loadout['main-hand'] && !this.state.loadout['off-hand']
+						? 'off-hand'
+						: 'main-hand'))
+				: owned.item.slot;
+		const target = slot ?? preferred;
+		if (!fitsSlot(owned.item, target)) return false;
+		for (const other of EQUIPMENT_SLOTS) {
+			if (other !== target && this.state.loadout[other] === key) delete this.state.loadout[other];
+		}
+		this.state.loadout[target] = key;
+		return true;
+	}
+
+	unequipGear(slot: EquipmentSlot): boolean {
+		const key = this.state.loadout[slot];
+		if (!this.ownedGear(key) || !EQUIPMENT_SLOTS.includes(slot)) return false;
+		delete this.state.loadout[slot];
+		return true;
+	}
+
+	getGearBonuses(): GearBonuses {
+		return gearBonuses(
+			this.getOwnedGear().filter(({ equippedSlot }) => equippedSlot !== null),
+			this.gear
+		);
+	}
+
+	getPlayerCombatant(): Combatant {
+		return applyGear(
+			combatantFromStats(this.deps.getStats(), this.adventure.combat),
+			this.getGearBonuses()
+		);
+	}
+
+	// -------------------------------------------------------------------------
 	// Bestiary (design 0007, draft ap-upgrades-and-bestiary §6)
 	// -------------------------------------------------------------------------
 
@@ -1562,7 +1697,7 @@ export class AdventureManager {
 		const at = this.adventure.bestiaryIntel;
 		const constants = this.adventure.combat;
 		const story = this.storyOrder();
-		const player = combatantFromStats(this.deps.getStats(), constants);
+		const player = this.getPlayerCombatant();
 		return this.records.map((record, i) => {
 			const defeats = this.state.defeats[record.key] ?? 0;
 			const saved = this.state.bestiary[record.key];
@@ -1593,6 +1728,7 @@ export class AdventureManager {
 						: null,
 				sheet: intel >= 3 ? { ...record.rewards } : null,
 				storyAvailable: available,
+				gearPickupAvailable: this.canClaimBestiaryGear(record.key),
 				storyBlockedBy: intel > 0 && !available ? blockedBy : null,
 				unlocked,
 				read: saved?.read ?? false,
@@ -1632,9 +1768,12 @@ export class AdventureManager {
 		return out;
 	}
 
-	/** Whether the Bestiary tab is open: its first record has unlocked */
+	/** A first lifetime kill opens the tab; record bonuses still need a safe return. */
 	isBestiaryUnlocked(): boolean {
-		return Object.keys(this.state.bestiary).length > 0;
+		return (
+			Object.keys(this.state.bestiary).length > 0 ||
+			this.records.some(({ key }) => this.getDefeats(key) > 0)
+		);
 	}
 
 	/** Available stories not marked read, for the unread badge (0021 §4: blocked ones don't count) */
@@ -1707,7 +1846,8 @@ export class AdventureManager {
 			apUnlocked: this.state.apUnlocked,
 			apUpgrades: { ...this.state.apUpgrades },
 			defeats: { ...this.state.defeats },
-			bestiary: structuredClone(this.state.bestiary)
+			bestiary: structuredClone(this.state.bestiary),
+			gearPickupClaims: { ...this.state.gearPickupClaims }
 		};
 	}
 
@@ -1728,7 +1868,8 @@ export class AdventureManager {
 			apUnlocked: saved.apUnlocked,
 			apUpgrades: { ...saved.apUpgrades },
 			defeats: { ...saved.defeats },
-			bestiary: structuredClone(saved.bestiary)
+			bestiary: structuredClone(saved.bestiary),
+			gearPickupClaims: { ...saved.gearPickupClaims }
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;

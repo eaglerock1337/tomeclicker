@@ -57,7 +57,8 @@ class SaveManagerBuilder {
 			apUnlocked: false,
 			apUpgrades: {},
 			defeats: {},
-			bestiary: {}
+			bestiary: {},
+			gearPickupClaims: {}
 		},
 		seenUpgrades: []
 	};

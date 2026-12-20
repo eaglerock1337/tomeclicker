@@ -1,0 +1,11 @@
+# Gear sizing only (0017). Fixed combat stats and paired seeded runs.
+runs: 2000
+openingProfile: unlock
+zone1EnemyScale: 1
+partialLoadout:
+  - { id: enemy-1/hand, level: 5 }
+  - { id: enemy-1/armor, level: 5 }
+  - { id: enemy-2/hand, level: 5 }
+  - { id: enemy-2/armor, level: 5 }
+  - { id: enemy-3/armor, level: 5 }
+  - { id: enemy-4/armor, level: 5 }

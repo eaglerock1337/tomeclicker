@@ -1,0 +1,28 @@
+# New York equipment and provisional balance for 0017. The balance sim and
+# first-kill pickups share these definitions. Sources and placeholder names
+# come from zones.yaml. Enemy 4's off-hand weapon replaces the listed shield.
+zone: zone-1
+maxLevel: 100
+growthPerLevel: 0.1
+armorSetPercentPerStat: 0.01
+
+items:
+  enemy-1:
+    hand: { slot: main-hand, base: { attack: 1 }, special: { percent: { speed: 0.01 } } }
+    armor: { base: { maxHp: 5 }, special: { percent: { defense: 0.01 } } }
+  enemy-2:
+    hand: { slot: off-hand, base: { defense: 1 }, special: { percent: { maxHp: 0.01 } } }
+    armor: { base: { attack: 0.6 }, special: { percent: { speed: 0.01 } } }
+  enemy-3:
+    hand: { slot: either-hand, base: { attack: 0.8 }, special: { percent: { maxHp: 0.01 } } }
+    armor: { base: { maxHp: 6 }, special: { percent: { defense: 0.01 } } }
+  enemy-4:
+    hand:
+      name: subway off-hand weapon
+      slot: off-hand
+      base: { attack: 0.7 }
+      special: { percent: { defense: 0.01 } }
+    armor: { base: { defense: 0.7 }, special: { percent: { speed: 0.01 } } }
+  enemy-5:
+    hand: { slot: main-hand, base: { speed: 1 }, special: { percent: { attack: 0.01 } } }
+    armor: { base: { speed: 1 }, special: { percent: { maxHp: 0.01 } } }

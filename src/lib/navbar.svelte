@@ -12,6 +12,7 @@
 		Compass,
 		Sparkles,
 		PawPrint,
+		Shield,
 		House,
 		CircleQuestionMark,
 		NotebookTabs,
@@ -65,6 +66,8 @@
 	const unreadBestiary = $derived(
 		game.showBestiary() ? game.adventure.getUnreadBestiaryCount() : 0
 	);
+
+	const gearPickups = $derived(game.adventure.getAvailableGearPickupCount());
 
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
@@ -178,7 +181,8 @@
 					: nextGoal === 'adventure' && currentMenu !== 'adventure'
 						? 'accent'
 						: undefined,
-		bestiary: unreadBestiary > 0 || newBestiaryPage ? 'blue' : undefined,
+		bestiary:
+			gearPickups > 0 ? 'green' : unreadBestiary > 0 || newBestiaryPage ? 'blue' : undefined,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
@@ -235,6 +239,7 @@
 		'meditation',
 		'adventure',
 		'bestiary',
+		'gear',
 		'retreat',
 		'journal',
 		'notes',
@@ -370,6 +375,7 @@
 						class:current={game.menu === 'bestiary'}
 						aria-current={game.menu === 'bestiary' ? 'page' : undefined}
 						aria-label="bestiary"
+						aria-describedby={gearPickups > 0 ? 'nav-bestiary-pickups' : undefined}
 						class:new-page={newBestiaryPage}
 						class:cue-ring={newBestiaryPage}
 						class:pulse={newBestiaryPage}
@@ -377,10 +383,27 @@
 					>
 						<p>
 							<PawPrint size={24} />
+							{#if gearPickups > 0}
+								<span id="nav-bestiary-pickups" class="gear-pickup-badge" aria-hidden="true">
+									gear available
+								</span>
+							{/if}
 							{#if unreadBestiary > 0}
 								<span class="notification-badge journal-badge">{unreadBestiary}</span>
 							{/if}
 						</p>
+					</button>
+				{/if}
+
+				{#if game.showGear()}
+					<button
+						use:navButton={'gear'}
+						class:current={game.menu === 'gear'}
+						aria-current={game.menu === 'gear' ? 'page' : undefined}
+						aria-label="gear"
+						onclick={() => goTo('gear')}
+					>
+						<p><Shield size={24} /></p>
 					</button>
 				{/if}
 
@@ -488,6 +511,18 @@
 </div>
 
 <style>
+	.gear-pickup-badge {
+		position: absolute;
+		bottom: -0.15rem;
+		left: -0.15rem;
+		width: 0.55rem;
+		height: 0.55rem;
+		overflow: hidden;
+		text-indent: -999px;
+		border-radius: 50%;
+		background: var(--green);
+	}
+
 	.navbar {
 		display: flex;
 		flex-direction: column;

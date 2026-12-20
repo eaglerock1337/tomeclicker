@@ -44,6 +44,7 @@ import {
 } from './managers/adventure-manager';
 import { loadAdventure } from './config/config-loader';
 import { loadZones } from './config/zones';
+import type { EquipmentSlot } from './config/gear';
 import {
 	StoryManager,
 	type StoryEntry,
@@ -431,7 +432,7 @@ export class Game {
 		return this.adventureManager.isApUnlocked();
 	}
 
-	/** Whether the Bestiary tab shows: its first record has unlocked (0007) */
+	/** Whether the Bestiary tab shows: the first lifetime kill opens it (0017). */
 	showBestiary(): boolean {
 		return this.adventureManager.isBestiaryUnlocked();
 	}
@@ -470,6 +471,28 @@ export class Game {
 	/** Marks a bestiary record read (the unread badge) */
 	markBestiaryRead(key: string): void {
 		this.adventureManager.markBestiaryRead(key);
+	}
+
+	showGear(): boolean {
+		return this.adventureManager.getOwnedGear().length > 0;
+	}
+
+	claimBestiaryGear(enemy: string) {
+		const reward = this.adventureManager.claimBestiaryGear(enemy);
+		if (reward) this.saveToLocalStorage();
+		return reward;
+	}
+
+	equipGear(item: string, slot?: EquipmentSlot): boolean {
+		const equipped = this.adventureManager.equipGear(item, slot);
+		if (equipped) this.saveToLocalStorage();
+		return equipped;
+	}
+
+	unequipGear(slot: EquipmentSlot): boolean {
+		const unequipped = this.adventureManager.unequipGear(slot);
+		if (unequipped) this.saveToLocalStorage();
+		return unequipped;
 	}
 
 	/**
@@ -1847,6 +1870,7 @@ export class Game {
 			apUpgrades,
 			defeats,
 			bestiary,
+			gearPickupClaims,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -1865,7 +1889,8 @@ export class Game {
 			apUnlocked,
 			apUpgrades,
 			defeats,
-			bestiary
+			bestiary,
+			gearPickupClaims
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as

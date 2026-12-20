@@ -1,0 +1,257 @@
+{
+	"saveVersion": "2.7",
+	"appVersion": "",
+	"timestamp": 1800009000000,
+	"gameState": {
+		"name": "Gear tester",
+		"exp": 10000000000,
+		"lifetimeExp": 10000000000,
+		"journeyExp": 10000000000,
+		"level": 5,
+		"upgrades": {},
+		"stats": {
+			"strength": 20,
+			"agility": 20,
+			"willpower": 20,
+			"endurance": 20,
+			"intelligence": 0,
+			"wisdom": 0,
+			"strengthExp": 0,
+			"agilityExp": 0,
+			"willpowerExp": 0,
+			"enduranceExp": 0,
+			"intelligenceExp": 0,
+			"wisdomExp": 0
+		},
+		"studyingActions": {
+			"study-research": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			},
+			"study-athletics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			},
+			"study-kinetics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			},
+			"study-selfdefense": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			},
+			"study-fitness": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			}
+		},
+		"meditationActions": {
+			"disassociate": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800009000000
+			}
+		},
+		"adventureModeUnlocked": true,
+		"adventureUnlockAttempted": true,
+		"meditationUnlocked": false,
+		"nameChangeUnlocked": true,
+		"nameChanged": true,
+		"story": {
+			"entryStates": [
+				{
+					"id": "ch1-awakening",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-discipline",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-level2",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-level3",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-first-stat",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-breakthrough",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-settled-mind",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-level4",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-stats-unlocked",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch1-name-set",
+					"unlocked": true,
+					"acknowledged": true,
+					"timestamp": 1800009000000
+				},
+				{
+					"id": "ch2-first-death",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-max-level",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-second-wind",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-journal-bestiary",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-journal-ap-bestiary",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "act2-interlude",
+					"unlocked": false,
+					"acknowledged": false
+				}
+			]
+		},
+		"playTimeMs": 0,
+		"seenNotes": [],
+		"adventure": {
+			"areaCompletions": {},
+			"selectedArea": "zone-1/area-1",
+			"run": null,
+			"ap": 0,
+			"metEnemies": [
+				"zone-1/enemy-1",
+				"zone-1/enemy-2",
+				"zone-1/enemy-3",
+				"zone-1/enemy-4",
+				"zone-1/enemy-5"
+			],
+			"deaths": 0,
+			"items": {
+				"zone-1/enemy-1/hand": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-1/armor": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-2/hand": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-2/armor": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-3/hand": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-3/armor": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-4/hand": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-4/armor": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-5/hand": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				},
+				"zone-1/enemy-5/armor": {
+					"level": 1,
+					"drops": 1,
+					"itemExp": 0
+				}
+			},
+			"loadout": {
+				"main-hand": "zone-1/enemy-1/hand",
+				"helm": "zone-1/enemy-1/armor",
+				"off-hand": "zone-1/enemy-2/hand",
+				"gauntlets": "zone-1/enemy-2/armor",
+				"breastplate": "zone-1/enemy-3/armor",
+				"legs": "zone-1/enemy-4/armor",
+				"boots": "zone-1/enemy-5/armor"
+			},
+			"journeyAp": 0,
+			"apUnlocked": false,
+			"apUpgrades": {},
+			"defeats": {
+				"zone-1/enemy-1": 1,
+				"zone-1/enemy-2": 1,
+				"zone-1/enemy-3": 1,
+				"zone-1/enemy-4": 1,
+				"zone-1/enemy-5": 1
+			},
+			"bestiary": {},
+			"gearPickupClaims": {
+				"zone-1/enemy-1": true,
+				"zone-1/enemy-2": true,
+				"zone-1/enemy-3": true,
+				"zone-1/enemy-4": true,
+				"zone-1/enemy-5": true
+			}
+		},
+		"seenUpgrades": []
+	},
+	"migrations": []
+}

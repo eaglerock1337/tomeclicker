@@ -131,7 +131,13 @@ simulator. The `persona` label ran Balance sim successfully. It works
 independently of `preview`. Reproduce the [paired comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
 with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
 
-**Next — Gear sizing and difficulty.** Follow the [roadmap](ROADMAP.md) and
+**Gear in progress** on `feat/gear-sizing`, based on docs PR #110. The first
+slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
+`npm run sim -- gear` for the fixed-stat comparison. Next, model acquisition,
+ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
+remains separate. The preview uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
+
+**Playtest.** Follow the [roadmap](ROADMAP.md) and
 [Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
 unchanged pending a harder playtest. During playtests check the header, logs and
 Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.

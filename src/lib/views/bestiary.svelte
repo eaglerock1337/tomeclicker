@@ -2,9 +2,10 @@
 	import { untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
-	import type { BestiaryEntry } from '#lib/managers/adventure-manager.ts';
+	import type { BestiaryEntry, OwnedGear } from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
+	import GearReceipt from '#lib/components/GearReceipt.svelte';
 	import { loadAdventure } from '#lib/config/config-loader.ts';
 	import { formatFine } from '#lib/utils/format.ts';
 	import {
@@ -76,10 +77,22 @@
 		return e.intel === 1 ? intelAt.stats : e.intel === 2 ? intelAt.sheet : null;
 	}
 
+	let reward = $state.raw<OwnedGear>();
+
+	function pickUp(key: string) {
+		const item = game.claimBestiaryGear(key);
+		if (item) {
+			reward = item;
+			storyKey = null;
+			game = game;
+		}
+	}
+
 	function go(to: number) {
 		const next = entries[to];
 		if (!next) return;
 		selectedKey = next.key;
+		reward = undefined;
 		storyKey = null; // The story belongs to the card it was opened from
 	}
 
@@ -171,7 +184,9 @@
 						onchange={(e) => go(entries.findIndex((x) => x.key === e.currentTarget.value))}
 					>
 						{#each entries as e (e.key)}
-							<option value={e.key}>{entryNumber(e.number)} {e.name}</option>
+							<option value={e.key}>
+								{`${entryNumber(e.number)} ${e.name}${e.gearPickupAvailable ? ' · gear available' : ''}`}
+							</option>
 						{/each}
 					</select>
 					<button
@@ -240,19 +255,28 @@
 						{/if}
 					</div>
 
-					{#if !wide}
-						{#if entry.story !== null}
-							<button class="story-btn" onclick={toggleStory}>
-								{storyKey === entry.key ? 'close story' : 'read its story'}
-								{#if canMark(entry)}<span class="unread" role="img" aria-label="unread"></span>{/if}
-							</button>
-						{:else}
-							{@render lockedStory(entry)}
+					<div class="entry-actions">
+						{#if entry.gearPickupAvailable}
+							<button class="pickup-btn" onclick={() => pickUp(entry.key)}> pick up gear </button>
 						{/if}
-					{:else if canMark(entry)}
-						<p class="unread-line">
-							<span class="unread" role="img" aria-label="unread"></span> story unread
-						</p>
+						{#if !wide}
+							{#if entry.story !== null}
+								<button class="story-btn" onclick={toggleStory}>
+									{storyKey === entry.key ? 'close story' : 'read its story'}
+									{#if canMark(entry)}<span class="unread" role="img" aria-label="unread"
+										></span>{/if}
+								</button>
+							{:else}
+								{@render lockedStory(entry)}
+							{/if}
+						{:else if canMark(entry)}
+							<p class="unread-line">
+								<span class="unread" role="img" aria-label="unread"></span> story unread
+							</p>
+						{/if}
+					</div>
+					{#if reward}
+						<GearReceipt bind:game {reward} onclose={() => (reward = undefined)} />
 					{/if}
 				</article>
 			{:else}
@@ -368,12 +392,20 @@
 		background-color: var(--text);
 	}
 
+	.entry-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.5rem;
+		align-items: center;
+	}
+
 	.story-btn.locked {
 		opacity: 0.5;
 		cursor: not-allowed;
 	}
 
-	.story-btn {
+	.story-btn,
+	.pickup-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -388,6 +420,10 @@
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	.pickup-btn {
+		border-color: var(--green);
 	}
 
 	/* Blue = something new to read (0003); the dot is a shape too, not colour alone */
