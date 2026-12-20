@@ -70,5 +70,6 @@ The level 5 mystery tab reveals the stat checklist after five wins and
 ## Later
 
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
+- **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, achievements, offline progress outside Adventure and the Act IV dream reset.
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.

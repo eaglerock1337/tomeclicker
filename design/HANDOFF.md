@@ -139,24 +139,27 @@ remains separate. The release uses 15% stronger zone 1 enemies. See [test saves]
 
 **Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
 Codex's trial doc merged to main (`3ebb236`); its trial scripts stayed
-outside Git. On 2026-12-20 the operator answered the design in 0023's
-"Operator answers" section (branch `claude/peaceful-dijkstra-6jh8w7`, docs
-only): build first and balance once, cadence-window offhand extra hits,
-parry absorbing 25–50%, shield deflect/block bands, per-enemy traits,
-steeper per-zone enemy curves, and an optional saved-run rules field (no
-version bump). Next, in order:
+outside Git. On 2026-12-20 the operator settled the design in 0023's
+"Operator answers" and three ideate rounds (branch
+`claude/peaceful-dijkstra-6jh8w7`, docs only): build first and balance
+once; weapon kinds set range (±7/14/28%) and speed, heavy pairs with a
+shield and light with an offhand weapon; surplus-action follow-up hits
+(Agility chance, Strength damage); parry 20% for 35%; shield 10% deflect,
+else 50% block 25%; enemy traits and range follow their drop; an optional
+saved-run rules field (no version bump); a reach tag for later distance
+play. Next, as a native PR stack merged together at the end (one release):
 
-1. gamey-boi sizes the starting numbers (shield defense vs bands, offhand
-   extra-hit share and windows per round) against the two roles: weapon
-   wins time per clear, shield wins survival at zone boundaries.
+1. gamey-boi sizes the open numbers (kind speed and damage premium,
+   follow-up base, slope and cap; checks shield and weapon roles) and
+   proposes the YAML shape. In flight as of this commit.
 2. buildy-boi slices, each effect a YAML knob that turns off at 0, legacy
-   rules bit-identical: damage range; offhand hit, parry and shield bands;
-   per-enemy traits; slot resolution, saved-run rules field and estimate
-   cache key, with an old mid-run save test.
-3. fronty-boi: range line in the fight pane, blocked/parried suffix in the
-   log, checked at 375px.
-4. One balance pass with the knob-at-0 comparison committed; enemy curve
-   changes as their own commit. Then item EXP, drops and chests.
+   rules bit-identical: damage range; offhand and shield rolls; kinds,
+   gear ratio fix, slot resolution, saved-run field and estimate cache key.
+3. fronty-boi: range line in the fight pane, follow-up rows and defense
+   suffixes in the log, checked at 375px.
+4. Balance pass on the sim with the knob-at-0 comparison committed, enemy
+   curves as their own commit; then a Pages preview. Then item EXP, drops
+   and chests.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The
