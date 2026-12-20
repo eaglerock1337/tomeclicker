@@ -4,6 +4,7 @@ import {
 	actionsThisRound,
 	combatantFromStats,
 	damage,
+	damageRange,
 	expectedRun,
 	resolveFight,
 	resolveRun,
@@ -37,7 +38,7 @@ describe('adventure config (0006 §9a)', () => {
 					defensePerWillpower: 1,
 					hpPerEndurance: 5
 				},
-				damage: { defenseFactor: 0.5, minDamageShare: 0.1 },
+				damage: { defenseFactor: 0.5, minDamageShare: 0.1, range: 0 },
 				speed: { secondActionFullAt: 1, thirdActionFullAt: 2 },
 				roundCap: 50
 			},
@@ -82,6 +83,11 @@ describe('adventure config (0006 §9a)', () => {
 		const floor = structuredClone(adventure);
 		floor.combat.damage.minDamageShare = 1.5;
 		expect(() => loadAdventureFromData(floor)).toThrow(/minDamageShare/);
+		for (const range of [-0.01, 1, 1.5]) {
+			const wide = structuredClone(adventure);
+			wide.combat.damage.range = range;
+			expect(() => loadAdventureFromData(wide)).toThrow(/range/);
+		}
 		const phases = structuredClone(adventure);
 		phases.time.phaseSpeed.maxSpeedRatio = 0.5;
 		expect(() => loadAdventureFromData(phases)).toThrow(/maxSpeedRatio/);
@@ -394,5 +400,192 @@ describe('expectedRun (seeded Monte Carlo)', () => {
 			meanHpLeftOnWin: 0
 		});
 		expect(() => expectedRun(weak, lineup(enemy), 1, adventure, 0)).toThrow(RangeError);
+	});
+});
+
+// 0023 slice 1: the per-hit damage roll
+describe('damage range (0023)', () => {
+	const fighter: Combatant = { maxHp: 240, attack: 9, defense: 3, speed: 12 };
+	const rat: Combatant = { maxHp: 40, attack: 7, defense: 3, speed: 9 };
+	const withRange = (range: number) => {
+		const c = structuredClone(combat);
+		c.damage.range = range;
+		return c;
+	};
+	const adventureWith = (range: number) => ({ ...adventure, combat: withRange(range) });
+
+	it('is off by default', () => {
+		expect(combat.damage.range).toBe(0);
+	});
+
+	it('keeps legacy results at range 0 (golden values from before the roll existed)', () => {
+		const fight = resolveFight(fighter, rat, createSeededRng(7), combat);
+		expect(fight.winner).toBe('player');
+		expect(fight.rounds).toBe(4);
+		expect(fight.playerHp).toBe(223.5);
+		expect(fight.enemyHp).toBe(0);
+		expect(fight.log).toHaveLength(9);
+		expect(fight.log.reduce((sum, hit) => sum + hit.damage, 0)).toBe(61.5);
+
+		const run = resolveRun(fighter, lineup(rat), createSeededRng(7), adventure, { log: false });
+		expect(run).toMatchObject({ won: false, fightsWon: 10, rounds: 54, hpLeft: 0 });
+
+		expect(expectedRun(fighter, lineup(rat), 3, adventure, 200)).toEqual({
+			runs: 200,
+			winRate: 0.025,
+			meanFightsWon: 10.5,
+			meanRounds: 51.89,
+			meanHpLeftOnWin: 4.6
+		});
+	});
+
+	it('draws no damage rolls at range 0', () => {
+		const streams = new Set<string>();
+		const rng: Rng = {
+			next: (stream) => {
+				streams.add(stream);
+				return 0.5;
+			}
+		};
+		resolveFight(fighter, rat, rng, combat);
+		expect(streams).toEqual(new Set(['combat']));
+	});
+
+	it('keeps every hit within ±range of the usual damage, boundaries included', () => {
+		const range = 0.14;
+		const even = { speed: 10 };
+		const p = { ...fighter, ...even, maxHp: 1e6 };
+		const e = { ...rat, ...even, maxHp: 1e6 };
+		const playerBase = damage(p.attack, e.defense, combat);
+		const enemyBase = damage(e.attack, p.defense, combat);
+		const at = (u: number): Rng => ({ next: (s) => (s === 'combat' ? 0.9 : u) });
+		for (const [u, factor] of [
+			[0, 1 - range],
+			[1 - 1e-12, 1 + range],
+			[0.5, 1]
+		] as const) {
+			const fight = resolveFight(p, e, at(u), withRange(range));
+			expect(fight.log.length).toBeGreaterThan(0);
+			for (const hit of fight.log) {
+				const base = hit.actor === 'player' ? playerBase : enemyBase;
+				expect(hit.damage).toBeCloseTo(base * factor, 6);
+			}
+		}
+		for (const seed of [1, 2, 3]) {
+			const fight = resolveFight(p, e, createSeededRng(seed), withRange(range));
+			for (const hit of fight.log) {
+				const base = hit.actor === 'player' ? playerBase : enemyBase;
+				expect(hit.damage).toBeGreaterThanOrEqual(base * (1 - range) - 1e-9);
+				expect(hit.damage).toBeLessThanOrEqual(base * (1 + range) + 1e-9);
+			}
+		}
+	});
+
+	it('applies the range after the minimum-damage floor', () => {
+		const tank = { ...rat, defense: 1000, maxHp: 1e6 };
+		const floor = damage(fighter.attack, tank.defense, combat);
+		const lo = resolveFight(fighter, tank, { next: () => 0 }, withRange(0.28));
+		expect(lo.log[0].damage).toBeCloseTo(floor * 0.72, 9);
+	});
+
+	it('replays the same seed to the same log', () => {
+		const a = resolveFight(fighter, rat, createSeededRng(11), withRange(0.14));
+		const b = resolveFight(fighter, rat, createSeededRng(11), withRange(0.14));
+		expect(a).toEqual(b);
+		const c = resolveFight(fighter, rat, createSeededRng(12), withRange(0.14));
+		expect(c.log).not.toEqual(a.log);
+	});
+
+	it('leaves the combat stream sequence unchanged when the range is on', () => {
+		const record = (range: number) => {
+			const inner = createSeededRng(5);
+			const draws: Record<string, number[]> = {};
+			const rng: Rng = {
+				next: (stream) => {
+					const x = inner.next(stream);
+					(draws[stream] ??= []).push(x);
+					return x;
+				}
+			};
+			const fight = resolveFight(
+				{ ...fighter, maxHp: 1e6 },
+				{ ...rat, maxHp: 1e6 },
+				rng,
+				withRange(range)
+			);
+			return { draws, fight };
+		};
+		const off = record(0);
+		const on = record(0.28);
+		expect(on.draws['damage-player']?.length).toBeGreaterThan(0);
+		expect(on.draws['damage-enemy']?.length).toBeGreaterThan(0);
+		// Same fight length (round cap), so the combat draws are identical
+		expect(on.draws.combat).toEqual(off.draws.combat);
+		expect(on.fight.rounds).toBe(off.fight.rounds);
+	});
+
+	it('gives resolveRun and expectedRun the same roll as resolveFight', () => {
+		const adv = adventureWith(0.14);
+		const a = expectedRun(fighter, lineup(rat), 3, adv, 100);
+		const b = expectedRun(fighter, lineup(rat), 3, adv, 100);
+		expect(a).toEqual(b);
+		const run = resolveRun(fighter, lineup(rat), createSeededRng(7), adv);
+		const hits = run.fights.flatMap((f) => f.log);
+		expect(new Set(hits.map((h) => h.damage)).size).toBeGreaterThan(2);
+	});
+
+	it('lets a combatant override beat the config, per side', () => {
+		const wide = withRange(0.28);
+		const fixed = resolveFight(
+			{ ...fighter, damageRange: 0 },
+			{ ...rat, damageRange: 0 },
+			createSeededRng(2),
+			wide
+		);
+		expect(new Set(fixed.log.filter((h) => h.actor === 'player').map((h) => h.damage)).size).toBe(
+			1
+		);
+		expect(new Set(fixed.log.filter((h) => h.actor === 'enemy').map((h) => h.damage)).size).toBe(1);
+
+		// Config off, only the player rolls
+		const mixed = resolveFight(
+			{ ...fighter, maxHp: 1e6, damageRange: 0.14 },
+			{ ...rat, maxHp: 1e6 },
+			createSeededRng(2),
+			combat
+		);
+		const playerHits = mixed.log.filter((h) => h.actor === 'player').map((h) => h.damage);
+		const enemyHits = mixed.log.filter((h) => h.actor === 'enemy').map((h) => h.damage);
+		expect(new Set(playerHits).size).toBeGreaterThan(1);
+		expect(new Set(enemyHits).size).toBe(1);
+	});
+
+	it('averages the usual damage over many hits', () => {
+		const p: Combatant = { maxHp: 1e9, attack: 10, defense: 0, speed: 10 };
+		const e: Combatant = { maxHp: 1e9, attack: 10, defense: 0, speed: 10 };
+		const base = damage(10, 0, combat);
+		let total = 0;
+		let count = 0;
+		for (let seed = 0; seed < 400; seed++) {
+			for (const hit of resolveFight(p, e, createSeededRng(seed), withRange(0.28)).log) {
+				total += hit.damage;
+				count++;
+			}
+		}
+		expect(count).toBeGreaterThan(20000);
+		expect(total / count).toBeCloseTo(base, 1);
+	});
+
+	it('reports the readout bounds for attacker against defender', () => {
+		expect(damageRange(fighter, rat, combat)).toEqual({ min: 7.5, max: 7.5 });
+		const bounds = damageRange({ ...fighter, damageRange: 0.5 }, rat, combat);
+		expect(bounds.min).toBeCloseTo(3.75, 12);
+		expect(bounds.max).toBeCloseTo(11.25, 12);
+		const floored = damageRange(
+			{ ...fighter, damageRange: 0.1 },
+			{ ...rat, defense: 1000 },
+			combat
+		);
+		expect(floored.max).toBeCloseTo(0.9 * 1.1, 12);
 	});
 });

@@ -25,6 +25,12 @@ export interface Combatant {
 	attack: number;
 	defense: number;
 	speed: number;
+	/**
+	 * Half-width of this fighter's per-hit damage roll (0023), overriding the
+	 * config's. Unset today and never saved: the saved-run schema must carry it
+	 * before anything sets it.
+	 */
+	damageRange?: number;
 }
 
 /** The four physical stats that feed combat (0006 §1). */
@@ -118,6 +124,46 @@ export function combatantFromStats(stats: PhysicalStats, constants: CombatConsta
 export function damage(attack: number, defense: number, constants: CombatConstants): number {
 	const d = constants.damage;
 	return Math.max(d.minDamageShare * attack, attack - defense * d.defenseFactor);
+}
+
+/** Half-width of the attacker's damage roll: its own override, else the config's. */
+export function effectiveDamageRange(attacker: Combatant, constants: CombatConstants): number {
+	return attacker.damageRange ?? constants.damage.range;
+}
+
+/** Lowest and highest damage of a hit that deals `base` with the given range. */
+export function damageBounds(base: number, range: number): { min: number; max: number } {
+	return { min: base * (1 - range), max: base * (1 + range) };
+}
+
+/**
+ * The damage range readout: lowest and highest hit of attacker against
+ * defender, after defense and the minimum-damage floor (0023).
+ */
+export function damageRange(
+	attacker: Combatant,
+	defender: Combatant,
+	constants: CombatConstants
+): { min: number; max: number } {
+	return damageBounds(
+		damage(attacker.attack, defender.defense, constants),
+		effectiveDamageRange(attacker, constants)
+	);
+}
+
+/**
+ * One hit's damage: the usual damage times 1 + range × (2u − 1), uniform in
+ * ±range. Range 0 draws nothing, so legacy fights keep their exact streams.
+ * Each side rolls on its own stream, apart from the action rolls.
+ */
+export function rollDamage(
+	base: number,
+	range: number,
+	rng: Rng,
+	stream: 'damage-player' | 'damage-enemy'
+): number {
+	if (range === 0) return base;
+	return base * (1 + range * (2 * rng.next(stream) - 1));
 }
 
 function clamp01(x: number): number {
@@ -215,7 +261,12 @@ export function resolveFight(
 			for (const actor of order) {
 				if (i >= actions[actor]) continue;
 				const target: Side = actor === 'player' ? 'enemy' : 'player';
-				const dealt = damage(stats[actor].attack, stats[target].defense, constants);
+				const dealt = rollDamage(
+					damage(stats[actor].attack, stats[target].defense, constants),
+					effectiveDamageRange(actor === 'player' ? player : enemy, constants),
+					rng,
+					actor === 'player' ? 'damage-player' : 'damage-enemy'
+				);
 				hp[target] = Math.max(0, hp[target] - dealt);
 				if (keepLog) log.push({ round, actor, damage: dealt, targetHp: hp[target] });
 				if (hp[target] === 0) {
