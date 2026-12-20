@@ -8,7 +8,7 @@
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
-	import { formatValue, formatPercent } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
@@ -79,6 +79,13 @@
 		collapsedZones = toggleCollapsed(collapsedZones, id);
 	}
 
+	function winChanceLabel(percent: number) {
+		if (percent < 25) return 'very unlikely';
+		if (percent < 50) return 'risky';
+		if (percent < 75) return 'fair';
+		return 'good';
+	}
+
 	// What opens the next area, phrased without naming it (0006 §14)
 	function nextHint(zone: (typeof zones)[number], area: { key: string; areaIndex: number }) {
 		const next = zone.areas[area.areaIndex + 1];
@@ -86,7 +93,7 @@
 			if (game.adventure.isUnlocked(next.key)) return null;
 			const need = game.adventure.getUnlockRequirement(next.key);
 			if (!need) return null;
-			return `win ${need.wins} runs here to find the next area (${game.adventure.getCompletions(area.key)} / ${need.wins}).`;
+			return `win ${need.wins} runs here to unlock the next area (${game.adventure.getCompletions(area.key)} / ${need.wins}).`;
 		}
 		const nextZone = zones[zone.areas[0].zoneIndex + 1];
 		if (nextZone && !game.adventure.isZoneOpen(nextZone.id)) {
@@ -279,6 +286,9 @@
 								{#each game.adventure.getOpenAreas(zone.id) as area (area.key)}
 									{@const isRunning = status?.area.key === area.key}
 									{@const hint = nextHint(zone, area)}
+									{@const winChance = Math.round(game.adventure.getWinChance(area.key) * 100)}
+									{@const odds = winChanceLabel(winChance)}
+									{@const chanceId = `win-chance-${area.key}`}
 									<div class="area-card" class:running={isRunning}>
 										<h3 class="area-name">
 											{area.name}
@@ -292,19 +302,25 @@
 											wins {game.adventure.getCompletions(area.key)} · cost {formatValue(
 												game.adventure.getEntryCost(area.key),
 												{ narrow: narrowScreen.value }
-											)} EXP · win chance {formatPercent(game.adventure.getWinChance(area.key))} · ~{formatValue(
-												game.adventure.getExpectedRunAp(area.key),
-												{ narrow: narrowScreen.value }
-											)} AP a run
+											)} EXP · ~{formatValue(game.adventure.getExpectedRunAp(area.key), {
+												narrow: narrowScreen.value
+											})} AP a run
 										</p>
 										{#if hint}<p class="hint">{hint}</p>{/if}
-										<button
-											class="start-button"
-											disabled={!!status || !game.canStartAdventure(area.key)}
-											onclick={() => start(area.key)}
-										>
-											{isRunning ? 'running' : 'start'}
-										</button>
+										<div class="area-actions">
+											<p id={chanceId} class="win-chance" data-odds={odds}>
+												win chance <strong>{winChance}%</strong>
+												<span>{odds}</span>
+											</p>
+											<button
+												class="start-button"
+												aria-describedby={chanceId}
+												disabled={!!status || !game.canStartAdventure(area.key)}
+												onclick={() => start(area.key)}
+											>
+												{isRunning ? 'running' : 'start'}
+											</button>
+										</div>
 									</div>
 								{/each}
 							</div>
@@ -611,12 +627,53 @@
 		line-height: 1.5;
 	}
 
-	.area-stats {
+	.area-stats,
+	.hint {
 		margin: 0;
 		font-size: 0.8rem;
 	}
 
-	/* Two bars side by side: yours, then the enemy's */
+	.hint {
+		opacity: 0.8;
+	}
+
+	.area-actions {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(5rem, 1fr);
+		gap: 0.75rem;
+	}
+
+	.win-chance {
+		--odds-color: var(--green);
+		margin: 0;
+		padding: 0.25rem 0 0.25rem 0.5rem;
+		border-inline-start: 0.25rem solid var(--odds-color);
+		font: 0.95rem var(--font-data);
+	}
+
+	.win-chance[data-odds='very unlikely'] {
+		--odds-color: var(--win-chance-low);
+	}
+
+	/* The existing error cue is orange across the theme palettes. */
+	.win-chance[data-odds='risky'] {
+		--odds-color: var(--red);
+	}
+
+	.win-chance[data-odds='fair'] {
+		--odds-color: var(--yellow);
+	}
+
+	.win-chance strong {
+		color: var(--odds-color);
+		font-size: 1.2rem;
+	}
+
+	.win-chance span {
+		display: block;
+		font-size: 0.8rem;
+	}
+
 	button.start-button {
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem;

@@ -97,6 +97,13 @@ describe('theme cue and stat colour contrast', () => {
 				expect(deltaE(vars['red'], vars['yellow'])).toBeGreaterThanOrEqual(MIN_RED_YELLOW_DELTA_E);
 			});
 
+			it('keeps the very unlikely marker legible and distinct from risky', () => {
+				const low = vars['win-chance-low'];
+				expect(low).toBeDefined();
+				expect(contrast(low, vars['alt-bg'])).toBeGreaterThanOrEqual(3);
+				expect(deltaE(low, vars['red'])).toBeGreaterThanOrEqual(MIN_RED_YELLOW_DELTA_E);
+			});
+
 			it('stat colours are distinct from every cue colour', () => {
 				for (const stat of STATS) {
 					for (const cue of CUES) {

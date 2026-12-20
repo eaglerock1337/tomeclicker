@@ -36,6 +36,7 @@
 <style>
 	.disclosure-head {
 		margin: 0;
+		font-family: var(--font-data);
 		font-size: 1.1rem;
 		font-weight: 400;
 	}

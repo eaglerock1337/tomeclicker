@@ -6,6 +6,7 @@
  * yellow = needs attention, red = error/destructive only, accent = next goal.
  * --red is Gruvbox orange (bright #fe8019 / faded #af3a03), darkened or lightened per theme where
  * contrast requires; tests also require it to stay distinct from the amber --yellow (CIE76 dE >= 20).
+ * --win-chance-low is a true red marker for very unlikely outcomes, distinct from orange.
  * Stat identity colours (--stat-str/agi/wil/end, Stats page) are NOT cues: STR brick/rose, AGI teal,
  * WIL periwinkle/indigo, END olive/ochre, same hue family in every theme. Tests require the same contrast
  * as cues plus CIE76 dE >= 15 from every cue colour and >= 20 between the four stat colours.
@@ -22,6 +23,7 @@
 	--blue: #aa90f9;
 	--green: #33cc80;
 	--red: #fe8019;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #e87dc1;
 	--stat-str: #da9183;
@@ -37,6 +39,7 @@
 	--blue: #2e32b8;
 	--green: #0c5732;
 	--red: #802a00;
+	--win-chance-low: #881735;
 	--yellow: #60470b;
 	--accent: #852163;
 	--stat-str: #683d41;
@@ -53,6 +56,7 @@
 	--blue: #2f65a2;
 	--green: #446d20;
 	--red: #af3a03;
+	--win-chance-low: #881735;
 	--yellow: #7e5d0e;
 	--accent: #7a45a1;
 	--stat-str: #924c50;
@@ -68,6 +72,7 @@
 	--blue: #5b91c8;
 	--green: #7bc639;
 	--red: #fe8019;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #ac77d2;
 	--stat-str: #c77d78;
@@ -84,6 +89,7 @@
 	--blue: #2e6b8a;
 	--green: #067028;
 	--red: #af3a03;
+	--win-chance-low: #881735;
 	--yellow: #83600f;
 	--accent: #8d3fa6;
 	--stat-str: #954d5d;
@@ -99,6 +105,7 @@
 	--blue: #67a6c5;
 	--green: #66cc33;
 	--red: #fe8019;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #c18bd3;
 	--stat-str: #d58f7d;
@@ -115,6 +122,7 @@
 	--blue: #3178aa;
 	--green: #4f7e25;
 	--red: #af3a03;
+	--win-chance-low: #881735;
 	--yellow: #936c10;
 	--accent: #8d3fa6;
 	--stat-str: #a35a62;
@@ -130,6 +138,7 @@
 	--blue: #73add6;
 	--green: #7bc639;
 	--red: #ff8b3d;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #c796d7;
 	--stat-str: #e3988e;
@@ -146,6 +155,7 @@
 	--blue: #326883;
 	--green: #446d20;
 	--red: #af3a03;
+	--win-chance-low: #881735;
 	--yellow: #7e5d0e;
 	--accent: #8d3fa6;
 	--stat-str: #924b5b;
@@ -161,6 +171,7 @@
 	--blue: #5e9cba;
 	--green: #7bc639;
 	--red: #fe8019;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #b97ccd;
 	--stat-str: #cd827d;
@@ -177,6 +188,7 @@
 	--blue: #204e6f;
 	--green: #345318;
 	--red: #802a00;
+	--win-chance-low: #881735;
 	--yellow: #60470b;
 	--accent: #6d3181;
 	--stat-str: #723644;
@@ -192,6 +204,7 @@
 	--blue: #398bc6;
 	--green: #7bc639;
 	--red: #fe8019;
+	--win-chance-low: #fa7287;
 	--yellow: #e6a819;
 	--accent: #a85cc1;
 	--stat-str: #b06864;

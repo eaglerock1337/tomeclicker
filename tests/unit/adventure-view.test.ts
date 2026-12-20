@@ -131,12 +131,32 @@ describe('Adventure view', () => {
 		const area = game.adventure.getOpenAreas('zone-1')[0];
 		expect(tile.querySelector('.area-name')!.textContent).toContain(area.name);
 		expect(tile.querySelector('.area-description')!.textContent).toBe(area.description);
-		expect(tile.querySelector('.area-stats')!.textContent).toMatch(
-			/wins 0 .*cost .* EXP .*win chance/
-		);
-		expect(tile.textContent).toContain('win 10 runs here to find the next area');
+		expect(tile.querySelector('.area-stats')!.textContent).toMatch(/wins 0 .*cost .* EXP/);
+		expect(tile.querySelector('.win-chance')!.textContent).toContain('win chance');
+		expect(tile.textContent).toContain('win 10 runs here to unlock the next area');
 		const start = tile.querySelector<HTMLButtonElement>('.start-button')!;
 		expect(start.textContent!.trim()).toBe('start');
+		expect(start.disabled).toBe(false);
+	});
+
+	it.each([
+		[0, 0, 'very unlikely'],
+		[0.244, 24, 'very unlikely'],
+		[0.245, 25, 'risky'],
+		[0.494, 49, 'risky'],
+		[0.495, 50, 'fair'],
+		[0.744, 74, 'fair'],
+		[0.745, 75, 'good'],
+		[1, 100, 'good']
+	])('uses the displayed win chance to choose its label (%s)', (estimate, percent, label) => {
+		const game = readyGame();
+		vi.spyOn(game.adventure, 'getWinChance').mockReturnValue(estimate);
+		const { container, getByRole } = render(AdventureHarness, { props: { game } });
+		const chance = container.querySelector('.win-chance')!;
+		expect(chance.textContent).toContain(`${percent}%`);
+		expect(chance.querySelector('span')?.textContent).toBe(label);
+		const start = getByRole('button', { name: 'start' }) as HTMLButtonElement;
+		expect(start.getAttribute('aria-describedby')).toBe(chance.id);
 		expect(start.disabled).toBe(false);
 	});
 
