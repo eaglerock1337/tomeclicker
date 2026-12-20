@@ -129,15 +129,14 @@ training momentum).
 
 ### Decision (round 3, 2026-12-13): what fills level 5, and the unlock preview
 
-- **The first run caps at L5**, shown as "Max level" (see Open questions).
-- **L5 adds** a Retreat page (what a retreat needs), **Second Wind** (a special upgrade, about
-  ×2–2.5 stat EXP from every source) and a journal entry about reaching one's peak. Detail in
-  [0012](0012-retreat-and-knowledge.md) §26–27. Meditation is not an L5 unlock
-  ([0013](0013-meditation.md) §8).
-- **The L5 journal entry** (`ch2-max-level`) sits in chapter 2 (Adventure) with a plain level-5
-  trigger (operator, 2026-12-13). A player who reaches L5 before adventure sees chapter 2 open
-  early with only this entry; the chapter's title nudges them toward adventure. It sorts after
-  `ch2-adventure-unlock`, so the usual player reads them in order.
+- The first run caps at L5. The lowercase “max level” label follows
+  [0020](0020-ui-consistency-pass.md). Level 5 adds the mystery Retreat
+  tab and Second Wind (×2 stat EXP from every source). See
+  [0012 §26–27](0012-retreat-and-knowledge.md). Meditation remains deferred.
+- `ch2-max-level` uses the level 5 trigger independently of Adventure.
+  The [Act II interlude](0019-act-interludes.md) replaced the old Adventure
+  unlock entry and sits before chapter 2.
+
 - **Next-level preview** (operator, 2026-12-13):
   - From L2, show the upgrades and categories the **next** level unlocks, greyed, with their
     level requirement. Label (operator text): "Unlocks at level {level}", under the upgrade's

@@ -1,6 +1,6 @@
 # 0014: Headless balance simulator
 
-- **Status**: Implemented (0.10.0; accepted by the operator 2026-12-12)
+- **Status**: Implemented. Act I shipped in 0.10.0. Adventure adds seeded combat scenarios, with AP spending and recovery in 0.39.0.
 - **Date**: 2026-12-12
 - **Scope**: `src/lib/sim/`, `npm run sim`, `src/lib/game.ts`, `src/lib/views/practice.svelte`
   (click logic moved out), `src/lib/utils/calculations.ts`, `src/lib/constants/game.ts` → YAML
@@ -135,22 +135,18 @@ a `vite-node` script (future after Vitest 3 unverified) or `tsx` (new dependency
 config). The runner is Vitest-hosted (operator): no new dependency, `#lib` and YAML resolve through
 the existing Vite config.
 
-## Rollout & verification
+## Adventure simulator
 
-Each step is one PR with `npm run validate` green. All shipped except the later per-mechanic steps.
+Run `npm run sim -- adventure` for the seeded combat and progression scenarios.
+Unlike Act I personas, these start from configured player states. The
+[scenarios](../../tests/sim/adventure-scenarios.yaml) define the AP queues.
+[PR #108](https://github.com/eaglerock1337/tomeclicker/pull/108) adds
+paired no-spend, active and passive runs with defeat recovery. See
+[0022](0022-ui-and-fight-speed.md#ap-spending-trial) for reproduction,
+results and limits. Read `sim-report/adventure.json` for the purchase timeline.
 
-1. **Seams, no behaviour change**: `Rng` with named streams; `Game.click()` called from
-   `practice.svelte` (coordinate with [0011](0011-svelte-5-runes.md), which also touches Practice).
-   Tests: a seed replays the same crit sequence; under fake timers an idle action completes at
-   exactly its duration; existing tests stay green.
-2. **Sim core**: the loop, milestone registry, `act-1` phase, Holder persona, smoke test.
-3. **All six personas + the JSON report**, compared against 0002 round 2 for information only.
-4. **Constants to YAML** (§6), identical seeded result.
-5. **CI label job** (a workflow change, needed operator approval).
-6. **Later, one per mechanic**: adventure structure (0005), combat (0006 v2), retreat and KP
-   (0012), meditation (0013); then targets and the golden run.
-
-No save change: the sim only reads saves, and only once checkpoint scenarios exist.
+The next extension is Gear. Persona play through retreat, KP and Meditation
+remains future work.
 
 ## Implementation notes
 

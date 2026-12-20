@@ -65,9 +65,9 @@ Leveling up, Library, Stats and training, Adventure, and Max level and retreatin
 is `src/lib/data/notes.yaml`. The operator cut **How the numbers stack**, **Reading the signs**
 (he wants the visual cues to speak for themselves) and **Your name and the Journal**. **Saving**
 (unlocks with Settings, operator 2026-12-12) waits for save management
-([0010](0010-profiles-and-backups.md)), and its name is the operator's to choose. Combat and AP
-topics come with adventure; later systems (equipment, retreat/knowledge, tomes) each add topics
-with their own design doc.
+([0010](0010-profiles-and-backups.md)), and its name is the operator's to choose.
+The max-level topic now requires `retreatRevealed` ([0021](0021-adventure-playtest.md)).
+Combat and AP still need dedicated topics. Later systems can add their own.
 
 Each topic has a "must cover" checklist; the operator writes it in his voice and adds jokes
 freely as long as every item is still there. The must-cover items for the shipped topics:
@@ -101,15 +101,10 @@ Must-cover items for the topics not shipped:
 Topics are grouped by act. Each act opens with a one-paragraph introduction, its own topic at the
 top of the act: the gist of this part of the game, the one place Notes touches the story.
 
-| Act | From                                 | To                                   |
-| --- | ------------------------------------ | ------------------------------------ |
-| I   | the first click                      | the first retreat                    |
-| II  | the first retreat (the retreat loop) | the first level-20 quest (the Tomes) |
-| III | the Tomes                            | the second-tier reset                |
-| IV  | the second-tier reset (name to come) | open                                 |
-
-An act holds several journal chapters. The journal shows only chapters; act names appear only in
-Notes. Chapters can be renumbered freely, since saves store entry ids.
+The live Notes data covers Act I. The [Act II interlude](0019-act-interludes.md)
+now marks Adventure, and the Tomes start Act III. The original Notes split
+at the first retreat predates that decision. Keep Journal entry IDs stable
+as chapters move. Act IV remains a possible second-tier reset.
 
 ### Retired topics
 
