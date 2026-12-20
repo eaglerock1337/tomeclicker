@@ -1,3 +1,14 @@
+# [0.38.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.37.0...v0.38.0) (2026-12-20)
+
+### Bug Fixes
+
+- **header:** keep the AP balance on the upgrades page ([884a880](https://github.com/eaglerock1337/tomeclicker/commit/884a880de696351ae6886aee37903203766a8e51))
+- **header:** show AP only when it fits between EXP and level ([4ee41a6](https://github.com/eaglerock1337/tomeclicker/commit/4ee41a6fe78f86b87076d169c48bc619ea7c08f8))
+
+### Features
+
+- **adventure:** slow early fights and refine the playtest UI ([d6fd160](https://github.com/eaglerock1337/tomeclicker/commit/d6fd16063a3c0037cf7de04fdff3ecf6db77041f))
+
 # [0.37.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.36.0...v0.37.0) (2026-12-19)
 
 ### Features
