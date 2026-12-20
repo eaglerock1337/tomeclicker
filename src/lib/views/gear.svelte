@@ -3,10 +3,8 @@
 	import type { EquipmentSlot } from '#lib/config/gear.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import FightPane from '#lib/components/FightPane.svelte';
 	import GearDetails from '#lib/components/GearDetails.svelte';
 	import GearEquipButtons from '#lib/components/GearEquipButtons.svelte';
-	import { trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import {
 		bonusText,
 		combatStats,
@@ -17,7 +15,6 @@
 	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
-	trackNarrowScreen();
 
 	const slots: readonly EquipmentSlot[] = ['main-hand', 'off-hand', ...ARMOR_SLOTS];
 	const owned = $derived(game.adventure.getOwnedGear());
@@ -33,88 +30,81 @@
 </script>
 
 <ViewLayout title="gear" width="dashboard" bottomFade>
-	<div class="gear-layout">
-		<aside class="fight-column">
-			<FightPane bind:game />
-		</aside>
-
-		<div class="equipment">
-			<section class="card" aria-labelledby="loadout-heading">
-				<h2 id="loadout-heading">loadout</h2>
-				<ul class="slots">
-					{#each slots as slot (slot)}
-						{@const item = equipped.get(slot)}
-						<li>
-							<div>
-								<span class="slot">{slotLabel(slot)}</span>
-								<strong>{item?.item.name ?? 'empty'}</strong>
-							</div>
-							{#if item}
-								<button
-									aria-label={`unequip ${slotLabel(slot)}`}
-									onclick={() => {
-										if (game.unequipGear(slot)) game = game;
-									}}
-								>
-									unequip
-								</button>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-				<p>
-					armor set · {armorCount}/{ARMOR_SLOTS.length}
-					{#if armorCount === ARMOR_SLOTS.length}
-						· +{formatPercent(setBonus, 2)} to all combat stats
-					{/if}
-				</p>
-			</section>
-
-			<section class="card" aria-labelledby="stats-heading">
-				<h2 id="stats-heading">combat totals</h2>
-				{#if game.adventureNavState() === 'running'}
-					<p class="run-note">loadout changes apply on your next run.</p>
-				{/if}
-				<dl>
-					{#each combatStats as [stat, name] (stat)}
-						<dt>{name}</dt>
-						<dd>
-							<strong>{formatCombatStat(combatant[stat])}</strong>
-							{#if bonuses.flat[stat] || bonuses.percent[stat]}
-								<span class="source">
-									gear {bonuses.flat[stat] ? bonusText(bonuses.flat[stat]) : ''}
-									{bonuses.percent[stat] ? bonusText(bonuses.percent[stat], true) : ''}
-								</span>
-							{/if}
-						</dd>
-					{/each}
-				</dl>
-			</section>
-
-			<section class="inventory" aria-labelledby="inventory-heading">
-				<h2 id="inventory-heading">inventory</h2>
-				{#if owned.length === 0}
-					<p>pick up your first gear in the bestiary.</p>
-				{/if}
-				{#each owned as item (item.key)}
-					<article class="card">
-						<h3>{item.item.name}</h3>
-						<GearDetails owned={item} />
-						<GearEquipButtons
-							owned={item}
-							onequip={(slot) => {
-								if (game.equipGear(item.key, slot)) game = game;
-							}}
-						/>
-					</article>
+	<div class="equipment">
+		<section class="card" aria-labelledby="loadout-heading">
+			<h2 id="loadout-heading">loadout</h2>
+			<ul class="slots">
+				{#each slots as slot (slot)}
+					{@const item = equipped.get(slot)}
+					<li>
+						<div>
+							<span class="slot">{slotLabel(slot)}</span>
+							<strong>{item?.item.name ?? 'empty'}</strong>
+						</div>
+						{#if item}
+							<button
+								aria-label={`unequip ${slotLabel(slot)}`}
+								onclick={() => {
+									if (game.unequipGear(slot)) game = game;
+								}}
+							>
+								unequip
+							</button>
+						{/if}
+					</li>
 				{/each}
-			</section>
-		</div>
+			</ul>
+			<p>
+				armor set · {armorCount}/{ARMOR_SLOTS.length}
+				{#if armorCount === ARMOR_SLOTS.length}
+					· +{formatPercent(setBonus, 2)} to all combat stats
+				{/if}
+			</p>
+		</section>
+
+		<section class="card" aria-labelledby="stats-heading">
+			<h2 id="stats-heading">combat totals</h2>
+			{#if game.adventureNavState() === 'running'}
+				<p class="run-note">loadout changes apply on your next run.</p>
+			{/if}
+			<dl>
+				{#each combatStats as [stat, name] (stat)}
+					<dt>{name}</dt>
+					<dd>
+						<strong>{formatCombatStat(combatant[stat])}</strong>
+						{#if bonuses.flat[stat] || bonuses.percent[stat]}
+							<span class="source">
+								gear {bonuses.flat[stat] ? bonusText(bonuses.flat[stat]) : ''}
+								{bonuses.percent[stat] ? bonusText(bonuses.percent[stat], true) : ''}
+							</span>
+						{/if}
+					</dd>
+				{/each}
+			</dl>
+		</section>
+
+		<section class="inventory" aria-labelledby="inventory-heading">
+			<h2 id="inventory-heading">inventory</h2>
+			{#if owned.length === 0}
+				<p>pick up your first gear in the bestiary.</p>
+			{/if}
+			{#each owned as item (item.key)}
+				<article class="card">
+					<h3>{item.item.name}</h3>
+					<GearDetails owned={item} />
+					<GearEquipButtons
+						owned={item}
+						onequip={(slot) => {
+							if (game.equipGear(item.key, slot)) game = game;
+						}}
+					/>
+				</article>
+			{/each}
+		</section>
 	</div>
 </ViewLayout>
 
 <style>
-	.gear-layout,
 	.equipment,
 	.inventory {
 		display: grid;
@@ -198,16 +188,16 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 	@media (min-width: 1024px) {
-		.gear-layout {
-			grid-template-columns: 22rem minmax(0, 1fr);
+		.equipment {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 			align-items: start;
-			gap: 1.5rem;
 		}
-		.fight-column {
-			position: sticky;
-			top: 0;
-			max-height: calc(100dvh / var(--zoom, 1) - 9rem);
-			overflow-y: auto;
+		.inventory {
+			grid-column: 1 / -1;
+			grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+		}
+		.inventory h2 {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

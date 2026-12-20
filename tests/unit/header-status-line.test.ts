@@ -1,7 +1,8 @@
+import { formatValue } from '#lib/utils/format.ts';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import Header from '#lib/header.svelte';
-import { createTestGame } from '../helpers/gameFactory.ts';
+import { GameBuilder, createTestGame } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { DEFAULT_STATUS_LINE_SWITCHES, type StatusLineSwitches } from '#lib/config.ts';
 import { tick } from '#lib/game-tick.svelte.ts';
@@ -181,5 +182,50 @@ describe('Header fight line', () => {
 		expect(container.querySelector('.narrow-only.enemy, .enemy .narrow-only')?.textContent).toBe(
 			'enemy'
 		);
+	});
+});
+
+describe('Library details in the running line', () => {
+	it('tracks the stat, cap and EXP independently of cycle progress', () => {
+		const game = new GameBuilder().withLevel(5).withExp(1e10).build();
+		game.adventureRevealed = () => true;
+		game.menu = 'practice';
+		game.setStats({ ...game.stats, strength: 5, strengthExp: 42 });
+		expect(game.startIdleAction('studying', 'study-athletics')).toBe(true);
+		game.studyingActions['study-athletics'].progress = 0.25;
+		const { container } = render(Header, { props: { game } });
+		const text = () => container.querySelector('.running-text')!.textContent!;
+		expect(text()).toMatch(/strength\s+level\s+5\/25/);
+		expect(text()).toContain('42/' + formatValue(game.getStatExpRequired('strength')) + ' EXP');
+		expect(text()).toMatch(/cycle\s+25%/);
+		game.setStats({ ...game.stats, strength: 6, strengthExp: 3 });
+		tick.bump();
+		flushSync();
+		expect(text()).toMatch(/strength\s+level\s+6\/25/);
+		expect(text()).toContain('3/' + formatValue(game.getStatExpRequired('strength')) + ' EXP');
+	});
+	it('shows only completed Research payouts and clears it on import', () => {
+		vi.useFakeTimers();
+		try {
+			const game = new GameBuilder().withLevel(5).withUpgrade('settled-mind', 1).build();
+			game.adventureRevealed = () => true;
+			game.menu = 'practice';
+			expect(game.startIdleAction('studying', 'study-research')).toBe(true);
+			const { container } = render(Header, { props: { game } });
+			const text = () => container.querySelector('.running-text')!.textContent!;
+			expect(text()).toContain('research');
+			expect(text()).not.toContain('EXP');
+			const before = game.exp;
+			vi.advanceTimersByTime(game.studyingActions['study-research'].duration + 100);
+			game.updateIdleActions();
+			tick.bump();
+			flushSync();
+			expect(game.exp - before).toBeGreaterThan(game.getRuminateReward());
+			expect(text()).toContain('last +' + formatValue(game.exp - before) + ' EXP');
+			expect(game.importSave(game.exportSave()).success).toBe(true);
+			expect(game.runningActionSummary()?.researchPayout).toBeUndefined();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

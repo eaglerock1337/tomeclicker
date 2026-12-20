@@ -4,7 +4,6 @@
 	import ApUpgrades from '#lib/views/ap-upgrades.svelte';
 	import Bestiary from '#lib/views/bestiary.svelte';
 	import Gear from '#lib/views/gear.svelte';
-	import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 	import Library from '#lib/views/library.svelte';
 	import Stats from '#lib/views/stats.svelte';
 	import Meditation from '#lib/views/meditation.svelte';
@@ -21,11 +20,12 @@
 	interface Props {
 		config: Config;
 		game: Game;
+		bestiaryEntryKey?: string;
 	}
 
 	// Bindable: this only forwards `bind:` to the pages and the legacy root still binds to it,
 	// so every page's `game = game` reaches the root (0011 §4).
-	let { config = $bindable(), game = $bindable() }: Props = $props();
+	let { config = $bindable(), game = $bindable(), bestiaryEntryKey }: Props = $props();
 
 	// A primitive: the {#key} remounts the page only when the menu changes, not every tick
 	const currentMenu = $derived(game?.menu);
@@ -40,7 +40,7 @@
 		{:else if game && game.menu === 'ap-upgrades'}
 			<ApUpgrades bind:config bind:game />
 		{:else if game && game.menu === 'bestiary'}
-			<Bestiary bind:game />
+			<Bestiary bind:game initialEntryKey={bestiaryEntryKey} />
 		{:else if game && game.menu === 'gear'}
 			<Gear bind:game />
 		{:else if game && game.menu === 'library'}
@@ -73,11 +73,6 @@
 			</h1>
 		{/if}
 	{/key}
-	{#if game}
-		{#key game}
-			<FirstKillNotice bind:game />
-		{/key}
-	{/if}
 </div>
 
 <style>

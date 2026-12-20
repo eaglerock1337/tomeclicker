@@ -131,6 +131,8 @@ export interface RunningActionSummary {
 	detail: string | null;
 	/** While fighting: the same step as "n/m", for narrow screens */
 	shortDetail?: string;
+	training?: { stat: string; level: number; cap: number; exp: number; required: number };
+	researchPayout?: number;
 	/** 0..1 */
 	progress: number;
 	/** A run only: the player's HP */
@@ -229,6 +231,8 @@ export class Game {
 
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
+	/** Actual payout of the last completed Research cycle in this game session. */
+	private lastResearchPayout?: number;
 
 	// Story modal queue (entries waiting to be shown)
 	private pendingStoryModals: StoryEntry[] = [];
@@ -1199,7 +1203,7 @@ export class Game {
 			}
 
 			if (result.isResearch) {
-				this.applyIdleFocusTopUp(result.expGained);
+				this.lastResearchPayout = result.expGained + this.applyIdleFocusTopUp(result.expGained);
 			}
 
 			// Deduct character EXP cost for training restart (v0.1.5+)
@@ -1475,8 +1479,19 @@ export class Game {
 		}
 		const action = Object.values(this.studyingActions).find((a) => a.isActive);
 		if (action) {
+			const stat = action.trainsStat;
 			return {
 				kind: 'study',
+				training: stat
+					? {
+							stat,
+							level: this.stats[stat],
+							cap: this.getMaxStatLevel(stat),
+							exp: this.getStatExp(stat),
+							required: this.getStatExpRequired(stat)
+						}
+					: undefined,
+				researchPayout: action.id === 'study-research' ? this.lastResearchPayout : undefined,
 				label: action.name,
 				detail: null,
 				progress: Math.min(1, Math.max(0, action.progress))
@@ -1572,15 +1587,16 @@ export class Game {
 	 * floor, so clicking is never a net loss. The accumulator resets on every
 	 * completion, owned or not.
 	 */
-	private applyIdleFocusTopUp(researchReward: number): void {
+	private applyIdleFocusTopUp(researchReward: number): number {
 		const clicked = this.clickExpSinceResearch;
 		this.clickExpSinceResearch = 0;
 		this.lastResearchCycleClean = clicked === 0;
 
 		const focus = this.getIdleFocusUpgrade();
-		if (!focus) return;
+		if (!focus) return 0;
 		const bonus = Math.max(0, (focus.effectValue - 1) * researchReward - clicked);
 		if (bonus > 0) this.addExp(bonus);
+		return bonus;
 	}
 
 	/** The owned idleFocus upgrade (Settled Mind), if any */
@@ -1852,6 +1868,7 @@ export class Game {
 		this.playTimeMs = state.playTimeMs;
 		this.seenNotes = [...state.seenNotes];
 		this.lastTickAt = null;
+		this.lastResearchPayout = undefined;
 
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
@@ -2076,6 +2093,7 @@ export class Game {
 		this.seenNotes = [];
 		this.seenUpgrades = [];
 		this.lastTickAt = null;
+		this.lastResearchPayout = undefined;
 		this.lastSaveError = null;
 		this.unknownSaved = emptyUnknownSaved();
 		this.trainingPause = null;

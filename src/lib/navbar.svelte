@@ -514,7 +514,7 @@
 	.gear-pickup-badge {
 		position: absolute;
 		bottom: -0.15rem;
-		left: -0.15rem;
+		right: -0.15rem;
 		width: 0.55rem;
 		height: 0.55rem;
 		overflow: hidden;

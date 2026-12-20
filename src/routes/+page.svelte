@@ -7,6 +7,7 @@
 	import { tick } from '#lib/game-tick.svelte.ts';
 
 	import Header from '#lib/header.svelte';
+	import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 	import Navbar from '#lib/navbar.svelte';
 	import View from '#lib/view.svelte';
 	import StoryModal from '#lib/components/StoryModal.svelte';
@@ -25,6 +26,15 @@
 
 	// Game values
 	let game: Game;
+	let bestiaryEntryKey: string | undefined;
+
+	function openBestiaryPickup(key: string) {
+		bestiaryEntryKey = key;
+		game.menu = 'bestiary';
+		game = game;
+	}
+
+	$: if (game && game.menu !== 'bestiary') bestiaryEntryKey = undefined;
 
 	// Only one tab plays and saves (utils/tab-lock.ts). A blocked tab is read-only.
 	let tabLock: TabLock | undefined;
@@ -278,8 +288,9 @@
 			{#if game.showHeader()}
 				<Header {game} switches={config.statusLineSwitches} />
 			{/if}
+			<FirstKillNotice {game} onopen={openBestiaryPickup} />
 			<main class="main-content">
-				<View bind:game bind:config />
+				<View bind:game bind:config {bestiaryEntryKey} />
 			</main>
 			{#if game.showMenu()}
 				<footer class="footer">

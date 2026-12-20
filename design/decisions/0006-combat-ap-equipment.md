@@ -548,8 +548,8 @@ NGU Idle's item system is the main inspiration for the feel
 - **Each tier's jewelry is stronger than the last**, sometimes in different
   stats, so a newer piece may not suit every play style. NGU's item scaling
   is the model.
-- **The gear page** is its own loadout page with the **full fight pane**
-  docked on it, so combat stays in view while changing gear. Every stat shows
+- **The gear page** uses the header status line to track combat while
+  changing equipment (0017 playtest). Every stat shows
   a breakdown listing every source, in the style of NGU and Antimatter
   Dimensions.
 - **The Adventure page** keeps the player's stat sheet (not the gear page),
@@ -560,7 +560,7 @@ NGU Idle's item system is the main inspiration for the feel
     per tier), and its curve against the lowest level;
   - how many specials per item at each tier, and their sizes (gamey-boi,
     then the sim, which doesn't model gear yet);
-  - the full fight pane plus a 15-slot loadout at 375px (fronty-boi will
+  - a 15-slot loadout at 375px (fronty-boi will
     likely propose stacking or collapsing it on narrow screens);
   - rings can't drop until the roaming boss spawns (it isn't in v1).
 

@@ -72,9 +72,11 @@
 	const running = $derived(fromGame(game, (g) => g.runningActionSummary()));
 	// Fight progress spans the whole run; travel and Library bars fill per phase (game.ts)
 	const progressLabel = $derived(
-		running?.kind === 'adventure' && running.detail?.startsWith('fight')
-			? 'run progress'
-			: 'progress'
+		running?.kind === 'study'
+			? 'cycle'
+			: running?.kind === 'adventure' && running.detail?.startsWith('fight')
+				? 'run progress'
+				: 'progress'
 	);
 	// Which page is up decides too: the Library and the fight pane already show their own action
 	const lineMode = $derived(
@@ -156,12 +158,28 @@
 							<span>{hpText(running.enemy)}</span>
 						</span>
 					{/if}
+				{:else if running.training}
+					{@const t = running.training}
+					<span class="wide sep-after">{running.label}</span>
+					<span>{t.stat} <span class="medium">level&nbsp;</span>{t.level}/{t.cap}</span>
+					<span class="sep-before">
+						{formatValue(t.exp, { narrow: narrowScreen.value })}/{formatValue(t.required, {
+							narrow: narrowScreen.value
+						})} EXP
+					</span>
+				{:else if running.researchPayout !== undefined}
+					<span>{running.label}</span>
+					<span class="sep-before">
+						last +{formatValue(running.researchPayout, {
+							narrow: narrowScreen.value
+						})} EXP
+					</span>
 				{:else}
 					<span>{running.label}</span>
 				{/if}
 				<!-- One more centred segment; phones show the number alone, wider screens say what it is -->
 				<span class="sep-before running-percent">
-					<span class="medium label">{progressLabel}</span>{formatPercent(running.progress)}
+					<span class="medium">{progressLabel}&nbsp;</span>{formatPercent(running.progress)}
 				</span>
 			</span>
 			<div class="running-track" aria-hidden="true">
@@ -366,10 +384,6 @@
 
 	.running-percent {
 		font-variant-numeric: tabular-nums;
-	}
-
-	.running-text .label {
-		margin-right: 1ch;
 	}
 
 	.running-track {

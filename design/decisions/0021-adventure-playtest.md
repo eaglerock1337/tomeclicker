@@ -102,6 +102,10 @@ timed recovery after defeat. Section 6 records the prices used for the trial.
   Library and shows it on Adventure. A run hides it on Adventure and shows
   it on Library. Other pages show the active action. Show idle only if
   enabled and no action is running. Test switching actions without navigation.
+- Training shows the stat, level and cap, EXP toward the next level and
+  cycle progress. Drop the study action name on narrow screens. Research
+  shows the last completed payout including bonuses. Omit the amount until
+  a cycle pays out after loading.
 - Add available AP to the header after AP unlock where space permits.
   Keep EXP, level and HP readable. Check large numbers at phone and desktop
   widths. Currency selection belongs to a later round.

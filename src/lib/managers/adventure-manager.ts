@@ -1595,6 +1595,13 @@ export class AdventureManager {
 		);
 	}
 
+	/** The header only needs pickup sources, not the full combat and story catalog. */
+	getAvailableGearPickups(): { key: string; name: string }[] {
+		return this.records
+			.filter(({ key }) => this.canClaimBestiaryGear(key))
+			.map(({ key, name }) => ({ key, name }));
+	}
+
 	getAvailableGearPickupCount(): number {
 		let count = 0;
 		for (const key of this.gearByEnemy.keys()) {
