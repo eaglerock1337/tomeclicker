@@ -152,8 +152,16 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
    0023 on for new runs, [#119](https://github.com/eaglerock1337/tomeclicker/pull/119) (`claude/0023-kinds`).
 6. Done: fight pane range line, follow-up rows and defense suffixes, bestiary
    ranges (`claude/0023-ui`). Wording is a proposal for the operator.
-7. Balance pass (gamey-boi): enemy curves, zone 2 gate, kind widening per tier,
-   then a Pages preview.
+7. Done: balance pass (`claude/0023-balance`). Only the Aggressive Pigeon
+   changes (λ 18 to 19.6): the Hoboken gate is 0.8% fresh and 9.6% partly
+   levelled. Zone 1 is untouched. Details in
+   [the numbers draft §6](drafts/0023-numbers.md).
+8. Next: a Pages preview for the operator's zone 1 playtest, tuning, then
+   merge the stack together.
+
+Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
+and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
+§6. It changes nothing in zone 1, so it can wait for zone 2 gear.
 
 Operator decisions (2026-12-21): the Influencer stays a gear check (about 1%
 gearless at level 5 is fine); the zone 2 gate targets about 10% for a partly
