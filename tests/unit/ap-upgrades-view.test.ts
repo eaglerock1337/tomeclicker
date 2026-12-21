@@ -117,25 +117,47 @@ describe('AP upgrades view', () => {
 		expect(autoRetry.getAttribute('aria-disabled')).toBe('true');
 	});
 
-	it('words the choice in text: choose one, then chosen and excluded sides', () => {
+	it('renders the choice as one group: both halves with the label between them', () => {
+		const { container } = mount();
+		const groups = container.querySelectorAll('.choice[role="group"]');
+		expect(groups).toHaveLength(1);
+		const region = groups[0];
+		expect(region.getAttribute('aria-label')).toMatch(/choose one/);
+		const kids = [...region.children].map((k) =>
+			k.classList.contains('half') ? 'half' : k.classList.contains('choice-label') ? 'label' : '?'
+		);
+		expect(kids).toEqual(['half', 'label', 'half']);
+		// two cells in each half (rows 3 and 4), none left outside the region
+		for (const half of region.querySelectorAll('.half')) {
+			expect(half.querySelectorAll('button.cell')).toHaveLength(2);
+		}
+		expect(region.querySelectorAll('button.cell')).toHaveLength(4);
+		expect(region.querySelector('.choice-label')!.textContent).toContain('choose one');
+		// the plain column groups no longer carry the choice rows
+		expect(container.querySelectorAll('section.group .choice')).toHaveLength(0);
+	});
+
+	it('words the choice state in the label: choose one, then which side is chosen', () => {
 		const fresh = mount();
-		const labels = [...fresh.container.querySelectorAll('.choice-label')];
-		expect(labels).toHaveLength(2);
-		for (const l of labels) expect(l.textContent).toContain('choose one');
-		expect(fresh.container.querySelector('.mark')).toBeNull();
+		expect(fresh.container.querySelector('.choice-label svg')).toBeNull();
 		cleanup();
 
 		const { container } = mount(
 			gameWithAp(0, { 'elbow-grease': 1, 'steady-hand': 1, 'in-the-zone': 1 })
 		);
-		const marks = [...container.querySelectorAll('.mark')].map((m) => m.textContent!.trim());
-		expect(marks).toEqual(['chosen', 'excluded']);
-		expect(container.querySelectorAll('.choice-label svg')).toHaveLength(2);
+		const label = container.querySelector('.choice-label')!;
+		expect(label.textContent).not.toContain('choose one');
+		expect(label.textContent).toContain('active');
+		expect(label.textContent).toContain('chosen');
+		expect(label.querySelectorAll('svg')).toHaveLength(1);
+		const halves = container.querySelectorAll('.half');
+		expect(halves[0].classList.contains('out')).toBe(false);
+		expect(halves[1].classList.contains('out')).toBe(true);
 	});
 
 	it('buying a row 1-2 cell commits no side', () => {
 		const { container } = mount(gameWithAp(1000, { 'elbow-grease': 1, 'steady-hand': 1 }));
-		expect(container.querySelector('.mark')).toBeNull();
+		expect(container.querySelector('.choice-label')!.textContent).toContain('choose one');
 		expect(cellButton(container, 'deep study').classList.contains('excluded')).toBe(false);
 	});
 
