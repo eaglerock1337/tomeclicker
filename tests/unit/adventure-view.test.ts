@@ -639,9 +639,39 @@ describe('Adventure logs (0021 §2)', () => {
 		expect(block.querySelector('[data-defense="block"]')!.textContent).toContain(formatFine(1.5));
 		expect(block.getAttribute('aria-label')).toContain(formatFine(1.25));
 		expect(block.getAttribute('aria-label')).toContain(formatFine(1.5));
+		// A defense sits in the defender's column: your block of the enemy's hit on your side
+		const cells = (li: Element) => [...li.children].map((c) => c.className.split(' ')[0]);
+		expect(cells(block)).toEqual(['defense', 'blow']);
+		expect(cells(plain)).toEqual(['blow', 'defense']);
+		expect(block.firstElementChild!.querySelector('[data-defense="block"]')).not.toBeNull();
+		expect(block.lastElementChild!.querySelector('[data-defense]')).toBeNull();
 		expect(followUp.classList.contains('follow-up')).toBe(true);
 		expect(plain.classList.contains('follow-up')).toBe(false);
 		expect(plain.querySelector('[data-defense]')).toBeNull();
+	});
+
+	it("puts the enemy's block of your hit in its column, and keeps the box during a fight", () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
+			game.adventure.advance(0.5);
+		}
+		const real = game.adventure.getRunStatus()!;
+		const blocked = { ...hit('player', 6), defense: 'block' as const, absorbed: 2 };
+		const spy = vi.spyOn(game.adventure, 'getRunStatus');
+		spy.mockReturnValue({ ...real, phase: 'fight', hits: [blocked] });
+		const { container, unmount } = render(AdventureHarness, { props: { game } });
+		const row = container.querySelector('.log .hits li')!;
+		expect(row.firstElementChild!.querySelector('.amount')!.textContent).toContain(formatFine(6));
+		expect(row.lastElementChild!.querySelector('[data-defense="block"]')!.textContent).toContain(
+			formatFine(2)
+		);
+		unmount();
+		// No blow yet this fight: the box is there, empty, so it doesn't pop in
+		spy.mockReturnValue({ ...real, phase: 'fight', hits: [] });
+		const empty = render(AdventureHarness, { props: { game } });
+		expect(empty.container.querySelector('.log .hits')).not.toBeNull();
+		expect(empty.container.querySelectorAll('.log .hits li')).toHaveLength(0);
 	});
 
 	it('shows the AP each past run earned, 0 for a defeat and a stop', () => {

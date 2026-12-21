@@ -123,7 +123,11 @@ live settings, and its scripts were never committed. Its numbers are not sized.
 
 - **Fight pane**: the ordinary damage range against the selected enemy.
 - **Combat log** (operator, 2026-12-20). A follow-up gets its own row. Block, parry
-  or deflect adds a suffix to the hit's row.
+  or deflect sits on the hit's row in the **defender's** column, in smaller
+  text: you hit for 6, the enemy blocked 2, reads `6 dmg` left and `blocked 2`
+  right (operator, 2026-12-21).
+- **Log box** (operator, 2026-12-21): one fixed height that scrolls, holding
+  only the current fight. It never grows the page.
 
 ### Delivery
 
