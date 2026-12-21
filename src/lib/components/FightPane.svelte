@@ -223,8 +223,10 @@
 		<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
 	     what the run has beaten. -->
 		<Disclosure title="combat log" id="combat-log-body" bodyClass="log-body" bind:open={combatOpen}>
-			{#if status && status.hits.length > 0}
-				<!-- One blow a row, newest first, in the column of whoever struck -->
+			{#if status && (status.hits.length > 0 || status.phase === 'fight')}
+				<!-- One blow a row, newest first, in the column of whoever struck. A defense sits
+				     in the defender's column on the same row (operator, 2026-12-21). The box keeps
+				     one height and scrolls, holding only the current fight. -->
 				<div class="hits">
 					<div class="hit-heads" aria-hidden="true">
 						<span>{game.name}</span>
@@ -234,18 +236,33 @@
 						{#each [...status.hits].reverse() as hit, n (n)}
 							{@const mine = hit.actor === 'player'}
 							{@const defended = defenseText(hit)}
+							{@const striker = mine ? game.name : enemyName}
+							{@const defender = mine ? enemyName : game.name}
 							<li
 								class:foe-hit={!mine}
 								class:follow-up={hit.followUp}
-								aria-label={`${mine ? game.name : enemyName} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${defended ? `, ${defended}` : ''}`}
+								aria-label={`${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${defended ? `, ${defender} ${defended}` : ''}`}
 							>
-								<span class="blow">
-									{#if hit.followUp}<span class="tag">follow-up</span>{/if}
-									<span class="amount">{fine(hit.damage)} dmg</span>
-									{#if defended}<span class="tag defense" data-defense={hit.defense}>
-											{defended}
-										</span>{/if}
-								</span>
+								{#snippet blow()}
+									<span class="blow">
+										{#if hit.followUp}<span class="tag">follow-up</span>{/if}
+										<span class="amount">{fine(hit.damage)} dmg</span>
+									</span>
+								{/snippet}
+								{#snippet defense()}
+									<span class="defense">
+										{#if defended}<span class="tag" data-defense={hit.defense}>
+												{defended}
+											</span>{/if}
+									</span>
+								{/snippet}
+								{#if mine}
+									{@render blow()}
+									{@render defense()}
+								{:else}
+									{@render defense()}
+									{@render blow()}
+								{/if}
 							</li>
 						{/each}
 					</ol>
@@ -437,7 +454,8 @@
 	.hits {
 		margin: 0 0 0.5rem;
 		font-size: 0.8rem;
-		max-height: 9rem;
+		/* One height for the whole fight: the rows scroll, the page never moves */
+		height: 9rem;
 		overflow-y: auto;
 		font-family: var(--font-data);
 	}
@@ -481,7 +499,7 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* The figure never breaks; the tags beside it may wrap under it on a narrow screen */
+	/* The figure never breaks; a follow-up tag beside it may wrap under it on a narrow screen */
 	.hits .amount {
 		white-space: nowrap;
 	}
@@ -501,8 +519,12 @@
 	}
 
 	.hits li.foe-hit .blow {
-		grid-column: 2;
 		color: var(--red);
+	}
+
+	.hits .defense {
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	/* The summary, set apart from the blow rows: boxed, with its own fill */
