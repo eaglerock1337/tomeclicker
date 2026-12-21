@@ -313,3 +313,190 @@ traits:
    than conditional (21.25%).
 9. Still open from 0023: kind names, and the upgrade sources, prices and caps
    for every chance. Should the follow-up cap be raisable too, or only the base?
+
+## 6. Balance pass (2026-12-21)
+
+Operator targets (2026-12-21): the Influencer stays a gear check; the Hoboken
+gate is about 10% for a partly levelled zone 1 set and about 1% for a fresh
+one; each enemy is harder than the one before; both pairings stay valid.
+Sims run on the real code at a249155 plus this pass's data edits. The
+scratch harness is not committed.
+
+### 6.1 Changes
+
+| File                               | Value                                | Before | After |
+| ---------------------------------- | ------------------------------------ | -----: | ----: |
+| `src/lib/config/zones.yaml`        | zone 2 enemy-1 (Aggressive Pigeon) λ |     18 |  19.6 |
+| `tests/sim/offhand-scenarios.yaml` | Hoboken sweep upper bound            |     30 |    32 |
+
+Zone 1 is unchanged, as are every other zone 2 enemy, gear and the 0023
+rules. The sweep bound is a sim setting only. Light plus offhand's Hoboken 90%
+point moved to 29.5, too close to the old bound of 30.
+
+### 6.2 Zone 2 gate
+
+The model is `npm run sim -- gear`, zone 2 area 1, all four stats at 25 (the
+run-1 cap). The loadout is the heavy main, the shield and four armor pieces
+(enemy 1–4), all at level 1 (fresh) or level 5 (partly levelled). The
+Pigeon is 60% of Hoboken's spawns, so its λ sets the gate:
+
+| Pigeon λ | Fresh clear | Partly levelled clear | Runs       |
+| -------: | ----------: | --------------------: | ---------- |
+| 18 (was) |       8.05% |                33.70% | 2,000      |
+|     19.0 |       2.75% |                19.75% | 2,000      |
+|     19.3 |       1.73% |                 15.8% | 2 × 10,000 |
+|     19.5 |       1.14% |                 12.4% | 2 × 10,000 |
+| **19.6** |   **0.86%** |             **10.5%** | 3 × 10,000 |
+|     20.0 |       0.25% |                 4.90% | 2,000      |
+
+The committed gear sim (2,000 runs, seed 1) reads 0.80% and 9.55%. Before
+0023 the gate was 0.6% and 5.4%.
+
+The gate needs a larger multiple between partly levelled and fresh than a
+uniform shift can give. Scaling every zone 2 λ by 1.025 reaches 9.8%
+partly levelled, but fresh stays at 2.4%, a ratio near 4. Giving zone 2 more
+HP (×1.18) reaches about 6. The 0023 rolls (ranges, block and deflect) add
+variance per run, and the spawn mix adds more when its enemies differ a lot.
+Raising only the most common, weakest enemy narrows that spread, which
+restores the ratio near 12 that the legacy rules had.
+
+### 6.3 Enemy curve
+
+Single fight at full HP, uniform stat level L, live 0023 traits, 1,000 seeds.
+Each cell gives the first L reaching 50% / 90% wins, in 0.25-level steps.
+
+| Enemy                     |     λ | No gear       | Zone 1 set, L1 | Zone 1 set, L5 |
+| ------------------------- | ----: | ------------- | -------------- | -------------- |
+| z1 Sewer Rat              |  3.68 | 4 / 4         | 2.25 / 2.5     | 1.75 / 2       |
+| z1 TikTok Influencer      | 4.945 | 5.25 / 5.5    | 3.5 / 3.75     | 3 / 3.25       |
+| z1 Bodega Cat             | 7.475 | 7.75 / 7.75   | 5.75 / 6       | 5.25 / 5.25    |
+| z1 Overzealous Jogger     | 10.35 | 10.75 / 10.75 | 8.5 / 8.75     | 8 / 8.25       |
+| z1 Angry Commuter         |  13.8 | 13.75 / 13.75 | 11.5 / 11.75   | 10.75 / 11     |
+| z1 Penn boss              | 14.95 | 18.25 / 18.5  | 15.75 / 16     | 15 / 15.25     |
+| z2 Aggressive Pigeon, was |    18 | 18.25 / 18.5  | 15.5 / 16      | 15 / 15.25     |
+| **z2 Aggressive Pigeon**  |  19.6 | 19.75 / 20    | 17 / 17.5      | 16.5 / 16.75   |
+| z2 Fintech Dudebro        |    21 | 22.25 / 22.75 | 19.25 / 19.75  | 18.75 / 19.25  |
+| z2 Impatient Conductor    |  24.5 | 24.75 / 25    | 21.75 / 22.25  | 21 / 21.5      |
+| z2 Drunken Passenger      |  28.5 | 30 / 30.75    | 26.5 / 27.25   | 26 / 26.5      |
+| z2 DoorDash Cyclist       |    33 | 33.25 / 33.75 | 29.75 / 30.25  | 29 / 29.5      |
+| z2 Transit Cop (boss)     |    38 | 46.25 / 47    | 41.75 / 42.75  | 41 / 41.75     |
+
+Every enemy now needs more levels than the one before, in every column. At 18
+the Pigeon tied the Penn boss (18.25 without gear), so zone 2 opened with no
+step. It now opens 1.5 levels above the boss. The sets are the heavy main,
+the shield and the enemy 1–4 armor.
+
+### 6.4 The Influencer as a gear check
+
+Single fight at full HP, 4,000 seeds, win %:
+
+| Stats (S/A/W/E) | No gear | Rat weapon L1 | Rat helm L1 | Rat weapon + helm L1 |
+| --------------- | ------: | ------------: | ----------: | -------------------: |
+| 5/5/5/5         |     0.8 |          89.1 |        41.2 |                100.0 |
+| Str 6           |    72.5 |          99.9 |        99.6 |                100.0 |
+| Agi 6           |    31.0 |          99.3 |        93.9 |                100.0 |
+| Wil 6           |   100.0 |         100.0 |       100.0 |                100.0 |
+| End 6           |    32.0 |          99.9 |        92.8 |                100.0 |
+
+Without gear, uniform L crosses 50% at L ≈ 5.2 (5.0: 0.8%, 5.1: 12.8%,
+5.2: 52.5%, 5.25: 73%). The fight lasts 20–30 hits a side, so the ranges
+average out and the outcome is close to a step. The Rat's weapon alone takes
+the L5 fight from 1% to 89%, and with its helm to 100%. One Willpower level
+does the same. So the gear check is one Rat drop, or one stat level, which is
+a sane level. In a Flatbush run (gear sim) the L5 gearless first kill stays
+59%, almost all on Rats: Influencer kills are 26 of about 3,500 Influencer
+openings at 10,000 runs, 0.7%.
+
+### 6.5 Heavy plus shield against light plus shield
+
+Eight independent seed bases (1, 10001 … 70001), 1,000 paired runs per
+level, 0.25-level sweep. First level reaching 50% / 90%:
+
+| Boundary | Heavy plus shield  | Light plus shield | Heavy leads in |
+| -------- | ------------------ | ----------------- | -------------- |
+| Flatbush | 6.0–6.25 / 7.75    | 6.25–6.5 / 8.0    | 8 of 8 bases   |
+| Penn     | 19.25 / 19.5–19.75 | 19.5 / 20.0       | 8 of 8         |
+| Hoboken  | 26.25–26.5 / 27.75 | 27.0 / 28.25      | 8 of 8         |
+
+Paired clear rates at 20,000 runs (SE of the difference ≤ 0.5 points):
+Flatbush L6 49.7% against 39.9%, L6.25 53.2% against 49.7%; Penn L19.25 68.9%
+against 30.3%, L19.5 90.2% against 56.4%; Hoboken L26.25 51.6% against
+32.4%. Heavy plus shield wins survival at every boundary, with high
+confidence. The lead in levels is small: 0.25 at Flatbush and Penn and about
+0.75 at Hoboken. Flatbush clears plateau between L6 and L7 (50% to 58%)
+because a single Bodega Cat (5% of spawns) still ends the run there. 0.95^11
+≈ 57% of runs draw no Cat.
+
+### 6.6 Per-tier widening (proposal, not in data)
+
+Only the zone 1 tier exists, so this is a shape and a starting curve. It
+needs a small code change, specified for buildy-boi below.
+
+**Rule.** At tier t, the zone an item or enemy belongs to, a kind's speed
+and damage deviations from 1 scale by `kindSplit(t)`. Range stays fixed at
+the operator's ±7/14/28%, since wider rolls stop being readable.
+
+```
+speed(t)  = 1 + (kind.speed  − 1) × kindSplit(t)
+damage(t) = 1 + (kind.damage − 1) × kindSplit(t)
+```
+
+Hypothetical zone 1 with the split widened. 50% survival lead in levels,
+then farm time saved by light plus offhand against heavy plus shield (the
+sim's five farm cells):
+
+| kindSplit | Heavy speed/damage | H+S over L+O (Flatbush/Penn/Hoboken) | H+S over L+S       | L+O farm lead | Penn L24 s/clear: H+S vs no hand items |
+| --------: | ------------------ | ------------------------------------ | ------------------ | ------------- | -------------------------------------- |
+|       1.0 | 0.95 / 1.08        | 0.5 / 1.0 / 2.0                      | 0.25 / 0.25 / 0.75 | 7–16%         | 222 vs 232                             |
+|       1.5 | 0.925 / 1.12       | 0.75 / 1.25 / 2.0                    | 0.5 / 0.5 / 0.75   | 7–18%         | 225 vs 232                             |
+|       2.0 | 0.90 / 1.16        | 0.75 / 1.25 / 2.5                    | 0.5 / 0.5 / 1.25   | 7–20%         | 228 vs 232                             |
+|       3.0 | 0.85 / 1.24        | 0.75 / 1.5 / 2.75                    | 0.5 / 0.75 / 1.5   | 9–24%         | **235 vs 232**                         |
+
+Widening keeps both roles and sharpens them. The draft's earlier worry
+(±10% speed making light plus shield dominant) does not appear, because the
+damage premium widens with it. Above 2 heavy plus shield farms slower than
+empty hands. That is a trap, so **cap kindSplit at 2.0**.
+
+Proposed curve over the 10 zones, with a step at the zone 5 turning point:
+
+| Zone            |    1 |    2 |    3 |    4 |    5 |    6 |    7 |    8 |    9 |   10 |
+| --------------- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| kindSplit       |  1.0 |  1.1 |  1.2 |  1.3 |  1.5 |  1.6 |  1.7 |  1.8 |  1.9 |  2.0 |
+| followUpSoftCap | 0.60 | 0.60 | 0.65 | 0.65 | 0.70 | 0.70 | 0.75 | 0.75 | 0.80 | 0.80 |
+
+**Soft cap.** In zone 1 the cap does almost nothing. Moving it from 0.5 to
+0.8 changes the farm leads by at most 0.4 points and no boundary at all,
+because follow-ups are 7–12% of a clear. It starts to matter once offhand
+bases rise, by tier and through upgrades. The curve keeps about 0.35 of
+headroom over the base before diminishing returns. A simpler alternative
+needs no table: cap = the item's own followUpBase + 0.35, with upgrades
+excluded. Its catch is that the either-hand cap drops to 0.55. Re-verify both
+curves with the offhand sim once each tier has gear data.
+
+**Data shape** (`adventure.yaml`, `combat`), with today's numbers as tier 1:
+
+```yaml
+weaponKinds: { ... } # unchanged: the tier-1 values, the basis the split scales
+tiers: # 0023 per-tier widening; entry t-1 is zone t's gear and enemies
+  - { kindSplit: 1.0, followUpSoftCap: 0.6 } # zone 1, identical to today
+  - { kindSplit: 1.1, followUpSoftCap: 0.6 }
+  # ...
+```
+
+**Code change (buildy-boi).**
+
+1. Add an optional `combat.tiers` array to the loader: `kindSplit` ≥ 0 and
+   `followUpSoftCap` in (0, 1). A missing array or entry means `kindSplit` 1
+   and `followUp.softCap`.
+2. Add a pure `kindAt(kind, tier)` that applies the rule above.
+3. The player's tier is the main-hand item's zone, by index in zones.yaml
+   (`GearItem.zone`). Unarmed uses tier 1.
+4. An enemy's tier is its zone.
+5. Put `softCap` on `WeaponOffhand`, from the off-hand item's tier (or the
+   enemy's zone). `followUpChance` reads it there and falls back to
+   `followUp.softCap`.
+6. Add the soft cap to the win-estimate cache key.
+7. Zone 1 values equal today's, so replays stay bit-identical and no rules
+   bump is needed.
+8. Tests: tier 1 equals absent tiers, the tier 2 multipliers, and an enemy at
+   tier 2.

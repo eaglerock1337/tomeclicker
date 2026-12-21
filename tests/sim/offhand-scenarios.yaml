@@ -72,6 +72,6 @@ areas:
       gearLevel: 5,
       armor: [enemy-1/armor, enemy-2/armor, enemy-3/armor, enemy-4/armor],
       farm: [],
-      sweep: { from: 20, to: 30, step: 0.25 }
+      sweep: { from: 20, to: 32, step: 0.25 }
     }
 thresholds: [0.5, 0.9]
