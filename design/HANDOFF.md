@@ -149,14 +149,16 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 4. Done: `npm run sim -- offhand` on the real code, [#118](https://github.com/eaglerock1337/tomeclicker/pull/118) (`claude/0023-sim`).
 5. Done: weapon kinds, gear data, enemy traits from drops, optional saved-run
    `rules` field (runs without it replay on legacy rules, golden-tested),
-   0023 on for new runs (`claude/0023-kinds`).
-6. Fight pane and log UI (fronty-boi, 375px), then the balance pass with
-   enemy curves and the zone 2 gate, then a Pages preview.
+   0023 on for new runs, [#119](https://github.com/eaglerock1337/tomeclicker/pull/119) (`claude/0023-kinds`).
+6. Done: fight pane range line, follow-up rows and defense suffixes, bestiary
+   ranges (`claude/0023-ui`). Wording is a proposal for the operator.
+7. Balance pass (gamey-boi): enemy curves, zone 2 gate, kind widening per tier,
+   then a Pages preview.
 
-Open with the operator: the Influencer's shield makes a gearless level 5
-fight against it about 1% (was 72%), so its pickup comes later; the zone 2
-gate is now easier (partly levelled set 5% to 34%) until the enemy-curve
-pass; kind names and reach tags.
+Operator decisions (2026-12-21): the Influencer stays a gear check (about 1%
+gearless at level 5 is fine); the zone 2 gate targets about 10% for a partly
+levelled zone 1 set and about 1% for a fresh one. Still owed: kind names and
+reach tags.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The

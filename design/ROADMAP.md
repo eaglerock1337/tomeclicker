@@ -48,11 +48,11 @@ opening retries and zone 2 entry are modelled.
 [0023](decisions/0023-damage-and-offhands.md) is accepted with provisional
 numbers. The stack below merges together as one release.
 
-- [ ] Damage range (buildy-boi, bottom of the stack)
-- [ ] Offhand and shield rolls
-- [ ] 0023 sim on the real code, as its own PR
-- [ ] Weapon kinds, gear data and saved-run field
-- [ ] Fight pane and log UI
+- [x] Damage range (buildy-boi, bottom of the stack)
+- [x] Offhand and shield rolls
+- [x] 0023 sim on the real code, as its own PR
+- [x] Weapon kinds, gear data and saved-run field
+- [x] Fight pane and log UI
 - [ ] Balance pass with enemy curves and the zone 2 gate, then a Pages preview
 
 ### Deferred UI work from the Gear playtest
