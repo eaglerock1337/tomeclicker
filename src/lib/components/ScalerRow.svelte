@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Lock } from '@lucide/svelte';
 	import type { ApScalerView } from '#lib/managers/adventure-manager.ts';
-	import { formatValue } from '#lib/utils/format.ts';
+	import { formatValue, COST_PILL } from '#lib/utils/format.ts';
 	import { scalerOpenNote, scalerNextEffect } from '#lib/utils/ap-display.ts';
 
 	interface Props {
@@ -38,8 +38,8 @@
 	<span class="desc">{scaler.description}</span>
 	{#if nextEffect}<span class="next">{nextEffect}</span>{/if}
 	<span class="cost">
-		<span class="pill" class:preview={!scaler.open}>
-			{formatValue(scaler.nextCost, { narrow: true })} AP
+		<span class="pill" class:preview={!scaler.open} title="{formatValue(scaler.nextCost)} AP">
+			{formatValue(scaler.nextCost, COST_PILL)} AP
 		</span>
 		{#if !scaler.open}
 			<span class="why">

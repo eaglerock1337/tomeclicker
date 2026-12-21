@@ -6,7 +6,9 @@
 		level: string;
 		effect: string;
 		total: string | null;
+		// Compact text for the pill; costFull (when it differs) is the title and aria text
 		cost: string;
+		costFull?: string;
 		affordable: boolean;
 		maxed: boolean;
 		// Level Up at the level cap: inert like a maxed card, but styled apart from MAX
@@ -84,7 +86,7 @@
 				{:else if c.maxed}
 					<span class="upgrade-cost max-badge">max</span>
 				{:else}
-					<span class="upgrade-cost">{c.cost} EXP</span>
+					<span class="upgrade-cost" title="{c.costFull ?? c.cost} EXP">{c.cost} EXP</span>
 				{/if}
 			</span>
 		</button>

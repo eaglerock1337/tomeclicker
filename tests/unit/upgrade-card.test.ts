@@ -75,3 +75,13 @@ describe('UpgradeCard', () => {
 		expect(foot.querySelector('.upgrade-cost')?.textContent).toBe('1.171 T EXP');
 	});
 });
+
+describe('UpgradeCard cost pill', () => {
+	it('shows the compact cost and keeps the full cost in the title', () => {
+		const card = model({ cost: '1.2e12', costFull: '1.171e12' });
+		const { container } = render(UpgradeCard, { props: { card } });
+		const pill = container.querySelector('.upgrade-cost')!;
+		expect(pill.textContent).toBe('1.2e12 EXP');
+		expect(pill.getAttribute('title')).toBe('1.171e12 EXP');
+	});
+});

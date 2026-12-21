@@ -104,6 +104,11 @@ own 66rem width again as of 0.38.0.
 - **Rates always carry a unit suffix**: /s, /min or /hr.
 - The header's narrow variant becomes an option of the shared formatter, not a
   separate function.
+- **Compact cost pills** (operator, 2026-12-21): the header and details panels
+  keep 3 decimals (1.171e12, 1.171 T). Cost pills on upgrade cards, AP cells and
+  scaler rows condense to 1 decimal, rounded up so a cost never looks
+  affordable early (1.2e12, 1.2 T), with the full value in the pill's title.
+  `COST_PILL` in `utils/format.ts`. Gains are never rounded up.
 
 ### 7. Settings: grouped cards
 
