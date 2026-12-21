@@ -1,3 +1,19 @@
+# [0.41.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.40.0...v0.41.0) (2026-12-21)
+
+### Bug Fixes
+
+- **adventure:** restore the zone 2 gate after 0023 with a stronger pigeon ([cb8d9ed](https://github.com/eaglerock1337/tomeclicker/commit/cb8d9eda51c5a76983c2eb2f0f1de387c1e1b88d))
+- **adventure:** show defenses in the defender's column, fixed log height ([f57b076](https://github.com/eaglerock1337/tomeclicker/commit/f57b076ea8417b88be0b8cf3ca500356c39a6d7e))
+- **sim:** let the no-follow-up ablation really turn follow-ups off ([2992452](https://github.com/eaglerock1337/tomeclicker/commit/29924528afca3f30da1b3272a1959aef65365579))
+
+### Features
+
+- **adventure:** add offhand follow-ups, parry and shield bands ([d688355](https://github.com/eaglerock1337/tomeclicker/commit/d6883550b44121749f2a8791c43ae75e2f75d401))
+- **adventure:** roll per-hit damage within a configurable range ([1f2a8a8](https://github.com/eaglerock1337/tomeclicker/commit/1f2a8a8cf0d7c25561adc49616c4abd6860f6f20))
+- **adventure:** show damage ranges, follow-ups and defenses in fights ([1f3b78c](https://github.com/eaglerock1337/tomeclicker/commit/1f3b78c01ce5c1641175ff3881aed31833e7778e))
+- **adventure:** turn on weapon kinds, offhands and enemy traits ([9dc9aa7](https://github.com/eaglerock1337/tomeclicker/commit/9dc9aa7bd107331187e1611401c5757944e405ec))
+- **sim:** compare 0023 offhand loadouts on the real combat code ([a10b988](https://github.com/eaglerock1337/tomeclicker/commit/a10b988db5b1906ab03426b863f463bdc984881d))
+
 # [0.40.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.39.0...v0.40.0) (2026-12-20)
 
 ### Features
