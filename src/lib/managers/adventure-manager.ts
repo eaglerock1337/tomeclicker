@@ -945,7 +945,11 @@ export class AdventureManager {
 		};
 	}
 
-	/** Damage range of one hit of `attacker` on `defender` under the given rules. */
+	/**
+	 * Damage range of one ordinary hit of `attacker` on `defender` under the given
+	 * rules: before the defender's offhand (block, parry, deflect) and round buffs,
+	 * so a shielded target takes less than this on the hits it defends.
+	 */
 	private spanOf(
 		attacker: Combatant,
 		defender: Combatant,
