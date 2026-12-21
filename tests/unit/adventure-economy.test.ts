@@ -5,6 +5,7 @@ import {
 	resolveFight,
 	type PhysicalStats
 } from '#lib/adventure/combat.ts';
+import { unarmedCombatant } from '#lib/adventure/gear.ts';
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import { addRewards, emptyRewards, runRewards, type Enemy } from '#lib/adventure/rewards.ts';
 import { drawLineup, pickWeighted } from '#lib/adventure/spawns.ts';
@@ -228,7 +229,8 @@ describe('estimateAdventure', () => {
 	it('matches expectedRun exactly for the same seed and lineup', () => {
 		const stats = at(8);
 		const e = estimateAdventure(stats, draw, 7, adventure, { runs: 200, ...drawn });
-		const r = expectedRun(combatantFromStats(stats, adventure.combat), draw, 7, adventure, 200);
+		// The estimate's player is the unarmed 0023 combatant (default kind range), same as live
+		const r = expectedRun(unarmedCombatant(stats, adventure), draw, 7, adventure, 200);
 		expect(e).toMatchObject(r);
 	});
 
@@ -271,7 +273,7 @@ describe('estimateAdventure', () => {
 	it('plays a player override instead of the stat-derived block', () => {
 		const lineup = Array.from({ length: fights }, () => foe());
 		const stats = at(4);
-		const base = combatantFromStats(stats, adventure.combat);
+		const base = unarmedCombatant(stats, adventure);
 		const plain = estimateAdventure(stats, lineup, 1, adventure, { runs: 20 });
 		const same = estimateAdventure(stats, lineup, 1, adventure, { runs: 20, player: base });
 		expect(same).toEqual(plain);

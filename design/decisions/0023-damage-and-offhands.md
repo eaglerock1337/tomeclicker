@@ -67,12 +67,16 @@ live settings, and its scripts were never committed. Its numbers are not sized.
   keep their items.
 - **Off hand only** (operator, 2026-12-20). Parry only in the off hand; empty
   hands grant neither.
+- **An offhand weapon's attack feeds only follow-ups** (operator,
+  2026-12-21). It no longer adds to main hits; its special and other bonuses
+  still apply to the player. Weak early, it grows with item level.
 
 ### Follow-up hits
 
 - **Surplus-action windows** (operator, 2026-12-20). A window opens for each
   action beyond the enemy's that round, so an even round gives none and Agility
-  buys windows. Only a landed main hit opens one; a deflect does not.
+  buys windows. Only a landed main hit opens one: any defense (deflect,
+  block or parry) closes the window (operator, 2026-12-21).
 - **Chance** (operator, 2026-12-20). Each window rolls once and never fires
   automatically: the item base plus 0.25 per speed-ratio step above 1. Upgrades
   add to the base.
@@ -80,6 +84,8 @@ live settings, and its scripts were never committed. Its numbers are not sized.
   returns and never makes a follow-up certain.
 - **Damage** (operator, 2026-12-20). 50% of Strength attack plus the offhand
   item's attack, then the main weapon's range and enemy defense.
+- **Buffs apply** (operator, 2026-12-21). Once round attack buffs exist,
+  follow-ups get them too.
 - **Outside the action cap** (operator, 2026-12-20). At most one per window, so
   at most two per round (3 actions against 1).
 

@@ -210,6 +210,15 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | ---------------------------- | -------------------- | ----------------------------------------------------- |
 | `adventure.gearPickupClaims` | Enemy key to boolean | Start with an empty map and preserve existing claims. |
 
+[0023](decisions/0023-damage-and-offhands.md) adds three optional fields to
+2.7 with no version bump (ledger #8):
+
+| Field                              | Shape                                                                | Migration                                           |
+| ---------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------- |
+| `adventure.run.rules`              | Integer: the combat rules the run started under (1 = 0023)           | Absent means legacy rules: replays bit-identically. |
+| `adventure.run.player.damageRange` | Half-width of the player's damage roll, snapshotted at entry         | Absent: no range (fixed damage).                    |
+| `adventure.run.player.offhand`     | Shield bands or an offhand weapon's parry and follow-ups, from entry | Absent: no offhand.                                 |
+
 Lifetime kills qualify even on lost runs. Each eligible enemy grants one
 pickup regardless of inventory or prior kill count. Save the claim together
 with the item. A paid run continues with its original combat snapshot.
@@ -270,3 +279,23 @@ policy above.)
 - **Migration fix**: drop retired story ids (this one, and any later) from
   `story.entryStates`, keeping the unknown-id policy for ids from newer builds.
   Low priority: the cost is one small dead record per save.
+
+### 8. Combat rules version on the saved run (2026-12-21)
+
+- **Where**: `SavedRun.rules` and the optional `damageRange` / `offhand` on
+  `SavedRun.player` (`adventure-manager.ts`, `save-schema.ts`), read in
+  `AdventureManager.replay`.
+- **Workaround**: [0023](decisions/0023-damage-and-offhands.md) changed how
+  fights resolve (damage range, weapon kinds, offhand effects, enemy traits).
+  A new run writes `rules: 1` and its player snapshot carries the range and
+  offhand it entered with. A run with no `rules` field is legacy: it replays
+  with the player as saved (no range, no offhand), enemies without traits and
+  `combat.damage.range` forced to 0, so a reload after the update fights the
+  same fights it was paid for (operator, 2026-12-20: optional field, no version
+  bump). Tested with frozen mid-run fixtures against a pre-change capture in
+  `tests/unit/adventure-rules-0023.test.ts` (`tests/fixtures/legacy-replay-0023.json`).
+  Accepted gap: a build from before this change reading a `rules: 1` save drops
+  the three fields, so its replay of a run in progress differs (rollback only).
+- **Migration fix**: at the next version bump, stamp `rules: 0` on any saved run
+  without one, so the field becomes required and the legacy branch can be
+  removed once no pre-0023 runs remain. The branch itself can't go until then.

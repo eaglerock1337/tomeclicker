@@ -172,6 +172,26 @@ export function loadBalance(): BalanceConfig {
 	return loadBalanceFromData(balanceYaml);
 }
 
+/** Weapon kinds (0023): what a hand weapon is, beyond its stats. */
+export const WEAPON_KINDS = ['heavy', 'normal', 'light'] as const;
+export type WeaponKindId = (typeof WEAPON_KINDS)[number];
+/** Reach tags (0023 Distance): recorded on each kind, no effect yet. */
+export const REACH_TAGS = ['melee', 'short-range', 'long-range', 'area'] as const;
+
+const WeaponKindSchema = z
+	.object({
+		/** Display name, the operator's to write */
+		name: z.string().min(1),
+		/** Multiplies the wielder's speed (the player only: enemy speed is authored) */
+		speed: z.number().positive(),
+		/** Multiplies the wielder's attack */
+		damage: z.number().positive(),
+		/** Half-width of the per-hit damage roll, as a fraction */
+		range: z.number().min(0).lt(1),
+		reach: z.enum(REACH_TAGS)
+	})
+	.strict();
+
 // Adventure combat constants (design 0006 §9a). strict() for the same reason
 // as BalanceSchema. Every value is a placeholder until the scaling pass.
 const AdventureSchema = z
@@ -213,6 +233,38 @@ const AdventureSchema = z
 						slope: z.number().min(0),
 						// Chance above this has diminishing returns and never reaches 1
 						softCap: z.number().gt(0).lt(1)
+					})
+					.strict(),
+				// Weapon kinds (0023): speed and damage multipliers on the wielder (enemies
+				// take the damage and range only), the half-width of the damage roll and a
+				// reach tag with no effect yet
+				weaponKinds: z
+					.object({ heavy: WeaponKindSchema, normal: WeaponKindSchema, light: WeaponKindSchema })
+					.strict(),
+				// The kind of an unarmed player and of enemies without a weapon drop
+				defaultKind: z.enum(WEAPON_KINDS),
+				// What a shield or an offhand weapon does, for the player and for enemies (0023)
+				offhand: z
+					.object({
+						shield: z
+							.object({
+								deflectChance: z.number().min(0).max(1),
+								blockChance: z.number().min(0).max(1),
+								blockShare: z.number().min(0).max(1)
+							})
+							.strict()
+							.refine((s) => s.deflectChance + s.blockChance <= 1, {
+								message: 'deflectChance + blockChance must not exceed 1',
+								path: ['blockChance']
+							}),
+						weapon: z
+							.object({
+								parryChance: z.number().min(0).max(1),
+								parryShare: z.number().min(0).max(1),
+								// Share of Strength attack (or of an enemy's attack) a follow-up adds to the item's
+								followUpStrengthShare: z.number().min(0).max(1)
+							})
+							.strict()
 					})
 					.strict(),
 				roundCap: positiveInt
