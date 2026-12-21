@@ -155,6 +155,19 @@ describe('AP upgrades view', () => {
 		expect(halves[1].classList.contains('out')).toBe(true);
 	});
 
+	it('reads the label as words, not as the stacked letters', () => {
+		const { container } = mount();
+		const badge = container.querySelector('.choice-label .badge')!;
+		const words = badge.querySelector('.words')!;
+		const stack = badge.querySelector('.stack')!;
+		expect(words.closest('[aria-hidden="true"]')).toBeNull();
+		expect(stack.getAttribute('aria-hidden')).toBe('true');
+		// one letter per line, spelling the same words
+		const letters = [...stack.querySelectorAll('.word > span')].map((l) => l.textContent);
+		expect(letters.every((l) => l!.length === 1)).toBe(true);
+		expect(letters.join('')).toBe(words.textContent!.replaceAll(' ', ''));
+	});
+
 	it('buying a row 1-2 cell commits no side', () => {
 		const { container } = mount(gameWithAp(1000, { 'elbow-grease': 1, 'steady-hand': 1 }));
 		expect(container.querySelector('.choice-label')!.textContent).toContain('choose one');

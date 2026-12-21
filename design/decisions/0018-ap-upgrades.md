@@ -30,6 +30,15 @@ shows AP when the full formatted amount fits.
   action names because they hint at the associated stat. The first retreat
   still requires all four physical stats at 25 ([0012](0012-retreat-and-knowledge.md)).
 
+### Choice pair layout (operator, 2026-12-21)
+
+- Rows 3–4 of active and passive are one joined, framed region across both
+  columns, with no gap beyond the normal row gap between it and its columns.
+- Each half takes a brighter tint of its own column.
+- "choose one" sits in the middle: upright stacked letters on desktop, and a
+  horizontal pill between the stacked halves on phone. Screen readers get
+  the words, not the letters.
+
 ### Entry and pacing
 
 Entry scales with level and Discipline, then grows with victories in that
