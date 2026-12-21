@@ -4,6 +4,7 @@ import {
 	formatValue,
 	formatRate,
 	formatFine,
+	formatFineRange,
 	EXACT_COUNT,
 	formatPercent,
 	formatDuration,
@@ -22,6 +23,20 @@ describe('formatFine', () => {
 		expect(formatFine(7)).toBe('7');
 		expect(formatFine(250.7)).toBe('250');
 		expect(formatFine(15_000)).toBe('15.000 K');
+	});
+});
+
+describe('formatFineRange', () => {
+	it('rounds the low end down and the high end up at formatFine precision', () => {
+		expect(formatFineRange(3.21, 4.01)).toBe('3.2–4.1');
+		expect(formatFineRange(3.1, 4.2)).toBe('3.1–4.2');
+		expect(formatFineRange(12.9, 15.1)).toBe('12–16');
+	});
+
+	it('shows one number when there is no spread', () => {
+		expect(formatFineRange(3.5, 3.5)).toBe('3.5');
+		expect(formatFineRange(3.51, 3.52)).toBe('3.5–3.6');
+		expect(formatFineRange(3.01, 3.02)).toBe('3–3.1');
 	});
 });
 

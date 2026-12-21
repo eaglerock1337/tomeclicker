@@ -221,7 +221,7 @@ describe('bestiary records (0007)', () => {
 		manager.start(A1);
 		const before = manager.serialize().run!;
 		const unarmed = manager.getPlayerCombatant();
-		const damageBefore = entry(manager, cat).stats!.damageDealt;
+		const damageBefore = entry(manager, cat).stats!.damageDealt.high;
 		expect(manager.equipGear('unknown', 'off-hand')).toBe(false);
 		expect(manager.equipGear(key, 'helm')).toBe(false);
 		expect(manager.equipGear(key, 'off-hand')).toBe(true);
@@ -230,7 +230,7 @@ describe('bestiary records (0007)', () => {
 		expect(manager.serialize().loadout).toEqual({ 'main-hand': key });
 		const equipped = manager.getPlayerCombatant();
 		expect(equipped.attack).toBeGreaterThan(unarmed.attack);
-		expect(entry(manager, cat).stats!.damageDealt).toBeGreaterThan(damageBefore);
+		expect(entry(manager, cat).stats!.damageDealt.high).toBeGreaterThan(damageBefore);
 		expect(manager.serialize().run).toEqual(before);
 		expect(harness({ state: manager.serialize() }).manager.serialize().run).toEqual(before);
 		manager.start(A1);
