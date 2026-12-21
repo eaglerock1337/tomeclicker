@@ -7,12 +7,12 @@
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import {
-	combatantFromStats,
 	resolveRun,
 	type Combatant,
 	type PhysicalStats,
 	type RunEstimate
 } from '#lib/adventure/combat.ts';
+import { unarmedCombatant } from '#lib/adventure/gear.ts';
 import {
 	addRewards,
 	emptyRewards,
@@ -48,8 +48,9 @@ export interface EstimateOptions {
 	 */
 	meanEnemySpeed?: number;
 	/**
-	 * Replaces the stat-derived player block. A sim hook (the Concentration
-	 * multiplier, draft §8): the game never passes it.
+	 * Replaces the stat-derived player block (unarmed, under the 0023 rules). A
+	 * sim hook (the Concentration multiplier, draft §8; a geared player): the game
+	 * never passes it.
 	 */
 	player?: Combatant;
 }
@@ -65,7 +66,7 @@ export function estimateAdventure(
 	if (!Number.isInteger(runs) || runs < 1) {
 		throw new RangeError(`estimateAdventure needs a positive whole number of runs, got ${runs}`);
 	}
-	const player = options.player ?? combatantFromStats(stats, adventure.combat);
+	const player = options.player ?? unarmedCombatant(stats, adventure);
 	const enemyMean =
 		options.meanEnemySpeed ??
 		(typeof lineup === 'function'

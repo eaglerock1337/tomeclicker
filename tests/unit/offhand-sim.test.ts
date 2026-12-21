@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyGear, gearBonuses } from '#lib/adventure/gear.ts';
+import { applyGear, buildPlayerCombatant, gearBonuses } from '#lib/adventure/gear.ts';
 import { combatantFromStats, resolveRun } from '#lib/adventure/combat.ts';
 import { runSeconds } from '#lib/adventure/time.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
@@ -15,7 +15,7 @@ import {
 	loadOffhandScenario,
 	offhandComparison
 } from '#lib/sim/adventure/offhand.ts';
-import { areaLineup, loadScenario, simAreas } from '#lib/sim/adventure/scenario.ts';
+import { areaLineup, loadScenario, plainAreas } from '#lib/sim/adventure/scenario.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import rawScenario from '../sim/adventure-scenarios.yaml';
 import offhandYaml from '../sim/offhand-scenarios.yaml';
@@ -26,12 +26,13 @@ const scenario = loadScenario(rawScenario);
 const offhand = loadOffhandScenario(rawOffhand);
 const gear = loadGear(scenario);
 const adventure = loadAdventure();
-const areas = simAreas(scenario);
+const areas = plainAreas(scenario);
 const areaFor = (id: string) => {
 	const area = areas.find(({ key }) => key === id)!;
 	return { area, areaCase: offhand.areas.find((a) => a.id === id)! };
 };
 const loadout = (id: string) => offhand.loadouts.find((l) => l.id === id)!;
+const kinds = adventure.combat.weaponKinds;
 const legacy = offhand.rulesets.legacy;
 const rules = offhand.rulesets.new;
 
@@ -47,15 +48,12 @@ describe('offhand sim scenario', () => {
 		expect(() => loadOffhandScenario({ ...rawOffhand, tables: ['nope'] })).toThrow(
 			/unknown ruleset/
 		);
-		expect(() =>
-			loadOffhandScenario({
-				...rawOffhand,
-				kinds: { heavy: loadOffhandScenario(rawOffhand).kinds.heavy }
-			})
-		).toThrow(/normal kind is required/);
-		expect(() =>
-			loadOffhandScenario({ ...rawOffhand, enemyTraits: { 'zone-1/enemy-1': { kind: 'huge' } } })
-		).toThrow(/unknown kind huge/);
+		// The rules are the game's: the scenario no longer carries its own copy
+		for (const key of ['kinds', 'offhand', 'gearOverrides', 'enemyTraits']) {
+			expect(() => loadOffhandScenario({ ...rawOffhand, [key]: {} })).toThrow(
+				/invalid offhand scenario/
+			);
+		}
 		expect(() => loadOffhandScenario({ ...rawOffhand, stray: 1 })).toThrow(
 			/invalid offhand scenario/
 		);
@@ -64,124 +62,103 @@ describe('offhand sim scenario', () => {
 
 describe('building combatants', () => {
 	const { areaCase } = areaFor('zone-1/area-1');
+	const build = (name: string, ruleset = rules, level = 10) =>
+		buildPlayer(level, loadout(name), areaCase, gear, adventure, ruleset);
 
-	it('applies kind speed and damage and sets range and offhand under the new rules', () => {
-		const plain = applyGear(
-			combatantFromStats(
-				{ strength: 10, agility: 10, willpower: 10, endurance: 10 },
-				adventure.combat
-			),
-			gearBonuses(
-				[
-					{ item: gear.items.find((i) => i.id === 'enemy-5/hand')!, level: 1 },
-					{ item: gear.items.find((i) => i.id === 'enemy-4/hand')!, level: 1 }
-				],
-				gear
-			)
-		);
-		const player = buildPlayer(
-			10,
-			loadout('light+offhand'),
-			areaCase,
-			offhand,
-			gear,
-			adventure,
-			rules
-		);
-		// enemy-4's attack is overridden to 0.5 in the sim, so only speed is comparable exactly
-		expect(player.speed).toBeCloseTo(plain.speed * offhand.kinds.light.speed);
-		expect(player.damageRange).toBe(offhand.kinds.light.range);
+	it('is the live builder: kind, range and offhand from the items under the new rules', () => {
+		const stats = { strength: 10, agility: 10, willpower: 10, endurance: 10 };
+		const worn = [
+			{
+				item: gear.items.find((i) => i.id === 'enemy-5/hand')!,
+				level: 1,
+				slot: 'main-hand' as const
+			},
+			{
+				item: gear.items.find((i) => i.id === 'enemy-4/hand')!,
+				level: 1,
+				slot: 'off-hand' as const
+			}
+		];
+		expect(build('light+offhand')).toEqual(buildPlayerCombatant(stats, worn, gear, adventure));
+		const player = build('light+offhand');
+		expect(player.damageRange).toBe(kinds.light.range);
 		expect(player.offhand).toMatchObject({ type: 'weapon', followUpBase: 0.25, parryChance: 0.2 });
-		const heavy = buildPlayer(
-			10,
-			loadout('heavy+shield'),
-			areaCase,
-			offhand,
-			gear,
-			adventure,
-			rules
-		);
+		const heavy = build('heavy+shield');
 		expect(heavy.offhand).toMatchObject({ type: 'shield', deflectChance: 0.1, blockChance: 0.5 });
-		expect(heavy.damageRange).toBe(offhand.kinds.heavy.range);
+		expect(heavy.damageRange).toBe(kinds.heavy.range);
 	});
 
-	it('gives the unarmed player the normal kind and no offhand', () => {
-		const none = buildPlayer(10, loadout('none'), areaCase, offhand, gear, adventure, rules);
-		expect(none.damageRange).toBe(offhand.kinds.normal.range);
+	it('gives the unarmed player the default kind and no offhand', () => {
+		const none = build('none');
+		expect(none.damageRange).toBe(kinds[adventure.combat.defaultKind].range);
 		expect(none.offhand).toBeUndefined();
 	});
 
 	it('zeroes follow-ups but keeps parry when follow-ups are off', () => {
-		const player = buildPlayer(
-			10,
-			loadout('light+offhand'),
-			areaCase,
-			offhand,
-			gear,
-			adventure,
-			offhand.rulesets['new-no-followups']
-		);
-		expect(player.offhand).toMatchObject({ type: 'weapon', followUps: false, parryChance: 0.2 });
+		expect(build('light+offhand', offhand.rulesets['new-no-followups']).offhand).toMatchObject({
+			type: 'weapon',
+			followUps: false,
+			parryChance: 0.2
+		});
 	});
 
-	it('leaves legacy players exactly as applyGear builds them', () => {
+	it('leaves legacy players exactly as applyGear builds them, offhand attack on the main hit', () => {
 		const items = ['enemy-1/hand', 'enemy-2/hand'].map((id) => ({
 			item: gear.items.find((i) => i.id === id)!,
 			level: 1
 		}));
+		const stats = { strength: 10, agility: 10, willpower: 10, endurance: 10 };
 		const expected = applyGear(
-			combatantFromStats(
-				{ strength: 10, agility: 10, willpower: 10, endurance: 10 },
-				adventure.combat
-			),
+			combatantFromStats(stats, adventure.combat),
 			gearBonuses(items, gear)
 		);
-		expect(
-			buildPlayer(10, loadout('heavy+shield'), areaCase, offhand, gear, adventure, legacy)
-		).toEqual(expected);
+		expect(build('heavy+shield', legacy)).toEqual(expected);
+		// The Jogger's attack feeds main hits again under legacy, and not under the new rules
+		const plain = build('light+offhand', legacy);
+		expect(plain.attack).toBeGreaterThan(build('light+offhand').attack / kinds.light.damage);
+		expect(plain.damageRange).toBeUndefined();
+		expect(plain.offhand).toBeUndefined();
 	});
 
 	it('builds enemies from their drops only when traits are on', () => {
 		const { area } = areaFor('zone-1/area-1');
-		const rat = area.spawns.find(({ value }) => value.id === 'enemy-1')!.value;
-		const influencer = area.spawns.find(({ value }) => value.id === 'enemy-2')!.value;
-		const traits = offhand.rulesets['new-enemy-traits'];
-		expect(buildEnemy(area.zoneId, rat, offhand, rules).damageRange).toBe(
-			offhand.kinds.normal.range
-		);
-		const heavyRat = buildEnemy(area.zoneId, rat, offhand, traits);
-		expect(heavyRat.damageRange).toBe(offhand.kinds.heavy.range);
-		expect(heavyRat.attack).toBeCloseTo(rat.attack * offhand.kinds.heavy.damage);
+		const enemy = (id: string) => area.spawns.find(({ value }) => value.id === id)!.value;
+		const rat = enemy('enemy-1');
+		const influencer = enemy('enemy-2');
+		const noTraits = offhand.rulesets['new-no-enemy-traits'];
+		const make = (e: typeof rat, ruleset: typeof rules) =>
+			buildEnemy(area.zoneId, e, scenario, gear, adventure, ruleset);
+		expect(make(rat, noTraits).damageRange).toBe(kinds.normal.range);
+		expect(make(rat, noTraits).attack).toBe(rat.attack);
+		const heavyRat = make(rat, rules);
+		expect(heavyRat.damageRange).toBe(kinds.heavy.range);
+		expect(heavyRat.attack).toBeCloseTo(rat.attack * kinds.heavy.damage);
 		expect(heavyRat.speed).toBe(rat.speed);
-		expect(buildEnemy(area.zoneId, influencer, offhand, traits).offhand?.type).toBe('shield');
-		expect(buildEnemy(area.zoneId, influencer, offhand, rules).offhand).toBeUndefined();
+		expect(make(influencer, rules).offhand?.type).toBe('shield');
+		expect(make(influencer, noTraits).offhand).toBeUndefined();
 		const jogger = { ...rat, id: 'enemy-4' };
-		expect(buildEnemy(area.zoneId, jogger, offhand, traits).offhand).toMatchObject({
+		expect(make(jogger, rules).offhand).toMatchObject({
 			type: 'weapon',
 			followUpAttack: 0.5 * jogger.attack
 		});
-		expect(
-			buildEnemy(area.zoneId, jogger, offhand, offhand.rulesets['new-no-followups']).offhand
-		).toBeUndefined();
+		expect(make(jogger, offhand.rulesets['new-no-followups']).offhand).toMatchObject({
+			type: 'weapon',
+			followUps: false
+		});
+		// Every effect off: the plain stat block
+		expect(make(jogger, legacy)).toEqual(jogger);
 	});
 
 	it('builds the boss too', () => {
 		const { area } = areaFor('zone-1/area-5');
-		expect(buildArea(area, offhand, rules).boss?.damageRange).toBe(offhand.kinds.normal.range);
+		expect(buildArea(area, scenario, gear, adventure, rules).boss?.damageRange).toBe(
+			kinds.normal.range
+		);
 	});
 
 	it('rejects unknown gear and rulesets', () => {
-		const { area } = areaFor('zone-1/area-1');
 		expect(() =>
-			buildPlayer(
-				5,
-				{ id: 'x', main: { item: 'nope', kind: 'heavy' } },
-				areaCase,
-				offhand,
-				gear,
-				adventure,
-				rules
-			)
+			buildPlayer(5, { id: 'x', main: 'nope' }, areaCase, gear, adventure, rules)
 		).toThrow(/unknown gear item/);
 		expect(() => offhandComparison(scenario, offhand, gear, adventure, ['nope'])).toThrow(
 			/unknown ruleset/
@@ -195,7 +172,6 @@ describe('building combatants', () => {
 				['new']
 			)
 		).toThrow(/unknown area/);
-		expect(area).toBeDefined();
 	});
 });
 
@@ -206,6 +182,7 @@ describe('comparing loadouts', () => {
 			offhand,
 			gear,
 			adventure,
+			scenario,
 			area,
 			areaCase,
 			offhand.rulesets[rulesName],
@@ -220,15 +197,7 @@ describe('comparing loadouts', () => {
 
 	it('with every knob at 0 gives the legacy fights, run for run', () => {
 		const [cell] = run('legacy', 7, 25, ['heavy+shield']);
-		const player = buildPlayer(
-			7,
-			loadout('heavy+shield'),
-			areaCase,
-			offhand,
-			gear,
-			adventure,
-			legacy
-		);
+		const player = buildPlayer(7, loadout('heavy+shield'), areaCase, gear, adventure, legacy);
 		const lineup = areaLineup(area, adventure.run.fights);
 		let clears = 0;
 		let seconds = 0;
@@ -262,7 +231,7 @@ describe('comparing loadouts', () => {
 			...offhand,
 			loadouts: [loadout('heavy+shield'), { ...loadout('heavy+shield'), id: 'twin' }]
 		};
-		const [a, b] = compareLoadouts(twin, gear, adventure, area, areaCase, rules, 7, 30);
+		const [a, b] = compareLoadouts(twin, gear, adventure, scenario, area, areaCase, rules, 7, 30);
 		expect({ ...a, loadout: '' }).toEqual({ ...b, loadout: '' });
 	});
 
@@ -296,7 +265,7 @@ describe('boundary thresholds and the role check', () => {
 
 	it('finds the first level on the grid, or null', () => {
 		const { area, areaCase } = areaFor('zone-1/area-1');
-		const result = boundaryThresholds(small, gear, adventure, area, areaCase, rules);
+		const result = boundaryThresholds(small, gear, adventure, scenario, area, areaCase, rules);
 		const none = result.find(({ loadout }) => loadout === 'none')!;
 		expect(none.levels['0.5']).not.toBeNull();
 		expect(none.levels['0.5']!).toBeGreaterThanOrEqual(5);
@@ -305,13 +274,22 @@ describe('boundary thresholds and the role check', () => {
 			small,
 			gear,
 			adventure,
+			scenario,
 			area,
 			{ ...areaCase, sweep: { from: 1, to: 2, step: 1 } },
 			rules
 		);
 		expect(never[0].levels['0.5']).toBeNull();
 		expect(
-			boundaryThresholds(small, gear, adventure, area, { ...areaCase, sweep: undefined }, rules)
+			boundaryThresholds(
+				small,
+				gear,
+				adventure,
+				scenario,
+				area,
+				{ ...areaCase, sweep: undefined },
+				rules
+			)
 		).toEqual([]);
 	});
 

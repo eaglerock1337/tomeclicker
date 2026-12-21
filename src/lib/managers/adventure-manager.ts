@@ -35,9 +35,15 @@ import {
 } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
 import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
-import { applyGear, gearBonuses, type GearBonuses } from '#lib/adventure/gear.ts';
 import {
-	combatantFromStats,
+	buildPlayerCombatant,
+	gearBonuses,
+	type EquippedGear,
+	type GearBonuses
+} from '#lib/adventure/gear.ts';
+import { enemyCombatant } from '#lib/adventure/traits.ts';
+import {
+	COMBAT_RULES,
 	damage,
 	expectedRun,
 	resolveRun,
@@ -48,6 +54,7 @@ import {
 } from '#lib/adventure/combat.ts';
 import {
 	areaLineup,
+	handDrop,
 	splitStatExp,
 	worldAreas,
 	type Area,
@@ -69,6 +76,12 @@ export interface SavedRun {
 	secondsPerRound: number;
 	/** The player's combat block when the run started; the replay fights with it */
 	player: Combatant;
+	/**
+	 * The combat rules the run started under (0023): COMBAT_RULES for a new run.
+	 * Absent means legacy: the player as saved, enemies without traits and no
+	 * damage range, which replays bit-identically. Written at entry only.
+	 */
+	rules?: number;
 	/**
 	 * The elapsed second the player stopped the run and turned for home (2.4,
 	 * 0006 §15), or absent: no fight after it counts, and the run ends one
@@ -473,6 +486,10 @@ export interface RunLogFight {
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
+	/** The same areas with plain stat blocks, for replaying runs saved before 0023 */
+	private readonly legacyByKey: Map<string, Area>;
+	/** The adventure config with no damage range: the rules a legacy run replays under */
+	private readonly legacyAdventure: AdventureConfig;
 	private readonly gear = loadGear();
 	private readonly gearByKey = new Map(this.gear.items.map((item) => [gearKey(item), item]));
 	private readonly gearByEnemy = new Map<string, GearItem[]>();
@@ -513,6 +530,8 @@ export class AdventureManager {
 		rank: BestiaryRank;
 		story: string;
 		combat: StatBlock;
+		/** The enemy as it fights now, kind and offhand traits applied (0023) */
+		fighter: Combatant;
 		rewards: BestiarySheet;
 	}[];
 
@@ -522,8 +541,13 @@ export class AdventureManager {
 		private readonly deps: AdventureDeps,
 		private readonly apConfig: ApUpgradesConfig = loadApUpgrades()
 	) {
-		this.areas = worldAreas(world);
+		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		this.legacyByKey = new Map(worldAreas(world).map((a) => [a.key, a]));
+		this.legacyAdventure = {
+			...adventure,
+			combat: { ...adventure.combat, damage: { ...adventure.combat.damage, range: 0 } }
+		};
 		for (const item of this.gear.items) {
 			if (!world.zones.find((zone) => zone.id === item.zone)?.enemies[item.enemyId]) continue;
 			const key = enemyKey(item.zone, item.enemyId);
@@ -538,23 +562,26 @@ export class AdventureManager {
 					name: e.name,
 					story: e.story,
 					rank: 'regular' as BestiaryRank,
-					source: e
+					source: e,
+					drop: handDrop(this.gear, zone.id, id)
 				})),
 				{
 					id: 'boss',
 					name: zone.boss.name,
 					story: zone.boss.story,
 					rank: 'boss' as BestiaryRank,
-					source: zone.boss
+					source: zone.boss,
+					drop: undefined
 				},
 				{
 					id: ROAMING_BOSS_ID,
 					name: zone.roamingBoss.name,
 					story: zone.roamingBoss.story,
 					rank: 'roamingBoss' as BestiaryRank,
-					source: zone.roamingBoss
+					source: zone.roamingBoss,
+					drop: undefined
 				}
-			].map(({ source, ...r }) => ({
+			].map(({ source, drop, ...r }) => ({
 				...r,
 				key: enemyKey(zone.id, r.id),
 				zoneId: zone.id,
@@ -565,6 +592,13 @@ export class AdventureManager {
 					defense: source.defense,
 					speed: source.speed
 				},
+				fighter: enemyCombatant(
+					source,
+					drop,
+					source.traits,
+					adventure,
+					'items' in source ? source.items.hand.kind : undefined
+				),
 				rewards: {
 					statExp: source.rewards.statExp,
 					charExp: source.rewards.charExp,
@@ -715,6 +749,7 @@ export class AdventureManager {
 			seed: Math.floor(this.deps.rng.next('spawns') * 2 ** 32),
 			elapsedSeconds: 0,
 			player,
+			rules: COMBAT_RULES,
 			secondsPerRound: roundSeconds(player.speed, this.adventure.time)
 		};
 		// Snapshot only when an upgrade changes it, so an unchanged run saves as before
@@ -989,7 +1024,8 @@ export class AdventureManager {
 		const area = this.byKey.get(key);
 		if (!area) return 0;
 		const player = this.getPlayerCombatant();
-		const id = JSON.stringify(player);
+		// The whole block (kind, range, offhand) plus the rules: any change recomputes
+		const id = JSON.stringify([COMBAT_RULES, player]);
 		const cached = this.winChances.get(key);
 		if (cached?.player === id) return cached.chance;
 		// A fixed seed per area keeps the readout steady between recomputes
@@ -1100,10 +1136,14 @@ export class AdventureManager {
 	}
 
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
-	private replay(area: Area, saved: SavedRun): ActiveRun {
+	private replay(current: Area, saved: SavedRun): ActiveRun {
+		// A run saved before 0023 has no rules field: plain enemies and no range, as it was paid
+		const legacy = !saved.rules;
+		const area = (legacy && this.legacyByKey.get(current.key)) || current;
+		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
-		const enemies = areaLineup(area, this.adventure.run.fights)(rng);
-		const result = resolveRun(saved.player, enemies, rng, this.adventure);
+		const enemies = areaLineup(area, adventure.run.fights)(rng);
+		const result = resolveRun(saved.player, enemies, rng, adventure);
 		const time = this.adventure.time;
 		const speeds = { player: saved.player.speed, enemyMean: area.meanEnemySpeed };
 		const multiplier = saved.phaseMultiplier ?? this.deps.getPhaseMultiplier?.() ?? 1;
@@ -1675,17 +1715,24 @@ export class AdventureManager {
 		return true;
 	}
 
-	getGearBonuses(): GearBonuses {
-		return gearBonuses(
-			this.getOwnedGear().filter(({ equippedSlot }) => equippedSlot !== null),
-			this.gear
+	/** The worn pieces with the slots the loadout puts them in (0023: not fitGear's order) */
+	private getEquipped(): EquippedGear[] {
+		return this.getOwnedGear().flatMap(({ item, level, equippedSlot }) =>
+			equippedSlot ? [{ item, level, slot: equippedSlot }] : []
 		);
 	}
 
+	getGearBonuses(): GearBonuses {
+		return gearBonuses(this.getEquipped(), this.gear);
+	}
+
+	/** The player's combat block under the current rules: stats, gear, kind and offhand (0023). */
 	getPlayerCombatant(): Combatant {
-		return applyGear(
-			combatantFromStats(this.deps.getStats(), this.adventure.combat),
-			this.getGearBonuses()
+		return buildPlayerCombatant(
+			this.deps.getStats(),
+			this.getEquipped(),
+			this.gear,
+			this.adventure
 		);
 	}
 
@@ -1730,7 +1777,7 @@ export class AdventureManager {
 						? {
 								...record.combat,
 								damageDealt: damage(player.attack, record.combat.defense, constants),
-								damageTaken: damage(record.combat.attack, player.defense, constants)
+								damageTaken: damage(record.fighter.attack, player.defense, constants)
 							}
 						: null,
 				sheet: intel >= 3 ? { ...record.rewards } : null,
@@ -1904,7 +1951,7 @@ export class AdventureManager {
  */
 function copyRun(saved: SavedRun): SavedRun {
 	const { stoppedAt, phaseMultiplier, ...rest } = saved;
-	const run: SavedRun = { ...rest, player: { ...saved.player } };
+	const run: SavedRun = { ...rest, player: structuredClone(saved.player) };
 	if (stoppedAt !== undefined && stoppedAt !== null) run.stoppedAt = stoppedAt;
 	if (phaseMultiplier !== undefined) run.phaseMultiplier = phaseMultiplier;
 	return run;

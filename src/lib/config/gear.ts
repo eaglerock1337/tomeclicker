@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { WEAPON_KINDS, type WeaponKindId } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 import gearYaml from './gear.yaml';
 
@@ -15,17 +16,41 @@ const special = z
 const piece = z
 	.object({ base: modifiers.refine((base) => Object.keys(base).length > 0), special })
 	.strict();
+/** What a hand item is beyond its stats (0023): a weapon kind and a follow-up base chance. */
+const handPiece = piece
+	.extend({
+		slot: z.enum(handSlots),
+		name: z.string().min(1).optional(),
+		kind: z.enum(WEAPON_KINDS).optional(),
+		followUpBase: z.number().min(0).max(1).optional()
+	})
+	.superRefine((hand, ctx) => {
+		const issue = (path: string, message: string) =>
+			ctx.addIssue({ code: 'custom', path: [path], message });
+		// A main-hand weapon sets the kind; an off-hand one follows up with the main hand's
+		if (hand.slot === 'off-hand' && hand.kind) issue('kind', 'an off-hand item has no kind');
+		if (hand.slot !== 'off-hand' && !hand.kind)
+			issue('kind', 'a main-hand or either-hand item needs a kind');
+		if (hand.slot === 'main-hand' && hand.followUpBase !== undefined) {
+			issue('followUpBase', 'only an off-hand or either-hand weapon follows up');
+		}
+		if (hand.slot === 'either-hand' && hand.followUpBase === undefined) {
+			issue('followUpBase', 'an either-hand weapon needs a followUpBase');
+		}
+	});
 const gearFile = z
 	.object({
 		zone: z.string(),
 		maxLevel: z.number().int().positive(),
 		growthPerLevel: z.number().nonnegative(),
 		armorSetPercentPerStat: z.number().nonnegative(),
+		/** Share of its attack an either-hand weapon counts in the off hand (0023) */
+		offhandShare: z.number().min(0).max(1),
 		items: z.record(
 			z.string(),
 			z
 				.object({
-					hand: piece.extend({ slot: z.enum(handSlots), name: z.string().min(1).optional() }),
+					hand: handPiece,
 					armor: piece
 				})
 				.strict()
@@ -36,6 +61,10 @@ const gearFile = z
 export type GearSlot = (typeof ARMOR_SLOTS)[number] | (typeof handSlots)[number];
 export type EquipmentSlot = Exclude<GearSlot, 'either-hand'>;
 export type GearItem = z.infer<typeof piece> & {
+	/** Main-hand and either-hand weapons (0023) */
+	kind?: WeaponKindId;
+	/** Off-hand and either-hand weapons: base chance of a follow-up (0023) */
+	followUpBase?: number;
 	id: string;
 	name: string;
 	zone: string;

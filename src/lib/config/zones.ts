@@ -10,6 +10,7 @@
  */
 
 import { z } from 'zod';
+import { WEAPON_KINDS } from '#lib/config/config-loader.ts';
 import zonesYaml from './zones.yaml';
 
 /** Areas per zone (0006 §8a: "5 areas per zone stays"); area 5 holds the zone boss. */
@@ -56,6 +57,46 @@ const ArmorItemSchema = ItemName.extend({ slot: z.enum(ARMOR_SLOTS) }).strict();
 const jewelry = <S extends 'amulet' | 'ring'>(slot: z.ZodType<S>) =>
 	ItemName.extend({ slot }).strict();
 
+const share = z.number().min(0).max(1);
+
+/**
+ * A per-enemy override of the traits its drop implies (0023, optional and
+ * rare): `kind` sets its damage range and attack multiplier, and `offhand`
+ * replaces the shield or offhand weapon the drop gives, field by field over the
+ * global bands in adventure.yaml. `none` removes it. A weapon needs a
+ * followUpBase from here or from its drop.
+ */
+const TraitsSchema = z
+	.object({
+		kind: z.enum(WEAPON_KINDS).optional(),
+		offhand: z
+			.discriminatedUnion('type', [
+				z.object({ type: z.literal('none') }).strict(),
+				z
+					.object({
+						type: z.literal('shield'),
+						deflectChance: share.optional(),
+						blockChance: share.optional(),
+						blockShare: share.optional()
+					})
+					.strict(),
+				z
+					.object({
+						type: z.literal('weapon'),
+						followUpBase: share.optional(),
+						/** False: parry only, no follow-ups */
+						followUps: z.boolean().optional(),
+						parryChance: share.optional(),
+						parryShare: share.optional()
+					})
+					.strict()
+			])
+			.optional()
+	})
+	.strict();
+
+export type EnemyTraits = z.infer<typeof TraitsSchema>;
+
 /** An enemy with the given extra fields, as an explicit stat block or a λ block. */
 function enemySchema<T extends z.ZodRawShape>(extra: T) {
 	const base = {
@@ -63,6 +104,7 @@ function enemySchema<T extends z.ZodRawShape>(extra: T) {
 		/** The bestiary entry's prose, the operator's to write (0007 "A second story") */
 		story: z.string().min(1),
 		rewards: RewardsSchema,
+		traits: TraitsSchema.optional(),
 		...extra
 	};
 	return z.union([

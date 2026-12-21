@@ -11,7 +11,13 @@
 import { z } from 'zod';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import { worldAreas, type Area } from '#lib/adventure/areas.ts';
-import { loadApUpgrades, loadUpgrades } from '#lib/config/config-loader.ts';
+import {
+	loadAdventure,
+	loadApUpgrades,
+	loadUpgrades,
+	type AdventureConfig
+} from '#lib/config/config-loader.ts';
+import { loadGear, type GearConfig } from '#lib/config/gear.ts';
 import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 
 export { AREAS_PER_ZONE } from '#lib/config/zones.ts';
@@ -146,8 +152,24 @@ export function loadScenario(data: unknown, world: ZonesConfig = loadZones()): S
 	return { ...result.data, rules: world.rules, zones: world.zones };
 }
 
-/** Every area of the scenario's world, in progression order (zone by zone). */
-export function simAreas(scenario: Scenario): SimArea[] {
+const gearOf = new WeakMap<Scenario, GearConfig>();
+
+/**
+ * Every area of the scenario's world, in progression order (zone by zone), with
+ * its enemies built under the live 0023 rules (kind range and damage, shield
+ * and offhand weapon from their drops): the same builders the game uses.
+ */
+export function simAreas(
+	scenario: Scenario,
+	adventure: AdventureConfig = loadAdventure()
+): SimArea[] {
+	let gear = gearOf.get(scenario);
+	if (!gear) gearOf.set(scenario, (gear = loadGear(scenario)));
+	return worldAreas(scenario, { gear, adventure });
+}
+
+/** The areas with plain stat blocks: what the ablation rulesets start from (offhand sim). */
+export function plainAreas(scenario: Scenario): SimArea[] {
 	return worldAreas(scenario);
 }
 
