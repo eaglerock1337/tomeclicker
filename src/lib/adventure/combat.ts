@@ -19,6 +19,13 @@ export type CombatConstants = AdventureConfig['combat'];
 /** Actions per round are capped at 3 (0006 §9a, after ITRTG). Structural, not a tuning knob. */
 export const MAX_ACTIONS_PER_ROUND = 3;
 
+/**
+ * The combat rules version a run is saved with (0023). Absent on a saved run
+ * means 0: the legacy rules, which replay bit-identically. 1 is the damage range,
+ * weapon kinds and offhand rules.
+ */
+export const COMBAT_RULES = 1;
+
 /** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
 export interface Combatant {
 	maxHp: number;
@@ -27,15 +34,12 @@ export interface Combatant {
 	speed: number;
 	/**
 	 * Half-width of this fighter's per-hit damage roll (0023), overriding the
-	 * config's. Unset today and never saved: the saved-run schema must carry it
-	 * before anything sets it.
+	 * config's. The player's is saved with the run at entry (SavedRun.player).
 	 */
 	damageRange?: number;
 	/**
-	 * Offhand effects (0023), either side. Unset today and never saved: slice 4
-	 * wires gear and enemy drops and must add it to the saved-run schema (with a
-	 * migration) before anything sets it. Without one, no effect rolls and no
-	 * new rng stream is drawn.
+	 * Offhand effects (0023), either side; the player's is saved with the run at
+	 * entry. Without one, no effect rolls and no new rng stream is drawn.
 	 */
 	offhand?: Offhand;
 }
@@ -422,7 +426,9 @@ export function resolveFight(
 					constants
 				);
 				if (rng.next(actor === 'player' ? 'followup-player' : 'followup-enemy') < chance) {
-					strike(actor, offhand.followUpAttack, true);
+					// Round attack buffs reach follow-ups too (0023): the same multiplier as a main hit
+					const buffed = actor === 'player' ? (buff.attackMultiplier ?? 1) : 1;
+					strike(actor, offhand.followUpAttack * buffed, true);
 					if (hp[target] === 0) return finished(actor);
 				}
 			}

@@ -19,7 +19,8 @@
 
 import type { Stats } from '#lib/game.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import { combatantFromStats, resolveRun, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { resolveRun, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { unarmedCombatant } from '#lib/adventure/gear.ts';
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import {
 	PHYSICAL_STATS,
@@ -144,7 +145,7 @@ export function runProgression(
 		getCharacterLevel: () => scenario.characterLevel
 	});
 	const statCap = manager.getMaxStatLevel('strength');
-	const areas = simAreas(scenario);
+	const areas = simAreas(scenario, adventure);
 	const lineups = areas.map((a) => areaLineup(a, fights));
 	const completions = areas.map(() => 0);
 	const milestones = milestoneList(areas, scenario, statCap);
@@ -213,7 +214,7 @@ export function runProgression(
 		const area = areas[choice];
 		if (area.zoneIndex > 0) hit(`enter:${scenario.zones[area.zoneIndex].id}`, t);
 
-		const player = combatantFromStats(stats, adventure.combat);
+		const player = unarmedCombatant(stats, adventure);
 		for (let r = 0; r < policy.runsPerDecision && t < maxSeconds; r++) {
 			const enemies = lineups[choice](rng);
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });

@@ -29,7 +29,12 @@ combat:
     # Half-width of the per-hit damage roll as a fraction: 0.14 is +-14%, so a
     # 14-damage hit becomes 12-16 (0023). 0 is the legacy fixed damage and draws
     # no rolls. A combatant's own damageRange (weapon kind, enemy) overrides it.
-    range: 0 # (0023) off until the weapon kinds and the saved-run rules field ship
+    # LEGACY ONLY: the half-width for a fighter that carries no range of its own.
+    # Runs under the 0023 rules (SavedRun.rules >= 1) give every combatant its
+    # weapon kind's range (weaponKinds, defaultKind), so nothing there reads this;
+    # runs saved before 0023 have no rules field and replay with it at 0, which
+    # keeps them bit-identical. Leave it 0: raising it changes legacy replays.
+    range: 0
   # Speed → extra actions per round, capped at 3 actions (0006 §9a).
   # Speed is a ratio against the opponent: x = max(0, own / opponent − 1). The
   # 2nd-action chance is x / secondActionFullAt (100% there); the 3rd-action
@@ -45,6 +50,29 @@ combat:
   followUp:
     slope: 0.25 # (0023, provisional) added per step of excess speed ratio
     softCap: 0.6 # (0023, provisional) diminishing returns above this, never reaching 1
+  # Weapon kinds (0023, design/drafts/0023-numbers.md §2.1). PROVISIONAL, tuned
+  # in the balance pass. speed and damage multiply the wielder's speed and
+  # attack (enemies take the damage and range only: their speed is authored);
+  # range is the half-width of the damage roll. A kind's names are the
+  # operator's to write. reach is a tag for the later distance design, no
+  # effect yet; every kind is melee as a PLACEHOLDER until the operator says.
+  weaponKinds:
+    heavy:
+      { name: 'TODO(operator): heavy kind', speed: 0.95, damage: 1.08, range: 0.28, reach: melee }
+    normal: { name: 'TODO(operator): normal kind', speed: 1, damage: 1, range: 0.14, reach: melee }
+    light:
+      { name: 'TODO(operator): light kind', speed: 1.05, damage: 0.96, range: 0.07, reach: melee }
+  # The kind of an unarmed player and of an enemy whose drop is no weapon
+  defaultKind: normal # (0023)
+  # Offhand effects (0023 Defenses). PROVISIONAL. Players and enemies share them.
+  # Shield: one roll per incoming hit, absolute bands (10% deflect, 50% block
+  # for 25%, else a full hit). Weapon: parry, plus follow-ups whose attack is
+  # followUpStrengthShare of the wielder's Strength attack (an enemy's attack)
+  # plus the item's. The follow-up chance itself is `followUp` above and the
+  # item's followUpBase in gear.yaml.
+  offhand:
+    shield: { deflectChance: 0.1, blockChance: 0.5, blockShare: 0.25 }
+    weapon: { parryChance: 0.2, parryShare: 0.35, followUpStrengthShare: 0.5 }
   # PLACEHOLDER: a fight still going after this many rounds ends with no
   # winner, which counts as a loss for the run
   roundCap: 50 # (r2)

@@ -5,6 +5,24 @@ import { gearSizing } from '#lib/sim/adventure/gear.ts';
 import { loadScenario } from '#lib/sim/adventure/scenario.ts';
 import rawScenario from '../sim/adventure-scenarios.yaml';
 
+// Under the 0023 rules the Influencer's shield makes the gearless L5 opening fight a
+// near-certain loss (design/drafts/0023-numbers.md §3.1, accepted as a known cost), so
+// only the Sewer Rat gives a first kill at full strength. The pickup logic is still
+// exercised at half-strength enemies, where both enemies give one.
+const FIRST_KILL_SCALE = 0.5;
+
+it('has no Influencer first kill at the unlock stats under the 0023 rules', () => {
+	const scenario = loadScenario(rawScenario);
+	const gear = loadGear(scenario);
+	const { opening } = gearSizing(scenario, gear, loadAdventure(), {
+		runs: 40,
+		openingProfile: 'unlock',
+		zone1EnemyScale: 1,
+		partialLoadout: []
+	});
+	expect(Object.keys(opening.builds[0].firstKillsByEnemy)).toEqual(['enemy-1']);
+});
+
 it('replays all singles and compatible pairs deterministically, with the cap in zone 2', () => {
 	const scenario = loadScenario(rawScenario);
 	const gear = loadGear(scenario);
@@ -12,7 +30,7 @@ it('replays all singles and compatible pairs deterministically, with the cap in 
 	const options = {
 		runs: 12,
 		openingProfile: 'unlock',
-		zone1EnemyScale: 1,
+		zone1EnemyScale: FIRST_KILL_SCALE,
 		partialLoadout: gear.items
 			.filter((item) => item.id.endsWith('/armor'))
 			.map((item) => ({ item, level: 5 }))
@@ -41,10 +59,30 @@ it('replays all singles and compatible pairs deterministically, with the cap in 
 	// Zero-effect gear must produce an identical result on every paired run.
 	const noEffect = {
 		...gear,
-		items: gear.items.map((item) => ({ ...item, base: {}, special: {} })),
+		items: gear.items.map((item) => ({
+			...item,
+			base: {},
+			special: {},
+			// Follow-ups share the damage stream, so even one that deals nothing moves later rolls
+			...(item.followUpBase !== undefined && { followUpBase: 0 })
+		})),
 		armorSetPercentPerStat: 0
 	};
-	const { opening: paired } = gearSizing(scenario, noEffect, adventure, options);
+	// Kinds, shield bands and follow-ups are effects too (0023): neutralise them as well
+	const normal = adventure.combat.weaponKinds.normal;
+	const neutral = {
+		...adventure,
+		combat: {
+			...adventure.combat,
+			followUp: { ...adventure.combat.followUp, slope: 0 },
+			weaponKinds: { heavy: normal, normal, light: normal },
+			offhand: {
+				shield: { deflectChance: 0, blockChance: 0, blockShare: 0 },
+				weapon: { parryChance: 0, parryShare: 0, followUpStrengthShare: 0 }
+			}
+		}
+	};
+	const { opening: paired } = gearSizing(scenario, noEffect, neutral, options);
 	for (const build of paired.builds) {
 		expect(build.moreKillsThanBaseline).toBe(0);
 		expect(build.fewerKillsThanBaseline).toBe(0);

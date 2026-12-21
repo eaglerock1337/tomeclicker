@@ -110,11 +110,38 @@ const StatsSchema = z.object({
 	wisdomExp: z.number().default(0)
 });
 
+const chance = z.number().min(0).max(1);
+
+/**
+ * A run's offhand effects at entry (0023): a shield's bands or an offhand
+ * weapon's parry and follow-ups. Optional on the combat block, so a run saved
+ * before 0023 loads unchanged.
+ */
+const OffhandSchema = z.discriminatedUnion('type', [
+	z.object({
+		type: z.literal('shield'),
+		deflectChance: chance,
+		blockChance: chance,
+		blockShare: chance
+	}),
+	z.object({
+		type: z.literal('weapon'),
+		followUpBase: chance,
+		followUpAttack: z.number().min(0),
+		followUps: z.boolean().optional(),
+		parryChance: chance,
+		parryShare: chance
+	})
+]);
+
 const CombatantSchema = z.object({
 	maxHp: z.number().positive(),
 	attack: z.number().min(0),
 	defense: z.number().min(0),
-	speed: z.number().min(0)
+	speed: z.number().min(0),
+	/** Half-width of the per-hit damage roll, snapshotted at entry (0023). Absent: legacy fixed damage */
+	damageRange: z.number().min(0).lt(1).optional(),
+	offhand: OffhandSchema.optional()
 });
 
 /** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */
@@ -155,6 +182,12 @@ const AdventureSchema = z
 				elapsedSeconds: z.number().min(0),
 				player: CombatantSchema,
 				secondsPerRound: z.number().positive(),
+				/**
+				 * Combat rules the run started under (0023): 1 is the damage range and
+				 * offhand rules. Absent: the legacy rules, which replay bit-identically
+				 * (no range, no offhand, enemies without traits). No version bump.
+				 */
+				rules: z.number().int().min(0).optional(),
 				/**
 				 * The elapsed second the player stopped the run and turned for home
 				 * (2.4, 0006 §15). Absent while the run isn't stopped
