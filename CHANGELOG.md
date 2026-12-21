@@ -1,3 +1,12 @@
+## [0.41.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.0...v0.41.1) (2026-12-21)
+
+### Bug Fixes
+
+- **ap-upgrades:** join the choose-one pair into one region, label between ([39f59e7](https://github.com/eaglerock1337/tomeclicker/commit/39f59e7cb25d81afe79b71aad4bf46cc41ad49ea))
+- **ap-upgrades:** tint each half of the choice and stack its label upright ([f0fa0a6](https://github.com/eaglerock1337/tomeclicker/commit/f0fa0a63975387a455f73aedab54c51edf1d454f))
+- **format:** condense cost pills to one decimal, rounded up ([e403752](https://github.com/eaglerock1337/tomeclicker/commit/e4037521e6516d144f5ed3700de406fc9d155ef9))
+- **upgrades:** stop upgrade cards clipping their cost at desktop widths ([358a218](https://github.com/eaglerock1337/tomeclicker/commit/358a218acf32fe4cf65a16d652b90c1b41683d58))
+
 # [0.41.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.40.0...v0.41.0) (2026-12-21)
 
 ### Bug Fixes
