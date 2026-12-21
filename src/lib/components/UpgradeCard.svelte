@@ -75,16 +75,18 @@
 		>
 			<span class="upgrade-name" class:wide={!c.level}>{c.name}</span>
 			{#if c.level}<span class="upgrade-level">{c.level}</span>{/if}
-			<span class="upgrade-benefit">
-				{c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
+			<span class="upgrade-foot">
+				<span class="upgrade-benefit">
+					{c.effect}{#if c.total}<span class="upgrade-total">{c.total}</span>{/if}
+				</span>
+				{#if c.capped}
+					<span class="upgrade-cost max-badge capped-badge">{MAX_LEVEL_LABEL}</span>
+				{:else if c.maxed}
+					<span class="upgrade-cost max-badge">max</span>
+				{:else}
+					<span class="upgrade-cost">{c.cost} EXP</span>
+				{/if}
 			</span>
-			{#if c.capped}
-				<span class="upgrade-cost max-badge capped-badge">{MAX_LEVEL_LABEL}</span>
-			{:else if c.maxed}
-				<span class="upgrade-cost max-badge">max</span>
-			{:else}
-				<span class="upgrade-cost">{c.cost} EXP</span>
-			{/if}
 		</button>
 		{#if tapToBuy}
 			<button class="details-strip" onclick={c.onSelect} aria-label="details for {c.name}">
@@ -119,7 +121,7 @@
 		grid-template-columns: minmax(min-content, 1fr) auto;
 		grid-template-areas:
 			'name level'
-			'benefit cost';
+			'foot foot';
 		align-items: start;
 		gap: 0.25rem 0.35rem;
 		padding: 0.5rem 0.55rem;
@@ -153,9 +155,21 @@
 		white-space: nowrap;
 	}
 
-	.upgrade-benefit {
-		grid-area: benefit;
+	/* Effect text and cost pill share a wrapping row: when the pill doesn't fit beside the
+	   effect's longest word (any card width, any pill length) it drops to its own line instead
+	   of being clipped by the card's border. */
+	.upgrade-foot {
+		grid-area: foot;
 		align-self: end;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.25rem 0.35rem;
+	}
+
+	.upgrade-benefit {
+		flex: 1 1 5rem;
 		font-size: 0.75em;
 		color: var(--green);
 		line-height: 1.25;
@@ -167,9 +181,8 @@
 	}
 
 	.upgrade-cost {
-		grid-area: cost;
-		justify-self: end;
-		align-self: end;
+		flex: 0 0 auto;
+		margin-left: auto;
 		font-size: 0.8em;
 		font-weight: 400;
 		padding: 0.1rem 0.45rem;
@@ -178,16 +191,8 @@
 	}
 
 	/* A card under ~180px (phones, and 16px-root desktop columns at ~171px) can't fit a long
-	   name, "Lv 8/10" and a "216.900 B EXP" pill side by side: the cost gets its own row and the
-	   name may hyphenate ("Compre-hension"), so nothing spills past the border. */
+	   name beside "lv 8/10": the name may hyphenate ("Compre-hension"), so nothing spills. */
 	@container (max-width: 178px) {
-		.upgrade-btn {
-			grid-template-areas:
-				'name level'
-				'benefit benefit'
-				'cost cost';
-		}
-
 		.upgrade-name {
 			hyphens: auto;
 		}

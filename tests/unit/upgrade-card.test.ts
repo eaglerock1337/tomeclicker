@@ -65,4 +65,13 @@ describe('UpgradeCard', () => {
 		expect(container.querySelector('button')).toBeNull();
 		expect(container.textContent).toContain('unlocks at lv 5');
 	});
+
+	it('keeps the effect and the cost pill in one wrapping row so a long cost drops down, not off the card', () => {
+		// happy-dom has no layout, so this pins the structure the CSS relies on: the
+		// pill and the effect text share the flex-wrap foot (clipped cost, 2026-12-21)
+		const { container } = render(UpgradeCard, { props: { card: model({ cost: '1.171 T' }) } });
+		const foot = container.querySelector('.upgrade-foot')!;
+		expect(foot.querySelector('.upgrade-benefit')).not.toBeNull();
+		expect(foot.querySelector('.upgrade-cost')?.textContent).toBe('1.171 T EXP');
+	});
 });
