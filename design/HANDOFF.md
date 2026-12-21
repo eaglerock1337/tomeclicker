@@ -156,8 +156,19 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
    changes (λ 18 to 19.6): the Hoboken gate is 0.8% fresh and 9.6% partly
    levelled. Zone 1 is untouched. Details in
    [the numbers draft §6](drafts/0023-numbers.md).
-8. Next: a Pages preview for the operator's zone 1 playtest, tuning, then
-   merge the stack together.
+8. Preview is up on #121 (`tomeclicker-dev.marks.dev`). Operator playtest
+   (2026-12-21): defenses go in the defender's column, the log box is fixed
+   height and scrolls, current fight only (`claude/0023-log`).
+9. Next, in this order (operator, 2026-12-21): a separate UI PR for the
+   studying card clipping on Upgrades and the AP "choose one" pair; then
+   design the **inventory** page with the operator before building it.
+
+**Gear is not the NGU system yet** (operator, 2026-12-21). 0.40.0 shipped only
+0017's first slice: first-kill pickups, a loadout and combat bonuses. Item
+EXP, item levels, ordinary drops, chests and an NGU-style inventory are not
+built, and every item stays level 1. The operator wants gear to follow NGU
+Idle ([reference](reference/ngu-idle.md)); the page is renamed **inventory**
+and moves left of the bestiary. Design it with him first.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
