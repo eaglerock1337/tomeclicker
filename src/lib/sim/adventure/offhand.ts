@@ -1,49 +1,35 @@
 /**
  * Offhand and damage-range sim (design 0023, numbers in
  * design/drafts/0023-numbers.md): compares loadouts at fixed stats on paired
- * seeds, through the real combat core. The sim builds real Combatants (with
- * damageRange and offhand, kind speed and damage multipliers applied to their
- * speed and attack) and calls resolveRun and runSeconds, so a rule change in
- * combat.ts moves these numbers. Everything in the scenario is a sim knob, not
- * live balance.
+ * seeds, through the real combat core. Players and enemies are built by the
+ * live builders (buildPlayerCombatant, enemyCombatTraits), so the kinds, shield
+ * and parry numbers, follow-up bases and gear ratios are the game's own, from
+ * adventure.yaml and gear.yaml. The scenario holds only what is a sim choice:
+ * the loadouts, the areas and the ablation rulesets (each 0023 effect switched
+ * off in turn, the knob-at-0 comparison).
  */
 
 import { z } from 'zod';
-import type { AreaEnemy, Area } from '#lib/adventure/areas.ts';
-import {
-	combatantFromStats,
-	resolveRun,
-	type Combatant,
-	type PhysicalStats
-} from '#lib/adventure/combat.ts';
-import { applyGear, gearBonuses, type EquippedGear } from '#lib/adventure/gear.ts';
+import { handDrop, type Area, type AreaEnemy } from '#lib/adventure/areas.ts';
+import { resolveRun, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { buildPlayerCombatant, type EquippedGear } from '#lib/adventure/gear.ts';
 import { runSeconds } from '#lib/adventure/time.ts';
+import { enemyCombatTraits } from '#lib/adventure/traits.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { GearConfig, GearItem } from '#lib/config/gear.ts';
-import { areaLineup, simAreas, type Scenario } from '#lib/sim/adventure/scenario.ts';
+import type { ZonesConfig } from '#lib/config/zones.ts';
+import { areaLineup, plainAreas, type Scenario } from '#lib/sim/adventure/scenario.ts';
 import { formatColumns } from '#lib/sim/adventure/table.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 
-const share = z.number().min(0).max(1);
 const positiveInt = z.number().int().positive();
-const Kind = z
-	.object({ speed: z.number().positive(), damage: z.number().positive(), range: share })
-	.strict();
-const KindName = z.string().min(1);
 
+/** main and off are gear.yaml hand pieces (ids like `enemy-1/hand`); the item says its kind and what it does. */
 const Loadout = z
 	.object({
 		id: z.string().min(1),
-		main: z.object({ item: z.string(), kind: KindName }).strict().optional(),
-		off: z
-			.object({
-				item: z.string(),
-				type: z.enum(['shield', 'weapon']),
-				held: z.enum(['offhandOnly', 'eitherHand']).default('offhandOnly'),
-				attackShare: z.number().positive().default(1)
-			})
-			.strict()
-			.optional()
+		main: z.string().optional(),
+		off: z.string().optional()
 	})
 	.strict();
 
@@ -67,41 +53,6 @@ const OffhandScenarioSchema = z
 		seed: z.number().int().min(0),
 		runs: z.object({ farm: positiveInt, sweep: positiveInt }).strict(),
 		clearsNeeded: positiveInt,
-		kinds: z.record(z.string(), Kind),
-		offhand: z
-			.object({
-				shield: z.object({ deflect: share, block: share, blockShare: share }).strict(),
-				weapon: z.object({ parry: share, parryShare: share }).strict(),
-				followUpBase: z.object({ offhandOnly: share, eitherHand: share }).strict(),
-				followUpStrengthShare: share
-			})
-			.strict(),
-		gearOverrides: z
-			.record(
-				z.string(),
-				z
-					.object({
-						base: z
-							.object({
-								maxHp: z.number(),
-								attack: z.number(),
-								defense: z.number(),
-								speed: z.number()
-							})
-							.partial()
-							.strict()
-					})
-					.strict()
-			)
-			.default({}),
-		enemyTraits: z
-			.record(
-				z.string(),
-				z
-					.object({ kind: KindName.optional(), offhand: z.enum(['shield', 'weapon']).optional() })
-					.strict()
-			)
-			.default({}),
 		rulesets: z.record(z.string(), Rules),
 		tables: z.array(z.string()).min(1),
 		loadouts: z.array(Loadout).min(1),
@@ -139,13 +90,6 @@ const OffhandScenarioSchema = z
 		s.tables.forEach((name, i) => {
 			if (!Object.hasOwn(s.rulesets, name)) bad(['tables', i], `unknown ruleset ${name}`);
 		});
-		const kinds = (name: string | undefined, path: (string | number)[]) => {
-			if (name !== undefined && !Object.hasOwn(s.kinds, name)) bad(path, `unknown kind ${name}`);
-		};
-		s.loadouts.forEach((l, i) => kinds(l.main?.kind, ['loadouts', i, 'main', 'kind']));
-		for (const [key, trait] of Object.entries(s.enemyTraits))
-			kinds(trait.kind, ['enemyTraits', key]);
-		if (!Object.hasOwn(s.kinds, 'normal')) bad(['kinds'], 'the normal kind is required');
 	});
 
 export type OffhandScenario = z.infer<typeof OffhandScenarioSchema>;
@@ -165,11 +109,10 @@ export function loadOffhandScenario(data: unknown): OffhandScenario {
 	return result.data;
 }
 
-function item(gear: GearConfig, scenario: OffhandScenario, id: string): GearItem {
+function item(gear: GearConfig, id: string): GearItem {
 	const found = gear.items.find((candidate) => candidate.id === id);
 	if (!found) throw new Error(`unknown gear item ${id}`);
-	const override = scenario.gearOverrides[id];
-	return override ? { ...found, base: { ...found.base, ...override.base } } : found;
+	return found;
 }
 
 function ruleset(scenario: OffhandScenario, name: string): OffhandRules {
@@ -179,16 +122,15 @@ function ruleset(scenario: OffhandScenario, name: string): OffhandRules {
 
 /**
  * The player at uniform stat level L, wearing `armor` and the loadout's hands
- * at gearLevel. Under a ruleset with every knob off the result is exactly
- * what applyGear gives: no damageRange, no offhand. Like the draft sim, every
- * worn piece's stats (an off-hand weapon's attack included) apply to the
- * player's own stats; the off-hand weapon's attack also feeds its follow-ups.
+ * at gearLevel, built by the live builder with the ruleset's effects. Under a
+ * ruleset with every knob off the result is exactly what applyGear gives: no
+ * damageRange, no offhand, and an off-hand weapon's attack on the main hit as
+ * it was before 0023.
  */
 export function buildPlayer(
 	level: number,
 	loadout: OffhandLoadout,
 	areaCase: Pick<AreaCase, 'gearLevel' | 'armor'>,
-	scenario: OffhandScenario,
 	gear: GearConfig,
 	adventure: AdventureConfig,
 	rules: OffhandRules
@@ -199,89 +141,67 @@ export function buildPlayer(
 		willpower: level,
 		endurance: level
 	};
-	const unarmed = combatantFromStats(stats, adventure.combat);
-	const wear = (id: string): EquippedGear => ({
-		item: item(gear, scenario, id),
-		level: areaCase.gearLevel
+	const wear = (id: string, slot?: EquippedGear['slot']): EquippedGear => ({
+		item: item(gear, id),
+		level: areaCase.gearLevel,
+		slot
 	});
-	const bonuses = gearBonuses(
-		[
-			...areaCase.armor.map(wear),
-			...[loadout.main?.item, loadout.off?.item].filter((id) => id !== undefined).map(wear)
-		],
-		gear
+	const worn = [
+		...areaCase.armor.map((id) => wear(id)),
+		...(loadout.main ? [wear(loadout.main, 'main-hand')] : []),
+		...(loadout.off ? [wear(loadout.off, 'off-hand')] : [])
+	];
+	return buildPlayerCombatant(stats, worn, gear, adventure, rules);
+}
+
+/**
+ * An enemy under the ruleset, from the live traits builder: its drop's kind
+ * damage and range, and the shield or offhand weapon the drop implies (or the
+ * zones.yaml override). Enemy speed is authored and no kind changes it. Each
+ * effect is kept only if its knob is on; with enemyTraits off the enemy has no
+ * drop, so it fights with the default kind.
+ */
+export function buildEnemy(
+	zoneId: string,
+	enemy: AreaEnemy,
+	world: ZonesConfig,
+	gear: GearConfig,
+	adventure: AdventureConfig,
+	rules: OffhandRules
+): AreaEnemy {
+	const zone = world.zones.find(({ id }) => id === zoneId);
+	const source = enemy.id === 'boss' ? zone?.boss : zone?.enemies[enemy.id];
+	const traits = enemyCombatTraits(
+		enemy,
+		rules.enemyTraits ? handDrop(gear, zoneId, enemy.id) : undefined,
+		rules.enemyTraits ? source?.traits : undefined,
+		adventure,
+		rules.enemyTraits && source && 'items' in source ? source.items.hand.kind : undefined
 	);
-	const player = applyGear(unarmed, bonuses);
-	const kind = scenario.kinds[loadout.main?.kind ?? 'normal'];
-	const out: Combatant = { ...player };
-	if (rules.kinds) {
-		out.speed *= kind.speed;
-		out.attack *= kind.damage;
-	}
-	if (rules.range) out.damageRange = kind.range;
-	const off = loadout.off;
-	if (rules.offhand && off) {
-		if (off.type === 'shield') {
-			const { deflect, block, blockShare } = scenario.offhand.shield;
-			out.offhand = { type: 'shield', deflectChance: deflect, blockChance: block, blockShare };
-		} else {
-			const { parry, parryShare } = scenario.offhand.weapon;
-			const growth = 1 + gear.growthPerLevel * (areaCase.gearLevel - 1);
-			const offAttack =
-				growth * (item(gear, scenario, off.item).base.attack ?? 0) * off.attackShare;
-			const strengthAttack = scenario.offhand.followUpStrengthShare * unarmed.attack;
-			out.offhand = {
-				type: 'weapon',
-				followUpBase: scenario.offhand.followUpBase[off.held],
-				followUps: rules.followUps,
-				followUpAttack:
-					(strengthAttack + offAttack) *
-					(1 + bonuses.percent.attack) *
-					(rules.kinds ? kind.damage : 1),
-				parryChance: parry,
-				parryShare
-			};
+	const out: AreaEnemy = { ...enemy };
+	if (rules.kinds) out.attack = traits.attack;
+	if (rules.range) out.damageRange = traits.damageRange;
+	if (rules.offhand && traits.offhand) {
+		out.offhand = { ...traits.offhand };
+		if (out.offhand.type === 'weapon') {
+			// A follow-up is a share of the attack it was built on
+			if (!rules.kinds && traits.attack > 0)
+				out.offhand.followUpAttack *= enemy.attack / traits.attack;
+			if (!rules.followUps) out.offhand.followUps = false;
 		}
 	}
 	return out;
 }
 
-/**
- * An enemy under the ruleset. Enemy speed is authored and no kind changes it;
- * the kind's damage multiplier and range apply, and an offhand from its drop
- * (a weapon offhand's follow-up attack is half the enemy's attack).
- */
-export function buildEnemy(
-	zoneId: string,
-	enemy: AreaEnemy,
-	scenario: OffhandScenario,
-	rules: OffhandRules
-): AreaEnemy {
-	const trait = rules.enemyTraits ? scenario.enemyTraits[`${zoneId}/${enemy.id}`] : undefined;
-	const kind = scenario.kinds[trait?.kind ?? 'normal'];
-	const out: AreaEnemy = { ...enemy };
-	if (rules.kinds) out.attack *= kind.damage;
-	if (rules.range) out.damageRange = kind.range;
-	if (rules.offhand && trait?.offhand === 'shield') {
-		const { deflect, block, blockShare } = scenario.offhand.shield;
-		out.offhand = { type: 'shield', deflectChance: deflect, blockChance: block, blockShare };
-	} else if (rules.offhand && trait?.offhand === 'weapon') {
-		const { parry, parryShare } = scenario.offhand.weapon;
-		out.offhand = {
-			type: 'weapon',
-			followUpBase: scenario.offhand.followUpBase.offhandOnly,
-			followUps: rules.followUps,
-			followUpAttack: scenario.offhand.followUpStrengthShare * out.attack,
-			parryChance: parry,
-			parryShare
-		};
-	}
-	return out;
-}
-
 /** The area with every enemy (boss included) built under the ruleset. */
-export function buildArea(area: Area, scenario: OffhandScenario, rules: OffhandRules): Area {
-	const build = (enemy: AreaEnemy) => buildEnemy(area.zoneId, enemy, scenario, rules);
+export function buildArea(
+	area: Area,
+	world: ZonesConfig,
+	gear: GearConfig,
+	adventure: AdventureConfig,
+	rules: OffhandRules
+): Area {
+	const build = (enemy: AreaEnemy) => buildEnemy(area.zoneId, enemy, world, gear, adventure, rules);
 	return {
 		...area,
 		spawns: area.spawns.map(({ value, weight }) => ({ value: build(value), weight })),
@@ -311,6 +231,7 @@ export function compareLoadouts(
 	scenario: OffhandScenario,
 	gear: GearConfig,
 	adventure: AdventureConfig,
+	world: ZonesConfig,
 	area: Area,
 	areaCase: AreaCase,
 	rules: OffhandRules,
@@ -318,11 +239,11 @@ export function compareLoadouts(
 	runs: number,
 	loadouts: readonly OffhandLoadout[] = scenario.loadouts
 ): CellResult[] {
-	const built = buildArea(area, scenario, rules);
+	const built = buildArea(area, world, gear, adventure, rules);
 	const lineup = areaLineup(built, adventure.run.fights);
 	const rows = loadouts.map((loadout) => ({
 		loadout: loadout.id,
-		player: buildPlayer(level, loadout, areaCase, scenario, gear, adventure, rules),
+		player: buildPlayer(level, loadout, areaCase, gear, adventure, rules),
 		clears: 0,
 		seconds: 0
 	}));
@@ -367,6 +288,7 @@ export function boundaryThresholds(
 	scenario: OffhandScenario,
 	gear: GearConfig,
 	adventure: AdventureConfig,
+	world: ZonesConfig,
 	area: Area,
 	areaCase: AreaCase,
 	rules: OffhandRules
@@ -387,6 +309,7 @@ export function boundaryThresholds(
 			scenario,
 			gear,
 			adventure,
+			world,
 			area,
 			areaCase,
 			rules,
@@ -427,7 +350,7 @@ export function offhandComparison(
 	adventure: AdventureConfig,
 	names: readonly string[] = offhand.tables
 ): OffhandReport {
-	const areas = simAreas(scenario);
+	const areas = plainAreas(scenario);
 	const report: OffhandReport = { seed: offhand.seed, rulesets: {} };
 	for (const name of names) {
 		const rules = ruleset(offhand, name);
@@ -444,6 +367,7 @@ export function offhandComparison(
 						offhand,
 						gear,
 						adventure,
+						scenario,
 						area,
 						areaCase,
 						rules,
@@ -455,7 +379,7 @@ export function offhandComparison(
 			if (areaCase.sweep) {
 				boundaries.push({
 					area: area.key,
-					thresholds: boundaryThresholds(offhand, gear, adventure, area, areaCase, rules)
+					thresholds: boundaryThresholds(offhand, gear, adventure, scenario, area, areaCase, rules)
 				});
 			}
 		}

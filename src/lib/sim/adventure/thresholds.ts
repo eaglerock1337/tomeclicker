@@ -15,7 +15,8 @@
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import { combatantFromStats, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { unarmedCombatant } from '#lib/adventure/gear.ts';
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
 import { StatsManager } from '#lib/managers/stats-manager.ts';
@@ -68,7 +69,7 @@ export function evaluate(
 	scenario: Scenario,
 	adventure: AdventureConfig
 ): Outcome {
-	const player = withConcentration(combatantFromStats(stats, adventure.combat), concentration);
+	const player = withConcentration(unarmedCombatant(stats, adventure), concentration);
 	const e = estimateAdventure(
 		stats,
 		areaLineup(area, adventure.run.fights),
@@ -103,7 +104,7 @@ export function thresholdTable(
 	concentration: number
 ): ThresholdTable {
 	const cfg = scenario.thresholds;
-	const rows = simAreas(scenario).map((area): ThresholdRow => {
+	const rows = simAreas(scenario, adventure).map((area): ThresholdRow => {
 		let lowLevel: number | null = null;
 		let highLevel: number | null = null;
 		for (let level = 1; level <= cfg.maxLevel && highLevel === null; level++) {
@@ -172,7 +173,7 @@ export interface SensitivityRow {
 
 export function sensitivityTable(scenario: Scenario, adventure: AdventureConfig): SensitivityRow[] {
 	const { bump, cases } = scenario.sensitivity;
-	const areas = simAreas(scenario);
+	const areas = simAreas(scenario, adventure);
 	return cases.map(({ area: key, level }) => {
 		const area = areas.find((a) => a.key === key);
 		if (!area) throw new Error(`sensitivity: unknown area ${key}`);

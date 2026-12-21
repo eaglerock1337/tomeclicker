@@ -1,12 +1,14 @@
 # Offhand and damage-range sim (design 0023, numbers draft
 # design/drafts/0023-numbers.md). Run with `npm run sim -- offhand`.
 #
-# EVERYTHING HERE IS A SIM KNOB, NOT LIVE BALANCE. The live values (weapon
-# kinds, shield and parry numbers, follow-up bases, the gear ratios) arrive in
-# 0023 slice 4 as game config; until then the sim carries its own copy so it can
-# test them. The sim builds real Combatants (damageRange, offhand) and runs the
-# real resolveRun and runSeconds. The follow-up slope and soft cap are NOT here:
-# they are the live ones in src/lib/config/adventure.yaml.
+# Only sim choices live here: the loadouts, the areas and the ablation rulesets.
+# The rules under test are the game's own and come from the live config: weapon
+# kinds, shield and parry numbers and the follow-up strength share from
+# src/lib/config/adventure.yaml (combat), item kinds, follow-up bases and the
+# off-hand share from gear.yaml, enemy traits from their drops (and zones.yaml
+# overrides). The sim builds players and enemies with the same builders as the
+# game (buildPlayerCombatant, enemyCombatTraits) and runs the real resolveRun
+# and runSeconds, so a rule or number change moves these tables.
 #
 # Player model: idle at fixed stats, uniform stat level L (Str = Agi = Wil = End).
 
@@ -18,73 +20,27 @@ runs:
   sweep: 1000 # per loadout x level, for the boundary thresholds
 clearsNeeded: 10 # "time for N clears", the next-area gate
 
-# Kind multipliers: speed multiplies the combatant's speed, damage its attack
-# (follow-ups included), range is the half-width of its damage roll.
-kinds:
-  heavy: { speed: 0.95, damage: 1.08, range: 0.28 }
-  normal: { speed: 1, damage: 1, range: 0.14 } # also unarmed players and enemies without a kind
-  light: { speed: 1.05, damage: 0.96, range: 0.07 }
-
-offhand:
-  shield: { deflect: 0.1, block: 0.5, blockShare: 0.25 } # bands absolute: 40% lands in full
-  weapon: { parry: 0.2, parryShare: 0.35 }
-  # Follow-up base chance by where the weapon is held; chance rises by the
-  # live slope per step of speed ratio, through the live soft cap
-  followUpBase: { offhandOnly: 0.25, eitherHand: 0.2 }
-  followUpStrengthShare: 0.5 # of Strength attack, plus the offhand item's attack
-
-# Gear stats come from src/lib/config/gear.yaml; these override a piece's base
-# stats for the sim where 0023 changes its ratio (Jogger 0.7 -> 0.5).
-gearOverrides:
-  enemy-4/hand: { base: { attack: 0.5 } }
-
-# Enemy traits derived from their drops (0023 numbers draft §4). Keyed by
-# zone/enemy; anything missing is the normal kind with no offhand.
-enemyTraits:
-  zone-1/enemy-1: { kind: heavy }
-  zone-1/enemy-2: { offhand: shield }
-  zone-1/enemy-3: { kind: normal }
-  zone-1/enemy-4: { offhand: weapon }
-  zone-1/enemy-5: { kind: light }
-  zone-2/enemy-2: { offhand: shield }
-  zone-2/enemy-4: { offhand: shield }
-
 # Rulesets are the knob-at-0 ablations. `legacy` has every knob off and must
-# reproduce the pre-0023 fight results exactly.
+# reproduce the pre-0023 fight results exactly (given the live gear data).
+# `new` is the live game: every effect on, enemies carrying their drops' traits.
 rulesets:
   legacy: { range: false, kinds: false, offhand: false, followUps: false, enemyTraits: false }
-  new: { range: true, kinds: true, offhand: true, followUps: true, enemyTraits: false }
-  new-no-followups:
-    { range: true, kinds: true, offhand: true, followUps: false, enemyTraits: false }
-  new-enemy-traits: { range: true, kinds: true, offhand: true, followUps: true, enemyTraits: true }
+  new: { range: true, kinds: true, offhand: true, followUps: true, enemyTraits: true }
+  new-no-followups: { range: true, kinds: true, offhand: true, followUps: false, enemyTraits: true }
+  new-no-enemy-traits:
+    { range: true, kinds: true, offhand: true, followUps: true, enemyTraits: false }
 # Rulesets the sim tables are printed for, in order
 tables: [legacy, new, new-no-followups]
 
-# main and off are gear.yaml hand pieces; `kind` is the main weapon's kind.
-# `held` says where an offhand weapon is held (follow-up base); attackShare is
-# the share of its attack counting from the off hand (0.4/0.8 for the Cat).
+# main and off are gear.yaml hand pieces, worn in the main hand and the off
+# hand. The item says its kind (main hand) and whether it is a shield or an
+# offhand weapon.
 loadouts:
   - { id: none }
-  - {
-      id: heavy+shield,
-      main: { item: enemy-1/hand, kind: heavy },
-      off: { item: enemy-2/hand, type: shield }
-    }
-  - {
-      id: light+offhand,
-      main: { item: enemy-5/hand, kind: light },
-      off: { item: enemy-4/hand, type: weapon, held: offhandOnly }
-    }
-  - {
-      id: light+shield,
-      main: { item: enemy-5/hand, kind: light },
-      off: { item: enemy-2/hand, type: shield }
-    }
-  - {
-      id: heavy+offhand,
-      main: { item: enemy-1/hand, kind: heavy },
-      off: { item: enemy-4/hand, type: weapon, held: offhandOnly }
-    }
+  - { id: heavy+shield, main: enemy-1/hand, off: enemy-2/hand }
+  - { id: light+offhand, main: enemy-5/hand, off: enemy-4/hand }
+  - { id: light+shield, main: enemy-5/hand, off: enemy-2/hand }
+  - { id: heavy+offhand, main: enemy-1/hand, off: enemy-4/hand }
 
 # The two roles under test: survival at zone boundaries, speed on farmable areas
 roles: { survival: heavy+shield, speed: light+offhand }

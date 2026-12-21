@@ -41,6 +41,35 @@ describe('adventure config (0006 §9a)', () => {
 				damage: { defenseFactor: 0.5, minDamageShare: 0.1, range: 0 },
 				speed: { secondActionFullAt: 1, thirdActionFullAt: 2 },
 				followUp: { slope: 0.25, softCap: 0.6 },
+				// 0023 provisional numbers (design/drafts/0023-numbers.md)
+				weaponKinds: {
+					heavy: {
+						name: 'TODO(operator): heavy kind',
+						speed: 0.95,
+						damage: 1.08,
+						range: 0.28,
+						reach: 'melee'
+					},
+					normal: {
+						name: 'TODO(operator): normal kind',
+						speed: 1,
+						damage: 1,
+						range: 0.14,
+						reach: 'melee'
+					},
+					light: {
+						name: 'TODO(operator): light kind',
+						speed: 1.05,
+						damage: 0.96,
+						range: 0.07,
+						reach: 'melee'
+					}
+				},
+				defaultKind: 'normal',
+				offhand: {
+					shield: { deflectChance: 0.1, blockChance: 0.5, blockShare: 0.25 },
+					weapon: { parryChance: 0.2, parryShare: 0.35, followUpStrengthShare: 0.5 }
+				},
 				roundCap: 50
 			},
 			run: { fights: 12 },
