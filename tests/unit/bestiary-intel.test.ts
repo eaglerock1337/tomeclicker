@@ -6,7 +6,7 @@ import {
 	type AdventureDeps
 } from '#lib/managers/adventure-manager.ts';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
-import { damage } from '#lib/adventure/combat.ts';
+import { damage, damageBounds, damageRange } from '#lib/adventure/combat.ts';
 import { loadAdventure, loadAdventureFromData } from '#lib/config/config-loader.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
@@ -123,21 +123,30 @@ describe('discovery and intel by lifetime kills', () => {
 		expect(at(manager, 1)).toMatchObject({ unlocked: false, intel: 2 });
 	});
 
-	it('refreshes the expected damage when the player changes', () => {
+	it('refreshes the damage range when the player changes', () => {
 		const { manager, stats } = harness({ [KEY[1]]: 10 });
 		const first = at(manager, 1).stats!;
 		const src = world.zones[0].enemies['enemy-1'];
-		// The resolver's own numbers, in both directions
-		const weak = { attack: 10 * adventure.combat.stats.attackPerStrength };
-		expect(first.damageDealt).toBeCloseTo(damage(weak.attack, src.defense, adventure.combat));
+		// The resolver's own numbers, in both directions: the lowest and highest hit
+		const weak = manager.getPlayerCombatant();
+		const dealt = damageRange(weak, { ...src, speed: src.speed }, adventure.combat);
+		expect(first.damageDealt.low).toBeCloseTo(dealt.min);
+		expect(first.damageDealt.high).toBeCloseTo(dealt.max);
+		expect(first.damageDealt.low).toBeLessThan(first.damageDealt.high);
 		stats.current = uniform(1000);
 		const after = at(manager, 1).stats!;
-		expect(after.damageDealt).toBeGreaterThan(first.damageDealt);
+		expect(after.damageDealt.low).toBeGreaterThan(first.damageDealt.low);
+		expect(after.damageDealt.high).toBeGreaterThan(first.damageDealt.high);
 		const strong = 1000 * adventure.combat.stats.defensePerWillpower;
-		// The Sewer Rat drops a heavy weapon, so it hits with its kind's damage multiplier (0023)
+		// The Sewer Rat drops a heavy weapon, so it hits with its kind's damage multiplier and range (0023)
 		const rat = src.attack * adventure.combat.weaponKinds.heavy.damage;
-		expect(after.damageTaken).toBeCloseTo(damage(rat, strong, adventure.combat));
-		expect(after.damageTaken).toBeLessThanOrEqual(first.damageTaken);
+		const taken = damageBounds(
+			damage(rat, strong, adventure.combat),
+			adventure.combat.weaponKinds.heavy.range
+		);
+		expect(after.damageTaken.low).toBeCloseTo(taken.min);
+		expect(after.damageTaken.high).toBeCloseTo(taken.max);
+		expect(after.damageTaken.high).toBeLessThanOrEqual(first.damageTaken.high);
 	});
 });
 
