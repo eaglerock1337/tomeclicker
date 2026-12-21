@@ -4,7 +4,7 @@ import AdventureHarness from '../components/AdventureHarness.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { Config } from '#lib/config.ts';
-import { formatFine } from '#lib/utils/format.ts';
+import { formatFine, formatFineRange } from '#lib/utils/format.ts';
 
 // These tests cover how zones open, so they lift zones.yaml's openZones lock
 // (zone 2 is shut until gear ships, operator 2026-12-17); adventure-zone-lock
@@ -578,6 +578,70 @@ describe('Adventure logs (0021 §2)', () => {
 		expect(foes).toEqual([false, true, false, false]);
 		// The column heads name who is who
 		expect(labels(container, '.log .hit-heads span')).toEqual(['Wanderer', foe]);
+	});
+
+	it('shows the hit range against the enemy in the ring, from the manager', () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		expect(game.adventure.getRunStatus()!.damageRange).toBeNull();
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
+			game.adventure.advance(0.5);
+		}
+		const range = game.adventure.getRunStatus()!.damageRange!;
+		expect(range.low).toBeLessThan(range.high);
+		const { container } = render(AdventureHarness, { props: { game } });
+		const el = container.querySelector<HTMLElement>('.hit-range')!;
+		expect(Number(el.dataset.low)).toBe(range.low);
+		expect(Number(el.dataset.high)).toBe(range.high);
+		// The whole readout is rounded outward, so both figures reach the screen
+		expect(el.textContent).toContain(formatFineRange(range.low, range.high));
+	});
+
+	it('shows a single number when the range has no spread', () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
+			game.adventure.advance(0.5);
+		}
+		const real = game.adventure.getRunStatus()!;
+		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({
+			...real,
+			damageRange: { low: 3.5, high: 3.5 }
+		});
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(container.querySelector('.hit-range')!.textContent).toContain(formatFine(3.5));
+		expect(container.querySelector('.hit-range')!.textContent).not.toMatch(/[–-]/);
+	});
+
+	it('gives a follow-up its own row and a defense a suffix on the hit it cut', () => {
+		const game = readyGame();
+		game.setName('Wanderer');
+		game.adventure.start('zone-1/area-1');
+		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
+			game.adventure.advance(0.5);
+		}
+		const real = game.adventure.getRunStatus()!;
+		const hits = [
+			hit('player', 4),
+			{ ...hit('player', 2), followUp: true as const },
+			{ ...hit('enemy', 1.25), defense: 'block' as const, absorbed: 1.5 },
+			{ ...hit('enemy', 0), defense: 'deflect' as const, absorbed: 3 },
+			{ ...hit('enemy', 2), defense: 'parry' as const, absorbed: 2 }
+		];
+		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({ ...real, hits });
+		const { container } = render(AdventureHarness, { props: { game } });
+		const rows = [...container.querySelectorAll('.log .hits li')];
+		// Newest first: one row per entry, none merged
+		expect(rows).toHaveLength(5);
+		const [parry, deflect, block, followUp, plain] = rows;
+		expect(parry.querySelector('[data-defense="parry"]')).not.toBeNull();
+		expect(deflect.querySelector('[data-defense="deflect"]')).not.toBeNull();
+		expect(block.querySelector('[data-defense="block"]')!.textContent).toContain(formatFine(1.5));
+		expect(block.getAttribute('aria-label')).toContain(formatFine(1.25));
+		expect(block.getAttribute('aria-label')).toContain(formatFine(1.5));
+		expect(followUp.classList.contains('follow-up')).toBe(true);
+		expect(plain.classList.contains('follow-up')).toBe(false);
+		expect(plain.querySelector('[data-defense]')).toBeNull();
 	});
 
 	it('shows the AP each past run earned, 0 for a defeat and a stop', () => {

@@ -167,6 +167,21 @@ export function formatFine(value: number, options: FormatOptions = {}): string {
 }
 
 /**
+ * A damage range as "low–high" (en dash), rounded outward at formatFine's
+ * precision (the low end down, the high end up) so the readout never claims a
+ * narrower spread than the roll has. One number when the range is empty.
+ */
+export function formatFineRange(low: number, high: number, options: FormatOptions = {}): string {
+	if (low === high) return formatFine(low, options);
+	// The epsilon keeps 3.1 * 10 = 31.000000000000004 from rounding up a step
+	const down = low < 10 ? Math.floor(low * 10 + 1e-9) / 10 : Math.floor(low + 1e-9);
+	const up = high < 10 ? Math.ceil(high * 10 - 1e-9) / 10 : Math.ceil(high - 1e-9);
+	const a = formatFine(down, options);
+	const b = formatFine(up, options);
+	return a === b ? a : `${a}–${b}`;
+}
+
+/**
  * Formats a percentage value
  * @param value - Decimal value (e.g., 0.5 for 50%)
  * @param decimals - Number of decimal places (default: 0)

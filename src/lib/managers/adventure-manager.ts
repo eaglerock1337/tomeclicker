@@ -44,7 +44,7 @@ import {
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
-	damage,
+	damageRange,
 	expectedRun,
 	resolveRun,
 	type Combatant,
@@ -280,16 +280,22 @@ export interface ApScalerView {
 	affordable: boolean;
 }
 
+/** The lowest and highest damage of one hit (0023). Equal for a fight with no damage range. */
+export interface DamageSpan {
+	low: number;
+	high: number;
+}
+
 /** The 10-kill intel: resolved combat stats and expected damage against the current player. */
 export interface BestiaryStats {
 	maxHp: number;
 	attack: number;
 	defense: number;
 	speed: number;
-	/** Expected damage per hit the player deals to it, from the combat resolver */
-	damageDealt: number;
-	/** Expected damage per hit it deals to the player; follows the player's current stats */
-	damageTaken: number;
+	/** Lowest and highest hit the player deals to it, from the combat resolver (0023) */
+	damageDealt: DamageSpan;
+	/** Lowest and highest hit it deals to the player; follows the player's current stats */
+	damageTaken: DamageSpan;
 }
 
 /** What one kill of the enemy pays, the 100-kill sheet (stat EXP before the area's split). */
@@ -435,6 +441,11 @@ export interface RunStatus {
 	 * is the last enemy fought: the one just beaten, or the one that won.
 	 */
 	enemy: AreaEnemy | null;
+	/**
+	 * The player's ordinary hit against the enemy in the ring, as this run fights it
+	 * (a pre-0023 run reads its own rules); null while preparing.
+	 */
+	damageRange: DamageSpan | null;
 	/** The enemy's HP mid-fight, 0 once it is down, its max before the first blow */
 	enemyHp: number;
 	enemyMaxHp: number;
@@ -917,6 +928,13 @@ export class AdventureManager {
 			fights: this.adventure.run.fights,
 			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
 			enemy,
+			damageRange: enemy
+				? this.spanOf(
+						run.saved.player,
+						enemy,
+						run.saved.rules ? this.adventure : this.legacyAdventure
+					)
+				: null,
 			enemyMaxHp: enemy ? enemy.maxHp : 0,
 			enemyHp: enemy ? (lastHit('player')?.targetHp ?? enemy.maxHp) : 0,
 			hp: phase === 'prepare' ? run.saved.player.maxHp : (lastHit('enemy')?.targetHp ?? startHp),
@@ -925,6 +943,16 @@ export class AdventureManager {
 			kills: [...kills.values()],
 			potentialAp: [...kills.values()].reduce((sum, k) => sum + k.ap, 0) * this.getApMultiplier()
 		};
+	}
+
+	/** Damage range of one hit of `attacker` on `defender` under the given rules. */
+	private spanOf(
+		attacker: Combatant,
+		defender: Combatant,
+		adventure: AdventureConfig = this.adventure
+	): DamageSpan {
+		const { min, max } = damageRange(attacker, defender, adventure.combat);
+		return { low: min, high: max };
 	}
 
 	/**
@@ -1749,7 +1777,6 @@ export class AdventureManager {
 	getBestiary(): BestiaryEntry[] {
 		const { perRecordBonus, tierShares, thresholds } = this.adventure.bestiary;
 		const at = this.adventure.bestiaryIntel;
-		const constants = this.adventure.combat;
 		const story = this.storyOrder();
 		const player = this.getPlayerCombatant();
 		return this.records.map((record, i) => {
@@ -1776,8 +1803,8 @@ export class AdventureManager {
 					intel >= 2
 						? {
 								...record.combat,
-								damageDealt: damage(player.attack, record.combat.defense, constants),
-								damageTaken: damage(record.fighter.attack, player.defense, constants)
+								damageDealt: this.spanOf(player, record.fighter),
+								damageTaken: this.spanOf(record.fighter, player)
 							}
 						: null,
 				sheet: intel >= 3 ? { ...record.rewards } : null,
