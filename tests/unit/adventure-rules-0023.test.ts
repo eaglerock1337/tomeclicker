@@ -288,6 +288,35 @@ describe('runs saved before 0023 replay bit-identically', () => {
 		expect(run.player).toEqual(raw.gameState.adventure.run.player);
 		expect(run.rules).toBeUndefined();
 	});
+
+	it("reads a legacy run's hit range on its own rules: no spread", () => {
+		const raw = JSON.parse(readFileSync(join(dir, 'save-adventure-v22-zone1-midrun.json'), 'utf8'));
+		const game = new Game();
+		expect(game.importSave(JSON.stringify(raw)).success).toBe(true);
+		const status = game.adventure.getRunStatus()!;
+		expect(status.damageRange).not.toBeNull();
+		expect(status.damageRange!.low).toBe(status.damageRange!.high);
+	});
+
+	it('bounds every ordinary player hit of a new run by its hit range', () => {
+		const manager = harness(uniform(12));
+		shielded(manager);
+		expect(manager.start(A1)).toBe(true);
+		let checked = 0;
+		for (let i = 0; i < 4000 && manager.getRunStatus(); i++) {
+			manager.advance(0.25);
+			const status = manager.getRunStatus();
+			if (!status?.damageRange || status.phase !== 'fight') continue;
+			const { low, high } = status.damageRange;
+			for (const hit of status.hits) {
+				if (hit.actor !== 'player' || hit.followUp || hit.defense) continue;
+				expect(hit.damage).toBeGreaterThanOrEqual(low - 1e-9);
+				expect(hit.damage).toBeLessThanOrEqual(high + 1e-9);
+				checked++;
+			}
+		}
+		expect(checked).toBeGreaterThan(0);
+	});
 });
 
 describe('estimates agree with live runs', () => {
