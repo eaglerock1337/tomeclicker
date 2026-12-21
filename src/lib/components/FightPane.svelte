@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 	import Disclosure from '#lib/components/Disclosure.svelte';
-	import { formatValue, formatFine } from '#lib/utils/format.ts';
+	import { formatValue, formatFine, formatFineRange } from '#lib/utils/format.ts';
 	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -75,6 +75,14 @@
 
 	// One decimal under 10: damage and HP can be fractional (formatFine)
 	const fine = (value: number) => formatFine(value);
+
+	// What a blow reads as, with the defense that cut it, if any (0023). Wording is the operator's
+	function defenseText(hit: { defense?: string; absorbed?: number }): string {
+		if (!hit.defense) return '';
+		if (hit.defense === 'deflect') return 'deflected';
+		const verb = hit.defense === 'parry' ? 'parried' : 'blocked';
+		return `${verb} ${fine(hit.absorbed ?? 0)}`;
+	}
 
 	// Travel bar fill, 0..1: 0 -> 1 while preparing, 1 -> 0 while recovering; null while fighting
 	const travel = $derived.by(() => {
@@ -149,6 +157,15 @@
 						<span class="bar-value">
 							{fine(status.hp)} / {formatFine(status.maxHp, { narrow: narrowScreen.value })}
 						</span>
+						{#if status.damageRange}
+							<span
+								class="bar-value hit-range"
+								data-low={status.damageRange.low}
+								data-high={status.damageRange.high}
+							>
+								hits {formatFineRange(status.damageRange.low, status.damageRange.high)}
+							</span>
+						{/if}
 					</div>
 					<div class="duel-side">
 						<span class="side-name">{enemyName ?? '...'}</span>
@@ -216,11 +233,19 @@
 					<ol class="hit-rows" aria-label="blows this fight">
 						{#each [...status.hits].reverse() as hit, n (n)}
 							{@const mine = hit.actor === 'player'}
+							{@const defended = defenseText(hit)}
 							<li
 								class:foe-hit={!mine}
-								aria-label={`${mine ? game.name : enemyName} dealt ${fine(hit.damage)} damage`}
+								class:follow-up={hit.followUp}
+								aria-label={`${mine ? game.name : enemyName} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${defended ? `, ${defended}` : ''}`}
 							>
-								<span class="blow">{fine(hit.damage)} dmg </span>
+								<span class="blow">
+									{#if hit.followUp}<span class="tag">follow-up</span>{/if}
+									<span class="amount">{fine(hit.damage)} dmg</span>
+									{#if defended}<span class="tag defense" data-defense={hit.defense}>
+											{defended}
+										</span>{/if}
+								</span>
 							</li>
 						{/each}
 					</ol>
@@ -451,8 +476,28 @@
 
 	/* The blow sits in its striker's column: yours left, the enemy's right */
 	.hits .blow {
-		white-space: nowrap;
+		min-width: 0;
+		overflow-wrap: anywhere;
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* The figure never breaks; the tags beside it may wrap under it on a narrow screen */
+	.hits .amount {
+		white-space: nowrap;
+	}
+
+	.hits .tag {
+		font-size: 0.7rem;
+		opacity: 0.8;
+	}
+
+	/* A follow-up hangs under the hit it follows: smaller and indented */
+	.hits li.follow-up {
+		font-size: 0.7rem;
+	}
+
+	.hits li.follow-up .blow {
+		padding-left: 0.75rem;
 	}
 
 	.hits li.foe-hit .blow {
