@@ -168,8 +168,9 @@ export function formatFine(value: number, options: FormatOptions = {}): string {
 
 /**
  * A damage range as "low–high" (en dash), rounded outward at formatFine's
- * precision (the low end down, the high end up) so the readout never claims a
- * narrower spread than the roll has. One number when the range is empty.
+ * precision (the low end down, the high end up) so the readout doesn't claim a
+ * narrower spread than the roll has. From 1000 up formatFine rounds suffixed
+ * values to nearest, so there it is approximate. One number when the range is empty.
  */
 export function formatFineRange(low: number, high: number, options: FormatOptions = {}): string {
 	if (low === high) return formatFine(low, options);
