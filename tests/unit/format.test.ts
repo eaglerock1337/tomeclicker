@@ -31,12 +31,13 @@ describe('formatFineRange', () => {
 		expect(formatFineRange(3.21, 4.01)).toBe('3.2–4.1');
 		expect(formatFineRange(3.1, 4.2)).toBe('3.1–4.2');
 		expect(formatFineRange(12.9, 15.1)).toBe('12–16');
+		// A spread narrower than one display step still shows both ends
+		expect(formatFineRange(3.51, 3.52)).toBe('3.5–3.6');
+		expect(formatFineRange(3.01, 3.02)).toBe('3–3.1');
 	});
 
 	it('shows one number when there is no spread', () => {
 		expect(formatFineRange(3.5, 3.5)).toBe('3.5');
-		expect(formatFineRange(3.51, 3.52)).toBe('3.5–3.6');
-		expect(formatFineRange(3.01, 3.02)).toBe('3–3.1');
 	});
 });
 
