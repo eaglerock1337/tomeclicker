@@ -3,7 +3,7 @@
 	import type { Game, Upgrade } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { formatValue } from '#lib/utils/format.ts';
+	import { formatValue, COST_PILL } from '#lib/utils/format.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import UpgradeCard, { type CardModel } from '#lib/components/UpgradeCard.svelte';
@@ -121,7 +121,8 @@
 	});
 
 	function upgradeCard(upgrade: Upgrade): CardModel {
-		const cost = formatCost(game.getUpgradeCost(upgrade.id));
+		const rawCost = game.getUpgradeCost(upgrade.id);
+		const cost = formatCost(rawCost);
 		const maxed = upgrade.currentLevel >= upgrade.maxLevel;
 		return {
 			id: upgrade.id,
@@ -130,7 +131,9 @@
 			level: upgrade.maxLevel === 1 ? '' : getLevelLabel(upgrade),
 			effect: getPerLevelLabel(upgrade),
 			total: getTotalLabel(upgrade),
-			cost,
+			// The pill is nowrap on cards as small as ~171px, so it gets the compact form
+			cost: formatValue(rawCost, COST_PILL),
+			costFull: cost,
 			affordable: !maxed && game.canAffordUpgrade(upgrade.id),
 			maxed,
 			label: `${upgrade.name}. ${getLevelLabel(upgrade)}. ${maxed ? 'maxed' : `cost: ${cost} EXP`}`,
@@ -153,7 +156,8 @@
 	}
 
 	function levelUpCard(): CardModel {
-		const cost = formatCost(game.getLevelUpCost());
+		const rawCost = game.getLevelUpCost();
+		const cost = formatCost(rawCost);
 		const state = getLevelCardState(game.isAtLevelCap(), game.canLevelUp());
 		const capped = state === 'capped';
 		return {
@@ -162,7 +166,8 @@
 			level: capped ? `lv ${game.level}` : `lv ${game.level}→${game.level + 1}`,
 			effect: `×${LEVEL_POWER_MULTIPLIER} EXP`,
 			total: null,
-			cost,
+			cost: formatValue(rawCost, COST_PILL),
+			costFull: cost,
 			affordable: state === 'affordable',
 			maxed: capped,
 			capped,
@@ -188,8 +193,8 @@
 		return id === 'level-up' ? isLevelUpSelected : selectedId === id;
 	}
 
+	// Full precision for the details panel and aria text
 	function formatCost(cost: number): string {
-		// Narrow: the cost pill is nowrap on cards as small as ~171px
 		return formatValue(cost, { narrow: true });
 	}
 

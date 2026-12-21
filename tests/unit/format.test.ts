@@ -611,3 +611,56 @@ describe('number notation', () => {
 		expect(isNumberNotation(undefined)).toBe(false);
 	});
 });
+
+describe('formatValue compact / roundUp (cost pills)', () => {
+	afterEach(() => setNumberNotation('suffix'));
+	const pill = { narrow: true, compact: true, roundUp: true };
+
+	it('suffix: one decimal, rounded up, full precision untouched', () => {
+		setNumberNotation('suffix');
+		expect(formatValue(1.171e12, { compact: true })).toBe('1.2 T');
+		expect(formatValue(1.171e12)).toBe('1.171 T');
+		expect(formatValue(1.1001e12, pill)).toBe('1.2 T');
+		expect(formatValue(1.2e12, pill)).toBe('1.2 T');
+		expect(formatValue(15_000, pill)).toBe('15.0 K');
+		// carries across a tier: 999.91 B rounds up to 1.0 T
+		expect(formatValue(999.91e9, pill)).toBe('1.0 T');
+	});
+
+	it('scientific: 1.2e12 style, carries across a magnitude', () => {
+		setNumberNotation('scientific');
+		expect(formatValue(1.171e12, { compact: true })).toBe('1.2e12');
+		expect(formatValue(1.171e12, pill)).toBe('1.2e12');
+		expect(formatValue(1.171e12)).toBe('1.171e12');
+		expect(formatValue(9.96e12, { compact: true })).toBe('1.0e13');
+		expect(formatValue(9.91e12, pill)).toBe('1.0e13');
+		expect(formatValue(1e12, pill)).toBe('1.0e12');
+	});
+
+	it('engineering: exponent steps of 3', () => {
+		setNumberNotation('engineering');
+		expect(formatValue(1.171e12, pill)).toBe('1.2e12');
+		expect(formatValue(12.34e9, pill)).toBe('12.4e9');
+		expect(formatValue(999.91e9, pill)).toBe('1.0e12');
+		expect(formatValue(999.96e9, { compact: true })).toBe('1.0e12');
+	});
+
+	it('stays exact below the condense thresholds, and rounds fractional costs up', () => {
+		for (const n of ['suffix', 'scientific', 'engineering'] as const) {
+			setNumberNotation(n);
+			expect(formatValue(999, pill)).toBe('999');
+			expect(formatValue(9_999, pill)).toBe('9,999');
+		}
+		setNumberNotation('suffix');
+		expect(formatValue(10.2, pill)).toBe('11');
+		expect(formatValue(10.2, { compact: true })).toBe('10');
+		expect(formatValue(10_000, pill)).toBe('10.0 K');
+	});
+
+	it('is never shorter than the real cost for costs (rounds up)', () => {
+		setNumberNotation('scientific');
+		for (const v of [1_234_567, 3.3e9, 7.77e15, 9.99e20]) {
+			expect(Number(formatValue(v, pill))).toBeGreaterThanOrEqual(v);
+		}
+	});
+});

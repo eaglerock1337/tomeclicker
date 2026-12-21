@@ -50,6 +50,9 @@ const EXACT_DIGITS_LIMIT = 1_000_000;
 /** Digits after the point in condensed numbers: enough to see progress tick (operator, 2026-12-15). */
 export const CONDENSED_DECIMALS = 3;
 
+/** Digits after the point in compact pills (`compact: true`). */
+export const COMPACT_DECIMALS = 1;
+
 /**
  * Exact counts stay exact (comma-separated) in the header until they get close
  * to not fitting it on a phone, then condense. Measured at 390px beside "max
@@ -81,18 +84,29 @@ const LONG_SUFFIXES = [
  * scientific, 3 for engineering). Re-normalizes when rounding carries the
  * mantissa over, so 9.9996e6 at three decimals is "1.000e7", not "10.000e6".
  */
-function formatExponential(value: number, decimals: number, step: 1 | 3): string {
+function formatExponential(value: number, decimals: number, step: 1 | 3, roundUp = false): string {
 	const sign = value < 0 ? '-' : '';
 	const abs = Math.abs(value);
 	let exponent = Math.floor(Math.log10(abs) / step) * step;
 	// log10 can land a hair under an exact power of ten
 	if (abs / 10 ** exponent >= 10 ** step) exponent += step;
-	let text = (abs / 10 ** exponent).toFixed(decimals);
+	let text = fixed(abs / 10 ** exponent, decimals, roundUp);
 	if (Number(text) >= 10 ** step) {
 		exponent += step;
-		text = (abs / 10 ** exponent).toFixed(decimals);
+		text = fixed(abs / 10 ** exponent, decimals, roundUp);
 	}
 	return `${sign}${text}e${exponent}`;
+}
+
+/**
+ * toFixed, or rounded up (ceil) for costs: a cost shown rounded down could
+ * read as affordable when it isn't. The epsilon absorbs float noise, so an
+ * exact 1.2 (stored as 1.2000000000000002) doesn't ceil to 1.3.
+ */
+function fixed(x: number, decimals: number, roundUp: boolean): string {
+	if (!roundUp) return x.toFixed(decimals);
+	const scale = 10 ** decimals;
+	return (Math.ceil(x * scale - 1e-9) / scale).toFixed(decimals);
 }
 
 /** Whole values below this are plain comma-separated digits in every notation (0021 §4). */
@@ -108,7 +122,18 @@ export interface FormatOptions {
 	exactBelow?: number;
 	/** Narrow screens: never spell suffixes out (suffix-long reads like suffix). */
 	narrow?: boolean;
+	/**
+	 * Small pills and badges: condensed values keep 1 decimal ("1.2 T", "1.2e12")
+	 * instead of 3, so they fit. The header and detail panels stay at full
+	 * precision, and the pill carries the full value in a title (operator, 2026-12-21).
+	 */
+	compact?: boolean;
+	/** Round condensed values up, not down: for costs, so a pill never understates the price. */
+	roundUp?: boolean;
 }
+
+/** Cost pills on cards and cells: narrow, 1 decimal, rounded up. */
+export const COST_PILL: FormatOptions = { narrow: true, compact: true, roundUp: true };
 
 /** For counts the player tracks exactly (stat EXP progress, costs): comma-separated at any size in suffix notation. */
 export const EXACT_COUNT: FormatOptions = { exactBelow: Infinity };
@@ -123,25 +148,33 @@ export const EXACT_COUNT: FormatOptions = { exactBelow: Infinity };
 export function formatValue(value: number, options: FormatOptions = {}): string {
 	// Infinity reaches here as "nothing left to buy" (header.svelte); NaN is a bug upstream
 	if (!Number.isFinite(value)) return Number.isNaN(value) ? '0' : value > 0 ? '∞' : '-∞';
-	const { exactBelow = ALWAYS_EXACT_BELOW, narrow = false } = options;
+	const {
+		exactBelow = ALWAYS_EXACT_BELOW,
+		narrow = false,
+		compact = false,
+		roundUp = false
+	} = options;
+	const decimals = compact ? COMPACT_DECIMALS : CONDENSED_DECIMALS;
 	const suffixFamily = isSuffixFamily(notation);
 	const limit = suffixFamily ? exactBelow : Math.min(exactBelow, EXACT_DIGITS_LIMIT);
 	const abs = Math.abs(value);
-	if (abs < limit || abs < ALWAYS_EXACT_BELOW) return Math.floor(value).toLocaleString();
+	if (abs < limit || abs < ALWAYS_EXACT_BELOW) {
+		return (roundUp ? Math.ceil(value) : Math.floor(value)).toLocaleString();
+	}
 
 	const sign = value < 0 ? '-' : '';
 	if (!suffixFamily) {
-		return formatExponential(value, CONDENSED_DECIMALS, notation === 'scientific' ? 1 : 3);
+		return formatExponential(value, decimals, notation === 'scientific' ? 1 : 3, roundUp);
 	}
 
 	let tier = Math.floor(Math.log10(abs) / 3);
 	// log10 can land a hair under an exact power of ten
 	if (abs / 1000 ** (tier + 1) >= 1) tier += 1;
-	let text = (abs / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+	let text = fixed(abs / 1000 ** tier, decimals, roundUp);
 	// 999.9996 B rounds to 1000.000: carry to 1.000 T
 	if (Number(text) >= 1000) {
 		tier += 1;
-		text = (abs / 1000 ** tier).toFixed(CONDENSED_DECIMALS);
+		text = fixed(abs / 1000 ** tier, decimals, roundUp);
 	}
 
 	if (tier >= SHORT_SUFFIXES.length) return `${sign}${text}e${tier * 3}`;
