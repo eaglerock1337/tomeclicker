@@ -7,7 +7,7 @@
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import GearReceipt from '#lib/components/GearReceipt.svelte';
 	import { loadAdventure } from '#lib/config/config-loader.ts';
-	import { formatFine } from '#lib/utils/format.ts';
+	import { formatFine, formatFineRange } from '#lib/utils/format.ts';
 	import {
 		entryNumber,
 		formatBonusMultiplier,
@@ -239,9 +239,13 @@
 								<dt>speed</dt>
 								<dd data-stat="speed">{formatFine(entry.stats.speed)}</dd>
 								<dt>you deal</dt>
-								<dd data-stat="damageDealt">{formatFine(entry.stats.damageDealt)} per hit</dd>
+								<dd data-stat="damageDealt">
+									{formatFineRange(entry.stats.damageDealt.low, entry.stats.damageDealt.high)} per hit
+								</dd>
 								<dt>it deals</dt>
-								<dd data-stat="damageTaken">{formatFine(entry.stats.damageTaken)} per hit</dd>
+								<dd data-stat="damageTaken">
+									{formatFineRange(entry.stats.damageTaken.low, entry.stats.damageTaken.high)} per hit
+								</dd>
 							</dl>
 						{/if}
 						{#if entry.sheet}
