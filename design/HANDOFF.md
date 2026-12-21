@@ -147,16 +147,16 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 3. Done: offhand follow-ups, parry and shield bands, [#117](https://github.com/eaglerock1337/tomeclicker/pull/117)
    (`claude/0023-offhand-rolls`); nothing sets an offhand yet.
 4. Done: `npm run sim -- offhand` on the real code, [#118](https://github.com/eaglerock1337/tomeclicker/pull/118) (`claude/0023-sim`).
-5. Next: weapon kinds, gear data (Jogger 0.7 → 0.5, either-hand 0.4 off hand),
-   enemy traits from drops, saved-run rules field plus an old mid-run save
-   test, estimate cache key; then turn the range on. Waits for the operator.
+5. Done: weapon kinds, gear data, enemy traits from drops, optional saved-run
+   `rules` field (runs without it replay on legacy rules, golden-tested),
+   0023 on for new runs (`claude/0023-kinds`).
 6. Fight pane and log UI (fronty-boi, 375px), then the balance pass with
    enemy curves and the zone 2 gate, then a Pages preview.
 
-To confirm with the operator: the code closes the follow-up window on any
-defense (deflect, block or parry); 0023 states only deflect. Follow-ups
-ignore round attack buffs (none exist yet). Whether the offhand weapon's
-attack should also add to main hits (the sim keeps it).
+Open with the operator: the Influencer's shield makes a gearless level 5
+fight against it about 1% (was 72%), so its pickup comes later; the zone 2
+gate is now easier (partly levelled set 5% to 34%) until the enemy-curve
+pass; kind names and reach tags.
 
 The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
 swapping drop assignments independently of the game and tests. The

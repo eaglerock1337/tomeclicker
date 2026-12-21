@@ -1,0 +1,2614 @@
+{
+	"save-adventure-v22-zone1-midrun.json": {
+		"end": 60,
+		"log": [
+			{
+				"index": 0,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.629125,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 299.629125
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 1,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.629125,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 2,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.629125,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 3,
+				"zoneId": "zone-1",
+				"enemy": "enemy-3",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.0685,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 47.63999999999999
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.5606249999999999,
+						"targetHp": 299.0685
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 4,
+				"zoneId": "zone-1",
+				"enemy": "enemy-4",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.29224999999997,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 89.04
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.77625,
+						"targetHp": 298.29224999999997
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 33.18000000000001
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 5,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.29224999999997,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 6,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.29224999999997,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 7,
+				"zoneId": "zone-1",
+				"enemy": "enemy-4",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.51599999999996,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 89.04
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.77625,
+						"targetHp": 297.51599999999996
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 33.18000000000001
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 55.86,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 8,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.14512499999995,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 297.14512499999995
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 9,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.14512499999995,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 10,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 296.77424999999994,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 296.77424999999994
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 11,
+				"zoneId": "zone-1",
+				"enemy": "enemy-3",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 296.2136249999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 47.63999999999999
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.5606249999999999,
+						"targetHp": 296.2136249999999
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 0
+					}
+				]
+			}
+		]
+	},
+	"save-adventure-v23-zone1-midfight.json": {
+		"end": 60,
+		"log": [
+			{
+				"index": 0,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.629125,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 299.629125
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 1,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.629125,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 2,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.25825,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 299.25825
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 3,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 299.25825,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 4,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.88737499999996,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 298.88737499999996
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 5,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.51649999999995,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 298.51649999999995
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 6,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.51649999999995,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 7,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.51649999999995,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 8,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 298.14562499999994,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 298.14562499999994
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 9,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.7747499999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 11.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.37087500000000007,
+						"targetHp": 297.7747499999999
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 10,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.7747499999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 58.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 11,
+				"zoneId": "zone-1",
+				"enemy": "enemy-3",
+				"winner": "player",
+				"rounds": 1,
+				"hp": 297.2141249999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 47.63999999999999
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 0.5606249999999999,
+						"targetHp": 297.2141249999999
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 57.01,
+						"targetHp": 0
+					}
+				]
+			}
+		]
+	},
+	"save-adventure-v22-zone1-midrun.json:weak": {
+		"end": 146.9122787852305,
+		"log": [
+			{
+				"index": 0,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 8,
+				"hp": 44.538749999999986,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 62.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 57.79125
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 55.18600000000001
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 48.16400000000001
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 55.582499999999996
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 41.14200000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 34.12000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 53.373749999999994
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 27.098000000000013
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 51.16499999999999
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 20.076000000000015
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 48.95624999999999
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 13.054000000000014
+					},
+					{
+						"round": 6,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 46.74749999999999
+					},
+					{
+						"round": 7,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 6.032000000000014
+					},
+					{
+						"round": 7,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 44.538749999999986
+					},
+					{
+						"round": 8,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 1,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 4,
+				"hp": 40.75874999999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 43.27874999999999
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 36.464000000000006
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 28.936000000000007
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 42.01874999999999
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 21.40800000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 13.88000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 40.75874999999999
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 6.35200000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 2,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 4,
+				"hp": 36.97875,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 39.498749999999994
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 36.464000000000006
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 28.936000000000007
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 38.238749999999996
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 21.40800000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 13.88000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 36.97875
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 6.35200000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 3,
+				"zoneId": "zone-1",
+				"enemy": "enemy-3",
+				"winner": "enemy",
+				"rounds": 10,
+				"hp": 0,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 98.63999999999999
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 32.8725
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 92.62999999999998
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 28.766250000000003
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 86.61999999999998
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 24.660000000000004
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 80.60999999999997
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 20.553750000000004
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 74.59999999999997
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 16.447500000000005
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 68.58999999999996
+					},
+					{
+						"round": 6,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 12.341250000000006
+					},
+					{
+						"round": 7,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 62.57999999999996
+					},
+					{
+						"round": 7,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 8.235000000000007
+					},
+					{
+						"round": 8,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 56.569999999999965
+					},
+					{
+						"round": 8,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 4.128750000000007
+					},
+					{
+						"round": 9,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 50.55999999999997
+					},
+					{
+						"round": 9,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 0.022500000000007958
+					},
+					{
+						"round": 10,
+						"actor": "player",
+						"damage": 6.01,
+						"targetHp": 44.54999999999997
+					},
+					{
+						"round": 10,
+						"actor": "enemy",
+						"damage": 4.106249999999999,
+						"targetHp": 0
+					}
+				]
+			}
+		]
+	},
+	"save-adventure-v23-zone1-midfight.json:weak": {
+		"end": 161.92028985507247,
+		"log": [
+			{
+				"index": 0,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 5,
+				"hp": 48.95624999999999,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 62.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 57.79125
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 55.18600000000001
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 48.16400000000001
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 55.582499999999996
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 41.14200000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 34.12000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 53.373749999999994
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 27.098000000000013
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 20.076000000000015
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 51.16499999999999
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 13.054000000000014
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 6.032000000000014
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 48.95624999999999
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 1,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 4,
+				"hp": 45.176249999999996,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 47.69624999999999
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 36.464000000000006
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 28.936000000000007
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 46.436249999999994
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 21.40800000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 13.88000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 45.176249999999996
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 6.35200000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 2,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 6,
+				"hp": 31.923749999999984,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 62.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 42.967499999999994
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 55.18600000000001
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 40.75874999999999
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 48.16400000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 41.14200000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 38.54999999999999
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 34.12000000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 27.098000000000013
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 36.34124999999999
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 20.076000000000015
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 13.054000000000014
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 34.132499999999986
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 6.032000000000014
+					},
+					{
+						"round": 6,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 31.923749999999984
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 3,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 3,
+				"hp": 28.14374999999998,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 30.663749999999983
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 36.464000000000006
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 28.936000000000007
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 29.40374999999998
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 21.40800000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 13.88000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 28.14374999999998
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 6.35200000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 4,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 7,
+				"hp": 14.891249999999973,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 62.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 25.93499999999998
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 55.18600000000001
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 48.16400000000001
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 23.72624999999998
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 41.14200000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 21.517499999999977
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 34.12000000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 27.098000000000013
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 19.308749999999975
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 20.076000000000015
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 17.099999999999973
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 13.054000000000014
+					},
+					{
+						"round": 6,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 14.891249999999973
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 6.032000000000014
+					},
+					{
+						"round": 7,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 5,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "player",
+				"rounds": 6,
+				"hp": 3.8474999999999717,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 62.208000000000006
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 12.682499999999973
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 55.18600000000001
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 48.16400000000001
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 10.473749999999972
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 41.14200000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 34.12000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 8.264999999999972
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 27.098000000000013
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 6.056249999999972
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 20.076000000000015
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 13.054000000000014
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 2.20875,
+						"targetHp": 3.8474999999999717
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 6.032000000000014
+					},
+					{
+						"round": 6,
+						"actor": "player",
+						"damage": 7.022,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 6,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "player",
+				"rounds": 4,
+				"hp": 0.06749999999997103,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 2.5874999999999715
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 36.464000000000006
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 28.936000000000007
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 1.3274999999999713
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 21.40800000000001
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 13.88000000000001
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 0.06749999999997103
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 6.35200000000001
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 0
+					}
+				]
+			},
+			{
+				"index": 7,
+				"zoneId": "zone-1",
+				"enemy": "enemy-1",
+				"winner": "enemy",
+				"rounds": 1,
+				"hp": 0,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 7.528,
+						"targetHp": 43.992000000000004
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 1.2600000000000002,
+						"targetHp": 0
+					}
+				]
+			}
+		]
+	},
+	"scenario:stopped": {
+		"before": {
+			"elapsed": 30,
+			"phase": "fight",
+			"returning": false,
+			"defeated": false,
+			"left": null,
+			"end": 146.9122787852305,
+			"deaths": 0,
+			"past": [],
+			"run": {
+				"area": "zone-1/area-2",
+				"seed": 2851835814,
+				"elapsedSeconds": 30,
+				"player": {
+					"maxHp": 60,
+					"attack": 9,
+					"defense": 3,
+					"speed": 7
+				},
+				"secondsPerRound": 2.5
+			}
+		},
+		"stopped": {
+			"elapsed": 30,
+			"phase": "recover",
+			"returning": true,
+			"defeated": false,
+			"left": 27.30409292841017,
+			"end": 57.30409292841017,
+			"deaths": 0,
+			"past": [],
+			"run": {
+				"area": "zone-1/area-2",
+				"seed": 2851835814,
+				"elapsedSeconds": 30,
+				"player": {
+					"maxHp": 60,
+					"attack": 9,
+					"defense": 3,
+					"speed": 7
+				},
+				"secondsPerRound": 2.5,
+				"stoppedAt": 30
+			}
+		},
+		"reloaded": {
+			"elapsed": 30,
+			"phase": "recover",
+			"returning": true,
+			"defeated": false,
+			"left": 27.30409292841017,
+			"end": 57.30409292841017,
+			"deaths": 0,
+			"past": [],
+			"run": {
+				"area": "zone-1/area-2",
+				"seed": 2851835814,
+				"elapsedSeconds": 30,
+				"player": {
+					"maxHp": 60,
+					"attack": 9,
+					"defense": 3,
+					"speed": 7
+				},
+				"secondsPerRound": 2.5,
+				"stoppedAt": 30
+			}
+		},
+		"trace": [
+			{
+				"elapsed": 33,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 24.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 33,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 36,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 21.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 36,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 39,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 18.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 39,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 42,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 15.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 42,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 45,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 12.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 45,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 48,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 9.30409292841017,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 48,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 51,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 6.304092928410171,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 51,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 54,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 3.3040929284101708,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 54,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": 57,
+				"phase": "recover",
+				"returning": true,
+				"defeated": false,
+				"left": 0.30409292841017077,
+				"end": 57.30409292841017,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 57,
+					"player": {
+						"maxHp": 60,
+						"attack": 9,
+						"defense": 3,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5,
+					"stoppedAt": 30
+				}
+			},
+			{
+				"elapsed": null,
+				"phase": null,
+				"returning": null,
+				"defeated": null,
+				"left": null,
+				"end": null,
+				"deaths": 0,
+				"past": [
+					{
+						"areaKey": "zone-1/area-2",
+						"areaName": "7th Avenue Subway",
+						"result": "stopped",
+						"ap": 0
+					}
+				],
+				"run": null
+			}
+		],
+		"after": {
+			"elapsed": null,
+			"phase": null,
+			"returning": null,
+			"defeated": null,
+			"left": null,
+			"end": null,
+			"deaths": 0,
+			"past": [
+				{
+					"areaKey": "zone-1/area-2",
+					"areaName": "7th Avenue Subway",
+					"result": "stopped",
+					"ap": 0
+				}
+			],
+			"run": null
+		}
+	},
+	"scenario:defeat": {
+		"trace": [
+			{
+				"elapsed": 32,
+				"phase": "fight",
+				"returning": false,
+				"defeated": false,
+				"left": null,
+				"end": 94.41227878523051,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 32,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 35,
+				"phase": "fight",
+				"returning": false,
+				"defeated": false,
+				"left": null,
+				"end": 94.41227878523051,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 35,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 38,
+				"phase": "fight",
+				"returning": false,
+				"defeated": false,
+				"left": null,
+				"end": 94.41227878523051,
+				"deaths": 0,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 38,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 41,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 53.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [
+					{
+						"areaKey": "zone-1/area-2",
+						"areaName": "7th Avenue Subway",
+						"result": "died",
+						"ap": 0
+					}
+				],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 41,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 44,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 50.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 44,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 47,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 47.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 47,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 50,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 44.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 50,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 53,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 41.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 53,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 56,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 38.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 56,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 59,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 35.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 59,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 62,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 32.41227878523051,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 62,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 65,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 29.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 65,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 68,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 26.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 68,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 71,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 23.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 71,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 74,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 20.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 74,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 77,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 17.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 77,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 80,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 14.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 80,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 83,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 11.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 83,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 86,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 8.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 86,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 89,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 5.412278785230512,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 89,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": 92,
+				"phase": "recover",
+				"returning": false,
+				"defeated": true,
+				"left": 2.4122787852305123,
+				"end": 94.41227878523051,
+				"deaths": 1,
+				"past": [],
+				"run": {
+					"area": "zone-1/area-2",
+					"seed": 2851835814,
+					"elapsedSeconds": 92,
+					"player": {
+						"maxHp": 15,
+						"attack": 3,
+						"defense": 1,
+						"speed": 7
+					},
+					"secondsPerRound": 2.5
+				}
+			},
+			{
+				"elapsed": null,
+				"phase": null,
+				"returning": null,
+				"defeated": null,
+				"left": null,
+				"end": null,
+				"deaths": 1,
+				"past": [],
+				"run": null
+			}
+		],
+		"reloadedAt": {
+			"elapsed": 41,
+			"phase": "recover",
+			"returning": false,
+			"defeated": true,
+			"left": 53.41227878523051,
+			"end": 94.41227878523051,
+			"deaths": 1,
+			"past": [],
+			"run": {
+				"area": "zone-1/area-2",
+				"seed": 2851835814,
+				"elapsedSeconds": 41,
+				"player": {
+					"maxHp": 15,
+					"attack": 3,
+					"defense": 1,
+					"speed": 7
+				},
+				"secondsPerRound": 2.5
+			}
+		},
+		"defeatLog": [
+			[
+				{
+					"index": 0,
+					"zoneId": "zone-1",
+					"enemy": "enemy-2",
+					"winner": "enemy",
+					"rounds": 5,
+					"hp": 0,
+					"log": [
+						{
+							"round": 1,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 68.208
+						},
+						{
+							"round": 1,
+							"actor": "enemy",
+							"damage": 3.20875,
+							"targetHp": 11.79125
+						},
+						{
+							"round": 1,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 67.18599999999999
+						},
+						{
+							"round": 2,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 66.16399999999999
+						},
+						{
+							"round": 2,
+							"actor": "enemy",
+							"damage": 3.20875,
+							"targetHp": 8.5825
+						},
+						{
+							"round": 2,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 65.14199999999998
+						},
+						{
+							"round": 3,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 64.11999999999998
+						},
+						{
+							"round": 3,
+							"actor": "enemy",
+							"damage": 3.20875,
+							"targetHp": 5.373749999999999
+						},
+						{
+							"round": 4,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 63.09799999999998
+						},
+						{
+							"round": 4,
+							"actor": "enemy",
+							"damage": 3.20875,
+							"targetHp": 2.164999999999999
+						},
+						{
+							"round": 5,
+							"actor": "player",
+							"damage": 1.0219999999999998,
+							"targetHp": 62.07599999999998
+						},
+						{
+							"round": 5,
+							"actor": "enemy",
+							"damage": 3.20875,
+							"targetHp": 0
+						}
+					]
+				}
+			]
+		],
+		"deathLog": [
+			{
+				"index": 0,
+				"zoneId": "zone-1",
+				"enemy": "enemy-2",
+				"winner": "enemy",
+				"rounds": 5,
+				"hp": 0,
+				"log": [
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 68.208
+					},
+					{
+						"round": 1,
+						"actor": "enemy",
+						"damage": 3.20875,
+						"targetHp": 11.79125
+					},
+					{
+						"round": 1,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 67.18599999999999
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 66.16399999999999
+					},
+					{
+						"round": 2,
+						"actor": "enemy",
+						"damage": 3.20875,
+						"targetHp": 8.5825
+					},
+					{
+						"round": 2,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 65.14199999999998
+					},
+					{
+						"round": 3,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 64.11999999999998
+					},
+					{
+						"round": 3,
+						"actor": "enemy",
+						"damage": 3.20875,
+						"targetHp": 5.373749999999999
+					},
+					{
+						"round": 4,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 63.09799999999998
+					},
+					{
+						"round": 4,
+						"actor": "enemy",
+						"damage": 3.20875,
+						"targetHp": 2.164999999999999
+					},
+					{
+						"round": 5,
+						"actor": "player",
+						"damage": 1.0219999999999998,
+						"targetHp": 62.07599999999998
+					},
+					{
+						"round": 5,
+						"actor": "enemy",
+						"damage": 3.20875,
+						"targetHp": 0
+					}
+				]
+			}
+		],
+		"after": {
+			"elapsed": null,
+			"phase": null,
+			"returning": null,
+			"defeated": null,
+			"left": null,
+			"end": null,
+			"deaths": 1,
+			"past": [],
+			"run": null
+		}
+	}
+}

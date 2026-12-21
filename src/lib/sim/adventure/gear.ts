@@ -1,12 +1,6 @@
 import type { Area } from '#lib/adventure/areas.ts';
-import {
-	combatantFromStats,
-	damage,
-	resolveRun,
-	type Combatant,
-	type PhysicalStats
-} from '#lib/adventure/combat.ts';
-import { applyGear, fitGear, gearBonuses, type EquippedGear } from '#lib/adventure/gear.ts';
+import { damage, resolveRun, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { buildPlayerCombatant, fitGear, type EquippedGear } from '#lib/adventure/gear.ts';
 import { meanEnemySpeed, runSeconds } from '#lib/adventure/time.ts';
 import { loadBalance, type AdventureConfig } from '#lib/config/config-loader.ts';
 import type { GearConfig } from '#lib/config/gear.ts';
@@ -63,7 +57,11 @@ function scaleEnemies(area: Area, factor: number): Area {
 		maxHp: enemy.maxHp * factor,
 		attack: enemy.attack * factor,
 		defense: enemy.defense * factor,
-		speed: enemy.speed * factor
+		speed: enemy.speed * factor,
+		// A follow-up is a share of the enemy's attack: it scales with it (0023)
+		...(enemy.offhand?.type === 'weapon' && {
+			offhand: { ...enemy.offhand, followUpAttack: enemy.offhand.followUpAttack * factor }
+		})
 	});
 	const spawns = area.spawns.map(({ value, weight }) => ({ value: scale(value), weight }));
 	return {
@@ -83,11 +81,10 @@ function compareArea(
 	seed: number,
 	runs: number
 ) {
-	const unarmed = combatantFromStats(stats, adventure.combat);
 	const lineup = areaLineup(area, adventure.run.fights);
 	const rows = builds.map((build) => ({
 		...build,
-		player: applyGear(unarmed, gearBonuses(build.loadout, gear)),
+		player: buildPlayerCombatant(stats, build.loadout, gear, adventure),
 		totals: emptyTotals()
 	}));
 	for (let i = 0; i < runs; i++) {
@@ -155,7 +152,7 @@ export function gearSizing(
 	adventure: AdventureConfig,
 	options: GearSizingOptions
 ) {
-	const areas = simAreas(scenario);
+	const areas = simAreas(scenario, adventure);
 	const opening = areas.find((area) => area.zoneId === gear.zone && area.areaIndex === 0);
 	const zone2 = areas.find((area) => area.zoneIndex === 1 && area.areaIndex === 0);
 	if (!opening || !zone2) throw new Error('gear sizing requires opening and zone 2 entry areas');
