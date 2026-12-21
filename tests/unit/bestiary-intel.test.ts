@@ -134,7 +134,9 @@ describe('discovery and intel by lifetime kills', () => {
 		const after = at(manager, 1).stats!;
 		expect(after.damageDealt).toBeGreaterThan(first.damageDealt);
 		const strong = 1000 * adventure.combat.stats.defensePerWillpower;
-		expect(after.damageTaken).toBeCloseTo(damage(src.attack, strong, adventure.combat));
+		// The Sewer Rat drops a heavy weapon, so it hits with its kind's damage multiplier (0023)
+		const rat = src.attack * adventure.combat.weaponKinds.heavy.damage;
+		expect(after.damageTaken).toBeCloseTo(damage(rat, strong, adventure.combat));
 		expect(after.damageTaken).toBeLessThanOrEqual(first.damageTaken);
 	});
 });

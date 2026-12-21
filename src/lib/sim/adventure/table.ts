@@ -19,7 +19,7 @@ export interface AreaRow {
 }
 
 export function areaTable(scenario: Scenario, adventure: AdventureConfig): AreaRow[] {
-	const areas = simAreas(scenario);
+	const areas = simAreas(scenario, adventure);
 	return scenario.profiles.flatMap((profile) =>
 		areas.map((area) => {
 			const e = estimateAdventure(

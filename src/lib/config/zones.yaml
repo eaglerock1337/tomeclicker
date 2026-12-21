@@ -55,6 +55,10 @@ templates:
 #   the character EXP to set out (0006 §8b), and spawn weights over the pool.
 # A kill's rewards: stat EXP (split by favour; kept on a death), character EXP
 # and AP (paid only on a won run).
+# An enemy's weapon kind, shield or offhand weapon follow its hand drop (gear.yaml,
+# 0023). An optional `traits` block overrides that for one enemy (none needed yet):
+#   traits: { kind: heavy, offhand: { type: shield, blockChance: 0.6 } }
+#   offhand type: none | shield | weapon (followUpBase, followUps, parryChance, ...)
 # Each enemy's `story` is its bestiary entry: self-narrated prose, the
 # operator's to write (0007 "A second story"). Placeholders until then,
 # numbered in bestiary order: a zone's five regulars, its zone boss, then its

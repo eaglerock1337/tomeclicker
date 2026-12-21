@@ -7,7 +7,10 @@
  * the balance sim both build their areas here.
  */
 
-import type { StatBlock, ZonesConfig } from '#lib/config/zones.ts';
+import { enemyCombatTraits } from '#lib/adventure/traits.ts';
+import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import type { GearConfig, GearItem } from '#lib/config/gear.ts';
+import type { EnemyTraits, StatBlock, ZonesConfig } from '#lib/config/zones.ts';
 import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
 import { PHYSICAL_STATS, type Enemy, type PhysicalStat } from '#lib/adventure/rewards.ts';
 import { drawLineup, type Weighted } from '#lib/adventure/spawns.ts';
@@ -23,6 +26,10 @@ export interface AreaEnemy extends Enemy {
 /** What toEnemy needs from a zone enemy or boss. */
 export interface EnemySource extends StatBlock {
 	name: string;
+	/** zones.yaml override of the traits the drop implies (0023) */
+	traits?: EnemyTraits;
+	/** The hand drop zones.yaml labels it with: what it implies when gear.yaml has no entry */
+	items?: { hand: { kind: 'weapon' | 'shield' } };
 	rewards: { statExp: number; charExp: number; ap: number };
 }
 
@@ -57,10 +64,15 @@ export function toEnemy(
 	id: string,
 	enemy: EnemySource,
 	favoured: readonly PhysicalStat[],
-	favouredShare = 1
+	favouredShare = 1,
+	/** The 0023 rules: set, the enemy carries its drop's kind and offhand; unset, the legacy block */
+	rules?: { drop: GearItem | undefined; adventure: AdventureConfig }
 ): AreaEnemy {
 	const { rewards } = enemy;
 	const statExp = splitStatExp(rewards.statExp, favoured, favouredShare);
+	const traits =
+		rules &&
+		enemyCombatTraits(enemy, rules.drop, enemy.traits, rules.adventure, enemy.items?.hand.kind);
 	return {
 		id,
 		name: enemy.name,
@@ -68,6 +80,7 @@ export function toEnemy(
 		attack: enemy.attack,
 		defense: enemy.defense,
 		speed: enemy.speed,
+		...traits,
 		rewards: { statExp, charExp: rewards.charExp, ap: rewards.ap }
 	};
 }
@@ -94,15 +107,40 @@ export function splitStatExp(
 	return statExp;
 }
 
-/** Every area of the world, in progression order (zone by zone). */
-export function worldAreas(world: ZonesConfig): Area[] {
+/** The rules a world's enemies are built under: 0023's, from the gear and adventure config. */
+export interface EnemyRules {
+	gear: GearConfig;
+	adventure: AdventureConfig;
+}
+
+/** The hand item a regular enemy drops, if gear.yaml has one for it. */
+export function handDrop(gear: GearConfig, zoneId: string, enemyId: string): GearItem | undefined {
+	return gear.items.find(
+		(item) => item.zone === zoneId && item.enemyId === enemyId && item.id.endsWith('/hand')
+	);
+}
+
+/**
+ * Every area of the world, in progression order (zone by zone). With `rules`
+ * the enemies carry their 0023 traits (kind range and damage, shield or
+ * offhand weapon); without, they are the plain legacy stat blocks.
+ */
+export function worldAreas(world: ZonesConfig, rules?: EnemyRules): Area[] {
 	const share = world.rules.favouredShare;
+	const build = (zoneId: string, id: string, enemy: EnemySource, stats: readonly PhysicalStat[]) =>
+		toEnemy(
+			id,
+			enemy,
+			stats,
+			share,
+			rules && { drop: handDrop(rules.gear, zoneId, id), adventure: rules.adventure }
+		);
 	return world.zones.flatMap((zone, zoneIndex) =>
 		zone.areas.map((area, areaIndex) => {
 			const favouredStats = PHYSICAL_STATS.filter((s) => area.favouredStats.includes(s));
 			const isBossArea = areaIndex === AREAS_PER_ZONE - 1;
 			const spawns = Object.entries(area.spawns).map(([id, weight]) => ({
-				value: toEnemy(id, zone.enemies[id], favouredStats, share),
+				value: build(zone.id, id, zone.enemies[id], favouredStats),
 				weight
 			}));
 			return {
@@ -118,7 +156,7 @@ export function worldAreas(world: ZonesConfig): Area[] {
 				entryScaling: { ...world.rules.entryScaling, ...area.entryScaling },
 				spawns,
 				meanEnemySpeed: meanEnemySpeed(spawns),
-				boss: isBossArea ? toEnemy('boss', zone.boss, favouredStats, share) : undefined
+				boss: isBossArea ? build(zone.id, 'boss', zone.boss, favouredStats) : undefined
 			};
 		})
 	);

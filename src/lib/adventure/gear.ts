@@ -1,10 +1,17 @@
-import type { Combatant } from '#lib/adventure/combat.ts';
+import { combatantFromStats, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { EquipmentSlot, GearConfig, GearItem } from '#lib/config/gear.ts';
 import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 
 export interface EquippedGear {
 	item: GearItem;
 	level: number;
+	/**
+	 * The slot the piece is worn in. The adventure manager always sets it (its
+	 * loadout is the truth, 0023). Without it a hand piece takes the slot
+	 * fitGear gives it.
+	 */
+	slot?: EquipmentSlot;
 }
 
 export interface GearBonuses {
@@ -40,7 +47,48 @@ export function fitGear<T extends { slot: GearItem['slot'] }>(
 	return equipped;
 }
 
-export function gearBonuses(loadout: readonly EquippedGear[], config: GearConfig): GearBonuses {
+const HAND_SLOTS: readonly GearItem['slot'][] = ['main-hand', 'off-hand', 'either-hand'];
+
+/** The pieces in the main hand and the off hand, by where they are worn (0023). */
+export function handsOf(loadout: readonly EquippedGear[]): {
+	main?: EquippedGear;
+	off?: EquippedGear;
+} {
+	const hands = loadout.filter(({ item }) => HAND_SLOTS.includes(item.slot));
+	const fitted = fitGear(hands.map(({ item }) => item)) ?? {};
+	const placed: { main?: EquippedGear; off?: EquippedGear } = {};
+	for (const entry of hands) {
+		const slot =
+			entry.slot ??
+			(fitted['main-hand'] === entry.item
+				? 'main-hand'
+				: fitted['off-hand'] === entry.item
+					? 'off-hand'
+					: undefined);
+		if (slot === 'main-hand') placed.main = entry;
+		else if (slot === 'off-hand') placed.off = entry;
+	}
+	return placed;
+}
+
+/** An off-hand weapon: its attack feeds follow-ups only, not the wearer's main hits (0023). */
+function isOffhandWeapon(entry: EquippedGear, off: EquippedGear | undefined): boolean {
+	return entry === off && entry.item.followUpBase !== undefined;
+}
+
+export interface GearBonusOptions {
+	/**
+	 * The pre-0023 reading, for ablations: an off-hand weapon's attack feeds the
+	 * wearer's main hits too, in full. The live game never sets it.
+	 */
+	legacyOffhandAttack?: boolean;
+}
+
+export function gearBonuses(
+	loadout: readonly EquippedGear[],
+	config: GearConfig,
+	options: GearBonusOptions = {}
+): GearBonuses {
 	if (
 		new Set(loadout.map(({ item }) => `${item.zone}/${item.id}`)).size !== loadout.length ||
 		!fitGear(loadout.map(({ item }) => item))
@@ -51,13 +99,21 @@ export function gearBonuses(loadout: readonly EquippedGear[], config: GearConfig
 	const percent = emptyBonuses();
 	const levelScale = (level: number) => 1 + config.growthPerLevel * (level - 1);
 	const setLevels = new Map<GearItem['slot'], number>();
-	for (const { item, level } of loadout) {
+	const { off } = handsOf(loadout);
+	for (const entry of loadout) {
+		const { item, level } = entry;
 		if (!Number.isInteger(level) || level < 1 || level > config.maxLevel) {
 			throw new RangeError(`invalid gear level ${level} for ${item.id}`);
 		}
 		const scale = levelScale(level);
 		for (const stat of combatStats) {
-			flat[stat] += scale * ((item.base[stat] ?? 0) + (item.special.flat?.[stat] ?? 0));
+			// An off-hand weapon's base attack is not the wearer's own (0023): it goes to
+			// the follow-up. Its special and percent bonuses still apply
+			const base =
+				stat === 'attack' && !options.legacyOffhandAttack && isOffhandWeapon(entry, off)
+					? 0
+					: (item.base[stat] ?? 0);
+			flat[stat] += scale * (base + (item.special.flat?.[stat] ?? 0));
 			percent[stat] += scale * (item.special.percent?.[stat] ?? 0);
 		}
 		if (item.zone === config.zone) setLevels.set(item.slot, level);
@@ -77,4 +133,92 @@ export function applyGear(player: Combatant, bonuses: GearBonuses): Combatant {
 		result[stat] = (player[stat] + bonuses.flat[stat]) * (1 + bonuses.percent[stat]);
 	}
 	return result;
+}
+
+/**
+ * A player with no gear under the 0023 rules: the default kind's speed,
+ * attack and range. What an estimate from stats alone fights with.
+ */
+export function unarmedCombatant(stats: PhysicalStats, adventure: AdventureConfig): Combatant {
+	const kind = adventure.combat.weaponKinds[adventure.combat.defaultKind];
+	const player = combatantFromStats(stats, adventure.combat);
+	return {
+		...player,
+		speed: player.speed * kind.speed,
+		attack: player.attack * kind.damage,
+		damageRange: kind.range
+	};
+}
+
+/** Gear level scaling of a piece's numbers (0017). */
+function levelScale(level: number, config: GearConfig): number {
+	return 1 + config.growthPerLevel * (level - 1);
+}
+
+/** Switches for the 0023 effects. The game leaves them all on; the sim ablates them (knob-at-0). */
+export interface PlayerRules {
+	/** Weapon kind speed and damage multipliers on the wearer */
+	kinds: boolean;
+	/** The kind's per-hit damage range */
+	range: boolean;
+	/** The shield or offhand weapon's effects, and the off-hand weapon's attack leaving main hits */
+	offhand: boolean;
+	/** Follow-up hits (parry stays on) */
+	followUps: boolean;
+}
+
+export const ALL_RULES: PlayerRules = { kinds: true, range: true, offhand: true, followUps: true };
+
+/**
+ * The player's combat block under the 0023 rules, from stats and the worn
+ * pieces (with their real slots): kind of the main hand (default kind when
+ * empty) sets speed, attack and damage range; the off hand gives a shield's
+ * bands, or an offhand weapon's parry and follow-ups.
+ *
+ * Follow-up attack = (followUpStrengthShare x Strength attack + the item's
+ * level-scaled attack, halved by offhandShare for an either-hand item)
+ * x (1 + percent attack bonuses) x the main kind's damage multiplier. Flat
+ * attack from other pieces and the main hand's own attack are not in it: stats
+ * and the item only. The main kind's multiplier applies as it does to a main hit.
+ */
+export function buildPlayerCombatant(
+	stats: PhysicalStats,
+	loadout: readonly EquippedGear[],
+	gear: GearConfig,
+	adventure: AdventureConfig,
+	rules: PlayerRules = ALL_RULES
+): Combatant {
+	const combat = adventure.combat;
+	const unarmed = combatantFromStats(stats, combat);
+	const bonuses = gearBonuses(loadout, gear, { legacyOffhandAttack: !rules.offhand });
+	const player = applyGear(unarmed, bonuses);
+	const { main, off } = handsOf(loadout);
+	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
+	if (rules.kinds) {
+		player.speed *= kind.speed;
+		player.attack *= kind.damage;
+	}
+	if (rules.range) player.damageRange = kind.range;
+	if (!rules.offhand || !off) return player;
+	if (off.item.followUpBase === undefined) {
+		player.offhand = { type: 'shield', ...combat.offhand.shield };
+		return player;
+	}
+	const { parryChance, parryShare, followUpStrengthShare } = combat.offhand.weapon;
+	const itemAttack =
+		levelScale(off.level, gear) *
+		(off.item.base.attack ?? 0) *
+		(off.item.slot === 'either-hand' ? gear.offhandShare : 1);
+	player.offhand = {
+		type: 'weapon',
+		followUpBase: off.item.followUpBase,
+		followUpAttack:
+			(followUpStrengthShare * unarmed.attack + itemAttack) *
+			(1 + bonuses.percent.attack) *
+			(rules.kinds ? kind.damage : 1),
+		parryChance,
+		parryShare
+	};
+	if (!rules.followUps) player.offhand.followUps = false;
+	return player;
 }
