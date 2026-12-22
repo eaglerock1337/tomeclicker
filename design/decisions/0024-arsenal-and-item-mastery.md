@@ -50,7 +50,8 @@ Item level does two jobs:
   logarithmic, …) is gamey-boi's call.
 - Surplus drops past 100 become **bonus mastery EXP** for that item.
 - **Refining is a click** (operator, 2026-12-21): held duplicates show as
-  a count on the item, and the player refines from the arsenal. A later
+  a count on the item, and the player refines from the arsenal, all of an
+  item's held duplicates at once (2026-12-22). A later
   quality-of-life upgrade makes it automatic.
 
 **Item mastery (EXP).** Equipped items earn mastery EXP from the EXP of
@@ -104,7 +105,21 @@ earn nothing".
   - **unfound items show as dim "?" tiles**, so each row shows what is
     left to collect;
   - where an item's details open (refine, mastery, specials, equip) is
-    fronty-boi's call in the mockup.
+    fronty-boi's call.
+- **Mockup review** (operator, 2026-12-22):
+  - **Jewelry sits apart from the paper doll**, in its own block to the
+    right or below it (desktop and phone), since jewelry slots multiply
+    later. Training slots go under or beside the doll.
+  - A **body silhouette** behind the doll, so it reads as a body.
+  - Start with **1 amulet and 1 ring** open. Charms should be usable too;
+    how many and when is open.
+  - **Refining is per item**: one button refines every held duplicate of
+    that item ("refine ×3").
+  - **Unreached zones show as rows of "?"**, as mocked.
+  - The **fight pane is dropped** from this page (replaces 0020 §4's left
+    column here); the grid takes the full width.
+  - Grid, zone rows and tile states stand as mocked; they can change
+    later.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
@@ -165,5 +180,6 @@ sim.
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
 - Jewelry drop chances (§5).
+- Charm slots: how many open and when (§3).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
