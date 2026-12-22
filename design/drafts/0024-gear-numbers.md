@@ -1,38 +1,60 @@
 # 0024 gear numbers and pacing (gamey-boi draft)
 
-- **Status**: Proposal for the operator. Nothing here is approved.
-- **Date**: 2026-12-21
-- **For**: [0024](../decisions/0024-arsenal-and-item-mastery.md) §2 (retreats)
-  and §4 (numbers and pacing).
-- **Model**: the operator's rulings of 2026-12-21. Item level (refine +N) comes
-  from drops. It scales main stats ×1 → ×2 and caps the specials. Mastery EXP
-  fills the specials up to that cap. Every equipped item gets the enemy's full
-  EXP. Refining is a click, and duplicates pile up as a count. The page is the
-  **arsenal**.
+- **Status**: Proposal for the operator. Only the items marked "operator" are
+  settled; every number stays provisional.
+- **Date**: 2026-12-21, round 2 on 2026-12-22
+- **For**: [0024](../decisions/0024-arsenal-and-item-mastery.md) §2 (retreats),
+  §4 (numbers and pacing) and §5 (jewelry).
+- **Model**: the operator's rulings of 2026-12-21 and 2026-12-22. Item level
+  (refine +N) comes from drops. It scales main stats ×1 → ×2 and caps the
+  specials linearly. Mastery EXP fills the specials up to that cap and is banked
+  past it. Every equipped item gets the enemy's full EXP. Refining is a click,
+  and duplicates pile up as a count. The page is the **arsenal**.
+- **Round 2** (2026-12-22) answers the operator's follow-ups: retreat mastery
+  (§6.2), re-finding (§6.3), jewelry both ways (§7), training slots (§8) and
+  the small levelling bonus (§9). Round 1's questions are in §11 with his
+  answers; what is still open is §12.
 
 ## 1. Recommendation
 
-- **Cap shape: linear.** Mastery can't pass the item's refine level, so "+40"
-  means "specials up to 40%". It is the most readable rule, and the sim shows a
-  concave cap would overshoot the zone 2 gate (§3.3).
-- **Mastery EXP: the kill's base stat EXP**, the full amount to every equipped
-  item. Costs grow gently: level m → m+1 costs `E_tier × (1 + m/50)`.
-- **Bank mastery EXP past the cap.** A refine then jumps mastery up at once,
-  and wearing a low-refine item is never wasted time.
+- **Cap shape: linear** (operator, 2026-12-22). Mastery can't pass the item's
+  refine level, so "+40" means "specials up to 40%". It is the most readable
+  rule, and the sim shows a concave cap would overshoot the zone 2 gate (§3.3).
+- **Mastery EXP: the kill's base stat EXP** with its own multipliers
+  (operator, 2026-12-22), the full amount to every equipped item. Costs grow
+  gently: level m → m+1 costs `E_tier × (1 + m/50)`.
+- **Bank mastery EXP past the cap** (operator, 2026-12-22). A refine then jumps
+  mastery up at once, and wearing a low-refine item is never wasted time.
 - **Keep the 3% drop chance and the guaranteed chest.** The chest supplies
   three-quarters of all copies.
 - **Size zone 1 specials at 5% each at 100%** (today's +1% grows to +10.9% at
   level 100). Mastery 1 is then +0.05%, which is near nothing.
 - **Redefine the zone 2 gate as a full 7-piece set (5 armor and 2 hands) at
-  +20 refine and mastery 20.** That clears Hoboken about 10% of the time,
-  against about 0.5% for the same set fresh. This meets the operator's
-  10%/1% targets with **no zone data change** (Pigeon λ stays 19.6).
-- **Retreats: keep both refine and mastery** (the operator's lean), and keep
-  the duplicate stock. The arsenal lists every item ever found. A retreated
-  item shows as known but locked until it drops once in the new run.
-- **Slot bonus: keep it, tie it to effective mastery**, and count it from the
-  whole arsenal at 20% of each item's full special.
-- **Auto-refine: from a retreat-count milestone** (0012 §5). AP resets at
+  +20 refine and mastery 20** (operator: "+20, whatever gives the scaling
+  feel"). That clears Hoboken about 10% of the time, against about 0.5% for
+  the same set fresh. This meets the operator's 10%/1% targets with **no zone
+  data change** (Pigeon λ stays 19.6).
+- **Retreats (round 2, §6.2): keep refine and duplicates; keep the mastery
+  you carried into the run plus half of what the run earned**, rising to 75%
+  for a 24 h run. Benched items never decay. The zone 1 set at the run 1 gate
+  drops from mastery 20 to 11, which is about 2 h of a later run to win back.
+- **Re-finding (round 2, §6.3): ordinary drops are enough** at today's area
+  unlock rule: a zone's 10 items are back in a median of about 410 kills,
+  which the player makes anyway while reopening the areas. An early 1 KP
+  Collector node, **Homecoming** (placeholder name), makes the chest prefer
+  locked items, cutting that to about 290. A second level covers faster area
+  unlocks later.
+- **Jewelry (round 2, §7): J1.** Specials scale with the drop level alone, on
+  a square-root curve so early drops show. No jewelry mastery.
+- **Training slots (round 2, §8):** the first at retreat 1, about 9 by zone 10,
+  from retreat milestones, KP and zone bosses, at 50% of kill EXP rising to
+  100% through a KP node.
+- **Levelling bonus (round 2, §9):** each refine level adds +0.25% to that
+  item's mastery EXP, so +25% at +100.
+- **Slot bonus: keep it** (operator, 2026-12-22), **tied to effective
+  mastery**, and count it from the whole arsenal at 20% of each item's full
+  special.
+- **Auto-refine: a Collector KP node** (operator, 2026-12-22). AP resets at
   retreat, so it can't hold a permanent QoL unlock.
 
 ## 2. Formulas
@@ -53,7 +75,7 @@
   multipliers. It gets its own multipliers instead: the Collector tree, and
   perhaps the armor set bonus (0006 §19 lists item EXP as a candidate). That
   keeps stat EXP upgrades from also doubling mastery without anyone noticing.
-- Mastery EXP is kept on a death, like stat EXP (0017).
+- Mastery EXP is kept on a death, like stat EXP (0017). Retreat rule: §6.2.
 - Cost of level m → m+1 = `E_tier × (1 + m/50)`. Cumulative to level m:
   `M(m) = E_tier × [(m − 1) + (m − 1)·m/100]`.
 - Effective mastery = `min(level from banked EXP, L)`.
@@ -62,7 +84,8 @@
   the mean of 600, 900, 1,350, 2,025 and 3,040 is 1,583, so `E_1` ≈ 158,000.
   Zone 2's stat EXP is ×6.67, so `E_2` ≈ 1,055,000.
 - Training slots (arsenal extras): **50% of the kill's EXP** at first. An
-  upgrade later raises it to 100%.
+  upgrade later raises it to 100% (§8).
+- Each refine level adds +0.25% to the item's own mastery EXP (§9).
 
 | Mastery | M(m) / E | Home-zone kills | Hours at 180 kills/h (zone 1) | Same, farmed one zone deeper (×6.67) |
 | ------: | -------: | --------------: | ----------------------------: | -----------------------------------: |
@@ -200,9 +223,10 @@ deliberate: refine and mastery reach 20 together at the gate.
 - **Run 1:** zone 1 boss in 1–2 h (0006 scaling note, unchanged). Zone 2
   gate around 10–12 h, which is about when stats reach 25 and retreat opens
   (0012 §26). That gives "partway into zone 2" in run 1 (0006 Goals).
-- **Each later run** replays zones 1…k fast at 400 kills/h. The first
-  re-drop of each set item takes about 18 kills of its enemy, so the set is
-  back in under an hour per zone. Replays then push refine on early sets.
+- **Each later run** replays zones 1…k fast at 400 kills/h. A zone's 7-piece
+  set is re-found in a median of about 380 kills (§6.3), so about an hour per
+  zone, while the areas reopen. It comes back at full refine and with the
+  mastery §6.2 keeps. Replays then push refine on early sets.
   Refine is the binding constraint after a zone is left behind. Mastery
   catches up quickly from deeper EXP or a training slot: zone N gear in zone
   N+2 earns ×44.
@@ -248,97 +272,398 @@ obsolescence for that zone.
 
 ## 6. Retreats (0024 §2)
 
-### 6.1 Options
+### 6.1 Round 1 options
 
-| Option                   | What survives                                                                                        | Re-progression feel                                                                                                   | Verdict                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **R1 (recommended)**     | Refine, mastery, duplicate stock. The item is locked in the arsenal until it re-drops once this run. | Zone N gear is back about 18 kills of its enemy later, at full power. Run starts feel fast, then the frontier is new. | Never a loss (0012 Goals). The re-find keeps a short "gathering my kit" beat.      |
-| R2                       | Everything, usable at once                                                                           | Zones 1–k are trivial from minute one                                                                                 | Drops the 0006 §3 / 0012 §2 re-find and the replay's reason to look at drops early |
-| R3 (0006's literal rule) | Refine only; mastery resets                                                                          | M(100) is about 110 home-zone hours. Resetting it every run (about a day) leaves specials permanently low             | Rejected: kills the long climb                                                     |
-| R4                       | Refine, plus a share of mastery (for example half, refilling ×3 faster)                              | Some texture                                                                                                          | Feels like a loss; complexity for little gain                                      |
+| Option                   | What survives                                                                                        | Verdict (round 2)                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| R1 (round 1's pick)      | Refine, mastery, duplicate stock. The item is locked in the arsenal until it re-drops once this run. | Superseded: the operator wants about half the mastery lost (0024 §2, 2026-12-22)                     |
+| R2                       | Everything, usable at once                                                                           | Drops the 0006 §3 / 0012 §2 re-find                                                                  |
+| R3 (0006's literal rule) | Refine only; mastery resets                                                                          | Rejected: M(100) is about 110 home-zone hours, so a full reset every run keeps specials low for good |
+| R4                       | Refine, plus half of all mastery                                                                     | Replaced by §6.2's rule: half of the total decays benched items geometrically (table in §6.2)        |
 
-### 6.2 Does keeping everything flatten re-progression?
+Everything else from R1 stands: refine and held duplicates survive, the
+arsenal remembers every item, and a retreated item is locked until it drops
+once in the new run (§6.3).
 
-Yes, for zones already passed, and that is by design: 0012's goal is that the
-early game shrinks with each retreat. The frontier still gates, because each
-new zone's set starts at +1 / mastery 0 and the next gate is set against
-that zone's own set.
+### 6.2 Retreat mastery rule (round 2, item A)
+
+**Recommended: keep what you carried in, plus a share of what this run
+earned.**
+
+- `kept = C + s × G`, where `C` is the mastery EXP the item carried into the
+  run (what the last retreat kept), `G` the mastery EXP it earned this run,
+  and `s` the kept share.
+- **`s = 50% + 25% × min(1, run hours / 24)`**: 50% for a short run, 62.5% at
+  12 h, 75% for a run of a day or more. Run hours are the time since the last
+  retreat on whatever clock the retreat screen shows. A day is the idle target
+  0012 §21 already uses, so the long-run reward lands in the same place as
+  overflow KP. This is the "long runs farm" half of 0012 §19 applied to gear.
+- **The rule is in EXP, not levels.** Mastery costs grow with the level, so
+  half the EXP keeps more than half the levels: 56% of them at mastery 20, 62%
+  at mastery 100. Half the levels would cost 13–26% more EXP to win back, and
+  it reads as harsher than "half".
+- **Banked EXP follows the same rule.** It is mastery EXP like any other, as
+  is the bonus EXP from surplus copies past +100. Refine is untouched, so a
+  re-climb is always back up to the same cap.
+- **Floor**: mastery never ends a retreat below where it started the run (`C`
+  is kept whole), and an item never drops below mastery 1.
+- **A later Collector KP node**, **Keepsake** (placeholder name), raises the
+  base share by +5% per level for 5 levels, to 75% at once and 100% for a day
+  run. The loss teaches, then fades: mechanical obsolescence of the retreat
+  cost, which finally meets 0006 §3's "never feel like a loss".
+
+**Why this shape.** The operator wants a small step back that isn't harsh.
+Halving only the run's gain gives a step back on what you just used, and
+nothing else. A benched item loses nothing, so the slot bonus (§2.4), which
+follows mastery, never shrinks across retreats.
+
+**Cost of a retreat**, worst case: all of an item's mastery earned in one run
+from 0 (`C` = 0). Kills are home-zone kill equivalents (E = 100).
+
+| Mastery at retreat | Kept, s = 50% | Kept, s = 62.5% (12 h) | Kept, s = 75% (24 h) | Kept, half the levels | EXP lost at 50% (kills) |
+| -----------------: | ------------: | ---------------------: | -------------------: | --------------------: | ----------------------: |
+|                 10 |             6 |                      7 |                    8 |                     5 |                     495 |
+|                 20 |            11 |                     14 |                   16 |                    10 |                   1,140 |
+|                 50 |            29 |                     35 |                   40 |                    25 |                   3,675 |
+|                100 |            62 |                     73 |                   82 |                    50 |                   9,900 |
+
+Hours to win back the 50% loss, by where the item earns:
+
+| Mastery at retreat | Home zone, 180/h | Home zone replay, 400/h | Worn one zone deeper, 180/h | Training slot, two zones deeper (×22.2), 180/h |
+| -----------------: | ---------------: | ----------------------: | --------------------------: | ---------------------------------------------: |
+|                 10 |              2.8 |                     1.2 |                        0.41 |                                           0.12 |
+|                 20 |              6.3 |                     2.9 |                        0.95 |                                           0.29 |
+|                 50 |               20 |                     9.2 |                         3.1 |                                           0.92 |
+|                100 |               55 |                      25 |                         8.3 |                                            2.5 |
+
+Reading it against the climb:
+
+- **Run 1 → run 2.** The zone 1 set leaves run 1 at about +20 / mastery 20
+  and starts run 2 at +20 / mastery 11 (14 after a 12 h run). Its specials
+  fall from 1% to 0.55%. The zone 1 replay (about 600 kills, §6.3) wins back
+  about half the loss, and wearing the set into zone 2 earns the rest in under
+  an hour. That is the operator's small step back: about 2 h of a run that is
+  doing other things anyway.
+- **The frontier set** pays the most, because it is mastered in its own zone
+  and retreated before it moves deeper. Old sets win their loss back within
+  minutes once they earn deeper EXP, so the cost shrinks as a set ages.
+- **Benched items, compared across rules**, for an item at mastery 50 from run
+  1 that is never worn again:
+
+| Rule                                     | After retreat 1 |   2 |   3 |   4 |
+| ---------------------------------------- | --------------: | --: | --: | --: |
+| Kept + half the run's gain (recommended) |              29 |  29 |  29 |  29 |
+| Half of the total EXP                    |              29 |  17 |   9 |   5 |
+| Half the levels                          |              25 |  12 |   6 |   3 |
+
+Halving the total also taxes frequent retreats, and short runs are how the
+frontier is pushed (0012 §19), so it punishes the style 0012 wants to pay.
+
+**Alternatives**
+
+- **A2: a flat 50% of the run's gain**, no run-length ramp. Simplest. Long
+  runs still keep more in absolute terms, but each hour of mastery is worth
+  the same in any run, so it doesn't reward long runs as the operator floated.
+- **A3: Progress Knight carry-over.** Keep half the levels, then re-level ×3
+  faster up to the best mastery ever reached, as 0013's meditations do with
+  `1 + best level / 10` (0012 §17,
+  [reference](../reference/progress-knight.md)). Familiar from meditation,
+  but the step back disappears within a few hours of a run, and it is a second
+  progress model on the same bar.
+
+### 6.3 Re-finding by ordinary drops (round 2, item B)
+
+**Method.** A scratch Monte Carlo outside the repo (not committed; 20,000
+seeds). It uses zones.yaml's spawn weights (zones 1 and 2 share them), 12
+fights a run, area 5's last fight being the boss, 3% per kill split 50/50
+between the enemy's two items, and one chest item per won run weighted by
+fights. Replays are assumed always won. The path is the natural re-run:
+10 won runs to open each next area (`areaUnlockCompletions`), then 10 runs of
+area 5, which is 600 kills. The combat sim (`npm run sim`) doesn't model
+drops, so this is the evidence.
+
+| Areas open after | Rule                                       | 7-piece set: median kills | p90 | Not found on the path | All 10 items: median | Found before area 5 |
+| ---------------: | ------------------------------------------ | ------------------------: | --: | --------------------: | -------------------: | ------------------: |
+|  10 runs (today) | Ordinary drops                             |                       384 | 456 |                  0.8% |                  408 |                 88% |
+|          10 runs | Homecoming 1: chest prefers locked         |                       276 | 312 |                    0% |                  288 |                100% |
+|          10 runs | Homecoming 2: first kill per enemy per run |                       266 | 308 |                    0% |                  278 |                100% |
+|  3 runs (faster) | Ordinary drops                             |                       151 | 196 |                   57% |                  168 |                  7% |
+|           3 runs | Homecoming 1                               |                       120 | 132 |                    3% |                  120 |                 97% |
+|           3 runs | Homecoming 2                               |                        97 | 114 |                    0% |                  109 |                100% |
+|   1 run (rushed) | Ordinary drops                             |                        72 | 132 |                 99.5% |                   96 |                  0% |
+|            1 run | Homecoming 2                               |                        39 |  49 |                  4.2% |                   48 |                 55% |
+
+Medians count only the seeds that found everything. Other rules tried and
+dropped: locked items at ×5 drop chance (still 10% missing at 3 runs), and a
+pickup re-armed once per journey (37% missing at 3 runs).
+
+**Verdict: ordinary drops alone are acceptable today.** A zone's items come
+back in a median of about 410 kills, roughly an hour at replay pace, and the
+player makes those kills anyway while reopening the areas. Enemy 5's items
+are the last to come, since that enemy is 5% of area 3 and absent before it.
+A missed item costs about 30 kills of targeted farming in its best area.
+
+**It breaks once areas open faster** (Pathfinder's faster area unlocks, 0012
+§22, or a milestone that keeps area progress). At 3 runs an area, more than
+half the re-runs leave items locked, mostly enemy 1's, which then means going
+back to area 1.
+
+**Recommended upgrade: Homecoming** (placeholder name), a Collector KP node
+with 2 levels:
+
+1. **Level 1 (1 KP): the end-of-run chest picks a locked item when the run
+   fought any creature that has one.** It cuts re-finding by about 30% at
+   today's pace and keeps it whole at 3 runs an area. One of the cheapest
+   nodes, so it can be among the first KP buys, as the operator suggested.
+2. **Level 2 (a few KP, deeper): the first kill of each enemy in each run
+   drops one of its locked items**, a re-armed bestiary pickup. This is the
+   one that survives rushed area unlocks. Price it next to whatever speeds up
+   area unlocks.
+
+**Currency: KP.** It is persistent and a choice. The alternative is a
+retreat-count milestone (0012 §5 keys QoL to retreat count). Run 2's first
+re-find teaches the beat, and the node then removes it: mechanical
+obsolescence again.
+
+**A re-found item's first drop also refines it +1**, so the goal "every drop
+of an owned item makes it stronger" holds from the first drop.
+
+### 6.4 Does keeping refine flatten re-progression?
+
+Yes, for zones already passed, and by design: 0012's goal is that the early
+game shrinks with each retreat. The frontier still gates, because each new
+zone's set starts at +1 / mastery 0 and the next gate is set against that
+zone's own set.
 
 Replays keep a job: zone N drops only come from zone N, so refine on early
 sets only grows by replaying them, and surplus copies past +100 feed mastery.
 This is where "short runs push, long runs farm" (0012 §19) meets gear. A long
-run farms refine.
+run farms refine and keeps more of its mastery (§6.2).
 
-### 6.3 Slot bonus under R1
+### 6.5 Slot bonus
 
 It still makes sense: it is the part of an item that keeps paying after the
-item is benched, and under R1 it is never lost. Tie it to effective mastery
-(§2.4), not refine. Refine already pays through main stats, and mastery is
-the track that rewards long use.
+item is benched. Tie it to effective mastery (§2.4), not refine. Refine
+already pays through main stats, and mastery is the track that rewards long
+use. Under §6.2 the bonus dips with the frontier set's mastery at a retreat,
+and never with a benched item's.
 
-## 7. Conflicts with existing docs
+## 7. Jewelry both ways (round 2, item C)
+
+Common to both variants (0006 §7, 0024 §5):
+
+- **Drop level** = the drop total, up to about 1,000; later drops count for
+  more (for example +3), and the KP drop level adds +n.
+- **Main stats ×1 → ×10**: `1 + 9 × (L − 1)/999`.
+- **Specials**: a broad bonus to every stat plus a large bonus to one stat
+  (0006 §19). Zone 1 size at full: **+5% to every stat and +20% to one**,
+  growing ×1.2 a zone like gear (§5). Not sim-verified: the sim has no
+  jewelry.
+- **Drop rates (assumed; not in any doc):** the zone boss rolls the same 3% as
+  regular enemies for its amulet, and wins the chest 1 time in 12 (it is 1 of
+  a run's 12 fights). That is 0.113 amulets a boss kill: **1.7 an hour**
+  farming area 5 at the frontier (15 runs/h), **3.75 an hour** at replay pace
+  (33 runs/h). Charms and rings aren't modelled (no charm chance is set, and
+  the roaming boss isn't in v1).
+
+**J1: specials scale with the drop level alone.** No jewelry mastery.
+`special = F_j × g(L)`. Recommended `g(L) = √(L/1000)`.
+
+**J2: the drop level caps specials, and mastery fills them like gear.** The cap
+is `L/1000` (linear, as for gear), and mastery runs 0–100 on the gear cost
+curve against the boss zone's `E_tier`, reaching the cap at mastery `L/10`.
+
+| Drop level | Main stats | J1 specials, √ | J1 linear (= J2's cap) | Hours of area 5, 1.7/h | Hours, 3.75/h | Hours, 3.75/h at +3 a drop |
+| ---------: | ---------: | -------------: | ---------------------: | ---------------------: | ------------: | -------------------------: |
+|         10 |      ×1.08 |            10% |                     1% |                    5.3 |           2.4 |                        0.8 |
+|         25 |      ×1.22 |            16% |                   2.5% |                     14 |           6.4 |                        2.1 |
+|        100 |      ×1.89 |            32% |                    10% |                     58 |            26 |                        8.8 |
+|        250 |      ×3.24 |            50% |                    25% |                    147 |            66 |                         22 |
+|        500 |       ×5.5 |            71% |                    50% |                    294 |           133 |                         44 |
+|      1,000 |        ×10 |           100% |                   100% |                    588 |           266 |                         89 |
+
+**What J2 actually does.** Worn at home, mastery climbs about 2–3 levels an
+hour (one level costs 100–200 home-zone kills), while the cap climbs 0.17–0.4
+mastery levels an hour from drops. Mastery outruns the cap 5–10×, so the cap
+binds nearly always and J2 behaves like J1 linear with a lag. It differs in
+two places only:
+
+1. **After a retreat**, J2 cuts the specials by §6.2's loss. That contradicts
+   0006 §7, "a re-found piece comes back at its full level at once", the
+   game's passive track.
+2. **Unworn jewelry** has dead specials until it is worn or trained. With 1
+   amulet and 2 ring slots against 3 pieces per zone, most jewelry sits
+   unworn.
+
+**Recommendation: J1 with the square-root curve.** It keeps jewelry the
+passive, collect-many track (0006 §7) and gives the gear and jewelry tracks
+different jobs: gear asks you to use it, jewelry asks you to farm it. The
+square root is there because jewelry has one slow track: under a linear curve
+the first 25 drops (6–14 h of boss farming) give 2.5% of the special, which
+nobody would notice. Under √ they give 16%, and the last 750 drops still
+double it. Gear can stay linear because refine climbs ten times faster.
+
+What would argue for J2: one model for every item (every arsenal card shows
+the same two bars), and jewelry sharing the retreat step back. If the
+operator wants that, J2 should use the √ cap too, or it inherits J1 linear's
+invisible start.
+
+## 8. Training slots (round 2, item D)
+
+**What a slot does.** An arsenal item in a training slot earns `share ×` the
+kill's base stat EXP as mastery EXP, from the same kills as the loadout, with
+the same mastery multipliers. Every slot gets the full share. It earns only
+while adventure runs.
+
+**When they matter.** Refine caps mastery, so a training slot's job is to keep
+benched items at their refine cap: after a refine from replays, after a
+retreat's loss (§6.2), and for items never worn. The first need is zone 2,
+when the zone 1 set comes off piece by piece.
+
+**Sources** (operator: milestones, KP and something else persistent, never AP):
+
+| Slot | Source                                                     | Arrives about      |
+| ---: | ---------------------------------------------------------- | ------------------ |
+|    1 | Retreat-count milestone: retreat 1 (0012 §5 ladder)        | Start of run 2     |
+|    2 | First lifetime defeat of the zone 3 boss                   | Run 2–4            |
+|    3 | Collector KP node **Home Training** (placeholder), level 1 | First few retreats |
+|    4 | Retreat milestone: retreat 5                               | Run 6              |
+|    5 | Home Training level 2                                      | Mid adventure      |
+|    6 | First lifetime defeat of the zone 6 boss                   | Mid adventure      |
+|    7 | Retreat milestone: retreat 10                              | Run 11             |
+|    8 | Home Training level 3                                      | Late adventure     |
+|    9 | First lifetime defeat of the zone 9 boss                   | Late adventure     |
+
+Nine slots by zone 10 holds about one old set (7 worn pieces, with room for 2
+spare weapons), enough to train the zone just left behind while the frontier
+set is worn. The "something else persistent" is the farthest zone ever
+beaten, which pays pushers (0012 §19), while KP and retreat count pay farmers
+and veterans. Achievements (OUTLINE) can add slots once they exist.
+
+**Share upgrade: Drills** (placeholder), a Collector node of 5 levels at +10%
+each, 50% → 100%. Early-node pricing (1 KP a level, 0012 §4) fits, because the
+share matters most for the previous zone's set and least for older sets:
+
+| Training job (from → to mastery)                   | Kills of EXP |   50% |   70% |  100% |
+| -------------------------------------------------- | -----------: | ----: | ----: | ----: |
+| Zone N−1 item after a retreat (11 → 20), in zone N |        1,170 | 1.9 h | 1.4 h | 1.0 h |
+| Zone N−1 item after replays to +50 (20 → 50)       |        5,070 | 8.4 h | 6.0 h | 4.2 h |
+| Zone N−2 item at +100 (50 → 100)                   |       12,450 | 3.1 h | 2.2 h | 1.6 h |
+
+Hours at the frontier's 180 kills/h; zone N−1 items earn ×6.67 the home rate
+and zone N−2 items ×44, before the share.
+
+**Why 50% to start.** At 100% from the start, a training slot is a free
+equipment slot for mastery, and wearing an item loses its point. At 50% the
+loadout is still where mastery is fastest, and the upgrade is a visible step.
+NGU's Daycare (reference) is the precedent for levelling parked items; we take
+the slot idea and pay it from kills, not time, so it follows the rest of
+mastery.
+
+## 9. Small levelling bonus (round 2, item E)
+
+0017's "mastery speeds up levelling" kept small (operator, 2026-12-22):
+**each refine level above +1 adds +0.25% to that item's own mastery EXP**,
+`× (1 + 0.0025 × (L − 1))`.
+
+| Refine      | +1  | +20   | +50   | +100  |
+| ----------- | --- | ----- | ----- | ----- |
+| Mastery EXP | ×1  | ×1.05 | ×1.12 | ×1.25 |
+
+It keeps 0017's intent, "farming copies pays twice", in the new terms: copies
+raise the cap and make the climb to it a little faster. At the gate (+20) it
+saves about 35 minutes of the 12 h. Its real effect is late: a +100 item wins
+back a retreat's loss 20% sooner. It multiplies with the other mastery EXP
+multipliers (a separate source, 0006 Open questions: add within a source,
+multiply across). Surplus copies past +100 still turn into mastery EXP
+(§2.1), which is the other half of copies helping mastery.
+
+## 10. Conflicts with existing docs
 
 - **0017 uses the terms the other way round.** There, "mastery is the drop
   count" and "item EXP raises the level". In 0024, drops give the item level
   (refine) and EXP gives mastery. 0017 §Decision, 0006 §3 ("mastery is
   concretely the 100 item levels") and 0012 §2/§11 ("item mastery (drops
   past 100)") all need rewording when 0024 is accepted.
-- **0017 "mastery speeds up levelling"** (more copies, faster EXP) has no
-  counterpart now. The nearest is surplus copies past +100 turning into
-  mastery EXP. Drop it, or keep it as a small bonus?
+- **0017 "mastery speeds up levelling"** (more copies, faster EXP): kept small
+  as refine → mastery EXP, +25% at +100 (§9).
 - **0006 §5 "a maxed item is about ×2 to ×10".** The operator has now fixed
   main stats at ×2. `gear.yaml` `growthPerLevel: 0.1` (×10.9) must become
   1/99, and specials need their own scaling in `src/lib/adventure/gear.ts`,
   which today scales base and specials by one `levelScale`.
 - **0006 §5 "Its ceiling survives, its level resets"** and **0012 §11 "focus
-  one item or spread evenly"**: superseded by R1 and full EXP to each item.
+  one item or spread evenly"**: superseded by §6.2 (refine kept, mastery
+  partly kept) and full EXP to each item.
+- **0006 §3 "Prestige should never feel like a loss"** against the operator's
+  2026-12-22 ruling that mastery is partly lost. The newer ruling wins; §6.2
+  keeps the loss to the run's own gains and lets the Keepsake node remove it
+  over time. 0006 §3 needs a note when 0024 is accepted.
+- **0006 Open questions: "Kept and lost items aren't listed"** on the retreat
+  screen. With a mastery loss the player may want to see it. Proposal: one
+  line with the kept share ("mastery kept: 62%"), not a per-item list.
 - **0006 §5 "items in the inventory earn nothing"**: superseded by training
   slots.
 - **0024 §1 "every item ever found"** against **0006 §3 / 0012 §2 "found gear
-  resets; items must be re-found"**. R1 reconciles them: the arsenal
-  remembers everything, but a retreated item is locked until it re-drops.
+  resets; items must be re-found"**. The arsenal remembers everything, but a
+  retreated item is locked until it re-drops (0024 §2).
 - **The 0023 zone 2 gate** ("partly levelled" = six pieces at level 5) was
   set on the old curve. Under 0024 it becomes seven pieces at +20 / mastery
   20, at the same λ. Update the 0023 numbers draft §6 and
   `tests/sim/gear-scenarios.yaml` when the sim gains mastery.
-- **Bestiary pickup is once per lifetime** (0017). Under R1 a retreated
-  player re-finds through ordinary drops only. See Q5.
+- **Bestiary pickup is once per lifetime** (0017). A retreated player
+  re-finds through ordinary drops (operator, 2026-12-22); Homecoming level 2
+  re-arms a pickup per run as a KP upgrade (§6.3).
 - **Jewelry (0006 §7)**: level = drop count up to about 1,000, ×10, no EXP.
-  It has specials (§19) too. If gear specials need mastery and jewelry's
-  don't, jewelry stays the passive track (consistent with §7). See Q6.
+  J1 (§7) keeps that whole. J2 would contradict §7's "re-found at full level
+  at once".
+- **0012 §22 tree themes**: Homecoming level 2 and Home Training are placed in
+  Collector (drops, item EXP). Homecoming level 2 matters most to fast
+  pushers, so Pathfinder is a fair home for it too.
+- **Jewelry drop chances are in no doc.** §7 assumes the regular 3% plus the
+  chest share for the zone boss.
 - **The 0006 §5 KP drop-level upgrade** (+n per drop) fits refine unchanged.
 - **Save shape**: save 2.7's items hold a level (always 1). 0024 needs refine,
-  a duplicate count, banked mastery EXP and a re-found-this-run flag per item.
+  a duplicate count, banked mastery EXP, the mastery EXP carried into the run
+  (`C`, §6.2), a re-found-this-run flag per item, the run's start time and the
+  training slot assignments.
   That is a minor migration under hard rule 2 (every existing item → +1,
   0 duplicates, 0 EXP, found).
 
-## 8. Questions for the operator
+## 11. Round 1 questions, answered (operator, 2026-12-22)
 
-1. **Cap shape.** (a) Linear, mastery ≤ refine, "+40 caps specials at 40%"
-   (recommended). (b) Concave, front-loaded. (c) Stepped every 10 levels.
-2. **Mastery EXP past the cap.** (a) Banked, so a refine jumps mastery at
-   once (recommended). (b) Lost while capped.
-3. **Mastery EXP source.** (a) The kill's base stat EXP, with its own
-   multipliers (recommended). (b) Stat EXP after the bestiary/AP multipliers.
-   (c) Character EXP.
-4. **Retreat.** (a) R1: keep refine, mastery and duplicates, re-find once per
-   run (recommended). (b) R2: keep everything, no re-find. (c) R4: keep
-   refine, keep half the mastery.
-5. **Re-finding after a retreat.** (a) Ordinary drops only, about 18 kills of
-   that enemy (recommended). (b) The bestiary pickup re-arms each run. (c) A
-   later milestone re-arms it.
-6. **Jewelry and charms.** (a) Keep 0006 §7: level = drops to about 1,000, no
-   mastery (recommended). (b) Give them mastery too.
-7. **Zone 2 gate definition.** (a) Full 7-piece set at +20 / mastery 20, about
-   12 h of zone 1 (recommended). (b) Faster, about 7 h, with 2 chest items
-   from the start. (c) +15 / 15 with F ≈ 6.5%.
-8. **Slot bonus.** (a) Keep it, tied to mastery, counted across the arsenal
-   (recommended). (b) Only items at mastery 100 count (NGU "MAXXED").
-   (c) Drop it.
-9. **Auto-refine.** (a) A retreat-count milestone, for example retreat 2
-   (recommended; AD eternity milestones, 0012 §5). (b) A Collector KP node.
-   (c) An AP upgrade. Not recommended: AP resets every retreat.
-10. **Training slots.** (a) 50% of kill EXP, upgradable to 100% (recommended).
-    (b) 100% from the start. Where do they come from: AP, KP or milestones?
-11. **0017 "mastery speeds up levelling".** (a) Drop it (recommended).
-    (b) Keep a small refine → mastery EXP bonus.
+1. **Cap shape**: linear, as recommended.
+2. **Mastery EXP past the cap**: banked, as recommended.
+3. **Mastery EXP source**: the kill's base stat EXP with its own multipliers
+   and upgrades, as recommended.
+4. **Retreat**: keep refine; keep about half the mastery, a small step back
+   that could reward longer runs. Rule in §6.2.
+5. **Re-finding**: ordinary drops only, if the pacing allows, with an early
+   upgrade if it is too slow. See §6.3.
+6. **Jewelry**: keep drop count as the level, add main and special stats, and
+   try specials with and without mastery. See §7.
+7. **Zone 2 gate**: "+20, whatever gives the scaling feel": the 7-piece set at
+   +20 / mastery 20.
+8. **Slot bonus**: kept.
+9. **Auto-refine**: a KP upgrade.
+10. **Training slots**: from milestones, KP and other persistent sources, never
+    AP, with upgrades that improve them (50% → 100% of kill EXP). See §8.
+11. **0017's levelling bonus**: keep it small. See §9.
+
+## 12. Questions for the operator (round 2)
+
+Recommendation first in each.
+
+1. **Retreat mastery rule (§6.2).** (a) Keep the mastery carried into the run
+   plus 50% of the run's gain, rising to 75% for a 24 h run (recommended).
+   (b) The same at a flat 50%, no run-length ramp. (c) Progress Knight style:
+   keep half the levels, re-level ×3 faster up to the best ever.
+2. **Re-find upgrade (§6.3).** (a) Homecoming as a cheap Collector KP node
+   (level 1 chest prefers locked items, level 2 first kill re-arms a pickup)
+   (recommended). (b) The same effects from retreat-count milestones. (c) No
+   upgrade until area unlocks get faster.
+3. **Jewelry specials (§7).** (a) J1, drop level alone, on a square-root curve
+   (recommended). (b) J1 on a linear curve. (c) J2, drop level caps and
+   mastery fills.
+4. **Keepsake (§6.2), a KP node that shrinks the retreat loss to nothing over
+   time.** (a) Yes, deep in Collector (recommended). (b) No: the step back is
+   permanent.
