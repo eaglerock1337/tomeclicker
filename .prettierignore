@@ -15,3 +15,6 @@ yarn.lock
 
 # Agent worktrees (Claude Code isolation)
 .claude/worktrees/
+
+# Static design mockups: generated, self-contained HTML (not app code)
+design/mockups/**/*.html

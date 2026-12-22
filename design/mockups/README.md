@@ -1,0 +1,10 @@
+# Design mockups
+
+Static mockups made while designing a page, before any code. They are
+**not** the game: the data is made up, the numbers are placeholders, and the
+build may differ. Open the HTML file in a browser; it is self-contained.
+
+- [arsenal/](arsenal/): the arsenal page for
+  [0024](../decisions/0024-arsenal-and-item-mastery.md) §3, as approved by
+  the operator on 2026-12-22 (fourth review). The "state" button cycles
+  early (no training), train and grown (more jewelry slots unlocked).
