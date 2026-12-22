@@ -81,6 +81,9 @@ them as skills, read the file when the operator names one and follow it.
   - the operator merges with rebase-merge, so never add a "Merge branch 'main'"
     commit (GitHub's Update branch button does); rebuild the branch linearly
     instead.
+- **Only the operator merges PRs** (operator, 2026-12-22): get a PR green and
+  report it; never merge, since a merge to main releases to production. Add the
+  `preview` label only when he asks.
 - A `preview` label on a PR deploys it to GitHub Pages. Pages serves one build
   per origin, so an older build deployed there can meet a newer save: say so
   before a preview playtest with real saves.
