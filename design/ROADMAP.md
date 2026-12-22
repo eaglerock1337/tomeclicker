@@ -1,7 +1,9 @@
 # Roadmap
 
-**Next — damage ranges and offhand rolls.** The [0023 stack](#damage-and-offhands)
-starts with the damage range and merges together as one release.
+**Next — the arsenal.** The [0023 stack](#damage-and-offhands) is merged, and
+UI PR #123 shipped in v0.41.0 and v0.41.1. [0024](decisions/0024-arsenal-and-item-mastery.md) (item
+level and item mastery) is being designed with the operator; the layout is
+settled (paper doll and item grid), a mockup comes next.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -39,6 +41,7 @@ opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
+- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), draft). The gear page becomes the arsenal, left of the bestiary. A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's provisional draft. Page layout is pending with the operator, then the model, save migration and sim.
 - [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
@@ -46,14 +49,14 @@ opening retries and zone 2 entry are modelled.
 ### Damage and offhands
 
 [0023](decisions/0023-damage-and-offhands.md) is accepted with provisional
-numbers. The stack below merges together as one release.
+numbers. The stack below merged together as one release.
 
 - [x] Damage range (buildy-boi, bottom of the stack)
 - [x] Offhand and shield rolls
 - [x] 0023 sim on the real code, as its own PR
 - [x] Weapon kinds, gear data and saved-run field
 - [x] Fight pane and log UI
-- [ ] Balance pass with enemy curves and the zone 2 gate, then a Pages preview
+- [x] Balance pass with enemy curves and the zone 2 gate, then a Pages preview (superseded gate: [0024](decisions/0024-arsenal-and-item-mastery.md) §4)
 
 ### Deferred UI work from the Gear playtest
 
@@ -62,7 +65,7 @@ are a first pass. Keep the following open after the stack merges.
 
 - [ ] **Adventure unlock page.** The pre-unlock layout still looks wrong. Review it separately from the playable area cards.
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
-- [ ] **Gear.** Treat the current inventory, loadout and bonus breakdown as provisional. Keep live combat in the header while changing gear.
+- [ ] **Arsenal (gear page).** Treat the current inventory, loadout and bonus breakdown as provisional until the page redesign under [0024](decisions/0024-arsenal-and-item-mastery.md) §3 is agreed. Keep live combat in the header while changing gear.
 - [ ] **Retreat page.** Revisit the layout of both the mystery tab and the revealed checklist. This visual issue is independent of enabling Retreat.
 
 Check these screens at 375px and desktop widths in light and dark themes

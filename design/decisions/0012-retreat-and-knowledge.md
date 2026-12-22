@@ -86,6 +86,8 @@ later section adopts them.
   nodes), all additive fields (0009). The reset itself is a game action,
   not a save migration.
 
+_Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §2 (operator, 2026-12-22):_ the table's "Item mastery" row no longer keeps all of an item's mastery. Refine and held duplicates are kept, and mastery is kept by the Progress Knight rule (half the levels, then ×3 faster back to the best ever). The "Equipped and found gear" row no longer resets the arsenal: every item ever found is kept, but each is locked until it drops once in the new run. The text above is kept as the operator wrote it.
+
 ### 3. Knowledge points (operator, 2026-12-12)
 
 - **A base award per retreat**, plus **overflow**: stat EXP earned beyond
@@ -196,9 +198,9 @@ inventory list. See §27 for the current disabled preview.
   multiplier, tree nodes, gear, jewelry, the bestiary and achievements.
 - **KP starts as a precious few and scales up** (Goals).
 - **Item EXP: the player either focuses one item, which gets most of the
-  EXP, or spreads it evenly.**
+  EXP, or spreads it evenly.** _Superseded by [0024](0024-arsenal-and-item-mastery.md) §1 (operator, 2026-12-21): every equipped item gets the enemy's full EXP, as mastery EXP for its specials. There is no focus choice._
 - **Muscle Memory is dropped.** Item ceilings never go down, and item
-  mastery (drops past 100, 0006 §5) raises the starting level instead.
+  mastery (drops past 100, 0006 §5) raises the starting level instead. _Superseded by [0024](0024-arsenal-and-item-mastery.md) §1 and §2 (operator, 2026-12-21/22): "mastery" here meant the drop count, and that is now the item level (refine). Refine is kept whole through a retreat, so no separate starting-level rule is needed. Drops past +100 feed mastery EXP, not the starting level, and mastery EXP is kept by the rule in 0024 §2._
 - **The tree's scale is far bigger than §10:** each tree should reach
   **thousands to tens of thousands of KP**, with costs ballooning the
   way AD's Time Studies do.

@@ -13,7 +13,9 @@
 - **Round 2** (2026-12-22) answers the operator's follow-ups: retreat mastery
   (§6.2), re-finding (§6.3), jewelry both ways (§7), training slots (§8) and
   the small levelling bonus (§9). Round 1's questions are in §11 with his
-  answers; what is still open is §12.
+  answers; what is still open is §12. The operator's answers of 2026-12-22 are
+  marked "operator, 2026-12-22" in §6.2, §11 and §12. Where they differ from
+  the recommendations in §1, the answers win, and 0024 §2 is the record.
 
 ## 1. Recommendation
 
@@ -286,6 +288,10 @@ arsenal remembers every item, and a retreated item is locked until it drops
 once in the new run (§6.3).
 
 ### 6.2 Retreat mastery rule (round 2, item A)
+
+**Operator choice (operator, 2026-12-22): A3, Progress Knight carry-over, not
+the recommended A1 below.** 0024 §2 records it. A1 and A2 stay as the record
+of what was considered.
 
 **Recommended: keep what you carried in, plus a share of what this run
 earned.**
@@ -636,7 +642,8 @@ multiply across). Surplus copies past +100 still turn into mastery EXP
 3. **Mastery EXP source**: the kill's base stat EXP with its own multipliers
    and upgrades, as recommended.
 4. **Retreat**: keep refine; keep about half the mastery, a small step back
-   that could reward longer runs. Rule in §6.2.
+   that could reward longer runs. Rule in §6.2. The operator then chose A3
+   (Progress Knight style), see §12.1.
 5. **Re-finding**: ordinary drops only, if the pacing allows, with an early
    upgrade if it is too slow. See §6.3.
 6. **Jewelry**: keep drop count as the level, add main and special stats, and
@@ -657,13 +664,24 @@ Recommendation first in each.
    plus 50% of the run's gain, rising to 75% for a 24 h run (recommended).
    (b) The same at a flat 50%, no run-length ramp. (c) Progress Knight style:
    keep half the levels, re-level ×3 faster up to the best ever.
+   **Answer (operator, 2026-12-22): (c), Progress Knight style (A3).** Keep
+   half of each item's mastery levels, then earn mastery EXP ×3 faster until
+   back at the best ever. Recorded in 0024 §2.
 2. **Re-find upgrade (§6.3).** (a) Homecoming as a cheap Collector KP node
    (level 1 chest prefers locked items, level 2 first kill re-arms a pickup)
    (recommended). (b) The same effects from retreat-count milestones. (c) No
    upgrade until area unlocks get faster.
+   **Answer (operator, 2026-12-22): (a), Homecoming as a cheap early
+   Collector KP node** (placeholder name). Its two levels are as recommended;
+   prices are still to set. Recorded in 0024 §2.
 3. **Jewelry specials (§7).** (a) J1, drop level alone, on a square-root curve
    (recommended). (b) J1 on a linear curve. (c) J2, drop level caps and
    mastery fills.
+   **Answer (operator, 2026-12-22): (a), J1.** Specials scale with the drop
+   level alone, on a square-root curve, with no jewelry mastery. Recorded in
+   0024 §5.
 4. **Keepsake (§6.2), a KP node that shrinks the retreat loss to nothing over
    time.** (a) Yes, deep in Collector (recommended). (b) No: the step back is
    permanent.
+   **Answer (operator, 2026-12-22): (a), yes, deep in Collector.** The name
+   Keepsake is a placeholder. Recorded in 0024 §2.

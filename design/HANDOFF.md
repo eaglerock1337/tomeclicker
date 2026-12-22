@@ -139,7 +139,7 @@ remains separate. The release uses 15% stronger zone 1 enemies. See [test saves]
 
 **Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
 0023 is Accepted, with numbers approved as starting values (operator,
-2026-12-20). Kind names are owed by the operator. Native stack 116 merges
+2026-12-20). Kind names are owed by the operator. Native stack 116 merged
 together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 
 1. Done: docs, [#114](https://github.com/eaglerock1337/tomeclicker/pull/114) (`claude/peaceful-dijkstra-6jh8w7`).
@@ -159,16 +159,22 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
 8. Preview is up on #121 (`tomeclicker-dev.marks.dev`). Operator playtest
    (2026-12-21): defenses go in the defender's column, the log box is fixed
    height and scrolls, current fight only (`claude/0023-log`).
-9. Next, in this order (operator, 2026-12-21): a separate UI PR for the
-   studying card clipping on Upgrades and the AP "choose one" pair; then
-   design the **inventory** page with the operator before building it.
+9. Stack 116 is merged. UI PR #123 is merged and shipped in v0.41.0 and v0.41.1.
 
 **Gear is not the NGU system yet** (operator, 2026-12-21). 0.40.0 shipped only
 0017's first slice: first-kill pickups, a loadout and combat bonuses. Item
-EXP, item levels, ordinary drops, chests and an NGU-style inventory are not
-built, and every item stays level 1. The operator wants gear to follow NGU
-Idle ([reference](reference/ngu-idle.md)); the page is renamed **inventory**
-and moves left of the bestiary. Design it with him first.
+levels, ordinary drops, chests and an NGU-style inventory are not built, and
+every item stays level 1. The operator wants gear to follow NGU Idle
+([reference](reference/ngu-idle.md)).
+
+**Item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md),
+Draft, being designed with the operator).** A drop refines an item (+1, up to
++100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials
+up to the refine level. Retreats keep half the mastery levels, then ×3 catch-up
+(Progress Knight style). The gear page becomes the **arsenal** (every item
+found), left of the bestiary. Numbers are gamey-boi's provisional draft
+([0024 numbers](drafts/0024-gear-numbers.md)). The page layout is a paper doll over an AD-style grid with one row per zone
+(operator, 2026-12-22). **Next: a fronty-boi mockup, then build slices.**
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
