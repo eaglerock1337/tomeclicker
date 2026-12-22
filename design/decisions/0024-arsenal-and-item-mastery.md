@@ -125,6 +125,15 @@ earn nothing".
     column here); the grid takes the full width.
   - Grid, zone rows and tile states stand as mocked; they can change
     later.
+- **Third review** (operator, 2026-12-22):
+  - **15 items per zone**: 5 armor, 5 hand items (weapons and a shield)
+    and 5 jewelry (1 amulet, 2 rings, 2 charms). The operator owes the
+    item list; zone 1 has 13 in `zones.yaml` today, with no charms.
+  - Doll placement: weapon on the left and shield on the right; the
+    amulet beside the neck, off to the side, with room for more later;
+    **rings and charms along the bottom**; gauntlets off to the side,
+    following common game layouts (fronty-boi's call).
+  - **A newly unlocked slot gets the blue "new" ring** until first tapped.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
@@ -186,5 +195,6 @@ sim.
   per refine level (draft §9).
 - Jewelry drop chances (§5).
 - Charm slots: how many open and when (§3).
+- The 15-item list per zone, including 2 charms each (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
