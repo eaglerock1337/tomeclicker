@@ -99,6 +99,12 @@ earn nothing".
   - below, **one big grid of every item**, like Antimatter Dimensions'
     achievements grid, with **one row per zone (tier)** on a full-width
     screen.
+  - each tile shows the **slot icon, the item's short name and its +N**,
+    with mastery as a thin bar (operator, 2026-12-22);
+  - **unfound items show as dim "?" tiles**, so each row shows what is
+    left to collect;
+  - where an item's details open (refine, mastery, specials, equip) is
+    fronty-boi's call in the mockup.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
@@ -129,7 +135,9 @@ the long game is collecting many. It gets **main stats and special stats**
 too. **No mastery** (operator, 2026-12-22): specials grow with the drop
 level on a square-root curve, `√(level / 1000)`, so the first drops of
 boss farming already count. Main stats go from ×1 to ×10 over 1,000
-levels. Jewelry drop chances are not yet set anywhere (gamey-boi assumes
+levels. After a retreat a piece is **locked until it drops once** in the
+new run, like gear, then comes back at its full level (operator,
+2026-12-22; replaces 0006 §7's "back at full level at once"). Jewelry drop chances are not yet set anywhere (gamey-boi assumes
 3% per boss kill plus the chest share).
 
 ## Alternatives considered
