@@ -135,7 +135,7 @@ earn nothing".
     following common game layouts (fronty-boi's call).
   - **A newly unlocked slot gets the blue "new" ring** until first tapped.
 - **Fourth review** (operator, 2026-12-22); this mockup is the layout to
-  build:
+  build ([mockup](../mockups/arsenal/arsenal-mockup.html), fake data):
   - **hand items per zone: 4 weapons and 1 shield**, typically a fast
     weapon, a slow weapon, a switch weapon that goes in either hand and an
     offhand weapon, plus the shield. The mix can shift by zone. This
