@@ -335,6 +335,8 @@ point moved to 29.5, too close to the old bound of 30.
 
 ### 6.2 Zone 2 gate
 
+_Superseded by [0024](../decisions/0024-arsenal-and-item-mastery.md) §4 (operator, 2026-12-22):_ the gate is now a full 7-piece set (5 armor and 2 hands) at +20 refine and mastery 20, under the new item-level model, not "six level-5 pieces". The Pigeon λ of 19.6 stands. The table below is the old-curve evidence and is kept as it was.
+
 The model is `npm run sim -- gear`, zone 2 area 1, all four stats at 25 (the
 run-1 cap). The loadout is the heavy main, the shield and four armor pieces
 (enemy 1–4), all at level 1 (fresh) or level 5 (partly levelled). The

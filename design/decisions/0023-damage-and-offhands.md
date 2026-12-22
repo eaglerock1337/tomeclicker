@@ -111,6 +111,7 @@ live settings, and its scripts were never committed. Its numbers are not sized.
   Enemy changes are a separate knob in the balance pass.
 - **First kill and zone 2** (operator, 2026-12-20). A harder gearless first kill
   is accepted, superseding 0017's softer aim. The zone 2 gate must scale harder.
+  _Superseded for the gate by [0024](0024-arsenal-and-item-mastery.md) §4 (operator, 2026-12-22):_ the gate is a full 7-piece set (5 armor and 2 hands) at +20 refine and mastery 20, not six level-5 pieces. The Pigeon λ 19.6 from the balance pass is unchanged. The gate numbers stay provisional (gamey-boi's draft, 0024 §1).
 
 ### Saves
 

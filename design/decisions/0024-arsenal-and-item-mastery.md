@@ -91,7 +91,14 @@ earn nothing".
 
 - The gear page becomes the **arsenal**, placed left of the bestiary in
   the nav (operator, 2026-12-21; earlier the same day "inventory").
-- Layout: to be designed with the operator after the model is settled.
+- **Layout: paper doll and grid** (operator, 2026-12-22), like NGU Idle:
+  - the loadout as a paper doll at the top: armor slots on the body,
+    weapon and offhand at the hands, jewelry around it;
+  - extra slots (more jewelry later, training slots) around the doll or
+    beside/under it, wherever fits best (fronty-boi's call);
+  - below, **one big grid of every item**, like Antimatter Dimensions'
+    achievements grid, with **one row per zone (tier)** on a full-width
+    screen.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 

@@ -104,6 +104,8 @@ Mastery is concretely the 100 item levels of §5 (jewelry and charms: §7).
 Still for gamey-boi: the size of the item and slot bonuses, and how they
 stack with the bestiary bonus (0007).
 
+_Superseded by [0024](0024-arsenal-and-item-mastery.md) §1, §2 and §4 (operator, 2026-12-21/22):_ "mastery" is now two things. Item level (refine, +1 per drop, up to +100) scales main stats ×1 → ×2 and caps specials; item mastery is an EXP track that fills the specials. The slot bonus stays, tied to effective mastery. Across retreats, refine and held duplicates are kept, and mastery is kept by the Progress Knight rule (half the levels, then ×3 faster back to the best ever; 0024 §2), not lost in full. "Prestige should never feel like a loss" is now the aim the Keepsake node works towards, not a hard rule. The text above is kept as the operator wrote it.
+
 ### 4. Drops: run-share draw, bosses farmable (operator, 2026-12-12)
 
 From NGU Idle's model ([reference](../reference/ngu-idle.md)):
@@ -175,6 +177,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
   paying. Additive-per-item is the biggest runaway risk (gamey-boi); the sim
   sizes the per-item amount so it can't flatten zone 10 on its own.
 
+_Superseded by [0024](0024-arsenal-and-item-mastery.md) §1 and §2 (operator, 2026-12-21/22):_ the ceiling and the item EXP are separate tracks. A drop refines the item (+1, up to +100; a surplus past +100 becomes mastery EXP). Refine sets main stats (×1 → ×2 at +100) and the cap on specials. Mastery EXP fills the specials up to that cap. Every equipped item gets the full kill EXP, so the Lead + share and even-split modes are dropped, and mastery EXP comes from the kill's base stat EXP with its own multipliers (0024 §2.2). Items in the arsenal earn only through training slots (0024 §8), which replaces "items in the inventory earn nothing". The retreat rule is 0024 §2, which replaces "its ceiling survives, its level resets". The "×2 to ×10" line is now ×2 for main stats, and specials scale on their own curve. The text above is kept as the operator wrote it.
+
 ### 6. Inventory and slots (operator, 2026-12-12)
 
 - **No slot limit and no inventory management.** The inventory is a **list
@@ -188,6 +192,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **More slots unlock over time**, to about **10–12 rings** and **3–4
   amulets**, from AP, KP, milestones and achievements (§19). **Deferred**:
   extra slots aren't needed until well into questing.
+
+_Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §1 and §3 (operator, 2026-12-21/22):_ the inventory is the **arsenal**, the gear page left of the bestiary. It holds one copy of each item, and a duplicate drop refines the item (+1) rather than raising a ceiling. Refining is a click, with an automatic-refine upgrade later. Training slots (0024 §8) are extra slots that only earn mastery EXP. The slot counts and sources above are not yet re-decided. The text above is kept as the operator wrote it.
 
 ### 7. Jewelry: the long-term mastery (operator, 2026-12-12)
 
@@ -203,6 +209,8 @@ From NGU Idle's model ([reference](../reference/ngu-idle.md)):
 - **A maxed piece is about ×10** its level-1 power.
 - Upgrades (tree nodes, milestones) can **raise the jewelry drop chance**
   later.
+
+_Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §5 (operator, 2026-12-22):_ jewelry keeps its level as the drop count, up to about 1,000, and its ×10 main stats. It also gets **main and special stats**. Its specials scale with the drop level alone, on a square-root curve, with **no jewelry mastery and no item EXP**. "Max level" and "later drops count for more" stand. Whether a re-found piece keeps its full level at once is not yet stated in 0024; the gamey-boi draft (§10) assumes it does. The text above is kept as the operator wrote it.
 
 ### 8. Adventure points (operator, 2026-12-12)
 
