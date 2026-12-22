@@ -134,6 +134,17 @@ earn nothing".
     **rings and charms along the bottom**; gauntlets off to the side,
     following common game layouts (fronty-boi's call).
   - **A newly unlocked slot gets the blue "new" ring** until first tapped.
+- **Fourth review** (operator, 2026-12-22); this mockup is the layout to
+  build:
+  - **hand items per zone: 4 weapons and 1 shield**, typically a fast
+    weapon, a slow weapon, a switch weapon that goes in either hand and an
+    offhand weapon, plus the shield. The mix can shift by zone. This
+    replaces the 3 weapons and 2 shields in `zones.yaml`;
+  - **both rings are ordinary ring slots.** One ring item may drop less
+    often, but there is no "rare ring" slot;
+  - the ring and charm row under the doll **grows as slots unlock**;
+  - item details have **no "drops from" line**; that stays in the
+    bestiary.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
