@@ -1,6 +1,6 @@
 # Roadmap
 
-**Next — the arsenal.** The [0023 stack](#damage-and-offhands) is merged, and
+**Next — the arsenal.** The [0023 stack](#damage-and-offhands--done-v0410) is merged, and
 UI PR #123 shipped in v0.41.0 and v0.41.1. [0024](decisions/0024-arsenal-and-item-mastery.md) (item
 level and item mastery) is being designed with the operator; the layout is
 approved ([mockup](mockups/arsenal/)); the item list and build slices come next.
@@ -41,27 +41,35 @@ opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), draft). The gear page becomes the arsenal, left of the bestiary. A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's provisional draft. Page layout is pending with the operator, then the model, save migration and sim.
+- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), draft). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Next: the operator's inputs ([inbox](inbox/README.md)), then staffy-boi plans the build slices: data and save migration, refine and mastery, arsenal page, nav move, sim balance pass.
+- [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
+- [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
+- [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
+- [ ] **0024 operator inputs.** 15 items per zone, jewelry drop chances, charm slot counts, training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
 - [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
 
-### Damage and offhands
+### Damage and offhands ✅ Done (v0.41.0)
 
 [0023](decisions/0023-damage-and-offhands.md) is accepted with provisional
-numbers. The stack below merged together as one release.
+numbers. The stack shipped together as one release.
 
-- [x] Damage range (buildy-boi, bottom of the stack)
-- [x] Offhand and shield rolls
-- [x] 0023 sim on the real code, as its own PR
-- [x] Weapon kinds, gear data and saved-run field
-- [x] Fight pane and log UI
-- [x] Balance pass with enemy curves and the zone 2 gate, then a Pages preview (superseded gate: [0024](decisions/0024-arsenal-and-item-mastery.md) §4)
+- **[Damage ranges](decisions/0023-damage-and-offhands.md)** — each hit rolls within a range set by weapon kind (heavy, normal, light).
+- **[Offhands](decisions/0023-damage-and-offhands.md)** — offhand and shield rolls, follow-ups, parry and shield bands.
+- **[Weapon kinds and enemy traits](decisions/0023-damage-and-offhands.md)** — kinds in gear data, traits from drops, and the saved-run `rules` field.
+- **[Fight pane](decisions/0023-damage-and-offhands.md)** — damage range and defenses in the defender's column, with a fixed-height log.
+- **[Zone 2 gate](decisions/0023-damage-and-offhands.md)** — enemy curves rebalanced and a stronger Aggressive Pigeon restore the gate (superseded gate: [0024](decisions/0024-arsenal-and-item-mastery.md) §4).
+- **[0023 sim](decisions/0023-damage-and-offhands.md)** — `npm run sim -- offhand` on the real code.
 
 ### Deferred UI work from the Gear playtest
 
+Shipped in **v0.41.1**: upgrade card clipping fixed, the AP "choose one" pair
+redesigned ([0018](decisions/0018-ap-upgrades.md)), and cost pills condensed
+([0020](decisions/0020-ui-consistency-pass.md) §6).
+
 The log typography, smaller unlock hint and win chance colors in #111
-are a first pass. Keep the following open after the stack merges.
+are a first pass. Still open:
 
 - [ ] **Adventure unlock page.** The pre-unlock layout still looks wrong. Review it separately from the playable area cards.
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.

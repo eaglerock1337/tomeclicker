@@ -120,6 +120,9 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 - **New mechanic, new tech, or an architectural change**: design doc in
   `design/decisions/` ([README](design/decisions/README.md)) before code.
   For balance work, the doc states the target pacing (time to each milestone).
+- **Only the operator merges PRs.** Get a PR green and report it. A merge to
+  main cuts a release and deploys to production. Add the `preview` label only
+  when he asks.
 - **State lives in docs, not agent definitions**: ROADMAP and design docs.
 - The pre-2026 design sprawl (0.1.5 sessions, PROPOSAL, MVP, old agents and
   commands) is in `design/archive/`, as historical reference only.

@@ -1,0 +1,74 @@
+# Operator inputs for 0024 (arsenal, item level and item mastery).
+# Nothing reads this file: edit freely. Blank or ? = undecided.
+# Current names from src/lib/config/zones.yaml are shown as placeholders.
+
+# --- 1. Items: 15 per zone -------------------------------------------------
+# 5 armor, 5 hand items (typically fast weapon, slow weapon, switch weapon for
+# either hand, offhand weapon, shield; the mix can shift by zone), and
+# 5 jewelry (1 amulet, 2 rings, 2 charms). Charms are new.
+#   drops_from: which enemy or boss drops it (regular enemies carry one hand
+#   and one armor item today; bosses carry jewelry). Leave blank to let
+#   gamey-boi propose.
+#   kind (hand items): fast / slow / switch / offhand / shield
+#   special: optional idea for its special ability, in words.
+
+zone_1: # New York
+  armor:
+    helm: { name: subway helm, drops_from: Sewer Rat, special: }
+    gauntlets: { name: subway gauntlets, drops_from: TikTok Influencer, special: }
+    breastplate: { name: subway breastplate, drops_from: Bodega Cat, special: }
+    legs: { name: subway legs, drops_from: Overzealous Jogger, special: }
+    boots: { name: subway boots, drops_from: Angry Commuter, special: }
+  hands:
+    - { name: subway weapon 1, kind: , drops_from: Sewer Rat, special: }
+    - { name: subway weapon 2, kind: , drops_from: Bodega Cat, special: }
+    - { name: subway weapon 3, kind: , drops_from: Angry Commuter, special: }
+    - { name: subway shield 2, kind: , drops_from: Overzealous Jogger, special: } # off-hand weapon in gear.yaml today
+    - { name: subway shield 1, kind: shield, drops_from: TikTok Influencer, special: }
+  jewelry:
+    amulet: { name: subway amulet, drops_from: Giant Penn Station Sewer Rat, special: }
+    ring_1: { name: subway ring, drops_from: The Pigeon King, special: }
+    ring_2: { name: subway rare ring, drops_from: , special: } # ordinary slot; may drop less often
+    charm_1: { name: , drops_from: , special: }
+    charm_2: { name: , drops_from: , special: }
+
+zone_2: # NJ Transit
+  armor:
+    helm: { name: transit helm, drops_from: Aggressive Pigeon, special: }
+    gauntlets: { name: transit gauntlets, drops_from: Fintech Dudebro, special: }
+    breastplate: { name: transit breastplate, drops_from: Impatient Conductor, special: }
+    legs: { name: transit legs, drops_from: Drunken Passenger, special: }
+    boots: { name: transit boots, drops_from: DoorDash Cyclist, special: }
+  hands:
+    - { name: transit weapon 1, kind: , drops_from: Aggressive Pigeon, special: }
+    - { name: transit weapon 2, kind: , drops_from: Impatient Conductor, special: }
+    - { name: transit weapon 3, kind: , drops_from: DoorDash Cyclist, special: }
+    - { name: transit shield 2, kind: , drops_from: Drunken Passenger, special: }
+    - { name: transit shield 1, kind: shield, drops_from: Fintech Dudebro, special: }
+  jewelry:
+    amulet: { name: transit amulet, drops_from: The Transit Cop, special: }
+    ring_1: { name: transit ring, drops_from: Crossfit Power Mom, special: }
+    ring_2: { name: transit rare ring, drops_from: , special: }
+    charm_1: { name: , drops_from: , special: }
+    charm_2: { name: , drops_from: , special: }
+
+# Later zones: copy a zone block when you are ready. Not needed to start.
+
+# --- 2. Open values (0024 "Open questions") --------------------------------
+# gamey-boi's proposal is shown after each; replace it or write "ok".
+
+jewelry_drop_chance: # proposal: 3% per boss kill, plus the chest share
+charm_slots: # how many open and when; proposal: none yet
+training_slots: # proposal: retreats 1, 5, 10 + first defeat of zone 3, 6, 9 bosses + a KP node (3 levels)
+training_upgrade: # proposal: "Drills", 5 levels, 50% -> 100% of kill EXP
+levelling_bonus: # proposal: +0.25% mastery EXP per refine level (x1.25 at +100)
+
+# --- 3. Names (placeholders today) ------------------------------------------
+names:
+  homecoming: # KP node: makes items easier to re-find after a retreat
+  keepsake: # KP node: keeps more mastery through a retreat
+  drills: # upgrade: raises training slot EXP
+  weapon_kinds: # 0023's heavy / normal / light, and reach tags, if you want new names
+
+# --- 4. Anything else --------------------------------------------------------
+notes: |
