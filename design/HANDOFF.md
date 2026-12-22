@@ -106,8 +106,18 @@ them as skills, read the file when the operator names one and follow it.
   or svelte-check can't find `$app/tsconfig`.
 - Settings changed with `bind:value` on the shared Config object don't reach the
   root page's `$:` blocks: change config through a handler and reassign it.
-- **Subagent worktrees are created from `main`**, not from your branch. To base
-  one on the stack tip, run `git checkout -B <name> <sha>` inside it first.
+- **Subagent worktrees start on an old base.** The agent must run
+  `git checkout -B <branch> origin/<branch>` first. Agents without a shell
+  (docy-boi) can't do that, so run them in the main checkout, with no other
+  agent editing the same files.
+- **Stale preview:** Pages serves the HTML with `cache-control: max-age=600`,
+  so a new preview can take several hard refreshes to show. When the operator
+  reports a playtest result, believe it and investigate yourself (deploy log,
+  the bundle on the live site, Playwright against tomeclicker-dev.marks.dev)
+  rather than asking him to re-check.
+- **Stacked PRs can't be merged with `PUT …/pulls/{n}/merge`.** It returns 403
+  and points to `merge-async`. `POST …/stacks/{n}/unstack` dissolves a stack.
+  Merging is the operator's anyway.
 - **A worktree's branch can't be rebased from the main checkout**: remove the
   worktree first (`git worktree remove --force <path>`).
 - **After amending a lower stack branch, rebase the upper ones with
@@ -179,8 +189,10 @@ found), left of the bestiary. Numbers are gamey-boi's provisional draft
 ([0024 numbers](drafts/0024-gear-numbers.md)). The page layout is a paper doll over an AD-style grid with one row per zone
 (operator, 2026-12-22). The layout is approved after four mockup reviews
 ([mockup](mockups/arsenal/), fake data). **Next:** the operator supplies 15
-items per zone (5 armor, 4 weapons and a shield, an amulet, 2 rings, 2 charms);
-then staffy-boi plans the build slices in 0024 (data and save migration,
+items per zone (5 armor, 4 weapons and a shield, an amulet, 2 rings, 2 charms)
+and his other 0024 inputs. He writes them in `design/inbox/` (see the README
+there), and nothing in the game reads that folder. Then staffy-boi plans the
+build slices in 0024 (data and save migration,
 refine and mastery, arsenal page, nav move, sim balance pass). Open items are
 listed in 0024. PR #124 holds this design work and waits for the debrief.
 
