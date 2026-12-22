@@ -68,11 +68,17 @@ every item ever found. The **loadout** is what gets upgraded. Later,
 EXP (NGU Daycare-style). This replaces 0006 §5's "items in the inventory
 earn nothing".
 
-### 2. Retreats
+### 2. Retreats (operator, 2026-12-22)
 
-The item must be found again after a retreat (0006 §3). The operator leans
-toward keeping **both** item level and mastery on the re-found item;
-gamey-boi recommends (pending, `design/drafts/0024-gear-numbers.md`).
+- **Refine and held duplicates are kept.** The arsenal lists every item
+  ever found, but an item is locked after a retreat until it drops once in
+  the new run.
+- **Mastery is partly lost**, about half, so a retreat feels like a step
+  back without being harsh. Keeping more of it could reward longer runs.
+  Exact rule: gamey-boi (§4).
+- **Re-finding uses ordinary drops only**, provided the pacing allows it.
+  If it is too slow, an early upgrade makes items easier to find again
+  after a retreat; it could be one of the first upgrades available.
 
 ### 3. Arsenal page
 
@@ -80,12 +86,34 @@ gamey-boi recommends (pending, `design/drafts/0024-gear-numbers.md`).
   the nav (operator, 2026-12-21; earlier the same day "inventory").
 - Layout: to be designed with the operator after the model is settled.
 
-### 4. Numbers and pacing
+### 4. Numbers and pacing (operator, 2026-12-22)
 
-Pending gamey-boi: the pacing target per zone, the drop sources and
-chances behind refining, the mastery EXP curve, the size of specials at
-100%, and the fate of 0006's cumulative slot bonus. Draft in
+gamey-boi's draft:
 [`design/drafts/0024-gear-numbers.md`](../drafts/0024-gear-numbers.md).
+The operator cares about the zone-to-zone feel and leaves the numbers to
+gamey-boi. Settled so far:
+
+- **Specials cap is linear**: at refine +L, mastery can raise a special to
+  at most L% of its full effect.
+- **Mastery EXP past the cap is banked**, so a refine raises mastery at
+  once.
+- **Mastery EXP comes from the kill's base stat EXP**, with its own
+  multipliers and upgrades.
+- **Zone 2 gate**: a full set at about +20 refine and mastery 20
+  (gamey-boi's proposal; numbers stay provisional).
+- **The slot bonus stays** (0006 §3).
+- **Auto-refine is a KP upgrade.**
+- **Training slots** come from a mix of milestones, KP and other persistent
+  sources, never AP (it resets at retreat). Upgrades can improve them, for
+  example from 50% of kill EXP to 100%.
+- **0017's "mastery speeds up levelling" stays as a small bonus.**
+
+### 5. Jewelry (operator, 2026-12-22)
+
+Jewelry keeps 0006 §7's model at heart: its level is its drop count, and
+the long game is collecting many. It gets **main stats and special stats**
+too. Whether jewelry specials also need mastery is open: try both ways in
+the sim and compare.
 
 ## Alternatives considered
 
@@ -106,5 +134,8 @@ sim.
 
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
-- What survives a retreat (§2)?
-- Pacing and numbers (§4).
+- The retreat mastery rule (§2): a flat half, or a share that grows with
+  run length.
+- Whether re-finding needs an early upgrade (§2).
+- Jewelry specials with or without mastery (§5).
+- Training slot sources and their upgrades (§4).
