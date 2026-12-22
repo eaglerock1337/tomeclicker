@@ -73,12 +73,19 @@ earn nothing".
 - **Refine and held duplicates are kept.** The arsenal lists every item
   ever found, but an item is locked after a retreat until it drops once in
   the new run.
-- **Mastery is partly lost**, about half, so a retreat feels like a step
-  back without being harsh. Keeping more of it could reward longer runs.
-  Exact rule: gamey-boi (§4).
-- **Re-finding uses ordinary drops only**, provided the pacing allows it.
-  If it is too slow, an early upgrade makes items easier to find again
-  after a retreat; it could be one of the first upgrades available.
+- **Mastery: Progress Knight style** (operator, 2026-12-22). A retreat
+  keeps **half of each item's mastery levels**. The item then earns
+  mastery EXP **×3 faster** until it is back at its best-ever mastery, so
+  the step back is felt but quickly made up. Banked EXP follows the same
+  rule. The floor is mastery 1. (gamey-boi's draft, §6.2, A3.)
+- **Keepsake** (placeholder name; operator, 2026-12-22): a late Collector
+  KP node raises the share of mastery kept, +5% per level for 5 levels,
+  so the loss shrinks over the long game.
+- **Re-finding uses ordinary drops**, plus an **early, cheap Collector KP
+  node** (placeholder "Homecoming"; operator, 2026-12-22). Level 1: the
+  chest prefers a locked item when the run fought its creature. Level 2:
+  the first kill of each enemy in a run drops one of its locked items. A
+  re-found item's first drop also refines it by +1.
 
 ### 3. Arsenal page
 
@@ -112,8 +119,11 @@ gamey-boi. Settled so far:
 
 Jewelry keeps 0006 §7's model at heart: its level is its drop count, and
 the long game is collecting many. It gets **main stats and special stats**
-too. Whether jewelry specials also need mastery is open: try both ways in
-the sim and compare.
+too. **No mastery** (operator, 2026-12-22): specials grow with the drop
+level on a square-root curve, `√(level / 1000)`, so the first drops of
+boss farming already count. Main stats go from ×1 to ×10 over 1,000
+levels. Jewelry drop chances are not yet set anywhere (gamey-boi assumes
+3% per boss kill plus the chest share).
 
 ## Alternatives considered
 
@@ -134,8 +144,11 @@ sim.
 
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
-- The retreat mastery rule (§2): a flat half, or a share that grows with
-  run length.
-- Whether re-finding needs an early upgrade (§2).
-- Jewelry specials with or without mastery (§5).
-- Training slot sources and their upgrades (§4).
+- Training slot sources and their upgrades (§4); gamey-boi proposes
+  slots from retreat milestones, first boss defeats and a KP node, and a
+  "Drills" upgrade from 50% to 100% of kill EXP (draft §8).
+- The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
+  per refine level (draft §9).
+- Jewelry drop chances (§5).
+- Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
+  choose.
