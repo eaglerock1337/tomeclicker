@@ -3,7 +3,7 @@
 **Next — the arsenal.** The [0023 stack](#damage-and-offhands) is merged, and
 UI PR #123 shipped in v0.41.0 and v0.41.1. [0024](decisions/0024-arsenal-and-item-mastery.md) (item
 level and item mastery) is being designed with the operator; the layout is
-settled (paper doll and item grid), a mockup comes next.
+approved ([mockup](mockups/arsenal/)); the item list and build slices come next.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·

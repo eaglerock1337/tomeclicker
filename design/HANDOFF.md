@@ -177,7 +177,12 @@ up to the refine level. Retreats keep half the mastery levels, then ×3 catch-up
 (Progress Knight style). The gear page becomes the **arsenal** (every item
 found), left of the bestiary. Numbers are gamey-boi's provisional draft
 ([0024 numbers](drafts/0024-gear-numbers.md)). The page layout is a paper doll over an AD-style grid with one row per zone
-(operator, 2026-12-22). **Next: a fronty-boi mockup, then build slices.**
+(operator, 2026-12-22). The layout is approved after four mockup reviews
+([mockup](mockups/arsenal/), fake data). **Next:** the operator supplies 15
+items per zone (5 armor, 4 weapons and a shield, an amulet, 2 rings, 2 charms);
+then staffy-boi plans the build slices in 0024 (data and save migration,
+refine and mastery, arsenal page, nav move, sim balance pass). Open items are
+listed in 0024. PR #124 holds this design work and waits for the debrief.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
