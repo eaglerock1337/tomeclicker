@@ -107,12 +107,17 @@ earn nothing".
   - where an item's details open (refine, mastery, specials, equip) is
     fronty-boi's call.
 - **Mockup review** (operator, 2026-12-22):
-  - **Jewelry sits apart from the paper doll**, in its own block to the
-    right or below it (desktop and phone), since jewelry slots multiply
-    later. Training slots go under or beside the doll.
+  - **Jewelry stays with the paper doll**, in the loadout card around
+    the figure (second review, replacing the first review's separate
+    jewelry block).
+  - **Only unlocked slots are shown**, for jewelry and training alike:
+    the player never sees how many slots are still to come, so each new
+    one is a surprise. No locked placeholders.
+  - **Training slots are their own section**, apart from the loadout,
+    and the section stays hidden until the first training slot unlocks.
   - A **body silhouette** behind the doll, so it reads as a body.
-  - Start with **1 amulet and 1 ring** open. Charms should be usable too;
-    how many and when is open.
+  - Start with **1 amulet and 1 ring**. Charms should be usable too; how
+    many and when is open.
   - **Refining is per item**: one button refines every held duplicate of
     that item ("refine ×3").
   - **Unreached zones show as rows of "?"**, as mocked.
