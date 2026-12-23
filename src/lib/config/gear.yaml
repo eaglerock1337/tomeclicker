@@ -8,6 +8,8 @@
 # (weaponKinds in adventure.yaml: speed, damage and range). An off-hand weapon
 # or an either-hand weapon has a `followUpBase`, the base chance of a follow-up
 # hit after a surplus action. An off-hand item with neither is a shield.
+#
+# `short` is the name on an arsenal tile (0024 §3), about 11 characters at most.
 zone: zone-1
 # Item level (refine +N) and item mastery (0024 §1, §4; provisional numbers and
 # their derivations in design/drafts/0024-gear-numbers.md §2, §5, §9).
@@ -39,30 +41,42 @@ offhandShare: 0.5
 items:
   enemy-1:
     hand:
-      { slot: main-hand, kind: heavy, base: { attack: 1 }, special: { percent: { speed: 0.05 } } }
-    armor: { base: { maxHp: 5 }, special: { percent: { defense: 0.05 } } }
+      short: weapon 1
+      slot: main-hand
+      kind: heavy
+      base: { attack: 1 }
+      special: { percent: { speed: 0.05 } }
+    armor: { short: helm, base: { maxHp: 5 }, special: { percent: { defense: 0.05 } } }
   enemy-2:
-    hand: { slot: off-hand, base: { defense: 1 }, special: { percent: { maxHp: 0.05 } } }
-    armor: { base: { attack: 0.6 }, special: { percent: { speed: 0.05 } } }
+    hand:
+      short: shield 1
+      slot: off-hand
+      base: { defense: 1 }
+      special: { percent: { maxHp: 0.05 } }
+    armor: { short: gauntlets, base: { attack: 0.6 }, special: { percent: { speed: 0.05 } } }
   enemy-3:
     hand:
-      {
-        slot: either-hand,
-        kind: normal,
-        followUpBase: 0.2,
-        base: { attack: 0.8 },
-        special: { percent: { maxHp: 0.05 } }
-      }
-    armor: { base: { maxHp: 6 }, special: { percent: { defense: 0.05 } } }
+      short: weapon 2
+      slot: either-hand
+      kind: normal
+      followUpBase: 0.2
+      base: { attack: 0.8 }
+      special: { percent: { maxHp: 0.05 } }
+    armor: { short: breastplate, base: { maxHp: 6 }, special: { percent: { defense: 0.05 } } }
   enemy-4:
     hand:
       name: subway off-hand weapon
+      short: off-hand
       slot: off-hand
       followUpBase: 0.25
       base: { attack: 0.5 }
       special: { percent: { defense: 0.05 } }
-    armor: { base: { defense: 0.7 }, special: { percent: { speed: 0.05 } } }
+    armor: { short: legs, base: { defense: 0.7 }, special: { percent: { speed: 0.05 } } }
   enemy-5:
     hand:
-      { slot: main-hand, kind: light, base: { speed: 1 }, special: { percent: { attack: 0.05 } } }
-    armor: { base: { speed: 1 }, special: { percent: { maxHp: 0.05 } } }
+      short: weapon 3
+      slot: main-hand
+      kind: light
+      base: { speed: 1 }
+      special: { percent: { attack: 0.05 } }
+    armor: { short: boots, base: { speed: 1 }, special: { percent: { maxHp: 0.05 } } }

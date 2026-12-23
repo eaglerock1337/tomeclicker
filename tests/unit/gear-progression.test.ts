@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fireEvent, render } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import { rollLoot } from '#lib/adventure/loot.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
@@ -12,7 +12,7 @@ import {
 	type AdventureState
 } from '#lib/managers/adventure-manager.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
-import Gear from '#lib/views/gear.svelte';
+import Arsenal from '#lib/views/arsenal.svelte';
 import PageHarness from '../components/PageHarness.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 
@@ -118,8 +118,11 @@ describe('loot from runs', () => {
 		expect(found).toBeGreaterThan(0);
 	});
 
-	it('pays the same loot once when the run is reloaded midway', () => {
-		const { manager, make } = harness(60);
+	it('pays the same loot and mastery once when the run is reloaded midway', () => {
+		const { manager, make } = harness(60, {
+			items: { [HAND]: { drops: 1, level: 1, itemExp: 0 } },
+			loadout: { 'main-hand': HAND }
+		});
 		manager.start(A1);
 		while (manager.getRunStatus()!.fightsBeaten < 5) manager.advance(1);
 		const reloaded = make();
@@ -127,7 +130,9 @@ describe('loot from runs', () => {
 		finish(manager);
 		finish(reloaded);
 		expect(reloaded.serialize().items).toEqual(manager.serialize().items);
-		expect(copies(manager)).toBeGreaterThan(0);
+		expect(copies(manager)).toBeGreaterThan(1);
+		// The kills paid before the reload aren't paid again (nor is this 0 = 0)
+		expect(manager.serialize().items[HAND].itemExp).toBeGreaterThan(0);
 	});
 });
 
@@ -174,13 +179,17 @@ describe('refining', () => {
 		expect(manager.getOwnedGear()[0].mastery).toBe(5);
 	});
 
-	it('refines from the gear page and saves', async () => {
+	it('refines from the arsenal and saves', async () => {
 		const game = new GameBuilder().withLevel(5).build();
 		game.adventure.load({ ...emptyAdventureState(), ...item(3) });
-		const page = render(PageHarness, { props: { game, page: Gear } });
+		const save = vi.spyOn(game, 'saveToLocalStorage');
+		const page = render(PageHarness, { props: { game, page: Arsenal } });
 		await fireEvent.click(page.getByRole('button', { name: /^refine/ }));
 		expect(game.adventure.getOwnedGear()[0]).toMatchObject({ level: 3, held: 0 });
-		expect(page.queryByRole('button', { name: /^refine/ })).toBeNull();
+		expect(save).toHaveBeenCalled();
+		// It stays in place with nothing left to refine, so the panel doesn't jump (0024 §3)
+		const refine = page.getByRole('button', { name: /^refine/ }) as HTMLButtonElement;
+		expect(refine.disabled).toBe(true);
 	});
 });
 

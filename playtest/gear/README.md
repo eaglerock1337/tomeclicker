@@ -19,4 +19,4 @@ The first five use level 5 physical stats. Rewards are random when claimed.
 
 Equipment changes affect the next run. The preview raises zone 1 enemy HP,
 attack, defense and speed by 15%. Runs drop
-gear, and duplicates refine items on the Gear page (0024).
+gear, and duplicates refine items in the arsenal (0024).

@@ -14,7 +14,12 @@ const special = z
 		'expected at least one magical bonus'
 	);
 const piece = z
-	.object({ base: modifiers.refine((base) => Object.keys(base).length > 0), special })
+	.object({
+		base: modifiers.refine((base) => Object.keys(base).length > 0),
+		special,
+		/** The name on an arsenal tile, where the full name doesn't fit. Default: the full name */
+		short: z.string().min(1).optional()
+	})
 	.strict();
 /** What a hand item is beyond its stats (0023): a weapon kind and a follow-up base chance. */
 const handPiece = piece

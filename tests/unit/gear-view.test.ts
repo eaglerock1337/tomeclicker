@@ -3,7 +3,7 @@ import { flushSync } from 'svelte';
 import { expect, it, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup, within } from '@testing-library/svelte';
 import Bestiary from '#lib/views/bestiary.svelte';
-import Gear from '#lib/views/gear.svelte';
+import Arsenal from '#lib/views/arsenal.svelte';
 import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
@@ -50,7 +50,7 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 		items: { [EITHER_HAND]: { level: 1, drops: 1, itemExp: 0 } }
 	});
 	const baseAttack = game.adventure.getPlayerCombatant().attack;
-	const page = render(PageHarness, { props: { game, page: Gear } });
+	const page = render(PageHarness, { props: { game, page: Arsenal } });
 	expect(page.queryByLabelText('fight stage')).toBeNull();
 	expect(page.queryByLabelText('combat log')).toBeNull();
 

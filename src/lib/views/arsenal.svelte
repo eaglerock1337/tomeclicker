@@ -1,0 +1,407 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { Check } from '@lucide/svelte';
+	import { armorSetBonus } from '#lib/adventure/gear.ts';
+	import type { Game } from '#lib/game.ts';
+	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
+	import ItemDetails from '#lib/components/ItemDetails.svelte';
+	import ItemTile from '#lib/components/ItemTile.svelte';
+	import PaperDoll from '#lib/components/PaperDoll.svelte';
+	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import { bonusText, combatStats, formatCombatStat, gearRules } from '#lib/utils/gear-display.ts';
+	import { formatPercent } from '#lib/utils/format.ts';
+
+	let { game = $bindable() }: { game: Game } = $props();
+
+	const zones = $derived(game.adventure.getArsenal());
+	const owned = $derived(game.adventure.getOwnedGear());
+	const bonuses = $derived(game.adventure.getGearBonuses());
+	const combatant = $derived(game.adventure.getPlayerCombatant());
+	const wornArmor = $derived(
+		ARMOR_SLOTS.flatMap((slot) => owned.find((item) => item.equippedSlot === slot) ?? [])
+	);
+	const setBonus = $derived(
+		wornArmor.length === ARMOR_SLOTS.length
+			? armorSetBonus(
+					wornArmor.map((item) => item.level),
+					gearRules
+				)
+			: 0
+	);
+
+	// Item details sit beside the doll on desktop. On phones, and once that panel has scrolled
+	// away, a tapped item opens them floating above the nav instead.
+	const WIDE = '(min-width: 1024px)';
+	let wide = $state(typeof matchMedia !== 'function' || matchMedia(WIDE).matches);
+	$effect(() => {
+		if (typeof matchMedia !== 'function') return;
+		const query = matchMedia(WIDE);
+		const update = () => (wide = query.matches);
+		update();
+		query.addEventListener?.('change', update);
+		return () => query.removeEventListener?.('change', update);
+	});
+
+	let panelPlace = $state<HTMLElement>();
+	let panelInView = $state(true);
+	let opened = $state(false);
+	$effect(() => {
+		if (!panelPlace || typeof IntersectionObserver !== 'function') return;
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				panelInView = entry.intersectionRatio >= 0.5;
+				// Back in view: the panel is in its place again, so nothing is left floating
+				if (panelInView && wide) opened = false;
+			},
+			{ threshold: 0.5 }
+		);
+		observer.observe(panelPlace);
+		return () => observer.disconnect();
+	});
+	const docked = $derived(opened && (!wide || !panelInView));
+
+	// Something worn, else anything. Picked once: the loadout and the drops that decide it
+	// change while the page is open, and the panel must not move to another item by itself
+	const defaultItem = () => owned.find((item) => item.equippedSlot) ?? owned[0];
+	let chosenKey = $state<string | undefined>(untrack(() => defaultItem()?.key));
+	const selected = $derived<OwnedGear | undefined>(
+		owned.find((item) => item.key === chosenKey) ?? defaultItem()
+	);
+	const shown = $derived(selected && (wide || opened) ? selected : undefined);
+
+	let opener: Element | null = null;
+	function select(key: string) {
+		opener = document.activeElement;
+		// A second tap on the item closes the floating panel
+		opened = (!wide || !panelInView) && !(docked && key === selected?.key);
+		chosenKey = key;
+	}
+	function close() {
+		opened = false;
+		if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+	}
+	function apply(changed: boolean) {
+		if (changed) game = game;
+	}
+	const zoneName = (id: string) => zones.find((zone) => zone.id === id)?.name ?? '';
+</script>
+
+<ViewLayout title="arsenal" width="dashboard" bottomFade>
+	<div class="arsenal" class:sheet-open={docked}>
+		<div class="top">
+			<section class="card" aria-labelledby="loadout-heading">
+				<div class="card-head">
+					<h2 id="loadout-heading">loadout</h2>
+					<span class="muted">changes apply on your next run.</span>
+				</div>
+				<PaperDoll {owned} selectedKey={shown?.key ?? null} onselect={select} />
+			</section>
+
+			<div class="side">
+				<div class="panel-place" bind:this={panelPlace}>
+					{#if shown}
+						<ItemDetails
+							owned={shown}
+							zoneName={zoneName(shown.item.zone)}
+							{docked}
+							onclose={close}
+							onrefine={() => apply(game.refineGear(shown.key))}
+							onequip={(slot) => apply(game.equipGear(shown.key, slot))}
+							onunequip={(slot) => apply(game.unequipGear(slot))}
+						/>
+					{/if}
+				</div>
+				<section class="card" aria-labelledby="totals-heading">
+					<h2 id="totals-heading">combat totals</h2>
+					<dl>
+						{#each combatStats as [stat, name] (stat)}
+							<div>
+								<dt>{name}</dt>
+								<dd>
+									<strong>{formatCombatStat(combatant[stat])}</strong>
+									{#if bonuses.flat[stat] || bonuses.percent[stat]}
+										<span class="muted">
+											gear {bonuses.flat[stat] ? bonusText(bonuses.flat[stat]) : ''}
+											{bonuses.percent[stat] ? bonusText(bonuses.percent[stat], true) : ''}
+										</span>
+									{/if}
+								</dd>
+							</div>
+						{/each}
+						<div>
+							<dt>armor set {wornArmor.length}/{ARMOR_SLOTS.length}</dt>
+							<dd>
+								{#if setBonus}
+									<strong>+{formatPercent(setBonus, 2)}</strong>
+									<span class="muted">to every stat</span>
+								{:else}
+									<span class="muted">wear all {ARMOR_SLOTS.length}</span>
+								{/if}
+							</dd>
+						</div>
+					</dl>
+				</section>
+			</div>
+		</div>
+
+		<section class="card" aria-labelledby="items-heading">
+			<div class="grid-head">
+				<h2 id="items-heading">every item</h2>
+				<div class="legend">
+					<span>
+						<i class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></i>
+						equipped
+					</span>
+					<span><i class="held">×n</i>ready to refine</span>
+					<span><i class="maxed"></i>maxed +{gearRules.maxLevel}</span>
+					<span><i class="bar"><i></i><b></b></i>mastery / refine cap</span>
+				</div>
+			</div>
+			<div class="groups column-heads" aria-hidden="true">
+				<div>armor</div>
+				<div>hands</div>
+			</div>
+			{#each zones as zone (zone.id)}
+				{@const items = [...zone.armor, ...zone.hands]}
+				{@const found = items.filter(Boolean).length}
+				<section class="zone" class:blank={found === 0} aria-label="zone {zone.number}">
+					<div class="zone-head">
+						<h3>zone {zone.number} · {zone.name}</h3>
+						<span>{found} / {items.length} found</span>
+					</div>
+					<div class="groups">
+						{#each [zone.armor, zone.hands] as group, g (g)}
+							<div class="group">
+								{#each group as item, i (i)}
+									<ItemTile
+										owned={item}
+										selected={item !== null && item.key === shown?.key}
+										onselect={select}
+									/>
+								{/each}
+							</div>
+						{/each}
+					</div>
+				</section>
+			{/each}
+		</section>
+	</div>
+</ViewLayout>
+
+<style>
+	.arsenal {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		font-family: var(--font-data);
+	}
+	.top {
+		display: grid;
+		grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+		gap: 1rem;
+	}
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+	.panel-place {
+		flex: 1;
+		min-height: 0;
+	}
+	.card {
+		min-width: 0;
+		padding: 0.75rem;
+		background: var(--alt-bg);
+		border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
+		border-radius: 10px;
+	}
+	.card-head,
+	.zone-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.card-head {
+		margin-bottom: 0.6rem;
+	}
+	h2,
+	h3,
+	dl,
+	dd {
+		margin: 0;
+	}
+	h2 {
+		font:
+			700 1.05rem Lato,
+			sans-serif;
+	}
+	h3 {
+		font:
+			700 0.85rem Lato,
+			sans-serif;
+	}
+	.muted {
+		font-size: 0.7rem;
+		opacity: 0.8;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+		gap: 0.4rem 1rem;
+		margin-top: 0.55rem;
+		font-size: 0.75rem;
+	}
+	dd .muted {
+		display: block;
+		font-size: 0.65rem;
+	}
+	.grid-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.4rem 1rem;
+	}
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.9rem;
+		font:
+			400 0.72rem Lato,
+			sans-serif;
+	}
+	.legend span {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.legend i {
+		font-style: normal;
+	}
+	.mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 4px;
+		color: var(--bg);
+		background: var(--text);
+	}
+	.held {
+		padding: 3px 5px;
+		border-radius: 9px;
+		font: 700 0.62rem/1 var(--font-data);
+		color: var(--bg);
+		background: var(--green);
+	}
+	.maxed {
+		width: 0.85rem;
+		height: 0.85rem;
+		border: 2px solid var(--yellow);
+		border-radius: 3px;
+	}
+	.bar {
+		position: relative;
+		width: 1.8rem;
+		height: 5px;
+		border-radius: 3px;
+		background: color-mix(in srgb, var(--text) 18%, transparent);
+	}
+	.bar i {
+		position: absolute;
+		inset: 0 55% 0 0;
+		border-radius: 3px;
+		background: var(--text);
+	}
+	.bar b {
+		position: absolute;
+		top: -2px;
+		bottom: -2px;
+		left: 75%;
+		width: 2px;
+		background: var(--text);
+	}
+	.zone {
+		margin-top: 0.7rem;
+		padding-top: 0.55rem;
+		border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+	}
+	.zone-head {
+		margin-bottom: 0.5rem;
+	}
+	.zone-head span {
+		font-size: 0.7rem;
+		opacity: 0.8;
+	}
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+	.group {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.3rem;
+	}
+	.column-heads {
+		margin-top: 0.6rem;
+		font-size: 0.65rem;
+		text-align: center;
+	}
+	.column-heads div {
+		padding-bottom: 2px;
+		border-bottom: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+		opacity: 0.8;
+	}
+	.column-heads + .zone {
+		margin-top: 0.3rem;
+		border-top: 0;
+	}
+	@media (max-width: 1023px) {
+		/* Room to scroll the last rows clear of the open sheet (its height: ItemDetails) */
+		.sheet-open {
+			padding-bottom: min(60dvh, 31rem);
+		}
+		.top {
+			display: flex;
+			flex-direction: column;
+		}
+		/* The details float here, so their place in the column takes no room */
+		.panel-place {
+			display: contents;
+		}
+	}
+	@media (max-width: 700px) {
+		.card {
+			padding: 0.6rem 0.5rem;
+		}
+		dl {
+			grid-template-columns: 1fr 1fr;
+		}
+		.legend {
+			gap: 0.35rem 0.7rem;
+			font-size: 0.66rem;
+		}
+		.groups {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.55rem;
+		}
+		.column-heads {
+			display: none;
+		}
+		.column-heads + .zone {
+			margin-top: 0.7rem;
+			border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+		}
+		.zone.blank :global(.tile) {
+			height: 2.1rem;
+			font-size: 1rem;
+		}
+	}
+</style>

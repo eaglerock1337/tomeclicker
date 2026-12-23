@@ -3,7 +3,7 @@
 	import Upgrades from '#lib/views/upgrades.svelte';
 	import ApUpgrades from '#lib/views/ap-upgrades.svelte';
 	import Bestiary from '#lib/views/bestiary.svelte';
-	import Gear from '#lib/views/gear.svelte';
+	import Arsenal from '#lib/views/arsenal.svelte';
 	import Library from '#lib/views/library.svelte';
 	import Stats from '#lib/views/stats.svelte';
 	import Meditation from '#lib/views/meditation.svelte';
@@ -41,8 +41,8 @@
 			<ApUpgrades bind:config bind:game />
 		{:else if game && game.menu === 'bestiary'}
 			<Bestiary bind:game initialEntryKey={bestiaryEntryKey} />
-		{:else if game && game.menu === 'gear'}
-			<Gear bind:game />
+		{:else if game && game.menu === 'arsenal'}
+			<Arsenal bind:game />
 		{:else if game && game.menu === 'library'}
 			<Library bind:game />
 		{:else if game && game.menu === 'stats'}
