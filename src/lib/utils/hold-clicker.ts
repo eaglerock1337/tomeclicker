@@ -93,5 +93,3 @@ export function createHoldClicker({
 		}
 	};
 }
-
-export type HoldClicker = ReturnType<typeof createHoldClicker>;

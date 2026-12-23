@@ -158,17 +158,9 @@
 			};
 		}
 
-		// Listen for game state changes from child components
-		window.addEventListener('game-state-changed', () => {
-			checkStoryUnlocks();
-		});
-
 		let loadedOnce = false;
 		const loadSave = () => {
-			const loadedFromLocalStorage = game.loadFromLocalStorage();
-			if (!loadedFromLocalStorage) {
-				game.loadFromCookies();
-			}
+			game.loadFromLocalStorage();
 			loadedOnce = true;
 			game = game; // Force reactivity
 			tick.bump(); // Runes bridge (0011 §1); outlives the Game swap above
@@ -313,11 +305,6 @@
 					onAcknowledge={handleStoryDismiss}
 				/>
 			{/key}
-		{:else}
-			<!-- Debug: Modal not showing -->
-			<div style="display: none;">
-				currentStory: {currentStory ? 'SET' : 'NULL'}, game: {game ? 'SET' : 'NULL'}
-			</div>
 		{/if}
 	</div>
 

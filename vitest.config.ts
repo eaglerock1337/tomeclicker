@@ -24,12 +24,12 @@ export default defineConfig({
 			// them. Commit the bumped numbers with your change. Lowering a floor is a
 			// deliberate, reviewed edit (ROADMAP: health pass).
 			thresholds: {
-				lines: 94,
-				functions: 94,
+				lines: 95,
+				functions: 95,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
 				// 86, not 87: the 0021 Bestiary slice lands at 86.99% in CI (operator-approved drop, PR #101).
-				branches: 88,
-				statements: 93,
+				branches: 89,
+				statements: 94,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}
 		},

@@ -116,34 +116,6 @@ export class LocalStorageBackend implements StorageBackend {
 	}
 }
 
-/**
- * Cookie-based storage (deprecated but kept for backward compatibility)
- */
-export class CookieStorageBackend implements StorageBackend {
-	setItem(key: string, value: string): void {
-		if (typeof document === 'undefined') return;
-		const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
-		document.cookie = `${key}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
-	}
-
-	getItem(key: string): string | null {
-		if (typeof document === 'undefined') return null;
-		const cookies = document.cookie.split(';');
-		for (const cookie of cookies) {
-			const [name, value] = cookie.trim().split('=');
-			if (name === key && value) {
-				return decodeURIComponent(value);
-			}
-		}
-		return null;
-	}
-
-	removeItem(key: string): void {
-		if (typeof document === 'undefined') return;
-		document.cookie = `${key}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-	}
-}
-
 /** What a save carries besides `gameState` once the manager has read it */
 interface SaveContext {
 	/** The version the next write claims: never older than the save's own (0009 §1) */

@@ -4,12 +4,6 @@
  */
 
 export type { ThemeColors, Theme, ThemeName } from '../constants/themes';
-export type { BreakpointName } from '../constants/breakpoints';
-
-/**
- * Device size categories for responsive design
- */
-export type DeviceCategory = 'mobile' | 'tablet' | 'desktop';
 
 /**
  * Menu/View identifiers

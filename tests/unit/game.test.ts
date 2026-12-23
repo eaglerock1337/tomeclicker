@@ -932,25 +932,6 @@ describe('Game', () => {
 	});
 
 	describe('Save/Load Delegation Methods', () => {
-		describe('saveToCookies', () => {
-			it('should delegate to SaveManager', () => {
-				const game = new GameBuilder().withExp(100).build();
-
-				// Should not throw
-				expect(() => game.saveToCookies()).not.toThrow();
-			});
-		});
-
-		describe('loadFromCookies', () => {
-			it('should delegate to SaveManager', () => {
-				const game = new GameBuilder().build();
-
-				// Returns boolean
-				const result = game.loadFromCookies();
-				expect(typeof result).toBe('boolean');
-			});
-		});
-
 		describe('saveToLocalStorage', () => {
 			it('should delegate to SaveManager', () => {
 				const game = new GameBuilder().withExp(100).build();

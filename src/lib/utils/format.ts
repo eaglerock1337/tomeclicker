@@ -252,32 +252,6 @@ export function formatDuration(seconds: number): string {
 }
 
 /**
- * Formats a multiplier value (e.g., 2.5x)
- * @param value - Multiplier value
- * @param decimals - Number of decimal places (default: 1)
- * @returns Formatted string (e.g., "2.5x")
- */
-export function formatMultiplier(value: number, decimals: number = 1): string {
-	return value.toFixed(decimals) + 'x';
-}
-
-/**
- * Formats an upgrade effect for display
- * @param effectValue - The effect value
- * @param effectType - Type of effect
- * @returns Formatted effect string
- */
-export function formatUpgradeEffect(
-	effectValue: number,
-	effectType: 'clickMultiplier' | 'levelUp'
-): string {
-	if (effectType === 'clickMultiplier') {
-		return `+${formatPercent(effectValue)} EXP per click`;
-	}
-	return `effect: ${effectValue}`;
-}
-
-/**
  * Names a stat's EXP, e.g. "STR EXP". Bare "EXP" always means character EXP;
  * stat EXP always carries its stat (operator, 2026-12-13). A locked stat shows `???`.
  */

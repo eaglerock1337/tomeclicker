@@ -122,7 +122,7 @@ describe('Stat training hands over to Research', () => {
 
 	it('falls back to Research when the restart is unaffordable', () => {
 		const game = trainingGame({ strength: 1 });
-		game.exp = game.getTrainingCost('study-athletics'); // exactly one session
+		game.exp = game.getStatStudyingCost('strength'); // exactly one session
 		expect(game.startIdleAction('studying', 'study-athletics')).toBe(true);
 
 		completeCycle(game, 'study-athletics');

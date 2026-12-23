@@ -250,7 +250,7 @@ describe('Adventure view', () => {
 
 	it("names the character, not 'you', on the fight pane and in the log", async () => {
 		const game = readyGame();
-		game.setName('Wanderer');
+		game.name = 'Wanderer';
 		game.adventure.start('zone-1/area-1');
 		// Run until the character has landed a blow
 		const playerHit = () => game.adventure.getRunStatus()?.hits.some((h) => h.actor === 'player');
@@ -552,7 +552,7 @@ describe('Adventure logs (0021 §2)', () => {
 
 	it('lists blows one a row in order, keeping repeats and fractional damage', () => {
 		const game = readyGame();
-		game.setName('Wanderer');
+		game.name = 'Wanderer';
 		game.adventure.start('zone-1/area-1');
 		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
 			game.adventure.advance(0.5);
@@ -615,7 +615,7 @@ describe('Adventure logs (0021 §2)', () => {
 
 	it('gives a follow-up its own row and a defense a suffix on the hit it cut', () => {
 		const game = readyGame();
-		game.setName('Wanderer');
+		game.name = 'Wanderer';
 		game.adventure.start('zone-1/area-1');
 		for (let i = 0; i < 20000 && game.adventure.getRunStatus()!.phase === 'prepare'; i++) {
 			game.adventure.advance(0.5);

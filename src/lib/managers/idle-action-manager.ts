@@ -70,10 +70,6 @@ export interface ActionCompletionResult {
 	trainingPause?: { stat: TrainableStat; reason: TrainingPauseReason };
 	/** True for a Research (ruminate) completion */
 	isResearch?: boolean;
-	/** Special unlock effects */
-	unlocks?: {
-		adventureMode?: boolean;
-	};
 }
 
 /**
@@ -501,7 +497,7 @@ export class IdleActionManager {
 	 */
 	getStudyingCost(actionId: string): number {
 		const action = this.studyingActions[actionId];
-		if (!action || !action.trainsStat || actionId === 'practice-ruminate') {
+		if (!action || !action.trainsStat) {
 			return 0; // Ruminate is free, non-studying actions have no cost
 		}
 
@@ -515,7 +511,7 @@ export class IdleActionManager {
 	 */
 	canStartStudying(actionId: string): boolean {
 		const action = this.studyingActions[actionId];
-		if (!action || !action.trainsStat || actionId === 'practice-ruminate') {
+		if (!action || !action.trainsStat) {
 			return true; // Ruminate and non-training actions can always be started
 		}
 
