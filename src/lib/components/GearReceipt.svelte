@@ -34,12 +34,12 @@
 	<div class="actions">
 		<button
 			onclick={() => {
-				game.menu = 'gear';
+				game.menu = 'arsenal';
 				game = game;
 				onclose();
 			}}
 		>
-			view gear
+			view arsenal
 		</button>
 		<button onclick={onclose}>close</button>
 	</div>

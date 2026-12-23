@@ -12,7 +12,7 @@
 		Compass,
 		Sparkles,
 		PawPrint,
-		Shield,
+		Swords,
 		House,
 		CircleQuestionMark,
 		NotebookTabs,
@@ -238,8 +238,8 @@
 		'library',
 		'meditation',
 		'adventure',
+		'arsenal',
 		'bestiary',
-		'gear',
 		'retreat',
 		'journal',
 		'notes',
@@ -369,6 +369,17 @@
 						</p>
 					</button>
 				{/if}
+				{#if game.showGear()}
+					<button
+						use:navButton={'arsenal'}
+						class:current={game.menu === 'arsenal'}
+						aria-current={game.menu === 'arsenal' ? 'page' : undefined}
+						aria-label="arsenal"
+						onclick={() => goTo('arsenal')}
+					>
+						<p><Swords size={24} /></p>
+					</button>
+				{/if}
 				{#if game.showBestiary()}
 					<button
 						use:navButton={'bestiary'}
@@ -392,18 +403,6 @@
 								<span class="notification-badge journal-badge">{unreadBestiary}</span>
 							{/if}
 						</p>
-					</button>
-				{/if}
-
-				{#if game.showGear()}
-					<button
-						use:navButton={'gear'}
-						class:current={game.menu === 'gear'}
-						aria-current={game.menu === 'gear' ? 'page' : undefined}
-						aria-label="gear"
-						onclick={() => goTo('gear')}
-					>
-						<p><Shield size={24} /></p>
 					</button>
 				{/if}
 

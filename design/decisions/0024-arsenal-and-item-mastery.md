@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Accepted (operator, 2026-12-23). Slice 1 (drops, refining, item mastery) is built on a branch, not released; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slices 1 and 2 (drops, refining, item mastery, the arsenal page) are built on a branch, not released; see Rollout
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML
@@ -196,10 +196,10 @@ placeholder names, which are data only. Item ids don't depend on names.
 1. **Drops, refining and mastery** (built, on a branch). The 10 zone 1 items
    from regular enemies: 3% per kill and one chest item per won run, refine
    per item, mastery EXP from kills, specials filled by mastery up to the
-   refine. The current gear page gets +N, mastery and a refine button, and the
-   journey log names what a run found. **Not the arsenal page yet.**
-2. **Arsenal page**: the approved [mockup](../mockups/arsenal/) (paper doll,
-   one grid row per zone, item details), the rename and the nav move.
+   refine. The journey log names what a run found.
+2. **Arsenal page** (built, on the same branch): the approved
+   [mockup](../mockups/arsenal/) (paper doll, one grid row per zone, item
+   details), the rename and the nav move.
 3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
    Needs the drop chances and charm slot count from the open questions.
 4. **Balance pass**: drops, refine and mastery over time in the progression
@@ -218,7 +218,23 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **Mastery EXP goes to what is equipped when the kill lands.** Combat still
   uses the loadout the run started with.
 
-**No save format change in slice 1.** Save 2.7 already holds each item's
+**How slice 2 differs from the mockup:**
+
+- **Only what exists is shown.** The doll has the seven weapon and armor slots,
+  and a zone's row has its 10 weapon and armor items. The jewelry column, the
+  amulet, ring and charm slots and the blue "new" ring come with slice 3, and
+  training with slice 5. Until then a "?" always stands for an item the zone
+  really has.
+- **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
+  of "?" until it opens.
+- **No slot bonus line**: the bonus isn't built (slice 4).
+- **Combat totals keep each stat's gear share**, as the old page did, because
+  the Stats page links here for it.
+- **Item details** sit beside the doll on desktop. On phones, and once that
+  panel has scrolled away, tapping an item opens them floating above the nav.
+- Tiles show each item's `short` name from `gear.yaml`.
+
+**No save format change in slices 1 and 2.** Save 2.7 already holds each item's
 `drops`, `level` and `itemExp` (reserved in 2.4), and all shipped items are at
 level 1 with one copy and no EXP. `level` is now the refine, `itemExp` the
 banked mastery EXP, and held duplicates are `drops − level`. Slice 5 needs new

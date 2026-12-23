@@ -1,0 +1,170 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, within } from '@testing-library/svelte';
+import { masteryCost } from '#lib/adventure/gear.ts';
+import { loadGear } from '#lib/config/gear.ts';
+import { loadZones } from '#lib/config/zones.ts';
+import { emptyAdventureState, type AdventureState } from '#lib/managers/adventure-manager.ts';
+import Navbar from '#lib/navbar.svelte';
+import Arsenal from '#lib/views/arsenal.svelte';
+import { GameBuilder } from '../helpers/gameFactory.ts';
+import PageHarness from '../components/PageHarness.svelte';
+
+// The arsenal page (0024 §3)
+const gear = loadGear();
+const HAND = 'zone-1/enemy-1/hand';
+const HELM = 'zone-1/enemy-1/armor';
+const EITHER = 'zone-1/enemy-3/hand';
+const nameOf = (key: string) => gear.items.find((i) => `${i.zone}/${i.id}` === key)!.name;
+const copy = (level = 1, drops = level, itemExp = 0) => ({ level, drops, itemExp });
+
+function mount(state: Partial<AdventureState>, wide = true) {
+	vi.stubGlobal('matchMedia', () => ({ matches: wide }));
+	const game = new GameBuilder().withLevel(5).build();
+	game.adventure.load({ ...emptyAdventureState(), ...state });
+	return { game, ...render(PageHarness, { props: { game, page: Arsenal } }) };
+}
+
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+});
+
+describe('arsenal grid', () => {
+	it('has a row per zone, with a "?" for everything unfound and no name leaked', () => {
+		const page = mount({ items: { [HAND]: copy(), [HELM]: copy() } });
+		const zones = loadZones().zones;
+		const [first, second] = zones.map((_, i) =>
+			within(page.getByRole('region', { name: `zone ${i + 1}` }))
+		);
+		expect(first.getByText('2 / 10 found')).toBeTruthy();
+		expect(first.getAllByRole('img', { name: 'not found yet' })).toHaveLength(8);
+		expect(second.getByText('zone 2 · ???')).toBeTruthy();
+		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(10);
+		expect(second.queryAllByRole('button')).toHaveLength(0);
+		const text = page.container.innerHTML;
+		expect(text).not.toContain(zones[1].name);
+		expect(text).not.toContain(nameOf(EITHER));
+	});
+
+	it('marks equipped, refinable and maxed items', () => {
+		const page = mount({
+			items: { [HAND]: copy(3, 5), [HELM]: copy(gear.maxLevel) },
+			loadout: { 'main-hand': HAND }
+		});
+		const zone = within(page.getByRole('region', { name: 'zone 1' }));
+		const hand = zone.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) });
+		expect(hand.getAttribute('aria-label')).toContain('equipped, 2 ready to refine');
+		expect(within(hand).getByText('×2')).toBeTruthy();
+		const helm = zone.getByRole('button', { name: new RegExp(`^${nameOf(HELM)}`) });
+		expect(helm.classList.contains('maxed')).toBe(true);
+	});
+});
+
+describe('paper doll', () => {
+	it('shows the seven open slots, and nothing about slots still to come', () => {
+		const page = mount({ items: { [HAND]: copy() }, loadout: { 'main-hand': HAND } });
+		const loadout = within(page.getByRole('region', { name: 'loadout' }));
+		expect(loadout.getByRole('button', { name: /^main hand: / })).toBeTruthy();
+		expect(loadout.getAllByRole('img', { name: /: empty$/ })).toHaveLength(6);
+		expect(page.container.innerHTML).not.toMatch(/amulet|\bring\b|charm|training/);
+	});
+});
+
+describe('item details', () => {
+	const details = (page: ReturnType<typeof mount>) =>
+		within(page.getByRole('region', { name: 'item details' }));
+
+	it('opens on something worn, follows the tapped item and refines it', async () => {
+		const page = mount({
+			items: { [HAND]: copy(1, 4), [HELM]: copy() },
+			loadout: { helm: HELM }
+		});
+		expect(details(page).getByRole('heading', { name: nameOf(HELM) })).toBeTruthy();
+		await fireEvent.click(page.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) }));
+		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
+
+		await fireEvent.click(details(page).getByRole('button', { name: 'refine ×3 → +4' }));
+		expect(page.game.adventure.getOwnedGear().find((i) => i.key === HAND)!.level).toBe(4);
+		const refine = details(page).getByRole('button', { name: /^refine/ }) as HTMLButtonElement;
+		expect(refine.disabled).toBe(true);
+	});
+
+	it('stays on the item it opened with when that item comes off', async () => {
+		const page = mount({
+			items: { [HAND]: copy(), [HELM]: copy() },
+			loadout: { 'main-hand': HAND, helm: HELM }
+		});
+		await fireEvent.click(details(page).getByRole('button', { name: 'unequip main hand' }));
+		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
+		expect(details(page).getByRole('button', { name: 'equip' })).toBeTruthy();
+	});
+
+	it('lets a worn either-hand item change hands or come off', async () => {
+		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
+		await fireEvent.click(details(page).getByRole('button', { name: 'equip in off hand' }));
+		expect(page.game.adventure.getOwnedGear()[0].equippedSlot).toBe('off-hand');
+		await fireEvent.click(details(page).getByRole('button', { name: 'unequip off hand' }));
+		expect(page.game.adventure.getOwnedGear()[0].equippedSlot).toBeNull();
+	});
+
+	it('says where mastery stands: on the way, banked at the cap, or full', () => {
+		const first = masteryCost(1, gear);
+		const second = masteryCost(2, gear);
+		const text = (item: ReturnType<typeof copy>) => {
+			const page = mount({ items: { [HAND]: item } });
+			const note = details(page).getByText(/mastery \d+\.$|cap\.|fully mastered\./).textContent!;
+			cleanup();
+			return note;
+		};
+		expect(text(copy(5, 5, first + 1000))).toContain('EXP to mastery 3.');
+		expect(text(copy(1))).toBe('at the cap. refine it to raise the cap.');
+		expect(text(copy(1, 1, first))).toContain('EXP banked for the next refine.');
+		expect(text(copy(100, 100, 1e12))).toBe('fully mastered.');
+
+		// The bank holds whole levels past the cap as well as the part level
+		const page = mount({ items: { [HAND]: copy(1, 1, first + second + 7) } });
+		expect(page.game.adventure.getOwnedGear()[0].masteryInto).toBeCloseTo(first + second + 7);
+	});
+
+	it('stays closed on a phone until an item is tapped, and closes again', async () => {
+		const page = mount({ items: { [HAND]: copy() } }, false);
+		expect(page.queryByRole('region', { name: 'item details' })).toBeNull();
+		const tile = page.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) });
+		await fireEvent.click(tile);
+		await fireEvent.click(details(page).getByRole('button', { name: 'close' }));
+		expect(page.queryByRole('region', { name: 'item details' })).toBeNull();
+		await fireEvent.click(tile);
+		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
+		await fireEvent.click(tile);
+		expect(page.queryByRole('region', { name: 'item details' })).toBeNull();
+
+		// From the keyboard: focus moves into the panel, and Escape gives it back
+		tile.focus();
+		await fireEvent.click(tile);
+		expect(document.activeElement).toBe(page.getByRole('region', { name: 'item details' }));
+		await fireEvent.keyDown(window, { key: 'Escape' });
+		expect(page.queryByRole('region', { name: 'item details' })).toBeNull();
+		expect(document.activeElement).toBe(tile);
+	});
+});
+
+it('sits left of the bestiary in the nav', () => {
+	globalThis.IntersectionObserver ??= class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	} as never;
+	const game = new GameBuilder().withLevel(5).build();
+	game.adventure.load({
+		...emptyAdventureState(),
+		items: { [HAND]: copy() },
+		defeats: { 'zone-1/enemy-1': 1 },
+		bestiary: { 'zone-1/enemy-1': { read: true } }
+	});
+	const { container } = render(PageHarness, { props: { game, page: Navbar } });
+	const labels = [...container.querySelectorAll('.track > button')].map((b) =>
+		b.getAttribute('aria-label')
+	);
+	expect(labels).toContain('arsenal');
+	expect(labels.indexOf('bestiary')).toBe(labels.indexOf('arsenal') + 1);
+});

@@ -146,11 +146,11 @@
 			<button
 				class="gear-link"
 				onclick={() => {
-					game.menu = 'gear';
+					game.menu = 'arsenal';
 					game = game;
 				}}
 			>
-				view gear bonuses
+				view arsenal
 			</button>
 		{/if}
 		<div class="info-row">

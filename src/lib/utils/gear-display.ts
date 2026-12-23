@@ -1,4 +1,5 @@
-import { loadGear, type GearSlot } from '#lib/config/gear.ts';
+import { loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
+import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { levelScale } from '#lib/adventure/gear.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
@@ -14,6 +15,16 @@ export const combatStats = [
 
 export function slotLabel(slot: GearSlot): string {
 	return slot.replace('-', ' ');
+}
+
+/** Which glyph an item or an empty slot shows (icons/ItemIcon.svelte). */
+export type ItemIconName = (typeof ARMOR_SLOTS)[number] | 'weapon' | 'offhand' | 'shield';
+
+export function itemIcon(item: GearItem): ItemIconName {
+	if (item.slot === 'main-hand' || item.slot === 'either-hand') return 'weapon';
+	// An off-hand item that follows up is a weapon, otherwise a shield (0023)
+	if (item.slot === 'off-hand') return item.followUpBase === undefined ? 'shield' : 'offhand';
+	return item.slot;
 }
 
 const fractionalStat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });

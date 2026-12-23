@@ -11,6 +11,7 @@
 #   gamey-boi propose.
 #   kind (hand items): fast / slow / switch / offhand / shield
 #   special: optional idea for its special ability, in words.
+#   short: optional name for the arsenal tile, about 11 characters at most.
 
 zone_1: # New York
   armor:

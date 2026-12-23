@@ -38,6 +38,7 @@ import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts
 import {
 	buildPlayerCombatant,
 	gearBonuses,
+	masteryCost,
 	masteryFromExp,
 	type EquippedGear,
 	type GearBonuses
@@ -130,7 +131,20 @@ export interface OwnedGear {
 	held: number;
 	/** Item mastery as it counts now: what the EXP is worth, capped by the refine */
 	mastery: number;
+	/** Mastery EXP past `mastery`: progress to the next level, or banked while at the cap */
+	masteryInto: number;
 	equippedSlot: EquipmentSlot | null;
+}
+
+/** One zone's row in the arsenal (0024 §3). */
+export interface ArsenalZone {
+	id: string;
+	number: number;
+	/** "???" until the zone opens */
+	name: string;
+	/** Each item that exists in the zone, in catalog order; null until it is found */
+	armor: (OwnedGear | null)[];
+	hands: (OwnedGear | null)[];
 }
 
 function gearKey(item: GearItem): string {
@@ -1768,13 +1782,19 @@ export class AdventureManager {
 		);
 		const { maxLevel } = this.gear;
 		const level = Math.min(maxLevel, Math.max(1, saved.level));
+		const earned = masteryFromExp(saved.itemExp, this.gear);
+		const mastery = Math.min(level, earned.level);
+		// Levels earned past the cap go back into the bank
+		let masteryInto = earned.into;
+		for (let at = mastery; at < earned.level; at++) masteryInto += masteryCost(at, this.gear);
 		return {
 			key,
 			item,
 			drops: saved.drops,
 			level,
 			held: Math.max(0, Math.min(saved.drops, maxLevel) - level),
-			mastery: Math.min(level, masteryFromExp(saved.itemExp, this.gear).level),
+			mastery,
+			masteryInto,
 			equippedSlot: equippedSlot ?? null
 		};
 	}
@@ -1783,6 +1803,23 @@ export class AdventureManager {
 		return this.gear.items.flatMap((item) => {
 			const owned = this.ownedGear(gearKey(item));
 			return owned ? [owned] : [];
+		});
+	}
+
+	/** Every item in the world by zone, unfound ones as null so nothing leaks (0024 §3). */
+	getArsenal(): ArsenalZone[] {
+		return this.world.zones.map((zone, index) => {
+			const cells = (kind: 'armor' | 'hand') =>
+				Object.keys(zone.enemies).map(
+					(enemyId) => this.ownedGear(`${zone.id}/${enemyId}/${kind}`) ?? null
+				);
+			return {
+				id: zone.id,
+				number: index + 1,
+				name: this.isZoneOpen(zone.id) ? zone.name : UNMET_ENEMY_NAME,
+				armor: cells('armor'),
+				hands: cells('hand')
+			};
 		});
 	}
 

@@ -194,11 +194,16 @@ block nothing.
   while equipped. `src/lib/adventure/loot.ts` rolls the loot,
   `src/lib/adventure/gear.ts` holds the curves, `gear.yaml` the numbers. No
   save format change.
-- **The gear page is still the old one**, with +N, mastery and a refine button
-  added. The paper doll and grid are not built.
-- Next: slice 2, the arsenal page ([mockup](mockups/arsenal/), rulings in 0024
-  §3), then jewelry, the balance pass and the retreat rules, in 0024's
-  Rollout. The operator's other inputs go in `design/inbox/`.
+- Done: slice 2, the arsenal page, which replaces the gear page
+  (`src/lib/views/arsenal.svelte`, with `PaperDoll`, `ItemTile` and
+  `ItemDetails` in `src/lib/components/`). It sits left of the bestiary in the
+  nav. It shows only what exists: seven weapon and armor slots, 10 items per
+  zone. 0024's Rollout lists how it differs from the mockup.
+- **Not built**: jewelry, charms, training slots, the slot bonus, zone 2's
+  items, and everything a retreat does to gear.
+- Next: slice 3, jewelry and charms. It needs the operator's jewelry drop chances
+  and charm slot count (`design/inbox/0024-arsenal.yaml`). Slice 4, the balance
+  pass, needs neither.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft

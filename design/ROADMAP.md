@@ -1,9 +1,9 @@
 # Roadmap
 
-**Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slice 1 (drops,
-refining and item mastery for the 10 zone 1 items) is built on a branch. Next is
-slice 2, the arsenal page from the approved [mockup](mockups/arsenal/). The slices are
-in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
+**Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slices 1 and 2
+(drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) are
+built on a branch. Next is slice 3, jewelry and charms, which needs the operator's drop
+chances and charm slot count. The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -41,7 +41,7 @@ opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slice 1 (drops, refine, mastery) is built, unreleased. Next: the arsenal page, then jewelry and the balance pass. Item names from the [inbox](inbox/README.md) can come at any time.
+- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are built, unreleased. Next: jewelry and the balance pass. Item names from the [inbox](inbox/README.md) can come at any time.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
@@ -73,7 +73,7 @@ are a first pass. Still open:
 
 - [ ] **Adventure unlock page.** The pre-unlock layout still looks wrong. Review it separately from the playable area cards.
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
-- [ ] **Arsenal (gear page).** Treat the current inventory, loadout and bonus breakdown as provisional until the page redesign under [0024](decisions/0024-arsenal-and-item-mastery.md) §3 is agreed. Keep live combat in the header while changing gear.
+- [x] **Arsenal (gear page).** Redesigned under [0024](decisions/0024-arsenal-and-item-mastery.md) §3, unreleased. Live combat stays in the header while changing gear.
 - [ ] **Retreat page.** Revisit the layout of both the mystery tab and the revealed checklist. This visual issue is independent of enabling Retreat.
 
 Check these screens at 375px and desktop widths in light and dark themes
