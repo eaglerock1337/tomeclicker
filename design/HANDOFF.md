@@ -174,6 +174,16 @@ together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
    height and scrolls, current fight only (`claude/0023-log`).
 9. Stack 116 is merged. UI PR #123 is merged and shipped in v0.41.0 and v0.41.1.
 
+**Repo audit fixes (2026-12-22, before 0024).** Two stacked PRs, awaiting the
+operator's merge: `claude/clean-house` (dead code out, no release) and
+`claude/idle-save-fixes` (a hidden tab pays full Research, a clock moving back
+no longer freezes idle actions, a large stat reward pays every level, and
+leaving the tab saves). Reopening the game pays nothing for the time away until
+offline progress is designed. Left open: nginx has no gzip or cache rules,
+unknown story triggers only warn, hard reset repeats the constructor and keeps
+past runs, pinch zoom is off, export doesn't check its clipboard copy. The
+release commit already runs the full checks through the pre-commit hook.
+
 **Gear is not the NGU system yet** (operator, 2026-12-21). 0.40.0 shipped only
 0017's first slice: first-kill pickups, a loadout and combat bonuses. Item
 levels, ordinary drops, chests and an NGU-style inventory are not built, and

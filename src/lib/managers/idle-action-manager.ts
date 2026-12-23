@@ -8,6 +8,10 @@ import {
 	MEDITATION_DISASSOCIATE_COST
 } from '../constants/game';
 import { researchRewardBeforeCrit, statExpBeforeCrit } from '../utils/calculations';
+import { loadAdventure } from '#lib/config/config-loader.ts';
+
+/** The longest gap one tick plays through, shared with adventure (adventure.yaml) */
+const MAX_TICK_MS = loadAdventure().time.maxTickSeconds * 1000;
 
 export type TrainableStat = keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>;
 
@@ -140,6 +144,8 @@ export interface IdleActionDependencies {
 export class IdleActionManager {
 	private studyingActions: { [key: string]: IdleAction };
 	private meditationActions: { [key: string]: IdleAction };
+	/** When a save was loaded, until the next tick; 0 otherwise */
+	private restoredAt = 0;
 
 	private rollCrit(): number {
 		return this.deps.rollCrit ? this.deps.rollCrit() : Math.random();
@@ -309,10 +315,12 @@ export class IdleActionManager {
 		freshActions: { [key: string]: IdleAction },
 		savedActions: { [key: string]: SavedAction }
 	): { [key: string]: IdleAction } {
+		this.restoredAt = Date.now();
 		for (const actionId in freshActions) {
 			const savedAction = savedActions[actionId];
 			if (savedAction) {
-				freshActions[actionId].progress = savedAction.progress;
+				// Older builds could save negative progress after the clock moved back
+				freshActions[actionId].progress = Math.max(0, savedAction.progress);
 				freshActions[actionId].isActive = savedAction.isActive;
 				freshActions[actionId].lastUpdate = savedAction.lastUpdate;
 				if (savedAction.completed !== undefined) {
@@ -444,8 +452,22 @@ export class IdleActionManager {
 	}
 
 	/**
-	 * Updates progress for all active idle actions
-	 * Returns completion results for any actions that finished
+	 * Adds the time since the action's last update. Never negative (the clock can
+	 * move back), at most MAX_TICK_MS, and nothing from before a load: there is no
+	 * offline progress yet (0006 §9a, 0013).
+	 */
+	private addElapsed(action: IdleAction, now: number): void {
+		const since = Math.max(action.lastUpdate, this.restoredAt);
+		const elapsed = Math.min(Math.max(now - since, 0), MAX_TICK_MS);
+		action.progress += elapsed / action.duration;
+		action.lastUpdate = now;
+	}
+
+	/**
+	 * Updates progress for all active idle actions. Pays at most one studying
+	 * cycle per call and keeps the time left over, so the caller repeats it until
+	 * nothing completes.
+	 * @returns completion results for any actions that finished
 	 */
 	updateIdleActions(): ActionCompletionResult[] {
 		const now = Date.now();
@@ -462,13 +484,18 @@ export class IdleActionManager {
 					continue;
 				}
 
-				const elapsed = now - action.lastUpdate;
-				action.progress += elapsed / action.duration;
-				action.lastUpdate = now;
+				this.addElapsed(action, now);
 
 				if (action.progress >= 1.0) {
+					// Time past the end of the cycle goes to whatever runs next: the
+					// restarted action, or Research after a handover
+					const leftoverMs = (action.progress - 1) * action.duration;
 					const result = this.completeStudyingAction(action.id);
 					if (result) results.push(result);
+					const next = action.isActive ? action : this.studyingActions['study-research'];
+					next.lastUpdate = now - leftoverMs;
+					// One cycle per call: Game applies its costs before the next starts
+					break;
 				}
 			}
 		}
@@ -476,9 +503,7 @@ export class IdleActionManager {
 		// Update meditation actions
 		for (const action of Object.values(this.meditationActions)) {
 			if (action.isActive) {
-				const elapsed = now - action.lastUpdate;
-				action.progress += elapsed / action.duration;
-				action.lastUpdate = now;
+				this.addElapsed(action, now);
 
 				if (action.progress >= 1.0) {
 					const result = this.completeMeditationAction(action.id);
@@ -487,6 +512,8 @@ export class IdleActionManager {
 			}
 		}
 
+		// Only the first tick after a load skips the time away
+		this.restoredAt = 0;
 		return results;
 	}
 

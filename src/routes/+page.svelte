@@ -196,12 +196,22 @@
 		// Load saved data
 		setTimeout(() => tabLock?.start(), 100);
 
-		// Set up autosave every 15 seconds
-		const autosaveInterval = setInterval(() => {
+		const autosave = () => {
 			if (game && tabLock?.canWrite) {
 				game.autoSave();
 			}
-		}, 15000);
+		};
+
+		// Set up autosave every 15 seconds
+		const autosaveInterval = setInterval(autosave, 15000);
+
+		// Closing or leaving the tab saves too, so the seconds since the last save
+		// aren't lost. pagehide covers a close that doesn't report the tab as hidden.
+		const onVisibility = () => {
+			if (document.visibilityState === 'hidden') autosave();
+		};
+		document.addEventListener('visibilitychange', onVisibility);
+		window.addEventListener('pagehide', autosave);
 
 		// Set up idle action updates every 100ms
 		const idleUpdateInterval = setInterval(() => {
@@ -219,6 +229,8 @@
 		return () => {
 			window.removeEventListener('resize', updateZoom);
 			clearInterval(autosaveInterval);
+			document.removeEventListener('visibilitychange', onVisibility);
+			window.removeEventListener('pagehide', autosave);
 			clearInterval(idleUpdateInterval);
 		};
 	});
