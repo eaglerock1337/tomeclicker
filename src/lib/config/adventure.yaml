@@ -121,7 +121,8 @@ time:
   # 0022: speed currently equals Agility. New runs snapshot the interpolated duration.
   secondsPerRound: 5
   roundRamp: { startSpeed: 5, endSpeed: 25, endSeconds: 2.5 }
-  # Longest gap between two game ticks that a run plays through. v1 has no
+  # Longest gap between two game ticks that a run, a Research cycle or a study
+  # session plays through (idle-action-manager.ts reads it too). v1 has no
   # offline (0006 §9a), so a longer gap (the machine slept, the game was
   # closed) counts as this much. Above a minute because browsers can slow a
   # hidden tab's timers to one a minute, and a hidden tab is still idle play.

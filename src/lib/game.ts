@@ -22,6 +22,7 @@ import {
 } from './utils/calculations';
 import {
 	IdleActionManager,
+	type ActionCompletionResult,
 	type IdleAction,
 	type SavedAction,
 	type TrainableStat,
@@ -1145,8 +1146,26 @@ export class Game {
 	updateIdleActions(): void {
 		this.accumulatePlayTime();
 		this.updateAdventure();
-		const results = this.idleActionManager.updateIdleActions();
 
+		let anyStatLeveledUp = false;
+		// A slow tick (hidden tab) can hold several cycles. Each is applied before
+		// the next, so a restart is only paid for with EXP the player still has.
+		let results;
+		while ((results = this.idleActionManager.updateIdleActions()).length > 0) {
+			if (this.applyIdleResults(results)) anyStatLeveledUp = true;
+		}
+
+		// Recalculate click multiplier if any stats leveled up (stats affect click power)
+		if (anyStatLeveledUp) {
+			this.recalculateClickMultiplier();
+
+			// Check for story entries that may have unlocked (e.g., first stat level)
+			this.storyManager.checkForNewUnlocks();
+		}
+	}
+
+	/** Applies finished idle cycles. @returns whether a stat levelled up */
+	private applyIdleResults(results: ActionCompletionResult[]): boolean {
 		let anyStatLeveledUp = false;
 
 		// Apply completion results
@@ -1183,13 +1202,7 @@ export class Game {
 			}
 		}
 
-		// Recalculate click multiplier if any stats leveled up (stats affect click power)
-		if (anyStatLeveledUp) {
-			this.recalculateClickMultiplier();
-
-			// Check for story entries that may have unlocked (e.g., first stat level)
-			this.storyManager.checkForNewUnlocks();
-		}
+		return anyStatLeveledUp;
 	}
 
 	/**

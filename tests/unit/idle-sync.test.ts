@@ -3,6 +3,10 @@ import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory';
 import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 import { IdleActionManager } from '#lib/managers/idle-action-manager.ts';
+import { calculateStatExpRequired } from '#lib/utils/calculations.ts';
+
+/** Stat EXP one short of the adventure goal's level: the next session crosses it */
+const ONE_SHORT = calculateStatExpRequired(ADVENTURE_STAT_REQUIREMENT - 1) - 1;
 
 /** Advances the clock past the action's duration and ticks the game once */
 function completeCycle(game: Game, actionId: string): void {
@@ -146,7 +150,7 @@ describe('Stat training hands over to Research', () => {
 	it('keeps training at the adventure goal and flags it, with adventure locked', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
-			strengthExp: 1e6 // levels up on the next completion
+			strengthExp: ONE_SHORT
 		});
 		game.startIdleAction('studying', 'study-athletics');
 
@@ -162,7 +166,7 @@ describe('Stat training hands over to Research', () => {
 	it('keeps training past the goal when adventure is unlocked', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
-			strengthExp: 1e6
+			strengthExp: ONE_SHORT
 		});
 		game.adventureModeUnlocked = true;
 		game.startIdleAction('studying', 'study-athletics');
@@ -177,7 +181,7 @@ describe('Stat training hands over to Research', () => {
 	it('flags the goal only on the crossing', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
-			strengthExp: 1e6
+			strengthExp: ONE_SHORT
 		});
 		game.startIdleAction('studying', 'study-athletics');
 		completeCycle(game, 'study-athletics');
@@ -196,7 +200,7 @@ describe('Stat training hands over to Research', () => {
 	it('reports the stop, not the goal, when the crossing cycle cannot restart', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
-			strengthExp: 1e6
+			strengthExp: ONE_SHORT
 		});
 		game.startIdleAction('studying', 'study-athletics');
 		game.exp = 0; // can't pay for the next session
@@ -212,7 +216,7 @@ describe('Stat training hands over to Research', () => {
 	it('does not let a goal notice overwrite an unacknowledged stop', () => {
 		const game = trainingGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
-			strengthExp: 1e6
+			strengthExp: ONE_SHORT
 		});
 		game.startIdleAction('studying', 'study-athletics');
 		game.trainingPause = { stat: 'agility', reason: 'cap' };

@@ -1,3 +1,4 @@
+import { calculateStatExpRequired } from '#lib/utils/calculations.ts';
 import { describe, it, expect } from 'vitest';
 import { StatsManager } from '../../src/lib/managers/stats-manager';
 import type { Stats } from '../../src/lib/game';
@@ -384,6 +385,27 @@ describe('StatsManager', () => {
 			expect(stats.agility).toBe(100);
 			expect(stats.willpower).toBe(5);
 			expect(stats.endurance).toBe(50);
+		});
+	});
+
+	describe('addStatExp', () => {
+		it('pays every level a large payment covers and banks the rest', () => {
+			const manager = new StatsManagerBuilder().withStrength(5).build();
+			const two = manager.getStatExpRequired('strength') + calculateStatExpRequired(6);
+
+			const result = manager.addStatExp('strength', two + 7);
+
+			expect(result).toMatchObject({ leveledUp: true, newLevel: 7, newStatExp: 7 });
+			expect(manager.sessionLevels).toBe(2);
+		});
+
+		it('stops at the cap', () => {
+			const manager = new StatsManager(undefined, { getCharacterLevel: () => 3 });
+			manager.setStat('strength', 14);
+
+			manager.addStatExp('strength', 1e9);
+
+			expect(manager.getStatLevel('strength')).toBe(manager.getMaxStatLevel('strength'));
 		});
 	});
 

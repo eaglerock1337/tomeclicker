@@ -195,24 +195,17 @@ export class StatsManager {
 		}
 
 		// Add EXP
-		const newExp = currentExp + expAmount;
-		(this.stats[expKey] as number) = newExp;
+		(this.stats[expKey] as number) = currentExp + expAmount;
 
-		// Check for level up
-		const requiredExp = this.getStatExpRequired(stat);
-		let leveledUp = false;
+		// A large payment can cover several levels
 		let newLevel = currentLevel;
-
-		if (newExp >= requiredExp && currentLevel < maxLevel) {
-			// Level up!
-			newLevel = currentLevel + 1;
-			this.stats[stat] = newLevel;
-
-			// Subtract the required EXP for the level
-			(this.stats[expKey] as number) = newExp - requiredExp;
+		while (newLevel < maxLevel && this.getStatExp(stat) >= calculateStatExpRequired(newLevel)) {
+			(this.stats[expKey] as number) -= calculateStatExpRequired(newLevel);
+			newLevel++;
 			this.sessionLevels++;
-			leveledUp = true;
 		}
+		this.stats[stat] = newLevel;
+		const leveledUp = newLevel > currentLevel;
 
 		return {
 			success: true,
