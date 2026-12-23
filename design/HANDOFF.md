@@ -185,9 +185,9 @@ past runs, pinch zoom is off, export doesn't check its clipboard copy. The
 release commit already runs the full checks through the pre-commit hook.
 
 **Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
-Work is on `claude/vigilant-cori-cj14w6`, no PR yet. The doc is ready to accept;
-only the operator moves it to Accepted. Item names come later (operator,
-2026-12-22) and block nothing.
+Work is on `claude/vigilant-cori-cj14w6`, no PR yet. The operator
+accepted the doc on 2026-12-23. Item names come later (operator, 2026-12-22) and
+block nothing.
 
 - Done: slice 1, the mechanics. Zone 1's 10 regular items drop (3% per kill,
   one chest item per won run), refine by a click to +100, and gain mastery EXP
