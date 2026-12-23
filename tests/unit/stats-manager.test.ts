@@ -191,82 +191,6 @@ describe('StatsManager', () => {
 		});
 	});
 
-	describe('Increase Stat', () => {
-		it('should increase stat by 1 (default amount)', () => {
-			const manager = new StatsManagerBuilder().withStrength(5).build();
-
-			const result = manager.increaseStat('strength');
-
-			expect(result.success).toBe(true);
-			expect(result.newLevel).toBe(6);
-			expect(manager.getStatLevel('strength')).toBe(6);
-		});
-
-		it('should increase stat by custom amount', () => {
-			const manager = new StatsManagerBuilder().withAgility(10).build();
-
-			const result = manager.increaseStat('agility', 5);
-
-			expect(result.success).toBe(true);
-			expect(result.newLevel).toBe(15);
-			expect(manager.getStatLevel('agility')).toBe(15);
-		});
-
-		it('should return correct exp cost after increase', () => {
-			const manager = new StatsManagerBuilder().withWillpower(5).build();
-
-			const result = manager.increaseStat('willpower', 1);
-
-			expect(result.success).toBe(true);
-			expect(result.expCost).toBe(manager.getStatLevelCost('willpower'));
-		});
-
-		it('should reject negative amount increases', () => {
-			const manager = new StatsManagerBuilder().withEndurance(10).build();
-
-			const result = manager.increaseStat('endurance', -5);
-
-			expect(result.success).toBe(false);
-			expect(result.error).toContain('negative');
-			expect(manager.getStatLevel('endurance')).toBe(10); // Unchanged
-		});
-
-		it('should handle increasing from level 0 (locked)', () => {
-			const manager = new StatsManager();
-
-			const result = manager.increaseStat('strength', 1);
-
-			expect(result.success).toBe(true);
-			expect(result.newLevel).toBe(1);
-		});
-
-		it('should allow large increases', () => {
-			const manager = new StatsManagerBuilder().withStrength(5).build();
-
-			const result = manager.increaseStat('strength', 100);
-
-			expect(result.success).toBe(true);
-			expect(result.newLevel).toBe(105);
-			expect(manager.getStatLevel('strength')).toBe(105);
-		});
-
-		it('should not affect other stats when increasing one stat', () => {
-			const manager = new StatsManagerBuilder()
-				.withStrength(10)
-				.withAgility(15)
-				.withWillpower(20)
-				.withEndurance(25)
-				.build();
-
-			manager.increaseStat('strength', 5);
-
-			expect(manager.getStatLevel('strength')).toBe(15);
-			expect(manager.getStatLevel('agility')).toBe(15); // Unchanged
-			expect(manager.getStatLevel('willpower')).toBe(20); // Unchanged
-			expect(manager.getStatLevel('endurance')).toBe(25); // Unchanged
-		});
-	});
-
 	describe('Set Stat', () => {
 		it('should set stat to exact value', () => {
 			const manager = new StatsManager();
@@ -407,7 +331,7 @@ describe('StatsManager', () => {
 			manager = new StatsManager(saved);
 
 			// Modify
-			manager.increaseStat('strength', 5);
+			manager.setStat('strength', 15);
 
 			// Save/load cycle 2
 			saved = manager.getStats();
@@ -460,26 +384,6 @@ describe('StatsManager', () => {
 			expect(stats.agility).toBe(100);
 			expect(stats.willpower).toBe(5);
 			expect(stats.endurance).toBe(50);
-		});
-
-		it('should handle rapid successive increases', () => {
-			const manager = new StatsManager();
-
-			for (let i = 0; i < 10; i++) {
-				manager.increaseStat('strength', 1);
-			}
-
-			expect(manager.getStatLevel('strength')).toBe(10);
-		});
-
-		it('should handle zero amount increase', () => {
-			const manager = new StatsManagerBuilder().withStrength(10).build();
-
-			const result = manager.increaseStat('strength', 0);
-
-			expect(result.success).toBe(true);
-			expect(result.newLevel).toBe(10); // Unchanged
-			expect(manager.getStatLevel('strength')).toBe(10);
 		});
 	});
 

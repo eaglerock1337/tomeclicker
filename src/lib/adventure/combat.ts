@@ -87,7 +87,6 @@ export interface PhysicalStats {
  * full-idle choice.
  */
 export type Stance = 'forward' | 'center' | 'rear';
-export const DEFAULT_STANCE: Stance = 'center';
 
 export type Side = 'player' | 'enemy';
 

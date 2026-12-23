@@ -7,16 +7,6 @@ import {
 import type { Stats } from '../game';
 
 /**
- * Result of attempting to increase a stat
- */
-export interface StatIncreaseResult {
-	success: boolean;
-	newLevel: number;
-	expCost: number;
-	error?: string;
-}
-
-/**
  * Result of attempting to add stat EXP and potentially level up
  */
 export interface StatExpGainResult {
@@ -94,32 +84,6 @@ export class StatsManager {
 	 */
 	getStatLevelCost(stat: keyof Stats): number {
 		return calculateStatLevelCost(this.stats[stat]);
-	}
-
-	/**
-	 * Increase a stat by the specified amount
-	 * @param stat - The stat to increase
-	 * @param amount - How much to increase the stat (default: 1)
-	 * @returns Result containing success status, new level, and exp cost
-	 */
-	increaseStat(stat: keyof Stats, amount: number = 1): StatIncreaseResult {
-		if (amount < 0) {
-			return {
-				success: false,
-				newLevel: this.stats[stat],
-				expCost: 0,
-				error: 'cannot increase stat by negative amount'
-			};
-		}
-
-		this.stats[stat] += amount;
-		const newLevel = this.stats[stat];
-
-		return {
-			success: true,
-			newLevel,
-			expCost: this.getStatLevelCost(stat)
-		};
 	}
 
 	/**
@@ -312,13 +276,5 @@ export class StatsManager {
 		};
 
 		return names[stat] || stat;
-	}
-
-	/**
-	 * Update dependencies (used when character level changes)
-	 * @param deps - New dependencies
-	 */
-	updateDependencies(deps: StatsManagerDependencies): void {
-		this.deps = deps;
 	}
 }

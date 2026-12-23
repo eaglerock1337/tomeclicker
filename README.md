@@ -16,7 +16,7 @@ TomeClicker is an incremental game with RPG progression mechanics where players 
 - **Upgrade system** - Purchase upgrades with diminishing returns for strategic progression
 - **Level system** - Exponential level scaling with powerful bonuses
 - **Idle progression** - Step away and let the game play for you
-- **Save system** - Automatic saves to localStorage and cookies with savefile export/import
+- **Save system** - Automatic saves to localStorage with savefile export/import
 - **Theme support** - Multiple Bob Ross-inspired color themes with light/dark mode variants
 - **Mobile-optimized** - Touch-friendly interface with responsive design
 - **Desktop-optimized** - Desktop-friendly interface for more interactive gameplay

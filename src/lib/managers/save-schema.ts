@@ -24,13 +24,13 @@ export function liveKey(major: number): string {
 	return major <= 1 ? 'tomeclicker_save' : `tomeclicker_save_v${major}`;
 }
 
-/** The key this build reads and writes */
+/** The 1.x key: read once and migrated, never written */
 export const LEGACY_SAVE_KEY = liveKey(1);
 
 /**
  * One slot per old major: the raw save as it was before it was first converted.
  * Write-once, so nothing later (an old build's blank autosave, an import)
- * can replace the original. A hard reset keeps it.
+ * can replace the original. A hard reset removes it.
  */
 export function premigrationKey(major: number): string {
 	return `tomeclicker_save_premigration_v${major}`;

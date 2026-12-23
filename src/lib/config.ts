@@ -1,4 +1,4 @@
-import { THEMES, type ThemeName, isValidTheme } from './constants/themes';
+import { type ThemeName, isValidTheme } from './constants/themes';
 import { type NumberNotation, isNumberNotation } from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
@@ -158,37 +158,6 @@ export class Config {
 	 */
 	setDisplayMode(mode: DisplayMode): void {
 		this.displayMode = mode;
-	}
-
-	/**
-	 * Gets all available theme names
-	 */
-	getAvailableThemes(): ThemeName[] {
-		return Object.keys(THEMES) as ThemeName[];
-	}
-
-	/**
-	 * Legacy method for backward compatibility
-	 * @deprecated Use displayMode property instead
-	 */
-	get darkmode(): boolean {
-		return this.getEffectiveShade() === 'dark';
-	}
-
-	/**
-	 * Legacy method for backward compatibility
-	 * @deprecated Use setDisplayMode() instead
-	 */
-	set darkmode(value: boolean) {
-		this.displayMode = value ? 'dark' : 'light';
-	}
-
-	/**
-	 * Legacy method for backward compatibility
-	 * @deprecated Use setDisplayMode() instead
-	 */
-	toggleDarkMode(): void {
-		this.displayMode = this.getEffectiveShade() === 'dark' ? 'light' : 'dark';
 	}
 
 	/**

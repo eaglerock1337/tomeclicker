@@ -509,7 +509,7 @@ describe('SaveManager', () => {
 			expect(storage.getItem('test')).toBeNull();
 		});
 
-		// LocalStorageBackend and CookieStorageBackend tests would require DOM environment
+		// LocalStorageBackend tests would require DOM environment
 		// Skipping in unit tests, will be tested in integration tests
 	});
 });

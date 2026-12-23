@@ -129,12 +129,6 @@ export const BASE_CRIT_DAMAGE = balance.crit.baseDamage;
 // ============================================================================
 
 /**
- * Game loop tick rate in milliseconds
- * Controls how frequently the game updates (1000ms = 1 second)
- */
-export const GAME_TICK_RATE = 1000;
-
-/**
  * The most one tick adds to play time, in ms. The page ticks every 100 ms, so
  * a tick this late means the timer was throttled (backgrounded tab) or the
  * machine slept, and that gap isn't active play. Not a balance number.

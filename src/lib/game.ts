@@ -62,7 +62,6 @@ export type { Upgrade } from './managers/upgrade-manager';
 import type { MenuView } from './types';
 import { mathRandomRng, type Rng } from './utils/rng';
 import {
-	GAME_TICK_RATE,
 	HOLD_CLICK_INTERVAL_MS,
 	PLAY_TIME_TICK_CAP_MS,
 	BASE_CRIT_DAMAGE,
@@ -143,13 +142,11 @@ export interface RunningActionSummary {
 
 export class Game {
 	public name: string;
-	public tickrate: number;
 	public exp: number;
 	public lifetimeExp: number;
 	/** EXP earned this journey; a retreat resets it (0012 §28) */
 	public journeyExp: number;
 	public level: number;
-	public tick: number;
 	public menu: string;
 	public clickMultiplier: number;
 	public critChance: number; // Character EXP crit chance (clicking)
@@ -234,21 +231,16 @@ export class Game {
 	/** Actual payout of the last completed Research cycle in this game session. */
 	private lastResearchPayout?: number;
 
-	// Story modal queue (entries waiting to be shown)
-	private pendingStoryModals: StoryEntry[] = [];
-
 	/**
 	 * Creates a new game instance with default values
 	 * @param name - Player name, defaults to 'A Stranger' if not provided
 	 */
 	constructor(name?: string) {
 		this.name = name || 'A Stranger';
-		this.tickrate = GAME_TICK_RATE;
 		this.exp = 0.0;
 		this.lifetimeExp = 0.0;
 		this.journeyExp = 0.0;
 		this.level = 1;
-		this.tick = 0;
 		this.menu = 'practice';
 		this.clickMultiplier = 1.0;
 		this.critChance = 0.0; // Start with 0% character crit chance
@@ -550,18 +542,6 @@ export class Game {
 	}
 
 	/**
-	 * Sets the player's name and checks for name-related story triggers
-	 * @param name - New name for the player
-	 */
-	setName(name: string): void {
-		if (name && name !== 'A Stranger' && name !== this.name) {
-			this.name = name;
-			// Check for story entries that unlock when name is set
-			this.storyManager.checkForNewUnlocks();
-		}
-	}
-
-	/**
 	 * Changes the player's name (used by UI)
 	 * Marks nameChanged as true on first use and triggers story event
 	 * @param name - New name for the player
@@ -609,23 +589,6 @@ export class Game {
 	 */
 	acknowledgeStoryEntry(entryId: string): AcknowledgeResult {
 		return this.storyManager.acknowledge(entryId);
-	}
-
-	/**
-	 * Gets all story entries for a specific chapter
-	 * @param chapter - Chapter number
-	 * @returns Array of story entries in chapter
-	 */
-	getStoryChapterEntries(chapter: number): StoryEntry[] {
-		return this.storyManager.getChapterEntries(chapter);
-	}
-
-	/**
-	 * Gets all unlocked chapters
-	 * @returns Array of chapter numbers that have at least one unlocked entry
-	 */
-	getUnlockedStoryChapters(): number[] {
-		return this.storyManager.getUnlockedChapters();
 	}
 
 	/**
@@ -1041,15 +1004,6 @@ export class Game {
 	}
 
 	/**
-	 * Gets the character EXP cost to start a training action
-	 * @param actionId - ID of the training action
-	 * @returns Character EXP cost
-	 */
-	getTrainingCost(actionId: string): number {
-		return this.idleActionManager.getStudyingCost(actionId);
-	}
-
-	/**
 	 * Whether a study action cannot be started right now: the character EXP
 	 * cost is unaffordable or the trained stat is at its cap. Research is free.
 	 * @param actionId - ID of the study action
@@ -1226,11 +1180,6 @@ export class Game {
 				this.trainingPause.reason !== 'goal';
 			if (result.trainingPause && !goalOverStop) {
 				this.trainingPause = result.trainingPause;
-			}
-
-			// Apply unlocks
-			if (result.unlocks?.adventureMode) {
-				this.adventureModeUnlocked = true;
 			}
 		}
 
@@ -1959,28 +1908,6 @@ export class Game {
 	}
 
 	/**
-	 * Saves current game state to browser cookies
-	 * @deprecated Cookies have a 4KB limit and save data now exceeds this.
-	 * Use saveToLocalStorage() instead. This method is kept for backward compatibility.
-	 * Cookie expires in 365 days
-	 */
-	saveToCookies(): void {
-		// Deprecated: SaveManager handles all storage operations
-		console.warn('saveToCookies() is deprecated. Use saveToLocalStorage() instead.');
-	}
-
-	/**
-	 * Attempts to load game state from browser cookies
-	 * @returns True if load succeeded, false otherwise
-	 * @deprecated Use loadFromLocalStorage() instead
-	 */
-	loadFromCookies(): boolean {
-		// Deprecated: SaveManager handles all storage operations
-		console.warn('loadFromCookies() is deprecated. Use loadFromLocalStorage() instead.');
-		return false;
-	}
-
-	/**
 	 * Saves current game state to browser localStorage
 	 */
 	saveToLocalStorage(): void {
@@ -2077,7 +2004,6 @@ export class Game {
 		this.lifetimeExp = 0.0;
 		this.journeyExp = 0.0;
 		this.level = 1;
-		this.tick = 0;
 		this.menu = 'practice';
 		this.clickMultiplier = 1.0;
 		this.critChance = 0.0;
