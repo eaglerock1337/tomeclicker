@@ -1,3 +1,9 @@
+## [0.41.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.1...v0.41.2) (2026-12-23)
+
+### Bug Fixes
+
+- pay idle time in full and save when the player leaves ([e52257d](https://github.com/eaglerock1337/tomeclicker/commit/e52257dc707c43d2b96360f667076b82a81615ad))
+
 ## [0.41.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.0...v0.41.1) (2026-12-21)
 
 ### Bug Fixes
