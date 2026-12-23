@@ -1,5 +1,16 @@
 {
 	"agent": "staffy-boi",
+	"extraKnownMarketplaces": {
+		"ponytail": {
+			"source": {
+				"source": "github",
+				"repo": "DietrichGebert/ponytail"
+			}
+		}
+	},
+	"enabledPlugins": {
+		"ponytail@ponytail": true
+	},
 	"permissions": {
 		"allow": [
 			"Bash(git diff*)",
