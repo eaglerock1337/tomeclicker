@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Draft, ready for the operator to accept. Slice 1 (drops, refining, item mastery) is built on a branch, not released; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slice 1 (drops, refining, item mastery) is built on a branch, not released; see Rollout
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML
