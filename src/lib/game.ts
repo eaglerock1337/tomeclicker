@@ -480,6 +480,12 @@ export class Game {
 		return reward;
 	}
 
+	refineGear(item: string): boolean {
+		const refined = this.adventureManager.refineGear(item);
+		if (refined) this.saveToLocalStorage();
+		return refined;
+	}
+
 	equipGear(item: string, slot?: EquipmentSlot): boolean {
 		const equipped = this.adventureManager.equipGear(item, slot);
 		if (equipped) this.saveToLocalStorage();

@@ -45,7 +45,7 @@ loadouts:
 # The two roles under test: survival at zone boundaries, speed on farmable areas
 roles: { survival: heavy+shield, speed: light+offhand }
 
-# Where each loadout is measured. gearLevel is every worn piece's level; armor
+# Where each loadout is measured. gearLevel is every worn piece's refine and mastery; armor
 # lists the armor pieces worn whatever the hands hold (no set bonus: four of
 # five). `farm` levels give time per clear; `sweep` finds the first stat level
 # reaching 50% and 90% clears (clear rate must be 100% for a farm cell to count).
@@ -69,7 +69,7 @@ areas:
     }
   - {
       id: zone-2/area-1,
-      gearLevel: 5,
+      gearLevel: 20,
       armor: [enemy-1/armor, enemy-2/armor, enemy-3/armor, enemy-4/armor],
       farm: [],
       sweep: { from: 20, to: 32, step: 0.25 }

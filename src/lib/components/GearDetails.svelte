@@ -1,23 +1,28 @@
 <script lang="ts">
+	import { specialShare } from '#lib/adventure/gear.ts';
 	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
-	import { itemEffects, slotLabel } from '#lib/utils/gear-display.ts';
+	import { gearRules, itemEffects, refineScale, slotLabel } from '#lib/utils/gear-display.ts';
 
 	let { owned }: { owned: OwnedGear } = $props();
-	const special = (level: number) =>
+	const share = $derived(specialShare(owned.level, owned.mastery, gearRules));
+	const special = $derived(
 		[
-			itemEffects(owned.item.special.flat ?? {}, level),
-			itemEffects(owned.item.special.percent ?? {}, level, true)
+			itemEffects(owned.item.special.flat ?? {}, share),
+			itemEffects(owned.item.special.percent ?? {}, share, true)
 		]
 			.filter(Boolean)
-			.join(' · ');
+			.join(' · ')
+	);
 </script>
 
-<p>{slotLabel(owned.item.slot)} · level {owned.level}</p>
+<p>{slotLabel(owned.item.slot)} · +{owned.level}</p>
 <dl>
 	<dt>base</dt>
-	<dd>{itemEffects(owned.item.base, owned.level)}</dd>
+	<dd>{itemEffects(owned.item.base, refineScale(owned.level))}</dd>
 	<dt>magic</dt>
-	<dd>{special(owned.level)}</dd>
+	<dd>{special}</dd>
+	<dt>mastery</dt>
+	<dd>{owned.mastery} of {owned.level}</dd>
 </dl>
 
 <style>

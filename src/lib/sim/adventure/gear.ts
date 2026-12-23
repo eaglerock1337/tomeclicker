@@ -126,7 +126,7 @@ function compareArea(
 		stats,
 		builds: rows.map(({ id, loadout, player, totals }) => ({
 			id,
-			loadout: loadout.map(({ item, level }) => ({ id: item.id, level })),
+			loadout: loadout.map(({ item, level, mastery }) => ({ id: item.id, level, mastery })),
 			player,
 			clears: totals.clears,
 			clearRate: totals.clears / runs,
@@ -206,7 +206,7 @@ export function gearSizing(
 			{ strength: cap, agility: cap, willpower: cap, endurance: cap },
 			[
 				baseline,
-				{ id: 'fresh', loadout: options.partialLoadout.map((entry) => ({ ...entry, level: 1 })) },
+				{ id: 'fresh', loadout: options.partialLoadout.map(({ item }) => ({ item, level: 1 })) },
 				{ id: 'partly levelled', loadout: options.partialLoadout }
 			],
 			gear,

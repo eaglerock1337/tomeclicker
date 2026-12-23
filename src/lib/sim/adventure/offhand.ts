@@ -144,6 +144,8 @@ export function buildPlayer(
 	const wear = (id: string, slot?: EquippedGear['slot']): EquippedGear => ({
 		item: item(gear, id),
 		level: areaCase.gearLevel,
+		// Refine and mastery are sized to meet at the zone gate (0024 §4)
+		mastery: areaCase.gearLevel,
 		slot
 	});
 	const worn = [

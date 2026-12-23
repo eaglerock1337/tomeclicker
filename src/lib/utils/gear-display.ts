@@ -1,4 +1,5 @@
 import { loadGear, type GearSlot } from '#lib/config/gear.ts';
+import { levelScale } from '#lib/adventure/gear.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 
@@ -27,8 +28,11 @@ export function bonusText(value: number, isPercent = false): string {
 	return `+${isPercent ? formatPercent(value, 2) : formatCombatStat(value)}`;
 }
 
-export function itemEffects(values: Partial<Combatant>, level: number, isPercent = false) {
-	const scale = 1 + gearRules.growthPerLevel * (level - 1);
+/** Main-stat multiplier of an item at a refine level. */
+export const refineScale = (level: number) => levelScale(level, gearRules);
+
+/** An item's bonuses at `scale` of the values in gear.yaml. */
+export function itemEffects(values: Partial<Combatant>, scale: number, isPercent = false) {
 	return combatStats
 		.filter(([stat]) => values[stat])
 		.map(([stat, label]) => `${bonusText(values[stat]! * scale, isPercent)} ${label}`)

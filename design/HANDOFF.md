@@ -146,8 +146,8 @@ with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
 
 **[Gear PR #111](https://github.com/eaglerock1337/tomeclicker/pull/111)** shipped in 0.40.0 after docs PR #110. The first
 slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
-`npm run sim -- gear` for the fixed-stat comparison. Next, model acquisition,
-ordinary drops, chests and item EXP before opening zone 2. Boss jewelry
+`npm run sim -- gear` for the fixed-stat comparison. Before
+opening zone 2, model drops, refine and mastery over time. Boss jewelry
 remains separate. The release uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
 
 **Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
@@ -184,27 +184,21 @@ unknown story triggers only warn, hard reset repeats the constructor and keeps
 past runs, pinch zoom is off, export doesn't check its clipboard copy. The
 release commit already runs the full checks through the pre-commit hook.
 
-**Gear is not the NGU system yet** (operator, 2026-12-21). 0.40.0 shipped only
-0017's first slice: first-kill pickups, a loadout and combat bonuses. Item
-levels, ordinary drops, chests and an NGU-style inventory are not built, and
-every item stays level 1. The operator wants gear to follow NGU Idle
-([reference](reference/ngu-idle.md)).
+**Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
+Work is on `claude/vigilant-cori-cj14w6`, no PR yet. The doc is ready to accept;
+only the operator moves it to Accepted. Item names come later (operator,
+2026-12-22) and block nothing.
 
-**Item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md),
-Draft, being designed with the operator).** A drop refines an item (+1, up to
-+100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials
-up to the refine level. Retreats keep half the mastery levels, then ×3 catch-up
-(Progress Knight style). The gear page becomes the **arsenal** (every item
-found), left of the bestiary. Numbers are gamey-boi's provisional draft
-([0024 numbers](drafts/0024-gear-numbers.md)). The page layout is a paper doll over an AD-style grid with one row per zone
-(operator, 2026-12-22). The layout is approved after four mockup reviews
-([mockup](mockups/arsenal/), fake data). **Next:** the operator supplies 15
-items per zone (5 armor, 4 weapons and a shield, an amulet, 2 rings, 2 charms)
-and his other 0024 inputs. He writes them in `design/inbox/` (see the README
-there), and nothing in the game reads that folder. Then staffy-boi plans the
-build slices in 0024 (data and save migration,
-refine and mastery, arsenal page, nav move, sim balance pass). Open items are
-listed in 0024. PR #124 holds this design work and waits for the debrief.
+- Done: slice 1, the mechanics. Zone 1's 10 regular items drop (3% per kill,
+  one chest item per won run), refine by a click to +100, and gain mastery EXP
+  while equipped. `src/lib/adventure/loot.ts` rolls the loot,
+  `src/lib/adventure/gear.ts` holds the curves, `gear.yaml` the numbers. No
+  save format change.
+- **The gear page is still the old one**, with +N, mastery and a refine button
+  added. The paper doll and grid are not built.
+- Next: slice 2, the arsenal page ([mockup](mockups/arsenal/), rulings in 0024
+  §3), then jewelry, the balance pass and the retreat rules, in 0024's
+  Rollout. The operator's other inputs go in `design/inbox/`.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft

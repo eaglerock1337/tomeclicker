@@ -147,9 +147,11 @@ const CombatantSchema = z.object({
 /** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */
 const SavedItemSchema = z
 	.object({
-		/** Copies found: the item's mastery (0006 §5) */
+		/** Copies found, ever; those past `level` are held duplicates (0024 §1) */
 		drops: z.number().int().min(0).default(0),
+		/** Item level: the refine */
 		level: z.number().int().min(0).default(0),
+		/** Banked mastery EXP */
 		itemExp: z.number().min(0).default(0)
 	})
 	.loose();
@@ -207,7 +209,7 @@ const AdventureSchema = z
 		metEnemies: z.array(z.string()).default(() => []),
 		/** Runs that ended in a death (2.4). Older saves didn't count them: 0 */
 		deaths: z.number().int().min(0).default(0),
-		/** Item key → drops (mastery), level, item EXP (2.4, 0017). Keys a build doesn't know round-trip */
+		/** Item key → copies found, refine, mastery EXP (2.4, 0017; meanings from 0024). Keys a build doesn't know round-trip */
 		items: z.record(z.string(), SavedItemSchema).default(() => ({})),
 		/** Slot → item key (2.4, 0017) */
 		loadout: z.record(z.string(), z.string()).default(() => ({})),

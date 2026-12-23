@@ -5,7 +5,10 @@ import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 
 export interface EquippedGear {
 	item: GearItem;
+	/** Item level: the refine, +1 to maxLevel (0024 §1) */
 	level: number;
+	/** Item mastery, 1 to maxLevel. Refine caps what it pays. Default 1 (a fresh item) */
+	mastery?: number;
 	/**
 	 * The slot the piece is worn in. The adventure manager always sets it (its
 	 * loadout is the truth, 0023). Without it a hand piece takes the slot
@@ -20,6 +23,43 @@ export interface GearBonuses {
 }
 
 const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
+
+/** Main-stat multiplier at a refine level: linear, x1 at +1 to statScaleAtMax at +maxLevel (0024 §4). */
+export function levelScale(level: number, config: GearConfig): number {
+	return 1 + ((config.statScaleAtMax - 1) * (level - 1)) / (config.maxLevel - 1);
+}
+
+/** Share of its full special an item pays: its mastery, capped by its refine (0024 §1). */
+export function specialShare(level: number, mastery: number, config: GearConfig): number {
+	return Math.min(mastery, level) / config.maxLevel;
+}
+
+/** The five-piece bonus to every combat stat, from the refines of the worn set. */
+export function armorSetBonus(levels: readonly number[], config: GearConfig): number {
+	return (config.armorSetPercentPerStat * Math.min(...levels)) / config.maxLevel;
+}
+
+/** Mastery EXP from mastery `level` to the next. */
+export function masteryCost(level: number, { mastery }: GearConfig): number {
+	return mastery.tierExp * (1 + mastery.costGrowth * level);
+}
+
+/**
+ * Mastery level banked EXP is worth, 1 to maxLevel, with the EXP into that
+ * level. Ignores refine: EXP past the cap is banked, so a refine raises the
+ * effective mastery at once (0024 §4).
+ */
+export function masteryFromExp(exp: number, config: GearConfig): { level: number; into: number } {
+	let level = 1;
+	let into = exp;
+	while (level < config.maxLevel) {
+		const cost = masteryCost(level, config);
+		if (into < cost) break;
+		into -= cost;
+		level++;
+	}
+	return { level, into };
+}
 
 function emptyBonuses(): Combatant {
 	return { maxHp: 0, attack: 0, defense: 0, speed: 0 };
@@ -97,15 +137,15 @@ export function gearBonuses(
 	}
 	const flat = emptyBonuses();
 	const percent = emptyBonuses();
-	const levelScale = (level: number) => 1 + config.growthPerLevel * (level - 1);
 	const setLevels = new Map<GearItem['slot'], number>();
 	const { off } = handsOf(loadout);
 	for (const entry of loadout) {
-		const { item, level } = entry;
+		const { item, level, mastery = 1 } = entry;
 		if (!Number.isInteger(level) || level < 1 || level > config.maxLevel) {
 			throw new RangeError(`invalid gear level ${level} for ${item.id}`);
 		}
-		const scale = levelScale(level);
+		const scale = levelScale(level, config);
+		const share = specialShare(level, mastery, config);
 		for (const stat of combatStats) {
 			// An off-hand weapon's base attack is not the wearer's own (0023): it goes to
 			// the follow-up. Its special and percent bonuses still apply
@@ -113,16 +153,17 @@ export function gearBonuses(
 				stat === 'attack' && !options.legacyOffhandAttack && isOffhandWeapon(entry, off)
 					? 0
 					: (item.base[stat] ?? 0);
-			flat[stat] += scale * (base + (item.special.flat?.[stat] ?? 0));
-			percent[stat] += scale * (item.special.percent?.[stat] ?? 0);
+			flat[stat] += scale * base + share * (item.special.flat?.[stat] ?? 0);
+			percent[stat] += share * (item.special.percent?.[stat] ?? 0);
 		}
 		if (item.zone === config.zone) setLevels.set(item.slot, level);
 	}
 	if (ARMOR_SLOTS.every((slot) => setLevels.has(slot))) {
-		const lowest = Math.min(...ARMOR_SLOTS.map((slot) => setLevels.get(slot)!));
-		for (const stat of combatStats) {
-			percent[stat] += config.armorSetPercentPerStat * levelScale(lowest);
-		}
+		const bonus = armorSetBonus(
+			ARMOR_SLOTS.map((slot) => setLevels.get(slot)!),
+			config
+		);
+		for (const stat of combatStats) percent[stat] += bonus;
 	}
 	return { flat, percent };
 }
@@ -148,11 +189,6 @@ export function unarmedCombatant(stats: PhysicalStats, adventure: AdventureConfi
 		attack: player.attack * kind.damage,
 		damageRange: kind.range
 	};
-}
-
-/** Gear level scaling of a piece's numbers (0017). */
-function levelScale(level: number, config: GearConfig): number {
-	return 1 + config.growthPerLevel * (level - 1);
 }
 
 /** Switches for the 0023 effects. The game leaves them all on; the sim ablates them (knob-at-0). */
