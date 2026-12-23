@@ -20,7 +20,13 @@ describe('balance sim: gear', () => {
 				zone1EnemyScale: z.number().positive(),
 				partialLoadout: z
 					.array(
-						z.object({ id: z.string(), level: z.number().int().min(1).max(gear.maxLevel) }).strict()
+						z
+							.object({
+								id: z.string(),
+								level: z.number().int().min(1).max(gear.maxLevel),
+								mastery: z.number().int().min(1).max(gear.maxLevel)
+							})
+							.strict()
 					)
 					.nonempty()
 			})
@@ -28,10 +34,10 @@ describe('balance sim: gear', () => {
 			.parse(gearScenarioYaml);
 		const report = gearSizing(scenario, gear, loadAdventure(), {
 			...options,
-			partialLoadout: partialLoadout.map(({ id, level }) => {
+			partialLoadout: partialLoadout.map(({ id, level, mastery }) => {
 				const item = gear.items.find((item) => item.id === id);
 				if (!item) throw new Error(`unknown gear item ${id}`);
-				return { item, level };
+				return { item, level, mastery };
 			})
 		});
 

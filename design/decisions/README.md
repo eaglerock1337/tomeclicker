@@ -43,7 +43,7 @@ part already built) landed; the doc's own Status line has the detail.
 | [0021](0021-adventure-playtest.md)       | Adventure playtest, intel and recovery      | Draft                          | 0.29.0–0.37.0                                |
 | [0022](0022-ui-and-fight-speed.md)       | UI cleanup and fight speed                  | Draft                          | 0.38.0, sim in 0.39.0                        |
 | [0023](0023-damage-and-offhands.md)      | Damage ranges and offhand defense           | Accepted (numbers provisional) | —                                            |
-| [0024](0024-arsenal-and-item-mastery.md) | Arsenal, item level and item mastery        | Draft                          | —                                            |
+| [0024](0024-arsenal-and-item-mastery.md) | Arsenal, item level and item mastery        | Draft                          | Slice 1 built, unreleased                    |
 | **Retreat and beyond**                   |                                             |                                |                                              |
 | [0012](0012-retreat-and-knowledge.md)    | Retreat and knowledge                       | Draft                          | Preview and counters only                    |
 | [0013](0013-meditation.md)               | Meditation                                  | Draft                          |                                              |

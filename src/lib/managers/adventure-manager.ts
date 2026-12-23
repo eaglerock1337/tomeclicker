@@ -38,9 +38,11 @@ import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts
 import {
 	buildPlayerCombatant,
 	gearBonuses,
+	masteryFromExp,
 	type EquippedGear,
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
+import { rollLoot } from '#lib/adventure/loot.ts';
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
@@ -98,9 +100,11 @@ export interface SavedRun {
 
 /** One item the player has found (2.4, 0017). */
 export interface SavedItem {
-	/** Copies found: the item's mastery, which sets its level ceiling (0006 §5) */
+	/** Copies found, ever. Those past `level` are held duplicates, up to maxLevel (0024 §1) */
 	drops: number;
+	/** Item level: the refine, +1 to maxLevel */
 	level: number;
+	/** Banked mastery EXP: may be worth more than the refine lets it pay */
 	itemExp: number;
 	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
 	[field: string]: unknown;
@@ -119,8 +123,13 @@ const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['main-hand', 'off-hand', ...A
 export interface OwnedGear {
 	key: string;
 	item: GearItem;
+	/** Item level: the refine, shown as +N */
 	level: number;
 	drops: number;
+	/** Duplicates waiting to be refined */
+	held: number;
+	/** Item mastery as it counts now: what the EXP is worth, capped by the refine */
+	mastery: number;
 	equippedSlot: EquipmentSlot | null;
 }
 
@@ -473,6 +482,8 @@ export interface PastRun {
 	result: PastRunResult;
 	/** AP this run actually paid, multipliers included; 0 for a stop or a defeat */
 	ap: number;
+	/** Names of the gear it brought home; absent if none */
+	loot?: string[];
 }
 
 /** How many past runs the manager remembers. */
@@ -988,11 +999,17 @@ export class AdventureManager {
 		return this.pastRuns;
 	}
 
-	private recordRun(run: ActiveRun, result: PastRunResult, ap = 0): void {
+	private recordRun(run: ActiveRun, result: PastRunResult, ap = 0, loot: string[] = []): void {
 		this.session[result]++;
 		this.sessionAp += ap;
 		this.pastRuns = [
-			{ areaKey: run.area.key, areaName: run.area.name, result, ap },
+			{
+				areaKey: run.area.key,
+				areaName: run.area.name,
+				result,
+				ap,
+				...(loot.length > 0 && { loot })
+			},
 			...this.pastRuns
 		].slice(0, PAST_RUNS_KEPT);
 	}
@@ -1118,6 +1135,7 @@ export class AdventureManager {
 			const amount = split[stat] ?? 0;
 			if (amount > 0) this.deps.addStatExp(stat, amount * multiplier);
 		}
+		this.trainEquipped(total);
 	}
 
 	/**
@@ -1126,8 +1144,8 @@ export class AdventureManager {
 	 */
 	private finish(run: ActiveRun): void {
 		if (this.isStopped(run)) {
-			// Home safe: kills were paid as they fell; the chest, character EXP and AP stay behind
-			this.recordRun(run, 'stopped');
+			// Home safe with what the kills dropped; the chest, character EXP and AP stay behind
+			this.recordRun(run, 'stopped', 0, this.collectLoot(run));
 			this.active = null;
 			this.unlockRecords();
 			this.deps.onStopped('stopped');
@@ -1157,7 +1175,12 @@ export class AdventureManager {
 		const earned = ap * this.getApMultiplier();
 		this.earnAp(earned);
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
-		this.recordRun(run, 'won', Number.isFinite(earned) ? Math.max(0, earned) : 0);
+		this.recordRun(
+			run,
+			'won',
+			Number.isFinite(earned) ? Math.max(0, earned) : 0,
+			this.collectLoot(run)
+		);
 		this.active = null;
 		this.unlockRecords();
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {
@@ -1687,15 +1710,53 @@ export class AdventureManager {
 		const pool = this.gearByEnemy.get(enemy)!;
 		const item = pool[Math.floor(this.deps.rng.next('drops') * pool.length)];
 		const key = gearKey(item);
-		const saved = this.state.items[key];
-		this.state.items[key] = {
-			...saved,
-			drops: (saved?.drops ?? 0) + 1,
-			level: Math.max(1, saved?.level ?? 0),
-			itemExp: saved?.itemExp ?? 0
-		};
+		this.addCopy(key);
 		this.state.gearPickupClaims[enemy] = true;
 		return this.ownedGear(key);
+	}
+
+	/** One more copy of an item: the first is the item at +1, later ones are held to refine. */
+	private addCopy(key: string): void {
+		const saved = this.state.items[key];
+		const drops = (saved?.drops ?? 0) + 1;
+		const { maxLevel, mastery } = this.gear;
+		const surplus = drops > maxLevel ? mastery.surplusCopyShare * mastery.tierExp : 0;
+		this.state.items[key] = {
+			...saved,
+			drops,
+			level: Math.max(1, saved?.level ?? 0),
+			itemExp: (saved?.itemExp ?? 0) + surplus
+		};
+	}
+
+	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
+	private collectLoot(run: ActiveRun): string[] {
+		const pools = run.enemies
+			.slice(0, run.settled)
+			.map((enemy) => this.gearByEnemy.get(enemyKey(run.area.zoneId, enemy.id)) ?? []);
+		const loot = rollLoot(run.saved.seed, pools, run.result.won && !this.isStopped(run), this.gear);
+		for (const item of loot) this.addCopy(gearKey(item));
+		return loot.map((item) => item.name);
+	}
+
+	/**
+	 * Every equipped item earns the kill's full base stat EXP as mastery EXP
+	 * (0024 §1, §4), before the stat EXP multipliers, so those never double it.
+	 */
+	private trainEquipped(baseStatExp: number): void {
+		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
+			if (!equippedSlot) continue;
+			this.state.items[key].itemExp +=
+				baseStatExp * (1 + this.gear.mastery.expPerRefine * (level - 1));
+		}
+	}
+
+	/** Refines an item with every duplicate held (0024 §1). False if there are none. */
+	refineGear(key: string): boolean {
+		const owned = this.ownedGear(key);
+		if (!owned?.held) return false;
+		this.state.items[key].level = owned.level + owned.held;
+		return true;
 	}
 
 	private ownedGear(key: string): OwnedGear | undefined {
@@ -1705,11 +1766,15 @@ export class AdventureManager {
 		const equippedSlot = EQUIPMENT_SLOTS.find(
 			(slot) => this.state.loadout[slot] === key && fitsSlot(item, slot)
 		);
+		const { maxLevel } = this.gear;
+		const level = Math.min(maxLevel, Math.max(1, saved.level));
 		return {
 			key,
 			item,
 			drops: saved.drops,
-			level: Math.min(this.gear.maxLevel, Math.max(1, saved.level)),
+			level,
+			held: Math.max(0, Math.min(saved.drops, maxLevel) - level),
+			mastery: Math.min(level, masteryFromExp(saved.itemExp, this.gear).level),
 			equippedSlot: equippedSlot ?? null
 		};
 	}
@@ -1749,8 +1814,8 @@ export class AdventureManager {
 
 	/** The worn pieces with the slots the loadout puts them in (0023: not fitGear's order) */
 	private getEquipped(): EquippedGear[] {
-		return this.getOwnedGear().flatMap(({ item, level, equippedSlot }) =>
-			equippedSlot ? [{ item, level, slot: equippedSlot }] : []
+		return this.getOwnedGear().flatMap(({ item, level, mastery, equippedSlot }) =>
+			equippedSlot ? [{ item, level, mastery, slot: equippedSlot }] : []
 		);
 	}
 

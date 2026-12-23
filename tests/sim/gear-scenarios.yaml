@@ -2,10 +2,13 @@
 runs: 2000
 openingProfile: unlock
 zone1EnemyScale: 1
+# 0024's zone 2 gate: the full armor set and both hands at +20 / mastery 20
+# should clear Hoboken about 10% of the time, the same set fresh about 1% or less
 partialLoadout:
-  - { id: enemy-1/hand, level: 5 }
-  - { id: enemy-1/armor, level: 5 }
-  - { id: enemy-2/hand, level: 5 }
-  - { id: enemy-2/armor, level: 5 }
-  - { id: enemy-3/armor, level: 5 }
-  - { id: enemy-4/armor, level: 5 }
+  - { id: enemy-1/hand, level: 20, mastery: 20 }
+  - { id: enemy-1/armor, level: 20, mastery: 20 }
+  - { id: enemy-2/hand, level: 20, mastery: 20 }
+  - { id: enemy-2/armor, level: 20, mastery: 20 }
+  - { id: enemy-3/armor, level: 20, mastery: 20 }
+  - { id: enemy-4/armor, level: 20, mastery: 20 }
+  - { id: enemy-5/armor, level: 20, mastery: 20 }

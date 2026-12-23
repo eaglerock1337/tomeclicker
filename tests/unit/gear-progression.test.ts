@@ -1,0 +1,230 @@
+import { readFileSync } from 'node:fs';
+import { fireEvent, render } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import type { PhysicalStats } from '#lib/adventure/combat.ts';
+import { rollLoot } from '#lib/adventure/loot.ts';
+import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadGear } from '#lib/config/gear.ts';
+import { loadZones } from '#lib/config/zones.ts';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	type AdventureState
+} from '#lib/managers/adventure-manager.ts';
+import { createSeededRng } from '#lib/utils/rng.ts';
+import Gear from '#lib/views/gear.svelte';
+import PageHarness from '../components/PageHarness.svelte';
+import { GameBuilder } from '../helpers/gameFactory.ts';
+
+// Drops, refining and item mastery (0024 §1)
+const gear = loadGear();
+const world = loadZones();
+const A1 = 'zone-1/area-1';
+const HAND = 'zone-1/enemy-1/hand';
+const ARMOR = 'zone-1/enemy-1/armor';
+
+function harness(level: number, state: Partial<AdventureState> = {}, seed = 7) {
+	const stats: PhysicalStats = {
+		strength: level,
+		agility: level,
+		willpower: level,
+		endurance: level
+	};
+	const paid = { statExp: 0 };
+	const make = () =>
+		new AdventureManager(world, loadAdventure(), {
+			getStats: () => stats,
+			getCharacterExp: () => 1e12,
+			spendCharacterExp: () => {},
+			addCharacterExp: () => {},
+			addStatExp: (_stat, n) => {
+				paid.statExp += n;
+			},
+			getCharExpMultiplier: () => 1,
+			// Mastery EXP must not follow this
+			getStatExpMultiplier: () => 10,
+			onStopped: () => {},
+			shouldRepeat: () => false,
+			rng: createSeededRng(seed)
+		});
+	const manager = make();
+	manager.load({ ...emptyAdventureState(), ...state });
+	return { manager, make, paid };
+}
+
+function finish(manager: AdventureManager): void {
+	for (let i = 0; i < 100_000 && manager.isRunning(); i++) manager.advance(1);
+	expect(manager.isRunning()).toBe(false);
+}
+
+const copies = (manager: AdventureManager) =>
+	Object.values(manager.serialize().items).reduce((sum, item) => sum + item.drops, 0);
+
+describe('loot rolls', () => {
+	const pool = gear.items.filter((item) => item.enemyId === 'enemy-1');
+	const rules = (chancePerKill: number, chestItems = 1) => ({
+		drops: { chancePerKill, chestItems }
+	});
+
+	it('drops per kill, adds the chest only on a win and skips enemies with no items', () => {
+		expect(rollLoot(1, [pool, [], pool], false, rules(1))).toHaveLength(2);
+		expect(rollLoot(1, [pool, [], pool], true, rules(1))).toHaveLength(3);
+		expect(rollLoot(1, [pool], true, rules(0))).toHaveLength(1);
+		expect(rollLoot(1, [[], []], true, rules(1))).toEqual([]);
+	});
+
+	it('gives the same loot for the same seed, at the configured rate', () => {
+		const kills = Array.from({ length: 20_000 }, () => pool);
+		const loot = rollLoot(3, kills, false, gear);
+		expect(loot).toEqual(rollLoot(3, kills, false, gear));
+		expect(loot.length / kills.length).toBeCloseTo(gear.drops.chancePerKill, 2);
+		expect(new Set(loot).size).toBe(pool.length);
+	});
+});
+
+describe('loot from runs', () => {
+	it('brings the chest home on a win and names it in the journey log', () => {
+		const { manager } = harness(60);
+		manager.start(A1);
+		finish(manager);
+		const [past] = manager.getPastRuns();
+		expect(past.result).toBe('won');
+		expect(past.loot!.length).toBeGreaterThanOrEqual(gear.drops.chestItems);
+		expect(copies(manager)).toBe(past.loot!.length);
+	});
+
+	it('loses everything on a defeat', () => {
+		const { manager } = harness(1);
+		manager.start(A1);
+		finish(manager);
+		expect(manager.getPastRuns()[0]).not.toHaveProperty('loot');
+		expect(copies(manager)).toBe(0);
+	});
+
+	it('keeps drops but not the chest on a voluntary return', () => {
+		let found = 0;
+		for (let seed = 0; seed < 60; seed++) {
+			const { manager } = harness(60, {}, seed);
+			manager.start(A1);
+			while (manager.getRunStatus()!.fightsBeaten < 6) manager.advance(1);
+			const run = manager.serialize().run!;
+			const beaten = manager.getRunLog().map(({ enemy }) => enemy.id);
+			manager.stop();
+			finish(manager);
+			const pools = beaten.map((id) => gear.items.filter((item) => item.enemyId === id));
+			expect(copies(manager)).toBe(rollLoot(run.seed, pools, false, gear).length);
+			found += copies(manager);
+		}
+		expect(found).toBeGreaterThan(0);
+	});
+
+	it('pays the same loot once when the run is reloaded midway', () => {
+		const { manager, make } = harness(60);
+		manager.start(A1);
+		while (manager.getRunStatus()!.fightsBeaten < 5) manager.advance(1);
+		const reloaded = make();
+		reloaded.load(structuredClone(manager.serialize()));
+		finish(manager);
+		finish(reloaded);
+		expect(reloaded.serialize().items).toEqual(manager.serialize().items);
+		expect(copies(manager)).toBeGreaterThan(0);
+	});
+});
+
+describe('refining', () => {
+	const item = (drops: number, level = 1, itemExp = 0) => ({
+		items: { [HAND]: { drops, level, itemExp } }
+	});
+
+	it('spends every held duplicate at once', () => {
+		const { manager } = harness(5, item(4));
+		expect(manager.getOwnedGear()[0]).toMatchObject({ level: 1, held: 3 });
+		expect(manager.refineGear(HAND)).toBe(true);
+		expect(manager.getOwnedGear()[0]).toMatchObject({ level: 4, held: 0 });
+		expect(manager.refineGear(HAND)).toBe(false);
+		expect(manager.refineGear('zone-1/enemy-9/hand')).toBe(false);
+	});
+
+	it('stops at the maximum, and a copy past it pays mastery EXP', () => {
+		const enemy = 'zone-1/enemy-1';
+		const full = { drops: 100, level: 98, itemExp: 0 };
+		const { manager } = harness(5, {
+			defeats: { [enemy]: 1 },
+			items: { [HAND]: { ...full }, [ARMOR]: { ...full } }
+		});
+		const { key } = manager.claimBestiaryGear(enemy)!;
+		const { surplusCopyShare, tierExp } = gear.mastery;
+		expect(manager.serialize().items[key].itemExp).toBe(surplusCopyShare * tierExp);
+		expect(manager.refineGear(key)).toBe(true);
+		expect(manager.getOwnedGear().find((owned) => owned.key === key)).toMatchObject({
+			level: 100,
+			held: 0
+		});
+	});
+
+	it('never reports negative duplicates for an item above its copy count', () => {
+		const { manager } = harness(5, item(3, 7));
+		expect(manager.getOwnedGear()[0]).toMatchObject({ level: 7, held: 0 });
+	});
+
+	it('raises banked mastery to the new cap', () => {
+		const { manager } = harness(5, item(5, 1, gear.mastery.tierExp * 20));
+		expect(manager.getOwnedGear()[0].mastery).toBe(1);
+		manager.refineGear(HAND);
+		expect(manager.getOwnedGear()[0].mastery).toBe(5);
+	});
+
+	it('refines from the gear page and saves', async () => {
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventure.load({ ...emptyAdventureState(), ...item(3) });
+		const page = render(PageHarness, { props: { game, page: Gear } });
+		await fireEvent.click(page.getByRole('button', { name: /^refine/ }));
+		expect(game.adventure.getOwnedGear()[0]).toMatchObject({ level: 3, held: 0 });
+		expect(page.queryByRole('button', { name: /^refine/ })).toBeNull();
+	});
+});
+
+describe('item mastery', () => {
+	it('pays every equipped item the full base stat EXP and unequipped items nothing', () => {
+		const fresh = () => ({ drops: 1, level: 1, itemExp: 0 });
+		const boots = 'zone-1/enemy-5/armor';
+		const { manager, paid } = harness(60, {
+			items: { [HAND]: fresh(), [ARMOR]: { ...fresh(), level: 11, drops: 11 }, [boots]: fresh() },
+			loadout: { 'main-hand': HAND, helm: ARMOR }
+		});
+		const slot = gear.items.find((g) => g.id === 'enemy-1/armor')!.slot;
+		expect(slot).toBe('helm');
+		manager.start(A1);
+		while (manager.getRunStatus()!.fightsBeaten < 3) manager.advance(1);
+		const { items } = manager.serialize();
+		// The harness multiplies stat EXP by 10; mastery takes the base amount
+		expect(items[HAND].itemExp).toBeCloseTo(paid.statExp / 10, 6);
+		expect(items[ARMOR].itemExp).toBeCloseTo(
+			(paid.statExp / 10) * (1 + 10 * gear.mastery.expPerRefine),
+			6
+		);
+		expect(items[boots].itemExp).toBe(0);
+	});
+
+	it('keeps mastery EXP earned before a defeat', () => {
+		const { manager } = harness(5, {
+			items: { [HAND]: { drops: 1, level: 1, itemExp: 0 } },
+			loadout: { 'main-hand': HAND }
+		});
+		manager.start(A1);
+		finish(manager);
+		expect(manager.getPastRuns()[0].result).toBe('died');
+		expect(manager.getSessionTotals().kills).toBeGreaterThan(0);
+		expect(manager.serialize().items[HAND].itemExp).toBeGreaterThan(0);
+	});
+});
+
+it('loads a 2.7 save from before 0024: every item is +1, mastery 1, with nothing to refine', () => {
+	const game = new GameBuilder().build();
+	const raw = readFileSync('playtest/gear/06-full-wardrobe.json', 'utf8');
+	expect(game.importSave(raw).success).toBe(true);
+	const owned = game.adventure.getOwnedGear();
+	expect(owned).toHaveLength(10);
+	for (const item of owned) expect(item).toMatchObject({ level: 1, held: 0, mastery: 1 });
+	expect(Object.values(game.adventure.serialize().loadout)).toHaveLength(7);
+});

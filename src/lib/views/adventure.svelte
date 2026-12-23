@@ -229,6 +229,9 @@
 										<span class="earned">
 											{formatValue(past.ap, { narrow: narrowScreen.value })} AP
 										</span>
+										{#if past.loot}
+											<span class="loot">found {past.loot.join(', ')}</span>
+										{/if}
 									</li>
 								{/each}
 							</ol>
@@ -473,7 +476,7 @@
 	.past-list li {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto auto;
-		gap: 0.75rem;
+		gap: 0 0.75rem;
 	}
 
 	.past-list .area {
@@ -483,6 +486,12 @@
 	.past-list .earned {
 		min-width: 4.5rem;
 		text-align: right;
+	}
+
+	.past-list .loot {
+		grid-column: 1 / -1;
+		overflow-wrap: anywhere;
+		opacity: 0.8;
 	}
 
 	.past-list .won .result {

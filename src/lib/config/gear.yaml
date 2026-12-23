@@ -9,9 +9,29 @@
 # or an either-hand weapon has a `followUpBase`, the base chance of a follow-up
 # hit after a surplus action. An off-hand item with neither is a shield.
 zone: zone-1
+# Item level (refine +N) and item mastery (0024 §1, §4; provisional numbers and
+# their derivations in design/drafts/0024-gear-numbers.md §2, §5, §9).
 maxLevel: 100
-growthPerLevel: 0.1
-armorSetPercentPerStat: 0.01
+# Main stats grow linearly from x1 at +1 to this at maxLevel
+statScaleAtMax: 2
+# Every `special` below, and this set bonus, is the FULL value at mastery 100.
+# An item pays mastery% of it, and refine caps mastery: +20 allows at most 20%.
+armorSetPercentPerStat: 0.05
+mastery:
+  # Level m -> m+1 costs tierExp x (1 + costGrowth x m). tierExp is 100 kills of
+  # the zone's mean regular-enemy base stat EXP (zone 1: 1,583 a kill).
+  tierExp: 158000
+  costGrowth: 0.02
+  # Extra mastery EXP per refine level above +1 (+25% at +100)
+  expPerRefine: 0.0025
+  # A copy found past +maxLevel pays this share of tierExp instead
+  surplusCopyShare: 0.25
+drops:
+  # Chance that a kill drops one of that enemy's items (0006 §4), kept on a
+  # win or a voluntary return, lost on a defeat (0017)
+  chancePerKill: 0.03
+  # Items from the chest of a won run, picked by the run's kills
+  chestItems: 1
 # 0023: an either-hand weapon in the off hand counts this share of its attack
 # (0.8 -> 0.4 for enemy 3). A rule, so the item keeps its data.
 offhandShare: 0.5
@@ -19,11 +39,11 @@ offhandShare: 0.5
 items:
   enemy-1:
     hand:
-      { slot: main-hand, kind: heavy, base: { attack: 1 }, special: { percent: { speed: 0.01 } } }
-    armor: { base: { maxHp: 5 }, special: { percent: { defense: 0.01 } } }
+      { slot: main-hand, kind: heavy, base: { attack: 1 }, special: { percent: { speed: 0.05 } } }
+    armor: { base: { maxHp: 5 }, special: { percent: { defense: 0.05 } } }
   enemy-2:
-    hand: { slot: off-hand, base: { defense: 1 }, special: { percent: { maxHp: 0.01 } } }
-    armor: { base: { attack: 0.6 }, special: { percent: { speed: 0.01 } } }
+    hand: { slot: off-hand, base: { defense: 1 }, special: { percent: { maxHp: 0.05 } } }
+    armor: { base: { attack: 0.6 }, special: { percent: { speed: 0.05 } } }
   enemy-3:
     hand:
       {
@@ -31,18 +51,18 @@ items:
         kind: normal,
         followUpBase: 0.2,
         base: { attack: 0.8 },
-        special: { percent: { maxHp: 0.01 } }
+        special: { percent: { maxHp: 0.05 } }
       }
-    armor: { base: { maxHp: 6 }, special: { percent: { defense: 0.01 } } }
+    armor: { base: { maxHp: 6 }, special: { percent: { defense: 0.05 } } }
   enemy-4:
     hand:
       name: subway off-hand weapon
       slot: off-hand
       followUpBase: 0.25
       base: { attack: 0.5 }
-      special: { percent: { defense: 0.01 } }
-    armor: { base: { defense: 0.7 }, special: { percent: { speed: 0.01 } } }
+      special: { percent: { defense: 0.05 } }
+    armor: { base: { defense: 0.7 }, special: { percent: { speed: 0.05 } } }
   enemy-5:
     hand:
-      { slot: main-hand, kind: light, base: { speed: 1 }, special: { percent: { attack: 0.01 } } }
-    armor: { base: { speed: 1 }, special: { percent: { maxHp: 0.01 } } }
+      { slot: main-hand, kind: light, base: { speed: 1 }, special: { percent: { attack: 0.05 } } }
+    armor: { base: { speed: 1 }, special: { percent: { maxHp: 0.05 } } }

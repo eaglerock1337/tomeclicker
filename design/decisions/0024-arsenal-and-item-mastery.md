@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Draft
+- **Status**: Draft, ready for the operator to accept. Slice 1 (drops, refining, item mastery) is built on a branch, not released; see Rollout
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML
@@ -190,10 +190,45 @@ new run, like gear, then comes back at its full level (operator,
 
 ## Rollout & verification
 
-To be planned once §2 and §4 are settled. Expected slices: data and save
-shape (with a migration and an old-save test, hard rule 2), refine on drop,
-mastery EXP, specials scaling, inventory page, then a balance pass with the
-sim.
+Item names can come later (operator, 2026-12-22): the build uses the
+placeholder names, which are data only. Item ids don't depend on names.
+
+1. **Drops, refining and mastery** (built, on a branch). The 10 zone 1 items
+   from regular enemies: 3% per kill and one chest item per won run, refine
+   per item, mastery EXP from kills, specials filled by mastery up to the
+   refine. The current gear page gets +N, mastery and a refine button, and the
+   journey log names what a run found. **Not the arsenal page yet.**
+2. **Arsenal page**: the approved [mockup](../mockups/arsenal/) (paper doll,
+   one grid row per zone, item details), the rename and the nav move.
+3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
+   Needs the drop chances and charm slot count from the open questions.
+4. **Balance pass**: drops, refine and mastery over time in the progression
+   sim, the slot bonus (§4; its size and which stat it adds to), then zone 2's
+   own set and opening zone 2.
+5. **With the retreat build** (0012): locked items, half the mastery kept and
+   the ×3 catch-up (§2), Homecoming, Keepsake, auto-refine, training slots.
+
+**Rules set while building slice 1:**
+
+- **Loot is rolled from the run's saved seed when the run ends**, so a reload
+  can neither reroll nor double it, and nothing pending is saved. A defeat
+  forfeits it; a voluntary return keeps the drops but not the chest (0017).
+- **The chest skips bosses** until jewelry exists: they have no items yet.
+- **A copy past +100 pays its mastery EXP when it drops**, with no click.
+- **Mastery EXP goes to what is equipped when the kill lands.** Combat still
+  uses the loadout the run started with.
+
+**No save format change in slice 1.** Save 2.7 already holds each item's
+`drops`, `level` and `itemExp` (reserved in 2.4), and all shipped items are at
+level 1 with one copy and no EXP. `level` is now the refine, `itemExp` the
+banked mastery EXP, and held duplicates are `drops − level`. Slice 5 needs new
+fields (best mastery, locked items, training slots), and so a migration.
+
+**Verified** with `npm run sim -- gear`, 2,000 paired runs on the live code at
+zone 2 area 1, all stats 25: the 7-piece set clears 10.25% at +20 / mastery 20
+and 0.55% fresh, against the 10% / 1% target. Opening fights with one fresh
+piece stay within 4 points of the old first-kill rates. The hours in the
+draft's §4 are still derived, not simulated (slice 4).
 
 ## Open questions
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyGear, fitGear, gearBonuses } from '#lib/adventure/gear.ts';
+import {
+	applyGear,
+	fitGear,
+	gearBonuses,
+	levelScale,
+	masteryCost,
+	masteryFromExp,
+	specialShare
+} from '#lib/adventure/gear.ts';
 import { loadGear, loadGearFromData } from '#lib/config/gear.ts';
 import rawGear from '#lib/config/gear.yaml';
 
@@ -40,15 +48,15 @@ describe('gear loadouts', () => {
 		expect(fitGear([main, byId('enemy-5/hand')])).toBeUndefined();
 	});
 
-	it('adds flats before applying the sum of the level-scaled gear percentages', () => {
+	it('adds refine-scaled flats before the sum of the mastery-scaled percentages', () => {
 		const loadout = [
-			{ item: byId('enemy-1/hand'), level: 2 },
-			{ item: byId('enemy-2/armor'), level: 3 }
+			{ item: byId('enemy-1/hand'), level: 20, mastery: 20 },
+			{ item: byId('enemy-2/armor'), level: 40, mastery: 10 }
 		];
 		const player = { maxHp: 25, attack: 5, defense: 5, speed: 5 };
 		const equipped = applyGear(player, gearBonuses(loadout, gear));
-		expect(equipped.attack).toBeCloseTo(5 + 1 * 1.1 + 0.6 * 1.2);
-		expect(equipped.speed).toBeCloseTo(5 * (1 + 0.01 * 1.1 + 0.01 * 1.2));
+		expect(equipped.attack).toBeCloseTo(5 + 1 * (1 + 19 / 99) + 0.6 * (1 + 39 / 99), 9);
+		expect(equipped.speed).toBeCloseTo(5 * (1 + 0.05 * 0.2 + 0.05 * 0.1), 9);
 		expect(equipped.maxHp).toBe(player.maxHp);
 		expect(() => gearBonuses([{ ...loadout[0], level: 0 }], gear)).toThrow('invalid gear level');
 		const flexible = byId('enemy-3/hand');
@@ -76,7 +84,39 @@ describe('gear loadouts', () => {
 		expect(withOtherTier).toEqual(withoutSet);
 		expect(gearBonuses(armor.slice(1), gear).percent.attack).toBe(0);
 		for (const stat of ['maxHp', 'attack', 'defense', 'speed'] as const) {
-			expect(full.percent[stat] - withoutSet.percent[stat]).toBeCloseTo(0.01 * 1.2);
+			expect(full.percent[stat] - withoutSet.percent[stat]).toBeCloseTo(0.05 * 0.03, 9);
 		}
+	});
+});
+
+describe('item level and mastery (0024 §1, §4)', () => {
+	it('doubles main stats from +1 to +100', () => {
+		expect(levelScale(1, gear)).toBe(1);
+		expect(levelScale(100, gear)).toBe(2);
+	});
+
+	it('pays specials by mastery, capped by the refine', () => {
+		expect(specialShare(20, 5, gear)).toBeCloseTo(0.05, 9);
+		expect(specialShare(20, 80, gear)).toBeCloseTo(0.2, 9);
+		expect(specialShare(100, 100, gear)).toBe(1);
+	});
+
+	it('prices mastery as the draft does: M(20) is 22.8 tiers of EXP, M(100) is 198', () => {
+		const { tierExp } = gear.mastery;
+		const total = (to: number) => {
+			let sum = 0;
+			for (let level = 1; level < to; level++) sum += masteryCost(level, gear);
+			return sum / tierExp;
+		};
+		expect(total(20)).toBeCloseTo(22.8, 9);
+		expect(total(100)).toBeCloseTo(198, 9);
+	});
+
+	it('reads the level and the EXP into it, and stops at the maximum', () => {
+		expect(masteryFromExp(0, gear)).toEqual({ level: 1, into: 0 });
+		const first = masteryCost(1, gear);
+		expect(masteryFromExp(first - 1, gear).level).toBe(1);
+		expect(masteryFromExp(first + 5, gear)).toEqual({ level: 2, into: 5 });
+		expect(masteryFromExp(Number.MAX_VALUE, gear).level).toBe(gear.maxLevel);
 	});
 });

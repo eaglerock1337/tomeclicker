@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
 	import type { EquipmentSlot } from '#lib/config/gear.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
@@ -24,8 +25,10 @@
 	const armor = $derived(ARMOR_SLOTS.map((slot) => equipped.get(slot)));
 	const armorCount = $derived(armor.filter(Boolean).length);
 	const setBonus = $derived(
-		gearRules.armorSetPercentPerStat *
-			(1 + gearRules.growthPerLevel * (Math.min(...armor.map((item) => item?.level ?? 1)) - 1))
+		armorSetBonus(
+			armor.map((item) => item?.level ?? 1),
+			gearRules
+		)
 	);
 </script>
 
@@ -92,6 +95,17 @@
 				<article class="card">
 					<h3>{item.item.name}</h3>
 					<GearDetails owned={item} />
+					{#if item.held > 0}
+						<button
+							class="refine"
+							aria-label={`refine ${item.item.name} by ${item.held}`}
+							onclick={() => {
+								if (game.refineGear(item.key)) game = game;
+							}}
+						>
+							refine ×{item.held}
+						</button>
+					{/if}
 					<GearEquipButtons
 						owned={item}
 						onequip={(slot) => {
@@ -186,6 +200,10 @@
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
+	}
+	.refine {
+		margin-bottom: 0.5rem;
+		border-color: var(--green);
 	}
 	@media (min-width: 1024px) {
 		.equipment {

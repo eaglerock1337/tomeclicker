@@ -4,7 +4,8 @@ import {
 	buildPlayerCombatant,
 	gearBonuses,
 	handsOf,
-	type EquippedGear
+	type EquippedGear,
+	levelScale
 } from '#lib/adventure/gear.ts';
 import { combatantFromStats, resolveFight, type Combatant } from '#lib/adventure/combat.ts';
 import { enemyCombatTraits } from '#lib/adventure/traits.ts';
@@ -65,8 +66,11 @@ describe('the player under the 0023 rules', () => {
 		const bonuses = gearBonuses(loadout, gear);
 		// Neither the Jogger's 0.5 attack nor anything flat reaches the main hit
 		expect(bonuses.flat.attack).toBe(0);
-		// Its +1% defense special still applies
-		expect(bonuses.percent.defense).toBeCloseTo(0.01);
+		// Its defense special still applies: 1/100 of the full value on a fresh item (0024)
+		expect(bonuses.percent.defense).toBeCloseTo(
+			item('enemy-4/hand').special.percent!.defense! / gear.maxLevel,
+			9
+		);
 		// ...and the pre-0023 reading is available to the sim's ablations
 		expect(gearBonuses(loadout, gear, { legacyOffhandAttack: true }).flat.attack).toBeCloseTo(0.5);
 	});
@@ -79,7 +83,7 @@ describe('the player under the 0023 rules', () => {
 		];
 		const bonuses = gearBonuses(loadout, gear);
 		const player = buildPlayerCombatant(stats, loadout, gear, adventure);
-		const itemAttack = 0.5 * (1 + gear.growthPerLevel * (level - 1));
+		const itemAttack = 0.5 * levelScale(level, gear);
 		const expected =
 			(bands.weapon.followUpStrengthShare * unarmed.attack + itemAttack) *
 			(1 + bonuses.percent.attack) *

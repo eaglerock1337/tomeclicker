@@ -18,5 +18,5 @@ The first five use level 5 physical stats. Rewards are random when claimed.
 | [Full wardrobe](06-full-wardrobe.json)     | At stats 20, try all ten items, either hand and the five-piece bonus. This inventory is synthetic. |
 
 Equipment changes affect the next run. The preview raises zone 1 enemy HP,
-attack, defense and speed by 15%. Ordinary drops and item progression are
-still pending.
+attack, defense and speed by 15%. Runs drop
+gear, and duplicates refine items on the Gear page (0024).

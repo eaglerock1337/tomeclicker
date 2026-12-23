@@ -42,8 +42,24 @@ const gearFile = z
 	.object({
 		zone: z.string(),
 		maxLevel: z.number().int().positive(),
-		growthPerLevel: z.number().nonnegative(),
+		/** Main-stat multiplier at maxLevel; level 1 is x1 (0024 §4) */
+		statScaleAtMax: z.number().min(1),
+		/** The full five-piece bonus, scaled like a special by the lowest refine */
 		armorSetPercentPerStat: z.number().nonnegative(),
+		mastery: z
+			.object({
+				tierExp: z.number().positive(),
+				costGrowth: z.number().nonnegative(),
+				expPerRefine: z.number().nonnegative(),
+				surplusCopyShare: z.number().nonnegative()
+			})
+			.strict(),
+		drops: z
+			.object({
+				chancePerKill: z.number().min(0).max(1),
+				chestItems: z.number().int().nonnegative()
+			})
+			.strict(),
 		/** Share of its attack an either-hand weapon counts in the off hand (0023) */
 		offhandShare: z.number().min(0).max(1),
 		items: z.record(
