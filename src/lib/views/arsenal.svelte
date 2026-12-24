@@ -10,7 +10,6 @@
 	import PaperDoll from '#lib/components/PaperDoll.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { bonusText, combatStats, formatCombatStat, gearRules } from '#lib/utils/gear-display.ts';
-	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
 
@@ -133,7 +132,7 @@
 							<dt>armor set {wornArmor.length}/{ARMOR_SLOTS.length}</dt>
 							<dd>
 								{#if setBonus}
-									<strong>+{formatPercent(setBonus, 2)}</strong>
+									<strong>{bonusText(setBonus, true)}</strong>
 									<span class="muted">to every stat</span>
 								{:else}
 									<span class="muted">wear all {ARMOR_SLOTS.length}</span>

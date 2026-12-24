@@ -61,7 +61,7 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 	).toHaveLength(2);
 
 	expect(
-		within(page.getByRole('region', { name: 'combat totals' })).getByText('25.01')
+		within(page.getByRole('region', { name: 'combat totals' })).getByText('25.006')
 	).toBeTruthy();
 
 	await fireEvent.click(page.getByRole('button', { name: 'equip in off hand' }));

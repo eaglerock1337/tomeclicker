@@ -129,9 +129,9 @@ describe('item details', () => {
 		const partway = text(copy(3, 3, first + 1000));
 		expect(partway).toContain(`${value(head + first + 1000)} / ${value(goal)} EXP`);
 		expect(partway).toContain(`speed ${bonusText((full * 2) / gear.maxLevel, true)}`);
-		expect(partway).toContain(`max ${formatPercent((full * 3) / gear.maxLevel, 2)}`);
+		expect(partway).toContain(`max ${formatPercent((full * 3) / gear.maxLevel, 3)}`);
 		// The level cap and the eventual maximum stay a surprise
-		expect(partway).not.toContain(String(gear.maxLevel));
+		expect(partway).not.toMatch(new RegExp(`(?<![\\d.])${gear.maxLevel}(?![\\d.])`));
 		expect(partway).not.toContain(bonusText(full, true));
 
 		// A new item opens half trained, never at 0 EXP
@@ -146,6 +146,12 @@ describe('item details', () => {
 		expect(page.game.adventure.getOwnedGear()[0].masteryInto).toBeCloseTo(second + third + 7);
 	});
 
+	it('shows three decimals, so a single level or a new special is visible', () => {
+		const attack = (level: number) => bonusText(refineScale(level));
+		expect([attack(1), attack(2), attack(3)]).toEqual(['+1', '+1.010', '+1.020']);
+		expect(bonusText(0.00025, true)).toBe('+0.025%');
+	});
+
 	it('previews what the held copies would give', () => {
 		const page = mount({ items: { [HAND]: copy(1, 4) } });
 		const next = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!;
@@ -154,7 +160,7 @@ describe('item details', () => {
 		).toBeTruthy();
 		expect(
 			details(page).getByText(
-				`→ ${formatPercent((next.special.percent!.speed! * 4) / gear.maxLevel, 2)}`
+				`→ ${formatPercent((next.special.percent!.speed! * 4) / gear.maxLevel, 3)}`
 			)
 		).toBeTruthy();
 	});
