@@ -1,9 +1,9 @@
 # Roadmap
 
 **Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slices 1 and 2
-(drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) are
-merged. Slice 3, the roaming boss, jewelry and charms, is built and awaiting merge. Next is
-slice 4, zone 2's items, from gamey-boi's [item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
+(drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) and
+slice 3 (the roaming boss, jewelry and charms) are released in v0.44.0. Next are the
+[first retreat](decisions/0012-retreat-and-knowledge.md) (§30) and slice 4, zone 2's items, from gamey-boi's [item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -41,7 +41,7 @@ opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are merged, and slice 3 (jewelry) awaits merge. Next: the balance pass and zone 2's items. Item names from the [inbox](inbox/README.md) can come at any time.
+- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are merged, and slice 3 (jewelry) are released. Next: the balance pass and zone 2's items. Item names from the [inbox](inbox/README.md) can come at any time.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
@@ -71,10 +71,10 @@ redesigned ([0018](decisions/0018-ap-upgrades.md)), and cost pills condensed
 The log typography, smaller unlock hint and win chance colors in #111
 are a first pass. Still open:
 
-- [ ] **Adventure unlock page.** The pre-unlock layout still looks wrong. Review it separately from the playable area cards.
+- [x] **Adventure unlock page.** Shares one layout with Retreat ([0020](decisions/0020-ui-consistency-pass.md) §9), awaiting the operator's look.
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
 - [x] **Arsenal (gear page).** Redesigned under [0024](decisions/0024-arsenal-and-item-mastery.md) §3, unreleased. Live combat stays in the header while changing gear.
-- [ ] **Retreat page.** Revisit the layout of both the mystery tab and the revealed checklist. This visual issue is independent of enabling Retreat.
+- [x] **Retreat page.** Both stages use the same shared layout, awaiting the operator's look.
 
 Check these screens at 375px and desktop widths in light and dark themes
 with the operator before closing the visual review.

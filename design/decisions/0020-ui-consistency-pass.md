@@ -140,6 +140,10 @@ Adventure page.
 - After both goals, append the four stat rows below the completed goals and replace the teaser with the operator’s line:
   “The farther I go, the more I want to head home and rest up. It’ll put me right back where I started, but I’ll be all the stronger and wiser for it.”
 - This controls the teaser only. Actual retreat mechanics remain in 0012.
+- **Shared page layout (operator, 2026-12-24).** The adventure unlock and the
+  retreat page use `GatePage.svelte`: the character's line in fixed width in a
+  box, the checklist in one panel with a progress bar per row, then a
+  full-width button. The operator disliked the loose text on top.
 
 ### 10. Statistics page
 

@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Accepted (operator, 2026-12-23). Slices 1 and 2 (drops, refining, item mastery, the arsenal page) are built on a branch, not released; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0; see Rollout
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML

@@ -134,6 +134,17 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
+**Now (2026-12-24, after v0.44.0).** Branch `claude/pensive-lovelace-txhj5k` holds the
+shared layout for the adventure unlock and retreat pages (`GatePage.svelte`, 0020 §9). It
+has no PR yet and awaits the operator's look. Next, in order:
+
+1. The first retreat: gamey-boi simulates runs 1–3 and sizes the first KP nodes, using the
+   operator's answers in [0012 §30](decisions/0012-retreat-and-knowledge.md). Then a short
+   build plan. The save change needs his approval first.
+2. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
+3. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
+   export doesn't check its clipboard copy, hard reset keeps past runs.
+
 Release 0.38.0 includes the [timing trial](decisions/0022-ui-and-fight-speed.md)
 and save 2.6. Existing runs retain the old timing. Keep newer saves separate
 from older previews.
@@ -211,13 +222,13 @@ block nothing.
   The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
 - Merged 2026-12-24: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
   (simpler item details, half-trained specials, three-decimal stats, the sim, the kit).
-- **Slice 3 built, awaiting merge** (operator go-ahead 2026-12-24: kit numbers, roaming
+- **Slice 3 merged, released in v0.44.0** (operator go-ahead 2026-12-24: kit numbers, roaming
   boss and save change included), a stack of three PRs:
   1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Its chance has no
      limit for a weak player yet: 0006 leaves that to the retreat build.
   2. `claude/0024-jewelry`: `jewelry.yaml`, drops, bonuses, slots, save 2.9.
-     On its own, jewelry can be equipped only from the bestiary pickup, so merge
-     the stack together.
+     On its own, jewelry can be equipped only from the bestiary pickup, so the
+     stack was merged together.
   3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page.
 - After it: slice 4, zone 2's set and opening zone 2; its enemy 1 must
   not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
