@@ -36,6 +36,15 @@ import {
 import { ARMOR_SLOTS, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
 import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
 import {
+	JEWELRY_SLOTS,
+	isJewelry,
+	loadJewelry,
+	type JewelryConfig,
+	type JewelryItem,
+	type JewelrySlot
+} from '#lib/config/jewelry.ts';
+import {
+	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
 	gearBonuses,
@@ -44,7 +53,8 @@ import {
 	type EquippedGear,
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
-import { rollLoot } from '#lib/adventure/loot.ts';
+import { jewelryLevel, jewelryTotals } from '#lib/adventure/jewelry.ts';
+import { rollRunLoot } from '#lib/adventure/loot.ts';
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
@@ -106,6 +116,11 @@ export interface SavedRun {
 	 * would otherwise redraw a replayed lineup. Absent: no roaming boss.
 	 */
 	roamingBossChance?: number;
+	/**
+	 * The drop chance special worn at entry (2.9, 0024 §5), like the combat block:
+	 * swapping a charm in before the run ends must not pay. Absent: none.
+	 */
+	dropBonus?: number;
 }
 
 /** One item the player has found (2.4, 0017). */
@@ -145,6 +160,31 @@ export interface OwnedGear {
 	equippedSlot: EquipmentSlot | null;
 }
 
+export interface OwnedJewelry {
+	key: string;
+	item: JewelryItem;
+	/** Its drop count, up to maxLevel (0024 §5) */
+	level: number;
+	drops: number;
+	equippedSlot: JewelrySlot | null;
+}
+
+/** Anything the arsenal holds. `isJewelry(owned.item)` tells the two apart. */
+export type OwnedItem = OwnedGear | OwnedJewelry;
+
+export function isOwnedJewelry(owned: OwnedItem): owned is OwnedJewelry {
+	return isJewelry(owned.item);
+}
+
+/** Every slot of the loadout. */
+export type LoadoutSlot = EquipmentSlot | JewelrySlot;
+
+const isJewelrySlot = (slot: LoadoutSlot): slot is JewelrySlot =>
+	(JEWELRY_SLOTS as readonly string[]).includes(slot);
+
+/** Pieces a zone has: 1 amulet, 2 rings, 2 charms (0024 §3) */
+const JEWELRY_PER_ZONE = 5;
+
 /** One zone's row in the arsenal (0024 §3). */
 export interface ArsenalZone {
 	id: string;
@@ -154,13 +194,14 @@ export interface ArsenalZone {
 	/** Each item that exists in the zone, in catalog order; null until it is found */
 	armor: (OwnedGear | null)[];
 	hands: (OwnedGear | null)[];
+	jewelry: (OwnedJewelry | null)[];
 }
 
 function gearKey(item: GearItem): string {
 	return `${item.zone}/${item.id}`;
 }
 
-function fitsSlot(item: GearItem, slot: EquipmentSlot): boolean {
+function fitsSlot(item: GearItem, slot: LoadoutSlot): boolean {
 	return (
 		item.slot === slot ||
 		(item.slot === 'either-hand' && (slot === 'main-hand' || slot === 'off-hand'))
@@ -196,6 +237,8 @@ export interface AdventureState {
 	bestiary: Record<string, BestiaryRecordState>;
 	/** Enemy key → its guaranteed first-kill pickup has been claimed (2.7, 0017) */
 	gearPickupClaims: Record<string, boolean>;
+	/** Slots opened during play that the player has looked at (2.9, 0024 §3) */
+	seenSlots: string[];
 }
 
 export function emptyAdventureState(): AdventureState {
@@ -213,7 +256,8 @@ export function emptyAdventureState(): AdventureState {
 		apUpgrades: {},
 		defeats: {},
 		bestiary: {},
-		gearPickupClaims: {}
+		gearPickupClaims: {},
+		seenSlots: []
 	};
 }
 
@@ -535,6 +579,10 @@ export class AdventureManager {
 	private readonly gear = loadGear();
 	private readonly gearByKey = new Map(this.gear.items.map((item) => [gearKey(item), item]));
 	private readonly gearByEnemy = new Map<string, GearItem[]>();
+	private readonly jewelry: JewelryConfig;
+	private readonly jewelryByKey: Map<string, JewelryItem>;
+	/** Boss key → the piece its first kill gives */
+	private readonly jewelryPickups = new Map<string, JewelryItem>();
 	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
 	private met = new Set<string>();
 	private active: ActiveRun | null = null;
@@ -583,6 +631,12 @@ export class AdventureManager {
 		private readonly deps: AdventureDeps,
 		private readonly apConfig: ApUpgradesConfig = loadApUpgrades()
 	) {
+		this.jewelry = loadJewelry(world);
+		this.jewelryByKey = new Map(this.jewelry.items.map((item) => [item.id, item]));
+		for (const item of this.jewelry.items.filter((item) => item.firstKill)) {
+			const boss = item.source === 'roaming-boss' ? ROAMING_BOSS_ID : 'boss';
+			this.jewelryPickups.set(enemyKey(item.zone, boss), item);
+		}
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
 		this.legacyByKey = new Map(worldAreas(world).map((a) => [a.key, a]));
@@ -799,6 +853,8 @@ export class AdventureManager {
 		if (phase !== 1) saved.phaseMultiplier = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
 		const roaming = this.roamingChanceIn(area);
 		if (roaming > 0) saved.roamingBossChance = roaming;
+		const { dropChance } = this.wornJewelry().economy;
+		if (dropChance > 0) saved.dropBonus = dropChance;
 		this.active = this.replay(area, saved);
 		this.noteMet(this.active);
 		return true;
@@ -1160,7 +1216,10 @@ export class AdventureManager {
 		const key = enemyKey(area.zoneId, enemy.id);
 		this.state.defeats[key] = (this.state.defeats[key] ?? 0) + 1;
 		const multiplier =
-			this.deps.getStatExpMultiplier() * this.effects().statExp * this.getBestiaryMultiplier();
+			this.deps.getStatExpMultiplier() *
+			this.effects().statExp *
+			this.getBestiaryMultiplier() *
+			(1 + this.wornJewelry().economy.statExp);
 		const total = PHYSICAL_STATS.reduce((sum, s) => sum + (enemy.rewards.statExp[s] ?? 0), 0);
 		const split = splitStatExp(total, area.favouredStats, this.getFavouredShare());
 		for (const stat of PHYSICAL_STATS) {
@@ -1718,7 +1777,9 @@ export class AdventureManager {
 
 	private canClaimBestiaryGear(key: string): boolean {
 		return (
-			this.gearByEnemy.has(key) && this.getDefeats(key) > 0 && !this.state.gearPickupClaims[key]
+			(this.gearByEnemy.has(key) || this.jewelryPickups.has(key)) &&
+			this.getDefeats(key) > 0 &&
+			!this.state.gearPickupClaims[key]
 		);
 	}
 
@@ -1731,19 +1792,24 @@ export class AdventureManager {
 
 	getAvailableGearPickupCount(): number {
 		let count = 0;
-		for (const key of this.gearByEnemy.keys()) {
+		for (const key of [...this.gearByEnemy.keys(), ...this.jewelryPickups.keys()]) {
 			if (this.canClaimBestiaryGear(key)) count++;
 		}
 		return count;
 	}
 
-	claimBestiaryGear(enemy: string): OwnedGear | undefined {
+	claimBestiaryGear(enemy: string): OwnedItem | undefined {
 		if (!this.canClaimBestiaryGear(enemy)) return;
+		this.state.gearPickupClaims[enemy] = true;
+		const piece = this.jewelryPickups.get(enemy);
+		if (piece) {
+			this.addJewelry(piece);
+			return this.ownedJewelry(piece);
+		}
 		const pool = this.gearByEnemy.get(enemy)!;
 		const item = pool[Math.floor(this.deps.rng.next('drops') * pool.length)];
 		const key = gearKey(item);
 		this.addCopy(key);
-		this.state.gearPickupClaims[enemy] = true;
 		return this.ownedGear(key);
 	}
 
@@ -1752,24 +1818,47 @@ export class AdventureManager {
 		this.state.items[key] = addItemCopy(this.state.items[key], this.gear);
 	}
 
+	/** One more drop of a piece: its level is the count. */
+	private addJewelry({ id }: JewelryItem): void {
+		const drops = (this.state.items[id]?.drops ?? 0) + 1;
+		const level = jewelryLevel(drops, this.jewelry);
+		const itemExp = this.state.items[id]?.itemExp ?? 0;
+		// The spread keeps a newer build's fields
+		this.state.items[id] = { ...this.state.items[id], drops, level, itemExp };
+	}
+
 	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
 	private collectLoot(run: ActiveRun): string[] {
-		const pools = run.enemies
+		const { zoneId } = run.area;
+		const kills = run.enemies
 			.slice(0, run.settled)
-			.map((enemy) => this.gearByEnemy.get(enemyKey(run.area.zoneId, enemy.id)) ?? []);
-		const loot = rollLoot(run.saved.seed, pools, run.result.won && !this.isStopped(run), this.gear);
-		for (const item of loot) this.addCopy(gearKey(item));
+			.map(({ id }) => ({ id, gear: this.gearByEnemy.get(enemyKey(zoneId, id)) ?? [] }));
+		const loot = rollRunLoot(
+			run.saved.seed,
+			kills,
+			run.result.won && !this.isStopped(run),
+			run.saved.dropBonus ?? 0,
+			zoneId,
+			this.gear,
+			this.jewelry
+		);
+		for (const item of loot) {
+			if (isJewelry(item)) this.addJewelry(item);
+			else this.addCopy(gearKey(item));
+		}
 		return loot.map((item) => item.name);
 	}
 
 	/**
 	 * Every equipped item earns the kill's full base stat EXP as mastery EXP
 	 * (0024 §1, §4), before the stat EXP multipliers, so those never double it.
+	 * Only the mastery EXP special raises it.
 	 */
 	private trainEquipped(baseStatExp: number): void {
+		const exp = baseStatExp * (1 + this.wornJewelry().economy.masteryExp);
 		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
 			if (!equippedSlot) continue;
-			this.state.items[key].itemExp += masteryGain(baseStatExp, level, this.gear);
+			this.state.items[key].itemExp += masteryGain(exp, level, this.gear);
 		}
 	}
 
@@ -1804,6 +1893,56 @@ export class AdventureManager {
 		});
 	}
 
+	private ownedJewelry(item: JewelryItem): OwnedJewelry | undefined {
+		const drops = this.state.items[item.id]?.drops;
+		if (!drops) return;
+		return {
+			key: item.id,
+			item,
+			drops,
+			level: jewelryLevel(drops, this.jewelry),
+			equippedSlot: this.state.loadout[item.slot] === item.id ? item.slot : null
+		};
+	}
+
+	getOwnedJewelry(): OwnedJewelry[] {
+		return this.jewelry.items.flatMap((item) => this.ownedJewelry(item) ?? []);
+	}
+
+	/** What the worn jewelry adds up to, economy specials included. */
+	private wornJewelry() {
+		return jewelryTotals(
+			this.getOwnedJewelry().filter((owned) => owned.equippedSlot),
+			this.jewelry
+		);
+	}
+
+	/**
+	 * The jewelry slots open now (item kit §4.2). The amulet and ring slots are
+	 * there from the start; the charm slot opens with the first charm. A view shows
+	 * only these, so a later slot stays a surprise (0024 §3).
+	 */
+	getJewelrySlots(): JewelrySlot[] {
+		return JEWELRY_SLOTS.filter(
+			(slot) => slot !== 'charm' || this.getOwnedJewelry().some(({ item }) => item.slot === slot)
+		);
+	}
+
+	/** Whether a slot opened during play and hasn't been looked at (0024 §3). */
+	isSlotNew(slot: JewelrySlot): boolean {
+		return (
+			slot === 'charm' &&
+			this.getJewelrySlots().includes(slot) &&
+			!this.state.seenSlots.includes(slot)
+		);
+	}
+
+	markSlotSeen(slot: JewelrySlot): boolean {
+		if (!this.isSlotNew(slot)) return false;
+		this.state.seenSlots.push(slot);
+		return true;
+	}
+
 	/** Every item in the world by zone, unfound ones as null so nothing leaks (0024 §3). */
 	getArsenal(): ArsenalZone[] {
 		return this.world.zones.map((zone, index) => {
@@ -1816,12 +1955,27 @@ export class AdventureManager {
 				number: index + 1,
 				name: this.isZoneOpen(zone.id) ? zone.name : UNMET_ENEMY_NAME,
 				armor: cells('armor'),
-				hands: cells('hand')
+				hands: cells('hand'),
+				jewelry: this.jewelryRow(zone.id)
 			};
 		});
 	}
 
-	equipGear(key: string, slot?: EquipmentSlot): boolean {
+	/** A zone's five pieces. One this build has no numbers for yet is an unfound one. */
+	private jewelryRow(zoneId: string): (OwnedJewelry | null)[] {
+		const known = this.jewelry.items.filter((item) => item.zone === zoneId);
+		return Array.from({ length: JEWELRY_PER_ZONE }, (_, i) =>
+			known[i] ? (this.ownedJewelry(known[i]) ?? null) : null
+		);
+	}
+
+	equipGear(key: string, slot?: LoadoutSlot): boolean {
+		const piece = this.jewelryByKey.get(key);
+		if (piece) {
+			if (!this.ownedJewelry(piece) || (slot && slot !== piece.slot)) return false;
+			this.state.loadout[piece.slot] = key;
+			return true;
+		}
 		const owned = this.ownedGear(key);
 		if (!owned) return false;
 		const preferred =
@@ -1840,8 +1994,13 @@ export class AdventureManager {
 		return true;
 	}
 
-	unequipGear(slot: EquipmentSlot): boolean {
+	unequipGear(slot: LoadoutSlot): boolean {
 		const key = this.state.loadout[slot];
+		if (isJewelrySlot(slot)) {
+			if (!this.jewelryByKey.has(key)) return false;
+			delete this.state.loadout[slot];
+			return true;
+		}
 		if (!this.ownedGear(key) || !EQUIPMENT_SLOTS.includes(slot)) return false;
 		delete this.state.loadout[slot];
 		return true;
@@ -1854,8 +2013,15 @@ export class AdventureManager {
 		);
 	}
 
+	/** What everything worn adds, jewelry included. */
 	getGearBonuses(): GearBonuses {
-		return gearBonuses(this.getEquipped(), this.gear);
+		const { flat, percent } = gearBonuses(this.getEquipped(), this.gear);
+		const { bonuses } = this.wornJewelry();
+		for (const stat of ['maxHp', 'attack', 'defense', 'speed'] as const) {
+			flat[stat] += bonuses.flat[stat];
+			percent[stat] += bonuses.percent[stat];
+		}
+		return { flat, percent };
 	}
 
 	/** The player's combat block under the current rules: stats, gear, kind and offhand (0023). */
@@ -1864,7 +2030,9 @@ export class AdventureManager {
 			this.deps.getStats(),
 			this.getEquipped(),
 			this.gear,
-			this.adventure
+			this.adventure,
+			ALL_RULES,
+			this.wornJewelry().bonuses
 		);
 	}
 
@@ -2032,7 +2200,8 @@ export class AdventureManager {
 			apUpgrades: { ...this.state.apUpgrades },
 			defeats: { ...this.state.defeats },
 			bestiary: structuredClone(this.state.bestiary),
-			gearPickupClaims: { ...this.state.gearPickupClaims }
+			gearPickupClaims: { ...this.state.gearPickupClaims },
+			seenSlots: [...this.state.seenSlots]
 		};
 	}
 
@@ -2054,7 +2223,8 @@ export class AdventureManager {
 			apUpgrades: { ...saved.apUpgrades },
 			defeats: { ...saved.defeats },
 			bestiary: structuredClone(saved.bestiary),
-			gearPickupClaims: { ...saved.gearPickupClaims }
+			gearPickupClaims: { ...saved.gearPickupClaims },
+			seenSlots: [...saved.seenSlots]
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;

@@ -1,26 +1,42 @@
 <script lang="ts">
 	import { specialShare } from '#lib/adventure/gear.ts';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
-	import { gearRules, itemEffects, refineScale, slotLabel } from '#lib/utils/gear-display.ts';
+	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import {
+		gearRules,
+		itemEffects,
+		jewelryLines,
+		refineScale,
+		slotLabel
+	} from '#lib/utils/gear-display.ts';
 
-	let { owned }: { owned: OwnedGear } = $props();
-	const share = $derived(specialShare(owned.level, owned.mastery, gearRules));
-	const special = $derived(
-		[
-			itemEffects(owned.item.special.flat ?? {}, share),
-			itemEffects(owned.item.special.percent ?? {}, share, true)
-		]
-			.filter(Boolean)
-			.join(' · ')
-	);
+	let { owned }: { owned: OwnedItem } = $props();
+	const effects = $derived.by(() => {
+		if (isOwnedJewelry(owned)) {
+			const { main, special } = jewelryLines(owned.item, owned.level);
+			const text = (lines: typeof main) =>
+				lines.map(({ label, value }) => `${value} ${label}`).join(' · ');
+			return { main: text(main), special: text(special) };
+		}
+		const { item, level, mastery } = owned;
+		const share = specialShare(level, mastery, gearRules);
+		return {
+			main: itemEffects(item.base, refineScale(level)),
+			special: [
+				itemEffects(item.special.flat ?? {}, share),
+				itemEffects(item.special.percent ?? {}, share, true)
+			]
+				.filter(Boolean)
+				.join(' · ')
+		};
+	});
 </script>
 
 <p>{slotLabel(owned.item.slot)} · level {owned.level}</p>
 <dl>
 	<dt>main</dt>
-	<dd>{itemEffects(owned.item.base, refineScale(owned.level))}</dd>
+	<dd>{effects.main}</dd>
 	<dt>special</dt>
-	<dd>{special}</dd>
+	<dd>{effects.special}</dd>
 </dl>
 
 <style>

@@ -1,6 +1,6 @@
 /**
  * The gear progression sim's candidate numbers (tests/sim/gear-progression.yaml):
- * jewelry, the next zone's item set, overrides of gear.yaml and the policy
+ * the next zone's item set and jewelry, overrides of gear.yaml and the policy
  * knobs. Gear items are validated by the game's own loader, so a candidate set
  * can move into gear.yaml unchanged.
  */
@@ -8,50 +8,18 @@
 import { z } from 'zod';
 import type { SetGearConfig } from '#lib/adventure/gear.ts';
 import { loadGearFromData } from '#lib/config/gear.ts';
-import type { ZonesConfig } from '#lib/config/zones.ts';
-
-export const JEWELRY_SLOTS = ['amulet', 'ring', 'charm'] as const;
-export type JewelrySlot = (typeof JEWELRY_SLOTS)[number];
-
-/** Bonuses that change the economy, not the fight. A new one is added here and where it applies. */
-export const ECONOMY_STATS = ['dropChance', 'masteryExp', 'statExp'] as const;
-export type EconomyStat = (typeof ECONOMY_STATS)[number];
+import {
+	JewelryItemSchema,
+	loadJewelry,
+	namedJewelry,
+	type JewelryConfig
+} from '#lib/config/jewelry.ts';
+import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 
 const positive = z.number().positive();
 const positiveInt = z.number().int().positive();
 const nonNegative = z.number().min(0);
 const chance = z.number().min(0).max(1);
-const modifiers = z.partialRecord(z.enum(['maxHp', 'attack', 'defense', 'speed']), positive);
-
-const JewelryItem = z
-	.object({
-		id: z.string().min(1),
-		slot: z.enum(JEWELRY_SLOTS),
-		zone: z.string(),
-		/** `boss`: the zone boss's kills (and the chest). `any`: every kill in the zone */
-		source: z.enum(['boss', 'any']),
-		/** Rolled on its own for each kill of the source */
-		chancePerKill: chance,
-		/** The first kill of its source always gives one (0024 kit §4.1) */
-		firstKill: z.boolean().optional(),
-		/** `boss` pieces only: false keeps it out of the chest */
-		chest: z.boolean().optional(),
-		/** Main stats at level 1, as shares of the stat: 0.02 is +2% (0024 §5) */
-		base: modifiers.optional(),
-		/** Specials at full level */
-		special: z
-			.object({
-				flat: modifiers.optional(),
-				percent: modifiers.optional(),
-				/** Added multipliers: 0.1 is +10% */
-				economy: z.partialRecord(z.enum(ECONOMY_STATS), positive).optional()
-			})
-			.strict()
-			.optional()
-	})
-	.strict();
-export type JewelryItem = z.infer<typeof JewelryItem>;
-
 const Overrides = z
 	.object({
 		maxLevel: positiveInt,
@@ -120,15 +88,9 @@ const ConfigSchema = z
 				})
 				.strict()
 		),
+		/** The game's jewelry.yaml, plus pieces for the zones it doesn't have yet */
 		jewelry: z
 			.object({
-				maxLevel: z.number().int().min(2),
-				/** Main-stat multiplier at maxLevel; linear from x1 at level 1 */
-				statScaleAtMax: z.number().min(1),
-				/** Specials pay (level / maxLevel) to this power */
-				specialExponent: positive,
-				/** Whether a won run's chest can pick a boss's jewelry, weighted as one kill */
-				bossInChest: z.boolean(),
 				slots: z
 					.object({
 						amulet: z.number().int().nonnegative(),
@@ -136,13 +98,16 @@ const ConfigSchema = z
 						charm: z.number().int().nonnegative()
 					})
 					.strict(),
-				items: z.array(JewelryItem)
+				items: z.array(JewelryItemSchema)
 			})
 			.strict()
 	})
 	.strict();
 
-export type GearProgressionConfig = z.infer<typeof ConfigSchema>;
+type RawConfig = z.infer<typeof ConfigSchema>;
+export type GearProgressionConfig = Omit<RawConfig, 'jewelry'> & {
+	jewelry: JewelryConfig & Pick<RawConfig['jewelry'], 'slots'>;
+};
 
 /** Every zone's gear: gear.yaml's (with overrides) and the sim's own sets. */
 export interface SimGear {
@@ -152,7 +117,10 @@ export interface SimGear {
 	byZone: ReadonlyMap<string, SetGearConfig>;
 }
 
-export function loadGearProgression(data: unknown): GearProgressionConfig {
+export function loadGearProgression(
+	data: unknown,
+	world: ZonesConfig = loadZones()
+): GearProgressionConfig {
 	const result = ConfigSchema.safeParse(data);
 	if (!result.success) {
 		throw new Error(
@@ -160,11 +128,14 @@ export function loadGearProgression(data: unknown): GearProgressionConfig {
 			{ cause: result.error }
 		);
 	}
-	const ids = result.data.jewelry.items.map((item) => item.id);
-	if (new Set(ids).size !== ids.length) {
-		throw new Error('invalid gear progression config: duplicate jewelry id');
-	}
-	return result.data;
+	const game = loadJewelry(world);
+	const { slots, items } = result.data.jewelry;
+	// Together, so a candidate can't reuse a shipped piece's id
+	const all = namedJewelry(
+		[...game.items.map(({ zone: _zone, ...item }) => item), ...items],
+		world
+	);
+	return { ...result.data, jewelry: { ...game, slots, items: all } };
 }
 
 /**

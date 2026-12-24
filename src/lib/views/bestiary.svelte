@@ -2,7 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
-	import type { BestiaryEntry, OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import type { BestiaryEntry, OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import GearReceipt from '#lib/components/GearReceipt.svelte';
@@ -82,7 +82,7 @@
 		return e.intel === 1 ? intelAt.stats : e.intel === 2 ? intelAt.sheet : null;
 	}
 
-	let reward = $state.raw<OwnedGear>();
+	let reward = $state.raw<OwnedItem>();
 
 	function pickUp(key: string) {
 		const item = game.claimBestiaryGear(key);

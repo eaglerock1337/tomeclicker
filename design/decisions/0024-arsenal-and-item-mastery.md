@@ -234,8 +234,8 @@ placeholder names, which are data only. Item ids don't depend on names.
 3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
    The operator approved the [item kit](../drafts/0024-item-kit.md)'s drop
    chances and slots as starting values, with the roaming boss included
-   (2026-12-24). Three stacked PRs: the roaming boss (built), jewelry mechanics,
-   the arsenal page.
+   (2026-12-24). Three stacked PRs: the roaming boss and jewelry mechanics (both
+   built), then the arsenal page.
 4. **Balance pass**: drops, refine and mastery over time in the progression
    sim, the slot bonus (§4; its size and which stat it adds to), then zone 2's
    own set and opening zone 2.
@@ -251,6 +251,22 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **A copy past +100 pays its mastery EXP when it drops**, with no click.
 - **Mastery EXP goes to what is equipped when the kill lands.** Combat still
   uses the loadout the run started with.
+
+**Rules set while building slice 3** (data in `src/lib/config/jewelry.yaml`):
+
+- **A boss's first-kill pickup is its jewelry**, claimed in the bestiary like
+  gear: the amulet from the zone boss, the ring from the roaming boss. A save
+  that already beat the zone boss can claim its amulet at once.
+- **Each charm rolls 0.5% on its own**, the same as 1% for a charm and then one
+  of the two.
+- **The drop chance special counts as worn when the run starts**, like combat, so
+  swapping a charm in at the end doesn't pay. Mastery EXP follows what is worn
+  when the kill lands.
+- **Checked in the sim on the shipping code** (`npm run sim -- gear-progression`,
+  12 seeds): the zone 1 boss still falls at 3.3–3.5 h, and all stats reach 25
+  within 5% of the kit's hours. Rings level about twice as fast as amulets in run
+  1 (22 against 11 at the way into zone 2): the roaming boss follows the player
+  into every area, and the kit had only counted area 5.
 
 **How slice 2 differs from the mockup:**
 
@@ -294,5 +310,6 @@ draft's §4 are still derived, not simulated (slice 4).
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
 - The 15-item list per zone, including 2 charms each (operator).
+- Charm names: "subway charm 1" and "2" are placeholders (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.

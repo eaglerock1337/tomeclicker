@@ -84,110 +84,45 @@ zones:
           }
         armor: { base: { speed: 2.5 }, special: { percent: { speed: 0.06 } } }
 
+# Zone 1's jewelry and every jewelry rule come from src/lib/config/jewelry.yaml;
+# these are the next zone's candidates, in its shape
 jewelry:
-  maxLevel: 1000
-  statScaleAtMax: 10 # main stats, in percent, x1 -> x10 (0024 §5)
-  specialExponent: 0.5 # square root (0024 §5)
-  bossInChest: true # the chest can pick a boss's jewelry, weighted as one kill
   # The charm slot opens with the first charm. Not modelled: the second ring and
   # charm slots, which come with the zone 2 boss and the first retreat (kit §4.2)
   slots: { amulet: 1, ring: 1, charm: 1 }
-  # source: boss (the zone boss's kills and the chest) or any (every kill in the
-  # zone, never the chest). chancePerKill is each piece's own roll.
-  # The roaming boss isn't simulated. Its rings fall from the zone boss at the
-  # same rate an area 5 run would give: 0.33 roaming bosses a run at 50% (ring) or
-  # 5% (rare ring, plus the zone boss's own 5%), and the chest's share.
   items:
-    - id: amulet-1
+    - id: zone-2/amulet
       slot: amulet
-      zone: zone-1
-      source: boss
-      firstKill: true
+      source: zone-boss
       chancePerKill: 0.15
-      base: { attack: 0.02, defense: 0.02, speed: 0.02, maxHp: 0.02 }
-      special: { percent: { maxHp: 0.25, attack: 0.25, defense: 0.25, speed: 0.25 } }
-    - id: ring-1
-      slot: ring
-      zone: zone-1
-      source: boss
-      chest: false
-      chancePerKill: 0.19
-      base: { attack: 0.04 }
-      special: { percent: { maxHp: 0.05, attack: 0.45, defense: 0.05, speed: 0.05 } }
-    - id: rare-ring-1
-      slot: ring
-      zone: zone-1
-      source: boss
-      chest: false
-      chancePerKill: 0.067
-      base: { defense: 0.08 }
-      special: { percent: { maxHp: 0.1, attack: 0.1, defense: 0.9, speed: 0.1 } }
-    # 1% a kill for a charm, then one of the two
-    - id: charm-1a
-      slot: charm
-      zone: zone-1
-      source: any
-      chancePerKill: 0.005
-      base: { maxHp: 0.02 }
-      special:
-        {
-          percent: { maxHp: 0.1, attack: 0.1, defense: 0.1, speed: 0.1 },
-          economy: { dropChance: 2 }
-        }
-    - id: charm-1b
-      slot: charm
-      zone: zone-1
-      source: any
-      chancePerKill: 0.005
-      base: { defense: 0.02 }
-      special:
-        {
-          percent: { maxHp: 0.1, attack: 0.1, defense: 0.1, speed: 0.1 },
-          economy: { masteryExp: 2 }
-        }
-    - id: amulet-2
-      slot: amulet
-      zone: zone-2
-      source: boss
       firstKill: true
-      chancePerKill: 0.15
-      base: { attack: 0.03, defense: 0.03, speed: 0.03, maxHp: 0.03 }
-      special: { percent: { maxHp: 0.375, attack: 0.375, defense: 0.375, speed: 0.375 } }
-    - id: ring-2
+      base: { all: 0.03 }
+      special: { all: 0.375 }
+    - id: zone-2/ring
       slot: ring
-      zone: zone-2
-      source: boss
-      chest: false
-      chancePerKill: 0.19
+      source: roaming-boss
+      chancePerKill: 0.5
+      firstKill: true
       base: { speed: 0.06 }
-      special: { percent: { maxHp: 0.075, attack: 0.075, defense: 0.075, speed: 0.675 } }
-    - id: rare-ring-2
+      special: { all: 0.075, speed: 0.6 }
+    - id: zone-2/rare-ring
       slot: ring
-      zone: zone-2
-      source: boss
+      source: either-boss
+      chancePerKill: 0.05
       chest: false
-      chancePerKill: 0.067
       base: { attack: 0.12 }
-      special: { percent: { maxHp: 0.15, attack: 1.35, defense: 0.15, speed: 0.15 } }
-    - id: charm-2a
+      special: { all: 0.15, attack: 1.2 }
+    - id: zone-2/charm-1
+      name: transit charm 1
       slot: charm
-      zone: zone-2
       source: any
       chancePerKill: 0.005
       base: { maxHp: 0.03 }
-      special:
-        {
-          percent: { maxHp: 0.15, attack: 0.15, defense: 0.15, speed: 0.15 },
-          economy: { statExp: 1 }
-        }
-    - id: charm-2b
+      special: { all: 0.15, statExp: 1 }
+    - id: zone-2/charm-2
+      name: transit charm 2
       slot: charm
-      zone: zone-2
       source: any
       chancePerKill: 0.005
       base: { defense: 0.03 }
-      special:
-        {
-          percent: { maxHp: 0.15, attack: 0.15, defense: 0.15, speed: 0.15 },
-          economy: { masteryExp: 3 }
-        }
+      special: { all: 0.15, masteryExp: 3 }

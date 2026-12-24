@@ -204,6 +204,7 @@ describe('adventure save fixtures (0005 Rollout)', () => {
 				items: {},
 				loadout: {},
 				gearPickupClaims: {},
+				seenSlots: [],
 				journeyAp: saved.ap,
 				apUnlocked: true,
 				apUpgrades: {},

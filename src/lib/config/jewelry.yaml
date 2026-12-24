@@ -1,0 +1,73 @@
+# Jewelry and charms (0006 §7, §19; 0024 §5). Every number is provisional, from
+# gamey-boi's item kit (design/drafts/0024-item-kit.md §2.1, §4), approved as
+# starting values (operator, 2026-12-24). The balance sim reads this file and
+# adds zone 2's candidates in the same shape (tests/sim/gear-progression.yaml).
+#
+# A piece's level is how many times it has dropped: no refining, no mastery.
+maxLevel: 1000
+# Main stats grow linearly from x1 at level 1 to this at maxLevel
+statScaleAtMax: 10
+# Specials pay (level / maxLevel) to this power of their full value: a square root
+specialExponent: 0.5
+# Whether a won run's chest can hold a boss's jewelry, the boss counting as one kill
+bossInChest: true
+# What the economy specials can add up to
+caps:
+  dropChancePerKill: 0.15 # a regular enemy's chance to drop gear, bonus included
+  masteryExp: 5 # +500%
+  statExp: 2 # +200%
+
+# Each item:
+#   id      zone/piece, the save key: never rename one
+#   source  zone-boss, roaming-boss, either-boss, or any (every kill in the zone)
+#   chancePerKill  rolled for each kill of its source. The drop chance special
+#           never touches it, so a charm can't help drop charms
+#   firstKill  the first kill's pickup in the bestiary gives this piece
+#   chest   false keeps a boss's piece out of the chest
+#   base    main stats at level 1, as a share of the player's stat (0.02 is +2%)
+#   special the full value at maxLevel, in shares too
+# `all` is all four combat stats. Economy specials: dropChance, masteryExp, statExp.
+# Boss pieces take their names from zones.yaml. The names here and `short` (the
+# arsenal tile) are placeholders, the operator's to choose.
+items:
+  - id: zone-1/amulet
+    short: amulet
+    slot: amulet
+    source: zone-boss
+    chancePerKill: 0.15
+    firstKill: true
+    base: { all: 0.02 }
+    special: { all: 0.25 }
+  - id: zone-1/ring
+    short: ring
+    slot: ring
+    source: roaming-boss
+    chancePerKill: 0.5
+    firstKill: true
+    base: { attack: 0.04 }
+    special: { all: 0.05, attack: 0.4 }
+  - id: zone-1/rare-ring
+    short: rare ring
+    slot: ring
+    source: either-boss
+    chancePerKill: 0.05
+    chest: false
+    base: { defense: 0.08 }
+    special: { all: 0.1, defense: 0.8 }
+  # 1% a kill for a charm, half of them each
+  - id: zone-1/charm-1
+    name: subway charm 1
+    short: charm 1
+    slot: charm
+    source: any
+    chancePerKill: 0.005
+    base: { maxHp: 0.02 }
+    special: { all: 0.1, dropChance: 2 }
+  - id: zone-1/charm-2
+    name: subway charm 2
+    short: charm 2
+    slot: charm
+    source: any
+    chancePerKill: 0.005
+    base: { defense: 0.02 }
+    special: { all: 0.1, masteryExp: 2 }

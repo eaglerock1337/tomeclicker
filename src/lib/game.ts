@@ -41,11 +41,12 @@ import {
 	AdventureManager,
 	emptyAdventureState,
 	type AdventureState,
+	type LoadoutSlot,
 	type AdventureStopReason
 } from './managers/adventure-manager';
 import { loadAdventure } from './config/config-loader';
 import { loadZones } from './config/zones';
-import type { EquipmentSlot } from './config/gear';
+import type { JewelrySlot } from './config/jewelry';
 import {
 	StoryManager,
 	type StoryEntry,
@@ -486,13 +487,20 @@ export class Game {
 		return refined;
 	}
 
-	equipGear(item: string, slot?: EquipmentSlot): boolean {
+	equipGear(item: string, slot?: LoadoutSlot): boolean {
 		const equipped = this.adventureManager.equipGear(item, slot);
 		if (equipped) this.saveToLocalStorage();
 		return equipped;
 	}
 
-	unequipGear(slot: EquipmentSlot): boolean {
+	/** The player looked at a newly opened slot: its "new" ring goes (0024 §3) */
+	markSlotSeen(slot: JewelrySlot): boolean {
+		const marked = this.adventureManager.markSlotSeen(slot);
+		if (marked) this.saveToLocalStorage();
+		return marked;
+	}
+
+	unequipGear(slot: LoadoutSlot): boolean {
 		const unequipped = this.adventureManager.unequipGear(slot);
 		if (unequipped) this.saveToLocalStorage();
 		return unequipped;
@@ -1856,6 +1864,7 @@ export class Game {
 			defeats,
 			bestiary,
 			gearPickupClaims,
+			seenSlots,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -1875,7 +1884,8 @@ export class Game {
 			apUpgrades,
 			defeats,
 			bestiary,
-			gearPickupClaims
+			gearPickupClaims,
+			seenSlots
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as

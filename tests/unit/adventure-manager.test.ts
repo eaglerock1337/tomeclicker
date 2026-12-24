@@ -319,7 +319,8 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			apUpgrades: { 'packed-lunch': 2, 'future-cell': 3 },
 			defeats: { 'zone-1/enemy-1': 12, 'zone-9/enemy-3': 4 },
 			bestiary: { 'zone-1/enemy-1': { read: true }, 'zone-9/enemy-3': { read: false, future: 1 } },
-			gearPickupClaims: { 'zone-9/enemy-3': true }
+			gearPickupClaims: { 'zone-9/enemy-3': true },
+			seenSlots: ['zone-9-slot']
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);

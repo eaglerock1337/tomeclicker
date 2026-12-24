@@ -14,7 +14,7 @@
  * - entry affordability: assume ample EXP, including for auto-retries
  * - death's "back to Research" (0006 §8a): after a death the policy just
  *   sets out again, with no Research time in between
- * - area unlocks resetting at retreat, focus runs, bestiary bonuses, the roaming boss, loot
+ * - area unlocks resetting at retreat, focus runs, bestiary bonuses, loot
  *
  * Loot and gear plug in through ProgressionHooks (gear-progression.ts). Without
  * hooks the player is unarmed throughout.
@@ -184,6 +184,11 @@ export function runProgression(
 	const statCap = manager.getMaxStatLevel('strength');
 	const areas = hooks?.areas ?? simAreas(scenario, adventure);
 	const lineups = areas.map((a) => areaLineup(a, fights));
+	// Runs meet the roaming boss once its zone boss has fallen (0006 §8a). Win
+	// estimates leave it out: whoever beat the zone boss beats it nearly every time
+	const roamed = areas.map((a) => areaLineup(a, fights, scenario.rules.roamingBossChance));
+	const roams = (i: number) =>
+		areas.some((a, j) => a.boss && a.zoneIndex === areas[i].zoneIndex && completions[j] > 0);
 	const completions = areas.map(() => 0);
 	const milestones = [...milestoneList(areas, scenario, statCap), ...(hooks?.milestones ?? [])];
 	const hit = (id: string, t: number) => {
@@ -260,7 +265,7 @@ export function runProgression(
 		for (let r = 0; r < policy.runsPerDecision && t < maxSeconds; r++) {
 			// Gear can change between runs, so ask again for each
 			const player = hooks?.combatant(stats) ?? unarmed;
-			const enemies = lineups[choice](rng);
+			const enemies = (roams(choice) ? roamed : lineups)[choice](rng);
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
 			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
 			const time = adventure.time;

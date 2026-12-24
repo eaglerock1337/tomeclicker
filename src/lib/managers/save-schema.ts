@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.8';
+export const SAVE_VERSION = '2.9';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -201,7 +201,9 @@ const AdventureSchema = z
 				 */
 				phaseMultiplier: z.number().min(0).optional(),
 				/** Per-fight chance of the roaming boss at entry (2.8). Absent: none can appear */
-				roamingBossChance: chance.optional()
+				roamingBossChance: chance.optional(),
+				/** Drop chance special worn at entry (2.9). Absent: none */
+				dropBonus: z.number().min(0).optional()
 			})
 			.nullable()
 			.default(null),
@@ -211,7 +213,7 @@ const AdventureSchema = z
 		metEnemies: z.array(z.string()).default(() => []),
 		/** Runs that ended in a death (2.4). Older saves didn't count them: 0 */
 		deaths: z.number().int().min(0).default(0),
-		/** Item key → copies found, refine, mastery EXP (2.4, 0017; meanings from 0024). Keys a build doesn't know round-trip */
+		/** Item key → copies found, refine, mastery EXP (2.4, 0017; meanings from 0024). Jewelry has only copies (2.9). Keys a build doesn't know round-trip */
 		items: z.record(z.string(), SavedItemSchema).default(() => ({})),
 		/** Slot → item key (2.4, 0017) */
 		loadout: z.record(z.string(), z.string()).default(() => ({})),
@@ -233,7 +235,9 @@ const AdventureSchema = z
 		/** Enemy key → unlocked record (2.5, 0007). Seeded like `defeats` */
 		bestiary: z.record(z.string(), BestiaryRecordSchema).default(() => ({})),
 		/** Enemy key → claimed first-kill gear pickup (2.7, 0017). */
-		gearPickupClaims: z.record(z.string(), z.boolean()).default(() => ({}))
+		gearPickupClaims: z.record(z.string(), z.boolean()).default(() => ({})),
+		/** Jewelry slots opened during play that the player has looked at (2.9, 0024 §3) */
+		seenSlots: z.array(z.string()).default(() => [])
 	})
 	.loose();
 

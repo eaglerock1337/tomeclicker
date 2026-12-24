@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Game } from '#lib/game.ts';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import type { OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import GearDetails from '#lib/components/GearDetails.svelte';
 	import GearEquipButtons from '#lib/components/GearEquipButtons.svelte';
 
 	interface Props {
 		game: Game;
-		reward: OwnedGear;
+		reward: OwnedItem;
 		onclose: () => void;
 	}
 
@@ -16,7 +16,9 @@
 	onMount(() => heading.focus({ preventScroll: true }));
 
 	const owned = $derived(
-		game.adventure.getOwnedGear().find((item) => item.key === reward.key) ?? reward
+		[...game.adventure.getOwnedGear(), ...game.adventure.getOwnedJewelry()].find(
+			(item) => item.key === reward.key
+		) ?? reward
 	);
 </script>
 
