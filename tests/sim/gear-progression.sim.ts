@@ -22,7 +22,11 @@ describe('balance sim: gear progression', () => {
 	it('prints time to each gear milestone per path, and writes the report', () => {
 		const start = performance.now();
 		const scenario = loadScenario(scenarioYaml);
-		const config = loadGearProgression(configYaml);
+		// GEAR_STAT_EXP=1 plays without Second Wind, the slow end of the range
+		const statExp = process.env.GEAR_STAT_EXP;
+		const config = loadGearProgression(
+			statExp ? { ...(configYaml as object), statExpMultiplier: Number(statExp) } : configYaml
+		);
 		const world = gearWorld(scenario, loadAdventure(), config, simGear(gearYaml, config, scenario));
 		const seeds = Array.from({ length: config.seeds }, (_, i) => scenario.seed + i);
 		const paths = config.paths.map((path) => {

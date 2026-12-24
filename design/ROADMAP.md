@@ -2,8 +2,8 @@
 
 **Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slices 1 and 2
 (drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) are
-built on a branch. Next is slice 3, jewelry and charms, which needs the operator's drop
-chances and charm slot count. The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
+merged. Next is slice 3, jewelry and charms, from gamey-boi's
+[item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·

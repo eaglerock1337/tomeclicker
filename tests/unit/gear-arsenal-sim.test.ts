@@ -210,6 +210,36 @@ describe('gear progression sim: item rules', () => {
 		expect(() => arsenal.item('zone-9/enemy-1/hand')).toThrow(/unknown gear item/);
 	});
 
+	it('gives a first-kill piece once, and keeps drop chance and the chest off jewelry', () => {
+		const amulet = {
+			id: 'amulet',
+			slot: 'amulet' as const,
+			zone: 'zone-1',
+			source: 'boss' as const,
+			chancePerKill: 0,
+			firstKill: true,
+			chest: false,
+			special: { economy: { dropChance: 1000 } }
+		};
+		const arsenal = arsenalOf(
+			config((c) => {
+				c.gearOverrides = { drops: { chancePerKill: 0.001, chestItems: 50 } };
+				c.jewelry.items = [
+					amulet,
+					{ ...amulet, id: 'rare', chancePerKill: 1e-9, firstKill: false }
+				];
+			})
+		);
+		const enemies = lineupOf('zone-1/area-5', 1);
+		const win = { won: true, fightsWon: enemies.length };
+		arsenal.collect(1, 'zone-1', enemies, win);
+		expect(arsenal.jewelry.get('amulet')).toBe(1);
+		arsenal.equip(stats(20), foe);
+		expect(arsenal.economy().dropChance).toBeGreaterThan(1);
+		for (let seed = 2; seed < 40; seed++) arsenal.collect(seed, 'zone-1', enemies, win);
+		expect(Object.fromEntries(arsenal.jewelry)).toEqual({ amulet: 1 });
+	});
+
 	it('applies economy specials to drops and mastery, and drops charms from any enemy', () => {
 		const rich = config((c) => {
 			c.gearOverrides = { drops: { chancePerKill: 0, chestItems: 0 } };

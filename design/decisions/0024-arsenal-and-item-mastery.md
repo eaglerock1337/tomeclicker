@@ -165,7 +165,8 @@ earn nothing".
 **Item values and abilities are gamey-boi's to set** (operator, 2026-12-24):
 base stats, special abilities, jewelry drop chances and charm slots, whatever
 makes the runs look right. Jewelry must scale very highly over time. The
-operator may still swap which creature gives which item, for theme.
+operator may still swap which creature gives which item, for theme. The values
+are in the [item kit](../drafts/0024-item-kit.md), provisional.
 
 gamey-boi's draft:
 [`design/drafts/0024-gear-numbers.md`](../drafts/0024-gear-numbers.md).
