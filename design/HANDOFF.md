@@ -136,7 +136,7 @@ them as skills, read the file when the operator names one and follow it.
 
 **Now (2026-12-24, after v0.44.0).** Branch `claude/pensive-lovelace-txhj5k` holds the
 shared layout for the adventure unlock and retreat pages (`GatePage.svelte`, 0020 §9). It
-has no PR yet and awaits the operator's look. Next, in order:
+is in review with a preview; the operator approved the look. Next, in order:
 
 1. The first retreat: gamey-boi simulates runs 1–3 and sizes the first KP nodes, using the
    operator's answers in [0012 §30](decisions/0012-retreat-and-knowledge.md). Then a short

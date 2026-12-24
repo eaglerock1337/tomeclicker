@@ -71,10 +71,10 @@ redesigned ([0018](decisions/0018-ap-upgrades.md)), and cost pills condensed
 The log typography, smaller unlock hint and win chance colors in #111
 are a first pass. Still open:
 
-- [x] **Adventure unlock page.** Shares one layout with Retreat ([0020](decisions/0020-ui-consistency-pass.md) §9), awaiting the operator's look.
+- [x] **Adventure unlock page.** Shares one layout with Retreat ([0020](decisions/0020-ui-consistency-pass.md) §9), approved by the operator (2026-12-24).
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
 - [x] **Arsenal (gear page).** Redesigned under [0024](decisions/0024-arsenal-and-item-mastery.md) §3, unreleased. Live combat stays in the header while changing gear.
-- [x] **Retreat page.** Both stages use the same shared layout, awaiting the operator's look.
+- [x] **Retreat page.** Both stages use the same shared layout, approved by the operator (2026-12-24).
 
 Check these screens at 375px and desktop widths in light and dark themes
 with the operator before closing the visual review.
