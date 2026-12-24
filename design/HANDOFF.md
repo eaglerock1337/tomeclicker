@@ -202,10 +202,12 @@ block nothing.
   zone. 0024's Rollout lists how it differs from the mockup.
 - **Not built**: jewelry, charms, training slots, the slot bonus, zone 2's
   items, and everything a retreat does to gear.
-- In flight (2026-12-24): the operator left item values, abilities, jewelry drop
-  chances and charm slots to gamey-boi (0024 §4), so nothing waits on the inbox.
-  gamey-boi drafts the item kit (`design/drafts/0024-item-kit.md`) while
-  buildy-boi adds gear over time to the sim (`npm run sim -- gear-progression`).
+- Done (2026-12-24): the sim models drops, refining, mastery and jewelry over
+  time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, about 30 s).
+  Its numbers in `tests/sim/gear-progression.yaml` are placeholders.
+- In flight: the operator left item values, abilities, jewelry drop chances and
+  charm slots to gamey-boi (0024 §4), so nothing waits on the inbox. gamey-boi
+  drafts the item kit (`design/drafts/0024-item-kit.md`).
 - Next: tune the kit in that sim, then slice 3 (jewelry and charms) and slice 4.
 - Done (2026-12-24), unreleased: simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.

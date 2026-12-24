@@ -15,11 +15,19 @@
  * - death's "back to Research" (0006 §8a): after a death the policy just
  *   sets out again, with no Research time in between
  * - area unlocks resetting at retreat, focus runs, bestiary bonuses, the roaming boss, loot
+ *
+ * Loot and gear plug in through ProgressionHooks (gear-progression.ts). Without
+ * hooks the player is unarmed throughout.
  */
 
 import type { Stats } from '#lib/game.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import { resolveRun, type PhysicalStats } from '#lib/adventure/combat.ts';
+import {
+	resolveRun,
+	type Combatant,
+	type PhysicalStats,
+	type RunResult
+} from '#lib/adventure/combat.ts';
 import { unarmedCombatant } from '#lib/adventure/gear.ts';
 import { estimateAdventure } from '#lib/adventure/estimate.ts';
 import {
@@ -57,6 +65,34 @@ export interface ProgressionMilestone {
 	seconds: number | null;
 	apEarned?: number;
 	apBalance?: number;
+}
+
+/** What gear changes in a progression: who fights, where, and what a run leaves behind. */
+export interface ProgressionHooks {
+	/** The world's areas, with enemy traits from these hooks' own drops */
+	areas: SimArea[];
+	/** Extra milestones; the hooks stamp their `seconds` themselves, in afterRun */
+	milestones: ProgressionMilestone[];
+	combatant(stats: PhysicalStats): Combatant;
+	choose(context: {
+		open: number[];
+		stats: PhysicalStats;
+		/** Still pays something without gear: the next unlock, or stat EXP below the cap */
+		isUseful(index: number): boolean;
+		/** Its wins still count toward opening the next area */
+		isUnlocking(index: number): boolean;
+	}): number;
+	statExpMultiplier(): number;
+	afterRun(outcome: {
+		areaIndex: number;
+		enemies: ReturnType<ReturnType<typeof areaLineup>>;
+		run: RunResult;
+		seconds: number;
+		/** Game seconds at the run's end */
+		t: number;
+		/** Every milestone, the run's own already stamped */
+		milestones: ProgressionMilestone[];
+	}): void;
 }
 
 export interface ProgressionResult {
@@ -137,7 +173,8 @@ export function runProgression(
 	scenario: Scenario,
 	adventure: AdventureConfig,
 	profileId: string,
-	path: AdventurePath = 'none'
+	path: AdventurePath = 'none',
+	hooks?: ProgressionHooks
 ): ProgressionResult {
 	const policy = scenario.progression;
 	const fights = adventure.run.fights;
@@ -145,10 +182,10 @@ export function runProgression(
 		getCharacterLevel: () => scenario.characterLevel
 	});
 	const statCap = manager.getMaxStatLevel('strength');
-	const areas = simAreas(scenario, adventure);
+	const areas = hooks?.areas ?? simAreas(scenario, adventure);
 	const lineups = areas.map((a) => areaLineup(a, fights));
 	const completions = areas.map(() => 0);
-	const milestones = milestoneList(areas, scenario, statCap);
+	const milestones = [...milestoneList(areas, scenario, statCap), ...(hooks?.milestones ?? [])];
 	const hit = (id: string, t: number) => {
 		const m = milestones.find((x) => x.id === id);
 		if (m && m.seconds === null) {
@@ -203,24 +240,32 @@ export function runProgression(
 	while (t < maxSeconds && !allHit()) {
 		const stats = physical(manager);
 		const open = areas.map((_, i) => i).filter(isOpen);
-		const rates = new Map(open.map((i) => [i, winRate(i, stats)]));
-		const safe = open.filter((i) => rates.get(i)! >= policy.winRateThreshold);
-		const safeUseful = safe.filter(isUseful);
-		// Deepest safe area that's still useful, else deepest safe one, else the best odds (deeper on ties)
-		const choice =
-			safeUseful.at(-1) ??
-			safe.at(-1) ??
-			open.reduce((best, i) => (rates.get(i)! >= rates.get(best)! ? i : best));
+		const greedy = () => {
+			const rates = new Map(open.map((i) => [i, winRate(i, stats)]));
+			const safe = open.filter((i) => rates.get(i)! >= policy.winRateThreshold);
+			const safeUseful = safe.filter(isUseful);
+			// Deepest safe area that's still useful, else deepest safe one, else the best odds (deeper on ties)
+			return (
+				safeUseful.at(-1) ??
+				safe.at(-1) ??
+				open.reduce((best, i) => (rates.get(i)! >= rates.get(best)! ? i : best))
+			);
+		};
+		const isUnlocking = (i: number) => completions[i] < unlockAt();
+		const choice = hooks ? hooks.choose({ open, stats, isUseful, isUnlocking }) : greedy();
 		const area = areas[choice];
 		if (area.zoneIndex > 0) hit(`enter:${scenario.zones[area.zoneIndex].id}`, t);
 
-		const player = unarmedCombatant(stats, adventure);
+		const unarmed = unarmedCombatant(stats, adventure);
 		for (let r = 0; r < policy.runsPerDecision && t < maxSeconds; r++) {
+			// Gear can change between runs, so ask again for each
+			const player = hooks?.combatant(stats) ?? unarmed;
 			const enemies = lineups[choice](rng);
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
 			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
 			const time = adventure.time;
 			const paid = runRewards(enemies, run, ap?.getEntryCost(area.key) ?? area.entryCharExp);
+			const gearStatExp = hooks?.statExpMultiplier() ?? 1;
 			let seconds = runSeconds(run, speeds, time);
 			let bought = false;
 			if (spending && ap) {
@@ -233,7 +278,8 @@ export function runProgression(
 				const statMultiplier = ap.getApStatExpMultiplier();
 				const totalStatExp = PHYSICAL_STATS.reduce((sum, stat) => sum + paid.statExp[stat], 0);
 				const split = splitStatExp(totalStatExp, area.favouredStats, ap.getFavouredShare());
-				for (const stat of PHYSICAL_STATS) paid.statExp[stat] = (split[stat] ?? 0) * statMultiplier;
+				for (const stat of PHYSICAL_STATS)
+					paid.statExp[stat] = (split[stat] ?? 0) * statMultiplier * gearStatExp;
 				paid.ap *= ap.getApMultiplier();
 				if (run.won) paid.charExp += ap.getEntryRefund(area.key, rng);
 				gainStatExp(manager, paid.statExp);
@@ -260,6 +306,7 @@ export function runProgression(
 					seconds = fightEnd + recovery;
 				}
 			} else {
+				for (const stat of PHYSICAL_STATS) paid.statExp[stat] *= gearStatExp;
 				gainStatExp(manager, paid.statExp);
 				if (!run.won) defeatRecoverySeconds += defeatRecoverSeconds(speeds, time);
 			}
@@ -277,6 +324,7 @@ export function runProgression(
 				deaths++;
 			}
 			if (statsAtCap()) hit('stats:cap', t);
+			hooks?.afterRun({ areaIndex: choice, enemies, run, seconds, t, milestones });
 			// Re-decide as soon as stats change, so the policy sees its new odds
 			if (bought || PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) break;
 		}
