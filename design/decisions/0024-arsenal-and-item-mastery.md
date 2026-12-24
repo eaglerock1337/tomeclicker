@@ -125,6 +125,20 @@ earn nothing".
     column here); the grid takes the full width.
   - Grid, zone rows and tile states stand as mocked; they can change
     later.
+- **Simpler item details** (operator, 2026-12-24, with NGU Idle's item tooltip
+  as the model). The first panel felt too technical. The replacement
+  ([mockup](../mockups/arsenal/item-details-mockup.html), direction approved the
+  same day) is built, unreleased:
+  - **main stats first**, as the item's main benefit; **special abilities below
+    them**, like NGU, but more prominent;
+  - the item says **"level 1"**, never "out of 100" or "+1". The cap only shows
+    once the player reaches it;
+  - a level up changes the main stat, and raises each special's current maximum;
+  - each special shows its **EXP so far and the EXP needed**, its **benefit now**
+    and the **most it can reach at this level**;
+  - **the eventual maximum is never shown**, so nothing is spoiled. This also
+    drops "at +100", "full +5%", the copies still needed and the legend's
+    "maxed +100".
 - **Third review** (operator, 2026-12-22):
   - **15 items per zone**: 5 armor, 5 hand items (weapons and a shield)
     and 5 jewelry (1 amulet, 2 rings, 2 charms). The operator owes the
@@ -147,6 +161,11 @@ earn nothing".
     bestiary.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
+
+**Item values and abilities are gamey-boi's to set** (operator, 2026-12-24):
+base stats, special abilities, jewelry drop chances and charm slots, whatever
+makes the runs look right. Jewelry must scale very highly over time. The
+operator may still swap which creature gives which item, for theme.
 
 gamey-boi's draft:
 [`design/drafts/0024-gear-numbers.md`](../drafts/0024-gear-numbers.md).
@@ -233,6 +252,9 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **Item details** sit beside the doll on desktop. On phones, and once that
   panel has scrolled away, tapping an item opens them floating above the nav.
 - Tiles show each item's `short` name from `gear.yaml`.
+- **Item details and tiles follow §3's "Simpler item details"**, not the first
+  mockup. An item's specials share one EXP bar, because mastery is per item (§1).
+  A tile's bar fills toward what the item can reach at its current level.
 
 **No save format change in slices 1 and 2.** Save 2.7 already holds each item's
 `drops`, `level` and `itemExp` (reserved in 2.4), and all shipped items are at
@@ -248,6 +270,11 @@ draft's §4 are still derived, not simulated (slice 4).
 
 ## Open questions
 
+- **Should a new item's special start empty?** Mastery starts at 1 and level 1
+  caps it at 1, so a fresh item's bar shows full and nothing trains until a
+  second copy. Proposed: start at 0 (2026-12-24). A balance rule, so it needs
+  the operator's yes and gamey-boi's check.
+- **A line of flavor text per item**, like NGU Idle's (the operator's to write).
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
 - Training slot sources and their upgrades (§4); gamey-boi proposes

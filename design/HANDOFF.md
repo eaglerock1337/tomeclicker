@@ -185,7 +185,8 @@ past runs, pinch zoom is off, export doesn't check its clipboard copy. The
 release commit already runs the full checks through the pre-commit hook.
 
 **Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
-Work is on `claude/vigilant-cori-cj14w6`, no PR yet. The operator
+Slices 1 and 2 are merged ([#128](https://github.com/eaglerock1337/tomeclicker/pull/128)).
+Work is on `claude/bold-fermi-4rnem7`, no PR yet. The operator
 accepted the doc on 2026-12-23. Item names come later (operator, 2026-12-22) and
 block nothing.
 
@@ -201,9 +202,13 @@ block nothing.
   zone. 0024's Rollout lists how it differs from the mockup.
 - **Not built**: jewelry, charms, training slots, the slot bonus, zone 2's
   items, and everything a retreat does to gear.
-- Next: slice 3, jewelry and charms. It needs the operator's jewelry drop chances
-  and charm slot count (`design/inbox/0024-arsenal.yaml`). Slice 4, the balance
-  pass, needs neither.
+- In flight (2026-12-24): the operator left item values, abilities, jewelry drop
+  chances and charm slots to gamey-boi (0024 §4), so nothing waits on the inbox.
+  gamey-boi drafts the item kit (`design/drafts/0024-item-kit.md`) while
+  buildy-boi adds gear over time to the sim (`npm run sim -- gear-progression`).
+- Next: tune the kit in that sim, then slice 3 (jewelry and charms) and slice 4.
+- Done (2026-12-24), unreleased: simpler item details and tiles (0024 §3). Two
+  small calls wait on the operator: 0024's first two open questions.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft

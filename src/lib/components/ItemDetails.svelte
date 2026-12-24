@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { X } from '@lucide/svelte';
-	import { masteryCost, specialShare } from '#lib/adventure/gear.ts';
+	import { specialShare } from '#lib/adventure/gear.ts';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import type { EquipmentSlot } from '#lib/config/gear.ts';
 	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
 	import {
 		bonusText,
 		combatStats,
-		formatCombatStat,
 		gearRules,
-		itemEffects,
 		itemIcon,
 		refineScale,
-		slotLabel
+		slotLabel,
+		training,
+		valueText
 	} from '#lib/utils/gear-display.ts';
-	import { formatPercent, formatValue } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 
 	interface Props {
 		owned: OwnedGear;
@@ -37,8 +37,8 @@
 	const MAX = gearRules.maxLevel;
 	const item = $derived(owned.item);
 	const maxed = $derived(owned.level === MAX);
-	// What the next refine gives: every held copy, or one more if none are held
-	const nextLevel = $derived(owned.level + (owned.held || 1));
+	// What the held copies would raise it to
+	const nextLevel = $derived(owned.level + owned.held);
 	const share = $derived(specialShare(owned.level, owned.mastery, gearRules));
 	const mainStats = $derived(combatStats.filter(([stat]) => item.base[stat]));
 	const specials = $derived(
@@ -53,17 +53,11 @@
 				}))
 		)
 	);
-	const missing = $derived(MAX - owned.level - owned.held);
-	const masteryNote = $derived.by(() => {
-		if (owned.mastery === MAX) return 'fully mastered.';
-		const into = formatValue(owned.masteryInto, { narrow: true });
-		if (owned.mastery === owned.level) {
-			return owned.masteryInto > 0
-				? `at the cap. ${into} EXP banked for the next refine.`
-				: 'at the cap. refine it to raise the cap.';
-		}
-		const cost = formatValue(masteryCost(owned.mastery, gearRules), { narrow: true });
-		return `${into} / ${cost} EXP to mastery ${owned.mastery + 1}.`;
+	const trained = $derived(training(owned));
+	const trainingNote = $derived.by(() => {
+		if (trained.full) return maxed ? 'fully trained.' : 'full. level up to raise it.';
+		const [exp, goal] = [trained.exp, trained.goal].map((n) => formatValue(n, { narrow: true }));
+		return `${exp} / ${goal} EXP`;
 	});
 	const slots = $derived<EquipmentSlot[]>(
 		item.slot === 'either-hand' ? ['main-hand', 'off-hand'] : [item.slot]
@@ -86,8 +80,8 @@
 			</small>
 		</div>
 		<div class="level">
-			+{owned.level}
-			{#if owned.held}<small>×{owned.held} held</small>{/if}
+			level {owned.level}
+			{#if maxed}<small>max</small>{/if}
 		</div>
 		{#if docked}
 			<button class="close" aria-label="close" onclick={onclose}>
@@ -97,80 +91,40 @@
 	</header>
 
 	<div class="scroll">
-		<div class="columns">
-			<div>
-				<div class="part">
-					<h3>
-						main stats <span>×{formatCombatStat(refineScale(owned.level))} at +{owned.level}</span>
-					</h3>
-					{#each mainStats as [stat, label] (stat)}
-						<p class="row">
-							<span>{label}</span>
-							<strong>{bonusText(item.base[stat]! * refineScale(owned.level))}</strong>
-							<span class="next">
-								{maxed
-									? 'maxed'
-									: `${bonusText(item.base[stat]! * refineScale(nextLevel))} at +${nextLevel}`}
-							</span>
-						</p>
-					{/each}
-				</div>
-				<div class="part">
-					<h3>
-						mastery {owned.mastery}
-						{#if !maxed}<span>cap {owned.level}, set by refine</span>{/if}
-					</h3>
-					<div class="bar">
-						<i style:width="{(owned.mastery / MAX) * 100}%"></i>
-						{#if !maxed}<b style:left="{(owned.level / MAX) * 100}%"></b>{/if}
-					</div>
-					<p class="note">{masteryNote}</p>
-				</div>
-			</div>
-			<div>
-				<div class="part">
-					<h3>special <span>{formatPercent(share)} of full</span></h3>
-					{#each specials as { id, label, full, isPercent } (id)}
-						<p class="row">
-							<span>{label}</span>
-							<strong>{bonusText(full * share, isPercent)}</strong>
-							<span class="next">full {bonusText(full, isPercent)}</span>
-						</p>
-					{/each}
-				</div>
-				<div class="part">
-					<h3>
-						refine
-						<span>+{owned.level} of {MAX}{owned.held ? ` · ${owned.held} held` : ''}</span>
-					</h3>
-					<div class="bar">
-						<em style:width="{((owned.level + owned.held) / MAX) * 100}%"></em>
-						<i style:width="{(owned.level / MAX) * 100}%"></i>
-					</div>
-					<p class="note">
-						{#if maxed}
-							fully refined.
-						{:else}
-							at +{MAX}: {itemEffects(item.base, refineScale(MAX))}.
-							{missing
-								? `${missing} more ${missing === 1 ? 'copy' : 'copies'} needed.`
-								: 'every copy is held.'}
+		{#each mainStats as [stat, label] (stat)}
+			<p class="main">
+				<strong>{label} {bonusText(item.base[stat]! * refineScale(owned.level))}</strong>
+				{#if owned.held}
+					<span class="gain" title="after level up">
+						→ {bonusText(item.base[stat]! * refineScale(nextLevel))}
+					</span>
+				{/if}
+			</p>
+		{/each}
+		<!-- One bar: every special of an item trains on the same EXP (0024 §1) -->
+		<div class="special" class:full={trained.full}>
+			<h3>special {specials.length === 1 ? 'ability' : 'abilities'}</h3>
+			{#each specials as { id, label, full, isPercent } (id)}
+				<p class="row">
+					<strong>{label} {bonusText(full * share, isPercent)}</strong>
+					<span>
+						max {valueText((full * owned.level) / MAX, isPercent)}
+						{#if owned.held}
+							<b class="gain" title="after level up">
+								→ {valueText((full * nextLevel) / MAX, isPercent)}
+							</b>
 						{/if}
-					</p>
-				</div>
-			</div>
+					</span>
+				</p>
+			{/each}
+			<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
+			<p>{trainingNote}</p>
 		</div>
 	</div>
 
 	<div class="actions">
 		<button class="refine" disabled={!owned.held} onclick={onrefine}>
-			{#if maxed}
-				max +{MAX}
-			{:else if owned.held}
-				refine ×{owned.held} → +{nextLevel}
-			{:else}
-				refine: no copies held
-			{/if}
+			{maxed ? 'max level' : owned.held ? `level up ×${owned.held}` : 'no copies to use'}
 		</button>
 		{#each slots as slot (slot)}
 			{#if owned.equippedSlot === slot}
@@ -258,61 +212,65 @@
 		overflow-y: auto;
 		font-size: 0.74rem;
 	}
-	.part {
-		padding: 0.5rem 0;
+	.main,
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 0.75rem;
+	}
+	.main {
+		padding: 0.4rem 0;
+		font-size: 1.15rem;
+	}
+	.main:first-child {
+		padding-top: 0.6rem;
 		border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
 	}
+	/* Like the ×n badge: green text on the card's own background is too faint in some themes */
+	.gain {
+		padding: 0.05rem 0.35rem;
+		border-radius: 6px;
+		color: var(--bg);
+		background: var(--green);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+	.special {
+		margin: 0.3rem 0 0.6rem;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
+		border-radius: 8px;
+	}
 	h3 {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-bottom: 0.3rem;
 		font:
-			700 0.72rem Lato,
+			700 0.85rem Lato,
 			sans-serif;
 	}
-	h3 span {
-		font: 300 0.68rem var(--font-data);
-		opacity: 0.8;
-	}
 	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto 7.5em;
-		gap: 0.15rem 0.9rem;
+		margin-top: 0.3rem;
 	}
-	.next {
-		text-align: right;
-		opacity: 0.8;
+	.row .gain {
+		font-size: 0.72rem;
+	}
+	.row strong {
+		font-size: 1rem;
 	}
 	.bar {
-		position: relative;
 		height: 10px;
-		margin: 0.15rem 0 0.35rem;
+		margin: 0.4rem 0 0.3rem;
+		overflow: hidden;
 		border-radius: 5px;
 		background: color-mix(in srgb, var(--text) 18%, transparent);
 	}
-	.bar i,
-	.bar em {
-		position: absolute;
-		inset: 0 auto 0 0;
-		border-radius: 5px;
+	.bar i {
+		display: block;
+		height: 100%;
 		background: var(--text);
 	}
-	.bar em {
-		background: color-mix(in srgb, var(--text) 35%, transparent);
-	}
-	.bar b {
-		position: absolute;
-		top: -3px;
-		bottom: -3px;
-		width: 3px;
-		margin-left: -1.5px;
-		background: var(--text);
-	}
-	.note {
-		font-size: 0.68rem;
-		line-height: 1.45;
-		opacity: 0.85;
+	.full .bar i {
+		background: var(--green);
 	}
 	.actions {
 		display: flex;
@@ -363,15 +321,6 @@
 		border: 0;
 	}
 	@container (min-width: 28rem) {
-		.columns {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			column-gap: 1.5rem;
-			font-size: 0.8rem;
-		}
-		.part {
-			padding: 0.75rem 0;
-		}
 		.actions {
 			flex-wrap: nowrap;
 		}

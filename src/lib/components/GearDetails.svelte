@@ -15,14 +15,12 @@
 	);
 </script>
 
-<p>{slotLabel(owned.item.slot)} · +{owned.level}</p>
+<p>{slotLabel(owned.item.slot)} · level {owned.level}</p>
 <dl>
-	<dt>base</dt>
+	<dt>main</dt>
 	<dd>{itemEffects(owned.item.base, refineScale(owned.level))}</dd>
-	<dt>magic</dt>
+	<dt>special</dt>
 	<dd>{special}</dd>
-	<dt>mastery</dt>
-	<dd>{owned.mastery} of {owned.level}</dd>
 </dl>
 
 <style>

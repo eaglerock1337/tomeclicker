@@ -153,9 +153,12 @@
 						<i class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></i>
 						equipped
 					</span>
-					<span><i class="held">×n</i>ready to refine</span>
-					<span><i class="maxed"></i>maxed +{gearRules.maxLevel}</span>
-					<span><i class="bar"><i></i><b></b></i>mastery / refine cap</span>
+					<span><i class="held">×n</i>ready to level up</span>
+					<!-- Kept quiet until one is reached, so the cap isn't spoiled (0024 §3) -->
+					{#if owned.some((item) => item.level === gearRules.maxLevel)}
+						<span><i class="maxed"></i>max level</span>
+					{/if}
+					<span><i class="bar"><i></i></i>special ability EXP</span>
 				</div>
 			</div>
 			<div class="groups column-heads" aria-hidden="true">
@@ -317,14 +320,6 @@
 		position: absolute;
 		inset: 0 55% 0 0;
 		border-radius: 3px;
-		background: var(--text);
-	}
-	.bar b {
-		position: absolute;
-		top: -2px;
-		bottom: -2px;
-		left: 75%;
-		width: 2px;
 		background: var(--text);
 	}
 	.zone {

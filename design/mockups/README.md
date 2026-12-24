@@ -8,3 +8,6 @@ build may differ. Open the HTML file in a browser; it is self-contained.
   [0024](../decisions/0024-arsenal-and-item-mastery.md) §3, as approved by
   the operator on 2026-12-22 (fourth review). The "state" button cycles
   early (no training), train and grown (more jewelry slots unlocked).
+- [arsenal/item-details-mockup.html](arsenal/item-details-mockup.html): simpler
+  item details for 0024 §3. The operator approved the direction on 2026-12-24.
+  Its buttons work.

@@ -6,6 +6,8 @@ import { loadZones } from '#lib/config/zones.ts';
 import { emptyAdventureState, type AdventureState } from '#lib/managers/adventure-manager.ts';
 import Navbar from '#lib/navbar.svelte';
 import Arsenal from '#lib/views/arsenal.svelte';
+import { formatPercent, formatValue } from '#lib/utils/format.ts';
+import { bonusText, refineScale } from '#lib/utils/gear-display.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import PageHarness from '../components/PageHarness.svelte';
 
@@ -53,7 +55,7 @@ describe('arsenal grid', () => {
 		});
 		const zone = within(page.getByRole('region', { name: 'zone 1' }));
 		const hand = zone.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) });
-		expect(hand.getAttribute('aria-label')).toContain('equipped, 2 ready to refine');
+		expect(hand.getAttribute('aria-label')).toContain('equipped, 2 ready to level up');
 		expect(within(hand).getByText('×2')).toBeTruthy();
 		const helm = zone.getByRole('button', { name: new RegExp(`^${nameOf(HELM)}`) });
 		expect(helm.classList.contains('maxed')).toBe(true);
@@ -83,9 +85,11 @@ describe('item details', () => {
 		await fireEvent.click(page.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) }));
 		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
 
-		await fireEvent.click(details(page).getByRole('button', { name: 'refine ×3 → +4' }));
+		await fireEvent.click(details(page).getByRole('button', { name: 'level up ×3' }));
 		expect(page.game.adventure.getOwnedGear().find((i) => i.key === HAND)!.level).toBe(4);
-		const refine = details(page).getByRole('button', { name: /^refine/ }) as HTMLButtonElement;
+		const refine = details(page).getByRole('button', {
+			name: 'no copies to use'
+		}) as HTMLButtonElement;
 		expect(refine.disabled).toBe(true);
 	});
 
@@ -107,23 +111,54 @@ describe('item details', () => {
 		expect(page.game.adventure.getOwnedGear()[0].equippedSlot).toBeNull();
 	});
 
-	it('says where mastery stands: on the way, banked at the cap, or full', () => {
+	it('shows EXP toward what the item can reach now, and never past it', () => {
 		const first = masteryCost(1, gear);
 		const second = masteryCost(2, gear);
 		const text = (item: ReturnType<typeof copy>) => {
 			const page = mount({ items: { [HAND]: item } });
-			const note = details(page).getByText(/mastery \d+\.$|cap\.|fully mastered\./).textContent!;
+			const all = page.getByRole('region', { name: 'item details' }).textContent!;
 			cleanup();
-			return note;
+			return all.replace(/\s+/g, ' ');
 		};
-		expect(text(copy(5, 5, first + 1000))).toContain('EXP to mastery 3.');
-		expect(text(copy(1))).toBe('at the cap. refine it to raise the cap.');
-		expect(text(copy(1, 1, first))).toContain('EXP banked for the next refine.');
-		expect(text(copy(100, 100, 1e12))).toBe('fully mastered.');
+		const value = (n: number) => formatValue(n, { narrow: true });
+		const full = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!.special.percent!.speed!;
+
+		const partway = text(copy(3, 3, first + 1000));
+		expect(partway).toContain(`${value(first + 1000)} / ${value(first + second)} EXP`);
+		expect(partway).toContain(`speed ${bonusText((full * 2) / gear.maxLevel, true)}`);
+		expect(partway).toContain(`max ${formatPercent((full * 3) / gear.maxLevel, 2)}`);
+		// The level cap and the eventual maximum stay a surprise
+		expect(partway).not.toContain(String(gear.maxLevel));
+		expect(partway).not.toContain(bonusText(full, true));
+
+		expect(text(copy(1))).toContain('full. level up to raise it.');
+		const maxed = text(copy(gear.maxLevel, gear.maxLevel, 1e12));
+		expect(maxed).toContain('fully trained.');
+		expect(maxed).toContain('max level');
 
 		// The bank holds whole levels past the cap as well as the part level
 		const page = mount({ items: { [HAND]: copy(1, 1, first + second + 7) } });
 		expect(page.game.adventure.getOwnedGear()[0].masteryInto).toBeCloseTo(first + second + 7);
+	});
+
+	it('previews what the held copies would give', () => {
+		const page = mount({ items: { [HAND]: copy(1, 4) } });
+		const next = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!;
+		expect(
+			details(page).getByText(`→ ${bonusText(next.base.attack! * refineScale(4))}`)
+		).toBeTruthy();
+		expect(
+			details(page).getByText(
+				`→ ${formatPercent((next.special.percent!.speed! * 4) / gear.maxLevel, 2)}`
+			)
+		).toBeTruthy();
+	});
+
+	it('only explains the max level mark once an item has reached it', () => {
+		expect(mount({ items: { [HAND]: copy() } }).queryByText('max level')).toBeNull();
+		cleanup();
+		const page = mount({ items: { [HAND]: copy(gear.maxLevel) } });
+		expect(page.getAllByText('max level').length).toBeGreaterThan(0);
 	});
 
 	it('stays closed on a phone until an item is tapped, and closes again', async () => {
