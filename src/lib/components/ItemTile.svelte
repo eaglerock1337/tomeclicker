@@ -2,7 +2,8 @@
 	import { Check } from '@lucide/svelte';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
-	import { gearRules, itemIcon } from '#lib/utils/gear-display.ts';
+	import { formatPercent } from '#lib/utils/format.ts';
+	import { gearRules, itemIcon, training } from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		/** null: not found yet, a dim "?" (0024 §3) */
@@ -16,15 +17,15 @@
 
 	const name = $derived(owned ? (owned.item.short ?? owned.item.name) : '');
 	const maxed = $derived(owned?.level === gearRules.maxLevel);
-	const percent = (level: number) => (level / gearRules.maxLevel) * 100;
+	const trained = $derived(owned ? training(owned) : undefined);
 	const label = $derived(
 		owned
 			? [
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
-					`+${owned.level}`,
-					`mastery ${owned.mastery}`,
+					`level ${owned.level}`,
+					trained?.full ? 'special full' : `special ${formatPercent(trained?.share ?? 0)} trained`,
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
-					owned.held ? `${owned.held} ready to refine` : ''
+					owned.held ? `${owned.held} ready to level up` : ''
 				]
 					.filter(Boolean)
 					.join(', ')
@@ -49,10 +50,9 @@
 		{#if owned.held > 0}<span class="held">×{owned.held}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} />
 		<span class="name">{name}</span>
-		<span class="level">+{owned.level}</span>
+		<span class="level">level {owned.level}</span>
 		<span class="bar">
-			<i style:width="{percent(owned.mastery)}%"></i>
-			{#if !maxed}<b style:left="{percent(owned.level)}%"></b>{/if}
+			<i style:width="{(trained?.share ?? 0) * 100}%"></i>
 		</span>
 	</button>
 {:else}
@@ -117,7 +117,7 @@
 	.maxed .level {
 		color: var(--yellow);
 	}
-	/* Mastery, with a tick at the refine that caps it */
+	/* How far its specials are trained, of what its level allows */
 	.bar {
 		position: absolute;
 		left: 6px;
@@ -131,15 +131,6 @@
 		position: absolute;
 		inset: 0 auto 0 0;
 		border-radius: 3px;
-		background: var(--text);
-	}
-	.bar b {
-		position: absolute;
-		top: -2px;
-		bottom: -2px;
-		width: 2px;
-		margin-left: -1px;
-		border-radius: 1px;
 		background: var(--text);
 	}
 	.mark {

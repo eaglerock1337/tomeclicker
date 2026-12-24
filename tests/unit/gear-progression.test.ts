@@ -184,11 +184,11 @@ describe('refining', () => {
 		game.adventure.load({ ...emptyAdventureState(), ...item(3) });
 		const save = vi.spyOn(game, 'saveToLocalStorage');
 		const page = render(PageHarness, { props: { game, page: Arsenal } });
-		await fireEvent.click(page.getByRole('button', { name: /^refine/ }));
+		await fireEvent.click(page.getByRole('button', { name: 'level up ×2' }));
 		expect(game.adventure.getOwnedGear()[0]).toMatchObject({ level: 3, held: 0 });
 		expect(save).toHaveBeenCalled();
 		// It stays in place with nothing left to refine, so the panel doesn't jump (0024 §3)
-		const refine = page.getByRole('button', { name: /^refine/ }) as HTMLButtonElement;
+		const refine = page.getByRole('button', { name: 'no copies to use' }) as HTMLButtonElement;
 		expect(refine.disabled).toBe(true);
 	});
 });

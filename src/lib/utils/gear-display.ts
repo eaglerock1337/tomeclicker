@@ -1,6 +1,7 @@
 import { loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
-import { levelScale } from '#lib/adventure/gear.ts';
+import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
+import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 
@@ -35,8 +36,36 @@ export function formatCombatStat(value: number): string {
 		: formatValue(value, { narrow: true });
 }
 
+export function valueText(value: number, isPercent = false): string {
+	return isPercent ? formatPercent(value, 2) : formatCombatStat(value);
+}
+
 export function bonusText(value: number, isPercent = false): string {
-	return `+${isPercent ? formatPercent(value, 2) : formatCombatStat(value)}`;
+	return `+${valueText(value, isPercent)}`;
+}
+
+/** Mastery EXP it takes, from nothing, to reach a mastery level. */
+function masteryTotal(level: number): number {
+	let total = 0;
+	for (let at = 1; at < level; at++) total += masteryCost(at, gearRules);
+	return total;
+}
+
+/**
+ * How far an item's specials are trained toward the most they can reach at its
+ * current level (0024 §3: the eventual maximum is never shown).
+ */
+export function training({ level, mastery, masteryInto }: OwnedGear): {
+	exp: number;
+	goal: number;
+	/** 0 to 1 */
+	share: number;
+	full: boolean;
+} {
+	const goal = masteryTotal(level);
+	const exp = masteryTotal(mastery) + masteryInto;
+	const full = mastery >= level;
+	return { exp, goal, share: full ? 1 : exp / goal, full };
 }
 
 /** Main-stat multiplier of an item at a refine level. */
