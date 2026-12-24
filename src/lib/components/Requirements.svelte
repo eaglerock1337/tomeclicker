@@ -17,6 +17,10 @@
 					{#if req.met}✓{/if}
 				</span>
 				<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>
+				<!-- Decoration: the figures above already say it -->
+				<span class="track" aria-hidden="true">
+					<span class="fill" style:width="{Math.min(1, req.current / req.required) * 100}%"></span>
+				</span>
 			</div>
 		{/each}
 		{#if identity !== undefined}
@@ -35,13 +39,12 @@
 	   two columns once a box has room for its label and value (operator, 2026-12-13) */
 	.requirements {
 		container-type: inline-size;
-		margin-bottom: 1rem;
 	}
 
 	.requirements-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
+		gap: 0.875rem 1.5rem;
 	}
 
 	@container (min-width: 30rem) {
@@ -55,37 +58,46 @@
 		grid-column: 1 / -1;
 	}
 
+	/* Rows with a thin bar rather than a box each: seven boxes filled a phone screen */
 	.requirement-item {
 		display: flex;
-		flex-wrap: wrap; /* on very narrow phones the value drops under its label */
+		flex-wrap: wrap; /* the bar takes its own line; on very narrow phones so does the value */
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.5rem;
-		background: var(--bg);
-		border: 2px solid var(--text);
-		border-radius: 4px;
-		transition: border-color 0.3s;
+		gap: 0.375rem 0.5rem;
+		color: var(--text);
+		font-family: var(--font-data);
 		font-size: 0.9rem;
-	}
-
-	/* Met requirements are green, as on the adventure unlock (operator, 2026-12-13) */
-	.requirement-item.met {
-		border-color: var(--green);
 	}
 
 	.requirement-label {
 		min-width: 0;
-		color: var(--text);
-		font-family: Lato, sans-serif;
 		font-weight: 400;
 	}
 
 	.requirement-value {
-		color: var(--text);
-		font-family: var(--font-data);
 		font-weight: 700;
 		white-space: nowrap;
 		margin-left: auto;
+	}
+
+	.track {
+		flex: 0 0 100%;
+		height: 0.25rem;
+		overflow: hidden;
+		background: var(--bg);
+		border-radius: 2px;
+	}
+
+	.fill {
+		display: block;
+		height: 100%;
+		background: var(--text);
+		border-radius: inherit;
+	}
+
+	/* Met requirements are green, as on the adventure unlock (operator, 2026-12-13) */
+	.requirement-item.met .fill {
+		background: var(--green);
 	}
 
 	.requirement-item.met .requirement-value {
@@ -100,19 +112,22 @@
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
 	}
+
 	/* Waiting on a name: yellow (stalled, like the navbar's Adventure icon) with a red ✗,
 	   so it's clear what holds adventure up (operator, 2026-12-13, 0003) */
+	.identity-requirement {
+		grid-column: 1 / -1; /* Span full width */
+		justify-content: center;
+		padding: 0.5rem;
+		border: 1px solid var(--green);
+		border-radius: 4px;
+	}
+
 	.identity-requirement:not(.met) {
 		border-color: var(--yellow);
 	}
 
 	.identity-requirement:not(.met) .requirement-value {
 		color: var(--red);
-	}
-
-	.identity-requirement {
-		grid-column: 1 / -1; /* Span full width */
-		justify-content: center;
-		font-weight: 600;
 	}
 </style>

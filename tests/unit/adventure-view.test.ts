@@ -4,6 +4,7 @@ import AdventureHarness from '../components/AdventureHarness.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { Config } from '#lib/config.ts';
+import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 import { formatFine, formatFineRange } from '#lib/utils/format.ts';
 
 // These tests cover how zones open, so they lift zones.yaml's openZones lock
@@ -52,6 +53,58 @@ function labels(container: Element, selector: string): string[] {
 		(el.textContent ?? '').replace(/\s+/g, ' ').trim()
 	);
 }
+
+describe('Adventure unlock page', () => {
+	const trained = (stat: number) => {
+		const game = new GameBuilder().withLevel(4).build();
+		game.setStats({
+			...game.stats,
+			strength: stat,
+			agility: stat,
+			willpower: stat,
+			endurance: stat
+		});
+		return game;
+	};
+	const button = (c: Element) => c.querySelector<HTMLButtonElement>('.unlock-button');
+
+	it('shows the intro, the checklist and a note, but no button, while still training', () => {
+		const { container } = render(AdventureHarness, { props: { game: trained(1) } });
+		expect(container.querySelector('.intro')?.textContent?.trim()).toBeTruthy();
+		expect(container.querySelector('.note')?.textContent?.trim()).toBeTruthy();
+		expect(container.querySelector('.note.ready')).toBeNull();
+		expect(container.querySelectorAll('.requirement-item')).toHaveLength(4);
+		expect(button(container)).toBeNull();
+	});
+
+	it('asks for a name on the first click, then unlocks once there is one', async () => {
+		const game = trained(ADVENTURE_STAT_REQUIREMENT);
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(container.querySelector('.note.ready')).not.toBeNull();
+		await fireEvent.click(button(container)!);
+		expect(game.adventureModeUnlocked).toBe(false);
+		expect(container.querySelector('.identity-requirement:not(.met)')).not.toBeNull();
+		expect(button(container)).toBeNull();
+		cleanup();
+
+		game.nameChanged = true;
+		const named = render(AdventureHarness, { props: { game } });
+		expect(named.container.querySelector('.identity-requirement.met')).not.toBeNull();
+		await fireEvent.click(button(named.container)!);
+		expect(game.adventureModeUnlocked).toBe(true);
+	});
+
+	it('fills each bar to its progress and never past the end', () => {
+		const game = trained(ADVENTURE_STAT_REQUIREMENT * 3);
+		game.setStats({ ...game.stats, agility: 1 });
+		const { container } = render(AdventureHarness, { props: { game } });
+		const widths = [...container.querySelectorAll<HTMLElement>('.fill')].map((f) =>
+			parseFloat(f.style.width)
+		);
+		expect(widths[0]).toBe(100);
+		expect(widths[1]).toBeCloseTo(100 / ADVENTURE_STAT_REQUIREMENT);
+	});
+});
 
 describe('Adventure view reveal (0021 §1)', () => {
 	it('stays on the locked view, with no zone or enemy names, while the interlude is pending', async () => {

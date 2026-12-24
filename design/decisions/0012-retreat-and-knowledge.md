@@ -487,8 +487,8 @@ small things, neither needing a save change:
   counter only when something uses it. The game's `lifetimeExp` already fits:
   it doesn't reset on retreat.
 
-- The numbers are open (see Open questions): a pacing call (operator,
-  2026-12-14); meeting them should feel like an accomplishment without
+- The numbers: journey AP ≥ 1,000 and journey EXP ≥ 1e13 for the first
+  retreat, as starting values (§30). Meeting them should feel like an accomplishment without
   holding the player up for no reason.
 
 ### 29. Two bosses per zone (operator, 2026-12-13)
@@ -529,6 +529,23 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   **Narrowed (operator, 2026-12-14):** this covers the KP from a boss's
   first defeat only, which takes effect in the same run; all other KP comes
   from retreating (§9, [0006 §13](../drafts/adventure-playtests.md#13-answers-to-gamey-bois-round-3-operator-2026-12-14)).
+
+### 30. Scope of the first retreat build (operator, 2026-12-24)
+
+- **About 7 hours from the adventure unlock to the first retreat is fine**
+  (the gear sim's median: 6.9 h active, 7.5 h passive, with Second Wind). This
+  replaces the earlier 2–3 h target.
+- **Beating the zone 1 boss is not required.** The gate stays level 5, the four
+  stats at 25 and the journey totals. The player may retreat without the boss
+  and miss its first-defeat KP. In the sim the boss falls at about 3.3 h, so
+  most players will have beaten it anyway.
+- **Run 2 reaches level 6 naturally over time, perhaps helped by KP upgrades.**
+  The level cost curve stays as it is for now. Sizing the first KP nodes is
+  gamey-boi's next task: level 6 costs 1e15 EXP, and without KP run 2's stats
+  take about 22.8 h to reach 30 ([item kit](../drafts/0024-item-kit.md) §5.2).
+- **Old saves are paid KP for the bosses they have already beaten.**
+- **Journey gate:** AP ≥ 1,000 and EXP ≥ 1e13 are "reasonable to start". They are
+  starting values, not final numbers.
 
 ## Alternatives considered
 

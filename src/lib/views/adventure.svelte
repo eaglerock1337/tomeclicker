@@ -2,7 +2,7 @@
 	import FightPane from '#lib/components/FightPane.svelte';
 	import type { Game } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
-	import Requirements from '#lib/components/Requirements.svelte';
+	import GatePage from '#lib/components/GatePage.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
@@ -43,6 +43,19 @@
 	let showIdentityRequirement = $derived(
 		game.adventureUnlockAttempted && !game.adventureModeUnlocked
 	);
+
+	// The first click asks for a name, so the button goes away until there is one
+	const canUnlock = $derived(
+		meetsStatRequirements && (!showIdentityRequirement || game.nameChanged)
+	);
+	const lockedNote = $derived.by(() => {
+		if (!meetsStatRequirements) {
+			return "You really want to get out there, but know it's best to keep training.";
+		}
+		return canUnlock
+			? "Your training has finally paid off. You know it's time to fulfill your destiny."
+			: "Check it. I need a handle, man. I mean, I don't have an identity until I have a handle.";
+	});
 
 	// Read through `game` every tick (0011 §2): the manager returns fresh objects or
 	// memoized values, so these re-run with the tick signal
@@ -161,56 +174,18 @@
 <ViewLayout title="adventure" width="dashboard">
 	{#if !isUnlocked}
 		<!-- Locked State -->
-		<div class="locked-content narrow">
-			<div class="locked-intro">
-				<p class="locked-message">
-					There's a whole world out there for you to explore, but you still don't feel like you're
-					ready for action.
-				</p>
-			</div>
-
-			<div class="requirements-section">
-				<h3>requirements</h3>
-				<Requirements
-					{requirements}
-					identity={showIdentityRequirement ? game.nameChanged : undefined}
-				/>
-
-				{#if meetsStatRequirements && !showIdentityRequirement}
-					<div class="unlock-ready">
-						<p>
-							<em>
-								Your training has finally paid off. You know it's time to fulfill your destiny.
-							</em>
-						</p>
-						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
-					</div>
-				{:else if meetsStatRequirements && showIdentityRequirement && !game.nameChanged}
-					<div class="training-hint">
-						<p>
-							<em>
-								Check it. I need a handle, man. I mean, I don't have an identity until I have a
-								handle.
-							</em>
-						</p>
-					</div>
-				{:else if meetsStatRequirements && showIdentityRequirement && game.nameChanged}
-					<div class="unlock-ready">
-						<p>
-							<em>
-								Your training has finally paid off. You know it's time to fulfill your destiny.
-							</em>
-						</p>
-						<button class="unlock-button" onclick={unlockAdventure}> unlock adventure </button>
-					</div>
-				{:else}
-					<div class="training-hint">
-						<p>
-							<em>You really want to get out there, but know it's best to keep training.</em>
-						</p>
-					</div>
+		<div class="locked-content">
+			<GatePage
+				intro="There's a whole world out there for you to explore, but you still don't feel like you're ready for action."
+				{requirements}
+				identity={showIdentityRequirement ? game.nameChanged : undefined}
+				note={lockedNote}
+				ready={canUnlock}
+			>
+				{#if canUnlock}
+					<button class="unlock-button" onclick={unlockAdventure}>unlock adventure</button>
 				{/if}
-			</div>
+			</GatePage>
 		</div>
 	{:else}
 		<div class="adventure">
@@ -344,82 +319,23 @@
 		font-size: 1.1rem;
 	}
 
-	/* Locked State Styles */
-	.locked-content {
-		background: var(--alt-bg);
-		border: 1px solid var(--text);
-		border-radius: 8px;
-		padding: 1.25rem;
-		max-width: 44.44rem;
-		margin: 0 auto;
-	}
-
-	.locked-intro {
-		background: var(--bg);
-		border: 1px solid var(--text);
-		border-radius: 4px;
-		padding: 0.75rem 1rem;
-	}
-
-	.locked-message {
-		color: var(--text);
-		font-family: Lato, sans-serif;
-		font-size: 0.95rem;
-		line-height: 1.4;
-		margin: 0;
-		text-align: center;
-	}
-
-	.requirements-section {
-		margin-top: 1rem;
-	}
-
-	.unlock-ready,
-	.training-hint {
-		background: var(--bg);
-		border: 1px solid var(--text);
-		border-radius: 4px;
-		padding: 0.75rem;
-		margin-top: 0.75rem;
-	}
-
-	.unlock-ready {
-		border-color: var(--green);
-		text-align: center;
-	}
-
-	.unlock-ready p,
-	.training-hint p {
-		color: var(--text);
-		font-family: Lato, sans-serif;
-		margin: 0 0 0.75rem 0;
-		font-size: 0.9rem;
-	}
-
-	.unlock-ready p {
-		color: var(--green);
-	}
-
 	.unlock-button {
-		background: var(--green);
+		padding: 0.875rem 1.5rem;
 		color: var(--bg);
+		background: var(--green);
 		border: none;
-		padding: 0.625rem 1.5rem;
-		font-family: Lato, sans-serif;
+		border-radius: 8px;
+		font-family: var(--font-data);
 		font-size: 1rem;
 		font-weight: 700;
-		border-radius: 4px;
 		cursor: pointer;
-		transition: all 0.3s;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	.unlock-button:hover {
-		background: var(--text);
-		transform: scale(1.05);
-	}
-
-	.unlock-button:active {
-		transform: scale(0.95);
+	@media (hover: hover) {
+		.unlock-button:hover {
+			background: var(--text);
+		}
 	}
 
 	/* Unlocked State Styles, the upgrades page mirrored (0006 §17). Narrow: the fight, the log
@@ -746,10 +662,6 @@
 
 	/* Mobile optimizations */
 	@media (max-width: 768px) {
-		.locked-content {
-			padding: 1rem;
-		}
-
 		h3 {
 			font-size: 1rem;
 		}
