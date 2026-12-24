@@ -212,7 +212,7 @@ block nothing.
   The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
 - In review: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
   (`claude/bold-fermi-4rnem7`, `preview` label) holds the simpler item details,
-  the half-trained specials, the sim and the item kit. The operator is to
+  the half-trained specials, three-decimal stats, the sim and the item kit. The operator is to
   playtest it, then merge.
 - Next: slice 3, jewelry and charms from the kit. The rings need the roaming
   boss, which isn't built. Then zone 2's set and opening zone 2; its enemy 1 must

@@ -140,6 +140,9 @@ earn nothing".
   - the item says **"level 1"**, never "out of 100" or "+1". The cap only shows
     once the player reaches it;
   - a level up changes the main stat, and raises each special's current maximum;
+  - **three decimals** on bonuses and combat stats, here and on the Stats page
+    (operator, 2026-12-24), so a single level shows: "+1 → +1.010", "+0.025%".
+    Whole numbers stay bare;
   - each special shows its **EXP so far and the EXP needed**, its **benefit now**
     and the **most it can reach at this level**;
   - **the eventual maximum is never shown**, so nothing is spoiled. This also

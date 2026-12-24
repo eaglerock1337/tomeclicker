@@ -28,16 +28,23 @@ export function itemIcon(item: GearItem): ItemIconName {
 	return item.slot;
 }
 
-const fractionalStat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+/** Three places, so one item level or a new item's special visibly moves (operator, 2026-12-24) */
+const DECIMALS = 3;
+const wholeStat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+const fractionalStat = new Intl.NumberFormat(undefined, {
+	minimumFractionDigits: DECIMALS,
+	maximumFractionDigits: DECIMALS
+});
 
+/** Whole numbers stay bare; anything else keeps every place, so its width holds as it grows. */
 export function formatCombatStat(value: number): string {
-	return Math.abs(value) < ALWAYS_EXACT_BELOW
-		? fractionalStat.format(value)
-		: formatValue(value, { narrow: true });
+	if (Math.abs(value) >= ALWAYS_EXACT_BELOW) return formatValue(value, { narrow: true });
+	const rounded = Number(value.toFixed(DECIMALS));
+	return (Number.isInteger(rounded) ? wholeStat : fractionalStat).format(rounded);
 }
 
 export function valueText(value: number, isPercent = false): string {
-	return isPercent ? formatPercent(value, 2) : formatCombatStat(value);
+	return isPercent ? formatPercent(value, DECIMALS) : formatCombatStat(value);
 }
 
 export function bonusText(value: number, isPercent = false): string {
