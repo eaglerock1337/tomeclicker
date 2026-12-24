@@ -203,12 +203,15 @@ block nothing.
 - **Not built**: jewelry, charms, training slots, the slot bonus, zone 2's
   items, and everything a retreat does to gear.
 - Done (2026-12-24): the sim models drops, refining, mastery and jewelry over
-  time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, about 30 s).
-  Its numbers in `tests/sim/gear-progression.yaml` are placeholders.
-- In flight: the operator left item values, abilities, jewelry drop chances and
-  charm slots to gamey-boi (0024 §4), so nothing waits on the inbox. gamey-boi
-  drafts the item kit (`design/drafts/0024-item-kit.md`).
-- Next: tune the kit in that sim, then slice 3 (jewelry and charms) and slice 4.
+  time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, under a
+  minute). It runs gamey-boi's [item kit](drafts/0024-item-kit.md) and agrees with
+  the draft's run 1 timings (§5.1). The operator left the kit's values to
+  gamey-boi (0024 §4).
+- Waiting on the operator: the kit's two questions (§7: percentage main stats
+  for jewelry, and about 3 h to the zone 1 boss).
+- Next: slice 3, jewelry and charms from the kit. The rings need the roaming
+  boss, which isn't built. Then zone 2's set and opening zone 2; its enemy 1 must
+  not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
 - Done (2026-12-24), unreleased: simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.
 

@@ -228,10 +228,11 @@ export class Arsenal {
 	): void {
 		const { jewelry } = this.rules;
 		const fromBoss = jewelry.items.filter((i) => i.zone === zoneId && i.source === 'boss');
+		const inChest = fromBoss.filter((i) => i.chest !== false);
 		const pools = kills.map(({ id }): (GearItem | JewelryItem)[] =>
 			id === 'boss'
 				? jewelry.bossInChest
-					? fromBoss
+					? inChest
 					: []
 				: (this.pools.get(`${zoneId}/${id}`) ?? [])
 		);
@@ -248,7 +249,9 @@ export class Arsenal {
 		const fromAny = jewelry.items.filter((i) => i.zone === zoneId && i.source === 'any');
 		for (const { id } of kills) {
 			for (const item of id === 'boss' ? [...fromBoss, ...fromAny] : fromAny) {
-				if (rng.next('drops') < item.chancePerKill * multiplier) this.addJewelry(item);
+				// Drop chance specials never help jewelry, so a charm can't feed itself (0024 kit §3)
+				const roll = rng.next('drops') < item.chancePerKill;
+				if (roll || (item.firstKill && !this.jewelry.has(item.id))) this.addJewelry(item);
 			}
 		}
 	}

@@ -32,6 +32,10 @@ const JewelryItem = z
 		source: z.enum(['boss', 'any']),
 		/** Rolled on its own for each kill of the source */
 		chancePerKill: chance,
+		/** The first kill of its source always gives one (0024 kit §4.1) */
+		firstKill: z.boolean().optional(),
+		/** `boss` pieces only: false keeps it out of the chest */
+		chest: z.boolean().optional(),
 		/** Flat main stats at level 1 */
 		base: modifiers.optional(),
 		/** Specials at full level */
@@ -77,6 +81,8 @@ const ConfigSchema = z
 	.object({
 		seeds: positiveInt,
 		startProfile: z.string(),
+		/** On all stat EXP from the start: 2 is Second Wind already bought */
+		statExpMultiplier: positive,
 		policy: z
 			.object({
 				winRateThreshold: chance,

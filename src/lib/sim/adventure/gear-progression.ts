@@ -247,7 +247,7 @@ export function runGearProgression(
 				open.reduce((best, i) => (rate(i) >= rate(best) ? i : best));
 			return target;
 		},
-		statExpMultiplier: () => 1 + arsenal.economy().statExp,
+		statExpMultiplier: () => config.statExpMultiplier * (1 + arsenal.economy().statExp),
 		afterRun({ areaIndex, enemies, run, seconds, t, milestones }) {
 			const area = areas[areaIndex];
 			const tally = (perArea[area.key] ??= {
