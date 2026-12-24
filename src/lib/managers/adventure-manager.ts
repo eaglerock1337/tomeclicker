@@ -36,10 +36,11 @@ import {
 import { ARMOR_SLOTS, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
 import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
 import {
+	addItemCopy,
 	buildPlayerCombatant,
 	gearBonuses,
-	masteryCost,
-	masteryFromExp,
+	itemProgress,
+	masteryGain,
 	type EquippedGear,
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
@@ -1731,16 +1732,7 @@ export class AdventureManager {
 
 	/** One more copy of an item: the first is the item at +1, later ones are held to refine. */
 	private addCopy(key: string): void {
-		const saved = this.state.items[key];
-		const drops = (saved?.drops ?? 0) + 1;
-		const { maxLevel, mastery } = this.gear;
-		const surplus = drops > maxLevel ? mastery.surplusCopyShare * mastery.tierExp : 0;
-		this.state.items[key] = {
-			...saved,
-			drops,
-			level: Math.max(1, saved?.level ?? 0),
-			itemExp: (saved?.itemExp ?? 0) + surplus
-		};
+		this.state.items[key] = addItemCopy(this.state.items[key], this.gear);
 	}
 
 	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
@@ -1760,8 +1752,7 @@ export class AdventureManager {
 	private trainEquipped(baseStatExp: number): void {
 		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
 			if (!equippedSlot) continue;
-			this.state.items[key].itemExp +=
-				baseStatExp * (1 + this.gear.mastery.expPerRefine * (level - 1));
+			this.state.items[key].itemExp += masteryGain(baseStatExp, level, this.gear);
 		}
 	}
 
@@ -1780,21 +1771,11 @@ export class AdventureManager {
 		const equippedSlot = EQUIPMENT_SLOTS.find(
 			(slot) => this.state.loadout[slot] === key && fitsSlot(item, slot)
 		);
-		const { maxLevel } = this.gear;
-		const level = Math.min(maxLevel, Math.max(1, saved.level));
-		const earned = masteryFromExp(saved.itemExp, this.gear);
-		const mastery = Math.min(level, earned.level);
-		// Levels earned past the cap go back into the bank
-		let masteryInto = earned.into;
-		for (let at = mastery; at < earned.level; at++) masteryInto += masteryCost(at, this.gear);
 		return {
 			key,
 			item,
 			drops: saved.drops,
-			level,
-			held: Math.max(0, Math.min(saved.drops, maxLevel) - level),
-			mastery,
-			masteryInto,
+			...itemProgress(saved, this.gear),
 			equippedSlot: equippedSlot ?? null
 		};
 	}

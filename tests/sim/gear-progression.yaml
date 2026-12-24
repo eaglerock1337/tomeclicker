@@ -1,0 +1,123 @@
+# Candidate numbers for the gear progression sim (0024 slice 4):
+# `npm run sim -- gear-progression`. Validated by
+# src/lib/sim/adventure/gear-config.ts. Nothing here ships: gear.yaml stays the
+# game's data, and zone 1's items and rules come from it.
+#
+# EVERY NUMBER BELOW IS A PLACEHOLDER to be tuned by gamey-boi, not a proposal.
+
+seeds: 12
+startProfile: unlock
+# AP spending paths, from adventure-scenarios.yaml
+paths: [none, active, passive]
+maxHours: 40
+baselineMaxHours: 12
+
+policy:
+  winRateThreshold: 0.8 # farm only areas won at least this often
+  runsPerDecision: 5
+  estimateRuns: 150
+  estimateStep: 1.03 # win estimates round the player's block to 3% steps
+  # After opening areas: `copies` farms the area whose drops are furthest from the
+  # target first, `stats` levels stats to the cap first. It moves the set
+  # milestones by many hours, so try both
+  farmOrder: copies
+  farmRefineTarget: 20 # farm copies up to this refine
+  economyWeight: 0.5
+
+gate: { zone: zone-2, winRate: 0.1 }
+setSteps: { refine: [10, 20], mastery: [10, 20] }
+zoneWins: 5
+
+# Optional overrides of gear.yaml, same keys (mastery and drops merge key by
+# key; an items entry replaces that enemy's whole entry). For example:
+# gearOverrides:
+#   drops: { chancePerKill: 0.05 }
+#   mastery: { tierExp: 120000 }
+
+zones:
+  # PLACEHOLDER zone 2 set: zone 1's main stats x2, specials and set bonus 6%,
+  # tierExp from the draft's E_2 (0024 numbers draft §2.2, §5)
+  zone-2:
+    tierExp: 1055000
+    armorSetPercentPerStat: 0.06
+    items:
+      enemy-1:
+        hand:
+          {
+            slot: main-hand,
+            kind: heavy,
+            base: { attack: 2 },
+            special: { percent: { speed: 0.06 } }
+          }
+        armor: { base: { maxHp: 10 }, special: { percent: { defense: 0.06 } } }
+      enemy-2:
+        hand: { slot: off-hand, base: { defense: 2 }, special: { percent: { maxHp: 0.06 } } }
+        armor: { base: { attack: 1.2 }, special: { percent: { speed: 0.06 } } }
+      enemy-3:
+        hand:
+          slot: either-hand
+          kind: normal
+          followUpBase: 0.2
+          base: { attack: 1.6 }
+          special: { percent: { maxHp: 0.06 } }
+        armor: { base: { maxHp: 12 }, special: { percent: { defense: 0.06 } } }
+      enemy-4:
+        hand:
+          {
+            slot: off-hand,
+            followUpBase: 0.25,
+            base: { attack: 1 },
+            special: { percent: { defense: 0.06 } }
+          }
+        armor: { base: { defense: 1.4 }, special: { percent: { speed: 0.06 } } }
+      enemy-5:
+        hand:
+          {
+            slot: main-hand,
+            kind: light,
+            base: { speed: 2 },
+            special: { percent: { attack: 0.06 } }
+          }
+        armor: { base: { speed: 2 }, special: { percent: { maxHp: 0.06 } } }
+
+jewelry:
+  maxLevel: 1000
+  statScaleAtMax: 10 # main stats x1 -> x10 (0024 §5)
+  specialExponent: 0.5 # square root (0024 §5)
+  bossInChest: true # the chest can pick a boss's jewelry, weighted as one kill
+  slots: { amulet: 1, ring: 1, charm: 0 }
+  # source: boss (the zone boss's kills and the chest) or any (every kill in the
+  # zone, never the chest). chancePerKill is each piece's own roll. The roaming
+  # boss isn't simulated, so rings sit on the zone boss here.
+  # special may also hold economy: { dropChance, masteryExp, statExp }, e.g.
+  #   - { id: charm-1, slot: charm, zone: zone-1, source: any, chancePerKill: 0.001,
+  #       special: { economy: { dropChance: 0.2 } } }
+  items:
+    - id: amulet-1
+      slot: amulet
+      zone: zone-1
+      source: boss
+      chancePerKill: 0.03
+      base: { maxHp: 2 }
+      special: { percent: { maxHp: 0.25, attack: 0.05, defense: 0.05, speed: 0.05 } }
+    - id: ring-1
+      slot: ring
+      zone: zone-1
+      source: boss
+      chancePerKill: 0.03
+      base: { attack: 0.3 }
+      special: { percent: { maxHp: 0.05, attack: 0.25, defense: 0.05, speed: 0.05 } }
+    - id: amulet-2
+      slot: amulet
+      zone: zone-2
+      source: boss
+      chancePerKill: 0.03
+      base: { maxHp: 4 }
+      special: { percent: { maxHp: 0.3, attack: 0.06, defense: 0.06, speed: 0.06 } }
+    - id: ring-2
+      slot: ring
+      zone: zone-2
+      source: boss
+      chancePerKill: 0.03
+      base: { attack: 0.6 }
+      special: { percent: { maxHp: 0.06, attack: 0.3, defense: 0.06, speed: 0.06 } }

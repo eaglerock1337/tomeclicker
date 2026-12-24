@@ -12,18 +12,22 @@ import { createSeededRng } from '#lib/utils/rng.ts';
  * Items found on a run, in the order they fell, chest last. `pools` holds, per
  * kill in fight order, the items that enemy can drop (empty for one with none).
  * The caller leaves out a defeat, which forfeits everything (0017).
+ * `chances`, per kill, replaces the configured drop chance: the sim's drop
+ * multipliers and its boss jewelry, which has rates of its own.
  */
-export function rollLoot(
+export function rollLoot<T = GearItem>(
 	seed: number,
-	pools: readonly (readonly GearItem[])[],
+	pools: readonly (readonly T[])[],
 	won: boolean,
-	{ drops }: Pick<GearConfig, 'drops'>
-): GearItem[] {
+	{ drops }: Pick<GearConfig, 'drops'>,
+	chances?: readonly number[]
+): T[] {
 	const rng = createSeededRng(seed);
-	const pick = <T>(from: readonly T[]): T => from[Math.floor(rng.next('drops') * from.length)];
-	const loot: GearItem[] = [];
-	for (const pool of pools) {
-		if (rng.next('drops') < drops.chancePerKill && pool.length > 0) loot.push(pick(pool));
+	const pick = <U>(from: readonly U[]): U => from[Math.floor(rng.next('drops') * from.length)];
+	const loot: T[] = [];
+	for (const [i, pool] of pools.entries()) {
+		const chance = chances?.[i] ?? drops.chancePerKill;
+		if (rng.next('drops') < chance && pool.length > 0) loot.push(pick(pool));
 	}
 	// One pick per kill weights the chest by kills
 	const sources = pools.filter((pool) => pool.length > 0);

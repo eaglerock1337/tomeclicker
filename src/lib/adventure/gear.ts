@@ -24,8 +24,17 @@ export interface GearBonuses {
 
 const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
 
+/**
+ * The gear config with further armor sets, zone id to that zone's full set bonus.
+ * The game's gear.yaml holds one zone; the balance sim adds the next one's.
+ */
+export type SetGearConfig = GearConfig & { zoneSets?: Readonly<Record<string, number>> };
+
 /** Main-stat multiplier at a refine level: linear, x1 at +1 to statScaleAtMax at +maxLevel (0024 §4). */
-export function levelScale(level: number, config: GearConfig): number {
+export function levelScale(
+	level: number,
+	config: Pick<GearConfig, 'maxLevel' | 'statScaleAtMax'>
+): number {
 	return 1 + ((config.statScaleAtMax - 1) * (level - 1)) / (config.maxLevel - 1);
 }
 
@@ -59,6 +68,54 @@ export function masteryFromExp(exp: number, config: GearConfig): { level: number
 		level++;
 	}
 	return { level, into };
+}
+
+/** What the player has of one item: copies found ever, the refine and the banked mastery EXP. */
+export interface ItemRecord {
+	drops: number;
+	level: number;
+	itemExp: number;
+}
+
+/**
+ * One more copy of an item: the first is the item at +1, later ones are held to
+ * refine, and a copy past +maxLevel pays mastery EXP at once (0024 §1).
+ */
+export function addItemCopy<T extends ItemRecord>(saved: T | undefined, config: GearConfig): T {
+	const drops = (saved?.drops ?? 0) + 1;
+	const { maxLevel, mastery } = config;
+	const surplus = drops > maxLevel ? mastery.surplusCopyShare * mastery.tierExp : 0;
+	// The spread keeps whatever else the caller's record carries (a save's unknown fields)
+	return {
+		...saved,
+		drops,
+		level: Math.max(1, saved?.level ?? 0),
+		itemExp: (saved?.itemExp ?? 0) + surplus
+	} as T;
+}
+
+/**
+ * A record read under the rules: the refine in range, the duplicates waiting,
+ * the mastery the refine lets it pay and the EXP past that.
+ */
+export function itemProgress(saved: ItemRecord, config: GearConfig) {
+	const level = Math.min(config.maxLevel, Math.max(1, saved.level));
+	const earned = masteryFromExp(saved.itemExp, config);
+	const mastery = Math.min(level, earned.level);
+	// Levels earned past the cap go back into the bank
+	let masteryInto = earned.into;
+	for (let at = mastery; at < earned.level; at++) masteryInto += masteryCost(at, config);
+	return {
+		level,
+		held: Math.max(0, Math.min(saved.drops, config.maxLevel) - level),
+		mastery,
+		masteryInto
+	};
+}
+
+/** Mastery EXP one kill gives a worn item: its base stat EXP, a little more per refine (0024 §4). */
+export function masteryGain(baseStatExp: number, level: number, config: GearConfig): number {
+	return baseStatExp * (1 + config.mastery.expPerRefine * (level - 1));
 }
 
 function emptyBonuses(): Combatant {
@@ -126,7 +183,7 @@ export interface GearBonusOptions {
 
 export function gearBonuses(
 	loadout: readonly EquippedGear[],
-	config: GearConfig,
+	config: SetGearConfig,
 	options: GearBonusOptions = {}
 ): GearBonuses {
 	if (
@@ -137,7 +194,7 @@ export function gearBonuses(
 	}
 	const flat = emptyBonuses();
 	const percent = emptyBonuses();
-	const setLevels = new Map<GearItem['slot'], number>();
+	const setLevels = new Map<string, Map<GearItem['slot'], number>>();
 	const { off } = handsOf(loadout);
 	for (const entry of loadout) {
 		const { item, level, mastery = 1 } = entry;
@@ -156,12 +213,17 @@ export function gearBonuses(
 			flat[stat] += scale * base + share * (item.special.flat?.[stat] ?? 0);
 			percent[stat] += share * (item.special.percent?.[stat] ?? 0);
 		}
-		if (item.zone === config.zone) setLevels.set(item.slot, level);
+		let worn = setLevels.get(item.zone);
+		if (!worn) setLevels.set(item.zone, (worn = new Map()));
+		worn.set(item.slot, level);
 	}
-	if (ARMOR_SLOTS.every((slot) => setLevels.has(slot))) {
+	const sets = { [config.zone]: config.armorSetPercentPerStat, ...config.zoneSets };
+	for (const [zone, armorSetPercentPerStat] of Object.entries(sets)) {
+		const worn = setLevels.get(zone);
+		if (!worn || !ARMOR_SLOTS.every((slot) => worn.has(slot))) continue;
 		const bonus = armorSetBonus(
-			ARMOR_SLOTS.map((slot) => setLevels.get(slot)!),
-			config
+			ARMOR_SLOTS.map((slot) => worn.get(slot)!),
+			{ ...config, armorSetPercentPerStat }
 		);
 		for (const stat of combatStats) percent[stat] += bonus;
 	}
@@ -216,17 +278,27 @@ export const ALL_RULES: PlayerRules = { kinds: true, range: true, offhand: true,
  * x (1 + percent attack bonuses) x the main kind's damage multiplier. Flat
  * attack from other pieces and the main hand's own attack are not in it: stats
  * and the item only. The main kind's multiplier applies as it does to a main hit.
+ *
+ * `extra` is more of the gear source (the sim's jewelry): it adds to the gear's
+ * own bonuses, flat with flat and percent with percent (0006 §19).
  */
 export function buildPlayerCombatant(
 	stats: PhysicalStats,
 	loadout: readonly EquippedGear[],
-	gear: GearConfig,
+	gear: SetGearConfig,
 	adventure: AdventureConfig,
-	rules: PlayerRules = ALL_RULES
+	rules: PlayerRules = ALL_RULES,
+	extra?: GearBonuses
 ): Combatant {
 	const combat = adventure.combat;
 	const unarmed = combatantFromStats(stats, combat);
 	const bonuses = gearBonuses(loadout, gear, { legacyOffhandAttack: !rules.offhand });
+	if (extra) {
+		for (const stat of combatStats) {
+			bonuses.flat[stat] += extra.flat[stat];
+			bonuses.percent[stat] += extra.percent[stat];
+		}
+	}
 	const player = applyGear(unarmed, bonuses);
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
