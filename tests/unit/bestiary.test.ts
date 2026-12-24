@@ -194,7 +194,9 @@ describe('bestiary records (0007)', () => {
 			}
 		});
 		expect(entry(manager, influencer).storyAvailable).toBe(false);
-		expect(manager.getAvailableGearPickupCount()).toBe(1);
+		expect(manager.getAvailableGearPickupCount()).toBe(2);
+		// A boss gives its one piece of jewelry: nothing to roll
+		expect(manager.claimBestiaryGear(BOSS)).toMatchObject({ key: 'zone-1/amulet', level: 1 });
 		expect(manager.claimBestiaryGear(BOSS)).toBeUndefined();
 		expect(manager.claimBestiaryGear(influencer)).toMatchObject({
 			key: `${influencer}/armor`,

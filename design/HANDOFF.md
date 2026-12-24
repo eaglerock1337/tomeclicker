@@ -214,8 +214,10 @@ block nothing.
 - **In progress: slice 3** (operator go-ahead 2026-12-24: kit numbers, roaming
   boss and save change included), a stack of three PRs:
   1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Built.
-  2. `claude/0024-jewelry`: jewelry data, drops, bonuses, slots. Next.
-  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page.
+  2. `claude/0024-jewelry`: `jewelry.yaml`, drops, bonuses, slots, save 2.9. Built.
+     Jewelry can be equipped only from the bestiary pickup until PR 3, so merge
+     them together.
+  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page. Next.
 - After it: slice 4, zone 2's set and opening zone 2; its enemy 1 must
   not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
 - Done (2026-12-24): simpler item details and tiles (0024 §3). Two

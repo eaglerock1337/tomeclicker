@@ -58,7 +58,8 @@ class SaveManagerBuilder {
 			apUpgrades: {},
 			defeats: {},
 			bestiary: {},
-			gearPickupClaims: {}
+			gearPickupClaims: {},
+			seenSlots: []
 		},
 		seenUpgrades: []
 	};

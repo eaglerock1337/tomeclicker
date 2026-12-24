@@ -57,8 +57,9 @@ function finish(manager: AdventureManager): void {
 	expect(manager.isRunning()).toBe(false);
 }
 
+/** Gear copies found; jewelry has its own rolls (jewelry.test.ts) */
 const copies = (manager: AdventureManager) =>
-	Object.values(manager.serialize().items).reduce((sum, item) => sum + item.drops, 0);
+	manager.getOwnedGear().reduce((sum, item) => sum + item.drops, 0);
 
 describe('loot rolls', () => {
 	const pool = gear.items.filter((item) => item.enemyId === 'enemy-1');

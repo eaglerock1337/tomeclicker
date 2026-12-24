@@ -42,6 +42,7 @@ without a bump, so update it, the constant and this table together.
 | 2.6     | Snapshots the duration of a combat round in an active run (0022).                                                                                                                                                                                                                                                                                                                                                                            | 0.38.0      |
 | 2.7     | Adds first-kill pickup claims for [Gear](decisions/0017-gear-v1.md).                                                                                                                                                                                                                                                                                                                                                                         | Pending     |
 | 2.8     | Adds `adventure.run.roamingBossChance`: the roaming boss's per-fight chance, fixed when the run starts (0006 §8a, [0024](decisions/0024-arsenal-and-item-mastery.md)).                                                                                                                                                                                                                                                                       |
+| 2.9     | Adds `adventure.seenSlots` and `adventure.run.dropBonus`, and jewelry in the existing `items` and `loadout` maps ([0024](decisions/0024-arsenal-and-item-mastery.md) §5).                                                                                                                                                                                                                                                                    |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -205,7 +206,20 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                             | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                       | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.8 (current)
+### Version 2.9 (current)
+
+Additive: everything in 2.8, plus two fields. Jewelry reuses the 2.4 maps: an
+`items` entry whose `level` is its drop count (`itemExp` stays 0), and the
+`amulet`, `ring` and `charm` slots of `loadout`. Older builds keep both untouched.
+
+| Field                     | Shape                                                                                    | Migration                             |
+| ------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- |
+| `adventure.seenSlots`     | Slots opened during play that the player has looked at (the blue "new" ring)             | Empty. Only the charm slot uses it    |
+| `adventure.run.dropBonus` | The drop chance special worn at entry, so swapping a charm in before the end doesn't pay | Absent: none, as when the run started |
+
+A save whose bosses are already beaten gets their first-kill pickups to claim.
+
+### Version 2.8
 
 Additive: everything in 2.7, plus one optional field inside `adventure.run`.
 

@@ -1,8 +1,7 @@
 /**
  * The sim player's inventory over time (0024): drops, first-kill pickups,
- * refining, mastery, jewelry and which pieces are worn. Item rules are the
- * game's own (adventure/gear.ts, adventure/loot.ts); jewelry is not built yet,
- * so its rules live here.
+ * refining, mastery, jewelry and which pieces are worn. Every item rule is the
+ * game's own (adventure/gear.ts, jewelry.ts, loot.ts); the policies live here.
  */
 
 import {
@@ -17,13 +16,13 @@ import {
 	addItemCopy,
 	buildPlayerCombatant,
 	itemProgress,
-	levelScale,
 	masteryGain,
 	type EquippedGear,
-	type GearBonuses,
 	type ItemRecord
 } from '#lib/adventure/gear.ts';
-import { rollLoot } from '#lib/adventure/loot.ts';
+import { jewelryLevel, jewelryTotals, type EconomyBonuses } from '#lib/adventure/jewelry.ts';
+import { rollRunLoot } from '#lib/adventure/loot.ts';
+import { ROAMING_BOSS_ID } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { EquipmentSlot, GearItem } from '#lib/config/gear.ts';
@@ -31,48 +30,17 @@ import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import {
 	ECONOMY_STATS,
 	JEWELRY_SLOTS,
-	type EconomyStat,
-	type GearProgressionConfig,
+	isJewelry,
 	type JewelryItem,
-	type JewelrySlot,
-	type SimGear
-} from '#lib/sim/adventure/gear-config.ts';
-import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
+	type JewelrySlot
+} from '#lib/config/jewelry.ts';
+import type { GearProgressionConfig, SimGear } from '#lib/sim/adventure/gear-config.ts';
+import type { Rng } from '#lib/utils/rng.ts';
 
-/** Keeps jewelry's own rolls off the stream rollLoot draws from the same run seed. */
-const JEWELRY_SEED_SALT = 0x6a65776c;
 const HAND_SLOTS = ['main-hand', 'off-hand'] as const;
-const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
 
 export const itemKey = (item: GearItem): string => `${item.zone}/${item.id}`;
 const enemyOf = (item: GearItem): string => `${item.zone}/${item.enemyId}`;
-const isJewelry = (item: GearItem | JewelryItem): item is JewelryItem => 'chancePerKill' in item;
-
-/** A jewelry piece's level is its drop count, up to the cap (0006 §7). */
-export function jewelryLevel(drops: number, { maxLevel }: { maxLevel: number }): number {
-	return Math.min(maxLevel, drops);
-}
-
-/** What one piece gives at a level: main stats linear, specials on the curve (0024 §5). */
-export function jewelryBonus(
-	item: JewelryItem,
-	level: number,
-	rules: Pick<GearProgressionConfig['jewelry'], 'maxLevel' | 'statScaleAtMax' | 'specialExponent'>
-) {
-	const scale = levelScale(level, rules);
-	const share = (level / rules.maxLevel) ** rules.specialExponent;
-	const stats = (of: (stat: (typeof combatStats)[number]) => number) =>
-		Object.fromEntries(combatStats.map((stat) => [stat, of(stat)])) as unknown as Combatant;
-	return {
-		flat: stats((s) => share * (item.special?.flat?.[s] ?? 0)),
-		percent: stats(
-			(s) => scale * (item.base?.[s] ?? 0) + share * (item.special?.percent?.[s] ?? 0)
-		),
-		economy: Object.fromEntries(
-			ECONOMY_STATS.map((s) => [s, share * (item.special?.economy?.[s] ?? 0)])
-		) as Record<EconomyStat, number>
-	};
-}
 
 /**
  * A cheap analytic stand-in for how strong a combat block is against a typical
@@ -124,6 +92,8 @@ export class Arsenal {
 	/** Enemy keys killed at least once, whose pickup is taken (once a lifetime) */
 	private readonly claimed = new Set<string>();
 	private readonly pools = new Map<string, GearItem[]>();
+	/** Boss key to the piece its first kill gives */
+	private readonly pickups = new Map<string, JewelryItem>();
 	private readonly byKey: Map<string, GearItem>;
 	private loadout: Loadout;
 	/** Moves whenever anything a combat block or the loadout depends on does */
@@ -141,6 +111,10 @@ export class Arsenal {
 			const pool = this.pools.get(enemyOf(item)) ?? [];
 			pool.push(item);
 			this.pools.set(enemyOf(item), pool);
+		}
+		for (const item of rules.jewelry.items.filter((item) => item.firstKill)) {
+			const boss = item.source === 'roaming-boss' ? ROAMING_BOSS_ID : 'boss';
+			this.pickups.set(`${item.zone}/${boss}`, item);
 		}
 		const empty = (slot: JewelrySlot) =>
 			Array.from<JewelryItem | undefined>({ length: rules.jewelry.slots[slot] });
@@ -196,12 +170,28 @@ export class Arsenal {
 		run: { won: boolean; fightsWon: number }
 	): void {
 		const kills = enemies.slice(0, run.fightsWon);
-		// Drops are multiplied by what was worn on the way out
-		const dropChance = 1 + this.economy().dropChance;
+		// Drops follow what was worn on the way out
+		const { dropChance } = this.economy();
 		for (const enemy of kills) this.train(enemy);
-		if (run.won) this.loot(seed, zoneId, kills, dropChance);
+		if (run.won) {
+			const sources = kills.map(({ id }) => ({
+				id,
+				gear: this.pools.get(`${zoneId}/${id}`) ?? []
+			}));
+			const { config } = this.gear;
+			const { jewelry } = this.rules;
+			for (const item of rollRunLoot(seed, sources, true, dropChance, zoneId, config, jewelry)) {
+				if (isJewelry(item)) this.addJewelry(item);
+				else this.addCopy(item);
+			}
+		}
 		for (const { id } of kills) {
 			const key = `${zoneId}/${id}`;
+			const piece = this.pickups.get(key);
+			if (piece && !this.claimed.has(key)) {
+				this.claimed.add(key);
+				this.addJewelry(piece);
+			}
 			const pool = this.pools.get(key);
 			if (!pool || this.claimed.has(key)) continue;
 			this.claimed.add(key);
@@ -219,42 +209,6 @@ export class Arsenal {
 			const before = itemProgress(record, rules);
 			record.itemExp += masteryGain(base, before.level, rules) * multiplier;
 			if (itemProgress(record, rules).mastery !== before.mastery) this.version++;
-		}
-	}
-
-	private loot(
-		seed: number,
-		zoneId: string,
-		kills: readonly { id: string }[],
-		multiplier: number
-	): void {
-		const { jewelry } = this.rules;
-		const fromBoss = jewelry.items.filter((i) => i.zone === zoneId && i.source === 'boss');
-		const inChest = fromBoss.filter((i) => i.chest !== false);
-		const pools = kills.map(({ id }): (GearItem | JewelryItem)[] =>
-			id === 'boss'
-				? jewelry.bossInChest
-					? inChest
-					: []
-				: (this.pools.get(`${zoneId}/${id}`) ?? [])
-		);
-		const { config } = this.gear;
-		// The boss's own jewelry rolls below, so it gets no gear-style roll here
-		const chances = kills.map(({ id }) =>
-			id === 'boss' ? 0 : Math.min(1, config.drops.chancePerKill * multiplier)
-		);
-		for (const item of rollLoot(seed, pools, true, config, chances)) {
-			if (isJewelry(item)) this.addJewelry(item);
-			else this.addCopy(item);
-		}
-		const rng = createSeededRng((seed ^ JEWELRY_SEED_SALT) >>> 0);
-		const fromAny = jewelry.items.filter((i) => i.zone === zoneId && i.source === 'any');
-		for (const { id } of kills) {
-			for (const item of id === 'boss' ? [...fromBoss, ...fromAny] : fromAny) {
-				// Drop chance specials never help jewelry, so a charm can't feed itself (0024 kit §3)
-				const roll = rng.next('drops') < item.chancePerKill;
-				if (roll || (item.firstKill && !this.jewelry.has(item.id))) this.addJewelry(item);
-			}
 		}
 	}
 
@@ -277,23 +231,10 @@ export class Arsenal {
 	}
 
 	private jewelryTotals(loadout: Loadout = this.loadout) {
-		const bonuses: GearBonuses = {
-			flat: { maxHp: 0, attack: 0, defense: 0, speed: 0 },
-			percent: { maxHp: 0, attack: 0, defense: 0, speed: 0 }
-		};
-		const economy: Record<EconomyStat, number> = { dropChance: 0, masteryExp: 0, statExp: 0 };
-		for (const { item, level } of this.wornJewelry(loadout)) {
-			const bonus = jewelryBonus(item, level, this.rules.jewelry);
-			for (const stat of combatStats) {
-				bonuses.flat[stat] += bonus.flat[stat];
-				bonuses.percent[stat] += bonus.percent[stat];
-			}
-			for (const stat of ECONOMY_STATS) economy[stat] += bonus.economy[stat];
-		}
-		return { bonuses, economy };
+		return jewelryTotals(this.wornJewelry(loadout), this.rules.jewelry);
 	}
 
-	economy(): Record<EconomyStat, number> {
+	economy(): EconomyBonuses {
 		return this.jewelryTotals().economy;
 	}
 

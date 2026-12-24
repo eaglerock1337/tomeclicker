@@ -1,14 +1,13 @@
 <script lang="ts">
-	import type { EquipmentSlot } from '#lib/config/gear.ts';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import type { LoadoutSlot, OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { slotLabel } from '#lib/utils/gear-display.ts';
 
 	interface Props {
-		owned: OwnedGear;
-		onequip: (slot: EquipmentSlot) => void;
+		owned: OwnedItem;
+		onequip: (slot: LoadoutSlot) => void;
 	}
 	let { owned, onequip }: Props = $props();
-	const slots = $derived<EquipmentSlot[]>(
+	const slots = $derived<LoadoutSlot[]>(
 		owned.item.slot === 'either-hand' ? ['main-hand', 'off-hand'] : [owned.item.slot]
 	);
 </script>

@@ -15,6 +15,9 @@ import {
 import { MemoryStorage } from '../helpers/memory-storage';
 import { GameBuilder } from '../helpers/gameFactory';
 
+/** A save from a build newer than this one, whatever this one's minor is */
+const NEWER_MINOR = '2.99';
+
 // The 1.0 -> 2.0 migration (design 0009 §8): what each sub-step does, that it
 // is pure, and what a converted save looks like. The whole-fixture checks are
 // in save-fixtures.test.ts.
@@ -455,9 +458,9 @@ it('defaults 2.6 pickup claims and saves a claim together with its item', () => 
 	expect(game.equipGear(item.key)).toBe(true);
 
 	const saved = JSON.parse(game.exportSave());
-	expect(saved.saveVersion).toBe('2.8');
+	expect(saved.saveVersion).toBe('2.9');
 	expect(saved.gameState.adventure.gearPickupClaims).toEqual({ [enemy]: true });
-	saved.saveVersion = '2.8';
+	saved.saveVersion = NEWER_MINOR;
 	saved.gameState.adventure.gearPickupClaims['zone-11/enemy-1'] = true;
 	saved.gameState.adventure.items['zone-11/enemy-1/trinket'] = {
 		drops: 2,
@@ -472,7 +475,7 @@ it('defaults 2.6 pickup claims and saves a claim together with its item', () => 
 	expect(restored.claimBestiaryGear(enemy)).toBeUndefined();
 	expect(restored.adventure.getOwnedGear()[0].equippedSlot).not.toBeNull();
 	const roundTrip = JSON.parse(restored.exportSave());
-	expect(roundTrip.saveVersion).toBe('2.8');
+	expect(roundTrip.saveVersion).toBe(NEWER_MINOR);
 	expect(roundTrip.gameState.adventure).toEqual(saved.gameState.adventure);
 });
 
@@ -482,7 +485,7 @@ describe('unknown values within a major round-trip untouched', () => {
 		const save = JSON.parse(
 			new GameBuilder().withExp(50).withUpgrade('click-power', 3).build().exportSave()
 		);
-		save.saveVersion = '2.8';
+		save.saveVersion = NEWER_MINOR;
 		save.futureEnvelope = { profile: 'a' };
 		save.gameState.futureField = [1, 2];
 		save.gameState.upgrades['future-upgrade'] = 4;
@@ -518,7 +521,7 @@ describe('unknown values within a major round-trip untouched', () => {
 
 			const out = JSON.parse(game.exportSave());
 			const want = future();
-			expect(out.saveVersion).toBe('2.8');
+			expect(out.saveVersion).toBe(NEWER_MINOR);
 			expect(out.futureEnvelope).toEqual({ profile: 'a' });
 			expect(out.extra.futureField).toEqual([1, 2]);
 			expect(out.gameState.upgrades['future-upgrade']).toBe(4);

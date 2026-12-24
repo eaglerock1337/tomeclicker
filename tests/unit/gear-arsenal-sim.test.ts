@@ -13,7 +13,8 @@ import { loadAdventure } from '#lib/config/config-loader.ts';
 import gearYaml from '#lib/config/gear.yaml';
 import { loadZones } from '#lib/config/zones.ts';
 import { AdventureManager, emptyAdventureState } from '#lib/managers/adventure-manager.ts';
-import { Arsenal, combatPower, jewelryBonus, jewelryLevel } from '#lib/sim/adventure/arsenal.ts';
+import { jewelryBonus, jewelryLevel } from '#lib/adventure/jewelry.ts';
+import { Arsenal, combatPower } from '#lib/sim/adventure/arsenal.ts';
 import {
 	loadGearProgression,
 	simGear,
@@ -90,7 +91,7 @@ describe('gear progression sim: item rules', () => {
 			}
 		});
 		manager.load(emptyAdventureState());
-		const arsenal = arsenalOf(config((c) => (c.jewelry.items = [])));
+		const arsenal = arsenalOf();
 		let deaths = 0;
 
 		for (let n = 0; n < 40; n++) {
@@ -110,12 +111,18 @@ describe('gear progression sim: item rules', () => {
 			for (const { key } of manager.getOwnedGear()) manager.refineGear(key);
 
 			const saved = manager.serialize().items;
-			expect(Object.fromEntries(arsenal.items)).toEqual(saved);
+			expect(Object.fromEntries(arsenal.items)).toEqual(
+				Object.fromEntries(Object.entries(saved).filter(([key]) => arsenal.items.has(key)))
+			);
+			expect(Object.fromEntries(arsenal.jewelry)).toEqual(
+				Object.fromEntries(manager.getOwnedJewelry().map(({ key, drops }) => [key, drops]))
+			);
 			// Next run both wear what the sim chose
 			arsenal.equip(stats(level), foe);
 			for (const { item, slot } of arsenal.worn()) {
 				expect(manager.equipGear(`${item.zone}/${item.id}`, slot)).toBe(true);
 			}
+			for (const { item } of arsenal.wornJewelry()) expect(manager.equipGear(item.id)).toBe(true);
 		}
 		expect(arsenal.items.size).toBeGreaterThan(0);
 		expect(Math.max(...[...arsenal.items.values()].map((i) => i.itemExp))).toBeGreaterThan(0);
@@ -151,7 +158,7 @@ describe('gear progression sim: item rules', () => {
 		arsenal.collect(1, 'zone-1', enemies, { won: false, fightsWon: enemies.length });
 		const kinds = new Set(enemies.map((e) => e.id).filter((id) => id !== 'boss'));
 		expect(arsenal.items.size).toBe(kinds.size);
-		expect(arsenal.jewelry.size).toBe(0);
+		expect(Object.fromEntries(arsenal.jewelry)).toEqual({ 'zone-1/amulet': 1 });
 
 		// Once a lifetime: a second defeat gives nothing
 		const before = structuredClone(arsenal.items);
@@ -162,30 +169,29 @@ describe('gear progression sim: item rules', () => {
 		);
 
 		arsenal.collect(3, 'zone-1', enemies, { won: true, fightsWon: enemies.length });
-		expect(arsenal.jewelry.get('amulet-1')).toBeGreaterThan(0);
+		expect(arsenal.jewelry.get('zone-1/amulet')).toBeGreaterThan(1);
 		expect([...arsenal.items.values()].every((i) => i.level === i.drops)).toBe(true);
 	});
 
 	it('runs jewelry main stats linearly and specials on the root curve', () => {
 		const rules = { maxLevel: 1000, statScaleAtMax: 10, specialExponent: 0.5 };
 		const ring = {
-			id: 'r',
+			id: 'zone-1/r',
+			name: 'r',
 			slot: 'ring' as const,
 			zone: 'zone-1',
-			source: 'boss' as const,
+			source: 'zone-boss' as const,
 			chancePerKill: 0,
 			base: { attack: 0.02 },
-			special: { percent: { attack: 0.2 }, economy: { statExp: 0.4 } }
+			special: { all: 0.1, attack: 0.1, statExp: 0.4 }
 		};
-		expect(jewelryBonus(ring, 1000, rules)).toMatchObject({
-			flat: { attack: 0 },
-			percent: { attack: 0.4 },
+		const at = (level: number) => jewelryBonus({ item: ring, level }, rules);
+		expect(at(1000)).toMatchObject({
+			percent: { attack: 0.4, defense: 0.1 },
 			economy: { statExp: 0.4, dropChance: 0 }
 		});
-		expect(jewelryBonus(ring, 1, rules).percent.attack).toBeCloseTo(0.02 + 0.2 * Math.sqrt(0.001));
-		expect(jewelryBonus(ring, 250, rules).percent.attack).toBeCloseTo(
-			0.02 * (1 + (9 * 249) / 999) + 0.1
-		);
+		expect(at(1).percent.attack).toBeCloseTo(0.02 + 0.2 * Math.sqrt(0.001));
+		expect(at(250).percent.attack).toBeCloseTo(0.02 * (1 + (9 * 249) / 999) + 0.1);
 		expect(jewelryLevel(5000, rules)).toBe(1000);
 	});
 
@@ -222,32 +228,34 @@ describe('gear progression sim: item rules', () => {
 
 	it('gives a first-kill piece once, and keeps drop chance and the chest off jewelry', () => {
 		const amulet = {
-			id: 'amulet',
+			id: 'zone-1/a',
+			name: 'a',
 			slot: 'amulet' as const,
 			zone: 'zone-1',
-			source: 'boss' as const,
+			source: 'zone-boss' as const,
 			chancePerKill: 0,
 			firstKill: true,
 			chest: false,
-			special: { economy: { dropChance: 1000 } }
+			base: {},
+			special: { dropChance: 1000 }
 		};
 		const arsenal = arsenalOf(
 			config((c) => {
 				c.gearOverrides = { drops: { chancePerKill: 0.001, chestItems: 50 } };
 				c.jewelry.items = [
 					amulet,
-					{ ...amulet, id: 'rare', chancePerKill: 1e-9, firstKill: false }
+					{ ...amulet, id: 'zone-1/b', chancePerKill: 1e-9, firstKill: false }
 				];
 			})
 		);
 		const enemies = lineupOf('zone-1/area-5', 1);
 		const win = { won: true, fightsWon: enemies.length };
 		arsenal.collect(1, 'zone-1', enemies, win);
-		expect(arsenal.jewelry.get('amulet')).toBe(1);
+		expect(arsenal.jewelry.get('zone-1/a')).toBe(1);
 		arsenal.equip(stats(20), foe);
 		expect(arsenal.economy().dropChance).toBeGreaterThan(1);
 		for (let seed = 2; seed < 40; seed++) arsenal.collect(seed, 'zone-1', enemies, win);
-		expect(Object.fromEntries(arsenal.jewelry)).toEqual({ amulet: 1 });
+		expect(Object.fromEntries(arsenal.jewelry)).toEqual({ 'zone-1/a': 1 });
 	});
 
 	it('applies economy specials to drops and mastery, and drops charms from any enemy', () => {
@@ -256,12 +264,14 @@ describe('gear progression sim: item rules', () => {
 			c.jewelry.maxLevel = 2;
 			c.jewelry.items = [
 				{
-					id: 'charm',
+					id: 'zone-1/c',
+					name: 'c',
 					slot: 'charm',
 					zone: 'zone-1',
 					source: 'any',
 					chancePerKill: 1,
-					special: { economy: { masteryExp: 1, dropChance: 1, statExp: 1 } }
+					base: {},
+					special: { masteryExp: 1, dropChance: 1, statExp: 1 }
 				}
 			];
 		});
@@ -269,7 +279,7 @@ describe('gear progression sim: item rules', () => {
 		const enemies = lineupOf('zone-1/area-1', 1);
 		const win = { won: true, fightsWon: enemies.length };
 		arsenal.collect(1, 'zone-1', enemies, win);
-		expect(arsenal.jewelry.get('charm')).toBe(enemies.length);
+		expect(arsenal.jewelry.get('zone-1/c')).toBe(enemies.length);
 		arsenal.equip(stats(20), foe);
 		expect(arsenal.economy()).toEqual({ masteryExp: 1, dropChance: 1, statExp: 1 });
 
@@ -303,8 +313,9 @@ describe('gear progression sim: item rules', () => {
 	});
 
 	it('rejects a bad candidate file, naming the path', () => {
-		expect(() => loadGearProgression({ ...bundled, seeds: 0 })).toThrow(/seeds/);
-		const twice = config((c) => c.jewelry.items.push(c.jewelry.items[0]));
+		expect(() => loadGearProgression({ ...(configYaml as object), seeds: 0 })).toThrow(/seeds/);
+		const twice = structuredClone(configYaml) as { jewelry: { items: { id: string }[] } };
+		twice.jewelry.items[0].id = 'zone-1/amulet';
 		expect(() => loadGearProgression(twice)).toThrow(/duplicate jewelry id/);
 	});
 });

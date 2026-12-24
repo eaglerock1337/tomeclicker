@@ -1,11 +1,14 @@
 import { loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
+import { loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
+import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
 import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 
 export const gearRules = loadGear();
+export const jewelryRules = loadJewelry();
 
 export const combatStats = [
 	['maxHp', 'max HP'],
@@ -14,7 +17,7 @@ export const combatStats = [
 	['speed', 'speed']
 ] as const satisfies readonly [keyof Combatant, string][];
 
-export function slotLabel(slot: GearSlot): string {
+export function slotLabel(slot: GearSlot | JewelrySlot): string {
 	return slot.replace('-', ' ');
 }
 
@@ -89,4 +92,24 @@ export function itemEffects(values: Partial<Combatant>, scale: number, isPercent
 		.filter(([stat]) => values[stat])
 		.map(([stat, label]) => `${bonusText(values[stat]! * scale, isPercent)} ${label}`)
 		.join(' · ');
+}
+
+const JEWELRY_LABELS = {
+	all: 'all stats',
+	...(Object.fromEntries(combatStats) as Record<(typeof combatStats)[number][0], string>),
+	dropChance: 'gear drop chance',
+	masteryExp: 'mastery EXP',
+	statExp: 'adventure stat EXP'
+} satisfies Record<keyof JewelryItem['special'], string>;
+
+/** One line per bonus a piece gives at a level: its label and value now, `+2.000%`. */
+export function jewelryLines(item: JewelryItem, level: number) {
+	const scale = jewelryScale(level, jewelryRules);
+	const lines = (values: Partial<JewelryItem['special']>, by: number) =>
+		Object.entries(values).map(([stat, value]) => ({
+			stat,
+			label: JEWELRY_LABELS[stat as keyof typeof JEWELRY_LABELS],
+			value: bonusText(value * by, true)
+		}));
+	return { main: lines(item.base, scale.main), special: lines(item.special, scale.special) };
 }

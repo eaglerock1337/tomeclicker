@@ -10,12 +10,8 @@ import { worldAreas, areaLineup } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import { Arsenal } from '#lib/sim/adventure/arsenal.ts';
-import {
-	JEWELRY_SLOTS,
-	type GearProgressionConfig,
-	type JewelrySlot,
-	type SimGear
-} from '#lib/sim/adventure/gear-config.ts';
+import { JEWELRY_SLOTS, type JewelrySlot } from '#lib/config/jewelry.ts';
+import type { GearProgressionConfig, SimGear } from '#lib/sim/adventure/gear-config.ts';
 import {
 	runProgression,
 	type ProgressionHooks,

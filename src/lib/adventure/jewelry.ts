@@ -1,0 +1,70 @@
+/**
+ * What worn jewelry gives (design 0024 §5). Pure, and shared by the game and the
+ * balance sim. A piece has no refining and no mastery: its level is its drop count.
+ */
+
+import type { Combatant } from '#lib/adventure/combat.ts';
+import type { GearBonuses } from '#lib/adventure/gear.ts';
+import {
+	ECONOMY_STATS,
+	type EconomyStat,
+	type JewelryConfig,
+	type JewelryItem
+} from '#lib/config/jewelry.ts';
+
+const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
+
+type Curves = Pick<JewelryConfig, 'maxLevel' | 'statScaleAtMax' | 'specialExponent'>;
+
+export interface WornJewelry {
+	item: JewelryItem;
+	level: number;
+}
+
+export type EconomyBonuses = Record<EconomyStat, number>;
+
+/** A piece's level is its drop count, up to the cap (0006 §7). */
+export function jewelryLevel(drops: number, { maxLevel }: { maxLevel: number }): number {
+	return Math.min(maxLevel, drops);
+}
+
+/** Main-stat multiplier at a level, and the share of its full specials a piece pays. */
+export function jewelryScale(level: number, rules: Curves): { main: number; special: number } {
+	return {
+		main: 1 + ((rules.statScaleAtMax - 1) * (level - 1)) / (rules.maxLevel - 1),
+		special: (level / rules.maxLevel) ** rules.specialExponent
+	};
+}
+
+/** What one piece gives at a level, all of it in shares (0.02 is +2%). */
+export function jewelryBonus({ item, level }: WornJewelry, rules: Curves) {
+	const { main, special } = jewelryScale(level, rules);
+	const share = (stat: (typeof combatStats)[number]) =>
+		main * ((item.base.all ?? 0) + (item.base[stat] ?? 0)) +
+		special * ((item.special.all ?? 0) + (item.special[stat] ?? 0));
+	return {
+		percent: Object.fromEntries(combatStats.map((s) => [s, share(s)])) as unknown as Combatant,
+		economy: Object.fromEntries(
+			ECONOMY_STATS.map((s) => [s, special * (item.special[s] ?? 0)])
+		) as EconomyBonuses
+	};
+}
+
+/** Everything worn, added up: bonuses in gear's shape, and the capped economy specials. */
+export function jewelryTotals(
+	worn: readonly WornJewelry[],
+	rules: Curves & Pick<JewelryConfig, 'caps'>
+): { bonuses: GearBonuses; economy: EconomyBonuses } {
+	const none = () => ({ maxHp: 0, attack: 0, defense: 0, speed: 0 });
+	const bonuses: GearBonuses = { flat: none(), percent: none() };
+	const economy: EconomyBonuses = { dropChance: 0, masteryExp: 0, statExp: 0 };
+	for (const piece of worn) {
+		const bonus = jewelryBonus(piece, rules);
+		for (const stat of combatStats) bonuses.percent[stat] += bonus.percent[stat];
+		for (const stat of ECONOMY_STATS) economy[stat] += bonus.economy[stat];
+	}
+	// Drop chance is capped on the chance it makes (rollRunLoot), these on their sum
+	economy.masteryExp = Math.min(rules.caps.masteryExp, economy.masteryExp);
+	economy.statExp = Math.min(rules.caps.statExp, economy.statExp);
+	return { bonuses, economy };
+}
