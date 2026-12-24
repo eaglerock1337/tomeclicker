@@ -1,3 +1,11 @@
+# [0.44.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.43.0...v0.44.0) (2026-12-24)
+
+### Features
+
+- **adventure:** add jewelry and charms ([0d71bbd](https://github.com/eaglerock1337/tomeclicker/commit/0d71bbd68ab7a57885f1030a57019aa29f454816))
+- **adventure:** let the roaming boss turn up once the zone boss is beaten ([7ec6bb0](https://github.com/eaglerock1337/tomeclicker/commit/7ec6bb025bd8299902937c29d9b19b026ef4973b))
+- **arsenal:** show and equip jewelry on the arsenal page ([903bbd7](https://github.com/eaglerock1337/tomeclicker/commit/903bbd754d58db80963ec7693d46ef976911afb7))
+
 # [0.43.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.42.0...v0.43.0) (2026-12-24)
 
 ### Features
