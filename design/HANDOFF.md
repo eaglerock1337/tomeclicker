@@ -197,9 +197,9 @@ block nothing.
 - Done: slice 2, the arsenal page, which replaces the gear page
   (`src/lib/views/arsenal.svelte`, with `PaperDoll`, `ItemTile` and
   `ItemDetails` in `src/lib/components/`). It sits left of the bestiary in the
-  nav. It shows only what exists: seven weapon and armor slots, 10 items per
-  zone. 0024's Rollout lists how it differs from the mockup.
-- **Not built**: jewelry, charms, training slots, the slot bonus, zone 2's
+  nav. It shows only what exists: seven weapon and armor slots, the open
+  jewelry slots, 15 items per zone. 0024's Rollout lists how it differs from the mockup.
+- **Not built**: training slots, the slot bonus, zone 2's
   items, and everything a retreat does to gear.
 - Done (2026-12-24): the sim models drops, refining, mastery and jewelry over
   time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, under a
@@ -211,13 +211,14 @@ block nothing.
   The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
 - Merged 2026-12-24: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
   (simpler item details, half-trained specials, three-decimal stats, the sim, the kit).
-- **In progress: slice 3** (operator go-ahead 2026-12-24: kit numbers, roaming
+- **Slice 3 built, awaiting merge** (operator go-ahead 2026-12-24: kit numbers, roaming
   boss and save change included), a stack of three PRs:
-  1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Built.
-  2. `claude/0024-jewelry`: `jewelry.yaml`, drops, bonuses, slots, save 2.9. Built.
-     Jewelry can be equipped only from the bestiary pickup until PR 3, so merge
-     them together.
-  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page. Next.
+  1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Its chance has no
+     limit for a weak player yet: 0006 leaves that to the retreat build.
+  2. `claude/0024-jewelry`: `jewelry.yaml`, drops, bonuses, slots, save 2.9.
+     On its own, jewelry can be equipped only from the bestiary pickup, so merge
+     the stack together.
+  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page.
 - After it: slice 4, zone 2's set and opening zone 2; its enemy 1 must
   not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
 - Done (2026-12-24): simpler item details and tiles (0024 §3). Two

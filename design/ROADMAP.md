@@ -2,8 +2,8 @@
 
 **Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slices 1 and 2
 (drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) are
-merged. Next is slice 3, jewelry and charms, from gamey-boi's
-[item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
+merged. Slice 3, the roaming boss, jewelry and charms, is built and awaiting merge. Next is
+slice 4, zone 2's items, from gamey-boi's [item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -41,11 +41,11 @@ opening retries and zone 2 entry are modelled.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are built, unreleased. Next: jewelry and the balance pass. Item names from the [inbox](inbox/README.md) can come at any time.
+- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are merged, and slice 3 (jewelry) awaits merge. Next: the balance pass and zone 2's items. Item names from the [inbox](inbox/README.md) can come at any time.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
-- [ ] **0024 operator inputs.** 15 items per zone, jewelry drop chances, charm slot counts, training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
+- [ ] **0024 operator inputs.** 15 items per zone, charm names, training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
 - [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.

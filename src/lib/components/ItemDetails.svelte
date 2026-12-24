@@ -2,13 +2,18 @@
 	import { X } from '@lucide/svelte';
 	import { specialShare } from '#lib/adventure/gear.ts';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
-	import type { EquipmentSlot } from '#lib/config/gear.ts';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import {
+		isOwnedJewelry,
+		type LoadoutSlot,
+		type OwnedItem
+	} from '#lib/managers/adventure-manager.ts';
 	import {
 		bonusText,
 		combatStats,
 		gearRules,
 		itemIcon,
+		jewelryLines,
+		jewelryRules,
 		refineScale,
 		slotLabel,
 		training,
@@ -17,14 +22,14 @@
 	import { formatValue } from '#lib/utils/format.ts';
 
 	interface Props {
-		owned: OwnedGear;
+		owned: OwnedItem;
 		zoneName: string;
 		/** Floating over the page: phones, and desktop once the panel has scrolled away */
 		docked: boolean;
 		onclose: () => void;
 		onrefine: () => void;
-		onequip: (slot: EquipmentSlot) => void;
-		onunequip: (slot: EquipmentSlot) => void;
+		onequip: (slot: LoadoutSlot) => void;
+		onunequip: (slot: LoadoutSlot) => void;
 	}
 	let { owned, zoneName, docked, onclose, onrefine, onequip, onunequip }: Props = $props();
 
@@ -36,30 +41,50 @@
 
 	const MAX = gearRules.maxLevel;
 	const item = $derived(owned.item);
-	const maxed = $derived(owned.level === MAX);
-	// What the held copies would raise it to
-	const nextLevel = $derived(owned.level + owned.held);
-	const share = $derived(specialShare(owned.level, owned.mastery, gearRules));
-	const mainStats = $derived(combatStats.filter(([stat]) => item.base[stat]));
-	const specials = $derived(
-		(['flat', 'percent'] as const).flatMap((kind) =>
-			combatStats
-				.filter(([stat]) => item.special[kind]?.[stat])
+	const maxed = $derived(owned.level === (isOwnedJewelry(owned) ? jewelryRules.maxLevel : MAX));
+	const held = $derived(isOwnedJewelry(owned) ? 0 : owned.held);
+	// Jewelry has no training: its specials grow with its level alone (0024 §5)
+	const trained = $derived(isOwnedJewelry(owned) ? undefined : training(owned));
+	type Line = { stat: string; label: string; value: string; next?: string; max?: string };
+	// Values as text; `next` and `max` are what the held copies would raise them to
+	const lines = $derived.by((): { main: Line[]; special: Line[] } => {
+		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level);
+		const { item, level, mastery } = owned;
+		const nextLevel = level + owned.held;
+		const share = specialShare(level, mastery, gearRules);
+		return {
+			main: combatStats
+				.filter(([stat]) => item.base[stat])
 				.map(([stat, label]) => ({
-					id: `${kind}-${stat}`,
+					stat,
 					label,
-					full: item.special[kind]![stat]!,
-					isPercent: kind === 'percent'
-				}))
-		)
-	);
-	const trained = $derived(training(owned));
+					value: bonusText(item.base[stat]! * refineScale(level)),
+					next: bonusText(item.base[stat]! * refineScale(nextLevel))
+				})),
+			special: (['flat', 'percent'] as const).flatMap((kind) =>
+				combatStats
+					.filter(([stat]) => item.special[kind]?.[stat])
+					.map(([stat, label]) => {
+						const full = item.special[kind]![stat]!;
+						const isPercent = kind === 'percent';
+						return {
+							stat: `${kind}-${stat}`,
+							label,
+							value: bonusText(full * share, isPercent),
+							max: valueText((full * level) / MAX, isPercent),
+							next: valueText((full * nextLevel) / MAX, isPercent)
+						};
+					})
+			)
+		};
+	});
 	const trainingNote = $derived.by(() => {
+		if (!trained) return maxed ? '' : 'levels up each time it drops.';
 		if (trained.full) return maxed ? 'fully trained.' : 'full. level up to raise it.';
 		const [exp, goal] = [trained.exp, trained.goal].map((n) => formatValue(n, { narrow: true }));
 		return `${exp} / ${goal} EXP`;
 	});
-	const slots = $derived<EquipmentSlot[]>(
+	const slots = $derived<LoadoutSlot[]>(
 		item.slot === 'either-hand' ? ['main-hand', 'off-hand'] : [item.slot]
 	);
 </script>
@@ -91,41 +116,42 @@
 	</header>
 
 	<div class="scroll">
-		{#each mainStats as [stat, label] (stat)}
+		{#each lines.main as line (line.stat)}
 			<p class="main">
-				<strong>{label} {bonusText(item.base[stat]! * refineScale(owned.level))}</strong>
-				{#if owned.held}
-					<span class="gain" title="after level up">
-						→ {bonusText(item.base[stat]! * refineScale(nextLevel))}
-					</span>
+				<strong>{line.label} {line.value}</strong>
+				{#if held && line.next}
+					<span class="gain" title="after level up">→ {line.next}</span>
 				{/if}
 			</p>
 		{/each}
 		<!-- One bar: every special of an item trains on the same EXP (0024 §1) -->
-		<div class="special" class:full={trained.full}>
-			<h3>special {specials.length === 1 ? 'ability' : 'abilities'}</h3>
-			{#each specials as { id, label, full, isPercent } (id)}
+		<div class="special" class:full={trained?.full}>
+			<h3>special {lines.special.length === 1 ? 'ability' : 'abilities'}</h3>
+			{#each lines.special as line (line.stat)}
 				<p class="row">
-					<strong>{label} {bonusText(full * share, isPercent)}</strong>
-					<span>
-						max {valueText((full * owned.level) / MAX, isPercent)}
-						{#if owned.held}
-							<b class="gain" title="after level up">
-								→ {valueText((full * nextLevel) / MAX, isPercent)}
-							</b>
-						{/if}
-					</span>
+					<strong>{line.label} {line.value}</strong>
+					{#if line.max}
+						<span>
+							max {line.max}
+							{#if held}<b class="gain" title="after level up">→ {line.next}</b>{/if}
+						</span>
+					{/if}
 				</p>
 			{/each}
-			<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
-			<p>{trainingNote}</p>
+			{#if trained}
+				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
+				<p>{trainingNote}</p>
+			{/if}
 		</div>
+		{#if !trained && trainingNote}<p class="note">{trainingNote}</p>{/if}
 	</div>
 
 	<div class="actions">
-		<button class="refine" disabled={!owned.held} onclick={onrefine}>
-			{maxed ? 'max level' : owned.held ? `level up ×${owned.held}` : 'no copies to use'}
-		</button>
+		{#if trained}
+			<button class="refine" disabled={!held} onclick={onrefine}>
+				{maxed ? 'max level' : held ? `level up ×${held}` : 'no copies to use'}
+			</button>
+		{/if}
 		{#each slots as slot (slot)}
 			{#if owned.equippedSlot === slot}
 				<button aria-label="unequip {slotLabel(slot)}" onclick={() => onunequip(slot)}>
@@ -242,6 +268,10 @@
 		padding: 0.6rem 0.75rem;
 		border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
 		border-radius: 8px;
+	}
+	.note {
+		margin-bottom: 0.6rem;
+		opacity: 0.8;
 	}
 	h3 {
 		font:

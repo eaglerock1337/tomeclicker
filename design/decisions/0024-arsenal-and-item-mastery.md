@@ -234,8 +234,8 @@ placeholder names, which are data only. Item ids don't depend on names.
 3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
    The operator approved the [item kit](../drafts/0024-item-kit.md)'s drop
    chances and slots as starting values, with the roaming boss included
-   (2026-12-24). Three stacked PRs: the roaming boss and jewelry mechanics (both
-   built), then the arsenal page.
+   (2026-12-24). Three stacked PRs: the roaming boss, jewelry mechanics and the
+   arsenal page (all built).
 4. **Balance pass**: drops, refine and mastery over time in the progression
    sim, the slot bonus (§4; its size and which stat it adds to), then zone 2's
    own set and opening zone 2.
@@ -262,6 +262,12 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **The drop chance special counts as worn when the run starts**, like combat, so
   swapping a charm in at the end doesn't pay. Mastery EXP follows what is worn
   when the kill lands.
+- **On the arsenal page**: the amulet hangs beside the neck, with rings and
+  charms in a row under the feet. The charm slot appears with the first charm,
+  with the "new" ring until it is tapped or a charm is worn. Zone rows hold 15.
+  Jewelry has no bar on its tile, because one would give away the level cap; the
+  mockup's segmented bar is dropped for that. Its details say "levels up each
+  time it drops.". Below 851px each group of five gets its own row.
 - **Checked in the sim on the shipping code** (`npm run sim -- gear-progression`,
   12 seeds): the zone 1 boss still falls at 3.3–3.5 h, and all stats reach 25
   within 5% of the kit's hours. Rings level about twice as fast as amulets in run
@@ -270,11 +276,8 @@ placeholder names, which are data only. Item ids don't depend on names.
 
 **How slice 2 differs from the mockup:**
 
-- **Only what exists is shown.** The doll has the seven weapon and armor slots,
-  and a zone's row has its 10 weapon and armor items. The jewelry column, the
-  amulet, ring and charm slots and the blue "new" ring come with slice 3, and
-  training with slice 5. Until then a "?" always stands for an item the zone
-  really has.
+- **Only what exists is shown.** Jewelry came with slice 3 (above); training
+  comes with slice 5.
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
 - **No slot bonus line**: the bonus isn't built (slice 4).

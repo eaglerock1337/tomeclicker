@@ -219,6 +219,18 @@ Additive: everything in 2.8, plus two fields. Jewelry reuses the 2.4 maps: an
 
 A save whose bosses are already beaten gets their first-kill pickups to claim.
 
+Accepted edge cases for 2.8 and 2.9:
+
+- **A run in progress from an older build** keeps its fights and outcome, but its
+  loot is rolled under the new rules when it ends: jewelry can drop, and the chest
+  can pick a boss's piece. Nothing was shown or paid before, so nothing is rerolled.
+- **A zone boss met before 2.5** counts as beaten, because the 2.5 step gave every
+  met enemy one defeat. That player gets the roaming boss and the amulet pickup early.
+- **Going back to an older build mid-run** loses `run.roamingBossChance` and
+  `run.dropBonus`: `run` drops fields a build doesn't know. The replayed lineup then
+  has no roaming boss, so that one run can end differently. The same was already
+  true of `run.rules` and `run.phaseMultiplier`.
+
 ### Version 2.8
 
 Additive: everything in 2.7, plus one optional field inside `adventure.run`.

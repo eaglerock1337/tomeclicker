@@ -472,7 +472,10 @@ export class Game {
 	}
 
 	showGear(): boolean {
-		return this.adventureManager.getOwnedGear().length > 0;
+		const { adventureManager } = this;
+		return (
+			adventureManager.getOwnedGear().length > 0 || adventureManager.getOwnedJewelry().length > 0
+		);
 	}
 
 	claimBestiaryGear(enemy: string) {
