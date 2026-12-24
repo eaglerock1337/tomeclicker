@@ -38,10 +38,10 @@ describe('arsenal grid', () => {
 		const [first, second] = zones.map((_, i) =>
 			within(page.getByRole('region', { name: `zone ${i + 1}` }))
 		);
-		expect(first.getByText('2 / 10 found')).toBeTruthy();
-		expect(first.getAllByRole('img', { name: 'not found yet' })).toHaveLength(8);
+		expect(first.getByText('2 / 15 found')).toBeTruthy();
+		expect(first.getAllByRole('img', { name: 'not found yet' })).toHaveLength(13);
 		expect(second.getByText('zone 2 · ???')).toBeTruthy();
-		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(10);
+		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(15);
 		expect(second.queryAllByRole('button')).toHaveLength(0);
 		const text = page.container.innerHTML;
 		expect(text).not.toContain(zones[1].name);
@@ -63,12 +63,64 @@ describe('arsenal grid', () => {
 });
 
 describe('paper doll', () => {
-	it('shows the seven open slots, and nothing about slots still to come', () => {
+	it('shows the nine open slots, and nothing about slots still to come', () => {
 		const page = mount({ items: { [HAND]: copy() }, loadout: { 'main-hand': HAND } });
 		const loadout = within(page.getByRole('region', { name: 'loadout' }));
 		expect(loadout.getByRole('button', { name: /^main hand: / })).toBeTruthy();
-		expect(loadout.getAllByRole('img', { name: /: empty$/ })).toHaveLength(6);
-		expect(page.container.innerHTML).not.toMatch(/amulet|\bring\b|charm|training/);
+		expect(loadout.getAllByRole('img', { name: /: empty$/ })).toHaveLength(8);
+		expect(loadout.getByRole('img', { name: 'amulet: empty' })).toBeTruthy();
+		expect(loadout.getByRole('img', { name: 'ring: empty' })).toBeTruthy();
+		expect(page.container.innerHTML).not.toMatch(/charm|training/);
+	});
+});
+
+describe('jewelry (0024 §5)', () => {
+	const AMULET = 'zone-1/amulet';
+	const CHARM = 'zone-1/charm-1';
+	const loadout = (page: ReturnType<typeof mount>) =>
+		within(page.getByRole('region', { name: 'loadout' }));
+	const details = (page: ReturnType<typeof mount>) =>
+		within(page.getByRole('region', { name: 'item details' }));
+
+	it('is equipped from its details, with a level and no training or cap', async () => {
+		const page = mount({ items: { [AMULET]: copy(250) } });
+		const tile = within(page.getByRole('region', { name: 'zone 1' })).getByRole('button');
+		expect(tile.getAttribute('aria-label')).toMatch(/, level 250$/);
+		const text = page.getByRole('region', { name: 'item details' }).textContent!;
+		expect(text).toContain('level 250');
+		expect(text).toContain('levels up each time it drops.');
+		expect(text).not.toMatch(/max|1,?000|EXP/);
+		// No refining
+		expect(details(page).getAllByRole('button')).toHaveLength(1);
+
+		page.game.setStats({ ...page.game.stats, strength: 5 });
+		const before = page.game.adventure.getPlayerCombatant().attack;
+		await fireEvent.click(details(page).getByRole('button', { name: 'equip' }));
+		expect(page.game.adventure.getPlayerCombatant().attack).toBeGreaterThan(before);
+		expect(loadout(page).getByRole('button', { name: /^amulet: / })).toBeTruthy();
+		await fireEvent.click(details(page).getByRole('button', { name: 'unequip amulet' }));
+		expect(loadout(page).getByRole('img', { name: 'amulet: empty' })).toBeTruthy();
+	});
+
+	it('marks the charm slot new until it is tapped', async () => {
+		const page = mount({ items: { [CHARM]: copy() } });
+		const fresh = loadout(page).getByRole('button', { name: 'charm: empty, new' });
+		expect(fresh.classList.contains('cue-ring')).toBe(true);
+		await fireEvent.click(fresh);
+		expect(loadout(page).getByRole('img', { name: 'charm: empty' })).toBeTruthy();
+		expect(page.game.adventure.serialize().seenSlots).toEqual(['charm']);
+	});
+
+	it('takes the new mark off once a charm is worn', async () => {
+		const page = mount({ items: { [CHARM]: copy() } });
+		await fireEvent.click(details(page).getByRole('button', { name: 'equip' }));
+		expect(loadout(page).getByRole('button', { name: /^charm: / })).toBeTruthy();
+		await fireEvent.click(details(page).getByRole('button', { name: 'unequip charm' }));
+		expect(loadout(page).queryByRole('button')).toBeNull();
+	});
+
+	it('opens the page on its own', () => {
+		expect(mount({ items: { [AMULET]: copy() } }).game.showGear()).toBe(true);
 	});
 });
 

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { Check } from '@lucide/svelte';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
-	import { gearRules, itemIcon, training } from '#lib/utils/gear-display.ts';
+	import { gearRules, itemIcon, jewelryRules, training } from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		/** null: not found yet, a dim "?" (0024 §3) */
-		owned: OwnedGear | null;
+		owned: OwnedItem | null;
 		selected?: boolean;
 		/** Set on the paper doll: the slot it is worn in. Its place already says it is equipped */
 		wornIn?: string;
@@ -16,16 +16,20 @@
 	let { owned, selected = false, wornIn, onselect }: Props = $props();
 
 	const name = $derived(owned ? (owned.item.short ?? owned.item.name) : '');
-	const maxed = $derived(owned?.level === gearRules.maxLevel);
-	const trained = $derived(owned ? training(owned) : undefined);
+	// Jewelry levels up by dropping: no copies to use and nothing to train (0024 §5)
+	const gear = $derived(owned && !isOwnedJewelry(owned) ? owned : undefined);
+	const held = $derived(gear?.held ?? 0);
+	const maxed = $derived(owned?.level === (gear ? gearRules : jewelryRules).maxLevel);
+	const trained = $derived(gear && training(gear));
 	const label = $derived(
 		owned
 			? [
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
 					`level ${owned.level}`,
-					trained?.full ? 'special full' : `special ${formatPercent(trained?.share ?? 0)} trained`,
+					trained &&
+						(trained.full ? 'special full' : `special ${formatPercent(trained.share)} trained`),
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
-					owned.held ? `${owned.held} ready to level up` : ''
+					held ? `${held} ready to level up` : ''
 				]
 					.filter(Boolean)
 					.join(', ')
@@ -47,13 +51,13 @@
 		{#if owned.equippedSlot && !wornIn}
 			<span class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></span>
 		{/if}
-		{#if owned.held > 0}<span class="held">×{owned.held}</span>{/if}
+		{#if held > 0}<span class="held">×{held}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} />
 		<span class="name">{name}</span>
 		<span class="level">level {owned.level}</span>
-		<span class="bar">
-			<i style:width="{(trained?.share ?? 0) * 100}%"></i>
-		</span>
+		{#if trained}
+			<span class="bar"><i style:width="{trained.share * 100}%"></i></span>
+		{/if}
 	</button>
 {:else}
 	<div class="tile unfound" role="img" aria-label="not found yet"><span>?</span></div>
@@ -113,6 +117,7 @@
 		font-size: 0.66rem;
 		font-weight: 700;
 		line-height: 1.1;
+		white-space: nowrap;
 	}
 	.maxed .level {
 		color: var(--yellow);
@@ -171,10 +176,16 @@
 	.unfound span {
 		opacity: 0.4;
 	}
-	/* Ten to a row on a tablet: the tightest tiles */
-	@media (min-width: 701px) and (max-width: 1023px) {
-		.name {
-			font-size: 0.6rem;
+	/* Four digits still fit where tiles are narrow */
+	@media (max-width: 1149px) {
+		.level {
+			letter-spacing: -0.07em;
+		}
+	}
+	/* Fifteen to a row on a small screen: the tightest tiles */
+	@media (min-width: 851px) and (max-width: 1149px) {
+		.tile:not(.on-doll) :is(.name, .level) {
+			font-size: 0.58rem;
 		}
 	}
 	@media (max-width: 700px) {

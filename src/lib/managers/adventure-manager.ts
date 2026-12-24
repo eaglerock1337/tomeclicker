@@ -1974,6 +1974,8 @@ export class AdventureManager {
 		if (piece) {
 			if (!this.ownedJewelry(piece) || (slot && slot !== piece.slot)) return false;
 			this.state.loadout[piece.slot] = key;
+			// Wearing something there is having seen it
+			this.markSlotSeen(piece.slot);
 			return true;
 		}
 		const owned = this.ownedGear(key);

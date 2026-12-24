@@ -20,7 +20,8 @@ Runs pause offline. See [0018](0018-ap-upgrades.md) for purchases,
 [0022](0022-ui-and-fight-speed.md) for the timing trial and measurements.
 
 The sections below record the wider design. Gear follows §19 and
-[0017](0017-gear-v1.md). Roaming bosses, stances, focus runs, offline
+[0017](0017-gear-v1.md). Roaming bosses came with
+[0024](0024-arsenal-and-item-mastery.md) slice 3. Stances, focus runs, offline
 rewards and boss KP are future mechanics.
 
 ## Goals / Non-goals
@@ -576,8 +577,7 @@ NGU Idle's item system is the main inspiration for the feel
   - how many specials per item at each tier, and their sizes (gamey-boi,
     then the sim, which doesn't model gear yet);
   - a 15-slot loadout at 375px (fronty-boi will
-    likely propose stacking or collapsing it on narrow screens);
-  - rings can't drop until the roaming boss spawns (it isn't in v1).
+    likely propose stacking or collapsing it on narrow screens).
 
 ## Open questions
 

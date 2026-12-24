@@ -3,22 +3,31 @@
 	import { Check } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
-	import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+	import type { OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
 	import PaperDoll from '#lib/components/PaperDoll.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { bonusText, combatStats, formatCombatStat, gearRules } from '#lib/utils/gear-display.ts';
+	import {
+		bonusText,
+		combatStats,
+		formatCombatStat,
+		gearRules,
+		jewelryRules
+	} from '#lib/utils/gear-display.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
 
 	const zones = $derived(game.adventure.getArsenal());
-	const owned = $derived(game.adventure.getOwnedGear());
+	const gear = $derived(game.adventure.getOwnedGear());
+	const jewelry = $derived(game.adventure.getOwnedJewelry());
+	const owned = $derived<OwnedItem[]>([...gear, ...jewelry]);
+	const jewelrySlots = $derived(game.adventure.getJewelrySlots());
 	const bonuses = $derived(game.adventure.getGearBonuses());
 	const combatant = $derived(game.adventure.getPlayerCombatant());
 	const wornArmor = $derived(
-		ARMOR_SLOTS.flatMap((slot) => owned.find((item) => item.equippedSlot === slot) ?? [])
+		ARMOR_SLOTS.flatMap((slot) => gear.find((item) => item.equippedSlot === slot) ?? [])
 	);
 	const setBonus = $derived(
 		wornArmor.length === ARMOR_SLOTS.length
@@ -64,7 +73,7 @@
 	// change while the page is open, and the panel must not move to another item by itself
 	const defaultItem = () => owned.find((item) => item.equippedSlot) ?? owned[0];
 	let chosenKey = $state<string | undefined>(untrack(() => defaultItem()?.key));
-	const selected = $derived<OwnedGear | undefined>(
+	const selected = $derived<OwnedItem | undefined>(
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
@@ -94,7 +103,14 @@
 					<h2 id="loadout-heading">loadout</h2>
 					<span class="muted">changes apply on your next run.</span>
 				</div>
-				<PaperDoll {owned} selectedKey={shown?.key ?? null} onselect={select} />
+				<PaperDoll
+					{owned}
+					{jewelrySlots}
+					newSlots={jewelrySlots.filter((slot) => game.adventure.isSlotNew(slot))}
+					selectedKey={shown?.key ?? null}
+					onselect={select}
+					onseen={(slot) => apply(game.markSlotSeen(slot))}
+				/>
 			</section>
 
 			<div class="side">
@@ -154,7 +170,7 @@
 					</span>
 					<span><i class="held">×n</i>ready to level up</span>
 					<!-- Kept quiet until one is reached, so the cap isn't spoiled (0024 §3) -->
-					{#if owned.some((item) => item.level === gearRules.maxLevel)}
+					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
 					{/if}
 					<span><i class="bar"><i></i></i>special ability EXP</span>
@@ -163,9 +179,11 @@
 			<div class="groups column-heads" aria-hidden="true">
 				<div>armor</div>
 				<div>hands</div>
+				<div>jewelry</div>
 			</div>
 			{#each zones as zone (zone.id)}
-				{@const items = [...zone.armor, ...zone.hands]}
+				{@const groups = [zone.armor, zone.hands, zone.jewelry]}
+				{@const items = groups.flat()}
 				{@const found = items.filter(Boolean).length}
 				<section class="zone" class:blank={found === 0} aria-label="zone {zone.number}">
 					<div class="zone-head">
@@ -173,7 +191,7 @@
 						<span>{found} / {items.length} found</span>
 					</div>
 					<div class="groups">
-						{#each [zone.armor, zone.hands] as group, g (g)}
+						{#each groups as group, g (g)}
 							<div class="group">
 								{#each group as item, i (i)}
 									<ItemTile
@@ -335,7 +353,7 @@
 	}
 	.groups {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.75rem;
 	}
 	.group {
@@ -371,17 +389,16 @@
 			display: contents;
 		}
 	}
-	@media (max-width: 700px) {
-		.card {
-			padding: 0.6rem 0.5rem;
+	@media (min-width: 851px) and (max-width: 1149px) {
+		.groups {
+			gap: 0.4rem;
 		}
-		dl {
-			grid-template-columns: 1fr 1fr;
+		.group {
+			gap: 0.15rem;
 		}
-		.legend {
-			gap: 0.35rem 0.7rem;
-			font-size: 0.66rem;
-		}
+	}
+	/* Fifteen no longer fit: each group gets its own row */
+	@media (max-width: 850px) {
 		.groups {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0.55rem;
@@ -392,6 +409,18 @@
 		.column-heads + .zone {
 			margin-top: 0.7rem;
 			border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+		}
+	}
+	@media (max-width: 700px) {
+		.card {
+			padding: 0.6rem 0.5rem;
+		}
+		dl {
+			grid-template-columns: 1fr 1fr;
+		}
+		.legend {
+			gap: 0.35rem 0.7rem;
+			font-size: 0.66rem;
 		}
 		.zone.blank :global(.tile) {
 			height: 2.1rem;
