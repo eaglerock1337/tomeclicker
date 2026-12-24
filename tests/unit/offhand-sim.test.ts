@@ -71,11 +71,13 @@ describe('building combatants', () => {
 			{
 				item: gear.items.find((i) => i.id === 'enemy-5/hand')!,
 				level: 1,
+				mastery: 1,
 				slot: 'main-hand' as const
 			},
 			{
 				item: gear.items.find((i) => i.id === 'enemy-4/hand')!,
 				level: 1,
+				mastery: 1,
 				slot: 'off-hand' as const
 			}
 		];
@@ -105,7 +107,8 @@ describe('building combatants', () => {
 	it('leaves legacy players exactly as applyGear builds them, offhand attack on the main hit', () => {
 		const items = ['enemy-1/hand', 'enemy-2/hand'].map((id) => ({
 			item: gear.items.find((i) => i.id === id)!,
-			level: 1
+			level: 1,
+			mastery: 1
 		}));
 		const stats = { strength: 10, agility: 10, willpower: 10, endurance: 10 };
 		const expected = applyGear(

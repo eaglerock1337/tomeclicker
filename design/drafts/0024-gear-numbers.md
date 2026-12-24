@@ -222,7 +222,7 @@ deliberate: refine and mastery reach 20 together at the gate.
 
 ### 4.3 Whole adventure
 
-- **Run 1:** zone 1 boss in 1–2 h (0006 scaling note, unchanged). Zone 2
+- **Run 1:** zone 1 boss in about 3–5 h (operator, 2026-12-24; was 1–2 h). Zone 2
   gate around 10–12 h, which is about when stats reach 25 and retreat opens
   (0012 §26). That gives "partway into zone 2" in run 1 (0006 Goals).
 - **Each later run** replays zones 1…k fast at 400 kills/h. A zone's 7-piece

@@ -31,13 +31,12 @@ In the sim, zone 1's boss falls at about 3.1 h, all stats reach 25 at about
 passes it at about level 10–25, and at level 1,000 is worth 3.6 times zone 1's
 finished gear.
 
-Two things need the operator (§7): jewelry main stats, and the zone 1 boss
-target.
+The operator settled jewelry main stats and the zone 1 boss target (§7).
 
 ## 2. The kit
 
 Full values are at mastery 100 (gear) or level 1,000 (jewelry). A fresh gear
-piece pays 1% of its special, a fresh jewelry piece 3.2%.
+piece pays 0.5% of its special, a fresh jewelry piece 3.2%.
 
 ### 2.1 Zone 1
 
@@ -225,10 +224,20 @@ several times longer. 0006 §7 already plans later drops that count for more.
 - The square root puts much of the growth early: the last 750 levels only double
   the special.
 
-**Proposal, needs the operator's yes: jewelry main stats become a percentage of
-the stat instead of a flat number.** The ×1 to ×10 curve doesn't change. The
-amulet would read "+2% all stats" at level 1 and "+20%" at 1,000, instead of
-+0.5 and +5. It is the same strength at stat 25, then keeps pace with stats:
+**Settled (operator, 2026-12-24): jewelry main stats are a percentage of the
+stat, not a flat number.** The ×1 to ×10 curve doesn't change. Level 1 values
+(×1.5 in zone 2, like the specials):
+
+| Piece     | Zone 1        | Zone 2      |
+| --------- | ------------- | ----------- |
+| Amulet    | +2% all stats | +3%         |
+| Ring      | +4% attack    | +6% speed   |
+| Rare ring | +8% defense   | +12% attack |
+| Charm 1   | +2% HP        | +3% HP      |
+| Charm 2   | +2% defense   | +3% defense |
+
+These replace the flat jewelry main stats in §2 and §8. They are the same
+strength at stat 25, then keep pace with stats:
 
 | Jewelry level            |   1 |  10 |   25 |  100 |  250 |  500 | 1,000 |
 | ------------------------ | --: | --: | ---: | ---: | ---: | ---: | ----: |
@@ -237,7 +246,7 @@ amulet would read "+2% all stats" at level 1 and "+20%" at 1,000, instead of
 
 It leaves run 1 unchanged and brings the zone 2 boss in run 5 forward from
 14.4 h to 9.7 h (S, 8 seeds). In that test zone 2's percentages were ×1.5
-zone 1's. The kit above works without it.
+zone 1's.
 
 ## 5. Pacing
 
@@ -262,7 +271,7 @@ Hours since adventure unlocked, 24 seeds (S).
 | First piece                             |    0.1 | 0.05–0.4 | under 0.5           |                        1 / 1 | none                               |
 | First charm                             |    0.7 | 0.4–2.3  | under 1.5           |                        1 / 2 | first one                          |
 | Full 7-piece set                        |    1.8 | 1.6–2.5  | 1.5–2.5             |                        1 / 5 | 0, 0, 0, 3, 4                      |
-| **Zone 1 boss**                         |    3.1 | 2.9–3.3  | **see §7**          |                        2 / 7 | 1, 0, 0, 5, 7                      |
+| **Zone 1 boss**                         |    3.1 | 2.9–3.3  | 3–5 (§7)            |                        2 / 7 | 1, 0, 0, 5, 7                      |
 | First ring                              |    3.3 | 3.2–3.6  | under 4             |                        3 / 8 | 3, 1, 0, 3, 3                      |
 | First rare ring                         |    3.6 | 3.0–5.7  | under 6             |                        2 / 7 | 4, 2, 1, 5, 7                      |
 | Set averages +10                        |    4.5 | 4.0–5.2  | 4–6                 |                       6 / 10 | 3, 7, 2, 6, 8                      |
@@ -302,7 +311,7 @@ path, 12 seeds, median hours; `GEAR_STAT_EXP=1` for the last column):
 | ------------------------ | ----: | ------------: | -------------------: |
 | Full 7-piece set         |   1.8 |           2.2 |                  2.6 |
 | Zone 1 boss              |   3.1 |           3.3 |                  4.9 |
-| Zone 2 gate, 10%         |   5.3 |           6.0 |                  8.7 |
+| Zone 2 gate, 10%         |   5.3 |           6.1 |                  8.7 |
 | All stats at 25          |   6.2 |           7.1 |                 13.5 |
 | Zone 1 boss with no gear |     – |           5.6 |                  8.8 |
 
@@ -362,16 +371,13 @@ missing.
 7. **Roaming boss at 3%.** It raises area 5's difficulty and ring supply
    together.
 
-## 7. For the operator
+## 7. Answered by the operator (2026-12-24)
 
-1. **Jewelry main stats as a percentage?** Recommended: yes (§4.3). It gives the
-   ×10 you settled its full effect late in the game. The alternative is to keep
-   flat numbers and let the specials do the work.
-2. **The zone 1 boss target.** 0006 says 1–2 h. The sim says about 3.1 h, and
-   items can't fix it: opening area 5 takes 40 wins at about 3 minutes each, so
-   2 h go by first. Cutting that to 5 wins per area only gives 2.8 h, because
-   stats become the limit. Recommended: accept about 3 h. The alternative is
-   more stat EXP in areas 1–3.
+1. **Jewelry main stats are a percentage** (§4.3).
+2. **About 3 to 5 h to the zone 1 boss is fine.** It replaces 0006's 1–2 h:
+   opening area 5 takes 40 wins at about 3 minutes each, so 2 h go by first.
+3. **A new item's special starts half full** (0024 §1). The draft's own runs
+   started it full; the committed sim's runs in §5.1 use the new rule.
 
 ## 8. Numbers for the sim
 

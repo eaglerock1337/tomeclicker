@@ -55,6 +55,8 @@ const gearFile = z
 			.object({
 				tierExp: z.number().positive(),
 				costGrowth: z.number().nonnegative(),
+				/** Mastery a new item starts at, up to 1 */
+				startLevel: z.number().positive().max(1),
 				expPerRefine: z.number().nonnegative(),
 				surplusCopyShare: z.number().nonnegative()
 			})

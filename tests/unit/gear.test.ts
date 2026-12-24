@@ -6,6 +6,7 @@ import {
 	levelScale,
 	masteryCost,
 	masteryFromExp,
+	itemProgress,
 	specialShare
 } from '#lib/adventure/gear.ts';
 import { loadGear, loadGearFromData } from '#lib/config/gear.ts';
@@ -105,6 +106,7 @@ describe('item level and mastery (0024 §1, §4)', () => {
 		const { tierExp } = gear.mastery;
 		const total = (to: number) => {
 			let sum = 0;
+			sum += masteryCost(gear.mastery.startLevel, gear);
 			for (let level = 1; level < to; level++) sum += masteryCost(level, gear);
 			return sum / tierExp;
 		};
@@ -112,10 +114,24 @@ describe('item level and mastery (0024 §1, §4)', () => {
 		expect(total(100)).toBeCloseTo(198, 9);
 	});
 
+	it('starts a new item at half of what level 1 allows, 0.5% of its full special', () => {
+		const fresh = itemProgress({ drops: 1, level: 1, itemExp: 0 }, gear);
+		expect(specialShare(fresh.level, fresh.mastery, gear)).toBeCloseTo(0.005, 9);
+		const half = masteryCost(fresh.mastery, gear);
+		const trained = itemProgress({ drops: 1, level: 1, itemExp: half + 5 }, gear);
+		expect(trained).toMatchObject({ mastery: 1, masteryInto: 5 });
+		// Reaching 2 costs what it did when items started at 1
+		const { tierExp, costGrowth } = gear.mastery;
+		expect(half + masteryCost(1, gear)).toBeCloseTo(tierExp * (1 + costGrowth), 6);
+	});
+
 	it('reads the level and the EXP into it, and stops at the maximum', () => {
-		expect(masteryFromExp(0, gear)).toEqual({ level: 1, into: 0 });
-		const first = masteryCost(1, gear);
-		expect(masteryFromExp(first - 1, gear).level).toBe(1);
+		const { startLevel } = gear.mastery;
+		expect(masteryFromExp(0, gear)).toEqual({ level: startLevel, into: 0 });
+		const half = masteryCost(startLevel, gear);
+		expect(masteryFromExp(half - 1, gear).level).toBe(startLevel);
+		expect(masteryFromExp(half, gear)).toEqual({ level: 1, into: 0 });
+		const first = half + masteryCost(1, gear);
 		expect(masteryFromExp(first + 5, gear)).toEqual({ level: 2, into: 5 });
 		expect(masteryFromExp(Number.MAX_VALUE, gear).level).toBe(gear.maxLevel);
 	});

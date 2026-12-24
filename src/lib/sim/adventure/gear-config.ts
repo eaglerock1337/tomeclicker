@@ -36,7 +36,7 @@ const JewelryItem = z
 		firstKill: z.boolean().optional(),
 		/** `boss` pieces only: false keeps it out of the chest */
 		chest: z.boolean().optional(),
-		/** Flat main stats at level 1 */
+		/** Main stats at level 1, as shares of the stat: 0.02 is +2% (0024 §5) */
 		base: modifiers.optional(),
 		/** Specials at full level */
 		special: z
@@ -62,6 +62,7 @@ const Overrides = z
 			.object({
 				tierExp: positive,
 				costGrowth: nonNegative,
+				startLevel: chance,
 				expPerRefine: nonNegative,
 				surplusCopyShare: nonNegative
 			})
