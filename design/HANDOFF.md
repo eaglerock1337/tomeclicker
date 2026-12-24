@@ -207,8 +207,9 @@ block nothing.
   minute). It runs gamey-boi's [item kit](drafts/0024-item-kit.md) and agrees with
   the draft's run 1 timings (§5.1). The operator left the kit's values to
   gamey-boi (0024 §4).
-- Waiting on the operator: the kit's two questions (§7: percentage main stats
-  for jewelry, and about 3 h to the zone 1 boss).
+- Settled (operator, 2026-12-24): jewelry main stats are percentages, about 3–5 h
+  to the zone 1 boss is fine, and a new item's special starts half full (0024 §1).
+  The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
 - Next: slice 3, jewelry and charms from the kit. The rings need the roaming
   boss, which isn't built. Then zone 2's set and opening zone 2; its enemy 1 must
   not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.

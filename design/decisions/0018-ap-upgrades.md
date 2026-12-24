@@ -47,7 +47,7 @@ victory, 5% in zone 1 area 5, before discounts. Ten wins normally open
 the next area. The [playtest notes](../drafts/ap-rebalance-playtest-1.md)
 explain the gentler boss scaling.
 
-Target 1–2 hours to clear zone 1. Later zones should take several hours
+Target about 3–5 hours to clear zone 1 (operator, 2026-12-24; was 1–2). Later zones should take several hours
 and increasingly depend on levelled gear. Both queues in the
 [paired trial](0022-ui-and-fight-speed.md#ap-spending-trial) missed the
 first target. Compare with play before repricing.

@@ -234,6 +234,7 @@ it('loads a 2.7 save from before 0024: every item is +1, mastery 1, with nothing
 	expect(game.importSave(raw).success).toBe(true);
 	const owned = game.adventure.getOwnedGear();
 	expect(owned).toHaveLength(10);
-	for (const item of owned) expect(item).toMatchObject({ level: 1, held: 0, mastery: 1 });
+	for (const item of owned)
+		expect(item).toMatchObject({ level: 1, held: 0, mastery: gear.mastery.startLevel });
 	expect(Object.values(game.adventure.serialize().loadout)).toHaveLength(7);
 });

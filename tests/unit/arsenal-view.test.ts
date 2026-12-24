@@ -112,8 +112,11 @@ describe('item details', () => {
 	});
 
 	it('shows EXP toward what the item can reach now, and never past it', () => {
-		const first = masteryCost(1, gear);
-		const second = masteryCost(2, gear);
+		// To 1, to 2 and to 3, and what a new item's head start shows as
+		const [half, second, third] = [gear.mastery.startLevel, 1, 2].map((m) => masteryCost(m, gear));
+		const head = (gear.mastery.startLevel * half) / (1 - gear.mastery.startLevel);
+		const first = half + second;
+		const goal = head + first + third;
 		const text = (item: ReturnType<typeof copy>) => {
 			const page = mount({ items: { [HAND]: item } });
 			const all = page.getByRole('region', { name: 'item details' }).textContent!;
@@ -124,21 +127,23 @@ describe('item details', () => {
 		const full = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!.special.percent!.speed!;
 
 		const partway = text(copy(3, 3, first + 1000));
-		expect(partway).toContain(`${value(first + 1000)} / ${value(first + second)} EXP`);
+		expect(partway).toContain(`${value(head + first + 1000)} / ${value(goal)} EXP`);
 		expect(partway).toContain(`speed ${bonusText((full * 2) / gear.maxLevel, true)}`);
 		expect(partway).toContain(`max ${formatPercent((full * 3) / gear.maxLevel, 2)}`);
 		// The level cap and the eventual maximum stay a surprise
 		expect(partway).not.toContain(String(gear.maxLevel));
 		expect(partway).not.toContain(bonusText(full, true));
 
-		expect(text(copy(1))).toContain('full. level up to raise it.');
+		// A new item opens half trained, never at 0 EXP
+		expect(text(copy(1))).toContain(`${value(head)} / ${value(head + half)} EXP`);
+		expect(text(copy(1, 1, half))).toContain('full. level up to raise it.');
 		const maxed = text(copy(gear.maxLevel, gear.maxLevel, 1e12));
 		expect(maxed).toContain('fully trained.');
 		expect(maxed).toContain('max level');
 
 		// The bank holds whole levels past the cap as well as the part level
-		const page = mount({ items: { [HAND]: copy(1, 1, first + second + 7) } });
-		expect(page.game.adventure.getOwnedGear()[0].masteryInto).toBeCloseTo(first + second + 7);
+		const page = mount({ items: { [HAND]: copy(1, 1, first + third + 7) } });
+		expect(page.game.adventure.getOwnedGear()[0].masteryInto).toBeCloseTo(second + third + 7);
 	});
 
 	it('previews what the held copies would give', () => {

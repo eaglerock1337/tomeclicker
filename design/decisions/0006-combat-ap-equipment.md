@@ -493,8 +493,8 @@ Basic workflow first, refined later.
 
 [Original responses, §§11–18](../drafts/adventure-playtests.md) retain the
 scaling assumptions, layout iterations and playtest observations behind the
-decisions. The current target is 1–2 hours from Adventure unlock to the
-zone 1 boss. Later zones should require progressively more gear.
+decisions. The target is about 3–5 hours from Adventure unlock to the
+zone 1 boss (operator, 2026-12-24; it was 1–2 hours). Later zones should require progressively more gear.
 
 - **§§11–13** — tune entry, rewards and stat growth together. The first
   retreat timing needs a fresh measurement.

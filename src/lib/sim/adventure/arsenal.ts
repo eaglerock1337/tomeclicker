@@ -64,8 +64,10 @@ export function jewelryBonus(
 	const stats = (of: (stat: (typeof combatStats)[number]) => number) =>
 		Object.fromEntries(combatStats.map((stat) => [stat, of(stat)])) as unknown as Combatant;
 	return {
-		flat: stats((s) => scale * (item.base?.[s] ?? 0) + share * (item.special?.flat?.[s] ?? 0)),
-		percent: stats((s) => share * (item.special?.percent?.[s] ?? 0)),
+		flat: stats((s) => share * (item.special?.flat?.[s] ?? 0)),
+		percent: stats(
+			(s) => scale * (item.base?.[s] ?? 0) + share * (item.special?.percent?.[s] ?? 0)
+		),
 		economy: Object.fromEntries(
 			ECONOMY_STATS.map((s) => [s, share * (item.special?.economy?.[s] ?? 0)])
 		) as Record<EconomyStat, number>

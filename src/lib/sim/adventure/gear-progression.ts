@@ -328,7 +328,7 @@ function snapshot(
 ): GearSnapshot {
 	const worn = arsenal.worn();
 	const refine = worn.map((w) => w.level);
-	const mastery = worn.map((w) => w.mastery ?? 1);
+	const mastery = worn.map((w) => w.mastery ?? 0);
 	const min = (v: number[]) => (v.length ? Math.min(...v) : 0);
 	const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0);
 	return {

@@ -66,9 +66,9 @@ describe('the player under the 0023 rules', () => {
 		const bonuses = gearBonuses(loadout, gear);
 		// Neither the Jogger's 0.5 attack nor anything flat reaches the main hit
 		expect(bonuses.flat.attack).toBe(0);
-		// Its defense special still applies: 1/100 of the full value on a fresh item (0024)
+		// Its defense special still applies, at a new item's mastery (0024)
 		expect(bonuses.percent.defense).toBeCloseTo(
-			item('enemy-4/hand').special.percent!.defense! / gear.maxLevel,
+			(item('enemy-4/hand').special.percent!.defense! * gear.mastery.startLevel) / gear.maxLevel,
 			9
 		);
 		// ...and the pre-0023 reading is available to the sim's ablations

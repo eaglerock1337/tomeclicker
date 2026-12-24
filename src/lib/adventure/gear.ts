@@ -7,7 +7,7 @@ export interface EquippedGear {
 	item: GearItem;
 	/** Item level: the refine, +1 to maxLevel (0024 §1) */
 	level: number;
-	/** Item mastery, 1 to maxLevel. Refine caps what it pays. Default 1 (a fresh item) */
+	/** Item mastery, startLevel to maxLevel. Refine caps what it pays. Default: a new item's */
 	mastery?: number;
 	/**
 	 * The slot the piece is worn in. The adventure manager always sets it (its
@@ -48,24 +48,36 @@ export function armorSetBonus(levels: readonly number[], config: GearConfig): nu
 	return (config.armorSetPercentPerStat * Math.min(...levels)) / config.maxLevel;
 }
 
-/** Mastery EXP from mastery `level` to the next. */
-export function masteryCost(level: number, { mastery }: GearConfig): number {
-	return mastery.tierExp * (1 + mastery.costGrowth * level);
+/** The mastery after `level`: a new item's part level fills to 1 first. */
+function nextMastery(level: number): number {
+	return level < 1 ? 1 : level + 1;
 }
 
 /**
- * Mastery level banked EXP is worth, 1 to maxLevel, with the EXP into that
+ * Mastery EXP from mastery `level` to the next. The first full step's price is
+ * shared between filling a new item's part level and reaching 2, so every later
+ * level costs the same total EXP wherever an item starts (0024 §1).
+ */
+export function masteryCost(level: number, { mastery }: GearConfig): number {
+	const { tierExp, costGrowth, startLevel } = mastery;
+	const cost = tierExp * (1 + costGrowth * Math.max(1, level));
+	if (level < 1) return cost * (1 - startLevel);
+	return level === 1 ? cost * startLevel : cost;
+}
+
+/**
+ * Mastery level banked EXP is worth, startLevel to maxLevel, with the EXP into that
  * level. Ignores refine: EXP past the cap is banked, so a refine raises the
  * effective mastery at once (0024 §4).
  */
 export function masteryFromExp(exp: number, config: GearConfig): { level: number; into: number } {
-	let level = 1;
+	let level = config.mastery.startLevel;
 	let into = exp;
 	while (level < config.maxLevel) {
 		const cost = masteryCost(level, config);
 		if (into < cost) break;
 		into -= cost;
-		level++;
+		level = nextMastery(level);
 	}
 	return { level, into };
 }
@@ -104,7 +116,9 @@ export function itemProgress(saved: ItemRecord, config: GearConfig) {
 	const mastery = Math.min(level, earned.level);
 	// Levels earned past the cap go back into the bank
 	let masteryInto = earned.into;
-	for (let at = mastery; at < earned.level; at++) masteryInto += masteryCost(at, config);
+	for (let at = mastery; at < earned.level; at = nextMastery(at)) {
+		masteryInto += masteryCost(at, config);
+	}
 	return {
 		level,
 		held: Math.max(0, Math.min(saved.drops, config.maxLevel) - level),
@@ -197,7 +211,7 @@ export function gearBonuses(
 	const setLevels = new Map<string, Map<GearItem['slot'], number>>();
 	const { off } = handsOf(loadout);
 	for (const entry of loadout) {
-		const { item, level, mastery = 1 } = entry;
+		const { item, level, mastery = config.mastery.startLevel } = entry;
 		if (!Number.isInteger(level) || level < 1 || level > config.maxLevel) {
 			throw new RangeError(`invalid gear level ${level} for ${item.id}`);
 		}

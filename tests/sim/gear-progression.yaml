@@ -86,7 +86,7 @@ zones:
 
 jewelry:
   maxLevel: 1000
-  statScaleAtMax: 10 # main stats x1 -> x10 (0024 §5)
+  statScaleAtMax: 10 # main stats, in percent, x1 -> x10 (0024 §5)
   specialExponent: 0.5 # square root (0024 §5)
   bossInChest: true # the chest can pick a boss's jewelry, weighted as one kill
   # The charm slot opens with the first charm. Not modelled: the second ring and
@@ -104,7 +104,7 @@ jewelry:
       source: boss
       firstKill: true
       chancePerKill: 0.15
-      base: { attack: 0.5, defense: 0.5, speed: 0.5, maxHp: 2.5 }
+      base: { attack: 0.02, defense: 0.02, speed: 0.02, maxHp: 0.02 }
       special: { percent: { maxHp: 0.25, attack: 0.25, defense: 0.25, speed: 0.25 } }
     - id: ring-1
       slot: ring
@@ -112,7 +112,7 @@ jewelry:
       source: boss
       chest: false
       chancePerKill: 0.19
-      base: { attack: 1 }
+      base: { attack: 0.04 }
       special: { percent: { maxHp: 0.05, attack: 0.45, defense: 0.05, speed: 0.05 } }
     - id: rare-ring-1
       slot: ring
@@ -120,7 +120,7 @@ jewelry:
       source: boss
       chest: false
       chancePerKill: 0.067
-      base: { defense: 2 }
+      base: { defense: 0.08 }
       special: { percent: { maxHp: 0.1, attack: 0.1, defense: 0.9, speed: 0.1 } }
     # 1% a kill for a charm, then one of the two
     - id: charm-1a
@@ -128,7 +128,7 @@ jewelry:
       zone: zone-1
       source: any
       chancePerKill: 0.005
-      base: { maxHp: 2.5 }
+      base: { maxHp: 0.02 }
       special:
         {
           percent: { maxHp: 0.1, attack: 0.1, defense: 0.1, speed: 0.1 },
@@ -139,7 +139,7 @@ jewelry:
       zone: zone-1
       source: any
       chancePerKill: 0.005
-      base: { defense: 0.5 }
+      base: { defense: 0.02 }
       special:
         {
           percent: { maxHp: 0.1, attack: 0.1, defense: 0.1, speed: 0.1 },
@@ -151,7 +151,7 @@ jewelry:
       source: boss
       firstKill: true
       chancePerKill: 0.15
-      base: { attack: 1.25, defense: 1.25, speed: 1.25, maxHp: 6.25 }
+      base: { attack: 0.03, defense: 0.03, speed: 0.03, maxHp: 0.03 }
       special: { percent: { maxHp: 0.375, attack: 0.375, defense: 0.375, speed: 0.375 } }
     - id: ring-2
       slot: ring
@@ -159,7 +159,7 @@ jewelry:
       source: boss
       chest: false
       chancePerKill: 0.19
-      base: { speed: 2.5 }
+      base: { speed: 0.06 }
       special: { percent: { maxHp: 0.075, attack: 0.075, defense: 0.075, speed: 0.675 } }
     - id: rare-ring-2
       slot: ring
@@ -167,14 +167,14 @@ jewelry:
       source: boss
       chest: false
       chancePerKill: 0.067
-      base: { attack: 5 }
+      base: { attack: 0.12 }
       special: { percent: { maxHp: 0.15, attack: 1.35, defense: 0.15, speed: 0.15 } }
     - id: charm-2a
       slot: charm
       zone: zone-2
       source: any
       chancePerKill: 0.005
-      base: { maxHp: 6.25 }
+      base: { maxHp: 0.03 }
       special:
         {
           percent: { maxHp: 0.15, attack: 0.15, defense: 0.15, speed: 0.15 },
@@ -185,7 +185,7 @@ jewelry:
       zone: zone-2
       source: any
       chancePerKill: 0.005
-      base: { defense: 1.25 }
+      base: { defense: 0.03 }
       special:
         {
           percent: { maxHp: 0.15, attack: 0.15, defense: 0.15, speed: 0.15 },

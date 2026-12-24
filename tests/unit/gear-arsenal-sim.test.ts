@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRun, type PhysicalStats } from '#lib/adventure/combat.ts';
-import { addItemCopy, gearBonuses, itemProgress, type ItemRecord } from '#lib/adventure/gear.ts';
+import {
+	addItemCopy,
+	gearBonuses,
+	itemProgress,
+	masteryCost,
+	type ItemRecord
+} from '#lib/adventure/gear.ts';
 import { rollLoot } from '#lib/adventure/loot.ts';
 import { areaLineup, worldAreas } from '#lib/adventure/areas.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
@@ -125,7 +131,9 @@ describe('gear progression sim: item rules', () => {
 			rules.mastery.surplusCopyShare * rules.mastery.tierExp
 		);
 		const rich = itemProgress({ drops: 3, level: 1, itemExp: 1e9 }, rules);
-		expect(rich).toMatchObject({ level: 1, held: 2, mastery: 1, masteryInto: 1e9 });
+		expect(rich).toMatchObject({ level: 1, held: 2, mastery: 1 });
+		// All of it but what filled the new item's first level
+		expect(rich.masteryInto).toBeCloseTo(1e9 - masteryCost(rules.mastery.startLevel, rules));
 	});
 
 	it('takes per-kill drop chances in place of the configured one', () => {
@@ -166,16 +174,18 @@ describe('gear progression sim: item rules', () => {
 			zone: 'zone-1',
 			source: 'boss' as const,
 			chancePerKill: 0,
-			base: { attack: 2 },
+			base: { attack: 0.02 },
 			special: { percent: { attack: 0.2 }, economy: { statExp: 0.4 } }
 		};
 		expect(jewelryBonus(ring, 1000, rules)).toMatchObject({
-			flat: { attack: 20 },
-			percent: { attack: 0.2 },
+			flat: { attack: 0 },
+			percent: { attack: 0.4 },
 			economy: { statExp: 0.4, dropChance: 0 }
 		});
-		expect(jewelryBonus(ring, 1, rules).flat.attack).toBe(2);
-		expect(jewelryBonus(ring, 250, rules).percent.attack).toBeCloseTo(0.1);
+		expect(jewelryBonus(ring, 1, rules).percent.attack).toBeCloseTo(0.02 + 0.2 * Math.sqrt(0.001));
+		expect(jewelryBonus(ring, 250, rules).percent.attack).toBeCloseTo(
+			0.02 * (1 + (9 * 249) / 999) + 0.1
+		);
 		expect(jewelryLevel(5000, rules)).toBe(1000);
 	});
 

@@ -59,6 +59,12 @@ the enemies fought. Mastery fills a special up to the cap that item level
 allows, so specials do almost nothing at first, by design. Main stats
 carry an item early, and mastery is the long climb.
 
+- **A new item's special starts half full** (operator, 2026-12-24): half of what
+  level 1 allows, so 0.5% of its full effect, and it trains from the first fight.
+  The other half comes out of the EXP to mastery 2, so later levels cost the same
+  total as before. Saves need no migration: an item's EXP is untouched, but one
+  with under about 81k EXP now reads 0.5% instead of 1%.
+
 - **Every equipped item gets the enemy's full EXP** (operator,
   2026-12-21), so filling every slot costs nothing. This replaces the 0006
   §5 Lead + share and even-split modes.
@@ -192,7 +198,9 @@ gamey-boi. Settled so far:
 
 Jewelry keeps 0006 §7's model at heart: its level is its drop count, and
 the long game is collecting many. It gets **main stats and special stats**
-too. **No mastery** (operator, 2026-12-22): specials grow with the drop
+too. **The main stats are percentages** of the player's own stat, not flat numbers
+(operator, 2026-12-24), so they keep pace as stats grow: "+2% all stats" at level 1
+becomes "+20%" at level 1,000. **No mastery** (operator, 2026-12-22): specials grow with the drop
 level on a square-root curve, `√(level / 1000)`, so the first drops of
 boss farming already count. Main stats go from ×1 to ×10 over 1,000
 levels. After a retreat a piece is **locked until it drops once** in the
@@ -271,10 +279,6 @@ draft's §4 are still derived, not simulated (slice 4).
 
 ## Open questions
 
-- **Should a new item's special start empty?** Mastery starts at 1 and level 1
-  caps it at 1, so a fresh item's bar shows full and nothing trains until a
-  second copy. Proposed: start at 0 (2026-12-24). A balance rule, so it needs
-  the operator's yes and gamey-boi's check.
 - **A line of flavor text per item**, like NGU Idle's (the operator's to write).
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
