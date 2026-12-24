@@ -208,8 +208,8 @@ level on a square-root curve, `√(level / 1000)`, so the first drops of
 boss farming already count. Main stats go from ×1 to ×10 over 1,000
 levels. After a retreat a piece is **locked until it drops once** in the
 new run, like gear, then comes back at its full level (operator,
-2026-12-22; replaces 0006 §7's "back at full level at once"). Jewelry drop chances are not yet set anywhere (gamey-boi assumes
-3% per boss kill plus the chest share).
+2026-12-22; replaces 0006 §7's "back at full level at once"). Drop chances and
+slots are the [item kit](../drafts/0024-item-kit.md) §4's (operator, 2026-12-24).
 
 ## Alternatives considered
 
@@ -232,7 +232,10 @@ placeholder names, which are data only. Item ids don't depend on names.
    [mockup](../mockups/arsenal/) (paper doll, one grid row per zone, item
    details), the rename and the nav move.
 3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
-   Needs the drop chances and charm slot count from the open questions.
+   The operator approved the [item kit](../drafts/0024-item-kit.md)'s drop
+   chances and slots as starting values, with the roaming boss included
+   (2026-12-24). Three stacked PRs: the roaming boss (built), jewelry mechanics,
+   the arsenal page.
 4. **Balance pass**: drops, refine and mastery over time in the progression
    sim, the slot bonus (§4; its size and which stat it adds to), then zone 2's
    own set and opening zone 2.
@@ -290,8 +293,6 @@ draft's §4 are still derived, not simulated (slice 4).
   "Drills" upgrade from 50% to 100% of kill EXP (draft §8).
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
-- Jewelry drop chances (§5).
-- Charm slots: how many open and when (§3).
 - The 15-item list per zone, including 2 charms each (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.

@@ -41,6 +41,7 @@ without a bump, so update it, the constant and this table together.
 | 2.5     | Adds `adventure.apUpgrades`, `journeyAp`, `apUnlocked`, `defeats`, `bestiary` and `run.phaseMultiplier` (AP upgrades, [0018](decisions/0018-ap-upgrades.md); bestiary, [0007](decisions/0007-bestiary-and-mastery.md)). Minor step `v24ToV25Adventure`: a pre-2.5 save's met enemies get 1 defeat and an unlocked, unread record, its unspent AP becomes journey AP, and the AP page opens if it has AP                                      | 0.22.0      |
 | 2.6     | Snapshots the duration of a combat round in an active run (0022).                                                                                                                                                                                                                                                                                                                                                                            | 0.38.0      |
 | 2.7     | Adds first-kill pickup claims for [Gear](decisions/0017-gear-v1.md).                                                                                                                                                                                                                                                                                                                                                                         | Pending     |
+| 2.8     | Adds `adventure.run.roamingBossChance`: the roaming boss's per-fight chance, fixed when the run starts (0006 §8a, [0024](decisions/0024-arsenal-and-item-mastery.md)).                                                                                                                                                                                                                                                                       |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -204,7 +205,18 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                             | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                       | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.7 (current)
+### Version 2.8 (current)
+
+Additive: everything in 2.7, plus one optional field inside `adventure.run`.
+
+| Field                             | Shape                                                     | Migration                                                                        |
+| --------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `adventure.run.roamingBossChance` | 0 to 1: the roaming boss's chance per fight, set at entry | Absent: no roaming boss, so a 2.7 run in progress replays the lineup it paid for |
+
+A run snapshots it because its lineup is redrawn on every load. Without it, the
+zone boss falling mid-run, or a balance change, would swap an enemy already fought.
+
+### Version 2.7
 
 | Field                        | Shape                | Migration                                             |
 | ---------------------------- | -------------------- | ----------------------------------------------------- |

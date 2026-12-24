@@ -13,11 +13,14 @@ import type { GearConfig, GearItem } from '#lib/config/gear.ts';
 import type { EnemyTraits, StatBlock, ZonesConfig } from '#lib/config/zones.ts';
 import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
 import { PHYSICAL_STATS, type Enemy, type PhysicalStat } from '#lib/adventure/rewards.ts';
-import { drawLineup, type Weighted } from '#lib/adventure/spawns.ts';
+import { drawLineup, placeRoamingBoss, type Weighted } from '#lib/adventure/spawns.ts';
 import { meanEnemySpeed } from '#lib/adventure/time.ts';
 import type { Rng } from '#lib/utils/rng.ts';
 
-/** An enemy in a run: its zone id (`enemy-2`, `boss`) and name, a stat block and its rewards. */
+/** The roaming boss's structural id: a bestiary key, like `boss` (zones.yaml). */
+export const ROAMING_BOSS_ID = 'roaming-boss';
+
+/** An enemy in a run: its zone id (`enemy-2`, `boss`, `roaming-boss`) and name, a stat block and its rewards. */
 export interface AreaEnemy extends Enemy {
 	id: string;
 	name: string;
@@ -52,6 +55,8 @@ export interface Area {
 	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what the prepare and recover phases divide by */
 	meanEnemySpeed: number;
 	boss?: AreaEnemy;
+	/** Can take one fight of a run here once the zone boss has fallen (0006 §8a) */
+	roamingBoss: AreaEnemy;
 }
 
 /**
@@ -156,13 +161,28 @@ export function worldAreas(world: ZonesConfig, rules?: EnemyRules): Area[] {
 				entryScaling: { ...world.rules.entryScaling, ...area.entryScaling },
 				spawns,
 				meanEnemySpeed: meanEnemySpeed(spawns),
-				boss: isBossArea ? build(zone.id, 'boss', zone.boss, favouredStats) : undefined
+				boss: isBossArea ? build(zone.id, 'boss', zone.boss, favouredStats) : undefined,
+				roamingBoss: build(zone.id, ROAMING_BOSS_ID, zone.roamingBoss, favouredStats)
 			};
 		})
 	);
 }
 
-/** The area's lineup drawer: `fights` spawn draws, the last one the boss in area 5. */
-export function areaLineup(area: Area, fights: number): (rng: Rng) => AreaEnemy[] {
-	return (rng) => drawLineup(area.spawns, fights, rng, area.boss);
+/**
+ * The area's lineup drawer: `fights` spawn draws, the last one the boss in area 5.
+ * With a `roamingChance` the roaming boss may take one of the ordinary fights.
+ */
+export function areaLineup(
+	area: Area,
+	fights: number,
+	roamingChance = 0
+): (rng: Rng) => AreaEnemy[] {
+	return (rng) =>
+		placeRoamingBoss(
+			drawLineup(area.spawns, fights, rng, area.boss),
+			area.roamingBoss,
+			roamingChance,
+			rng,
+			area.boss !== undefined
+		);
 }

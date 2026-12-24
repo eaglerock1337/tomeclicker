@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.7';
+export const SAVE_VERSION = '2.8';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -199,7 +199,9 @@ const AdventureSchema = z
 				 * The phase multiplier the run started with (2.5): absent unless an
 				 * AP upgrade changed it, so a run without one saves as in 2.4
 				 */
-				phaseMultiplier: z.number().min(0).optional()
+				phaseMultiplier: z.number().min(0).optional(),
+				/** Per-fight chance of the roaming boss at entry (2.8). Absent: none can appear */
+				roamingBossChance: chance.optional()
 			})
 			.nullable()
 			.default(null),

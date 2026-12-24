@@ -34,6 +34,10 @@ rules:
   # victories are the area's won runs, which reset at retreat. AP upgrades
   # (packed lunch, supply lines) then discount it.
   entryScaling: { perVictory: 0.1, exponent: 1 }
+  # Chance that a fight is the zone's roaming boss instead (0006 §8a), once its
+  # zone boss has been beaten. At most one a run, never in place of the zone boss.
+  # 3% is about 3 runs in 10 (design/drafts/0024-item-kit.md §4.1, provisional).
+  roamingBossChance: 0.03
   # Zone 2 stays shut until gear v1 ships (operator, 2026-12-17): a gearless
   # player shouldn't get past New York. Raise or remove it with gear (0017).
   openZones: 1
@@ -49,8 +53,7 @@ templates:
 #   0007 §1), each with one hand item and one armor piece: 3 weapons and 2
 #   shields across the zone, and one of each armor slot.
 # - a zone boss, which ends area 5's run and carries the zone's amulet, and a
-#   roaming boss, which carries its ring (not spawned in adventure v1, 0005
-#   Rollout), plus a rare third jewelry piece that either boss can drop.
+#   roaming boss, which carries its ring, plus a rare third jewelry piece that either boss can drop.
 # - 5 areas: favoured stats (areas 1-4 one or two, area 5 all four, 0006 §10),
 #   the character EXP to set out (0006 §8b), and spawn weights over the pool.
 # A kill's rewards: stat EXP (split by favour; kept on a death), character EXP

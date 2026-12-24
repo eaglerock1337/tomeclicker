@@ -2,7 +2,7 @@
  * Spawn draws (design 0006 §8a): each area draws its run's enemies from the
  * zone's pool with its own weights, and area 5's run ends with the zone boss.
  * Draws use the `spawns` RNG stream, so the spawn table can change without
- * shifting the combat rolls.
+ * shifting the combat rolls. The roaming boss has a stream of its own.
  */
 
 import type { Rng } from '#lib/utils/rng.ts';
@@ -48,4 +48,26 @@ export function drawLineup<T>(
 	const lineup = Array.from({ length: draws }, () => pickWeighted(spawns, rng));
 	if (boss !== undefined) lineup.push(boss);
 	return lineup;
+}
+
+/**
+ * Lets the roaming boss take one fight of a lineup (0006 §8a): each fight rolls
+ * `chance` in turn, and the first hit replaces that enemy. At most one a run. A
+ * lineup ending in the zone boss keeps it: `protectLast` leaves that fight out.
+ */
+export function placeRoamingBoss<T>(
+	lineup: readonly T[],
+	roamingBoss: T,
+	chance: number,
+	rng: Rng,
+	protectLast = false
+): T[] {
+	const open = protectLast ? lineup.length - 1 : lineup.length;
+	const at = chance > 0 ? lineup.findIndex((_, i) => i < open && rng.next('roaming') < chance) : -1;
+	return at < 0 ? [...lineup] : lineup.with(at, roamingBoss);
+}
+
+/** Chance that a run with this many open fights meets the roaming boss. */
+export function roamingRunChance(chance: number, openFights: number): number {
+	return 1 - (1 - chance) ** openFights;
 }

@@ -306,6 +306,13 @@ _Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §5 (operator, 2
     - **It starts roaming once the zone boss has been beaten once**
       (operator, 2026-12-13). Its appearance chance is data, tuned with the
       sim.
+    - **Built** (0024 slice 3): 3% a fight, at most one a run, about 3 runs in
+      10 (`rules.roamingBossChance` in `zones.yaml`). Whoever can beat the zone
+      boss beats zone 1's roaming boss in every area, so win chances in areas
+      1–4 don't move. **Open for the retreat build:** the first zone boss kill
+      counts for good, so a player fresh from a retreat would meet it in area 1,
+      where it cuts an otherwise certain run to about 68%. Gating it on a zone
+      boss win this journey would fix that.
   - Areas may also lean toward bonuses for particular stats (an idea, not
     decided).
 - **Pairs are a tone grouping** (0005 §3): zones 1–4 and 6–9 are four pairs
