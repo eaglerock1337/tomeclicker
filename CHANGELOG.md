@@ -1,3 +1,11 @@
+# [0.43.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.42.0...v0.43.0) (2026-12-24)
+
+### Features
+
+- **adventure:** show item bonuses and combat stats to three decimals ([0d88af1](https://github.com/eaglerock1337/tomeclicker/commit/0d88af196e099344036b5b5663b146e6a07e3d87))
+- **adventure:** show what an item gives now and what a level up adds ([f680db1](https://github.com/eaglerock1337/tomeclicker/commit/f680db1dcdf4ecac48585fb2ac587ef48d562a1d))
+- **adventure:** start a new item's special half trained ([9983261](https://github.com/eaglerock1337/tomeclicker/commit/9983261772df8044c0c59b302019a076732a62b5))
+
 # [0.42.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.2...v0.42.0) (2026-12-24)
 
 ### Features
