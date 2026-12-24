@@ -1,3 +1,10 @@
+# [0.42.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.2...v0.42.0) (2026-12-24)
+
+### Features
+
+- **adventure:** add gear drops, refining and item mastery ([4bd538a](https://github.com/eaglerock1337/tomeclicker/commit/4bd538a5fcbda87704c2fc3c1004454f903f9b0d))
+- **adventure:** replace the gear page with the arsenal ([271426b](https://github.com/eaglerock1337/tomeclicker/commit/271426b24f1257a45350c706c2a71ce35e3a5d75))
+
 ## [0.41.2](https://github.com/eaglerock1337/tomeclicker/compare/v0.41.1...v0.41.2) (2026-12-23)
 
 ### Bug Fixes
