@@ -185,8 +185,7 @@ past runs, pinch zoom is off, export doesn't check its clipboard copy. The
 release commit already runs the full checks through the pre-commit hook.
 
 **Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
-Slices 1 and 2 are merged ([#128](https://github.com/eaglerock1337/tomeclicker/pull/128)).
-Work is on `claude/bold-fermi-4rnem7`, no PR yet. The operator
+Slices 1 and 2 are merged ([#128](https://github.com/eaglerock1337/tomeclicker/pull/128)). The operator
 accepted the doc on 2026-12-23. Item names come later (operator, 2026-12-22) and
 block nothing.
 
@@ -210,14 +209,16 @@ block nothing.
 - Settled (operator, 2026-12-24): jewelry main stats are percentages, about 3–5 h
   to the zone 1 boss is fine, and a new item's special starts half full (0024 §1).
   The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
-- In review: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
-  (`claude/bold-fermi-4rnem7`, `preview` label) holds the simpler item details,
-  the half-trained specials, three-decimal stats, the sim and the item kit. The operator is to
-  playtest it, then merge.
-- Next: slice 3, jewelry and charms from the kit. The rings need the roaming
-  boss, which isn't built. Then zone 2's set and opening zone 2; its enemy 1 must
+- Merged 2026-12-24: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
+  (simpler item details, half-trained specials, three-decimal stats, the sim, the kit).
+- **In progress: slice 3** (operator go-ahead 2026-12-24: kit numbers, roaming
+  boss and save change included), a stack of three PRs:
+  1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Built.
+  2. `claude/0024-jewelry`: jewelry data, drops, bonuses, slots. Next.
+  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page.
+- After it: slice 4, zone 2's set and opening zone 2; its enemy 1 must
   not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
-- Done (2026-12-24), unreleased: simpler item details and tiles (0024 §3). Two
+- Done (2026-12-24): simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)

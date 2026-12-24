@@ -455,7 +455,7 @@ it('defaults 2.6 pickup claims and saves a claim together with its item', () => 
 	expect(game.equipGear(item.key)).toBe(true);
 
 	const saved = JSON.parse(game.exportSave());
-	expect(saved.saveVersion).toBe('2.7');
+	expect(saved.saveVersion).toBe('2.8');
 	expect(saved.gameState.adventure.gearPickupClaims).toEqual({ [enemy]: true });
 	saved.saveVersion = '2.8';
 	saved.gameState.adventure.gearPickupClaims['zone-11/enemy-1'] = true;

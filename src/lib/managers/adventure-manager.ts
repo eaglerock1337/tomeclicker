@@ -57,6 +57,7 @@ import {
 	type RunResult
 } from '#lib/adventure/combat.ts';
 import {
+	ROAMING_BOSS_ID,
 	areaLineup,
 	handDrop,
 	splitStatExp,
@@ -65,6 +66,7 @@ import {
 	type AreaEnemy
 } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
+import { roamingRunChance } from '#lib/adventure/spawns.ts';
 import { prepareSeconds, recoverSeconds, roundSeconds } from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
@@ -98,6 +100,12 @@ export interface SavedRun {
 	 * can't move a replayed run's timeline. Absent: the deps' value (1 in play).
 	 */
 	phaseMultiplier?: number;
+	/**
+	 * The per-fight chance of the roaming boss the run started with (2.8, 0006
+	 * §8a). Fixed at entry: the zone boss falling mid-run, or a balance change,
+	 * would otherwise redraw a replayed lineup. Absent: no roaming boss.
+	 */
+	roamingBossChance?: number;
 }
 
 /** One item the player has found (2.4, 0017). */
@@ -377,9 +385,6 @@ export interface BestiaryEntry {
 	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
 	bonus: number;
 }
-
-/** The roaming boss's structural id: a bestiary key, like `boss` (zones.yaml). */
-export const ROAMING_BOSS_ID = 'roaming-boss';
 
 /** What the owned AP upgrades and scalers add up to (0018, draft §2 "Stacking"). */
 interface ApEffects {
@@ -792,9 +797,18 @@ export class AdventureManager {
 		// Snapshot only when an upgrade changes it, so an unchanged run saves as before
 		const phase = this.effects().phase;
 		if (phase !== 1) saved.phaseMultiplier = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
+		const roaming = this.roamingChanceIn(area);
+		if (roaming > 0) saved.roamingBossChance = roaming;
 		this.active = this.replay(area, saved);
 		this.noteMet(this.active);
 		return true;
+	}
+
+	/** Per-fight chance of the zone's roaming boss: 0 until its zone boss has been beaten once. */
+	private roamingChanceIn(area: Area): number {
+		return this.getDefeats(enemyKey(area.zoneId, 'boss')) > 0
+			? this.world.rules.roamingBossChance
+			: 0;
 	}
 
 	/**
@@ -1031,8 +1045,8 @@ export class AdventureManager {
 
 	/**
 	 * A rough AP for one full run of an area (0006 §18): the lineup's mean AP per
-	 * fight (spawn weights; the boss area's last fight is the boss) times the AP
-	 * multiplier now. A guide, not a promise: it assumes the run is won. 0 for an
+	 * fight (spawn weights; the boss area's last fight is the boss; the roaming
+	 * boss by its odds, once it roams) times the AP multiplier now. A guide, not a promise: it assumes the run is won. 0 for an
 	 * unknown area.
 	 */
 	getExpectedRunAp(key: string): number {
@@ -1045,7 +1059,9 @@ export class AdventureManager {
 				: 0;
 		const { fights } = this.adventure.run;
 		const ordinary = area.boss ? fights - 1 : fights;
-		return (mean * ordinary + (area.boss?.rewards.ap ?? 0)) * this.getApMultiplier();
+		const roaming =
+			roamingRunChance(this.roamingChanceIn(area), ordinary) * (area.roamingBoss.rewards.ap - mean);
+		return (mean * ordinary + roaming + (area.boss?.rewards.ap ?? 0)) * this.getApMultiplier();
 	}
 
 	/**
@@ -1088,15 +1104,16 @@ export class AdventureManager {
 		const area = this.byKey.get(key);
 		if (!area) return 0;
 		const player = this.getPlayerCombatant();
-		// The whole block (kind, range, offhand) plus the rules: any change recomputes
-		const id = JSON.stringify([COMBAT_RULES, player]);
+		const roaming = this.roamingChanceIn(area);
+		// The whole block (kind, range, offhand), the rules and the roaming boss: any change recomputes
+		const id = JSON.stringify([COMBAT_RULES, roaming, player]);
 		const cached = this.winChances.get(key);
 		if (cached?.player === id) return cached.chance;
 		// A fixed seed per area keeps the readout steady between recomputes
 		const seed = this.areas.indexOf(area) + 1;
 		const { winRate } = expectedRun(
 			player,
-			areaLineup(area, this.adventure.run.fights),
+			areaLineup(area, this.adventure.run.fights, roaming),
 			seed,
 			this.adventure,
 			this.adventure.estimate.winChanceRuns
@@ -1212,7 +1229,7 @@ export class AdventureManager {
 		const area = (legacy && this.legacyByKey.get(current.key)) || current;
 		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
-		const enemies = areaLineup(area, adventure.run.fights)(rng);
+		const enemies = areaLineup(area, adventure.run.fights, saved.roamingBossChance)(rng);
 		const result = resolveRun(saved.player, enemies, rng, adventure);
 		const time = this.adventure.time;
 		const speeds = { player: saved.player.speed, enemyMean: area.meanEnemySpeed };

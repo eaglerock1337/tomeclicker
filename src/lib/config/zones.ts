@@ -150,7 +150,7 @@ const ZoneSchema = z
 		enemies: z.record(structuralId('enemy'), RegularEnemySchema),
 		/** Ends area 5's run */
 		boss: ZoneBossSchema,
-		/** Turns up in place of a fight once the zone boss is beaten (not in v1) */
+		/** Turns up in place of a fight once the zone boss is beaten (rules.roamingBossChance) */
 		roamingBoss: RoamingBossSchema,
 		/** Either boss can drop it, at a low chance; a ring in some zones, an amulet in others */
 		rareJewelry: jewelry(z.enum(['amulet', 'ring'])),
@@ -217,6 +217,8 @@ const ZonesFileSchema = z
 				 * × (1 + perVictory × victories)^exponent
 				 */
 				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict(),
+				/** Chance that a fight is the roaming boss, once the zone boss is beaten (0006 §8a) */
+				roamingBossChance: z.number().min(0).max(1),
 				/**
 				 * How many zones can be entered; later ones stay locked whatever the
 				 * player has beaten. Optional: no limit when absent

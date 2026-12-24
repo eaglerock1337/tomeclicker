@@ -10,7 +10,9 @@
 // drops: loot rolls (0006 §4), reserved for the drop tables. spawns: which
 // enemies a run meets (0006 §8a spawn weights), kept apart from combat so a
 // change to the spawn table doesn't shift the fight rolls. refunds: haggling's
-// chance to refund part of an entry (0018). damage-player, damage-enemy: each
+// chance to refund part of an entry (0018). roaming: whether a fight is the
+// roaming boss instead (0006 §8a), apart from spawns so a run without one keeps
+// the lineup it always had. damage-player, damage-enemy: each
 // side's per-hit damage roll (0023), apart from combat so turning the range on
 // never shifts the action rolls. defense-player, defense-enemy: the offhand
 // roll of the side being hit (deflect, block, parry; 0023). followup-player,
@@ -21,6 +23,7 @@ export type RngStream =
 	| 'combat'
 	| 'drops'
 	| 'spawns'
+	| 'roaming'
 	| 'refunds'
 	| 'damage-player'
 	| 'damage-enemy'
