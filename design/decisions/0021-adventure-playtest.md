@@ -1,6 +1,6 @@
 # 0021: Adventure playtest, Bestiary intel and defeat recovery
 
-- **Status**: Draft. Playtest changes shipped in 0.29.0–0.37.0. [0022](0022-ui-and-fight-speed.md) updates timing and presentation.
+- **Status**: Implemented (closed by the operator 2026-12-25). Playtest changes shipped in 0.29.0–0.37.0. [0022](0022-ui-and-fight-speed.md) updates timing and presentation.
 - **Date**: 2026-12-19
 - **Scope**: Adventure, story triggers, Bestiary, AP, Retreat teaser, Settings, header, shared formatting and the Adventure simulator.
 

@@ -47,12 +47,11 @@ Left to do:
 
 - [ ] Merge #146–#148, then playtest: area and boss difficulty, auto-farm's prices (600 and 3,000 AP, not simulated), and mastery on armor.
 - [ ] **Items and charms thread** (branch `claude/epic-bohr-graa9c`, docs only, not merged): the operator's item names and flavor text so far, the pizza charms, charms that are always active and survive a retreat, "affinity" for jewelry's growth, and new droppers for the hand items. Merge the docs once its open names are settled, then build it.
-- [ ] Before building it: decide what the slot bonus does for charms once they have no slot, check the early fights again with the new droppers, and plan for saves with a charm equipped.
+- [ ] With it: charms lose the slot bonus once they are always active ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)). Check the early fights again with the new droppers, and plan for saves with a charm equipped.
 - [ ] [Weapon kind names](decisions/0023-damage-and-offhands.md) and reach tags, from the operator. They block nothing.
 - [ ] **Adventure area cards.** Less competing information, and a new look at the area list, fight and logs together, on phone and desktop.
 - [ ] Adventure stat sheet, live fight rates and more Statistics breakdowns.
 - [ ] Small fixes: the last area still says to beat the boss once it is beaten, "save exported" shows without checking the clipboard copy, and an off-hand either-hand weapon shows its full attack though half counts.
-- [ ] **Legacy runs.** A run started before [0023](decisions/0023-damage-and-offhands.md) still finishes under the old rules. Decide whether to switch such runs over or leave them to end on their own.
 
 ## 4. The first retreat
 
@@ -62,7 +61,7 @@ are accepted as starting values. Slice 1, one shared "fresh run" setup, shipped 
 Slices 2 to 4 are released together.
 
 - [ ] **Slice 2, knowledge points** (draft #139, save 2.12): rebase it onto main, and size the KP bonuses again now that areas are harder.
-- [ ] Settle the AP gates, and whether areas should get harder in later runs ([0006 §8c](decisions/0006-combat-ap-equipment.md)).
+- [ ] Settle whether areas should get harder in later runs ([0006 §8c](decisions/0006-combat-ap-equipment.md)).
 - [ ] **Slice 4's mockups** for the operator: the retreat page (now → after) and the knowledge page.
 - [ ] **Slice 3, the retreat**: the reset, locked items (charms stay), half the trained levels kept and the ×3 catch-up ([0024 §2](decisions/0024-arsenal-and-item-mastery.md)).
 - [ ] **Slice 4, the two pages.**
@@ -75,7 +74,7 @@ Slices 2 to 4 are released together.
 New Jersey's areas and enemies are in the data, but the zone is closed. It opens before
 players reach their third retreat (operator, 2026-12-25).
 
-- [ ] Set its enemy levels, scaled well above New York's. Starting at level 6 is the proposal ([0006 §8c](decisions/0006-combat-ap-equipment.md)).
+- [ ] Set its enemy levels, scaled well above New York's and starting at level 6 ([0006 §8c](decisions/0006-combat-ap-equipment.md)).
 - [ ] Its 15 items, from the [item kit](drafts/0024-item-kit.md), and a gear loader for more than one zone.
 - [ ] Size the way in again: today's numbers were set before the slot bonus and enemy levels.
 - [ ] Per-tier kind split and follow-up soft cap ([0023 numbers §6](drafts/0023-numbers.md)). They change nothing in zone 1.

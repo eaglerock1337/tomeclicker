@@ -37,11 +37,11 @@ part already built) landed; the doc's own Status line has the detail.
 | [0006](0006-combat-ap-equipment.md)      | Combat, AP and equipment                    | Accepted                       | Combat 0.22.0, gear 0.40.0, enemy levels in review |
 | [0007](0007-bestiary-and-mastery.md)     | Bestiary and mastery                        | Accepted                       | 0.22.0, intel in 0.34.0                            |
 | [0008](0008-quests.md)                   | Quests                                      | Draft                          | —                                                  |
-| [0017](0017-gear-v1.md)                  | Gear in adventure v1, the zone-1 loadout    | Draft                          | First slice in 0.40.0, continued by 0024           |
+| [0017](0017-gear-v1.md)                  | Gear in adventure v1, the zone-1 loadout    | Superseded by 0024             | First slice in 0.40.0, continued by 0024           |
 | [0018](0018-ap-upgrades.md)              | AP upgrades, the adventure grid             | Draft                          | 0.22.0, revised in 0021, auto-farm in review       |
 | [0019](0019-act-interludes.md)           | Act interludes, the journal's cutscenes     | Draft                          | Act II in 0.22.0                                   |
-| [0021](0021-adventure-playtest.md)       | Adventure playtest, intel and recovery      | Draft                          | 0.29.0–0.37.0                                      |
-| [0022](0022-ui-and-fight-speed.md)       | UI cleanup and fight speed                  | Draft                          | 0.38.0, sim in 0.39.0                              |
+| [0021](0021-adventure-playtest.md)       | Adventure playtest, intel and recovery      | Implemented                    | 0.29.0–0.37.0                                      |
+| [0022](0022-ui-and-fight-speed.md)       | UI cleanup and fight speed                  | Implemented                    | 0.38.0, sim in 0.39.0                              |
 | [0023](0023-damage-and-offhands.md)      | Damage ranges and offhand defense           | Accepted (numbers provisional) | 0.41.0                                             |
 | [0024](0024-arsenal-and-item-mastery.md) | Arsenal, item level and item mastery        | Accepted                       | Slices 1–3 through 0.44.0, slot bonus in 0.49.0    |
 | **Retreat and beyond**                   |                                             |                                |                                                    |

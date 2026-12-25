@@ -1,6 +1,6 @@
 # 0022 Settings, Adventure and Bestiary cleanup
 
-- **Status**: Draft. UI and approved timing trial shipped in 0.38.0 with save 2.6.
+- **Status**: Implemented (closed by the operator 2026-12-25). UI and approved timing trial shipped in 0.38.0 with save 2.6.
 - **Date**: 2026-12-20
 
 ## Decision

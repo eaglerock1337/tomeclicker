@@ -72,7 +72,9 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
    _Why: players lose progress otherwise, and that's the one unforgivable bug
    in an idle game._ Until a migration is needed, prefer a code workaround and
    log it in [design/SAVE-MIGRATIONS.md](design/SAVE-MIGRATIONS.md), so the
-   workarounds get resolved together in one batched migration.
+   workarounds get resolved together in one batched migration. Before game version
+   1.0, additive changes are approved in advance (operator, 2026-12-25; the policy is
+   in the same file). Converting, renaming or dropping saved data needs his approval.
 3. **Balance numbers live in data, not code.** Costs, rates, curves and unlock
    thresholds go in YAML/config and get a design-doc or ROADMAP reference.
    _Why: balance is tuned constantly, and magic numbers scattered through

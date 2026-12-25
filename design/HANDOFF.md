@@ -162,8 +162,8 @@ names. It predates the names swap and enemy levels. Don't edit it from another s
 4. **Zone 2**: levels, items, then opening it. Its enemy 1 must not drop the heavy weapon
    ([kit](drafts/0024-item-kit.md) §2.3).
 
-**Waiting on the operator:** the AP gates and whether later runs get harder areas (0012 §30,
-0006 §8c), the zone 2 starting level, what the slot bonus does for always-active charms, and the item names (the thread above).
+**Waiting on the operator:** whether later runs get harder areas (0006 §8c) and the item names
+(the thread above). Runs from before 0023 finish under the old rules (operator, 2026-12-25).
 
 **Known and left open:** the last area's hint says to beat the boss once it is beaten, export
 doesn't check its clipboard copy, an off-hand either-hand weapon shows its full attack though half

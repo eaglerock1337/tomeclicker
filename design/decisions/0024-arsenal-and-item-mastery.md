@@ -242,6 +242,9 @@ gamey-boi. Settled so far:
   no save change, and a run keeps the stats it started with. **Zone 2 stays as
   it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
   its own card and the part in parentheses after an item's main stats.
+- **Charms get no slot bonus once they are always active** (operator, 2026-12-25): "they
+  should only have their stats", what the charm itself has built up. Until then a worn
+  charm still gets it.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for

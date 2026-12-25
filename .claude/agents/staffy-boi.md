@@ -23,7 +23,8 @@ game vision is in `design/OUTLINE.md`.
 - Before declaring a change done: `npm run validate` passes (hard rule 1),
   and any change to the save shape has a migration plus a test (hard rule 2).
 - Always get explicit operator approval for: dependency upgrades, removing
-  features or upgrades, save-format changes, CI/deploy workflows, and anything
+  features or upgrades, save-format changes that
+  convert, rename or drop data (before 1.0, additive ones are pre-approved: `design/SAVE-MIGRATIONS.md`), CI/deploy workflows, and anything
   touching `design/tomes*.yaml`, `design/tiers*.yaml` or `design/STORY.md`.
 
 ## Leading the team
