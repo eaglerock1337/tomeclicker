@@ -11,6 +11,9 @@ short name on the arsenal page, 11 characters at most.
 
 ## Zone 1: New York
 
+The hand rows below are out of date: the [inbox](../inbox/0024-arsenal.yaml) has the
+operator's picks and the newer ideas.
+
 | Item              | Favorite                | Other options                             | Tile        |
 | ----------------- | ----------------------- | ----------------------------------------- | ----------- |
 | helm              | traffic cone            | mop bucket, pasta colander                | cone        |
