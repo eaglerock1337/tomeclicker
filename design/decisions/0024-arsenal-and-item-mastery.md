@@ -188,9 +188,10 @@ earn nothing".
     something found: total levels, bonus, and the bonus at one more level. Slots
     with nothing found are left out, so later ones stay a surprise, and no
     maximum is shown.
-  - **Item details** give each main stat as the item's own value, then a smaller
-    italic "power up" for the slot bonus: "attack +1.363 _+0.525_". The two add up to
-    what combat uses. Screen readers hear "mastery" before the second. The
+  - **Item details** give each main stat as the item's own value, then the slot
+    bonus's part in smaller type: "attack +1.363 (+0.525 mastery)" (operator,
+    2026-12-25, in place of unlabelled italics). The two add up to what combat
+    uses. An either-hand weapon that isn't worn names the hand it is read for. The
     level up preview ("→") is the item's own value too, so it compares like with
     like.
 
@@ -240,7 +241,7 @@ gamey-boi. Settled so far:
   2.5% for the very first level. It is derived from the saved items, so there is
   no save change, and a run keeps the stats it started with. **Zone 2 stays as
   it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
-  its own card and the italic part of an item's main stats.
+  its own card and the part in parentheses after an item's main stats.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for

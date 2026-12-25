@@ -303,12 +303,12 @@ describe('slot bonus (0024 §4)', () => {
 		[...card(page).querySelectorAll('tbody tr')].map((row) =>
 			[...row.children].map((cell) => cell.textContent!.trim())
 		);
-	const number = (shown: string) => Number(shown.match(/\+([\d.]+)%?$/)![1]);
+	const number = (shown: string) => Number(shown.match(/\+([\d.]+)/)![1]);
 	/** Each main stat as the panel splits it: the item's own value, and what the slot bonus adds */
 	const parts = (page: ReturnType<typeof mount>) =>
 		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => ({
 			own: number(text(line.querySelector('strong')!)),
-			power: number(text(line.querySelector<HTMLElement>('em.power')!))
+			power: number(text(line.querySelector<HTMLElement>('.power')!))
 		}));
 	const sum = ({ own, power }: { own: number; power: number }) => (own + power).toFixed(3);
 
@@ -372,7 +372,7 @@ describe('slot bonus (0024 §4)', () => {
 		const [attack] = parts(page);
 		expect(attack.own).toBe(Number(own.toFixed(3)));
 		expect(sum(attack)).toBe(value.toFixed(3));
-		const power = details(page).querySelector('em.power')!;
+		const power = details(page).querySelector('.power')!;
 		expect(power.textContent).toContain(SLOT_BONUS_NAME);
 		// Two held copies: the preview is the item's own value, like the one it replaces
 		expect(text(details(page))).toContain(`→ ${bonusText(base(HAND) * refineScale(5))}`);
@@ -409,7 +409,7 @@ describe('slot bonus (0024 §4)', () => {
 	const mainStats = (page: ReturnType<typeof mount>) =>
 		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) =>
 			// An unworn either-hand weapon also names the hand it assumes
-			text(line).replace(', main hand', '')
+			text(line).replace('main hand ', '')
 		);
 
 	it.each([
@@ -441,8 +441,8 @@ describe('slot bonus (0024 §4)', () => {
 
 	it('names the hand it assumes only for an either-hand weapon that isn’t worn', async () => {
 		const page = mount({ items: { [EITHER]: copy() } });
-		const label = () => details(page).querySelector('em.power')!.textContent;
-		expect(label()).toContain(`${SLOT_BONUS_NAME}, main hand`);
+		const label = () => details(page).querySelector('.power')!.textContent;
+		expect(label()).toContain(`main hand ${SLOT_BONUS_NAME}`);
 		await fireEvent.click(within(details(page)).getByRole('button', { name: /in off hand/ }));
 		expect(label()).not.toMatch(/(main|off) hand/);
 	});
