@@ -52,7 +52,8 @@ Item level does two jobs:
 - **Refining is a click** (operator, 2026-12-21): held duplicates show as
   a count on the item, and the player refines from the arsenal, all of an
   item's held duplicates at once (2026-12-22). A later
-  quality-of-life upgrade makes it automatic.
+  quality-of-life upgrade makes it automatic (confirmed by the operator
+  2026-12-25, as a reward for enough retreats; not built).
 
 **Item mastery (EXP).** Equipped items earn mastery EXP from the EXP of
 the enemies fought. Mastery fills a special up to the cap that item level
@@ -169,6 +170,13 @@ earn nothing".
   - item details have **no "drops from" line**; that stays in the
     bestiary.
 
+- **The level-up tag reads "+n"**, not "×n" (operator, 2026-12-25): each
+  unused copy is one level, so a tile shows "+1" or "+2", ready to unlock with
+  a click. The details button reads "level up +2". Screen readers hear "2 ready
+  to level up". The tag, the tile's border and the boxes around them are green on
+  this page, while the nav icon stays blue for level-ups
+  ([0003](0003-ui-cue-vocabulary.md)).
+
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
 **Item values and abilities are gamey-boi's to set** (operator, 2026-12-24):
@@ -196,7 +204,7 @@ gamey-boi. Settled so far:
   2026-12-25). Jewelry has no mastery, so its own is the "level bonus". The data
   keeps the key `special`.
 - **An item found on a run is green, with a "new" tag, until it is tapped or
-  equipped** (operator, 2026-12-25). Later copies of it show only the blue ×n.
+  equipped** (operator, 2026-12-25). Later copies of it show only the +n.
 - **Mastery EXP comes from the kill's base stat EXP**, with its own
   multipliers and upgrades.
 - **Zone 2 gate**: a full set at about +20 refine and mastery 20

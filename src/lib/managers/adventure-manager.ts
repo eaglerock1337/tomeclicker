@@ -182,6 +182,21 @@ export function isOwnedJewelry(owned: OwnedItem): owned is OwnedJewelry {
 	return isJewelry(owned.item);
 }
 
+/** Copies are waiting to be spent on a level. Jewelry levels up by dropping, so never */
+export function canLevelUpItem(item: OwnedItem): boolean {
+	return !isOwnedJewelry(item) && item.held > 0;
+}
+
+/** Something to do with this item now: the green cue on its zone in the arsenal (0003) */
+export function isItemReady(item: OwnedItem): boolean {
+	return item.unseen || canLevelUpItem(item);
+}
+
+/** A story that can be read and hasn't been: the blue cue (0003) */
+export function isStoryUnread(entry: Pick<BestiaryEntry, 'storyAvailable' | 'read'>): boolean {
+	return entry.storyAvailable && !entry.read;
+}
+
 /** Every slot of the loadout. */
 export type LoadoutSlot = EquipmentSlot | JewelrySlot;
 
@@ -2031,10 +2046,10 @@ export class AdventureManager {
 
 	/** Items for the arsenal's badge: found and not looked at, and with copies to level up with */
 	getArsenalCues(): { unseen: number; levelUps: number } {
-		const gear = this.getOwnedGear();
+		const items = [...this.getOwnedGear(), ...this.getOwnedJewelry()];
 		return {
-			unseen: [...gear, ...this.getOwnedJewelry()].filter((item) => item.unseen).length,
-			levelUps: gear.filter((item) => item.held > 0).length
+			unseen: items.filter((item) => item.unseen).length,
+			levelUps: items.filter(canLevelUpItem).length
 		};
 	}
 
@@ -2230,7 +2245,7 @@ export class AdventureManager {
 
 	/** Available stories not marked read, for the unread badge (0021 §4: blocked ones don't count) */
 	getUnreadBestiaryCount(): number {
-		return this.getBestiary().filter((e) => e.storyAvailable && !e.read).length;
+		return this.getBestiary().filter(isStoryUnread).length;
 	}
 
 	/**

@@ -38,7 +38,7 @@ contrast. From team huddles on 2026-12-11, with the operator's answers the same 
 
 | Cue        | Meaning                                       | Examples                                                                       |
 | ---------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Green**  | You can act here                              | Upgrade affordable, training startable, adventure ready, name change available |
+| **Green**  | You can act here, for a benefit               | Upgrade affordable, training startable, adventure ready, name change available |
 | **Blue**   | Something new to read                         | Unread journal, newly unlocked system                                          |
 | **Yellow** | Needs attention: progress has stalled         | Studying blocked, name change blocking the story                               |
 | **Red**    | Error or destructive                          | Hard reset, failed save import. Never a navigation cue (one exception below)   |
@@ -174,6 +174,30 @@ save migration.
   table: red was "never a navigation cue"; an idle slot doing nothing is the one exception. It
   ranks above green on the same icon, and in off-screen chevrons ranks with yellow, just below it.
   The green "train a stat" hint on the Library icon is removed.
+- **Follow the colour to the thing** (operator, 2026-12-25): the nav icon, then
+  the box that holds the thing, then the button. A box gets a 2px border in the
+  cue's colour exactly while it holds something with that cue, and drops it when
+  done. **Green** is anything the player can press for a benefit; **blue** is
+  something to read (purple in the default theme, which is the same `--blue`
+  token). A box holding both shows green only. **Green is never decoration**: a
+  running area, the fight stage and the kill table use neutral borders. Green
+  text that states a good outcome (won, a "good" win chance, a met requirement)
+  stays.
+  - One shared style, `[data-cue-box='green' | 'blue']` in `app.css`: an outline,
+    so nothing shifts.
+  - Green boxes: an upgrade category with something affordable and the upgrade
+    details panel that can buy; a bestiary card with gear to pick up; an arsenal
+    zone with a new or levellable item and the details panel of a levellable
+    one; the adventure unlock's note, which then holds the button; the Settings
+    gameplay card while a name is on offer.
+  - Blue boxes: an unread bestiary story (its card and its panel, with a blue
+    "mark as read" button), an unread Notes topic, and a closed Notes act holding
+    one. Journal entries already had this.
+  - **The one place icon and page differ, on purpose**: item level-ups are blue
+    on the Arsenal icon ("important, but more on a story entry level" than a new
+    weapon or upgrade, since duplicates drop constantly while farming) and green
+    on the arsenal page, where pressing is a benefit. So nav green means
+    something new or a real step forward, and nav blue something less pressing.
 - **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is scrolled out of view, a
   chevron in that cue's colour appears on the edge it is hidden past; tapping scrolls it into
   view. With several, the highest priority wins (yellow, green, blue, accent; ties to the nearest).

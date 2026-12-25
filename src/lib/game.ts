@@ -1356,6 +1356,26 @@ export class Game {
 	}
 
 	/**
+	 * The adventure unlock's cue (design 0003): green when it can be unlocked now,
+	 * yellow once clicked and waiting on a name, else null
+	 */
+	adventureUnlockCue(): 'green' | 'yellow' | null {
+		if (this.adventureModeUnlocked) return null;
+		if (this.adventureUnlockAttempted && !this.nameChanged) return 'yellow';
+		return this.adventureStatsMet() ? 'green' : null;
+	}
+
+	/**
+	 * The name change's cue (design 0003): green while it is on offer, yellow once a
+	 * missing name blocks the story, else null
+	 */
+	nameChangeCue(): 'green' | 'yellow' | null {
+		if (this.nameChanged) return null;
+		if (this.adventureModeUnlocked) return 'yellow';
+		return this.nameChangeUnlocked ? 'green' : null;
+	}
+
+	/**
 	 * Adventure's nav state (design 0003): 'running' while a run is going (calm,
 	 * no colour), else null. A death or stop leaves the slot empty, which is
 	 * idleSlotEmpty's cue, not a state of its own.

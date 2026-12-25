@@ -3,7 +3,7 @@
 	import { Check } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
-	import type { OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
@@ -172,7 +172,7 @@
 					{#if owned.some((item) => item.unseen)}
 						<span><i class="held new">new</i>not looked at yet</span>
 					{/if}
-					<span><i class="held">×n</i>ready to level up</span>
+					<span><i class="held">+n</i>ready to level up</span>
 					<!-- Kept quiet until one is reached, so the cap isn't spoiled (0024 §3) -->
 					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
@@ -189,7 +189,12 @@
 				{@const groups = [zone.armor, zone.hands, zone.jewelry]}
 				{@const items = groups.flat()}
 				{@const found = items.filter(Boolean).length}
-				<section class="zone" class:blank={found === 0} aria-label="zone {zone.number}">
+				<section
+					class="zone"
+					class:blank={found === 0}
+					data-cue-box={items.some((item) => item && isItemReady(item)) ? 'green' : undefined}
+					aria-label="zone {zone.number}"
+				>
 					<div class="zone-head">
 						<h3>zone {zone.number} · {zone.name}</h3>
 						<span>{found} / {items.length} found</span>
@@ -322,9 +327,6 @@
 		border-radius: 9px;
 		font: 700 0.62rem/1 var(--font-data);
 		color: var(--bg);
-		background: var(--blue);
-	}
-	.held.new {
 		background: var(--green);
 	}
 	.maxed {
@@ -350,6 +352,11 @@
 		margin-top: 0.7rem;
 		padding-top: 0.55rem;
 		border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+	}
+	/* The cue box sits just outside the zone, clear of its tiles */
+	.zone[data-cue-box] {
+		--cue-box-offset: 3px;
+		border-radius: 6px;
 	}
 	.zone-head {
 		margin-bottom: 0.5rem;

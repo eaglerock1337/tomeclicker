@@ -181,6 +181,7 @@
 				identity={showIdentityRequirement ? game.nameChanged : undefined}
 				note={lockedNote}
 				ready={canUnlock}
+				actionable={game.adventureUnlockCue() === 'green'}
 			>
 				{#if canUnlock}
 					<button class="unlock-button" onclick={unlockAdventure}>unlock adventure</button>
@@ -536,10 +537,6 @@
 		border-radius: 10px;
 	}
 
-	.area-card.running {
-		border-color: var(--green);
-	}
-
 	.area-card .area-name {
 		margin: 0;
 		font-size: 1.05rem;
@@ -631,11 +628,6 @@
 		border-radius: 3px;
 		font-size: 0.7rem;
 		font-weight: 400;
-	}
-
-	.tag.now {
-		border-color: var(--green);
-		color: var(--green);
 	}
 
 	@media (min-width: 1024px) {

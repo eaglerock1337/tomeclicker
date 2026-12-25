@@ -56,7 +56,7 @@ describe('arsenal grid', () => {
 		const zone = within(page.getByRole('region', { name: 'zone 1' }));
 		const hand = zone.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) });
 		expect(hand.getAttribute('aria-label')).toContain('equipped, 2 ready to level up');
-		expect(within(hand).getByText('×2')).toBeTruthy();
+		expect(within(hand).getByText('+2')).toBeTruthy();
 		const helm = zone.getByRole('button', { name: new RegExp(`^${nameOf(HELM)}`) });
 		expect(helm.classList.contains('maxed')).toBe(true);
 	});
@@ -163,7 +163,7 @@ describe('item details', () => {
 		await fireEvent.click(page.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) }));
 		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
 
-		await fireEvent.click(details(page).getByRole('button', { name: 'level up ×3' }));
+		await fireEvent.click(details(page).getByRole('button', { name: 'level up +3' }));
 		expect(page.game.adventure.getOwnedGear().find((i) => i.key === HAND)!.level).toBe(4);
 		const refine = details(page).getByRole('button', {
 			name: 'no copies to use'

@@ -24,7 +24,6 @@
 	import type { Game } from '#lib/game.ts';
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
-	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 	import CountBadge from '#lib/components/CountBadge.svelte';
 	import { formatValue } from '#lib/utils/format.ts';
 	import { countAffordableAp } from '#lib/utils/ap-display.ts';
@@ -91,31 +90,17 @@
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
 
-	// Check if name change is blocking progression (yellow badge: needs attention)
-	// When adventure is unlocked but name hasn't been set, it's blocking story progression
-	const isNameChangeBlocking = $derived(game.adventureModeUnlocked && !game.nameChanged);
+	// Name change: yellow once a missing name blocks the story, green while on offer
+	// (operator, 2026-12-13, 0003). The Settings page boxes the same green.
+	const nameCue = $derived(game.nameChangeCue());
+	const isNameChangeBlocking = $derived(nameCue === 'yellow');
+	const hasNameChangeOpportunity = $derived(nameCue === 'green');
 
-	// Name change available but not blocking: green badge, something you can do
-	// (operator, 2026-12-13, 0003)
-	const hasNameChangeOpportunity = $derived(
-		game.nameChangeUnlocked && !game.nameChanged && !game.adventureModeUnlocked
-	);
-
-	// Adventure unlock clicked, but it waits on a name: yellow, progress has stalled
-	// (operator, 2026-12-13, 0003). The Settings badge is the green "act here".
-	const isAdventureWaitingOnName = $derived(
-		game.adventureUnlockAttempted && !game.nameChanged && !game.adventureModeUnlocked
-	);
-
-	// Check if adventure is ready to progress (green badge)
-	// Ready when stats are met but adventure is not yet unlocked
-	const isAdventureReadyToProgress = $derived(
-		game.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
-			game.stats.endurance >= ADVENTURE_STAT_REQUIREMENT &&
-			!game.adventureModeUnlocked
-	);
+	// Adventure unlock: yellow while it waits on a name (the Settings badge is the green
+	// "act here"), green when it can be unlocked (operator, 2026-12-13, 0003)
+	const unlockCue = $derived(game.adventureUnlockCue());
+	const isAdventureWaitingOnName = $derived(unlockCue === 'yellow');
+	const isAdventureReadyToProgress = $derived(unlockCue === 'green');
 
 	// A run going is calm, no colour (0003)
 	const adventureNav = $derived(game.adventureNavState());

@@ -44,6 +44,7 @@
 		class:worn={owned.equippedSlot && !wornIn}
 		class:on-doll={wornIn}
 		class:maxed
+		class:ready={held > 0}
 		class:unseen={owned.unseen}
 		class:selected
 		aria-label={label}
@@ -54,7 +55,7 @@
 			<span class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></span>
 		{/if}
 		{#if owned.unseen}<span class="new">new</span>{/if}
-		{#if held > 0}<span class="held">×{held}</span>{/if}
+		{#if held > 0}<span class="held">+{held}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} />
 		<span class="name">{name}</span>
 		<span class="level">level {owned.level}</span>
@@ -102,7 +103,10 @@
 	.maxed {
 		border: 2px solid var(--yellow);
 	}
-	/* Green asks for a look now (0003) */
+	/* Green: something to do now (0003). New items add the tint, so they still stand out */
+	.ready {
+		border: 2px solid var(--green);
+	}
 	.unseen {
 		border: 2px solid var(--green);
 		background: color-mix(in srgb, var(--green) 18%, var(--alt-bg));
@@ -171,7 +175,7 @@
 		font-weight: 700;
 		line-height: 1;
 		color: var(--bg);
-		background: var(--blue);
+		background: var(--green);
 	}
 	.new {
 		position: absolute;

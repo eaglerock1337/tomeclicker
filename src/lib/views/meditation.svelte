@@ -321,7 +321,7 @@
 		justify-content: space-between;
 		align-items: center;
 		background: var(--bg);
-		border: 1px solid var(--green);
+		border: 1px solid var(--text);
 		border-radius: 4px;
 		padding: 0.75rem 1rem;
 	}
