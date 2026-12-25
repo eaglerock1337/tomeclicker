@@ -243,6 +243,12 @@ block nothing.
   his OK on the charm sizes (item kit §4.2a), then names for the
   other items (his picks go in the [inbox](inbox/0024-arsenal.yaml)), starting from the
   [item name draft](drafts/0024-item-themes.md). Charm UI is a separate thread.
+  Zone 1's hand items also change hands (inbox): plumber's wrench (fast, Sewer
+  Rat), selfie stick (slow, Influencer), commuter's umbrella (off-hand, Angry
+  Commuter) and the shield to the Jogger. That changes live drops, so gamey-boi
+  re-checks the early fights, the Influencer gear check included, and the build
+  needs a save plan. Giant Penn Station Sewer Rat becomes Megarat; `zones.yaml`
+  and `zones.test.ts` still have the old name.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft

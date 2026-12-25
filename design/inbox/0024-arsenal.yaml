@@ -14,26 +14,33 @@
 #   flavor: optional line of flavor text, in your words.
 #   short: optional name for the arsenal tile, about 11 characters at most.
 
+# pencil: ideas waiting for your pick, favorite first. Not final names.
+
 zone_1: # New York
   armor:
     # operator idea, not final: a Yankees hat, worn ironically by the rat
-    helm: { name: subway helm, drops_from: Sewer Rat, special: }
-    gauntlets: { name: subway gauntlets, drops_from: TikTok Influencer, special: }
-    breastplate: { name: subway breastplate, drops_from: Bodega Cat, special: }
-    legs: { name: subway legs, drops_from: Overzealous Jogger, special: }
-    boots: { name: subway boots, drops_from: Angry Commuter, special: }
+    helm: { name: , pencil: [fitted cap, bootleg Yankees cap], drops_from: Sewer Rat, special: }
+    gauntlets: { name: , pencil: [touchscreen gloves, sponsored oven mitts], drops_from: TikTok Influencer, special: }
+    breastplate: { name: , pencil: [chip bag vest, flattened cardboard box], drops_from: Bodega Cat, special: }
+    legs: { name: , pencil: [tiny running shorts, compression tights], drops_from: Overzealous Jogger, special: }
+    boots: { name: , pencil: [commuter sneakers, one wet loafer], drops_from: Angry Commuter, special: }
   hands:
-    - { name: subway weapon 1, kind: , drops_from: Sewer Rat, special: }
-    - { name: subway weapon 2, kind: , drops_from: Bodega Cat, special: }
+    # flavor to write later. Operator's idea: the rat managed to take it from
+    # someone who was working down there.
+    - { name: plumber's wrench, short: wrench, kind: fast, drops_from: Sewer Rat, special: }
+    - { name: selfie stick, kind: slow, drops_from: TikTok Influencer, special: speed }
+    - { name: , pencil: [deli salami, rolled-up newspaper], kind: switch, drops_from: Bodega Cat, special: }
     # flavor to write later. Operator's idea: surprisingly effective as a weapon;
     # no wonder he was carrying it when it wasn't raining.
-    - { name: commuter's umbrella, short: umbrella, kind: , drops_from: Angry Commuter, special: }
-    - { name: subway shield 2, kind: , drops_from: Overzealous Jogger, special: } # off-hand weapon in gear.yaml today
-    - { name: subway shield 1, kind: shield, drops_from: TikTok Influencer, special: }
+    # offhand is the lead's reading: the rat now has the fast weapon.
+    - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special: }
+    # moved from the Influencer, who now carries the selfie stick
+    - { name: , pencil: [jogging stroller, hydration pack], kind: shield, drops_from: Overzealous Jogger, special: }
   jewelry:
-    amulet: { name: subway amulet, drops_from: Giant Penn Station Sewer Rat, special: }
-    ring_1: { name: subway ring, drops_from: The Pigeon King, special: }
-    ring_2: { name: subway rare ring, drops_from: , special: } # ordinary slot; may drop less often
+    # Megarat: the operator's new name for Giant Penn Station Sewer Rat
+    amulet: { name: , pencil: [token on a shoelace, expired MetroCard on a lanyard], drops_from: Megarat, special: }
+    ring_1: { name: , pencil: [pigeon leg band, soda tab], drops_from: The Pigeon King, special: }
+    ring_2: { name: , pencil: [onion ring, gumball prize ring], drops_from: , special: } # ordinary slot; may drop less often
     # charms are always active, with no slots (0024 §6)
     charm_1:
       name: regular coffee
