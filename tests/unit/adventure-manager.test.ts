@@ -320,7 +320,8 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			defeats: { 'zone-1/enemy-1': 12, 'zone-9/enemy-3': 4 },
 			bestiary: { 'zone-1/enemy-1': { read: true }, 'zone-9/enemy-3': { read: false, future: 1 } },
 			gearPickupClaims: { 'zone-9/enemy-3': true },
-			seenSlots: ['zone-9-slot']
+			seenSlots: ['zone-9-slot'],
+			readStories: ['zone-9/enemy-1']
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);

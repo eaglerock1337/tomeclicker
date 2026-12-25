@@ -25,6 +25,9 @@
 	// and the nav badge updates (0011 §4).
 	let { game = $bindable(), initialEntryKey }: Props = $props();
 
+	// From the kill on, safe return or not (0007)
+	const canMark = (e: BestiaryEntry) => e.storyAvailable && !e.read;
+
 	// Enemies with no kill yet stay hidden entirely (0021 §4)
 	const entries = $derived(game.adventure.getDiscoveredBestiary());
 	const multiplier = $derived(game.adventure.getBestiaryMultiplier());
@@ -50,7 +53,7 @@
 			() =>
 				(
 					entries.find((e) => e.key === initialEntryKey && e.gearPickupAvailable) ??
-					entries.find((e) => e.storyAvailable && e.unlocked && !e.read) ??
+					entries.find((e) => canMark(e)) ??
 					entries.find((e) => e.storyAvailable) ??
 					entries[0]
 				)?.key ?? null
@@ -112,8 +115,6 @@
 		game = game; // Re-signal so the nav badge drops
 		game.autoSave();
 	}
-
-	const canMark = (e: BestiaryEntry) => e.storyAvailable && e.unlocked && !e.read;
 </script>
 
 <!-- A blocked story is only a greyed-out button: no prose and no hint of what it says
@@ -134,9 +135,6 @@
 {#snippet storyBody(e: BestiaryEntry)}
 	{#if e.story !== null}
 		<p class="story">{e.story}</p>
-		{#if !e.unlocked}
-			<p class="story-note">you can mark it read after a safe return.</p>
-		{/if}
 	{:else}
 		{@render lockedStory(e)}
 	{/if}
@@ -144,14 +142,14 @@
 
 {#snippet panel(e: BestiaryEntry)}
 	{#if canMark(e)}
-		<DetailsPanel title={e.name} onclose={() => (storyKey = null)}>
+		<DetailsPanel reading title={e.name} onclose={() => (storyKey = null)}>
 			{@render storyBody(e)}
 			{#snippet actions()}
 				<button class="purchase-btn" onclick={() => markRead(e)}>mark as read</button>
 			{/snippet}
 		</DetailsPanel>
 	{:else}
-		<DetailsPanel title={e.name} onclose={() => (storyKey = null)}>
+		<DetailsPanel reading title={e.name} onclose={() => (storyKey = null)}>
 			{@render storyBody(e)}
 		</DetailsPanel>
 	{/if}
@@ -461,8 +459,7 @@
 		text-align: right;
 	}
 
-	.intel-hint,
-	.story-note {
+	.intel-hint {
 		font-size: 0.85rem;
 		opacity: 0.7;
 		font-style: italic;
@@ -476,11 +473,7 @@
 		font-size: 0.85rem;
 	}
 
-	/* Keep the heading for screen readers and the phone close button at the right. */
-	.bestiary-layout :global(.details-header) {
-		justify-content: flex-end;
-		margin-bottom: 0;
-	}
+	/* The card beside or behind it already shows the name: keep the heading for screen readers. */
 	.bestiary-layout :global(.details-header h2) {
 		position: absolute;
 		width: 1px;

@@ -59,7 +59,8 @@ class SaveManagerBuilder {
 			defeats: {},
 			bestiary: {},
 			gearPickupClaims: {},
-			seenSlots: []
+			seenSlots: [],
+			readStories: []
 		},
 		seenUpgrades: []
 	};

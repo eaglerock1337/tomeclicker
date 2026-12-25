@@ -141,8 +141,8 @@ is in review with a preview; the operator approved the look. Next, in order:
 1. The first retreat. The operator chose KP node set C and approved save 2.10. The plan
    is [0012 §31](decisions/0012-retreat-and-knowledge.md). The stack, bottom to top: #134
    (layout), #135 (`claude/0012-retreat-sim`, the sim and numbers), then slice 1 on
-   `claude/0012-fresh-run`. Next is slice 2 (knowledge and save 2.10), then the retreat
-   itself. Slice 4's two pages need a mockup for him first.
+   `claude/0012-fresh-run`, then the bestiary story fixes (save 2.10) on
+   `claude/bestiary-story`. Next is slice 2 (knowledge, save 2.11), then the retreat itself. Slice 4's two pages need a mockup for him first.
 2. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
 3. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
    and export doesn't check its clipboard copy.

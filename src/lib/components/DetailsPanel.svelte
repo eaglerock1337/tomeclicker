@@ -16,6 +16,9 @@
 		children?: Snippet;
 		// Footer: the buy button on desktop, a column to the right of the body on mobile
 		actions?: Snippet;
+		// For prose. On phones the text takes the width, the close button sits beside it and the
+		// actions run along the bottom; only the text scrolls, so both stay in reach
+		reading?: boolean;
 	}
 
 	let {
@@ -23,11 +26,12 @@
 		emptyText = 'select an upgrade to view details',
 		onclose,
 		children,
-		actions
+		actions,
+		reading = false
 	}: Props = $props();
 </script>
 
-<div class="upgrade-details">
+<div class="upgrade-details" class:reading>
 	{#if title != null}
 		<div class="details-header">
 			<h2>{title}</h2>
@@ -126,6 +130,11 @@
 		align-items: center;
 		gap: 0.5rem;
 		margin-bottom: 1rem;
+	}
+
+	/* Its page hides the heading, so the header is empty on wide screens */
+	.reading .details-header {
+		margin-bottom: 0;
 	}
 
 	.close-btn {
@@ -300,6 +309,50 @@
 		.details-content :global(.cost),
 		.details-content :global(.level) {
 			font-size: 0.7rem;
+		}
+	}
+
+	@media (max-width: 1023px) {
+		.reading {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: minmax(0, 1fr) auto;
+			gap: 0.5rem;
+			overflow: hidden;
+		}
+
+		.reading .details-body {
+			display: contents;
+		}
+
+		.reading .details-header {
+			grid-area: 1 / 2;
+			align-self: start;
+		}
+
+		.reading .close-btn {
+			/* A full-size tap target, pulled into the padding so it takes little width from the text */
+			width: 44px;
+			height: 44px;
+			margin: -0.4rem -0.4rem 0 0;
+		}
+
+		.reading .details-content {
+			grid-area: 1 / 1;
+			min-height: 0;
+			display: block;
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+		}
+
+		.reading .details-actions {
+			grid-area: 2 / 1 / auto / span 2;
+			width: auto;
+		}
+
+		.reading .details-actions :global(.purchase-btn) {
+			padding: 0.7rem;
+			font-size: 0.9rem;
 		}
 	}
 

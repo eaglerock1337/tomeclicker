@@ -205,7 +205,7 @@ describe('Bestiary story pane (wide screens)', () => {
 		expect(game.adventure.getUnreadBestiaryCount()).toBe(2);
 	});
 
-	it('offers mark as read only for an unread, unlocked, available story', async () => {
+	it('offers mark as read only for an unread, available story', async () => {
 		const { game, container, getByLabelText } = mount();
 		const button = () => pane(container).querySelector('.purchase-btn');
 		expect(button()).not.toBeNull();
@@ -218,7 +218,7 @@ describe('Bestiary story pane (wide screens)', () => {
 		expect(button()).toBeNull();
 	});
 
-	it('shows an open story but no button before the record exists, with a short note', () => {
+	it('lets a story be marked read before the safe return unlocks its record', async () => {
 		const game = bestiaryGame();
 		const state = game.adventure.serialize();
 		delete state.bestiary[RAT];
@@ -227,9 +227,10 @@ describe('Bestiary story pane (wide screens)', () => {
 		const { container } = mount(game);
 		const p = pane(container);
 		expect(p.querySelector('.story')).not.toBeNull();
-		expect(p.querySelector('.purchase-btn')).toBeNull();
-		expect(p.querySelector('.story-note')!.textContent).toContain('safe return');
-		expect(game.adventure.getUnreadBestiaryCount()).toBe(0);
+		expect(game.adventure.getUnreadBestiaryCount()).toBe(2);
+		await fireEvent.click(p.querySelector('.purchase-btn')!);
+		expect(pane(container).querySelector('.purchase-btn')).toBeNull();
+		expect(game.adventure.getUnreadBestiaryCount()).toBe(1);
 	});
 
 	it('never renders blocked prose: only a disabled button naming the first missing number', async () => {

@@ -48,6 +48,7 @@ without a bump, so update it, the constant and this table together.
 | 2.7     | Adds first-kill pickup claims for [Gear](decisions/0017-gear-v1.md).                                                                                                                                                                                                                                                                                                                                                                         | Pending     |
 | 2.8     | Adds `adventure.run.roamingBossChance`: the roaming boss's per-fight chance, fixed when the run starts (0006 §8a, [0024](decisions/0024-arsenal-and-item-mastery.md)).                                                                                                                                                                                                                                                                       |
 | 2.9     | Adds `adventure.seenSlots` and `adventure.run.dropBonus`, and jewelry in the existing `items` and `loadout` maps ([0024](decisions/0024-arsenal-and-item-mastery.md) §5).                                                                                                                                                                                                                                                                    |
+| 2.10    | Adds `adventure.readStories`: bestiary stories marked read before a safe return ([0007](decisions/0007-bestiary-and-mastery.md))                                                                                                                                                                                                                                                                                                             | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -211,7 +212,19 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                             | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                       | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.9 (current)
+### Version 2.10 (current)
+
+Additive: everything in 2.9, plus one field.
+
+| Field                   | Shape                                                                   | Migration |
+| ----------------------- | ----------------------------------------------------------------------- | --------- |
+| `adventure.readStories` | Enemy keys whose story was marked read before their record was unlocked | Empty     |
+
+It is separate from `adventure.bestiary` because a record existing there is what
+grants its bonus. The safe return that unlocks the record moves the mark onto it.
+An older 2.x build keeps the field, but shows those stories as unread.
+
+### Version 2.9
 
 Additive: everything in 2.8, plus two fields. Jewelry reuses the 2.4 maps: an
 `items` entry whose `level` is its drop count (`itemExp` stays 0), and the
