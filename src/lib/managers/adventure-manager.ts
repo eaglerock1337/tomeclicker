@@ -55,6 +55,7 @@ import {
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
 import { jewelryLevel, jewelryTotals } from '#lib/adventure/jewelry.ts';
+import { slotBonus, slotTotals, type SlotTotals } from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
@@ -2003,10 +2004,44 @@ export class AdventureManager {
 
 	/** What the worn jewelry adds up to, economy specials included. */
 	private wornJewelry() {
+		const totals = this.slotTotals();
 		return jewelryTotals(
-			this.getOwnedJewelry().filter((owned) => owned.equippedSlot),
+			this.getOwnedJewelry()
+				.filter((owned) => owned.equippedSlot)
+				.map(({ item, level }) => ({
+					item,
+					level,
+					slotBonus: slotBonus(totals[item.slot] ?? 0, this.jewelry)
+				})),
 			this.jewelry
 		);
+	}
+
+	/** The item levels found for each slot, read straight from the saved items. */
+	private slotTotals(): SlotTotals {
+		const { items } = this.state;
+		return slotTotals([
+			...this.gear.items.flatMap((item) => {
+				const saved = items[gearKey(item)];
+				return saved?.drops
+					? [{ slot: item.slot, level: itemProgress(saved, this.gear).level }]
+					: [];
+			}),
+			...this.jewelry.items.flatMap(({ id, slot }) => {
+				const drops = items[id]?.drops;
+				return drops ? [{ slot, level: jewelryLevel(drops, this.jewelry) }] : [];
+			})
+		]);
+	}
+
+	/**
+	 * A slot's total and the bonus it gives whatever is worn there (0024 §4).
+	 * @param added - levels not yet there, for a preview
+	 */
+	getSlotBonus(slot: LoadoutSlot, added = 0): { total: number; bonus: number } {
+		const total = (this.slotTotals()[slot] ?? 0) + added;
+		const rules = isJewelrySlot(slot) ? this.jewelry : this.gear;
+		return { total, bonus: slotBonus(total, rules) };
 	}
 
 	/**
@@ -2122,8 +2157,19 @@ export class AdventureManager {
 
 	/** The worn pieces with the slots the loadout puts them in (0023: not fitGear's order) */
 	private getEquipped(): EquippedGear[] {
+		const totals = this.slotTotals();
 		return this.getOwnedGear().flatMap(({ item, level, mastery, equippedSlot }) =>
-			equippedSlot ? [{ item, level, mastery, slot: equippedSlot }] : []
+			equippedSlot
+				? [
+						{
+							item,
+							level,
+							mastery,
+							slot: equippedSlot,
+							slotBonus: slotBonus(totals[equippedSlot] ?? 0, this.gear)
+						}
+					]
+				: []
 		);
 	}
 

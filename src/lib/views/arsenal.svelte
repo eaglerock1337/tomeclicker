@@ -14,7 +14,8 @@
 		combatStats,
 		formatCombatStat,
 		gearRules,
-		jewelryRules
+		jewelryRules,
+		slotLabel
 	} from '#lib/utils/gear-display.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -77,6 +78,28 @@
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
+	// Worn slots only: an empty slot gives nothing
+	const slotBonuses = $derived(
+		new Map(
+			owned.flatMap(({ equippedSlot }) =>
+				equippedSlot ? [[equippedSlot, game.adventure.getSlotBonus(equippedSlot)] as const] : []
+			)
+		)
+	);
+	// Every item's details count the slot it would go in, so worn and unworn compare fairly.
+	// An either-hand weapon that isn't worn is read as in the main hand
+	const shownSlot = $derived.by(() => {
+		if (!shown) return undefined;
+		const { equippedSlot, item } = shown;
+		const slot = equippedSlot ?? (item.slot === 'either-hand' ? 'main-hand' : item.slot);
+		const held = 'held' in shown ? shown.held : 0;
+		return {
+			...game.adventure.getSlotBonus(slot),
+			next: game.adventure.getSlotBonus(slot, 1).bonus,
+			leveled: game.adventure.getSlotBonus(slot, held).bonus,
+			hand: !equippedSlot && item.slot === 'either-hand' ? slotLabel(slot) : ''
+		};
+	});
 
 	let opener: Element | null = null;
 	function select(key: string) {
@@ -107,6 +130,7 @@
 				<PaperDoll
 					{owned}
 					{jewelrySlots}
+					{slotBonuses}
 					newSlots={jewelrySlots.filter((slot) => game.adventure.isSlotNew(slot))}
 					selectedKey={shown?.key ?? null}
 					onselect={select}
@@ -119,6 +143,7 @@
 					{#if shown}
 						<ItemDetails
 							owned={shown}
+							slot={shownSlot!}
 							zoneName={zoneName(shown.item.zone)}
 							{docked}
 							onclose={close}

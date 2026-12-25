@@ -11,9 +11,11 @@
 		selected?: boolean;
 		/** Set on the paper doll: the slot it is worn in. Its place already says it is equipped */
 		wornIn?: string;
+		/** More for the accessible label: the doll's line under the tile */
+		note?: string;
 		onselect?: (key: string) => void;
 	}
-	let { owned, selected = false, wornIn, onselect }: Props = $props();
+	let { owned, selected = false, wornIn, note = '', onselect }: Props = $props();
 
 	const name = $derived(owned ? (owned.item.short ?? owned.item.name) : '');
 	// Jewelry levels up by dropping: no copies to use and nothing to train (0024 §5)
@@ -30,7 +32,8 @@
 					trained &&
 						(trained.full ? 'mastery full' : `mastery ${formatPercent(trained.share)} trained`),
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
-					held ? `${held} ready to level up` : ''
+					held ? `${held} ready to level up` : '',
+					note
 				]
 					.filter(Boolean)
 					.join(', ')

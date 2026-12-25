@@ -19,6 +19,8 @@ type Curves = Pick<JewelryConfig, 'maxLevel' | 'statScaleAtMax' | 'specialExpone
 export interface WornJewelry {
 	item: JewelryItem;
 	level: number;
+	/** What its slot adds to its main stats (slot-bonus.ts). Default: none */
+	slotBonus?: number;
 }
 
 export type EconomyBonuses = Record<EconomyStat, number>;
@@ -37,8 +39,10 @@ export function jewelryScale(level: number, rules: Curves): { main: number; spec
 }
 
 /** What one piece gives at a level, all of it in shares (0.02 is +2%). */
-export function jewelryBonus({ item, level }: WornJewelry, rules: Curves) {
-	const { main, special } = jewelryScale(level, rules);
+export function jewelryBonus({ item, level, slotBonus = 0 }: WornJewelry, rules: Curves) {
+	const scale = jewelryScale(level, rules);
+	const { special } = scale;
+	const main = scale.main * (1 + slotBonus);
 	const share = (stat: (typeof combatStats)[number]) =>
 		main * ((item.base.all ?? 0) + (item.base[stat] ?? 0)) +
 		special * ((item.special.all ?? 0) + (item.special[stat] ?? 0));
