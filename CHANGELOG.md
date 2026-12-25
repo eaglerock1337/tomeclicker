@@ -1,3 +1,9 @@
+# [0.47.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.46.0...v0.47.0) (2026-12-25)
+
+### Features
+
+- **gear:** cue new items, count what is ready, and cap mastery EXP by level ([a6fda86](https://github.com/eaglerock1337/tomeclicker/commit/a6fda861ca72111313b47a471e50a5d403039ef0))
+
 # [0.46.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.45.0...v0.46.0) (2026-12-25)
 
 ### Bug Fixes
