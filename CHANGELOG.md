@@ -1,3 +1,11 @@
+# [0.49.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.48.0...v0.49.0) (2026-12-25)
+
+### Features
+
+- **gear:** add expertise, a bonus from every item found for a slot ([6eb787f](https://github.com/eaglerock1337/tomeclicker/commit/6eb787f1855d5b2dc8830983165afc49a4232206))
+- **gear:** make expertise a small linear boost ([8a25f60](https://github.com/eaglerock1337/tomeclicker/commit/8a25f601667dac91f25ed1f4bbcaa3d4e81e6deb))
+- **gear:** move expertise off the paper doll into its own section ([e9f9bfa](https://github.com/eaglerock1337/tomeclicker/commit/e9f9bfae93ee2aa2028383f3a7b2c537d2a6ef35))
+
 # [0.48.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.47.0...v0.48.0) (2026-12-25)
 
 ### Bug Fixes
