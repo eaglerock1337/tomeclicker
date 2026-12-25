@@ -240,7 +240,8 @@ block nothing.
   survive a retreat ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 3
   is Montclair State University, zone 4 the interstate rest stop (0005 §3). Next:
   gamey-boi's abilities for zones 2 to 4's other charm,
-  his OK on the charm sizes (item kit §4.2a), then his picks from the
+  his OK on the charm sizes (item kit §4.2a), then names for the
+  other items (his picks go in the [inbox](inbox/0024-arsenal.yaml)), starting from the
   [item name draft](drafts/0024-item-themes.md). Charm UI is a separate thread.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)

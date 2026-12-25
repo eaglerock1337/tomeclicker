@@ -220,12 +220,12 @@ zone 5 ([0005](0005-adventure-mode.md) §3).
 **The pizza set.** Four charms in four zones, one slice of pizza each. Zone 5 gets
 something different.
 
-| Zone                    | Slice (working name) | Heavily boosts     | Why                                |
-| ----------------------- | -------------------- | ------------------ | ---------------------------------- |
-| 1, New York             | New York slice       | strength, attack   |                                    |
-| 2, NJ Transit           | New Jersey slice     | agility, speed     |                                    |
-| 3, Montclair State      | cafeteria slice      | willpower, defense | It takes willpower to eat it       |
-| 4, interstate rest stop | rest stop pizza      | endurance, HP      | Really crappy pizza on a road trip |
+| Zone                    | Slice             | Heavily boosts     | Why                                |
+| ----------------------- | ----------------- | ------------------ | ---------------------------------- |
+| 1, New York             | New York slice    | strength, attack   |                                    |
+| 2, NJ Transit           | New Jersey slice  | agility, speed     |                                    |
+| 3, Montclair State      | dining hall slice | willpower, defense | It takes willpower to eat it       |
+| 4, interstate rest stop | rest stop slice   | endurance, HP      | Really crappy pizza on a road trip |
 
 - The operator picked the trained stats. Each one gives exactly one combat stat,
   which is what items boost, so the third column names both.
@@ -238,7 +238,10 @@ something different.
   Its mastery EXP moves to charm 1, and its main stat changes from defense to
   attack.
 - **"Subway charm 1" takes both economy abilities**, drop chance and mastery EXP,
-  and keeps its all stats bonus (staffy-boi's reading). It still needs a name.
+  and keeps its all stats bonus (staffy-boi's reading). It is
+  named **regular coffee**.
+- Names and flavor text (operator, 2026-12-25) are in the
+  [inbox](../inbox/0024-arsenal.yaml), in his words.
 - **The all stats bonus** on charms is one more good bonus that builds up over
   time.
 
@@ -366,7 +369,7 @@ draft's §4 are still derived, not simulated (slice 4).
   per refine level (draft §9).
 - The 15-item list per zone, including 2 charms each (operator).
 - Charm names: "subway charm 2" becomes the New York slice (§6). "Subway charm 1"
-  still needs a name (operator).
+  is regular coffee. The other charm in zones 2 to 4 needs a name (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
 - Which abilities the other charm carries in zones 2 to 4, now that zone 1's has
