@@ -2,7 +2,11 @@
 	import { onMount, untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
-	import type { BestiaryEntry, OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import {
+		isStoryUnread as canMark,
+		type BestiaryEntry,
+		type OwnedItem
+	} from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import CountBadge from '#lib/components/CountBadge.svelte';
@@ -26,9 +30,6 @@
 	// Bindable like the other pages: marking a story read re-signals `game` so the root saves
 	// and the nav badge updates (0011 §4).
 	let { game = $bindable(), initialEntryKey }: Props = $props();
-
-	// From the kill on, safe return or not (0007)
-	const canMark = (e: BestiaryEntry) => e.storyAvailable && !e.read;
 
 	// Enemies with no kill yet stay hidden entirely (0021 §4)
 	const entries = $derived(game.adventure.getDiscoveredBestiary());
@@ -152,10 +153,11 @@
 
 {#snippet panel(e: BestiaryEntry)}
 	{#if canMark(e)}
-		<DetailsPanel reading title={e.name} onclose={() => (storyKey = null)}>
+		<!-- canMark is from the kill on, safe return or not (0007) -->
+		<DetailsPanel reading title={e.name} cue="blue" onclose={() => (storyKey = null)}>
 			{@render storyBody(e)}
 			{#snippet actions()}
-				<button class="purchase-btn" onclick={() => markRead(e)}>mark as read</button>
+				<button class="purchase-btn read-btn" onclick={() => markRead(e)}>mark as read</button>
 			{/snippet}
 		</DetailsPanel>
 	{:else}
@@ -216,7 +218,7 @@
 					</button>
 				</div>
 
-				<article class="card" aria-label={entry.name}>
+				<article class="card" aria-label={entry.name} data-cue-box={badgeFor([entry])?.tone}>
 					<header>
 						<span class="number">{entryNumber(entry.number)}</span>
 						<h2>{entry.name}</h2>

@@ -31,6 +31,9 @@
 
 	const availableThemes = getThemeNames();
 
+	// The same green as the Settings nav badge (0003)
+	const nameOffered = $derived(game.nameChangeCue() === 'green');
+
 	// Name change state
 	let newName = $state(game.name);
 
@@ -259,6 +262,9 @@
 			onclick={() => (open[key] = !open[key])}
 		>
 			<span>{title}</span>
+			{#if key === 'gameplay' && nameOffered}
+				<span class="head-mark" role="img" aria-label="name can be changed">!</span>
+			{/if}
 			<span class="chevron" class:open={open[key]} aria-hidden="true">
 				<ChevronDown size={20} />
 			</span>
@@ -385,7 +391,7 @@
 					</div>
 				</div>
 			</section>
-			<section class="settings-card">
+			<section class="settings-card" data-cue-box={nameOffered ? 'green' : undefined}>
 				{@render cardHead('gameplay', 'gameplay')}
 				<div class="card-body" id="card-gameplay" hidden={!open.gameplay}>
 					{#if game.nameChangeUnlocked || game.adventureModeUnlocked}
@@ -1015,10 +1021,23 @@
 		box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
 	}
 
+	/* Neutral: focus is no cue, and green must mean something to do (0003) */
 	.name-input:focus {
-		outline: none;
-		border-color: var(--green);
-		box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+		outline: 2px solid var(--text);
+		outline-offset: 2px;
+	}
+
+	/* The nav badge's "!", so the boxed card isn't marked by colour alone */
+	.head-mark {
+		margin-left: auto;
+		margin-right: 0.75rem;
+		width: 1.25rem;
+		height: 1.25rem;
+		border-radius: 50%;
+		background-color: var(--green);
+		color: var(--bg);
+		font: 700 0.75rem/1.25rem var(--font-data);
+		text-align: center;
 	}
 
 	.name-save-btn {

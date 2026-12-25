@@ -3,6 +3,7 @@
 	import { specialShare } from '#lib/adventure/gear.ts';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import {
+		canLevelUpItem,
 		isOwnedJewelry,
 		type LoadoutSlot,
 		type OwnedItem
@@ -96,7 +97,14 @@
 	}}
 />
 
-<section class="details" class:docked aria-label="item details" tabindex="-1" bind:this={panel}>
+<section
+	class="details"
+	class:docked
+	data-cue-box={canLevelUpItem(owned) ? 'green' : undefined}
+	aria-label="item details"
+	tabindex="-1"
+	bind:this={panel}
+>
 	<header>
 		<ItemIcon name={itemIcon(item)} size="1.6rem" />
 		<div class="title">
@@ -150,7 +158,7 @@
 	<div class="actions">
 		{#if trained}
 			<button class="refine" disabled={!held} onclick={onrefine}>
-				{maxed ? 'max level' : held ? `level up ×${held}` : 'no copies to use'}
+				{maxed ? 'max level' : held ? `level up +${held}` : 'no copies to use'}
 			</button>
 		{/if}
 		{#each slots as slot (slot)}
@@ -255,7 +263,7 @@
 		padding-top: 0.6rem;
 		border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
 	}
-	/* Like the ×n badge: green text on the card's own background is too faint in some themes */
+	/* Like the +n badge: green text on the card's own background is too faint in some themes */
 	.gain {
 		padding: 0.05rem 0.35rem;
 		border-radius: 6px;

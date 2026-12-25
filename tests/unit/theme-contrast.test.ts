@@ -93,6 +93,11 @@ describe('theme cue and stat colour contrast', () => {
 				});
 			}
 
+			it('--on-blue is readable on a --blue fill (AA)', () => {
+				const floor = 4.5;
+				expect(contrast(vars['on-blue'], vars['blue'])).toBeGreaterThanOrEqual(floor);
+			});
+
 			it('--red is clearly distinct from --yellow', () => {
 				expect(deltaE(vars['red'], vars['yellow'])).toBeGreaterThanOrEqual(MIN_RED_YELLOW_DELTA_E);
 			});

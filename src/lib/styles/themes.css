@@ -6,6 +6,7 @@
  * yellow = needs attention, red = error/destructive only, accent = next goal.
  * --red is Gruvbox orange (bright #fe8019 / faded #af3a03), darkened or lightened per theme where
  * contrast requires; tests also require it to stay distinct from the amber --yellow (CIE76 dE >= 20).
+ * --on-blue is the text on a --blue fill, at least 4.5:1.
  * --win-chance-low is a true red marker for very unlikely outcomes, distinct from orange.
  * Stat identity colours (--stat-str/agi/wil/end, Stats page) are NOT cues: STR brick/rose, AGI teal,
  * WIL periwinkle/indigo, END olive/ochre, same hue family in every theme. Tests require the same contrast
@@ -21,6 +22,7 @@
 	--alt-bg: #1e2534ff;
 	--text: #57adefff;
 	--blue: #aa90f9;
+	--on-blue: #2d384e;
 	--green: #33cc80;
 	--red: #fe8019;
 	--win-chance-low: #fa7287;
@@ -37,6 +39,7 @@
 	--alt-bg: #a4b1cbff;
 	--text: #0c4f83ff;
 	--blue: #2e32b8;
+	--on-blue: #ffffff;
 	--green: #0c5732;
 	--red: #802a00;
 	--win-chance-low: #881735;
@@ -54,6 +57,7 @@
 	--alt-bg: #e8b8b8;
 	--text: #4a1212;
 	--blue: #2f65a2;
+	--on-blue: #ffffff;
 	--green: #446d20;
 	--red: #af3a03;
 	--win-chance-low: #881735;
@@ -70,6 +74,7 @@
 	--alt-bg: #2a1414;
 	--text: #e8c5c5;
 	--blue: #5b91c8;
+	--on-blue: #3d1e1e;
 	--green: #7bc639;
 	--red: #fe8019;
 	--win-chance-low: #fa7287;
@@ -87,6 +92,7 @@
 	--alt-bg: #c5d9b8;
 	--text: #1e3d1e;
 	--blue: #2e6b8a;
+	--on-blue: #ffffff;
 	--green: #067028;
 	--red: #af3a03;
 	--win-chance-low: #881735;
@@ -103,6 +109,7 @@
 	--alt-bg: #142814;
 	--text: #d5e8d5;
 	--blue: #67a6c5;
+	--on-blue: #1e3d1e;
 	--green: #66cc33;
 	--red: #fe8019;
 	--win-chance-low: #fa7287;
@@ -120,6 +127,7 @@
 	--alt-bg: #e9ecef;
 	--text: #212529;
 	--blue: #3178aa;
+	--on-blue: #ffffff;
 	--green: #4f7e25;
 	--red: #af3a03;
 	--win-chance-low: #881735;
@@ -136,6 +144,7 @@
 	--alt-bg: #4a4f54;
 	--text: #f8f9fa;
 	--blue: #73add6;
+	--on-blue: #3a3d41;
 	--green: #7bc639;
 	--red: #ff8b3d;
 	--win-chance-low: #fa7287;
@@ -153,6 +162,7 @@
 	--alt-bg: #d4c4b0;
 	--text: #3d2817;
 	--blue: #326883;
+	--on-blue: #ffffff;
 	--green: #446d20;
 	--red: #af3a03;
 	--win-chance-low: #881735;
@@ -169,6 +179,7 @@
 	--alt-bg: #2a1a0f;
 	--text: #e8ddd0;
 	--blue: #5e9cba;
+	--on-blue: #3d2817;
 	--green: #7bc639;
 	--red: #fe8019;
 	--win-chance-low: #fa7287;
@@ -186,6 +197,7 @@
 	--alt-bg: #c5cbd5;
 	--text: #0a0e14;
 	--blue: #204e6f;
+	--on-blue: #ffffff;
 	--green: #345318;
 	--red: #802a00;
 	--win-chance-low: #881735;
@@ -202,6 +214,7 @@
 	--alt-bg: #000000;
 	--text: #e0e6ed;
 	--blue: #398bc6;
+	--on-blue: #0a0e14;
 	--green: #7bc639;
 	--red: #fe8019;
 	--win-chance-low: #fa7287;

@@ -303,7 +303,11 @@
 				<Switch checked={config.tapToBuy} label="tap to buy" onchange={setTapToBuy} />
 			</div>
 			{#if isLevelUpSelected}
-				<DetailsPanel title="level up" onclose={() => (isLevelUpSelected = false)}>
+				<DetailsPanel
+					title="level up"
+					cue={game.canLevelUp() ? 'green' : undefined}
+					onclose={() => (isLevelUpSelected = false)}
+				>
 					<p class="description">advance to the next level and unlock greater power</p>
 					<p class="effect">
 						<strong>effect:</strong>
@@ -328,7 +332,11 @@
 					{/snippet}
 				</DetailsPanel>
 			{:else if details}
-				<DetailsPanel title={details.name} onclose={() => (selectedId = null)}>
+				<DetailsPanel
+					title={details.name}
+					cue={details.canPurchase ? 'green' : undefined}
+					onclose={() => (selectedId = null)}
+				>
 					<p class="description">{details.description}</p>
 					<p class="effect"><strong>effect:</strong> {details.effect}</p>
 					{#if details.maxLevel > 1}
@@ -404,7 +412,10 @@
 				{:else if categoryUpgrades.length > 0 && (!isCategoryDone(categoryUpgrades, config.showOwned) || previewUpgrades.some((u) => u.category === category))}
 					<!-- A finished category drops out like a maxed card; "Show owned" brings it back.
 					     It stays while the next level adds to it, so its previews still show -->
-					<div class="category-section">
+					<div
+						class="category-section"
+						data-cue-box={affordableCounts[category] ? 'green' : undefined}
+					>
 						<button
 							class="category-header"
 							class:expanded={isCategoryExpanded(collapsedCategories, category)}

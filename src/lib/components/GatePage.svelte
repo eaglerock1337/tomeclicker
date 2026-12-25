@@ -12,11 +12,13 @@
 		note?: string;
 		/** The checklist is done: the note turns green */
 		ready?: boolean;
+		/** The button can be used now and the nav says so: it moves into the green box (0003) */
+		actionable?: boolean;
 		/** The button, when there is one */
 		children?: Snippet;
 	}
 
-	let { intro, note, ready = false, children, ...checklist }: Props = $props();
+	let { intro, note, ready = false, actionable = false, children, ...checklist }: Props = $props();
 </script>
 
 <div class="gate">
@@ -26,9 +28,12 @@
 		<Requirements {...checklist} />
 	</section>
 	{#if note}
-		<p class="voice note" class:ready>{note}</p>
+		<div class="voice note" class:ready data-cue-box={actionable ? 'green' : undefined}>
+			<p>{note}</p>
+			{#if actionable}{@render children?.()}{/if}
+		</div>
 	{/if}
-	{@render children?.()}
+	{#if !actionable || !note}{@render children?.()}{/if}
 </div>
 
 <style>
@@ -54,6 +59,16 @@
 		font-size: 0.9rem;
 		font-weight: 400;
 		line-height: 1.6;
+	}
+
+	.note {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.note p {
+		margin: 0;
 	}
 
 	.note.ready {

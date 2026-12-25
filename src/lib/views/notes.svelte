@@ -44,7 +44,9 @@
 	<div class="notes">
 		{#each acts as act (act.id)}
 			{@const open = isActOpen(act.id)}
-			<section class="act">
+			{@const unread = act.topics.filter((topic) => !game.isNoteSeen(topic.id)).length}
+			<!-- A closed act hides its unread topics, so the act carries their cue -->
+			<section class="act" data-cue-box={!open && unread > 0 ? 'blue' : undefined}>
 				<button
 					class="act-header"
 					aria-expanded={open}
@@ -52,6 +54,7 @@
 					onclick={() => toggleAct(act.id)}
 				>
 					<span class="act-name">{act.title}</span>
+					{#if !open && unread > 0}<span class="unread-count">{unread} unread</span>{/if}
 					<span class="toggle" aria-hidden="true">{open ? '−' : '+'}</span>
 				</button>
 
@@ -59,16 +62,18 @@
 					<div class="topics" id="act-{act.id}">
 						{#each act.topics as topic (topic.id)}
 							{@const expanded = !!topicOpen[topic.id]}
-							<div class="topic">
+							{@const fresh = !game.isNoteSeen(topic.id)}
+							<div class="topic" data-cue-box={fresh ? 'blue' : undefined}>
 								<button
 									class="topic-header"
 									class:expanded
-									class:new={!game.isNoteSeen(topic.id)}
+									class:new={fresh}
 									aria-expanded={expanded}
 									aria-controls="topic-{topic.id}"
 									onclick={() => toggleTopic(topic.id)}
 								>
 									<span class="topic-name">{topic.title}</span>
+									{#if fresh}<span class="unread-dot" role="img" aria-label="unread"></span>{/if}
 									<span class="toggle" aria-hidden="true">{expanded ? '−' : '+'}</span>
 								</button>
 								{#if expanded}
@@ -150,9 +155,21 @@
 		}
 	}
 
-	/* Unread topic: the Journal's blue "new" ring (0003 blue = something new to read) */
-	.topic-header.new {
-		box-shadow: inset 0 0 0 2px var(--blue);
+	/* A dot, so unread isn't colour alone (0003) */
+	.unread-dot {
+		flex: none;
+		width: 0.6rem;
+		height: 0.6rem;
+		margin-left: auto;
+		border-radius: 50%;
+		background-color: var(--blue);
+	}
+
+	.unread-count {
+		margin-left: auto;
+		font-size: 0.85rem;
+		font-weight: 400;
+		white-space: nowrap;
 	}
 
 	.topic-header.expanded {

@@ -356,10 +356,6 @@
 		min-width: min(19rem, 100%);
 		box-sizing: border-box;
 	}
-	.run {
-		border-color: var(--green);
-	}
-
 	.run-line,
 	.hint,
 	.stop-note,
@@ -546,7 +542,7 @@
 		width: 100%;
 		margin: 0.5rem 0;
 		padding: 0.25rem 0.5rem;
-		border: 1px solid var(--green);
+		border: 1px solid var(--text);
 		border-radius: 4px;
 		border-spacing: 0;
 		background: var(--bg);

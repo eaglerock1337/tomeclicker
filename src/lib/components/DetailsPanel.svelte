@@ -19,6 +19,8 @@
 		// For prose. On phones the text takes the width, the close button sits beside it and the
 		// actions run along the bottom; only the text scrolls, so both stay in reach
 		reading?: boolean;
+		// The cue box (app.css): set while the panel holds something a nav badge is about
+		cue?: 'green' | 'blue';
 	}
 
 	let {
@@ -27,11 +29,12 @@
 		onclose,
 		children,
 		actions,
-		reading = false
+		reading = false,
+		cue
 	}: Props = $props();
 </script>
 
-<div class="upgrade-details" class:reading>
+<div class="upgrade-details" class:reading data-cue-box={cue}>
 	{#if title != null}
 		<div class="details-header">
 			<h2>{title}</h2>
@@ -95,6 +98,13 @@
 			background-color 0.2s ease,
 			color 0.2s ease,
 			border-color 0.2s ease;
+	}
+
+	/* Blue: this button clears something to read, it is no benefit (0003) */
+	.details-actions :global(.purchase-btn.read-btn) {
+		color: var(--on-blue);
+		background-color: var(--blue);
+		border-color: var(--blue);
 	}
 
 	.details-actions :global(.purchase-btn:disabled) {

@@ -30,6 +30,24 @@
 }
 
 /*
+ * The box holding something with a nav cue (0003, operator 2026-12-25): the same colour as
+ * the badge. An outline, so nothing shifts or overflows; it covers a 2px border exactly.
+ * !important, so a panel that hides its own focus outline still shows it.
+ */
+[data-cue-box] {
+	outline: 2px solid var(--cue-box) !important;
+	outline-offset: var(--cue-box-offset, -2px) !important;
+}
+
+[data-cue-box='green'] {
+	--cue-box: var(--green);
+}
+
+[data-cue-box='blue'] {
+	--cue-box: var(--blue);
+}
+
+/*
  * Shared cue primitives (design/decisions/0003-ui-cue-vocabulary.md).
  *
  * .pulse    "this just changed": three ring cycles, then the element returns to
