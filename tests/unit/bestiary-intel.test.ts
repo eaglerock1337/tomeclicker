@@ -182,8 +182,8 @@ describe('story order', () => {
 		// Filling #001 opens all of them with no further kill
 		const filled = harness(kills(1, 2, 3, 4));
 		expect([1, 2, 3, 4].every((n) => at(filled.manager, n).storyAvailable)).toBe(true);
-		// The badge waits for the safe return that creates the records (read state lives there)
-		expect(filled.manager.getUnreadBestiaryCount()).toBe(0);
+		// They count as unread at once, without waiting for a safe return
+		expect(filled.manager.getUnreadBestiaryCount()).toBe(4);
 	});
 
 	it('points at the earliest missing number when several are missing', () => {
@@ -197,8 +197,7 @@ describe('story order', () => {
 		const state = {
 			...emptyAdventureState(),
 			defeats: kills(1, 2, 3, 4, 5),
-			// #003 has no record yet (a kill on a lost run): its story is open but
-			// can't be marked read, so it stays out of the badge until a safe return
+			// #003 has no record yet (a kill on a lost run), but its story is open
 			bestiary: {
 				[KEY[1]]: { read: false },
 				[KEY[2]]: { read: false },
@@ -209,18 +208,19 @@ describe('story order', () => {
 		manager.load(state);
 		expect(at(manager, 3).storyAvailable).toBe(true);
 		expect(at(manager, 3).unlocked).toBe(false);
-		// #001, #002 and #004 count; #003 waits for its record
-		expect(manager.getUnreadBestiaryCount()).toBe(3);
+		// All five count, records or not
+		expect(manager.getUnreadBestiaryCount()).toBe(5);
 		// Reading the catalog changes nothing
 		manager.getBestiary();
 		manager.getDiscoveredBestiary();
-		expect(manager.getUnreadBestiaryCount()).toBe(3);
+		expect(manager.getUnreadBestiaryCount()).toBe(5);
 		manager.markBestiaryRead(KEY[1]);
 		expect(at(manager, 1).read).toBe(true);
-		expect(manager.getUnreadBestiaryCount()).toBe(2);
-		// No record yet: nothing to mark
+		expect(manager.getUnreadBestiaryCount()).toBe(4);
+		// No record yet: read, but still not unlocked
 		manager.markBestiaryRead(KEY[3]);
-		expect(manager.getUnreadBestiaryCount()).toBe(2);
+		expect(at(manager, 3)).toMatchObject({ read: true, unlocked: false, bonus: 0 });
+		expect(manager.getUnreadBestiaryCount()).toBe(3);
 	});
 
 	it('cannot mark a blocked story read, even with its record', () => {

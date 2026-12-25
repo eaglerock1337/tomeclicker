@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.9';
+export const SAVE_VERSION = '2.10';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -237,7 +237,9 @@ const AdventureSchema = z
 		/** Enemy key → claimed first-kill gear pickup (2.7, 0017). */
 		gearPickupClaims: z.record(z.string(), z.boolean()).default(() => ({})),
 		/** Jewelry slots opened during play that the player has looked at (2.9, 0024 §3) */
-		seenSlots: z.array(z.string()).default(() => [])
+		seenSlots: z.array(z.string()).default(() => []),
+		/** Stories marked read before their record unlocked (2.10, 0007) */
+		readStories: z.array(z.string()).default(() => [])
 	})
 	.loose();
 

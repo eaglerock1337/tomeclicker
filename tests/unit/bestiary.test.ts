@@ -140,7 +140,10 @@ describe('bestiary records (0007)', () => {
 			gearPickupAvailable: true
 		});
 		dead.manager.markBestiaryRead(RAT);
-		expect(entry(dead.manager, RAT).read).toBe(false);
+		dead.manager.markBestiaryRead(RAT); // twice stores it once
+		expect(entry(dead.manager, RAT)).toMatchObject({ read: true, unlocked: false, tier: 0 });
+		expect(dead.manager.serialize().readStories).toEqual([RAT]);
+		expect(dead.manager.serialize().bestiary).toEqual({});
 		const pickup = dead.manager.claimBestiaryGear(RAT);
 		expect(pickup).toMatchObject({ level: 1, drops: 1, equippedSlot: null });
 		expect(dead.manager.claimBestiaryGear(RAT)).toBeUndefined();
@@ -153,6 +156,9 @@ describe('bestiary records (0007)', () => {
 		after.manager.stop();
 		after.manager.advance(1e6);
 		expect(after.paid.stops).toEqual(['stopped']);
+		// The mark made before the return moves onto the record
+		expect(after.manager.serialize().bestiary[RAT]).toEqual({ read: true });
+		expect(after.manager.serialize().readStories).toEqual([]);
 		expect(entry(after.manager, RAT).unlocked).toBe(true);
 	});
 
@@ -266,11 +272,10 @@ describe('bestiary records (0007)', () => {
 				)
 			}
 		});
-		// Every story is open; only the five with a saved record count for the badge
-		expect(manager.getUnreadBestiaryCount()).toBe(5);
+		// Every story is open, so all count for the badge, #004 without a record included
+		expect(manager.getUnreadBestiaryCount()).toBe(6);
 		manager.markBestiaryRead(RAT);
-		manager.markBestiaryRead('zone-1/enemy-4'); // no record yet: nothing to mark
-		expect(manager.getUnreadBestiaryCount()).toBe(4);
+		expect(manager.getUnreadBestiaryCount()).toBe(5);
 		expect(manager.serialize().bestiary[RAT]).toEqual({ read: true });
 		expect(manager.serialize().bestiary[BOSS]).toEqual({ read: false });
 		expect(manager.serialize().bestiary['zone-1/enemy-4']).toBeUndefined();
@@ -435,5 +440,24 @@ describe('v24ToV25Adventure (save 2.5)', () => {
 			apUnlocked: false
 		};
 		expect(v24ToV25Adventure(has)).toEqual(has);
+	});
+});
+
+describe('stories read before a safe return (2.10)', () => {
+	it('survives a save, and a 2.9 save without the field loads', () => {
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventure.load({ ...emptyAdventureState(), defeats: { [RAT]: 1 } });
+		game.markBestiaryRead(RAT);
+
+		const again = new Game();
+		expect(again.importSave(game.exportSave()).success).toBe(true);
+		expect(entry(again.adventure, RAT)).toMatchObject({ read: true, unlocked: false });
+
+		const old = JSON.parse(game.exportSave());
+		old.saveVersion = '2.9';
+		delete old.gameState.adventure.readStories;
+		const loaded = new Game();
+		expect(loaded.importSave(JSON.stringify(old)).success).toBe(true);
+		expect(entry(loaded.adventure, RAT)).toMatchObject({ read: false, storyAvailable: true });
 	});
 });

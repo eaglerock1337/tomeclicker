@@ -53,9 +53,12 @@ kills separately from unlocked records and their read flags.
 - Each enemy has one operator-authored story in `zones.yaml`. Earlier main
   stories must be available before the next opens. Reading is optional.
   Roaming stories follow their zone boss and never block the main sequence.
-- A story can be available before a safe return unlocks its record. Only
-  unlocked, available stories can be marked read or counted as unread.
-  Desktop uses a story pane and phones use a sheet.
+- A story opens on the kill, and can be marked read and counts as unread from
+  then on, safe return or not (operator, 2026-12-25). Only the bonus waits for
+  the safe return.
+- Desktop uses a story pane and phones use a sheet. In the sheet the close button
+  sits beside the text, never above it, and "mark as read" runs along the bottom.
+  Only the text scrolls (operator, 2026-12-25).
 
 ### 2. Mastery
 

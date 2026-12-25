@@ -1814,6 +1814,7 @@ export class Game {
 			bestiary,
 			gearPickupClaims,
 			seenSlots,
+			readStories,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -1834,7 +1835,8 @@ export class Game {
 			defeats,
 			bestiary,
 			gearPickupClaims,
-			seenSlots
+			seenSlots,
+			readStories
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as

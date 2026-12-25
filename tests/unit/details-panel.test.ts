@@ -38,6 +38,11 @@ describe('DetailsPanel', () => {
 		expect(container.querySelector('.details-actions')).toBeNull();
 	});
 
+	it('marks a prose panel so phones lay it out for reading', () => {
+		const { container } = render(DetailsPanel, { props: { title: 'a', reading: true } });
+		expect(container.querySelector('.upgrade-details')!.classList).toContain('reading');
+	});
+
 	it('calls onclose from the close button', async () => {
 		const onclose = vi.fn();
 		const { container } = render(DetailsPanel, { props: { title: 'a', onclose } });

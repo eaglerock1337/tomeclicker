@@ -146,7 +146,7 @@ first, show its identity, and in place of the story a greyed-out, disabled
 the earliest missing number without spoiling its name. Once #001–#003 fall,
 #004’s story opens automatically without another kill. Filling a gap can open
 multiple stories at once. The 10- and 100-kill intel still appears if the
-story is blocked. Count only available, unread stories with unlocked records in the badge. Do not
+story is blocked. Count every available, unread story in the badge, safe return or not (operator, 2026-12-25). Do not
 show blocked prose in the desktop pane, mobile sheet or accessibility tree.
 
 **Roaming bosses are side stories** (operator and story-boi, 2026-12-19).

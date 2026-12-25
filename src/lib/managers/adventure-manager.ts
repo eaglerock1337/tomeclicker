@@ -239,6 +239,8 @@ export interface AdventureState {
 	gearPickupClaims: Record<string, boolean>;
 	/** Slots opened during play that the player has looked at (2.9, 0024 §3) */
 	seenSlots: string[];
+	/** Stories marked read before the safe return unlocked their record (2.10, 0007) */
+	readStories: string[];
 }
 
 export function emptyAdventureState(): AdventureState {
@@ -257,7 +259,8 @@ export function emptyAdventureState(): AdventureState {
 		defeats: {},
 		bestiary: {},
 		gearPickupClaims: {},
-		seenSlots: []
+		seenSlots: [],
+		readStories: []
 	};
 }
 
@@ -2093,7 +2096,7 @@ export class AdventureManager {
 				gearPickupAvailable: this.canClaimBestiaryGear(record.key),
 				storyBlockedBy: intel > 0 && !available ? blockedBy : null,
 				unlocked,
-				read: saved?.read ?? false,
+				read: (saved?.read ?? false) || this.state.readStories.includes(record.key),
 				defeats,
 				tier,
 				thresholds: list,
@@ -2140,21 +2143,21 @@ export class AdventureManager {
 
 	/** Available stories not marked read, for the unread badge (0021 §4: blocked ones don't count) */
 	getUnreadBestiaryCount(): number {
-		// Only stories the player can mark read count: read state lives on the
-		// saved record, which the safe return creates, so a story opened by a kill
-		// on a lost run waits for that return rather than sticking in the badge
-		return this.getBestiary().filter((e) => e.storyAvailable && e.unlocked && !e.read).length;
+		return this.getBestiary().filter((e) => e.storyAvailable && !e.read).length;
 	}
 
 	/**
 	 * Marks an available story as read: the only thing that clears unread (0021
-	 * §4). Does nothing for a blocked or unknown one, or for a record the safe
-	 * return hasn't unlocked yet (read state lives on the saved record).
+	 * §4). Does nothing for a blocked or unknown one. Works from the kill on: until
+	 * the safe return creates the record, `readStories` holds the mark, because a
+	 * record existing is what grants its bonus (0007).
 	 */
 	markBestiaryRead(key: string): void {
 		const record = this.state.bestiary[key];
 		const entry = this.getBestiary().find((e) => e.key === key);
-		if (record && entry?.storyAvailable) record.read = true;
+		if (!entry?.storyAvailable || entry.read) return;
+		if (record) record.read = true;
+		else this.state.readStories.push(key);
 	}
 
 	/** Kills of an enemy, ever, deaths included (0007) */
@@ -2189,7 +2192,9 @@ export class AdventureManager {
 			if (record.rank === 'roamingBoss' && !this.state.bestiary[enemyKey(record.zoneId, 'boss')]) {
 				continue;
 			}
-			this.state.bestiary[record.key] = { read: false };
+			const { readStories } = this.state;
+			this.state.bestiary[record.key] = { read: readStories.includes(record.key) };
+			this.state.readStories = readStories.filter((key) => key !== record.key);
 		}
 	}
 
@@ -2210,7 +2215,8 @@ export class AdventureManager {
 			defeats: { ...this.state.defeats },
 			bestiary: structuredClone(this.state.bestiary),
 			gearPickupClaims: { ...this.state.gearPickupClaims },
-			seenSlots: [...this.state.seenSlots]
+			seenSlots: [...this.state.seenSlots],
+			readStories: [...this.state.readStories]
 		};
 	}
 
@@ -2233,7 +2239,8 @@ export class AdventureManager {
 			defeats: { ...saved.defeats },
 			bestiary: structuredClone(saved.bestiary),
 			gearPickupClaims: { ...saved.gearPickupClaims },
-			seenSlots: [...saved.seenSlots]
+			seenSlots: [...saved.seenSlots],
+			readStories: [...saved.readStories]
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;
