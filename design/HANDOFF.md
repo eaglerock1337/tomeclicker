@@ -134,20 +134,21 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-24, after v0.44.0).** Branch `claude/pensive-lovelace-txhj5k` holds the
-shared layout for the adventure unlock and retreat pages (`GatePage.svelte`, 0020 §9). It
-is in review with a preview; the operator approved the look. Next, in order:
+**Now (2026-12-25, after v0.47.0).** The retreat groundwork through #142 is merged. The open
+stack, bottom to top: #143 `claude/ap-page-polish` (AP page, combat log, mastery starts at 0),
+`claude/green-borders` (green and blue boxes, 0003), `claude/slot-bonus` (expertise, 0024 §4),
+`claude/auto-farm` (training row 4, 0018). None changes the save format. Next, in order:
 
-1. The first retreat. The operator chose KP node set C and approved save 2.10. The plan
-   is [0012 §31](decisions/0012-retreat-and-knowledge.md). The stack, bottom to top: #134
-   (layout), #135 (`claude/0012-retreat-sim`, the sim and numbers), then slice 1 on
-   `claude/0012-fresh-run`, then the bestiary story fixes (save 2.10) on
-   `claude/bestiary-story`, then the arsenal and badge changes (save 2.11) on
-   `claude/arsenal-feedback`, then the AP page's balance and column spacing (0021 §5) on
-   `claude/ap-page-polish`. Next is slice 2 (knowledge, save 2.12), then the retreat
-   itself. Slice 4's two pages need a mockup for him first.
-2. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
-3. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
+1. The area difficulty ramp inside New York (operator, 2026-12-25: after 10 idled wins on
+   Flatbush Avenue the next area already shows about 97%). gamey-boi is sizing a multiplier
+   per area, shown as enemy levels. The operator rules on the draft before it is built. Zone 2
+   is scaled up afterwards.
+2. The first retreat ([0012 §31](decisions/0012-retreat-and-knowledge.md)). Knowledge points
+   are draft PR #139 (`claude/0012-knowledge`, save 2.12), to be rebased onto the stack; its
+   numbers were sized before the ramp. Then the retreat itself (slice 3). Slice 4's two pages
+   need a mockup for him first. Auto-farm should become permanent through retreats later.
+3. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
+4. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
    and export doesn't check its clipboard copy.
 
 Release 0.38.0 includes the [timing trial](decisions/0022-ui-and-fight-speed.md)

@@ -69,8 +69,8 @@ cuts the extra time ([0021](0021-adventure-playtest.md)).
 
 ### Training row 4: auto-farm (operator, 2026-12-25)
 
-Two levels, not built yet. The [draft](../drafts/auto-farm-and-slot-mastery.md)
-§1 has the detailed rules and the sim.
+Two levels, built 2026-12-25. The [draft](../drafts/auto-farm-and-slot-mastery.md)
+§1 has the earlier detailed rules and the sim.
 
 - **Level 1: research is the default idle action.** The slot goes back to
   research whenever it would sit empty: after a defeat, a finished run or a
@@ -84,6 +84,22 @@ Two levels, not built yet. The [draft](../drafts/auto-farm-and-slot-mastery.md)
   times no longer thinks about it.
 - Prices to try: **600 and 3,000 AP** (lead's proposal, not simulated). The
   draft simulated 300 and 900, before this ruling.
+
+As built (buildy-boi's choices where the ruling was silent, open to change):
+
+- Level 2 sets out when a research cycle pays and EXP covers 3 entries, and
+  repeats the area while the next entry can be paid. 3 defeats in a row there,
+  or "return home", pauses it until resumed, re-picked or a run is started by
+  hand. Both numbers are in
+  [ap-upgrades.yaml](../../src/lib/config/ap-upgrades.yaml).
+- Only defeats in the preferred area count, and a win there restarts the count.
+- The pick is a browser setting beside auto-retry's, so it survives a retreat
+  and a hard reset. An area not yet open just waits. The pause and the defeat
+  count are not saved: a reload tries again.
+- Turning research off leaves the slot empty until the next adventure ends, the
+  cell is bought or the game is loaded.
+- The sim's AP buyers purchase only the cells their lists name, so none buys
+  auto-farm and no pacing figure includes it.
 
 ## Alternatives considered
 

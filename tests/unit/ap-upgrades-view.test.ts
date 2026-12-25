@@ -52,18 +52,14 @@ describe('AP upgrades view', () => {
 		expect(shown.innerHTML).toMatch(/reopens at the retreat/);
 	});
 
-	it('shows the whole 4x4 grid, 15 cells and the empty training slot', () => {
+	it('shows the whole 4x4 grid with a cell in every slot', () => {
 		const { container, game } = mount();
 		// the balance lives in the bottom bar, not on the page (navbar test covers it)
 		expect(container.querySelector('[data-testid="ap-balance"]')).toBeNull();
 		expect(container.querySelectorAll('.col-head')).toHaveLength(4);
-		expect(container.querySelectorAll('button.cell')).toHaveLength(
-			game.adventure.getApGrid().length
-		);
-		// 16 slots in all: the cells plus the one the design leaves empty
-		expect(container.querySelectorAll('button.cell, .empty')).toHaveLength(16);
-		expect(container.querySelectorAll('.empty')).toHaveLength(1);
-		expect(container.querySelector('.empty')!.getAttribute('aria-hidden')).toBe('true');
+		expect(game.adventure.getApGrid()).toHaveLength(16);
+		expect(container.querySelectorAll('button.cell')).toHaveLength(16);
+		expect(container.querySelectorAll('.empty')).toHaveLength(0);
 	});
 
 	it('marks each cell open, locked, affordable or maxed', () => {

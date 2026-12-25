@@ -87,8 +87,16 @@ cells:
     row: 3
     costs: [600]
     effect: { statExpFactor: 1.5 }
-  # Row 4 of training is empty: the draft's field guide (×1.5 bestiary) is on
-  # hold (operator unsure, 2026-12-17).
+  # 0018 "Training row 4" (operator, 2026-12-25). Level 1 makes research the
+  # default idle action, level 2 adds a preferred area. Prices are untried, and
+  # farmEntries and farmDefeatLimit are in draft auto-farm-and-slot-mastery §1.
+  auto-farm:
+    name: auto-farm
+    description: 'one step per level. first, research takes over when an adventure ends. then, pick an area to farm once research has paid for it.'
+    column: training
+    row: 4
+    costs: [600, 3000]
+    effect: { unlock: autoFarm, farmEntries: 3, farmDefeatLimit: 3 }
 
   elbow-grease:
     name: elbow grease

@@ -246,6 +246,11 @@
 		game.autoRetry = config.autoRetry;
 	}
 
+	// Auto-farm's preferred area, the same way
+	$: if (game && config && game.farmArea !== config.farmArea) {
+		game.farmArea = config.farmArea;
+	}
+
 	// Color theme - reactive to config changes
 	$: theme = config ? config.getTheme() : '';
 
@@ -257,6 +262,7 @@
 		config.displayMode;
 		config.tapToBuy;
 		config.autoRetry;
+		config.farmArea;
 		config.showOwned;
 		config.numberNotation;
 		config.statusLineSwitches;

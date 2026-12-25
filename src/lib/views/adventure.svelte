@@ -80,6 +80,10 @@
 	// without touching this, so the player's choice survives combat.
 	let logs = $state({ journey: true, session: true });
 
+	// Auto-farm level 2 (0018): what to go back to once research has paid for it
+	const autoFarm = $derived(game.adventure.getAutoFarm());
+	const farmPause = $derived(game.farmPause);
+
 	// Collapse state is component-local on purpose: unlike the upgrades page it is not
 	// persisted, so no new saved field or migration. Anything not in the set is expanded
 	// (same convention as the upgrade categories, so a new zone arrives open).
@@ -87,6 +91,24 @@
 
 	// Only open zones are listed, starting with zone 1; no "???" for the next (0006 §17)
 	const openZones = $derived(zones.filter((z) => game.adventure.isZoneOpen(z.id)));
+
+	const farmAreas = $derived(openZones.flatMap((z) => game.adventure.getOpenAreas(z.id)));
+	// A pick from an earlier journey can name an area that isn't open yet
+	const farmClosed = $derived(
+		config.farmArea !== null && !farmAreas.some((a) => a.key === config.farmArea)
+	);
+
+	function setFarmArea(value: string) {
+		config.farmArea = value || null;
+		config = config; // Force Svelte reactivity (page persists it)
+		game.setFarmArea(config.farmArea);
+		game = game;
+	}
+
+	function resumeFarm() {
+		game.resumeFarm();
+		game = game;
+	}
 
 	function toggleZone(id: string) {
 		collapsedZones = toggleCollapsed(collapsedZones, id);
@@ -239,6 +261,37 @@
 						<p class="hint">repeat the area after a won run.</p>
 					</div>
 				{/if}
+				{#if autoFarm.level >= 2}
+					<div class="auto-farm">
+						<label for="farm-area">when idle, go to:</label>
+						<select
+							id="farm-area"
+							value={config.farmArea ?? ''}
+							onchange={(e) => setFarmArea(e.currentTarget.value)}
+						>
+							<option value="">research</option>
+							{#each farmAreas as area (area.key)}
+								<option value={area.key}>{area.name}</option>
+							{/each}
+							{#if farmClosed}
+								<option value={config.farmArea} disabled>an area not open yet</option>
+							{/if}
+						</select>
+						<p class="hint">
+							research first, then farm the area once you can pay {autoFarm.entries} entries.
+						</p>
+						{#if farmPause}
+							<div class="farm-paused" role="status">
+								<p>
+									{farmPause === 'defeats'
+										? `paused after ${autoFarm.defeatLimit} defeats in a row.`
+										: 'paused because you returned home.'}
+								</p>
+								<button class="resume-button" onclick={resumeFarm}>resume</button>
+							</div>
+						{/if}
+					</div>
+				{/if}
 				<div class="status-line-setting">
 					<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
 				</div>
@@ -356,6 +409,7 @@
 	.area-stats,
 	.past,
 	.auto-retry,
+	.auto-farm,
 	.tag {
 		font-family: var(--font-data);
 	}
@@ -438,8 +492,54 @@
 		min-width: 0;
 	}
 
-	.auto-retry {
+	.auto-retry,
+	.auto-farm {
 		padding: 0 0.25rem;
+	}
+
+	.auto-farm {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.35rem;
+		font-size: 0.85rem;
+	}
+
+	.auto-farm select {
+		min-height: 44px;
+		width: 100%;
+		max-width: 22rem;
+		padding: 0 0.5rem;
+		background: var(--bg);
+		color: var(--text);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+		font: inherit;
+	}
+
+	.farm-paused {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--yellow);
+	}
+
+	.farm-paused p {
+		margin: 0;
+	}
+
+	.resume-button {
+		min-height: 44px;
+		padding: 0 1rem;
+		background: var(--bg);
+		color: var(--text);
+		border: 2px solid var(--text);
+		border-radius: 4px;
+		font: inherit;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.status-line-setting {

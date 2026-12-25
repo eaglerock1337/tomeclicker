@@ -319,7 +319,9 @@ export interface AdventureDeps {
 	 * Absent means repeat, which keeps the sim and older callers on the
 	 * always-repeat behaviour.
 	 */
-	shouldRepeat?(): boolean;
+	shouldRepeat?(areaKey: string): boolean;
+	/** A run in this area was won and paid. */
+	onWon?(areaKey: string): void;
 	/**
 	 * Scales the prepare and recover phases (0006 §14): the seam for the later
 	 * upgrade that shortens or removes them. Defaults to 1; 0 removes them.
@@ -458,6 +460,10 @@ export interface BestiaryEntry {
 /** What the owned AP upgrades and scalers add up to (0018, draft §2 "Stacking"). */
 interface ApEffects {
 	autoRetry: boolean;
+	/** Level of auto-farm, and its two numbers (both 0 while unowned) */
+	autoFarmLevel: number;
+	farmEntries: number;
+	farmDefeatLimit: number;
 	entry: number;
 	refundChance: number;
 	refundShare: number;
@@ -921,18 +927,22 @@ export class AdventureManager {
 	 * preparing there is nothing to stop yet, and while recovering (a won run,
 	 * or a stop) the player is already on the way home. With no run going it
 	 * clears what the last one left (a death's log).
+	 * @returns whether a run turned for home
 	 */
-	stop(): void {
+	stop(): boolean {
 		const run = this.active;
 		if (!run) {
 			this.abandon();
-			return;
+			return false;
 		}
-		if (this.isStopped(run)) return;
+		if (this.isStopped(run)) return false;
 		const elapsed = run.saved.elapsedSeconds;
-		if (elapsed < run.prepareSeconds || elapsed >= run.fightEnds[run.fightEnds.length - 1]) return;
+		if (elapsed < run.prepareSeconds || elapsed >= run.fightEnds[run.fightEnds.length - 1]) {
+			return false;
+		}
 		run.saved.stoppedAt = elapsed;
 		this.applyStop(run);
+		return true;
 	}
 
 	/**
@@ -1322,7 +1332,8 @@ export class AdventureManager {
 		);
 		this.active = null;
 		this.unlockRecords();
-		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) {
+		this.deps.onWon?.(run.saved.area);
+		if (this.deps.shouldRepeat && !this.deps.shouldRepeat(run.saved.area)) {
 			this.deps.onStopped('finished');
 			return;
 		}
@@ -1436,6 +1447,12 @@ export class AdventureManager {
 	/** Whether auto-retry is bought this journey (a supplies cell): the toggle shows only then (0018) */
 	hasAutoRetry(): boolean {
 		return this.effects().autoRetry;
+	}
+
+	/** Auto-farm this journey: its level, and the numbers its cell carries (0018) */
+	getAutoFarm(): { level: number; entries: number; defeatLimit: number } {
+		const { autoFarmLevel, farmEntries, farmDefeatLimit } = this.effects();
+		return { level: autoFarmLevel, entries: farmEntries, defeatLimit: farmDefeatLimit };
 	}
 
 	/**
@@ -1707,13 +1724,11 @@ export class AdventureManager {
 				1,
 				(a, b) => a * b
 			);
-		const owned = (key: string) =>
-			this.sumEffect(
-				key,
-				() => 1,
-				0,
-				(a, b) => a + b
-			) > 0;
+		// Which feature a cell unlocks matters: any `unlock` must not turn on all of them
+		let autoRetry = false;
+		let autoFarmLevel = 0;
+		let farmEntries = 0;
+		let farmDefeatLimit = 0;
 		let refundShare = 0;
 		let entryDivisor = 1;
 		let apFactor = 1;
@@ -1722,6 +1737,14 @@ export class AdventureManager {
 		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
 			if (this.getApUpgradeLevel(id) > 0 && cell.effect.refundShare !== undefined) {
 				refundShare = Math.max(refundShare, cell.effect.refundShare);
+			}
+			const level = Math.min(this.getApUpgradeLevel(id), cell.costs.length);
+			if (level === 0) continue;
+			if (cell.effect.unlock === 'autoRetry') autoRetry = true;
+			if (cell.effect.unlock === 'autoFarm') {
+				autoFarmLevel = level;
+				farmEntries = cell.effect.farmEntries!;
+				farmDefeatLimit = cell.effect.farmDefeatLimit!;
 			}
 		}
 		for (const [id, scaler] of Object.entries(this.apConfig.scalers)) {
@@ -1736,7 +1759,10 @@ export class AdventureManager {
 			}
 		}
 		const base: ApEffects = {
-			autoRetry: owned('unlock'),
+			autoRetry,
+			autoFarmLevel,
+			farmEntries,
+			farmDefeatLimit,
 			entry: factor('entryFactor') / entryDivisor,
 			refundChance: add('refundChanceAdd'),
 			refundShare,
@@ -1806,8 +1832,8 @@ export class AdventureManager {
 	private canShortenRecovery(run: ActiveRun): boolean {
 		if (!run.result.won || this.isStopped(run)) return false;
 		if (run.saved.elapsedSeconds < run.fightEnds[run.fightEnds.length - 1]) return false;
-		if (this.deps.shouldRepeat && !this.deps.shouldRepeat()) return false;
 		const key = run.saved.area;
+		if (this.deps.shouldRepeat && !this.deps.shouldRepeat(key)) return false;
 		const purse = this.deps.getCharacterExp() + this.wonCharExp(run) + this.refundOf(run);
 		return this.isUnlocked(key) && purse >= this.entryCostAt(key, this.getCompletions(key) + 1);
 	}
