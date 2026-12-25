@@ -56,6 +56,25 @@ export function bonusText(value: number, isPercent = false): string {
 	return `+${valueText(value, isPercent)}`;
 }
 
+/**
+ * A main stat in two parts: the item's own value, and what expertise adds to it
+ * (0024 §4). The second is the difference of the two rounded values, so the
+ * parts shown always add up to the rounded total, which is what combat uses.
+ */
+export function mainParts(
+	base: number,
+	total: number,
+	isPercent = false
+): { value: string; power: string } {
+	const unit = isPercent ? 100 : 1;
+	const round = (value: number) => Number((value * unit).toFixed(DECIMALS)) / unit;
+	const added = round(total) - round(base);
+	return {
+		value: bonusText(round(base), isPercent),
+		power: round(added) ? bonusText(added, isPercent) : ''
+	};
+}
+
 /** Mastery EXP it takes to reach a mastery level. */
 function masteryTotal(level: number): number {
 	let total = 0;
@@ -113,19 +132,19 @@ const JEWELRY_LABELS = {
 } satisfies Record<keyof JewelryItem['special'], string>;
 
 /**
- * One line per bonus a piece gives at a level: its label and value now, `+2.000%`.
- * Main stats take the slot's bonus.
+ * One line per bonus a piece gives at a level: its label and its own value now,
+ * `+2.000%`. Main stats also give what the slot's bonus adds, as `power`.
  */
 export function jewelryLines(item: JewelryItem, level: number, slotBonus = 0) {
 	const scale = jewelryScale(level, jewelryRules);
-	const lines = (values: Partial<JewelryItem['special']>, by: number) =>
+	const lines = (values: Partial<JewelryItem['special']>, by: number, bonus = 0) =>
 		Object.entries(values).map(([stat, value]) => ({
 			stat,
 			label: JEWELRY_LABELS[stat as keyof typeof JEWELRY_LABELS],
-			value: bonusText(value * by, true)
+			...mainParts(value * by, value * by * (1 + bonus), true)
 		}));
 	return {
-		main: lines(item.base, scale.main * (1 + slotBonus)),
+		main: lines(item.base, scale.main, slotBonus),
 		special: lines(item.special, scale.special)
 	};
 }

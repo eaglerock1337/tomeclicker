@@ -3,8 +3,13 @@
 	import { Check } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
-	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import {
+		isItemReady,
+		type LoadoutSlot,
+		type OwnedItem
+	} from '#lib/managers/adventure-manager.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
+	import Disclosure from '#lib/components/Disclosure.svelte';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
 	import PaperDoll from '#lib/components/PaperDoll.svelte';
@@ -15,8 +20,11 @@
 		formatCombatStat,
 		gearRules,
 		jewelryRules,
-		slotLabel
+		SLOT_BONUS_NAME,
+		slotLabel,
+		totalText
 	} from '#lib/utils/gear-display.ts';
+	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
 
@@ -78,28 +86,35 @@
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
-	// Worn slots only: an empty slot gives nothing
-	const slotBonuses = $derived(
-		new Map(
-			owned.flatMap(({ equippedSlot }) =>
-				equippedSlot ? [[equippedSlot, game.adventure.getSlotBonus(equippedSlot)] as const] : []
-			)
-		)
-	);
 	// Every item's details count the slot it would go in, so worn and unworn compare fairly.
 	// An either-hand weapon that isn't worn is read as in the main hand
 	const shownSlot = $derived.by(() => {
 		if (!shown) return undefined;
 		const { equippedSlot, item } = shown;
 		const slot = equippedSlot ?? (item.slot === 'either-hand' ? 'main-hand' : item.slot);
-		const held = 'held' in shown ? shown.held : 0;
 		return {
-			...game.adventure.getSlotBonus(slot),
-			next: game.adventure.getSlotBonus(slot, 1).bonus,
-			leveled: game.adventure.getSlotBonus(slot, held).bonus,
+			bonus: game.adventure.getSlotBonus(slot).bonus,
 			hand: !equippedSlot && item.slot === 'either-hand' ? slotLabel(slot) : ''
 		};
 	});
+
+	// Only slots with something found, so later slots stay a surprise (0024 §3)
+	const EXPERTISE_SLOTS: LoadoutSlot[] = [
+		'main-hand',
+		'off-hand',
+		...ARMOR_SLOTS,
+		'amulet',
+		'ring',
+		'charm'
+	];
+	const expertise = $derived(
+		EXPERTISE_SLOTS.map((slot) => ({
+			slot,
+			...game.adventure.getSlotBonus(slot),
+			next: game.adventure.getSlotBonus(slot, 1).bonus
+		})).filter((row) => row.total > 0)
+	);
+	let expertiseOpen = $state(false);
 
 	let opener: Element | null = null;
 	function select(key: string) {
@@ -121,7 +136,7 @@
 
 <ViewLayout title="arsenal" width="dashboard" bottomFade>
 	<div class="arsenal" class:sheet-open={docked}>
-		<div class="top">
+		<div class="top" class:expertise-open={expertiseOpen}>
 			<section class="card" aria-labelledby="loadout-heading">
 				<div class="card-head">
 					<h2 id="loadout-heading">loadout</h2>
@@ -130,7 +145,6 @@
 				<PaperDoll
 					{owned}
 					{jewelrySlots}
-					{slotBonuses}
 					newSlots={jewelrySlots.filter((slot) => game.adventure.isSlotNew(slot))}
 					selectedKey={shown?.key ?? null}
 					onselect={select}
@@ -183,6 +197,38 @@
 						</div>
 					</dl>
 				</section>
+				{#if expertise.length}
+					<section class="card expertise" aria-label={SLOT_BONUS_NAME}>
+						<Disclosure
+							title={SLOT_BONUS_NAME}
+							id="expertise-body"
+							level={2}
+							bind:open={expertiseOpen}
+						>
+							<p>every item found for a slot raises the main stats of the one you wear.</p>
+							<table>
+								<thead>
+									<tr>
+										<th scope="col">slot</th>
+										<th scope="col">levels</th>
+										<th scope="col">bonus</th>
+										<th scope="col">next level</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each expertise as row (row.slot)}
+										<tr>
+											<th scope="row">{slotLabel(row.slot)}</th>
+											<td>{totalText(row.total)}</td>
+											<td>+{formatPercent(row.bonus, 3)}</td>
+											<td>+{formatPercent(row.next, 3)}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</Disclosure>
+					</section>
+				{/if}
 			</div>
 		</div>
 
@@ -261,9 +307,11 @@
 		gap: 1rem;
 		min-width: 0;
 	}
+	/* The details scroll inside whatever height is left, so keep them a usable one now that
+	   the expertise card shares the column */
 	.panel-place {
 		flex: 1;
-		min-height: 0;
+		min-height: 27rem;
 	}
 	.card {
 		min-width: 0;
@@ -312,6 +360,51 @@
 	dd .muted {
 		display: block;
 		font-size: 0.65rem;
+	}
+	/* The head is the card's whole height when closed: the button supplies the padding */
+	.card.expertise {
+		padding-block: 0.25rem;
+	}
+	.expertise :global(.disclosure-head) {
+		font:
+			700 1.05rem Lato,
+			sans-serif;
+	}
+	/* Ten short rows: no scrolling inside the card */
+	.expertise :global(.disclosure-body) {
+		max-height: none;
+	}
+	.expertise p {
+		margin: 0 0 0.5rem;
+		font-size: 0.7rem;
+		opacity: 0.8;
+	}
+	table {
+		width: 100%;
+		margin-bottom: 0.4rem;
+		border-collapse: collapse;
+		font-size: 0.72rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	th,
+	td {
+		padding: 0.2rem 0 0.2rem 0.5rem;
+		text-align: right;
+	}
+	th:first-child {
+		padding-left: 0;
+		text-align: left;
+	}
+	thead th {
+		font-weight: 400;
+		opacity: 0.8;
+	}
+	tbody tr {
+		border-top: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+	}
+	tbody th {
+		font-weight: 400;
 	}
 	.grid-head {
 		display: flex;
@@ -414,6 +507,12 @@
 		margin-top: 0.3rem;
 		border-top: 0;
 	}
+	/* Opened, the card makes its column longer: the doll's card doesn't stretch to match */
+	@media (min-width: 1024px) {
+		.expertise-open > .card {
+			align-self: start;
+		}
+	}
 	@media (max-width: 1023px) {
 		/* Room to scroll the last rows clear of the open sheet (its height: ItemDetails) */
 		.sheet-open {
@@ -448,6 +547,16 @@
 		.column-heads + .zone {
 			margin-top: 0.7rem;
 			border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+		}
+	}
+	/* All four columns on the narrowest phones */
+	@media (max-width: 349px) {
+		table {
+			font-size: 0.65rem;
+		}
+		th,
+		td {
+			padding-left: 0.3rem;
 		}
 	}
 	@media (max-width: 700px) {
