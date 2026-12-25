@@ -88,16 +88,63 @@ describe('navbar: AP upgrades and bestiary', () => {
 		expect(ap(poor.container)!.querySelector('p.green')).toBeNull();
 	});
 
-	it('badges the bestiary with the unread count', () => {
+	it('badges the bestiary with the unread count once no gear is waiting', () => {
 		const { container } = mount({
+			gearPickupClaims: { 'zone-1/enemy-1': true, 'zone-1/enemy-2': true },
 			defeats: { 'zone-1/enemy-1': 2, 'zone-1/enemy-2': 1 },
 			bestiary: { 'zone-1/enemy-1': { read: false }, 'zone-1/enemy-2': { read: false } }
 		});
-		expect(bestiary(container)!.querySelector('.notification-badge')!.textContent).toBe('2');
+		const badge = bestiary(container)!.querySelector('.notification-badge')!;
+		expect(badge.textContent).toContain('2 unread');
+		expect(badge.classList.contains('green')).toBe(false);
 	});
 
-	it('shows no badge once everything is read', () => {
+	it('shows waiting gear in green instead of the unread count', () => {
 		const { container } = mount({
+			gearPickupClaims: { 'zone-1/enemy-1': true },
+			defeats: { 'zone-1/enemy-1': 2, 'zone-1/enemy-2': 1 },
+			bestiary: { 'zone-1/enemy-1': { read: false }, 'zone-1/enemy-2': { read: false } }
+		});
+		const badges = bestiary(container)!.querySelectorAll('.notification-badge');
+		expect(badges).toHaveLength(1);
+		expect(badges[0].textContent).toContain('1 gear');
+		expect(badges[0].classList.contains('green')).toBe(true);
+	});
+
+	it('badges the arsenal green for new items, else blue for ones to level up', () => {
+		const badgeOf = (unseen?: boolean) => {
+			const { container } = mount({
+				items: {
+					'zone-1/enemy-1/hand': { drops: 3, level: 1, itemExp: 0 },
+					'zone-1/enemy-2/hand': { drops: 2, level: 1, itemExp: 0, unseen }
+				}
+			});
+			return container.querySelector('button[aria-label="arsenal"] .notification-badge')!;
+		};
+		expect(badgeOf(true).textContent).toContain('1 new');
+		expect(badgeOf(true).classList.contains('green')).toBe(true);
+		cleanup();
+		expect(badgeOf().textContent).toContain('2 ready');
+		expect(badgeOf().classList.contains('green')).toBe(false);
+	});
+
+	it('counts the affordable upgrades on both upgrade icons', () => {
+		const { container, game } = mount({ apUnlocked: true, ap: 1000 });
+		const count = (button: Element) =>
+			Number.parseInt(button.querySelector('.notification-badge')?.textContent ?? '0');
+		expect(count(ap(container)!)).toBeGreaterThan(1);
+		cleanup();
+
+		game.exp = game.lifetimeExp = 1e12;
+		const again = render(PageHarness, { props: { page: Navbar, game } });
+		const upgrades = again.container.querySelector('svg.lucide-trending-up')!.closest('button')!;
+		expect(game.getAvailableUpgradeCount()).toBeGreaterThan(1);
+		expect(count(upgrades)).toBe(game.getAvailableUpgradeCount());
+	});
+
+	it('shows no badge once everything is read and picked up', () => {
+		const { container } = mount({
+			gearPickupClaims: { 'zone-1/enemy-1': true },
 			defeats: { 'zone-1/enemy-1': 2 },
 			bestiary: { 'zone-1/enemy-1': { read: true } }
 		});

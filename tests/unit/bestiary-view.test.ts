@@ -98,6 +98,25 @@ describe('Bestiary view', () => {
 		expect((getByLabelText('previous entry') as HTMLButtonElement).disabled).toBe(true);
 	});
 
+	it('leads to waiting gear with a badge on the arrow toward it, green before unread', async () => {
+		const game = bestiaryGame();
+		const state = game.adventure.serialize();
+		state.gearPickupClaims = { [RAT]: true, [PIGEON]: true };
+		game.adventure.load(state);
+		const { container, getByLabelText } = render(PageHarness, { props: { page: Bestiary, game } });
+		const badge = (label: string) => getByLabelText(label).querySelector('.notification-badge');
+		// On #001: the boss's gear is ahead, and hides #002's unread story
+		expect(badge('previous entry')).toBeNull();
+		expect(badge('next entry')!.textContent).toContain('1 gear');
+		expect(badge('next entry')!.classList.contains('green')).toBe(true);
+		await fireEvent.click(getByLabelText('next entry'));
+		await fireEvent.click(getByLabelText('next entry'));
+		expect(container.querySelector('.number')!.textContent).toBe('#006');
+		expect(badge('next entry')).toBeNull();
+		expect(badge('previous entry')!.textContent).toContain('2 unread');
+		expect(badge('previous entry')!.classList.contains('green')).toBe(false);
+	});
+
 	it('shows a blocked story only as a disabled button, without naming the missing enemy', async () => {
 		const game = bestiaryGame();
 		const { container, getByLabelText } = render(PageHarness, { props: { page: Bestiary, game } });

@@ -3,7 +3,7 @@ import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
 import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
-import type { OwnedGear } from '#lib/managers/adventure-manager.ts';
+import type { OwnedGear, OwnedItem } from '#lib/managers/adventure-manager.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 
@@ -84,6 +84,13 @@ export function training({ level, mastery, masteryInto }: OwnedGear): {
 	const full = mastery >= level;
 	return { exp, goal, share: full ? 1 : exp / goal, full };
 }
+
+/**
+ * What a gear.yaml `special` is called (operator, 2026-12-25). Jewelry has no
+ * mastery: its bonus grows with its level alone (0024 §5).
+ */
+export const bonusLabel = (owned: OwnedItem) =>
+	isJewelry(owned.item) ? 'level bonus' : 'mastery bonus';
 
 /** Main-stat multiplier of an item at a refine level. */
 export const refineScale = (level: number) => levelScale(level, gearRules);

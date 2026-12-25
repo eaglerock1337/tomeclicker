@@ -25,8 +25,9 @@
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
-	import { hasAffordableAp } from '#lib/utils/ap-display.ts';
-	import { pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
+	import CountBadge from '#lib/components/CountBadge.svelte';
+	import { countAffordableAp } from '#lib/utils/ap-display.ts';
+	import { pickBadge, pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
 
 	interface Props {
 		game: Game;
@@ -48,7 +49,7 @@
 	// doesn't touch the DOM (0011 §2). Reading `game` is what ties them to the tick.
 
 	// Check if any unlocked upgrades are affordable or level up is available
-	const hasAvailableUpgrades = $derived(game.hasAvailableUpgrades());
+	const availableUpgrades = $derived(game.getAvailableUpgradeCount());
 
 	// Check if active studying is blocked (at cap or can't afford)
 	const hasBlockedStudying = $derived(game.hasBlockedStudying());
@@ -57,9 +58,10 @@
 	const hasUnreadJournalEntries = $derived(game.getUnreadStoryCount() > 0);
 
 	// An AP upgrade or scaler can be bought now: green on the AP page's icon (0003)
-	const hasAffordableApUpgrade = $derived(
-		game.showApUpgrades() &&
-			hasAffordableAp(game.adventure.getApGrid(), game.adventure.getApScalers())
+	const affordableAp = $derived(
+		game.showApUpgrades()
+			? countAffordableAp(game.adventure.getApGrid(), game.adventure.getApScalers())
+			: 0
 	);
 
 	// Bestiary records unlocked but not yet opened: a blue count, like the Journal's
@@ -68,6 +70,22 @@
 	);
 
 	const gearPickups = $derived(game.adventure.getAvailableGearPickupCount());
+	const arsenalCues = $derived(game.adventure.getArsenalCues());
+
+	const bestiaryBadge = $derived(
+		pickBadge(
+			{ count: gearPickups, label: 'gear available' },
+			{ count: unreadBestiary, label: 'unread' }
+		)
+	);
+	const arsenalBadge = $derived(
+		pickBadge(
+			{ count: arsenalCues.unseen, label: 'new' },
+			{ count: arsenalCues.levelUps, label: 'ready to level up' }
+		)
+	);
+	const upgradesBadge = $derived(pickBadge({ count: availableUpgrades, label: 'available' }));
+	const apBadge = $derived(pickBadge({ count: affordableAp, label: 'available' }));
 
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
@@ -169,8 +187,8 @@
 	// Edge indicators for cues on buttons scrolled out of view. Each button's cue is derived
 	// from the primitives above, so this only recomputes when a cue really changes.
 	const navCues = $derived<Record<string, NavCue | undefined>>({
-		upgrades: hasAvailableUpgrades ? 'green' : undefined,
-		'ap-upgrades': hasAffordableApUpgrade ? 'green' : newApPage ? 'blue' : undefined,
+		upgrades: upgradesBadge?.tone,
+		'ap-upgrades': apBadge ? 'green' : newApPage ? 'blue' : undefined,
 		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
 		adventure: isAdventureWaitingOnName
 			? 'yellow'
@@ -181,8 +199,8 @@
 					: nextGoal === 'adventure' && currentMenu !== 'adventure'
 						? 'accent'
 						: undefined,
-		bestiary:
-			gearPickups > 0 ? 'green' : unreadBestiary > 0 || newBestiaryPage ? 'blue' : undefined,
+		arsenal: arsenalBadge?.tone,
+		bestiary: bestiaryBadge?.tone ?? (newBestiaryPage ? 'blue' : undefined),
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
@@ -293,10 +311,13 @@
 						use:navButton={'upgrades'}
 						class:current={game.menu === 'upgrades'}
 						aria-current={game.menu === 'upgrades' ? 'page' : undefined}
+						aria-label="upgrades"
+						aria-describedby={upgradesBadge ? 'nav-upgrades-badge' : undefined}
 						onclick={() => goTo('upgrades')}
 					>
-						<p class:green={hasAvailableUpgrades}>
+						<p class:green={availableUpgrades > 0}>
 							<TrendingUp size={24} />
+							<CountBadge id="nav-upgrades-badge" badge={upgradesBadge} />
 						</p>
 					</button>
 				{/if}
@@ -306,13 +327,15 @@
 						class:current={game.menu === 'ap-upgrades'}
 						aria-current={game.menu === 'ap-upgrades' ? 'page' : undefined}
 						aria-label="AP upgrades"
+						aria-describedby={apBadge ? 'nav-ap-badge' : undefined}
 						class:new-page={newApPage}
 						class:cue-ring={newApPage}
 						class:pulse={newApPage}
 						onclick={() => goTo('ap-upgrades')}
 					>
-						<p class:green={hasAffordableApUpgrade}>
+						<p class:green={affordableAp > 0}>
 							<Sparkles size={24} />
+							<CountBadge id="nav-ap-badge" badge={apBadge} />
 						</p>
 					</button>
 				{/if}
@@ -375,9 +398,13 @@
 						class:current={game.menu === 'arsenal'}
 						aria-current={game.menu === 'arsenal' ? 'page' : undefined}
 						aria-label="arsenal"
+						aria-describedby={arsenalBadge ? 'nav-arsenal-badge' : undefined}
 						onclick={() => goTo('arsenal')}
 					>
-						<p><Swords size={24} /></p>
+						<p>
+							<Swords size={24} />
+							<CountBadge id="nav-arsenal-badge" badge={arsenalBadge} />
+						</p>
 					</button>
 				{/if}
 				{#if game.showBestiary()}
@@ -386,7 +413,7 @@
 						class:current={game.menu === 'bestiary'}
 						aria-current={game.menu === 'bestiary' ? 'page' : undefined}
 						aria-label="bestiary"
-						aria-describedby={gearPickups > 0 ? 'nav-bestiary-pickups' : undefined}
+						aria-describedby={bestiaryBadge ? 'nav-bestiary-badge' : undefined}
 						class:new-page={newBestiaryPage}
 						class:cue-ring={newBestiaryPage}
 						class:pulse={newBestiaryPage}
@@ -394,14 +421,7 @@
 					>
 						<p>
 							<PawPrint size={24} />
-							{#if gearPickups > 0}
-								<span id="nav-bestiary-pickups" class="gear-pickup-badge" aria-hidden="true">
-									gear available
-								</span>
-							{/if}
-							{#if unreadBestiary > 0}
-								<span class="notification-badge journal-badge">{unreadBestiary}</span>
-							{/if}
+							<CountBadge id="nav-bestiary-badge" badge={bestiaryBadge} />
 						</p>
 					</button>
 				{/if}
@@ -510,18 +530,6 @@
 </div>
 
 <style>
-	.gear-pickup-badge {
-		position: absolute;
-		bottom: -0.15rem;
-		right: -0.15rem;
-		width: 0.55rem;
-		height: 0.55rem;
-		overflow: hidden;
-		text-indent: -999px;
-		border-radius: 50%;
-		background: var(--green);
-	}
-
 	.navbar {
 		display: flex;
 		flex-direction: column;

@@ -6,7 +6,7 @@ import { Config } from '#lib/config.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import {
-	hasAffordableAp,
+	countAffordableAp,
 	cellStatusNote,
 	scalerOpenNote,
 	scalerNextEffect
@@ -242,13 +242,17 @@ describe('AP upgrades view', () => {
 });
 
 describe('AP display helpers', () => {
-	it('flags an affordable cell or scaler for the nav cue', () => {
+	it('counts what is affordable for the nav badge', () => {
 		const g = gameWithAp(100);
-		expect(hasAffordableAp(g.adventure.getApGrid(), g.adventure.getApScalers())).toBe(true);
-		const broke = gameWithAp(0);
-		expect(hasAffordableAp(broke.adventure.getApGrid(), broke.adventure.getApScalers())).toBe(
-			false
+		const buyable = [...g.adventure.getApGrid(), ...g.adventure.getApScalers()].filter(
+			(u) => u.affordable
 		);
+		expect(buyable.length).toBeGreaterThan(0);
+		expect(countAffordableAp(g.adventure.getApGrid(), g.adventure.getApScalers())).toBe(
+			buyable.length
+		);
+		const broke = gameWithAp(0);
+		expect(countAffordableAp(broke.adventure.getApGrid(), broke.adventure.getApScalers())).toBe(0);
 	});
 
 	it('words a scaler\u2019s next level from its data', () => {

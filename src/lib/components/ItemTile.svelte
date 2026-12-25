@@ -25,9 +25,10 @@
 		owned
 			? [
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
+					owned.unseen ? 'new' : '',
 					`level ${owned.level}`,
 					trained &&
-						(trained.full ? 'special full' : `special ${formatPercent(trained.share)} trained`),
+						(trained.full ? 'mastery full' : `mastery ${formatPercent(trained.share)} trained`),
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
 					held ? `${held} ready to level up` : ''
 				]
@@ -43,6 +44,7 @@
 		class:worn={owned.equippedSlot && !wornIn}
 		class:on-doll={wornIn}
 		class:maxed
+		class:unseen={owned.unseen}
 		class:selected
 		aria-label={label}
 		aria-pressed={selected}
@@ -51,6 +53,7 @@
 		{#if owned.equippedSlot && !wornIn}
 			<span class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></span>
 		{/if}
+		{#if owned.unseen}<span class="new">new</span>{/if}
 		{#if held > 0}<span class="held">×{held}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} />
 		<span class="name">{name}</span>
@@ -98,6 +101,11 @@
 	}
 	.maxed {
 		border: 2px solid var(--yellow);
+	}
+	/* Green asks for a look now (0003) */
+	.unseen {
+		border: 2px solid var(--green);
+		background: color-mix(in srgb, var(--green) 18%, var(--alt-bg));
 	}
 	.selected {
 		outline: 2px solid var(--text);
@@ -156,6 +164,20 @@
 		z-index: 2;
 		top: -6px;
 		right: -5px;
+		padding: 3px 5px;
+		border: 1px solid var(--bg);
+		border-radius: 9px;
+		font-size: 0.62rem;
+		font-weight: 700;
+		line-height: 1;
+		color: var(--bg);
+		background: var(--blue);
+	}
+	.new {
+		position: absolute;
+		z-index: 2;
+		top: -6px;
+		left: -5px;
 		padding: 3px 5px;
 		border: 1px solid var(--bg);
 		border-radius: 9px;

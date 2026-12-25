@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fireEvent, render } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
+import { masteryCost } from '#lib/adventure/gear.ts';
 import { rollLoot } from '#lib/adventure/loot.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadGear } from '#lib/config/gear.ts';
@@ -14,6 +15,7 @@ import {
 import { createSeededRng } from '#lib/utils/rng.ts';
 import Arsenal from '#lib/views/arsenal.svelte';
 import PageHarness from '../components/PageHarness.svelte';
+import { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 
 // Drops, refining and item mastery (0024 §1)
@@ -238,4 +240,83 @@ it('loads a 2.7 save from before 0024: every item is +1, mastery 1, with nothing
 	for (const item of owned)
 		expect(item).toMatchObject({ level: 1, held: 0, mastery: gear.mastery.startLevel });
 	expect(Object.values(game.adventure.serialize().loadout)).toHaveLength(7);
+});
+
+describe('items found on a run (2.11)', () => {
+	it('mark a first find as new, and leave one already seen alone', () => {
+		const { manager } = harness(40, {}, 3);
+		manager.start(A1);
+		finish(manager);
+		const found = [...manager.getOwnedGear(), ...manager.getOwnedJewelry()];
+		expect(found.length).toBeGreaterThan(0);
+		expect(found.every((item) => item.unseen)).toBe(true);
+		expect(manager.getArsenalCues().unseen).toBe(found.length);
+
+		for (const { key } of found) manager.markItemSeen(key);
+		for (let i = 0; i < 20; i++) {
+			manager.start(A1);
+			finish(manager);
+		}
+		const seen = new Set(found.map((item) => item.key));
+		const later = manager.getOwnedGear().filter((item) => seen.has(item.key));
+		expect(later.some((item) => item.drops > 1)).toBe(true);
+		expect(later.every((item) => !item.unseen)).toBe(true);
+	});
+
+	it('leaves a bestiary pickup unmarked: its receipt shows it', () => {
+		const { manager } = harness(5, { defeats: { 'zone-1/enemy-1': 1 } });
+		manager.claimBestiaryGear('zone-1/enemy-1');
+		expect(manager.getOwnedGear().length).toBeGreaterThan(0);
+		expect(manager.getArsenalCues().unseen).toBe(0);
+	});
+
+	it('survives a save, and a 2.10 save loads as seen with its banked EXP', () => {
+		const banked = 5e6;
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventure.load({
+			...emptyAdventureState(),
+			items: { [HAND]: { drops: 3, level: 1, itemExp: banked, unseen: true } }
+		});
+		const again = new Game();
+		expect(again.importSave(game.exportSave()).success).toBe(true);
+		expect(again.adventure.getArsenalCues().unseen).toBe(1);
+
+		const old = JSON.parse(game.exportSave());
+		old.saveVersion = '2.10';
+		delete old.gameState.adventure.items[HAND].unseen;
+		const loaded = new Game();
+		expect(loaded.importSave(JSON.stringify(old)).success).toBe(true);
+		expect(loaded.adventure.getArsenalCues().unseen).toBe(0);
+		expect(loaded.adventure.serialize().items[HAND]).toEqual({
+			drops: 3,
+			level: 1,
+			itemExp: banked
+		});
+	});
+});
+
+describe('training at the cap', () => {
+	it('stops until the item levels up, and then goes on', () => {
+		const cap = masteryCost(gear.mastery.startLevel, gear);
+		const { manager } = harness(40, {
+			items: { [HAND]: { drops: 1, level: 1, itemExp: cap - 1 } },
+			loadout: { 'main-hand': HAND }
+		});
+		const exp = () => manager.serialize().items[HAND].itemExp;
+		const run = () => {
+			manager.start(A1);
+			finish(manager);
+		};
+		run();
+		expect(exp()).toBe(cap);
+		run();
+		expect(exp()).toBe(cap);
+
+		const state = manager.serialize();
+		state.items[HAND].drops = Math.max(2, state.items[HAND].drops);
+		manager.load(state);
+		expect(manager.refineGear(HAND)).toBe(true);
+		run();
+		expect(exp()).toBeGreaterThan(cap);
+	});
 });

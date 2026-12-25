@@ -2,6 +2,7 @@
 	import { specialShare } from '#lib/adventure/gear.ts';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import {
+		bonusLabel,
 		gearRules,
 		itemEffects,
 		jewelryLines,
@@ -35,7 +36,7 @@
 <dl>
 	<dt>main</dt>
 	<dd>{effects.main}</dd>
-	<dt>special</dt>
+	<dt>{bonusLabel(owned)}</dt>
 	<dd>{effects.special}</dd>
 </dl>
 

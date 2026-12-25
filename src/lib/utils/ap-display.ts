@@ -6,11 +6,11 @@ import { loadApUpgrades } from '#lib/config/config-loader.ts';
 const apConfig = loadApUpgrades();
 
 /** Something on the AP page can be bought now: the nav icon turns green (0003) */
-export function hasAffordableAp(
+export function countAffordableAp(
 	grid: readonly ApCellView[],
 	scalers: readonly ApScalerView[]
-): boolean {
-	return grid.some((c) => c.affordable) || scalers.some((s) => s.affordable);
+): number {
+	return [...grid, ...scalers].filter((upgrade) => upgrade.affordable).length;
 }
 
 /** What the details panel tells a player about a cell that is not open */
