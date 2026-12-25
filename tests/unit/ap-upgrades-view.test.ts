@@ -52,9 +52,10 @@ describe('AP upgrades view', () => {
 		expect(shown.innerHTML).toMatch(/reopens at the retreat/);
 	});
 
-	it('shows the balance and the whole 4x4 grid, 15 cells and the empty training slot', () => {
+	it('shows the whole 4x4 grid, 15 cells and the empty training slot', () => {
 		const { container, game } = mount();
-		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe('100');
+		// the balance lives in the bottom bar, not on the page (navbar test covers it)
+		expect(container.querySelector('[data-testid="ap-balance"]')).toBeNull();
 		expect(container.querySelectorAll('.col-head')).toHaveLength(4);
 		expect(container.querySelectorAll('button.cell')).toHaveLength(
 			game.adventure.getApGrid().length
@@ -208,9 +209,6 @@ describe('AP upgrades view', () => {
 		await fireEvent.click(cellButton(container, 'light pack'));
 		expect(game.adventure.getApUpgradeLevel('light-pack')).toBe(1);
 		expect(game.adventure.getAp()).toBe(100 - cost);
-		expect(container.querySelector('[data-testid="ap-balance"]')!.textContent).toBe(
-			String(100 - cost)
-		);
 		expect(cellButton(container, 'light pack').textContent).toContain('1/');
 	});
 

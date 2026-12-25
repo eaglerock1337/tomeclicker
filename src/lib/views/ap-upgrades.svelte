@@ -6,7 +6,6 @@
 	import ApCell from '#lib/components/ApCell.svelte';
 	import ScalerRow from '#lib/components/ScalerRow.svelte';
 	import { Check } from '@lucide/svelte';
-	import { formatValue } from '#lib/utils/format.ts';
 	import { choiceRows } from '#lib/utils/ap-display.ts';
 
 	interface Props {
@@ -22,7 +21,6 @@
 	// Read through `game` every tick (0011 §2): the manager builds fresh views each call
 	const grid = $derived(game.adventure.getApGrid());
 	const scalers = $derived(game.adventure.getApScalers());
-	const ap = $derived(game.adventure.getAp());
 	const side = $derived(game.adventure.getExclusiveSide());
 	// The retreat stays unnamed until its teaser reveals (0021 §1)
 	const reopens = $derived(game.showRetreatStats() ? 'at the retreat' : 'later');
@@ -39,14 +37,10 @@
 		choice.columns.includes(column) && choice.rows.includes(row);
 	const plainRows = (column: string) => rows.filter((r) => !inChoice(column, r));
 	const choiceSlots = (column: string) => rows.filter((r) => inChoice(column, r));
-	// Desktop grid lines. The two choice columns sit either side of one narrow middle track
-	// that carries the divider, so every other column keeps its own line. This assumes the
-	// choice columns are adjacent and the choice rows are the last rows (true of the data).
-	const choiceStart = $derived((columns as string[]).indexOf(choice.columns[0]));
-	const lineOf = (column: string) => {
-		const i = (columns as string[]).indexOf(column);
-		return i + 1 + (i > choiceStart ? 1 : 0);
-	};
+	// Desktop grid lines: one equal track per column, and the choice region spans its two.
+	// This assumes the choice columns are adjacent and the choice rows are the last rows (true
+	// of the data).
+	const lineOf = (column: string) => (columns as string[]).indexOf(column) + 1;
 	const firstChoiceRow = $derived(rows.findIndex((r) => choice.rows.includes(r)));
 	const choiceLabel = $derived(`choose one: ${choice.columns.join(' or ')}`);
 	const badgeText = $derived(side ? `${side} chosen` : 'choose one');
@@ -70,17 +64,10 @@
 		clearTimeout(flashTimer);
 		flashTimer = setTimeout(() => (flashId = null), 450);
 	}
-
-	const fmt = (n: number) => formatValue(n);
 </script>
 
 <ViewLayout title="AP upgrades" width="dashboard" bottomFade>
 	<div class="ap-layout">
-		<div class="balance" aria-live="polite">
-			<span>AP</span>
-			<strong data-testid="ap-balance">{fmt(ap)}</strong>
-		</div>
-
 		<!-- One group per column: two cells across under each heading on a phone, four groups
 		     side by side from 900px, where subgrid keeps each row level across the groups -->
 		{#snippet slot(column: string, row: number)}
@@ -187,19 +174,6 @@
 	.ap-layout {
 		margin: 0 auto;
 		font-family: var(--font-data);
-	}
-
-	.balance {
-		display: flex;
-		justify-content: center;
-		align-items: baseline;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
-		font-size: 1.1rem;
-	}
-
-	.balance strong {
-		font-weight: 700;
 	}
 
 	.grid {
@@ -336,12 +310,11 @@
 	}
 
 	@media (min-width: 900px) {
-		/* Four columns plus one narrow middle track between active and passive; it only holds
-		   the choice divider, so the cards above and below keep their own column lines */
+		/* Four equal columns with one gap between them; only the choice region opens up in its
+		   middle (0021 §5) */
 		.grid {
-			--mid: 1.5rem;
 			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr)) var(--mid) minmax(0, 1fr);
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 0.6rem;
 		}
 
@@ -363,16 +336,19 @@
 			border-radius: 10px 10px 0 0;
 		}
 
-		/* Rows 3-4 of active and passive: one subgrid across both columns and the middle track
-		   (columns and rows both), so its cards share lines with the columns above. Cards are
-		   inset exactly as in a column group (0.4rem). The frame and the two tints are drawn
-		   by the pseudo-element, which grows up into the row gap to meet the columns. */
+		/* Rows 3-4 of active and passive: one region across both columns, on the grid's rows
+		   (subgrid) so they stay level with the other columns. Its own middle lane holds the
+		   divider and takes that room from its two card tracks, so their outer edges stay on the
+		   columns above and only their inner edges move apart. Cards are inset as in a column
+		   group (0.4rem). The frame and the two tints are drawn by the pseudo-element, which
+		   grows up into the row gap to meet the columns. */
 		.choice {
+			--mid: 1.5rem;
 			position: relative;
 			isolation: isolate;
-			grid-column: var(--line) / span 3;
+			grid-column: var(--line) / span 2;
 			grid-row: var(--start) / span var(--span);
-			grid-template-columns: subgrid;
+			grid-template-columns: minmax(0, 1fr) var(--mid) minmax(0, 1fr);
 			grid-template-rows: subgrid;
 			gap: 0.6rem;
 			border: 0;
@@ -387,7 +363,8 @@
 			z-index: -1;
 			border: 2px solid var(--frame);
 			border-radius: 0 0 10px 10px;
-			/* The outer tracks are equal, so the tints meet on the middle lane's centre */
+			/* The card tracks are equal, so the tints meet on the middle lane's centre, which is
+			   also the centre of the gap between the two columns above */
 			background: linear-gradient(to right, var(--bright-a) 50%, var(--bright-b) 50%);
 		}
 

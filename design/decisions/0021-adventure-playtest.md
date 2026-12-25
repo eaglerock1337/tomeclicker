@@ -191,7 +191,9 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
 
 ### 5. AP upgrade grid and permanent scalers (0018)
 
-- Keep the existing AP balance visible. Show the next AP price even while a
+- Keep the AP balance visible, in the bottom bar rather than the page body:
+  the bar reads "AP upgrades · **51 AP**", the balance in bold, on this page
+  only (operator, 2026-12-25). Show the next AP price even while a
   cell or scaler is locked, alongside its unlock condition. A new player
   should see auto-retry costs 600 AP before buying prerequisites. Preserve
   disabled, excluded and maxed states. Read prices from data.
@@ -202,6 +204,11 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
   at the boundary. Mark the chosen and excluded sides with text and icons.
   Buying rows 1–2 never commits a side. Check contrast and choice grouping
   on phones and across themes without relying on colour.
+- On desktop, supplies, training, active and passive are four equal columns
+  with one gap between them, so active and passive sit as close as the other
+  pairs. Only the choice rows open up in the middle for the divider and badge,
+  taking that room from their own cards, whose outer edges stay on the columns
+  above (operator, 2026-12-25). The stacked phone layout is unchanged.
 - Use “per level” throughout AP descriptions, including scaler formulas.
 - Show scaler cards together below the grid, four across when space permits,
   then two or one. Display price, prerequisite and next effect from the start.
