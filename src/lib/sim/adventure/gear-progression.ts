@@ -14,6 +14,7 @@ import { JEWELRY_SLOTS, type JewelrySlot } from '#lib/config/jewelry.ts';
 import type { GearProgressionConfig, SimGear } from '#lib/sim/adventure/gear-config.ts';
 import {
 	runProgression,
+	type JourneyHooks,
 	type ProgressionHooks,
 	type ProgressionMilestone
 } from '#lib/sim/adventure/progression.ts';
@@ -166,15 +167,40 @@ function gearMilestones({ config, gear, scenario }: GearWorld, arsenal: Arsenal)
 	return list;
 }
 
+/** One run of a longer game (retreat.ts): gear from earlier runs and what the knowledge tree adds. */
+export interface GearJourney {
+	arsenal: Arsenal;
+	hooks: JourneyHooks;
+	/** The run's level cap */
+	levelCap: number;
+	maxHours: number;
+	/** Farm copies up to this refine before stat EXP */
+	farmRefineTarget: number;
+	/** How good an area is for the stats still short, to compare areas */
+	statRate(index: number, stats: PhysicalStats): number;
+	/** Every source of stat EXP but gear and AP */
+	statExpMultiplier(): number;
+	/** The player's block with permanent bonuses */
+	empower(player: Combatant): Combatant;
+	afterRun: ProgressionHooks['afterRun'];
+}
+
 export function runGearProgression(
 	world: GearWorld,
 	path: AdventurePath,
 	seed: number,
-	withGear = true
+	withGear = true,
+	journey?: GearJourney
 ): GearProgressionResult {
 	const { scenario, adventure, config, areas, estimate } = world;
 	const { policy } = config;
-	const arsenal = new Arsenal(world.gear, config, adventure, createSeededRng(seed));
+	const farmRefineTarget = journey?.farmRefineTarget ?? policy.farmRefineTarget;
+	const arsenal =
+		journey?.arsenal ?? new Arsenal(world.gear, config, adventure, createSeededRng(seed));
+	const fighter = (now: PhysicalStats) => {
+		const player = arsenal.combatant(now);
+		return journey?.empower(player) ?? player;
+	};
 	const gearOnly = withGear ? gearMilestones(world, arsenal) : [];
 	const gateArea = areas.findIndex((a) => a.zoneId === config.gate.zone && a.areaIndex === 0);
 	if (gateArea < 0) throw new Error(`unknown gate zone ${config.gate.zone}`);
@@ -199,11 +225,11 @@ export function runGearProgression(
 		milestones: gearOnly.map((g) => g.milestone),
 		combatant(now) {
 			dress(now);
-			return arsenal.combatant(now);
+			return fighter(now);
 		},
 		choose({ open, stats: now, isUseful, isUnlocking }) {
 			dress(now);
-			const player = arsenal.combatant(now);
+			const player = fighter(now);
 			const rates = new Map<number, number>();
 			const rate = (i: number) => {
 				let got = rates.get(i);
@@ -218,8 +244,7 @@ export function runGearProgression(
 				const weight = area.spawns.reduce((sum, s) => sum + s.weight, 0);
 				return area.spawns.reduce(
 					(sum, s) =>
-						sum +
-						(s.weight / weight) * arsenal.need(area.zoneId, s.value.id, policy.farmRefineTarget),
+						sum + (s.weight / weight) * arsenal.need(area.zoneId, s.value.id, farmRefineTarget),
 					0
 				);
 			};
@@ -233,6 +258,10 @@ export function runGearProgression(
 			// Push first (unlocks, then stat EXP or copies as the policy says), then the
 			// deepest safe area (boss jewelry), else the best odds, deeper on ties
 			const useful = deepest.filter(isUseful);
+			if (journey) {
+				const rates = new Map(useful.map((i) => [i, journey.statRate(i, now)]));
+				useful.sort((a, b) => rates.get(b)! - rates.get(a)!);
+			}
 			const wanted =
 				policy.farmOrder === 'stats'
 					? [...useful, ...farm]
@@ -243,8 +272,12 @@ export function runGearProgression(
 				open.reduce((best, i) => (rate(i) >= rate(best) ? i : best));
 			return target;
 		},
-		statExpMultiplier: () => config.statExpMultiplier * (1 + arsenal.economy().statExp),
-		afterRun({ areaIndex, enemies, run, seconds, t, milestones }) {
+		statExpMultiplier: () =>
+			(journey?.statExpMultiplier() ?? config.statExpMultiplier) * (1 + arsenal.economy().statExp),
+		journey: journey?.hooks,
+		afterRun(outcome) {
+			const { areaIndex, enemies, run, seconds, t, milestones } = outcome;
+			journey?.afterRun(outcome);
 			const area = areas[areaIndex];
 			const tally = (perArea[area.key] ??= {
 				runs: 0,
@@ -269,7 +302,7 @@ export function runGearProgression(
 			for (const { milestone, reached } of gearOnly) {
 				if (milestone.seconds === null && reached()) milestone.seconds = t;
 			}
-			const player = arsenal.combatant(stats!);
+			const player = fighter(stats!);
 			const gateRate = estimate(gateArea, player);
 			for (const m of milestones as GearMilestone[]) {
 				if (m.seconds === null) {
@@ -292,11 +325,12 @@ export function runGearProgression(
 		{
 			...scenario,
 			seed,
+			characterLevel: journey?.levelCap ?? scenario.characterLevel,
 			progression: {
 				...scenario.progression,
 				winRateThreshold: policy.winRateThreshold,
 				runsPerDecision: policy.runsPerDecision,
-				maxHours: withGear ? config.maxHours : config.baselineMaxHours
+				maxHours: journey?.maxHours ?? (withGear ? config.maxHours : config.baselineMaxHours)
 			}
 		},
 		adventure,

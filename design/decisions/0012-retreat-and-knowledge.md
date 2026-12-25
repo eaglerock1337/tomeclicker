@@ -540,9 +540,10 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   and miss its first-defeat KP. In the sim the boss falls at about 3.3 h, so
   most players will have beaten it anyway.
 - **Run 2 reaches level 6 naturally over time, perhaps helped by KP upgrades.**
-  The level cost curve stays as it is for now. Sizing the first KP nodes is
-  gamey-boi's next task: level 6 costs 1e15 EXP, and without KP run 2's stats
-  take about 22.8 h to reach 30 ([item kit](../drafts/0024-item-kit.md) §5.2).
+  The level cost curve stays as it is for now. In the retreat sim (2026-12-25), level 6
+  does arrive on its own, but without KP run 2 is longer than run 1 and run 3
+  stalls. Proposed first nodes: [first retreat numbers](../drafts/0012-first-retreat-numbers.md),
+  awaiting the operator.
 - **Old saves are paid KP for the bosses they have already beaten.**
 - **Journey gate:** AP ≥ 1,000 and EXP ≥ 1e13 are "reasonable to start". They are
   starting values, not final numbers.

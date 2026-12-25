@@ -16,6 +16,8 @@ import {
 	addItemCopy,
 	buildPlayerCombatant,
 	itemProgress,
+	masteryCost,
+	masteryFromExp,
 	masteryGain,
 	type EquippedGear,
 	type ItemRecord
@@ -94,6 +96,13 @@ export class Arsenal {
 	private readonly pools = new Map<string, GearItem[]>();
 	/** Boss key to the piece its first kill gives */
 	private readonly pickups = new Map<string, JewelryItem>();
+	/** Item keys and jewelry ids owned but not found again since the retreat (0024 §2) */
+	private readonly locked = new Set<string>();
+	/** Item key to its best-ever mastery EXP */
+	private readonly best = new Map<string, number>();
+	/** Enemies whose first kill of the run has already brought an item back */
+	private readonly returned = new Set<string>();
+	private firstKillsReturn = false;
 	private readonly byKey: Map<string, GearItem>;
 	private loadout: Loadout;
 	/** Moves whenever anything a combat block or the loadout depends on does */
@@ -104,7 +113,9 @@ export class Arsenal {
 		readonly rules: GearProgressionConfig,
 		private readonly adventure: AdventureConfig,
 		/** Picks which of an enemy's items its pickup is */
-		private readonly rng: Rng
+		private readonly rng: Rng,
+		/** Mastery EXP multiplier while below the best-ever mastery (0024 §2) */
+		private readonly catchUp = 1
 	) {
 		this.byKey = new Map(gear.config.items.map((item) => [itemKey(item), item]));
 		for (const item of gear.config.items) {
@@ -116,13 +127,43 @@ export class Arsenal {
 			const boss = item.source === 'roaming-boss' ? ROAMING_BOSS_ID : 'boss';
 			this.pickups.set(`${item.zone}/${boss}`, item);
 		}
+		this.loadout = this.emptyLoadout();
+	}
+
+	private emptyLoadout(): Loadout {
 		const empty = (slot: JewelrySlot) =>
-			Array.from<JewelryItem | undefined>({ length: rules.jewelry.slots[slot] });
-		this.loadout = {
+			Array.from<JewelryItem | undefined>({ length: this.rules.jewelry.slots[slot] });
+		return {
 			hands: {},
 			armor: {},
 			jewelry: { amulet: empty('amulet'), ring: empty('ring'), charm: empty('charm') }
 		};
+	}
+
+	/**
+	 * A retreat (0024 §2): refine is kept, half the mastery levels are, and every
+	 * piece is locked until it drops again. Pickups stay claimed.
+	 * @param firstKillsReturn - each enemy's first kill of the run unlocks one of its items
+	 */
+	retreat(masteryKept: number, firstKillsReturn = false): void {
+		for (const [key, record] of this.items) {
+			const rules = this.rulesFor(this.item(key));
+			this.best.set(key, Math.max(this.best.get(key) ?? 0, record.itemExp));
+			const { level } = masteryFromExp(record.itemExp, rules);
+			const kept = Math.max(1, Math.floor(level * masteryKept));
+			let itemExp = 0;
+			for (let at = rules.mastery.startLevel; at < kept; at = at < 1 ? 1 : at + 1) {
+				itemExp += masteryCost(at, rules);
+			}
+			// The floor of 1 never lifts a piece above what it had earned
+			record.itemExp = Math.min(record.itemExp, itemExp);
+			this.locked.add(key);
+		}
+		for (const id of this.jewelry.keys()) this.locked.add(id);
+		this.returned.clear();
+		this.firstKillsReturn = firstKillsReturn;
+		this.loadout = this.emptyLoadout();
+		this.version++;
 	}
 
 	private rulesFor(item: GearItem) {
@@ -131,7 +172,8 @@ export class Arsenal {
 
 	/** An owned item as it counts now, or undefined. */
 	owned(item: GearItem) {
-		const record = this.items.get(itemKey(item));
+		const key = itemKey(item);
+		const record = this.locked.has(key) ? undefined : this.items.get(key);
 		return record && itemProgress(record, this.rulesFor(item));
 	}
 
@@ -146,6 +188,7 @@ export class Arsenal {
 	addCopy(item: GearItem): void {
 		const key = itemKey(item);
 		const rules = this.rulesFor(item);
+		this.locked.delete(key);
 		const record = addItemCopy(this.items.get(key), rules);
 		const { level, held } = itemProgress(record, rules);
 		this.items.set(key, { ...record, level: level + held });
@@ -153,6 +196,7 @@ export class Arsenal {
 	}
 
 	private addJewelry(item: JewelryItem): void {
+		this.locked.delete(item.id);
 		this.jewelry.set(item.id, (this.jewelry.get(item.id) ?? 0) + 1);
 		this.version++;
 	}
@@ -193,6 +237,11 @@ export class Arsenal {
 				this.addJewelry(piece);
 			}
 			const pool = this.pools.get(key);
+			if (this.firstKillsReturn && pool && !this.returned.has(key)) {
+				this.returned.add(key);
+				const back = pool.find((item) => this.locked.has(itemKey(item)));
+				if (back) this.addCopy(back);
+			}
 			if (!pool || this.claimed.has(key)) continue;
 			this.claimed.add(key);
 			this.addCopy(pool[Math.floor(this.rng.next('drops') * pool.length)]);
@@ -207,7 +256,9 @@ export class Arsenal {
 			const rules = this.rulesFor(item);
 			const record = this.items.get(key)!;
 			const before = itemProgress(record, rules);
-			record.itemExp += masteryGain(base, before.level, rules) * multiplier;
+			// Faster until it is back at its best-ever mastery (0024 §2)
+			const catchUp = record.itemExp < (this.best.get(key) ?? 0) ? this.catchUp : 1;
+			record.itemExp += masteryGain(base, before.level, rules) * multiplier * catchUp;
 			if (itemProgress(record, rules).mastery !== before.mastery) this.version++;
 		}
 	}
@@ -258,8 +309,10 @@ export class Arsenal {
 	 * weaker item to train it.
 	 */
 	equip(stats: PhysicalStats, enemy: Combatant): void {
-		const owned = this.gear.config.items.filter((item) => this.items.has(itemKey(item)));
-		const jewelry = this.rules.jewelry.items.filter((item) => this.jewelry.has(item.id));
+		const owned = this.gear.config.items.filter((item) => this.owned(item));
+		const jewelry = this.rules.jewelry.items.filter(
+			({ id }) => this.jewelry.has(id) && !this.locked.has(id)
+		);
 		const score = (l: Loadout) => {
 			const { economy } = this.jewelryTotals(l);
 			const filled = this.worn(l).length + this.wornJewelry(l).length;

@@ -9,9 +9,11 @@ export default defineConfig({
 	plugins: [sveltekit(), yaml()],
 	test: {
 		include: ['tests/sim/**/*.sim.ts'],
-		// The long one runs only when asked for by name. It also keeps `sim -- gear`,
+		// The long ones run only when asked for by name. It also keeps `sim -- gear`,
 		// which filters by substring, to the gear sizing sim alone.
-		exclude: process.argv.includes('gear-progression') ? [] : ['tests/sim/gear-progression.sim.ts'],
+		exclude: ['gear-progression', 'retreat']
+			.filter((name) => !process.argv.includes(name))
+			.map((name) => `tests/sim/${name}.sim.ts`),
 		environment: 'happy-dom',
 		globals: true,
 		testTimeout: 600_000,

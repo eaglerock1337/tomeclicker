@@ -33,13 +33,14 @@ const MAX_BUYS_PER_DECISION = 500;
 /**
  * Expected EXP/s for a persona clicking `clicksPerSec`, from the real game's
  * own getters (an estimate for ranking purchases, not a copy of the payout).
+ * @param researchMultiplier - a Research bonus the game doesn't hold (the retreat sim's AP cells)
  */
-export function estimateIncome(game: Game, clicksPerSec: number): number {
+export function estimateIncome(game: Game, clicksPerSec: number, researchMultiplier = 1): number {
 	const clickIncome = clicksPerSec * game.getClickValue() * (1 + game.critChance * game.critDamage);
 	if (!game.showTraining()) return clickIncome;
 
 	const cycleSeconds = game.getStudyingDuration('study-research') / 1000;
-	const reward = game.getRuminateReward();
+	const reward = game.getRuminateReward() * researchMultiplier;
 	const crit = 1 + game.getRuminateCritChance() * game.getRuminateCritDamage();
 	let perCycle = reward * crit;
 	const focus = game.getIdleFocusUpgrade();
