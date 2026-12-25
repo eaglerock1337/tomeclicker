@@ -17,8 +17,8 @@ shows AP when the full formatted amount fits.
   next cell down. Active and passive rows 1–2 mix freely. A purchase in
   rows 3–4 locks the opposite side's exclusive rows for the journey.
 - Auto-retry costs 600 AP in supplies row 3. Its intended window is 25–50
-  wins. Shortcuts follows it. Auto-resume after refilling the EXP bank and
-  autobuyers are future prestige options.
+  wins. Shortcuts follows it. Autobuyers are a future prestige option.
+  Auto-resume after refilling the EXP bank moves to training row 4 (below).
 - [0021 §6](0021-adventure-playtest.md) gives the four uncapped scalers
   individual gates. Discipline’s echo multiplies adventure stat EXP by
   `DisciplineFactor^share`, where the share approaches 25%.
@@ -26,7 +26,7 @@ shows AP when the full formatted amount fits.
   Earlier victories survive migration. No purchases are granted. Retreat
   will reset purchases, unspent AP, journey AP and area wins. Later KP
   unlocks may let the player keep selected AP purchases.
-- Keep training row 4 empty while Field Guide is on hold. Keep the Library
+- Training row 4 is auto-farm (below), not Field Guide. Keep the Library
   action names because they hint at the associated stat. The first retreat
   still requires all four physical stats at 25 ([0012](0012-retreat-and-knowledge.md)).
 
@@ -66,6 +66,24 @@ steps of 20 (1,200 total). Existing owners keep level one without a refund.
 
 Quick march and Long haul leave defeat recovery untouched. Its own scaler
 cuts the extra time ([0021](0021-adventure-playtest.md)).
+
+### Training row 4: auto-farm (operator, 2026-12-25)
+
+Two levels, not built yet. The [draft](../drafts/auto-farm-and-slot-mastery.md)
+§1 has the detailed rules and the sim.
+
+- **Level 1: research is the default idle action.** The slot goes back to
+  research whenever it would sit empty: after a defeat, a finished run or a
+  stop. What happens for free today stays free.
+- **Level 2: a preferred action.** The player sets what to go back to when it
+  is available. The first choice is an area to farm: research tops up the EXP,
+  then the run starts. Leave room for other actions later.
+- **It costs AP, and resets each retreat** at first. Level 1 is "sort of
+  expensive" and level 2 "really expensive". Later, retreat progress (a KP node
+  or a milestone, 0012 §23) makes it permanent, so a player who has reset many
+  times no longer thinks about it.
+- Prices to try: **600 and 3,000 AP** (lead's proposal, not simulated). The
+  draft simulated 300 and 900, before this ruling.
 
 ## Alternatives considered
 

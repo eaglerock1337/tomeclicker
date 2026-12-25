@@ -209,7 +209,13 @@ gamey-boi. Settled so far:
   multipliers and upgrades.
 - **Zone 2 gate**: a full set at about +20 refine and mastery 20
   (gamey-boi's proposal; numbers stay provisional).
-- **The slot bonus stays** (0006 §3).
+- **The slot bonus stays** (0006 §3), and is now one bonus with the operator's
+  "slot mastery" idea (2026-12-25): it grows with the total item levels of
+  everything owned for that slot, and raises the worn item's main stats. The
+  [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the curve and the sim.
+  It needs a name other than "mastery": one that says expertise from working
+  with many different items of that type. Not built yet. **Zone 2 stays as it
+  is for now** and is scaled up once zone 1 is settled.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
