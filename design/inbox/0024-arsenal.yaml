@@ -5,12 +5,13 @@
 # --- 1. Items: 15 per zone -------------------------------------------------
 # 5 armor, 5 hand items (typically fast weapon, slow weapon, switch weapon for
 # either hand, offhand weapon, shield; the mix can shift by zone), and
-# 5 jewelry (1 amulet, 2 rings, 2 charms). Charms are new.
+# 5 jewelry (1 amulet, 2 rings, 2 charms).
 #   drops_from: which enemy or boss drops it (regular enemies carry one hand
 #   and one armor item today; bosses carry jewelry). Leave blank to let
 #   gamey-boi propose.
 #   kind (hand items): fast / slow / switch / offhand / shield
 #   special: optional idea for its special ability, in words.
+#   flavor: optional line of flavor text, in your words.
 #   short: optional name for the arsenal tile, about 11 characters at most.
 
 zone_1: # New York
@@ -30,8 +31,18 @@ zone_1: # New York
     amulet: { name: subway amulet, drops_from: Giant Penn Station Sewer Rat, special: }
     ring_1: { name: subway ring, drops_from: The Pigeon King, special: }
     ring_2: { name: subway rare ring, drops_from: , special: } # ordinary slot; may drop less often
-    charm_1: { name: , drops_from: , special: }
-    charm_2: { name: , drops_from: , special: }
+    # charms are always active, with no slots (0024 §6)
+    charm_1:
+      name: regular coffee
+      short: coffee
+      drops_from: any enemy
+      special: gear drop chance, mastery EXP, all stats
+      flavor: "The kind that comes from every street cart in New York: stereotypical blue paper cup and a very subjective amount of coffee, milk, and sugar."
+    charm_2:
+      name: New York slice
+      drops_from: any enemy
+      special: all stats, heavily strength (attack); pizza set
+      flavor: "arguably the best pizza there is. fight me."
 
 zone_2: # NJ Transit
   armor:
@@ -51,7 +62,29 @@ zone_2: # NJ Transit
     ring_1: { name: transit ring, drops_from: Crossfit Power Mom, special: }
     ring_2: { name: transit rare ring, drops_from: , special: }
     charm_1: { name: , drops_from: , special: }
-    charm_2: { name: , drops_from: , special: }
+    charm_2:
+      name: New Jersey slice
+      drops_from: any enemy
+      special: all stats, heavily agility (speed); pizza set
+      flavor: "arguably better than New York pizza. fight me."
+
+zone_3: # Montclair State University
+  jewelry:
+    charm_1: { name: , drops_from: , special: }
+    charm_2:
+      name: dining hall slice
+      drops_from: any enemy
+      special: all stats, heavily willpower (defense); pizza set
+      flavor: "no argument here. this pizza sucks."
+
+zone_4: # interstate rest stop
+  jewelry:
+    charm_1: { name: , drops_from: , special: }
+    charm_2:
+      name: rest stop slice
+      drops_from: any enemy
+      special: all stats, heavily endurance (HP); pizza set
+      flavor: "you have to be way away from the tri-state area before this pizza looks edible."
 
 # Later zones: copy a zone block when you are ready. Not needed to start.
 
