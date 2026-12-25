@@ -20,6 +20,7 @@
 		formatCombatStat,
 		gearRules,
 		jewelryRules,
+		ITEM_BONUS_NAME,
 		SLOT_BONUS_NAME,
 		slotLabel,
 		totalText
@@ -99,7 +100,7 @@
 	});
 
 	// Only slots with something found, so later slots stay a surprise (0024 §3)
-	const EXPERTISE_SLOTS: LoadoutSlot[] = [
+	const BONUS_SLOTS: LoadoutSlot[] = [
 		'main-hand',
 		'off-hand',
 		...ARMOR_SLOTS,
@@ -107,14 +108,14 @@
 		'ring',
 		'charm'
 	];
-	const expertise = $derived(
-		EXPERTISE_SLOTS.map((slot) => ({
+	const slotBonuses = $derived(
+		BONUS_SLOTS.map((slot) => ({
 			slot,
 			...game.adventure.getSlotBonus(slot),
 			next: game.adventure.getSlotBonus(slot, 1).bonus
 		})).filter((row) => row.total > 0)
 	);
-	let expertiseOpen = $state(false);
+	let slotBonusOpen = $state(false);
 
 	let opener: Element | null = null;
 	function select(key: string) {
@@ -136,7 +137,7 @@
 
 <ViewLayout title="arsenal" width="dashboard" bottomFade>
 	<div class="arsenal" class:sheet-open={docked}>
-		<div class="top" class:expertise-open={expertiseOpen}>
+		<div class="top" class:slot-bonus-open={slotBonusOpen}>
 			<section class="card" aria-labelledby="loadout-heading">
 				<div class="card-head">
 					<h2 id="loadout-heading">loadout</h2>
@@ -197,13 +198,13 @@
 						</div>
 					</dl>
 				</section>
-				{#if expertise.length}
-					<section class="card expertise" aria-label={SLOT_BONUS_NAME}>
+				{#if slotBonuses.length}
+					<section class="card slot-bonus" aria-label={SLOT_BONUS_NAME}>
 						<Disclosure
 							title={SLOT_BONUS_NAME}
-							id="expertise-body"
+							id="slot-bonus-body"
 							level={2}
-							bind:open={expertiseOpen}
+							bind:open={slotBonusOpen}
 						>
 							<p>every item found for a slot raises the main stats of the one you wear.</p>
 							<table>
@@ -216,7 +217,7 @@
 									</tr>
 								</thead>
 								<tbody>
-									{#each expertise as row (row.slot)}
+									{#each slotBonuses as row (row.slot)}
 										<tr>
 											<th scope="row">{slotLabel(row.slot)}</th>
 											<td>{totalText(row.total)}</td>
@@ -248,7 +249,7 @@
 					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
 					{/if}
-					<span><i class="bar"><i></i></i>mastery EXP</span>
+					<span><i class="bar"><i></i></i>{ITEM_BONUS_NAME} EXP</span>
 				</div>
 			</div>
 			<div class="groups column-heads" aria-hidden="true">
@@ -308,7 +309,7 @@
 		min-width: 0;
 	}
 	/* The details scroll inside whatever height is left, so keep them a usable one now that
-	   the expertise card shares the column */
+	   the slot bonus card shares the column */
 	.panel-place {
 		flex: 1;
 		min-height: 27rem;
@@ -362,19 +363,19 @@
 		font-size: 0.65rem;
 	}
 	/* The head is the card's whole height when closed: the button supplies the padding */
-	.card.expertise {
+	.card.slot-bonus {
 		padding-block: 0.25rem;
 	}
-	.expertise :global(.disclosure-head) {
+	.slot-bonus :global(.disclosure-head) {
 		font:
 			700 1.05rem Lato,
 			sans-serif;
 	}
 	/* Ten short rows: no scrolling inside the card */
-	.expertise :global(.disclosure-body) {
+	.slot-bonus :global(.disclosure-body) {
 		max-height: none;
 	}
-	.expertise p {
+	.slot-bonus p {
 		margin: 0 0 0.5rem;
 		font-size: 0.7rem;
 		opacity: 0.8;
@@ -509,7 +510,7 @@
 	}
 	/* Opened, the card makes its column longer: the doll's card doesn't stretch to match */
 	@media (min-width: 1024px) {
-		.expertise-open > .card {
+		.slot-bonus-open > .card {
 			align-self: start;
 		}
 	}
