@@ -142,7 +142,7 @@ zones:
     # RETIRED, REPLAY ONLY. Do not tune. Level 1 strengths (λ) from before
     # enemy levels: a run saved under combat rules 1 or earlier replays with
     # these, without levels, so it fights what it was paid for (0006 §8c).
-    # Delete once those rules go (SAVE-MIGRATIONS.md ledger #8).
+    # Delete once those rules go (SAVE-MIGRATIONS.md ledger #9).
     retiredStrengths: { enemy-4: 10.35, enemy-5: 13.8, boss: 14.95, roaming-boss: 13.8 }
     areas:
       - id: area-1
