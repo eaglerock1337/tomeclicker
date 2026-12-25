@@ -68,20 +68,20 @@ as is. The in-game text is written fresh, and the operator owns it.
 
 ### 3. Adventure zone ladder
 
-| #   | Zone                 | Register                 | Notes                                                               |
-| --- | -------------------- | ------------------------ | ------------------------------------------------------------------- |
-| 1   | The Subway           | Satire                   | Pair 1. Boss: giant Penn Station sewer rat                          |
-| 2   | NJ Transit           | Satire                   | Pair 1                                                              |
-| 3   | Interstate rest stop | Satire, first glimpses   | Pair 2. Glimpses begin in zone 3 or 4                               |
-| 4   | State park           | Satire, glimpses         | Pair 2                                                              |
-| 5   | The Mountains        | Turning point            | Special zone; first clear: map piece 1. Boss pencilled in: the Yeti |
-| 6–7 | _open_               | Serious, magical, snarky | Pair 3                                                              |
-| 8–9 | _open_               | Serious, magical, snarky | Pair 4                                                              |
-| 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2. Boss: the Hydra             |
+| #   | Zone                       | Register                 | Notes                                                               |
+| --- | -------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| 1   | The Subway                 | Satire                   | Pair 1. Boss: giant Penn Station sewer rat                          |
+| 2   | NJ Transit                 | Satire                   | Pair 1                                                              |
+| 3   | Montclair State University | Satire, first glimpses   | Pair 2. Glimpses begin in zone 3 or 4                               |
+| 4   | Interstate rest stop       | Satire, glimpses         | Pair 2                                                              |
+| 5   | The Mountains              | Turning point            | Special zone; first clear: map piece 1. Boss pencilled in: the Yeti |
+| 6–7 | _open_                     | Serious, magical, snarky | Pair 3                                                              |
+| 8–9 | _open_                     | Serious, magical, snarky | Pair 4                                                              |
+| 10  | _open_                     | Mythic edge              | Special zone; first clear: map piece 2. Boss: the Hydra             |
 
-**Zone 3 may change** (operator, 2026-12-25): he now thinks zone 3 will be
-Montclair State University. Open: whether the interstate rest stop moves to zone
-4, and what happens to the state park. The table above keeps the earlier plan.
+**Zones 3 and 4** (operator, 2026-12-25): zone 3 is now Montclair State University
+and the interstate rest stop moves to zone 4, a road trip toward the Mountains.
+The state park has no zone for now.
 
 **Zone layout: pairs and special zones** (operator, 2026-12-13):
 

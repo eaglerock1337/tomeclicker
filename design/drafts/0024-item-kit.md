@@ -189,12 +189,53 @@ All (P). Lost on a defeat, like other loot.
 ### 4.2 Slots
 
 - **Start**: 1 amulet and 1 ring (settled).
+- _Charm slots are superseded (operator, 2026-12-25): charms are always active
+  ([0024](../decisions/0024-arsenal-and-item-mastery.md) §6)._
 - **Charm slot 1** opens when the first charm drops, about 0.7 h in (S). Nothing
   is announced before the player owns one.
 - **Charm slot 2** opens at the first retreat.
 - **Ring slot 2** opens at the first zone 2 boss kill.
 - One charm slot makes the first charm a real choice: more drops or faster
   mastery. Later slots wait for the sim. Each one multiplies jewelry's total.
+
+### 4.2a Always-active charms (2026-12-25)
+
+For [0024](../decisions/0024-arsenal-and-item-mastery.md) §6. Not built.
+
+**Keeping charms through a retreat is fine.** A player has about 8 levels of each
+zone 1 charm at the first retreat (D), 9–10 in the sim (S). Keeping them speeds up
+the next run by 0.2–0.3 h, close to seed noise. Median hours in a fresh run with
+both of today's charms active (S, 12 seeds; KP, kept refine and kept mastery not
+modelled):
+
+| Kept charm level | Zone 1 boss | Zone 2 gate | All stats 25 |
+| ---------------: | ----------: | ----------: | -----------: |
+|                0 |        3.24 |        5.77 |         7.02 |
+|                8 |        3.06 |        5.47 |         6.97 |
+|              100 |        2.76 |        4.15 |         7.20 |
+|            1,000 |        2.08 |        2.17 |         5.97 |
+
+Level 1,000 takes about 200,000 kills, or 500 h (D).
+
+**Pizza slices (P)**: at level 1,000, +5% all stats and +20% to the stat of each
+slice found. The main stat is +2% of the slice's own stat, growing to +20%. Totals
+with every slice at the same level (D):
+
+| Slices found                     | Level 8 | Level 100 | Level 1,000 |
+| -------------------------------- | ------: | --------: | ----------: |
+| 1, its favored stat              |    4.4% |     11.7% |         45% |
+| 2, each of 2 stats               |    6.6% |     19.6% |         70% |
+| 3, each of 3 stats               |    8.8% |     27.5% |         95% |
+| 4, all 4 stats                   |   11.1% |     35.4% |        120% |
+| Zone 1 amulet, all 4, to compare |    4.4% |     11.7% |         45% |
+
+- **Each slice pays at its own level.** A new level 1 slice adds little itself, but
+  widens the older ones.
+- **Charm stats don't grow ×1.5 a zone (P)**, because always-active charms add up.
+  The other charm in each zone gives +5% all stats, not +10%.
+- **Open**: the New York slice displaces charm 1's drop chance. Three economy
+  abilities cover four zones, so one repeats. The mastery EXP charms of zones 1 and 2
+  already reach the +500% cap.
 
 ### 4.3 How jewelry overtakes gear
 
