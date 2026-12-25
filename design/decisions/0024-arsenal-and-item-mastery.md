@@ -217,43 +217,42 @@ slots are the [item kit](../drafts/0024-item-kit.md) §4's (operator, 2026-12-24
 serious: more traditional, magical armor. This matches the zones' own turn at
 zone 5 ([0005](0005-adventure-mode.md) §3).
 
-**The pizza set.** Four charms in four zones: one slice of pizza in each of zones
-1 to 4 (names are working names). Zone 5 gets something different.
+**The pizza set.** Four charms in four zones, one slice of pizza each. Zone 5 gets
+something different.
 
-| Slice | Working name     | Zone                                                  |
-| ----- | ---------------- | ----------------------------------------------------- |
-| 1     | New York slice   | Zone 1, New York                                      |
-| 2     | New Jersey slice | Zone 2, NJ Transit                                    |
-| 3     | cafeteria slice  | Zone 3, now leaning to Montclair State University     |
-| 4     | _open_           | Zone 4: rest stop pizza or remote mountain town slice |
+| Zone                    | Slice (working name) | Heavily boosts     | Why                                |
+| ----------------------- | -------------------- | ------------------ | ---------------------------------- |
+| 1, New York             | New York slice       | strength, attack   |                                    |
+| 2, NJ Transit           | New Jersey slice     | agility, speed     |                                    |
+| 3, Montclair State      | cafeteria slice      | willpower, defense | It takes willpower to eat it       |
+| 4, interstate rest stop | rest stop pizza      | endurance, HP      | Really crappy pizza on a road trip |
 
-- Each slice adds to **all stats but heavily favors one**. The four slices cover
-  the four main stats, one each.
-- **The set grows with the number of slices**: with 2, each of the two heavily
-  boosts 2 stats instead of 1. With all 4, they all become powerful. The operator
-  floated this as a "maybe", so the exact steps are open.
-- The aim is to give the charm slots a use, and keep old slices worth wearing.
+- The operator picked the trained stats. Each one gives exactly one combat stat,
+  which is what items boost, so the third column names both.
+- Each slice adds to **all stats but heavily favors one**.
+- **The set grows with the slices found**: every slice heavily boosts the stats of
+  all the slices you have, so 1, 2, 3, then all 4 stats each. That is 1, 4, 9, then
+  16 heavy boosts in total.
+  gamey-boi's proposed sizes are in the item kit §4.2a.
+- **Zone 1's "subway charm 1" becomes the New York slice.** It boosts HP and drop
+  chance today, so its main stat has to change to attack.
 
-**Charms may stop being equipped** (operator, 2026-12-25, leaning, not decided).
-A charm would be something you always have with you: once found, it always
-counts. His idea for showing them is an expandable section listing the charms you
-have, and they would still appear in their zone's row in the arsenal. The UI is
-being handled in a separate thread.
+**Charms are always active** (operator, 2026-12-25). A charm is something you
+always carry: once found, it always counts, with nothing to equip and no charm
+slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-item-kit.md)
+§4.2 and in 0006 §19.
 
-Staffy-boi recommends the change:
+- **Charms stay through a retreat**, unlike jewelry, which you equip and must find
+  again each run (§5). The low drop chance balances this. gamey-boi
+  checked it: a first retreat keeps about 8 levels, worth 0.2–0.3 h (item kit §4.2a).
+- **Levels stay as they are**: the drop count, with a very high cap and no mastery.
+- His idea for showing them is an expandable section listing your charms, and they
+  also appear in their zone's row in the arsenal. The UI is in a separate thread.
+- Charm slots are live since v0.44.0. The build needs a plan for saves with a
+  charm equipped (AGENTS.md hard rule 2).
 
-- It takes 0006 §19's "carried, not worn" one step further: that rule still had
-  the player pick charms on the loadout page.
-- The pizza set would count found slices, so it needs no extra charm slots. Each
-  new slice improves the ones before it.
-- The cost is the choice between charms (item kit §4.2), and every charm adds up
-  over 10 zones. gamey-boi would need to size them as permanent bonuses: the kit's
-  mastery EXP charms reach the +500% cap with zones 1 and 2 alone.
-- Charm slots are live since v0.44.0, so this changes shipped behavior. Loading a
-  save with a charm equipped needs a plan (AGENTS.md hard rule 2).
-
-Not built. Zone 1's live charms keep their placeholder names and abilities. What
-is still undecided is in Open questions.
+Not built. Zone 1's live charms keep their placeholder names and abilities, and
+are still equipped.
 
 ## Alternatives considered
 
@@ -361,16 +360,9 @@ draft's §4 are still derived, not simulated (slice 4).
   York slice (§6); the other is open (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
-- **Pizza charms (§6)**, for the operator:
-  - the fourth slice, which depends on what zone 4 is now (0005 §3);
-  - which four stats: the combat stats that items boost today (HP, attack,
-    defense, speed) or the trained ones (strength, agility, willpower,
-    endurance), and which slice favors which;
-  - what 3 slices do, and what "powerful" means at 4;
-  - whether charms are always active or equipped (§6). If equipped, a full set
-    needs 4 charm slots, and the [item kit](../drafts/0024-item-kit.md) §4.2
-    plans 2;
-  - if always active, whether a retreat still locks a charm until it drops again
-    (§5), which would mean rebuilding the pizza set each run;
-  - what happens to the kit's charm abilities (drop chance, mastery EXP, stat
-    EXP): each zone has 2 charms, so they could all move to the other one.
+- What happens to the kit's charm abilities (drop chance, mastery EXP, stat EXP)
+  now that charms are always active: they could all move to each zone's other charm.
+- **A name for jewelry's growth** (operator, 2026-12-25). "Item mastery" suits
+  gear, because you get better at using it. Jewelry grows with each drop, and
+  should feel like the piece favors you more. Proposed: attunement (staffy-boi's
+  pick), affinity, favor, bond, resonance, attachment.

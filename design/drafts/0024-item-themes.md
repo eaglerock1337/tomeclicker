@@ -49,8 +49,9 @@ short name on the arsenal page, 11 characters at most.
 
 ## Zones 3 and 4: theme directions
 
-Written before zone 3 leaned to Montclair State University (0005 §3), so the zone
-3 and 4 ideas here and in the cross-zone sets need another pass.
+Written before the zones changed (0005 §3): zone 3 is now Montclair State
+University and zone 4 the interstate rest stop. The rest stop ideas now belong to
+zone 4, zone 3 needs new ones, and the cross-zone sets need another pass.
 
 Zone 3, interstate rest stop:
 

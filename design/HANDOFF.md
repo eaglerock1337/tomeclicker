@@ -235,12 +235,12 @@ block nothing.
 - Done (2026-12-24): simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.
 
-- Design in progress (operator, 2026-12-25, branch `claude/epic-bohr-graa9c`): goofy
-  early item themes and the pizza charm set, one slice in each of zones 1 to 4
-  ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 3 may become
-  Montclair State University (0005 §3). He leans toward charms being always
-  active rather than equipped. Next: his open answers, then story-boi
-  drafts names for the other items. Nothing is built.
+- Design settled, not built (operator, 2026-12-25, branch `claude/epic-bohr-graa9c`):
+  the pizza charm set for zones 1 to 4, and charms that are always active and
+  survive a retreat ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 3
+  is Montclair State University, zone 4 the interstate rest stop (0005 §3). Next:
+  a name for jewelry's growth, his OK on the charm sizes (item kit §4.2a), then his picks from the
+  [item name draft](drafts/0024-item-themes.md). Charm UI is a separate thread.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft

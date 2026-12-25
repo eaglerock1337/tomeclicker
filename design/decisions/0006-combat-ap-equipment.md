@@ -540,6 +540,8 @@ NGU Idle's item system is the main inspiration for the feel
   come from AP, KP, milestones and achievements, to reward long play
   (replacing §6's achievements-only rule and its 1 ring to start).
   Longer-term; not v1.
+- _Superseded by [0024](0024-arsenal-and-item-mastery.md) §6 (operator, 2026-12-25):
+  charms have no slots and are always active._
 - **Charms are carried, not worn**, but picked on the same loadout page as
   weapons, armor and jewelry.
 - **Charms level like jewelry** (§7): level = drop count, up to about 1,000,
