@@ -135,8 +135,9 @@ them as skills, read the file when the operator names one and follow it.
 ## Where we are
 
 **Now (2026-12-25, after v0.48.0).** The retreat groundwork and UI fixes through #144 are
-merged. The open stack, bottom to top: #145 `claude/slot-bonus` (expertise, 0024 §4), #146
-`claude/auto-farm` (training row 4, 0018), `claude/enemy-levels`. None changes the save
+merged. The open stack, bottom to top: #145 `claude/slot-bonus` (the slot bonus, 0024 §4), #146
+`claude/auto-farm` (training row 4, 0018), #147 `claude/enemy-levels`, then
+`claude/swap-mastery-names` (on screen, item mastery reads "expertise" and the slot bonus "mastery"). None changes the save
 format. Next, in order:
 
 1. **Built, awaiting review** on `claude/enemy-levels`: enemy levels in New York

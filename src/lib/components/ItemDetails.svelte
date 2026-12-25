@@ -25,7 +25,7 @@
 	} from '#lib/utils/gear-display.ts';
 	import { formatValue } from '#lib/utils/format.ts';
 
-	/** The slot whose expertise the main stats take: the one worn, or would go in */
+	/** The slot whose bonus the main stats take: the one worn, or would go in */
 	interface SlotView {
 		bonus: number;
 		/** The hand assumed for an either-hand weapon that isn't worn, else empty */
@@ -74,7 +74,7 @@
 		next?: string;
 		max?: string;
 	};
-	// Values as text. A main stat's `value` is the item's own and `power` what expertise adds;
+	// Values as text. A main stat's `value` is the item's own and `power` what the slot bonus adds;
 	// `next` and `max` are what the held copies would raise the item's own value to
 	const lines = $derived.by((): { main: Line[]; special: Line[] } => {
 		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level, slotView.bonus);
