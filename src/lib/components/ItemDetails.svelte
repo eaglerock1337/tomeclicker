@@ -161,11 +161,9 @@
 				<span>
 					<strong>{line.label} {line.value}</strong>
 					{#if line.power}
-						{@const from = slotView.hand ? `${SLOT_BONUS_NAME}, ${slotView.hand}` : SLOT_BONUS_NAME}
-						<em class="power" title={from}>
-							<span class="visually-hidden">{from}</span>
-							{line.power}
-						</em>
+						<!-- Names the hand it assumes for an either-hand weapon that isn't worn -->
+						{@const from = slotView.hand ? `${slotView.hand} ${SLOT_BONUS_NAME}` : SLOT_BONUS_NAME}
+						<span class="power">{`(${line.power} ${from})`}</span>
 					{/if}
 				</span>
 				<!-- The item's own value, to compare with the one before the arrow -->
@@ -314,18 +312,9 @@
 		font-weight: 700;
 	}
 	.power {
+		display: inline-block;
 		margin-left: 0.35rem;
 		font-size: 0.8em;
-		white-space: nowrap;
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 	.special {
 		margin: 0.3rem 0 0.6rem;
