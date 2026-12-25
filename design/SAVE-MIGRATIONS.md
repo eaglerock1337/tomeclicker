@@ -12,6 +12,11 @@ still applies: any change to persisted state ships with a migration and a test.
   save version. The aim is as few save versions as possible.
 - **Pre-1.0, a save migration can ship in a minor release.** It doesn't need
   to wait for a major version.
+- **Before game version 1.0, a minor save change is approved in advance** (operator,
+  2026-12-25). That means an additive bump within the same major: old saves load with
+  defaults, and older builds keep the new fields. It still needs its changelog line, field
+  reference and a test that loads an old save. Anything that converts, renames or drops
+  data still needs his approval, as does a new major.
 - **The first migration built the machinery.** 2.0 shipped it together with
   the versioned envelope, so it is tested on real player saves before 1.0.
 

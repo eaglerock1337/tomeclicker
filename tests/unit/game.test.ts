@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { Game } from '#lib/game.ts';
 import {
@@ -1007,6 +1008,37 @@ describe('Game', () => {
 			game.hardReset(false);
 
 			expect(game.name).toBe('A Stranger');
+		});
+
+		it('leaves the game exactly as a new one', () => {
+			// The actions' `lastUpdate` is the time they were made
+			vi.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
+			const saved = (game: Game) => JSON.parse(game.exportSave()).gameState;
+			const game = new Game();
+			const played = JSON.parse(readFileSync('playtest/gear/06-full-wardrobe.json', 'utf8'));
+			expect(game.importSave(JSON.stringify(played)).success).toBe(true);
+			expect(game.level).toBeGreaterThan(1);
+
+			game.hardReset(false);
+
+			expect(saved(game)).toEqual(saved(new Game()));
+			vi.restoreAllMocks();
+		});
+
+		it('forgets past runs and the session totals', () => {
+			const game = new GameBuilder().withLevel(5).withExp(1e15).build();
+			game.setStats({ ...game.stats, strength: 60, agility: 60, willpower: 60, endurance: 60 });
+			game.adventureModeUnlocked = true;
+			game.purchaseUpgrade('discipline');
+			expect(game.startAdventure('zone-1/area-1')).toBe(true);
+			for (let i = 0; i < 5000 && !game.adventure.getPastRuns().length; i++)
+				game.adventure.advance(1);
+			expect(game.adventure.getPastRuns().length).toBeGreaterThan(0);
+
+			game.hardReset(false);
+
+			expect(game.adventure.getPastRuns()).toEqual([]);
+			for (const [key, total] of Object.entries(game.getSessionLog())) expect(total, key).toBe(0);
 		});
 
 		it('should reinitialize all managers', () => {

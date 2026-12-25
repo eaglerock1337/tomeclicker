@@ -144,33 +144,33 @@ export interface RunningActionSummary {
 
 export class Game {
 	public name: string;
-	public exp: number;
-	public lifetimeExp: number;
+	public exp = 0;
+	public lifetimeExp = 0;
 	/** EXP earned this journey; a retreat resets it (0012 §28) */
-	public journeyExp: number;
-	public level: number;
-	public menu: string;
-	public clickMultiplier: number;
-	public critChance: number; // Character EXP crit chance (clicking)
-	public critDamage: number; // Character EXP crit damage multiplier
-	public studyingCritChance: number; // Stat EXP studying crit chance
+	public journeyExp = 0;
+	public level = 1;
+	public menu = 'practice';
+	public clickMultiplier = 1;
+	public critChance = 0; // Character EXP crit chance (clicking)
+	public critDamage = BASE_CRIT_DAMAGE; // Character EXP crit damage multiplier (+50%)
+	public studyingCritChance = 0; // Stat EXP studying crit chance
 
 	// New RPG and idle systems
-	public idleExpRate: number;
-	public adventureModeUnlocked: boolean;
-	public adventureUnlockAttempted: boolean; // Tracks if player has clicked unlock button (for story)
-	public meditationUnlocked: boolean;
-	public nameChangeUnlocked: boolean;
-	public nameChanged: boolean;
+	public idleExpRate = 0;
+	public adventureModeUnlocked = false;
+	public adventureUnlockAttempted = false; // Tracks if player has clicked unlock button (for story)
+	public meditationUnlocked = false;
+	public nameChangeUnlocked = false;
+	public nameChanged = false;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
-	public playTimeMs: number;
+	public playTimeMs = 0;
 	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
-	public seenNotes: string[];
+	public seenNotes: string[] = [];
 	/**
 	 * Ids of upgrades the player has seen unlocked (2.4), for the deferred "new"
 	 * badges. Persisted only: nothing reads it yet.
 	 */
-	public seenUpgrades: string[];
+	public seenUpgrades: string[] = [];
 
 	// Managers
 	private idleActionManager: IdleActionManager;
@@ -239,63 +239,9 @@ export class Game {
 	 */
 	constructor(name?: string) {
 		this.name = name || 'A Stranger';
-		this.exp = 0.0;
-		this.lifetimeExp = 0.0;
-		this.journeyExp = 0.0;
-		this.level = 1;
-		this.menu = 'practice';
-		this.clickMultiplier = 1.0;
-		this.critChance = 0.0; // Start with 0% character crit chance
-		this.critDamage = BASE_CRIT_DAMAGE; // Crits do +50% damage (1.5x total)
-		this.studyingCritChance = 0.0; // Start with 0% studying crit chance
-
-		// Initialize new systems
-		this.idleExpRate = 0;
-		this.adventureModeUnlocked = false;
-		this.adventureUnlockAttempted = false;
-		this.meditationUnlocked = false;
-		this.nameChangeUnlocked = false;
-		this.nameChanged = false;
-		this.playTimeMs = 0;
-		this.seenNotes = [];
-		this.seenUpgrades = [];
-
-		// Initialize stats manager with character level dependency
-		this.statsManager = new StatsManager(undefined, {
-			getCharacterLevel: () => this.level
-		});
-
-		// Initialize upgrade manager
-		this.upgradeManager = new UpgradeManager({
-			getCurrentExp: () => this.exp
-		});
-
-		// Initialize idle action manager with dependencies
-		this.idleActionManager = new IdleActionManager({
-			rollCrit: () => this.rng.next('crit'),
-			getStudyingSpeedMultiplier: () => this.getStudyingSpeedMultiplier(),
-			getStudyingCostMultiplier: () => this.getStudyingCostMultiplier(),
-			getRuminateExpBonus: () => this.getRuminateExpBonus(),
-			getDisciplineMultiplier: () => this.getDisciplineMultiplier(),
-			getCurrentLevel: () => this.level,
-			getGlobalIdleSpeedMultiplier: () => this.getGlobalIdleSpeedMultiplier(),
-			getRuminateSpeedMultiplier: () => this.getRuminateSpeedMultiplier(),
-			getStatLevelCost: (stat) => this.getStatLevelCost(stat),
-			getStatStudyingCost: (stat) => this.getStatStudyingCost(stat), // includes cost-reduction upgrades, same as the UI
-			addStatExp: (stat, amount) => this.statsManager.addStatExp(stat, amount),
-			getCritChance: () => this.critChance,
-			getCurrentExp: () => this.exp,
-			getRuminateMultiplierPercent: () => this.getRuminateMultiplierPercent(),
-			getRuminateCritChance: () => this.getRuminateCritChance(),
-			getRuminateCritDamage: () => this.getRuminateCritDamage(),
-			getStatGainBonus: () => this.getStatGainBonus(),
-			getStatGainMultiplierPercent: () => this.getStatGainMultiplierPercent(),
-			getStudyingCritChance: () => this.getStudyingCritChance(),
-			getStudyingCritDamage: () => this.getStudyingCritDamage(),
-			getMaxStatLevel: (stat) => this.getMaxStatLevel(stat),
-			getCurrentStatLevel: (stat) => this.stats[stat],
-			isAdventureUnlocked: () => this.adventureModeUnlocked
-		});
+		this.statsManager = this.createStatsManager();
+		this.upgradeManager = this.createUpgradeManager();
+		this.idleActionManager = this.createIdleActionManager();
 
 		// Initialize save manager with dependencies
 		this.saveManager = new SaveManager({
@@ -2019,57 +1965,16 @@ export class Game {
 			this.lastSaveError = result.error ?? 'failed to save';
 	}
 
-	/**
-	 * Performs a hard reset of the game state
-	 * Clears all progress and saves, optionally preserving player name
-	 * @param preserveName - If true, keeps the current player name (default: true)
-	 */
-	hardReset(preserveName: boolean = true): void {
-		const savedName = preserveName ? this.name : 'A Stranger';
+	private createStatsManager(): StatsManager {
+		return new StatsManager(undefined, { getCharacterLevel: () => this.level });
+	}
 
-		// Clear save data using SaveManager
-		this.saveManager.clearSave();
+	private createUpgradeManager(): UpgradeManager {
+		return new UpgradeManager({ getCurrentExp: () => this.exp });
+	}
 
-		// Reset all game state
-		this.name = savedName;
-		this.exp = 0.0;
-		this.lifetimeExp = 0.0;
-		this.journeyExp = 0.0;
-		this.level = 1;
-		this.menu = 'practice';
-		this.clickMultiplier = 1.0;
-		this.critChance = 0.0;
-		this.critDamage = BASE_CRIT_DAMAGE;
-		this.studyingCritChance = 0.0;
-		this.idleExpRate = 0;
-		this.adventureModeUnlocked = false;
-		this.adventureUnlockAttempted = false;
-		this.meditationUnlocked = false;
-		this.nameChangeUnlocked = false;
-		this.nameChanged = false;
-		this.playTimeMs = 0;
-		this.seenNotes = [];
-		this.seenUpgrades = [];
-		this.lastTickAt = null;
-		this.lastResearchPayout = undefined;
-		this.lastSaveError = null;
-		this.unknownSaved = emptyUnknownSaved();
-		this.trainingPause = null;
-		this.adventureManager.load(emptyAdventureState());
-		this.unknownAdventure = {};
-		this.adventureStop = null;
-		this.lastAdventureTickAt = null;
-
-		// Reinitialize managers
-		this.statsManager = new StatsManager(undefined, {
-			getCharacterLevel: () => this.level
-		});
-
-		this.upgradeManager = new UpgradeManager({
-			getCurrentExp: () => this.exp
-		});
-
-		this.idleActionManager = new IdleActionManager({
+	private createIdleActionManager(): IdleActionManager {
+		return new IdleActionManager({
 			rollCrit: () => this.rng.next('crit'),
 			getStudyingSpeedMultiplier: () => this.getStudyingSpeedMultiplier(),
 			getStudyingCostMultiplier: () => this.getStudyingCostMultiplier(),
@@ -2094,6 +1999,66 @@ export class Game {
 			getCurrentStatLevel: (stat) => this.stats[stat],
 			isAdventureUnlocked: () => this.adventureModeUnlocked
 		});
+	}
+
+	/**
+	 * Puts everything a journey builds up back to its start: EXP, level, stats,
+	 * upgrades and idle actions. What outlasts a journey (name, lifetime EXP,
+	 * play time, story, the adventure manager's state) is the caller's business,
+	 * so a hard reset and a retreat (0012 §2) can share this.
+	 */
+	private startJourney(): void {
+		this.exp = 0;
+		this.journeyExp = 0;
+		this.level = 1;
+		this.menu = 'practice';
+		this.critChance = 0;
+		this.critDamage = BASE_CRIT_DAMAGE;
+		this.studyingCritChance = 0;
+		this.idleExpRate = 0;
+		this.adventureModeUnlocked = false;
+		this.meditationUnlocked = false;
+		this.trainingPause = null;
+		this.clickExpSinceResearch = 0;
+		this.lastResearchCycleClean = false;
+		this.lastResearchPayout = undefined;
+		this.adventureStop = null;
+		this.adventureStatLevelUp = false;
+		this.lastAdventureTickAt = null;
+		this.statsManager = this.createStatsManager();
+		this.upgradeManager = this.createUpgradeManager();
+		this.idleActionManager = this.createIdleActionManager();
+		this.recalculateClickMultiplier();
+	}
+
+	/**
+	 * Performs a hard reset of the game state
+	 * Clears all progress and saves, optionally preserving player name
+	 * @param preserveName - If true, keeps the current player name (default: true)
+	 */
+	hardReset(preserveName: boolean = true): void {
+		const savedName = preserveName ? this.name : 'A Stranger';
+
+		// Clear save data using SaveManager
+		this.saveManager.clearSave();
+
+		this.name = savedName;
+		this.startJourney();
+		this.lifetimeExp = 0;
+		this.adventureUnlockAttempted = false;
+		this.nameChangeUnlocked = false;
+		this.nameChanged = false;
+		this.playTimeMs = 0;
+		this.seenNotes = [];
+		this.seenUpgrades = [];
+		this.sessionLevels = 0;
+		this.sessionPurchases = 0;
+		this.lastTickAt = null;
+		this.lastSaveError = null;
+		this.unknownSaved = emptyUnknownSaved();
+		this.adventureManager.load(emptyAdventureState());
+		this.adventureManager.clearSession();
+		this.unknownAdventure = {};
 
 		this.saveManager = new SaveManager({
 			getGameState: () => this.toGameState(),

@@ -564,12 +564,11 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
     5,300, 5,000 of 25,000, 15,000 of 77,000. Later gates get the same share once the
     sim covers them. This replaces the ×10 AP rule.
 
-### 31. Build plan for the first retreat (proposal, 2026-12-25)
+### 31. Build plan for the first retreat (save change approved, operator, 2026-12-25)
 
-Four stacked PRs, released together. Slice 1 needs no approval; the save change in
-slice 2 does.
+Four stacked PRs. Slices 2 to 4 are released together.
 
-1. **One "fresh run" setup.** `Game.hardReset` repeats the constructor, and a retreat
+1. **One "fresh run" setup** (built). `Game.hardReset` repeats the constructor, and a retreat
    would be a third copy. Give them one shared path. Hard reset also stops keeping past
    runs. No other change for the player.
 2. **Knowledge and save 2.10.** The nodes, KP awards and gates live in YAML. Bosses pay
@@ -594,8 +593,9 @@ slice 2 does.
 | `adventure.items[].bestMasteryExp` | Best-ever mastery EXP, for the ×3 catch-up        | the item's mastery EXP now                               |
 
 Tests load a 2.9 save with both bosses beaten, one with neither, and check that a
-retreat keeps exactly the "kept" column. A 2.10 save opened in an older build is not
-supported, as before.
+retreat keeps exactly the "kept" column. An older
+2.x build keeps the new fields and writes them back, but it doesn't act on them: a 2.9
+build lets locked items be worn and stops at level 5.
 
 Left out of the first build: overflow, Renown, milestones, capstones, meditation,
 Homecoming, Keepsake and tree loadouts.
