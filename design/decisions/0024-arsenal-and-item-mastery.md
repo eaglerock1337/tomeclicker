@@ -234,8 +234,13 @@ something different.
   all the slices you have, so 1, 2, 3, then all 4 stats each. That is 1, 4, 9, then
   16 heavy boosts in total.
   gamey-boi's proposed sizes are in the item kit §4.2a.
-- **Zone 1's "subway charm 1" becomes the New York slice.** It boosts HP and drop
-  chance today, so its main stat has to change to attack.
+- **Zone 1's "subway charm 2" becomes the New York slice** (operator, 2026-12-25).
+  Its mastery EXP moves to charm 1, and its main stat changes from defense to
+  attack.
+- **"Subway charm 1" takes both economy abilities**, drop chance and mastery EXP,
+  and keeps its all stats bonus (staffy-boi's reading). It still needs a name.
+- **The all stats bonus** on charms is one more good bonus that builds up over
+  time.
 
 **Charms are always active** (operator, 2026-12-25). A charm is something you
 always carry: once found, it always counts, with nothing to equip and no charm
@@ -253,6 +258,10 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 
 Not built. Zone 1's live charms keep their placeholder names and abilities, and
 are still equipped.
+
+**Jewelry's growth is called "affinity"** (operator, 2026-12-25). "Item mastery"
+suits gear, because you get better at using it. Jewelry grows with each drop, as
+if the piece favors you more. The level itself doesn't change (§5).
 
 ## Alternatives considered
 
@@ -356,13 +365,9 @@ draft's §4 are still derived, not simulated (slice 4).
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
 - The 15-item list per zone, including 2 charms each (operator).
-- Charm names: "subway charm 1" and "2" are placeholders. One becomes the New
-  York slice (§6); the other is open (operator).
+- Charm names: "subway charm 2" becomes the New York slice (§6). "Subway charm 1"
+  still needs a name (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
-- What happens to the kit's charm abilities (drop chance, mastery EXP, stat EXP)
-  now that charms are always active: they could all move to each zone's other charm.
-- **A name for jewelry's growth** (operator, 2026-12-25). "Item mastery" suits
-  gear, because you get better at using it. Jewelry grows with each drop, and
-  should feel like the piece favors you more. Proposed: attunement (staffy-boi's
-  pick), affinity, favor, bond, resonance, attachment.
+- Which abilities the other charm carries in zones 2 to 4, now that zone 1's has
+  both drop chance and mastery EXP (gamey-boi).

@@ -233,9 +233,10 @@ with every slice at the same level (D):
   widens the older ones.
 - **Charm stats don't grow ×1.5 a zone (P)**, because always-active charms add up.
   The other charm in each zone gives +5% all stats, not +10%.
-- **Open**: the New York slice displaces charm 1's drop chance. Three economy
-  abilities cover four zones, so one repeats. The mastery EXP charms of zones 1 and 2
-  already reach the +500% cap.
+- **Zone 1's charms (operator, 2026-12-25)**: charm 2 becomes the New York slice,
+  and charm 1 carries both drop chance and mastery EXP.
+- **Open**: what the other charm carries in zones 2 to 4. The mastery EXP charms of
+  zones 1 and 2 already reach the +500% cap.
 
 ### 4.3 How jewelry overtakes gear
 
