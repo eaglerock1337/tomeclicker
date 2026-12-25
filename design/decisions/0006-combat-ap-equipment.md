@@ -358,9 +358,8 @@ recommendation ("let's go for it"). Built the same day.
 - **Zone 2 keeps its numbers** and shows no level. The operator wants it scaled
   later: give its areas a `level` in `zones.yaml` (all five or none), and lower
   its level 1 strengths to match.
-  Open: he suggested its first area be level 6, and wondered about challenges
-  with much higher levels. The lead recommends 6, since strength and level are
-  separate numbers.
+  **Its first area is level 6** (operator, 2026-12-25). Still open: challenges with
+  much higher levels.
 - **The player sees** a small "L.2" beside the enemy's name in the fight (operator,
   2026-12-27; it was "level 2", which stood out too much). The
   bestiary shows stats, damage and stat EXP at the lowest level the enemy is met
