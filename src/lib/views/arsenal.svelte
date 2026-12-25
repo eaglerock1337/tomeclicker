@@ -84,6 +84,7 @@
 		// A second tap on the item closes the floating panel
 		opened = (!wide || !panelInView) && !(docked && key === selected?.key);
 		chosenKey = key;
+		apply(game.markItemSeen(key));
 	}
 	function close() {
 		opened = false;
@@ -168,12 +169,15 @@
 						<i class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></i>
 						equipped
 					</span>
+					{#if owned.some((item) => item.unseen)}
+						<span><i class="held new">new</i>not looked at yet</span>
+					{/if}
 					<span><i class="held">×n</i>ready to level up</span>
 					<!-- Kept quiet until one is reached, so the cap isn't spoiled (0024 §3) -->
 					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
 					{/if}
-					<span><i class="bar"><i></i></i>special ability EXP</span>
+					<span><i class="bar"><i></i></i>mastery EXP</span>
 				</div>
 			</div>
 			<div class="groups column-heads" aria-hidden="true">
@@ -318,6 +322,9 @@
 		border-radius: 9px;
 		font: 700 0.62rem/1 var(--font-data);
 		color: var(--bg);
+		background: var(--blue);
+	}
+	.held.new {
 		background: var(--green);
 	}
 	.maxed {

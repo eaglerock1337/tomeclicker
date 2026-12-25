@@ -109,6 +109,8 @@ describe('gear progression sim: item rules', () => {
 				manager.claimBestiaryGear(`zone-1/${enemy.id}`);
 			}
 			for (const { key } of manager.getOwnedGear()) manager.refineGear(key);
+			// The arsenal's "new" mark is the manager's own
+			for (const key of Object.keys(manager.serialize().items)) manager.markItemSeen(key);
 
 			const saved = manager.serialize().items;
 			expect(Object.fromEntries(arsenal.items)).toEqual(

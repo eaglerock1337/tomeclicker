@@ -67,19 +67,21 @@ export function masteryCost(level: number, { mastery }: GearConfig): number {
 
 /**
  * Mastery level banked EXP is worth, startLevel to maxLevel, with the EXP into that
- * level. Ignores refine: EXP past the cap is banked, so a refine raises the
- * effective mastery at once (0024 §4).
+ * level. Ignores refine. A save from before 2.11 can hold EXP past the
+ * cap; it counts as soon as a refine makes room (0024 §4).
  */
 export function masteryFromExp(exp: number, config: GearConfig): { level: number; into: number } {
 	let level = config.mastery.startLevel;
-	let into = exp;
+	// Sums up in trainMastery's order: subtracting instead rounds differently, and would
+	// leave an item that stopped exactly at its cap one level short for good
+	let spent = 0;
 	while (level < config.maxLevel) {
-		const cost = masteryCost(level, config);
-		if (into < cost) break;
-		into -= cost;
+		const next = spent + masteryCost(level, config);
+		if (exp < next) break;
+		spent = next;
 		level = nextMastery(level);
 	}
-	return { level, into };
+	return { level, into: exp - spent };
 }
 
 /** What the player has of one item: copies found ever, the refine and the banked mastery EXP. */
@@ -130,6 +132,24 @@ export function itemProgress(saved: ItemRecord, config: GearConfig) {
 /** Mastery EXP one kill gives a worn item: its base stat EXP, a little more per refine (0024 §4). */
 export function masteryGain(baseStatExp: number, level: number, config: GearConfig): number {
 	return baseStatExp * (1 + config.mastery.expPerRefine * (level - 1));
+}
+
+/**
+ * Mastery EXP after training by `gain`: it stops at what the refine lets the item
+ * pay, so an item earns nothing more until it levels up (operator, 2026-12-25).
+ * EXP already past that point, banked under the old rule, is kept.
+ */
+export function trainMastery(
+	itemExp: number,
+	gain: number,
+	level: number,
+	config: GearConfig
+): number {
+	let cap = 0;
+	for (let at = config.mastery.startLevel; at < level; at = nextMastery(at)) {
+		cap += masteryCost(at, config);
+	}
+	return Math.max(itemExp, Math.min(itemExp + gain, cap));
 }
 
 function emptyBonuses(): Combatant {

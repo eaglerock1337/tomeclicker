@@ -50,6 +50,7 @@ import {
 	gearBonuses,
 	itemProgress,
 	masteryGain,
+	trainMastery,
 	type EquippedGear,
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
@@ -129,8 +130,10 @@ export interface SavedItem {
 	drops: number;
 	/** Item level: the refine, +1 to maxLevel */
 	level: number;
-	/** Banked mastery EXP: may be worth more than the refine lets it pay */
+	/** Mastery EXP. Before 2.11 it could pass what the refine lets it pay */
 	itemExp: number;
+	/** Found on a run and not looked at yet (2.11). Absent: seen */
+	unseen?: boolean;
 	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
 	[field: string]: unknown;
 }
@@ -155,9 +158,11 @@ export interface OwnedGear {
 	held: number;
 	/** Item mastery as it counts now: what the EXP is worth, capped by the refine */
 	mastery: number;
-	/** Mastery EXP past `mastery`: progress to the next level, or banked while at the cap */
+	/** Mastery EXP past `mastery`: progress to the next level, or left from before 2.11 at the cap */
 	masteryInto: number;
 	equippedSlot: EquipmentSlot | null;
+	/** Found on a run and not looked at yet: the green "new" cue */
+	unseen: boolean;
 }
 
 export interface OwnedJewelry {
@@ -167,6 +172,7 @@ export interface OwnedJewelry {
 	level: number;
 	drops: number;
 	equippedSlot: JewelrySlot | null;
+	unseen: boolean;
 }
 
 /** Anything the arsenal holds. `isJewelry(owned.item)` tells the two apart. */
@@ -1853,8 +1859,12 @@ export class AdventureManager {
 			this.jewelry
 		);
 		for (const item of loot) {
+			const key = isJewelry(item) ? item.id : gearKey(item);
+			const isNew = !this.state.items[key]?.drops;
 			if (isJewelry(item)) this.addJewelry(item);
-			else this.addCopy(gearKey(item));
+			else this.addCopy(key);
+			// A bestiary pickup shows its item on the spot; one found on a run needs a cue
+			if (isNew) this.state.items[key].unseen = true;
 		}
 		return loot.map((item) => item.name);
 	}
@@ -1862,13 +1872,16 @@ export class AdventureManager {
 	/**
 	 * Every equipped item earns the kill's full base stat EXP as mastery EXP
 	 * (0024 §1, §4), before the stat EXP multipliers, so those never double it.
-	 * Only the mastery EXP special raises it.
+	 * Only the mastery EXP special raises it. An item at the cap its level sets
+	 * earns nothing until it levels up.
 	 */
 	private trainEquipped(baseStatExp: number): void {
 		const exp = baseStatExp * (1 + this.wornJewelry().economy.masteryExp);
 		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
 			if (!equippedSlot) continue;
-			this.state.items[key].itemExp += masteryGain(exp, level, this.gear);
+			const saved = this.state.items[key];
+			const gain = masteryGain(exp, level, this.gear);
+			saved.itemExp = trainMastery(saved.itemExp, gain, level, this.gear);
 		}
 	}
 
@@ -1892,7 +1905,8 @@ export class AdventureManager {
 			item,
 			drops: saved.drops,
 			...itemProgress(saved, this.gear),
-			equippedSlot: equippedSlot ?? null
+			equippedSlot: equippedSlot ?? null,
+			unseen: saved.unseen === true
 		};
 	}
 
@@ -1911,7 +1925,8 @@ export class AdventureManager {
 			item,
 			drops,
 			level: jewelryLevel(drops, this.jewelry),
-			equippedSlot: this.state.loadout[item.slot] === item.id ? item.slot : null
+			equippedSlot: this.state.loadout[item.slot] === item.id ? item.slot : null,
+			unseen: this.state.items[item.id].unseen === true
 		};
 	}
 
@@ -1953,6 +1968,24 @@ export class AdventureManager {
 		return true;
 	}
 
+	/** The player opened or equipped an item: its "new" cue goes. False if it had none. */
+	markItemSeen(key: string): boolean {
+		const saved = this.state.items[key];
+		if (!saved?.unseen) return false;
+		// Absent is the seen state, so seen items save exactly as before 2.11
+		delete saved.unseen;
+		return true;
+	}
+
+	/** Items for the arsenal's badge: found and not looked at, and with copies to level up with */
+	getArsenalCues(): { unseen: number; levelUps: number } {
+		const gear = this.getOwnedGear();
+		return {
+			unseen: [...gear, ...this.getOwnedJewelry()].filter((item) => item.unseen).length,
+			levelUps: gear.filter((item) => item.held > 0).length
+		};
+	}
+
 	/** Every item in the world by zone, unfound ones as null so nothing leaks (0024 §3). */
 	getArsenal(): ArsenalZone[] {
 		return this.world.zones.map((zone, index) => {
@@ -1986,6 +2019,7 @@ export class AdventureManager {
 			this.state.loadout[piece.slot] = key;
 			// Wearing something there is having seen it
 			this.markSlotSeen(piece.slot);
+			this.markItemSeen(key);
 			return true;
 		}
 		const owned = this.ownedGear(key);
@@ -2003,6 +2037,7 @@ export class AdventureManager {
 			if (other !== target && this.state.loadout[other] === key) delete this.state.loadout[other];
 		}
 		this.state.loadout[target] = key;
+		this.markItemSeen(key);
 		return true;
 	}
 

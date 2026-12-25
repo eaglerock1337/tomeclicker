@@ -6,6 +6,7 @@ import {
 	levelScale,
 	masteryCost,
 	masteryFromExp,
+	trainMastery,
 	itemProgress,
 	specialShare
 } from '#lib/adventure/gear.ts';
@@ -134,5 +135,37 @@ describe('item level and mastery (0024 §1, §4)', () => {
 		const first = half + masteryCost(1, gear);
 		expect(masteryFromExp(first + 5, gear)).toEqual({ level: 2, into: 5 });
 		expect(masteryFromExp(Number.MAX_VALUE, gear).level).toBe(gear.maxLevel);
+	});
+});
+
+describe('training stops at the level (operator, 2026-12-25)', () => {
+	const { startLevel } = gear.mastery;
+	const toLevel1 = masteryCost(startLevel, gear);
+	const toLevel2 = toLevel1 + masteryCost(1, gear);
+
+	it('earns nothing past what the item level allows, and goes on after a level up', () => {
+		expect(trainMastery(0, 10, 1, gear)).toBe(10);
+		expect(trainMastery(0, 1e9, 1, gear)).toBe(toLevel1);
+		expect(trainMastery(toLevel1, 500, 1, gear)).toBe(toLevel1);
+		expect(trainMastery(toLevel1, 500, 2, gear)).toBe(toLevel1 + 500);
+		expect(trainMastery(toLevel1, 1e9, 2, gear)).toBe(toLevel2);
+		// A full item reads as exactly full: no EXP into the next mastery level
+		const full = itemProgress({ drops: 1, level: 2, itemExp: toLevel2 }, gear);
+		expect(full).toMatchObject({ mastery: 2, masteryInto: 0 });
+	});
+
+	it('fills to exactly the item level at every level', () => {
+		// Summing costs and subtracting them round differently: a short sum would stick for good
+		for (let level = 1; level <= gear.maxLevel; level++) {
+			const itemExp = trainMastery(0, 1e15, level, gear);
+			expect(itemProgress({ drops: 1, level, itemExp }, gear)).toMatchObject({
+				mastery: level,
+				masteryInto: 0
+			});
+		}
+	});
+
+	it('keeps EXP banked under the old rule', () => {
+		expect(trainMastery(1e9, 500, 1, gear)).toBe(1e9);
 	});
 });

@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.10';
+export const SAVE_VERSION = '2.11';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -151,8 +151,10 @@ const SavedItemSchema = z
 		drops: z.number().int().min(0).default(0),
 		/** Item level: the refine */
 		level: z.number().int().min(0).default(0),
-		/** Banked mastery EXP */
-		itemExp: z.number().min(0).default(0)
+		/** Mastery EXP */
+		itemExp: z.number().min(0).default(0),
+		/** Found on a run and not looked at yet (2.11). Absent: seen */
+		unseen: z.boolean().optional()
 	})
 	.loose();
 

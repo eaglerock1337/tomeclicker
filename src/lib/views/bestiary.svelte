@@ -5,8 +5,10 @@
 	import type { BestiaryEntry, OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
+	import CountBadge from '#lib/components/CountBadge.svelte';
 	import GearReceipt from '#lib/components/GearReceipt.svelte';
 	import { loadAdventure } from '#lib/config/config-loader.ts';
+	import { pickBadge } from '#lib/utils/nav-cues.ts';
 	import { formatFine, formatFineRange } from '#lib/utils/format.ts';
 	import {
 		entryNumber,
@@ -66,6 +68,14 @@
 		)
 	);
 	const entry = $derived(entries[index]);
+	// What waits each way, so the arrows lead to the entry the nav badge is about
+	const badgeFor = (side: BestiaryEntry[]) =>
+		pickBadge(
+			{ count: side.filter((e) => e.gearPickupAvailable).length, label: 'gear available' },
+			{ count: side.filter(canMark).length, label: 'unread' }
+		);
+	const before = $derived(badgeFor(entries.slice(0, index)));
+	const after = $derived(badgeFor(entries.slice(index + 1)));
 	const progress = $derived(entry ? tierProgress(entry) : null);
 	let pickupButton = $state<HTMLButtonElement>();
 	onMount(() => {
@@ -176,10 +186,12 @@
 					<button
 						class="step"
 						aria-label="previous entry"
+						aria-describedby={before ? 'bestiary-before' : undefined}
 						disabled={index === 0}
 						onclick={() => go(index - 1)}
 					>
 						<ChevronLeft size={20} aria-hidden="true" />
+						<CountBadge id="bestiary-before" badge={before} />
 					</button>
 					<select
 						aria-label="jump to an entry"
@@ -188,17 +200,19 @@
 					>
 						{#each entries as e (e.key)}
 							<option value={e.key}>
-								{`${entryNumber(e.number)} ${e.name}${e.gearPickupAvailable ? ' · gear available' : ''}`}
+								{`${entryNumber(e.number)} ${e.name}${e.gearPickupAvailable ? ' · gear available' : canMark(e) ? ' · unread' : ''}`}
 							</option>
 						{/each}
 					</select>
 					<button
 						class="step"
 						aria-label="next entry"
+						aria-describedby={after ? 'bestiary-after' : undefined}
 						disabled={index === entries.length - 1}
 						onclick={() => go(index + 1)}
 					>
 						<ChevronRight size={20} aria-hidden="true" />
+						<CountBadge id="bestiary-after" badge={after} />
 					</button>
 				</div>
 
@@ -329,6 +343,7 @@
 	}
 
 	.step {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;

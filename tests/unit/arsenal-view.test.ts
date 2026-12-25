@@ -62,6 +62,32 @@ describe('arsenal grid', () => {
 	});
 });
 
+describe('new items', () => {
+	it('stay marked until tapped, and level ups wait behind them on the page', async () => {
+		const page = mount({
+			items: { [HAND]: copy(), [HELM]: { ...copy(1, 3), unseen: true } },
+			loadout: { 'main-hand': HAND }
+		});
+		const zone = within(page.getByRole('region', { name: 'zone 1' }));
+		const helm = () => zone.getByRole('button', { name: new RegExp(`^${nameOf(HELM)}`) });
+		expect(helm().classList.contains('unseen')).toBe(true);
+		expect(within(helm()).getByText('new')).toBeTruthy();
+		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 1, levelUps: 1 });
+
+		await fireEvent.click(helm());
+		expect(helm().classList.contains('unseen')).toBe(false);
+		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 0, levelUps: 1 });
+		// Seen items save exactly as they did before the mark existed
+		expect(page.game.adventure.serialize().items[HELM]).toEqual(copy(1, 3));
+	});
+
+	it('are acknowledged by equipping them too', () => {
+		const { game } = mount({ items: { [HELM]: { ...copy(), unseen: true } } });
+		expect(game.equipGear(HELM)).toBe(true);
+		expect(game.adventure.getArsenalCues().unseen).toBe(0);
+	});
+});
+
 describe('paper doll', () => {
 	it('shows the nine open slots, and nothing about slots still to come', () => {
 		const page = mount({ items: { [HAND]: copy() }, loadout: { 'main-hand': HAND } });

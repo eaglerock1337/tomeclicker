@@ -184,8 +184,19 @@ gamey-boi. Settled so far:
 
 - **Specials cap is linear**: at refine +L, mastery can raise a special to
   at most L% of its full effect.
-- **Mastery EXP past the cap is banked**, so a refine raises mastery at
-  once.
+- **Mastery EXP stops at the cap** until the item levels up (operator,
+  2026-12-25). This replaces banking EXP past the cap. EXP a save banked under
+  the old rule is kept, and copies past +100 still pay theirs at once. In the
+  pacing sim (`npm run sim -- gear-progression`) the zone 1 boss, zone 2 and the
+  retreats move by about 0.1 h or less, and a full zone 1 set at mastery 10
+  takes about 1 h longer. A full set at mastery 20 now needs copies of every
+  piece: on the active and passive paths 1 of 12 seeds gets there, from 12 of 12.
+  The sim levels up at once, so a player who leaves items full loses more.
+- **The special is called the "mastery bonus"** on the page (operator,
+  2026-12-25). Jewelry has no mastery, so its own is the "level bonus". The data
+  keeps the key `special`.
+- **An item found on a run is green, with a "new" tag, until it is tapped or
+  equipped** (operator, 2026-12-25). Later copies of it show only the blue ×n.
 - **Mastery EXP comes from the kill's base stat EXP**, with its own
   multipliers and upgrades.
 - **Zone 2 gate**: a full set at about +20 refine and mastery 20

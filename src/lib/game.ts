@@ -449,6 +449,13 @@ export class Game {
 		return marked;
 	}
 
+	/** The player opened an item in the arsenal: its "new" cue goes */
+	markItemSeen(key: string): boolean {
+		const marked = this.adventureManager.markItemSeen(key);
+		if (marked) this.saveToLocalStorage();
+		return marked;
+	}
+
 	unequipGear(slot: LoadoutSlot): boolean {
 		const unequipped = this.adventureManager.unequipGear(slot);
 		if (unequipped) this.saveToLocalStorage();
@@ -1217,7 +1224,7 @@ export class Game {
 	}
 
 	/**
-	 * Whether the Upgrades page has anything to buy right now (drives the navbar badge).
+	 * Whether the Upgrades page has anything to buy right now (the sim's lit time).
 	 * Mirrors the page's visibility rules: level gate, and the Studying category stays
 	 * hidden until all stats are unlocked. Maxed upgrades never count.
 	 */
@@ -1247,6 +1254,12 @@ export class Game {
 			counts[u.category] = (counts[u.category] ?? 0) + 1;
 		}
 		return counts;
+	}
+
+	/** Everything the Upgrades page can sell now, a level up included: the nav icon's count */
+	getAvailableUpgradeCount(): number {
+		const counts = Object.values(this.getAffordableCountByCategory());
+		return counts.reduce((sum, n) => sum + n, this.canLevelUp() ? 1 : 0);
 	}
 
 	/** Progression Unlock Conditions */

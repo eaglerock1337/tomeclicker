@@ -59,6 +59,22 @@ Rules:
 5. **Never rely on colour alone.** Each cue pairs colour with a shape: badge, dot, ring or bar.
 6. Under `prefers-reduced-motion`, the pulse becomes a static ring.
 
+7. **One badge per icon, top right** (operator, 2026-12-25). Green counts what is worth doing
+   right now and always wins. Blue counts anything less pressing, and shows only when there is
+   no green. A page with a green badge leads to the thing itself: the bestiary's arrows carry
+   the same badge toward the entry, and the arsenal marks the tile.
+
+   | Icon                  | Green                       | Blue                          |
+   | --------------------- | --------------------------- | ----------------------------- |
+   | Upgrades, AP upgrades | How many can be bought      |                               |
+   | Arsenal               | New items not looked at yet | Items with copies to level up |
+   | Bestiary              | Gear to pick up             | Unread stories                |
+   | Journal, Notes        |                             | Unread entries                |
+   | Settings              | Name can be changed         |                               |
+
+   Yellow "!" (Library, Settings) and the red idle ring (Library, Adventure) use the same corner
+   and come first, but no icon has both one of those and a count today.
+
 ### Next-goal cue
 
 - `Game.nextGoal()` returns at most one page id, or `null`.

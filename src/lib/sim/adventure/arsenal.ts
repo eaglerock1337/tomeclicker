@@ -19,6 +19,7 @@ import {
 	masteryCost,
 	masteryFromExp,
 	masteryGain,
+	trainMastery,
 	type EquippedGear,
 	type ItemRecord
 } from '#lib/adventure/gear.ts';
@@ -258,7 +259,8 @@ export class Arsenal {
 			const before = itemProgress(record, rules);
 			// Faster until it is back at its best-ever mastery (0024 §2)
 			const catchUp = record.itemExp < (this.best.get(key) ?? 0) ? this.catchUp : 1;
-			record.itemExp += masteryGain(base, before.level, rules) * multiplier * catchUp;
+			const gain = masteryGain(base, before.level, rules) * multiplier * catchUp;
+			record.itemExp = trainMastery(record.itemExp, gain, before.level, rules);
 			if (itemProgress(record, rules).mastery !== before.mastery) this.version++;
 		}
 	}

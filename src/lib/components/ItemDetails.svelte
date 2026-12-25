@@ -8,6 +8,7 @@
 		type OwnedItem
 	} from '#lib/managers/adventure-manager.ts';
 	import {
+		bonusLabel,
 		bonusText,
 		combatStats,
 		gearRules,
@@ -126,7 +127,7 @@
 		{/each}
 		<!-- One bar: every special of an item trains on the same EXP (0024 §1) -->
 		<div class="special" class:full={trained?.full}>
-			<h3>special {lines.special.length === 1 ? 'ability' : 'abilities'}</h3>
+			<h3>{bonusLabel(owned)}</h3>
 			{#each lines.special as line (line.stat)}
 				<p class="row">
 					<strong>{line.label} {line.value}</strong>

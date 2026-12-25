@@ -35,7 +35,7 @@ it('can collect gear and equip it even when the matching Bestiary story is locke
 	const [item] = game.adventure.getOwnedGear();
 	expect(receipt.getByText(item.item.name)).toBeTruthy();
 	expect(receipt.getByText('main')).toBeTruthy();
-	expect(receipt.getByText('special')).toBeTruthy();
+	expect(receipt.getByText('mastery bonus')).toBeTruthy();
 	await fireEvent.click(receipt.getAllByRole('button', { name: /^equip/ })[0]);
 
 	expect(game.adventure.getOwnedGear()[0].equippedSlot).toBeTruthy();

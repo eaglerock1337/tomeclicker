@@ -52,3 +52,22 @@ export function pickEdgeCues(
 	walk('right', order);
 	return result;
 }
+
+export interface CountBadge {
+	tone: 'green' | 'blue';
+	count: number;
+	/** What is counted, for screen readers */
+	label: string;
+}
+
+/**
+ * The one badge an icon shows (0003, operator 2026-12-25). Green counts what is worth
+ * doing right now, and hides the blue count of anything less pressing until it is done.
+ */
+export function pickBadge(
+	green: { count: number; label: string },
+	blue?: { count: number; label: string }
+): CountBadge | undefined {
+	if (green.count > 0) return { tone: 'green', ...green };
+	return blue && blue.count > 0 ? { tone: 'blue', ...blue } : undefined;
+}
