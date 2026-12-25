@@ -1,3 +1,9 @@
+# [0.45.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.44.0...v0.45.0) (2026-12-25)
+
+### Features
+
+- **ui:** give the adventure unlock and retreat pages one shared layout ([22e7f4a](https://github.com/eaglerock1337/tomeclicker/commit/22e7f4a6c16e373a672b4498afc60ce55cb91138))
+
 # [0.44.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.43.0...v0.44.0) (2026-12-24)
 
 ### Features
