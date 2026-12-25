@@ -92,7 +92,7 @@ it('offers one Bestiary link for multiple pending pickups and opens the first el
 		notice.getByRole('button', { name: '2 gear pickups available in the bestiary' })
 	);
 	expect(onopen).toHaveBeenCalledWith(pigeon);
-	expect(notice.queryByRole('button')).toBeNull();
+	notice.unmount();
 	expect(game.adventure.getAvailableGearPickupCount()).toBe(2);
 
 	const page = render(Bestiary, { props: { game, initialEntryKey: pigeon } });
@@ -101,18 +101,32 @@ it('offers one Bestiary link for multiple pending pickups and opens the first el
 	expect(document.activeElement).toBe(page.getByRole('button', { name: 'pick up gear' }));
 });
 
-it('clears the notice after a delay and preserves the unclaimed pickup', async () => {
+it('keeps the notice up until the gear is claimed, hiding it only in the bestiary', async () => {
 	vi.useFakeTimers();
 	const game = new GameBuilder().withLevel(5).build();
 	const notice = render(FirstKillNotice, { props: { game, onopen: vi.fn() } });
-	expect(notice.queryByRole('button')).toBeNull();
+	const button = () => notice.queryByRole('button', { name: /gear available in the bestiary/ });
+	const refresh = () => {
+		tick.bump();
+		flushSync();
+	};
+	expect(button()).toBeNull();
 	game.adventure.load({ ...emptyAdventureState(), defeats: { [RAT]: 1 } });
-	tick.bump();
-	flushSync();
-	expect(notice.getByRole('button', { name: /gear available in the bestiary/ })).toBeTruthy();
+	refresh();
+	expect(button()).toBeTruthy();
 
-	await vi.advanceTimersByTimeAsync(8000);
+	await vi.advanceTimersByTimeAsync(60_000);
+	expect(button()).toBeTruthy();
 
-	expect(notice.queryByRole('button')).toBeNull();
-	expect(game.adventure.getAvailableGearPickupCount()).toBe(1);
+	// Looked, but left without the gear
+	game.menu = 'bestiary';
+	refresh();
+	expect(button()).toBeNull();
+	game.menu = 'adventure';
+	refresh();
+	expect(button()).toBeTruthy();
+
+	expect(game.claimBestiaryGear(RAT)).toBeTruthy();
+	refresh();
+	expect(button()).toBeNull();
 });

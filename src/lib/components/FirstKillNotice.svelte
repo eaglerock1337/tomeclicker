@@ -1,49 +1,21 @@
 <script lang="ts">
 	import { fromGame } from '#lib/game-tick.svelte.ts';
-	import { onDestroy } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 
+	// Stays until every pickup is claimed: the player must not be able to miss it (0017).
+	// The bestiary has its own cues, so it hides there and returns if gear is left behind
 	let { game, onopen }: { game: Game; onopen: (key: string) => void } = $props();
 	const count = $derived(fromGame(game, (g) => g.adventure.getAvailableGearPickupCount()));
 	const pending = $derived(
 		count ? fromGame(game, (g) => g.adventure.getAvailableGearPickups()) : []
 	);
-	const pendingKeys = $derived(pending.map((entry) => entry.key).join(' '));
 	const inBestiary = $derived(fromGame(game, (g) => g.menu === 'bestiary'));
-
-	const NOTICE_MS = 8000;
-	let visible = $state(false);
-	let previous = new Set<string>();
-	let timeout: ReturnType<typeof setTimeout> | undefined;
-
-	function hide() {
-		clearTimeout(timeout);
-		visible = false;
-	}
-
-	$effect(() => {
-		const keys = pendingKeys ? pendingKeys.split(' ') : [];
-		const hasNewPickup = keys.some((key) => !previous.has(key));
-		previous = new Set(keys);
-		if (inBestiary || keys.length === 0) hide();
-		else if (hasNewPickup) {
-			clearTimeout(timeout);
-			visible = true;
-			timeout = setTimeout(hide, NOTICE_MS);
-		}
-	});
-	onDestroy(() => clearTimeout(timeout));
 </script>
 
 <div class="notice" role="status">
-	{#if visible && pending[0]}
+	{#if !inBestiary && pending[0]}
 		{@const entry = pending[0]}
-		<button
-			onclick={() => {
-				hide();
-				onopen(entry.key);
-			}}
-		>
+		<button onclick={() => onopen(entry.key)}>
 			{#if pending.length === 1}
 				{entry.name} · gear available in the bestiary
 			{:else}
