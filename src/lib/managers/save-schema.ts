@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.11';
+export const SAVE_VERSION = '2.12';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -154,7 +154,11 @@ const SavedItemSchema = z
 		/** Mastery EXP */
 		itemExp: z.number().min(0).default(0),
 		/** Found on a run and not looked at yet (2.11). Absent: seen */
-		unseen: z.boolean().optional()
+		unseen: z.boolean().optional(),
+		/** Owned, but not found again this run (2.12, 0024 §2). Absent: not locked */
+		locked: z.boolean().optional(),
+		/** Best-ever mastery EXP, for the catch-up (2.12, 0024 §2). Absent: itemExp is the best */
+		bestMasteryExp: z.number().min(0).optional()
 	})
 	.loose();
 
@@ -247,6 +251,21 @@ const AdventureSchema = z
 	.loose();
 
 /**
+ * Knowledge (2.12, 0012 §31). Loose, so a newer build's fields round-trip, and
+ * node ids this build doesn't know stay in the maps.
+ */
+const KnowledgeSchema = z
+	.object({
+		/** KP ever earned */
+		earned: z.number().int().min(0).default(0),
+		/** Node id → level */
+		nodes: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
+		/** The respec the next retreat applies; null is none, {} refunds everything */
+		planned: z.record(z.string(), z.number().int().min(0)).nullable().default(null)
+	})
+	.loose();
+
+/**
  * Everything the save persists. Fields are listed in the order they appear in
  * the file. `.default()` takes a function for objects so parses never share a
  * mutable default.
@@ -286,7 +305,10 @@ export const GameStateSchema = z
 		 * "new" badges. Null means a save from before 2.4: the Game seeds it with
 		 * every upgrade unlocked on load, so existing players get no wall of badges.
 		 */
-		seenUpgrades: z.array(z.string()).nullable().default(null)
+		seenUpgrades: z.array(z.string()).nullable().default(null),
+		/** Retreats so far (2.12, 0012 §31): sets the level cap and the next gate */
+		retreatCount: z.number().int().min(0).default(0),
+		knowledge: KnowledgeSchema.default(() => KnowledgeSchema.parse({}))
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {

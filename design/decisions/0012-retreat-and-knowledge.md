@@ -2,7 +2,8 @@
 
 - **Status**: Draft. Level 5 preview and journey EXP shipped in 0.11.0–0.13.0.
   Journey AP shipped in 0.22.0. [0021](0021-adventure-playtest.md) updates the
-  teaser. The reset, effort thresholds and KP remain unbuilt.
+  teaser. §31 slices 1 and 2 (the shared reset, knowledge and save 2.12) are built,
+  unreleased. The retreat itself and its pages remain unbuilt.
 - **Date**: 2026-12-12
 - **Scope**: the retreat (prestige) reset, knowledge points (KP), the
   knowledge tree, retreat-count milestones, a Retreat view and a Knowledge
@@ -580,9 +581,12 @@ Four stacked PRs. Slices 2 to 4 are released together.
 1. **One "fresh run" setup** (built). `Game.hardReset` repeats the constructor, and a retreat
    would be a third copy. Give them one shared path. Hard reset also stops keeping past
    runs. No other change for the player.
-2. **Knowledge and save 2.10.** The nodes, KP awards and gates live in YAML. Bosses pay
+2. **Knowledge and save 2.12** (built). The nodes, KP awards and gates live in YAML. Bosses pay
    KP on their first defeat, the nodes and the lifetime bonus take effect, and the level
-   cap becomes 5 + retreats instead of a constant.
+   cap becomes 5 + retreats instead of a constant. Built, with three details: every load
+   checks that a save holds at least the KP its retreats and beaten bosses pay, rather than
+   paying old saves once; the fights node also strengthens an offhand weapon's follow-ups;
+   and entry costs rise with KP's character EXP, as they do with Discipline.
 3. **The retreat.** Resets and keeps what §2 and 0024 §2 say. Items lock until they
    drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
    first. The roaming boss waits for a zone boss win in the current run, so it can't
@@ -590,7 +594,7 @@ Four stacked PRs. Slices 2 to 4 are released together.
 4. **The pages.** The retreat page shows now → after for level cap, stat cap and KP,
    then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
 
-**Save 2.10, all additive:**
+**Save 2.12, all additive:**
 
 | Field                              | Meaning                                           | A save without it                                        |
 | ---------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |

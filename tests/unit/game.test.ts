@@ -1018,10 +1018,16 @@ describe('Game', () => {
 			const played = JSON.parse(readFileSync('playtest/gear/06-full-wardrobe.json', 'utf8'));
 			expect(game.importSave(JSON.stringify(played)).success).toBe(true);
 			expect(game.level).toBeGreaterThan(1);
+			game.retreatCount = 2;
+			game.knowledge.ensureEarned(5);
+			expect(game.knowledge.buy('levels')).toBe(true);
+			expect(game.knowledge.plan({ fights: 1 })).toBe(true);
 
 			game.hardReset(false);
 
 			expect(saved(game)).toEqual(saved(new Game()));
+			expect(game.clickMultiplier).toBe(new Game().clickMultiplier);
+			expect(game.getLevelCap()).toBe(new Game().getLevelCap());
 			vi.restoreAllMocks();
 		});
 

@@ -50,6 +50,7 @@ without a bump, so update it, the constant and this table together.
 | 2.9     | Adds `adventure.seenSlots` and `adventure.run.dropBonus`, and jewelry in the existing `items` and `loadout` maps ([0024](decisions/0024-arsenal-and-item-mastery.md) §5).                                                                                                                                                                                                                                                                    |
 | 2.10    | Adds `adventure.readStories`: bestiary stories marked read before a safe return ([0007](decisions/0007-bestiary-and-mastery.md))                                                                                                                                                                                                                                                                                                             | Pending     |
 | 2.11    | Adds the optional `adventure.items[].unseen`: found on a run and not looked at yet ([0024](decisions/0024-arsenal-and-item-mastery.md))                                                                                                                                                                                                                                                                                                      | Pending     |
+| 2.12    | Adds `retreatCount`, `knowledge` and the optional `items[].locked` and `items[].bestMasteryExp` (the first retreat, [0012](decisions/0012-retreat-and-knowledge.md) §31). Every load raises `knowledge.earned` to what the save's retreats and beaten bosses pay, so an older save is paid for its bosses                                                                                                                                    | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -213,7 +214,47 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                                      | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                                | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.11 (current)
+### Version 2.12 (current)
+
+Additive: everything in 2.11, plus the first retreat's state
+([0012](decisions/0012-retreat-and-knowledge.md) §31). Nothing converts, renames
+or drops.
+
+| Field                                  | Shape                                                                                       | A save without it    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------- |
+| `retreatCount`                         | Retreats so far: the level cap is the first run's plus one a retreat, and it picks the gate | 0                    |
+| `knowledge.earned`                     | KP ever earned; never goes down                                                             | 0, then raised below |
+| `knowledge.nodes`                      | Node id → level (ids in `knowledge.yaml`). Unspent KP is worked out from it, never saved    | None                 |
+| `knowledge.planned`                    | The respec the next retreat applies: null is none, `{}` refunds everything                  | Null                 |
+| `adventure.items.<key>.locked`         | Owned, but not found again this run. Nothing sets or reads it yet                           | Absent: not locked   |
+| `adventure.items.<key>.bestMasteryExp` | Best-ever mastery EXP, for the catch-up. Nothing sets or reads it yet                       | Absent: `itemExp`    |
+
+The two item fields are only written once something sets them, so an untouched
+item saves as it did in 2.11.
+
+**KP floor.** On every load, `knowledge.earned` is raised (never lowered) to
+`retreatCount × awards.perRetreat` plus the award of every boss with an unlocked
+bestiary record (`knowledge.yaml`). This pays a pre-2.12 save for the zone 1
+bosses it has beaten. It isn't gated on the save's version, because a 2.11 build
+that plays a 2.12 save writes it back as 2.12, and a boss first beaten there
+would otherwise never pay. During play a boss pays when its record unlocks (the
+safe return home), and a record unlocks once. The retreat must raise
+`retreatCount` and `earned` together.
+
+Accepted edge cases:
+
+- **Raising an award in `knowledge.yaml`** raises the floor, so existing saves are
+  topped up. Lowering one takes nothing back.
+- **Once a KP source can't be worked out from the save** (overflow, 0012 §3), the
+  floor is only a lower bound, and can hide a boss an older build beat. A saved
+  list of paid bosses would fix that then.
+- **A boss met before 2.5** counts as beaten, as in 2.8 and 2.9.
+- **An older 2.x build** keeps all four fields and writes them back, but stops at
+  level 5, wears locked items and gets no knowledge bonuses.
+- **A node id this build doesn't know** is kept, and its price counts as zero
+  here. Unspent KP never goes below zero.
+
+### Version 2.11
 
 Additive: everything in 2.10, plus one optional field.
 

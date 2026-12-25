@@ -369,3 +369,21 @@ export function buildPlayerCombatant(
 	if (!rules.followUps) player.offhand.followUps = false;
 	return player;
 }
+
+/**
+ * The block with its four stats times `factor` (knowledge, 0012 §30). An offhand
+ * weapon's follow-up is an attack of its own, so it scales with them.
+ */
+export function scaleCombatant(player: Combatant, factor: number): Combatant {
+	const { offhand } = player;
+	return {
+		...player,
+		maxHp: player.maxHp * factor,
+		attack: player.attack * factor,
+		defense: player.defense * factor,
+		speed: player.speed * factor,
+		...(offhand?.type === 'weapon' && {
+			offhand: { ...offhand, followUpAttack: offhand.followUpAttack * factor }
+		})
+	};
+}

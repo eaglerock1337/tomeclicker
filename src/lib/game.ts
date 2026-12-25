@@ -17,6 +17,7 @@ import {
 	calculateLevelPowerMultiplier,
 	calculateStudyingCritChance,
 	calculateStudyingCritDamage,
+	calculateMaxStatLevel,
 	researchRewardBeforeCrit,
 	statExpBeforeCrit
 } from './utils/calculations';
@@ -45,6 +46,9 @@ import {
 	type AdventureStopReason
 } from './managers/adventure-manager';
 import { loadAdventure } from './config/config-loader';
+import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
+import { loadKnowledge } from './config/knowledge';
+import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
 import type { JewelrySlot } from './config/jewelry';
 import {
@@ -71,6 +75,7 @@ import {
 	MENU_UNLOCK_THRESHOLD,
 	UPGRADES_UNLOCK_THRESHOLD,
 	LEVEL_CAP,
+	RETREAT_CAP_GAIN,
 	RETREAT_REVEAL_RUNS,
 	RETREAT_REVEAL_KILLS,
 	LEVEL_POWER_MULTIPLIER,
@@ -162,6 +167,8 @@ export class Game {
 	public meditationUnlocked = false;
 	public nameChangeUnlocked = false;
 	public nameChanged = false;
+	/** Retreats so far (0012): sets this run's level cap and the next gate */
+	public retreatCount = 0;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
 	public playTimeMs = 0;
 	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
@@ -180,6 +187,11 @@ export class Game {
 	private storyManager: StoryManager;
 	private notesManager: NotesManager;
 	private adventureManager: AdventureManager;
+	private readonly knowledgeConfig = loadKnowledge();
+	private readonly knowledgeManager = new KnowledgeManager(
+		() => this.recalculateClickMultiplier(),
+		this.knowledgeConfig
+	);
 	private sessionLevels = 0;
 	private sessionPurchases = 0;
 
@@ -285,7 +297,10 @@ export class Game {
 			},
 			getCharExpMultiplier: () =>
 				calculateLevelPowerMultiplier(this.level) * this.getDisciplineMultiplier(),
-			getStatExpMultiplier: () => calculateStatGainBoost(this.upgrades),
+			getStatExpMultiplier: () => this.getStatGainBoost(),
+			getKnowledgeEffects: () => this.knowledgeManager.effects(),
+			// A boss's KP, like its record, lands on the safe return (0012 §29)
+			onRecordUnlocked: (key) => this.knowledgeManager.awardBoss(key),
 			getDisciplineFactor: () => this.getDisciplineFactor(),
 			refundCharacterExp: (amount) => {
 				this.exp += amount;
@@ -310,6 +325,11 @@ export class Game {
 	/** Adventure: areas, runs and AP (0005, 0006). Views read it; actions go through Game. */
 	get adventure(): AdventureManager {
 		return this.adventureManager;
+	}
+
+	/** Knowledge: KP and its nodes (0012). Buying takes effect at once. */
+	get knowledge(): KnowledgeManager {
+		return this.knowledgeManager;
 	}
 
 	/**
@@ -828,7 +848,7 @@ export class Game {
 	/**
 	 * Gets the all-EXP multiplier: the product over every upgrade with
 	 * effectType 'discipline' (Discipline, Breakthrough, ...) of
-	 * effectValue^currentLevel
+	 * effectValue^currentLevel, times knowledge's character EXP (0012)
 	 * @returns Multiplier applied to character EXP gains, not stat EXP (1 when none owned)
 	 */
 	getDisciplineMultiplier(): number {
@@ -838,7 +858,7 @@ export class Game {
 				multiplier *= Math.pow(upgrade.effectValue, upgrade.currentLevel);
 			}
 		}
-		return multiplier;
+		return multiplier * this.knowledgeManager.effects().charExp;
 	}
 
 	/**
@@ -919,7 +939,17 @@ export class Game {
 	 * @returns Multiplier for stat EXP (higher is more stat EXP)
 	 */
 	getStatGainMultiplierPercent(): number {
-		return calculateStatGainMultiplierPercent(this.upgrades);
+		return (
+			calculateStatGainMultiplierPercent(this.upgrades) * this.knowledgeManager.effects().statExp
+		);
+	}
+
+	/**
+	 * The multipliers on stat EXP from every source (0012 §27): Second Wind and
+	 * knowledge. Adventure's kills use this, not the studying % upgrades
+	 */
+	getStatGainBoost(): number {
+		return calculateStatGainBoost(this.upgrades) * this.knowledgeManager.effects().statExp;
 	}
 
 	/**
@@ -1396,7 +1426,7 @@ export class Game {
 
 	/**
 	 * Determines if the Retreat page should be accessible
-	 * @returns True once the character reaches the first run's level cap
+	 * @returns True once the character reaches this run's level cap
 	 */
 	showRetreat(): boolean {
 		return this.isAtLevelCap();
@@ -1422,6 +1452,25 @@ export class Game {
 
 	showRetreatStats(): boolean {
 		return this.showRetreat() && this.getRetreatGoals().every((goal) => goal.met);
+	}
+
+	/** The journey totals the next retreat needs (0012 §28) */
+	getRetreatGate(): { ap: number; exp: number } {
+		return retreatGate(this.knowledgeConfig, this.retreatCount);
+	}
+
+	/**
+	 * Whether this journey has earned a retreat (0012 §26, §28): the level cap,
+	 * the four physical stats at their cap, and the journey AP and EXP gate
+	 */
+	meetsRetreatGate(): boolean {
+		const gate = this.getRetreatGate();
+		return (
+			this.isAtLevelCap() &&
+			this.statsManager.areAllPhysicalStatsAtLevel(this.getRunStatCap()) &&
+			this.adventureManager.getJourneyAp() >= gate.ap &&
+			this.journeyExp >= gate.exp
+		);
 	}
 
 	/**
@@ -1690,12 +1739,22 @@ export class Game {
 		return calculateLevelUpCost(this.level);
 	}
 
+	/** This run's hard level cap: one more for each retreat (0012 §2) */
+	getLevelCap(): number {
+		return LEVEL_CAP + this.retreatCount * RETREAT_CAP_GAIN;
+	}
+
+	/** Every stat's cap once at this run's level cap: the retreat's stat target */
+	getRunStatCap(): number {
+		return calculateMaxStatLevel(this.getLevelCap());
+	}
+
 	/**
-	 * Whether the character is at the first run's level cap (LEVEL_CAP).
+	 * Whether the character is at this run's level cap.
 	 * A save loaded above the cap stays at its level and reads as capped.
 	 */
 	isAtLevelCap(): boolean {
-		return this.level >= LEVEL_CAP;
+		return this.level >= this.getLevelCap();
 	}
 
 	/**
@@ -1868,7 +1927,9 @@ export class Game {
 			playTimeMs: this.playTimeMs,
 			seenNotes: [...this.seenNotes],
 			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() },
-			seenUpgrades: [...this.seenUpgrades]
+			seenUpgrades: [...this.seenUpgrades],
+			retreatCount: this.retreatCount,
+			knowledge: this.knowledgeManager.serialize()
 		};
 	}
 
@@ -1917,6 +1978,10 @@ export class Game {
 		this.seenNotes = [...state.seenNotes];
 		this.lastTickAt = null;
 		this.lastResearchPayout = undefined;
+		// Before the adventure load: replaying a run reads knowledge, and finishing
+		// one there may award KP
+		this.retreatCount = state.retreatCount;
+		this.knowledgeManager.load(state.knowledge);
 
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
@@ -2174,6 +2239,9 @@ export class Game {
 		this.saveManager.clearSave();
 
 		this.name = savedName;
+		// Before startJourney, whose rates would otherwise keep the old bonuses
+		this.retreatCount = 0;
+		this.knowledgeManager.load(emptyKnowledgeState());
 		this.startJourney();
 		this.lifetimeExp = 0;
 		this.adventureUnlockAttempted = false;

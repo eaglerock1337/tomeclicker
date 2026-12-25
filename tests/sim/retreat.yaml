@@ -1,7 +1,7 @@
 # Candidate numbers for the retreat sim (0012 §30): `npm run sim -- retreat`.
-# Validated by src/lib/sim/adventure/retreat-config.ts. Nothing here ships, and
-# nothing about KP is in the game yet. Results and what they mean are in
-# design/drafts/0012-first-retreat-numbers.md.
+# Validated by src/lib/sim/adventure/retreat-config.ts. Nothing here ships: the
+# game reads its own copy of set C, the awards and the gates from knowledge.yaml. Results
+# and what they mean are in design/drafts/0012-first-retreat-numbers.md.
 #
 # Gear, jewelry and zone 2's candidate items come from gear-progression.yaml, and
 # the AP lists from adventure-scenarios.yaml. Node names are PLACEHOLDERS: naming

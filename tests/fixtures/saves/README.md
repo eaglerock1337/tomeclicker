@@ -14,6 +14,8 @@ Add one per meaningful save shape.
 | `save-adventure-v22-zone2-reached.json`  | **generated** | 2.2: zone 1 boss beaten, zone 2 area 1 open and selected, no run                        |
 | `save-adventure-v21-no-adventure.json`   | **generated** | 2.1: adventure unlocked, no `adventure` section                                         |
 | `save-adventure-v23-zone1-midfight.json` | **generated** | 2.3: met enemies, a zone 1 area 1 run mid-fight at 23 s, AP                             |
+| `save-v29-zone1-bosses-beaten.json`      | **generated** | 2.9: zone 1 played through, both bosses beaten, so it is owed boss KP                   |
+| `save-v29-zone1-no-boss.json`            | **generated** | 2.9: zone 1 area 1 won a few times, no boss met                                         |
 | `save-adventure-v24-zone1-area2.json`    | **generated** | 2.4: zone 1 area 1 won 10 times, area 2 twice, a run in area 2 at 40 s, met enemies, AP |
 
 ## Generated adventure fixtures
@@ -26,6 +28,9 @@ one to fix a failing test defeats it. Add a fixture per zone as zones land.
 They have no golden file (that is 1.0-loader output); `adventure-fixtures.test.ts`
 asserts on their contents instead. `npm run perf -- --save <fixture>` can load
 them, and `perf/baselines/` holds the baseline for the mid-run one.
+
+The `save-v29-*` files were written the same way by the 2.9 build (the commit
+before knowledge), so no current code shaped them. `knowledge.test.ts` reads them.
 
 ## `save-synthetic-legacy.json` is synthetic
 

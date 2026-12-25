@@ -371,7 +371,7 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 	// V2_KNOWN is frozen at 2.0. An id added by a later 2.x can't be in a 1.x save,
 	// so it stays out of V2_KNOWN; list it here so every addition is a conscious one.
 	const ADDED_SINCE_2_0 = {
-		gameState: ['journeyExp', 'adventure', 'seenUpgrades'],
+		gameState: ['journeyExp', 'adventure', 'seenUpgrades', 'retreatCount', 'knowledge'],
 		story: [
 			'ch2-max-level',
 			'ch2-second-wind',
@@ -458,7 +458,7 @@ it('defaults 2.6 pickup claims and saves a claim together with its item', () => 
 	expect(game.equipGear(item.key)).toBe(true);
 
 	const saved = JSON.parse(game.exportSave());
-	expect(saved.saveVersion).toBe('2.11');
+	expect(saved.saveVersion).toBe(SAVE_VERSION);
 	expect(saved.gameState.adventure.gearPickupClaims).toEqual({ [enemy]: true });
 	saved.saveVersion = NEWER_MINOR;
 	saved.gameState.adventure.gearPickupClaims['zone-11/enemy-1'] = true;

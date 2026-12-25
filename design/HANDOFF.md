@@ -153,12 +153,13 @@ names. It predates the names swap and enemy levels. Don't edit it from another s
 
 **Next, in order** ([ROADMAP](ROADMAP.md) §4 and §5 have the full lists):
 
-1. **Knowledge points** (0012 §31, slice 2): draft #139 on `claude/0012-knowledge`, one commit,
-   save 2.12. Rebase it with `--onto origin/main` once the stack is merged. Its KP bonuses were
-   sized before enemy levels, so gamey-boi runs `RETREAT_VARIANTS=C npm run sim -- retreat`
-   again. **Hold it until slices 3 and 4 are ready**: alone, it pays bonuses with no page.
+1. **Knowledge points** (0012 §31, slice 2): built, draft #139 on `claude/0012-knowledge`, save
+   2.12, on top of the debrief's docs. Its KP bonuses were sized before enemy levels and are
+   being sized again. **Hold it until slices 3 and 4 are ready**: alone, it pays bonuses
+   with no page.
 2. **Mockups** of slice 4's retreat and knowledge pages, for the operator, before code.
-3. **The retreat itself** (slice 3), then slice 4. Slices 2 to 4 are released together.
+3. **The retreat itself** (slice 3): raise `retreatCount` and `knowledge.earned` together, call
+   `applyPlanned`, and keep the retreat page reachable below the new level cap. Then slice 4. Slices 2 to 4 are released together.
 4. **Zone 2**: levels, items, then opening it. Its enemy 1 must not drop the heavy weapon
    ([kit](drafts/0024-item-kit.md) §2.3).
 

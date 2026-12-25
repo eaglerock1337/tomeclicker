@@ -1,0 +1,54 @@
+# Knowledge (design 0012 §30, §31): KP awards, the first tree and the retreat's
+# effort gates. Validated by knowledge.ts. All sizes are starting values
+# (operator, 2026-12-25); the numbers behind them are in
+# design/drafts/0012-first-retreat-numbers.md.
+
+awards:
+  # For every retreat (0012 §29)
+  perRetreat: 1
+  # For a boss's first defeat, once ever (0012 §29). Every open zone needs an
+  # entry, so opening a zone without one fails at load instead of paying nothing.
+  # Zone 2 is closed in the game for now
+  bosses:
+    zone-1: { zoneBoss: 1, roamingBoss: 1 }
+    zone-2: { zoneBoss: 2, roamingBoss: 1 }
+
+# What each KP ever earned adds, spent or not (0012 §3, §30). 1 = +100%
+lifetime: { charExp: 1, statExp: 0.1, ap: 0.1 }
+
+# The first nodes, set C (0012 §30). Each level lists the node's whole effect at
+# that level. charExp, statExp, ap and combat are multipliers; unlockWins is
+# fewer wins to open an area. Ids are saved: never rename one
+nodes:
+  levels:
+    name: 'TODO(operator): student'
+    costs: [1, 1, 1, 1]
+    levels:
+      - { charExp: 5, statExp: 1.5 }
+      - { charExp: 10, statExp: 2 }
+      - { charExp: 15, statExp: 2.5 }
+      - { charExp: 20, statExp: 3 }
+  fights:
+    name: 'TODO(operator): combat'
+    costs: [1, 1, 1, 1]
+    levels: [{ combat: 1.15 }, { combat: 1.3 }, { combat: 1.45 }, { combat: 1.6 }]
+  adventure:
+    name: 'TODO(operator): walker'
+    costs: [1, 1, 1, 1]
+    levels:
+      - { ap: 2, unlockWins: 3 }
+      - { ap: 3, unlockWins: 4 }
+      - { ap: 4, unlockWins: 5 }
+      - { ap: 5, unlockWins: 6 }
+
+# Journey totals a retreat also needs, on top of the level and stat caps (0012
+# §28, §30). Listed by retreat: the first entry is the first retreat
+gates:
+  list:
+    - { ap: 1000, exp: 1.0e+13 }
+    - { ap: 5000, exp: 1.0e+16 }
+    - { ap: 15000, exp: 1.0e+19 }
+  # Past the list, PROVISIONAL: each retreat multiplies the last gate by these.
+  # EXP keeps the level cost's step. AP's share of what a player has by then
+  # isn't known yet (the sim doesn't cover it), so AP stays put
+  beyond: { apFactor: 1, expFactor: 1000 }
