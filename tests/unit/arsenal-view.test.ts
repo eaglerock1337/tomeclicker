@@ -244,7 +244,7 @@ describe('item details', () => {
 	it('previews what the held copies would give', () => {
 		const page = mount({ items: { [HAND]: copy(1, 4) } });
 		const next = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!;
-		// The item's own value, to compare with the one shown before expertise
+		// The item's own value, to compare with the one shown before the slot bonus
 		expect(
 			details(page).getByText(`→ ${bonusText(next.base.attack! * refineScale(4))}`)
 		).toBeTruthy();
@@ -304,7 +304,7 @@ describe('slot bonus (0024 §4)', () => {
 			[...row.children].map((cell) => cell.textContent!.trim())
 		);
 	const number = (shown: string) => Number(shown.match(/\+([\d.]+)%?$/)![1]);
-	/** Each main stat as the panel splits it: the item's own value, and what expertise adds */
+	/** Each main stat as the panel splits it: the item's own value, and what the slot bonus adds */
 	const parts = (page: ReturnType<typeof mount>) =>
 		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => ({
 			own: number(text(line.querySelector('strong')!)),

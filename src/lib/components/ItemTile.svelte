@@ -3,7 +3,13 @@
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
-	import { gearRules, itemIcon, jewelryRules, training } from '#lib/utils/gear-display.ts';
+	import {
+		ITEM_BONUS_NAME,
+		gearRules,
+		itemIcon,
+		jewelryRules,
+		training
+	} from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		/** null: not found yet, a dim "?" (0024 §3) */
@@ -28,7 +34,9 @@
 					owned.unseen ? 'new' : '',
 					`level ${owned.level}`,
 					trained &&
-						(trained.full ? 'mastery full' : `mastery ${formatPercent(trained.share)} trained`),
+						(trained.full
+							? `${ITEM_BONUS_NAME} full`
+							: `${ITEM_BONUS_NAME} ${formatPercent(trained.share)} trained`),
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
 					held ? `${held} ready to level up` : ''
 				]

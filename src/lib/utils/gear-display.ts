@@ -57,7 +57,15 @@ export function bonusText(value: number, isPercent = false): string {
 }
 
 /**
- * A main stat in two parts: the item's own value, and what expertise adds to it
+ * The two gear bonuses' player-facing names (operator, 2026-12-25, 0024 §4). The
+ * code and saves call them `mastery` and the slot bonus: what a player reads as
+ * expertise is `mastery` here.
+ */
+export const ITEM_BONUS_NAME = 'expertise';
+export const SLOT_BONUS_NAME = 'mastery';
+
+/**
+ * A main stat in two parts: the item's own value, and what the slot bonus adds to it
  * (0024 §4). The second is the difference of the two rounded values, so the
  * parts shown always add up to the rounded total, which is what combat uses.
  */
@@ -104,10 +112,7 @@ export function training({ level, mastery, masteryInto }: OwnedGear): {
  * mastery: its bonus grows with its level alone (0024 §5).
  */
 export const bonusLabel = (owned: OwnedItem) =>
-	isJewelry(owned.item) ? 'level bonus' : 'mastery bonus';
-
-/** The slot bonus's player-facing name, the operator's choice (0024 §4), here alone. */
-export const SLOT_BONUS_NAME = 'expertise';
+	isJewelry(owned.item) ? 'level bonus' : `${ITEM_BONUS_NAME} bonus`;
 
 /** A slot total, `1,204`. */
 export const totalText = (total: number) => formatValue(total, { narrow: true });
@@ -127,7 +132,7 @@ const JEWELRY_LABELS = {
 	all: 'all stats',
 	...(Object.fromEntries(combatStats) as Record<(typeof combatStats)[number][0], string>),
 	dropChance: 'gear drop chance',
-	masteryExp: 'mastery EXP',
+	masteryExp: `${ITEM_BONUS_NAME} EXP`,
 	statExp: 'adventure stat EXP'
 } satisfies Record<keyof JewelryItem['special'], string>;
 

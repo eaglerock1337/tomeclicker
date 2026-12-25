@@ -1,6 +1,8 @@
 # 0024: Arsenal, item level and item mastery
 
 - **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0; see Rollout
+- **Names on screen** (operator, 2026-12-25): what this doc, the code and saves call item
+  **mastery** is shown to players as **expertise**, and the **slot bonus** (§4) as **mastery**
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML
@@ -176,19 +178,19 @@ earn nothing".
   to level up". The tag, the tile's border and the boxes around them are green on
   this page, while the nav icon stays blue for level-ups
   ([0003](0003-ui-cue-vocabulary.md)).
-- **Expertise has its own section, not the paper doll** (operator, 2026-12-25):
+- **The slot bonus has its own section, not the paper doll** (operator, 2026-12-25):
   "I want [it] to show up instead in its own section that's expandable and not
   have it on the paper doll." Item stats show "either a bolded or an italicized
   power up value, or just show the base value". This replaces the line under
-  each doll tile and the expertise block in item details.
-  - The **"expertise" card** sits under combat totals, closed until opened
-    (nothing saved). Open, it says what expertise does and lists each slot with
+  each doll tile and the slot bonus block in item details.
+  - The **"mastery" card** sits under combat totals, closed until opened
+    (nothing saved). Open, it says what the bonus does and lists each slot with
     something found: total levels, bonus, and the bonus at one more level. Slots
     with nothing found are left out, so later ones stay a surprise, and no
     maximum is shown.
   - **Item details** give each main stat as the item's own value, then a smaller
-    italic "power up" for expertise: "attack +1.363 _+0.525_". The two add up to
-    what combat uses. Screen readers hear "expertise" before the second. The
+    italic "power up" for the slot bonus: "attack +1.363 _+0.525_". The two add up to
+    what combat uses. Screen readers hear "mastery" before the second. The
     level up preview ("→") is the item's own value too, so it compares like with
     like.
 
@@ -215,8 +217,8 @@ gamey-boi. Settled so far:
   takes about 1 h longer. A full set at mastery 20 now needs copies of every
   piece: on the active and passive paths 1 of 12 seeds gets there, from 12 of 12.
   The sim levels up at once, so a player who leaves items full loses more.
-- **The special is called the "mastery bonus"** on the page (operator,
-  2026-12-25). Jewelry has no mastery, so its own is the "level bonus". The data
+- **The special is called the "expertise bonus"** on the page (operator,
+  2026-12-25; "mastery bonus" until the names were swapped that day). Jewelry has no mastery, so its own is the "level bonus". The data
   keeps the key `special`.
 - **An item found on a run is green, with a "new" tag, until it is tapped or
   equipped** (operator, 2026-12-25). Later copies of it show only the +n.
@@ -228,8 +230,8 @@ gamey-boi. Settled so far:
   "slot mastery" idea (2026-12-25): it grows with the total item levels of
   everything owned for that slot, and raises the worn item's main stats. The
   [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the reasoning and the first sim.
-  It is called **"expertise"** (operator, 2026-12-25): what comes from working
-  with many different items of that type. **Built** (2026-12-25). It is
+  Players see it as **"mastery"** (operator, 2026-12-25; first built as "expertise"):
+  a slow boost over time, from every item of that type. **Built** (2026-12-25). It is
   **linear**, not a curve (operator, 2026-12-25: a small start and a slow boost
   over time): +0.1% for each item level, +0.05% for each jewelry copy
   (`slotBonusPerLevel` in `gear.yaml` and `jewelry.yaml`, sized by gamey-boi).

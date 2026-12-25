@@ -8,6 +8,7 @@ import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { masteryCost } from '#lib/adventure/gear.ts';
 import { loadGear } from '#lib/config/gear.ts';
+import { ITEM_BONUS_NAME } from '#lib/utils/gear-display.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import PageHarness from '../components/PageHarness.svelte';
 
@@ -37,7 +38,7 @@ it('can collect gear and equip it even when the matching Bestiary story is locke
 	const [item] = game.adventure.getOwnedGear();
 	expect(receipt.getByText(item.item.name)).toBeTruthy();
 	expect(receipt.getByText('main')).toBeTruthy();
-	expect(receipt.getByText('mastery bonus')).toBeTruthy();
+	expect(receipt.getByText(`${ITEM_BONUS_NAME} bonus`)).toBeTruthy();
 	await fireEvent.click(receipt.getAllByRole('button', { name: /^equip/ })[0]);
 
 	expect(game.adventure.getOwnedGear()[0].equippedSlot).toBeTruthy();
