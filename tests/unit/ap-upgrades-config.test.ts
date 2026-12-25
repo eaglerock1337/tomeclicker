@@ -12,9 +12,9 @@ import { loadZones } from '#lib/config/zones.ts';
 const config = loadApUpgrades();
 
 describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
-	it('loads the rebalanced grid: four columns, two empty slots, four scalers', () => {
+	it('loads the rebalanced grid: four full columns and four scalers', () => {
 		const cells = Object.entries(config.cells);
-		expect(cells).toHaveLength(15);
+		expect(cells).toHaveLength(16);
 		const at = (column: string, row: number) =>
 			cells.find(([, c]) => c.column === column && c.row === row)?.[0];
 		// Playtest 1 (0018 round 4): prepare/recover steps first, auto-retry
@@ -25,7 +25,9 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(at('supplies', 4)).toBe('shortcuts');
 		expect(config.cells['shortcuts'].costs[0]).toBeGreaterThanOrEqual(500);
 		// Field guide is on hold, D2 restless is a later QoL unlock (0018)
-		expect(at('training', 4)).toBeUndefined();
+		// 0018 "training row 4" (operator, 2026-12-25)
+		expect(at('training', 4)).toBe('auto-farm');
+		expect(config.cells['auto-farm'].costs).toHaveLength(2);
 		expect(at('passive', 2)).toBe('haggling');
 		expect(at('passive', 3)).toBe('deep-study');
 		expect(Object.keys(config.scalers)).toEqual([

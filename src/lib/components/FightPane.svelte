@@ -11,6 +11,7 @@
 	let combatOpen = $state(!!wide);
 	const status = $derived(game.adventure.getRunStatus());
 	const stop = $derived(game.adventureStop);
+	const researching = $derived(game.researchTookOver);
 
 	const enemyName = $derived(
 		status?.enemy ? game.adventure.getEnemyName(status.area.zoneId, status.enemy) : null
@@ -104,11 +105,17 @@
 		{#if stop}
 			<p class="stop-note" class:death={stop === 'death'} role="status">
 				{#if stop === 'death'}
-					you were defeated. nothing is running now, so pick an area to go again.
+					{researching
+						? 'you were defeated. research took over.'
+						: 'you were defeated. nothing is running now, so pick an area to go again.'}
 				{:else if stop === 'finished'}
-					the run is done and auto-retry is off. pick an area to go again.
+					{researching
+						? 'the run is done and auto-retry is off. research took over.'
+						: 'the run is done and auto-retry is off. pick an area to go again.'}
 				{:else if stop === 'stopped'}
-					you made it home. the run paid no AP, so pick an area to go again.
+					{researching
+						? 'you made it home. the run paid no AP. research took over.'
+						: 'you made it home. the run paid no AP, so pick an area to go again.'}
 				{:else}
 					you couldn't pay the next entry, so research took over.
 				{/if}

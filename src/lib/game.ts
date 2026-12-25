@@ -201,6 +201,16 @@ export class Game {
 	 * them in step); not saved, like adventureStop, so no migration.
 	 */
 	public autoRetry = false;
+	/**
+	 * Auto-farm's preferred area, null for research only. Mirrors Config.farmArea
+	 * like autoRetry; not saved, so no migration.
+	 */
+	public farmArea: string | null = null;
+	/** Why auto-farm is holding off; memory only, so a reload tries again */
+	public farmPause: 'defeats' | 'returned' | null = null;
+	private farmDefeats = 0;
+	/** Auto-farm started research after the run `adventureStop` describes */
+	public researchTookOver = false;
 	/** Fields of the saved `adventure` section this build doesn't know, written back (0009) */
 	private unknownAdventure: Record<string, unknown> = {};
 	private lastAdventureTickAt: number | null = null;
@@ -282,7 +292,12 @@ export class Game {
 			},
 			onStopped: (reason) => this.onAdventureStopped(reason),
 			// The preference counts only while auto-retry is bought this journey (0018 A1)
-			shouldRepeat: () => this.autoRetry && this.adventureManager.hasAutoRetry(),
+			// Auto-farm repeats its own area whatever the auto-retry switch says
+			shouldRepeat: (area) =>
+				(this.autoRetry && this.adventureManager.hasAutoRetry()) || this.isFarming(area),
+			onWon: (area) => {
+				if (area === this.farmArea) this.farmDefeats = 0;
+			},
 			rng: { next: (stream) => this.rng.next(stream) }
 		});
 
@@ -304,13 +319,66 @@ export class Game {
 	 * @returns false if the area is locked or its entry cost unaffordable
 	 */
 	startAdventure(areaKey: string): boolean {
+		if (!this.setOut(areaKey)) return false;
+		// Starting any run by hand lifts a pause
+		this.resumeFarm();
+		return true;
+	}
+
+	/** Starts a run, by hand or by auto-farm */
+	private setOut(areaKey: string): boolean {
 		if (!this.canStartAdventure(areaKey)) return false;
 		for (const [id, action] of Object.entries(this.studyingActions)) {
 			if (action.isActive) this.idleActionManager.stopIdleAction('studying', id);
 		}
 		this.adventureStop = null;
+		this.researchTookOver = false;
 		this.lastAdventureTickAt = null;
 		return this.adventureManager.start(areaKey);
+	}
+
+	/** Picks what auto-farm goes back to (an area, or null for research); lifts a pause */
+	setFarmArea(areaKey: string | null): void {
+		this.farmArea = areaKey;
+		this.resumeFarm();
+	}
+
+	resumeFarm(): void {
+		this.farmPause = null;
+		this.farmDefeats = 0;
+	}
+
+	/** Whether auto-farm is currently working this area */
+	private isFarming(areaKey: string): boolean {
+		return (
+			this.adventureManager.getAutoFarm().level >= 2 &&
+			this.farmPause === null &&
+			this.farmArea === areaKey
+		);
+	}
+
+	/**
+	 * Called when a research cycle pays: sets out once EXP covers several entries,
+	 * so a trip is worth making. An area not open in this journey just waits.
+	 */
+	private maybeFarm(): void {
+		const area = this.farmArea;
+		if (area === null || !this.isFarming(area) || this.isAdventuring()) return;
+		const { entries } = this.adventureManager.getAutoFarm();
+		if (this.exp < entries * this.adventureManager.getEntryCost(area)) return;
+		// Unattended, so start the clock now: a hidden tab's next tick can be a while off
+		if (this.setOut(area)) this.lastAdventureTickAt = Date.now();
+	}
+
+	/** Auto-farm level 1: research takes an empty idle slot */
+	private fillIdleSlot(): void {
+		if (this.adventureManager.getAutoFarm().level < 1 || !this.showTraining()) return;
+		if (this.isAdventuring() || Object.values(this.studyingActions).some((a) => a.isActive)) {
+			return;
+		}
+		// Not through startIdleAction, which would clear the last death's combat log
+		this.idleActionManager.startIdleAction('studying', 'study-research');
+		this.researchTookOver = this.adventureStop !== null;
 	}
 
 	/** Whether startAdventure(areaKey) would succeed now: mode unlocked, area open, entry affordable */
@@ -329,7 +397,11 @@ export class Game {
 	 * nothing. See AdventureManager.stop.
 	 */
 	stopAdventure(): void {
-		this.adventureManager.stop();
+		// Going home by hand overrules auto-farm until the player says otherwise
+		const stopped = this.adventureManager.stop();
+		if (stopped && this.farmArea !== null && this.adventureManager.getAutoFarm().level >= 2) {
+			this.farmPause = 'returned';
+		}
 	}
 
 	/**
@@ -338,12 +410,26 @@ export class Game {
 	 * picks an area or a Library action again (operator, 2026-12-14, 0006 §8a,
 	 * §15). A finished run (auto-retry off) leaves the slot empty too, for the
 	 * orange cue. An unaffordable entry hands the slot back to Research.
+	 * With auto-farm, Research takes the slot in every case (0018).
 	 * `adventureStop` says why, for the view.
 	 */
 	private onAdventureStopped(reason: AdventureStopReason): void {
 		this.adventureStop = reason;
+		this.researchTookOver = false;
+		if (reason === 'death') this.countFarmDefeat();
 		if (reason === 'unaffordable')
 			this.idleActionManager.startIdleAction('studying', 'study-research');
+		else this.fillIdleSlot();
+	}
+
+	private countFarmDefeat(): void {
+		// selectedArea is the area of the run that just ended
+		const area = this.adventureManager.getSelectedArea();
+		if (area === null || !this.isFarming(area)) return;
+		this.farmDefeats++;
+		if (this.farmDefeats >= this.adventureManager.getAutoFarm().defeatLimit) {
+			this.farmPause = 'defeats';
+		}
 	}
 
 	/** Plays adventure for the real time since the last tick, capped (no offline in v1, 0006 §9a) */
@@ -404,9 +490,11 @@ export class Game {
 	buyApUpgrade(id: string): boolean {
 		// Effects are read when they pay (a kill, a click, a Research completion);
 		// only the displayed idle rate is cached, and it includes the research cells
+		const farmLevel = this.adventureManager.getAutoFarm().level;
 		const bought = this.adventureManager.buyApUpgrade(id);
 		if (bought) {
 			this.sessionPurchases++;
+			if (this.adventureManager.getAutoFarm().level > farmLevel) this.fillIdleSlot();
 			this.recalculateIdleExpRate();
 		}
 		return bought;
@@ -1172,6 +1260,8 @@ export class Game {
 			}
 		}
 
+		if (results.some((r) => r.isResearch)) this.maybeFarm();
+
 		return anyStatLeveledUp;
 	}
 
@@ -1852,6 +1942,8 @@ export class Game {
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
 		this.adventureStop = null;
+		this.researchTookOver = false;
+		this.resumeFarm();
 		this.lastAdventureTickAt = null;
 		this.adventureManager.load({
 			areaCompletions,
@@ -1884,6 +1976,8 @@ export class Game {
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save
 		this.recalculateClickMultiplier();
+
+		this.fillIdleSlot();
 	}
 
 	/**
@@ -2058,6 +2152,8 @@ export class Game {
 		this.lastResearchCycleClean = false;
 		this.lastResearchPayout = undefined;
 		this.adventureStop = null;
+		this.researchTookOver = false;
+		this.resumeFarm();
 		this.adventureStatLevelUp = false;
 		this.lastAdventureTickAt = null;
 		this.statsManager = this.createStatsManager();

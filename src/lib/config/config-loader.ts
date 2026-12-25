@@ -372,7 +372,11 @@ export type ApColumn = (typeof AP_COLUMNS)[number];
 const ApCellEffectSchema = z
 	.object({
 		/** A feature the cell unlocks (0018: free features may move behind AP) */
-		unlock: z.enum(['autoRetry']).optional(),
+		unlock: z.enum(['autoRetry', 'autoFarm']).optional(),
+		/** autoFarm: the entries' worth of EXP research saves up before setting out */
+		farmEntries: z.number().min(1).optional(),
+		/** autoFarm: defeats in a row that pause it */
+		farmDefeatLimit: positiveInt.optional(),
 		/** Entry cost × value^level */
 		entryFactor: positive.optional(),
 		/** Chance a level that a won run refunds refundShare of its entry */
@@ -404,7 +408,14 @@ const ApCellEffectSchema = z
 		recoverCutAdd: positive.max(1).optional()
 	})
 	.strict()
-	.refine((e) => Object.keys(e).length > 0, { message: 'a cell needs an effect' });
+	.refine((e) => Object.keys(e).length > 0, { message: 'a cell needs an effect' })
+	.refine(
+		(e) =>
+			[e.farmEntries, e.farmDefeatLimit].every(
+				(v) => (v !== undefined) === (e.unlock === 'autoFarm')
+			),
+		{ message: 'farmEntries and farmDefeatLimit go with unlock autoFarm' }
+	);
 
 const ApCellSchema = z
 	.object({

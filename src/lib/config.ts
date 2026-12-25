@@ -70,6 +70,8 @@ export class Config {
 	public tapToBuy: boolean = false;
 	/** Adventure page: repeat the area after a won run. UI preference, not game state. */
 	public autoRetry: boolean = false;
+	/** Auto-farm's preferred area key, null for research only. UI preference, not game state. */
+	public farmArea: string | null = null;
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
@@ -98,6 +100,7 @@ export class Config {
 		this.displayMode = fresh.displayMode;
 		this.tapToBuy = fresh.tapToBuy;
 		this.autoRetry = fresh.autoRetry;
+		this.farmArea = fresh.farmArea;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
 		this.statusLineSwitches = fresh.statusLineSwitches;
@@ -171,6 +174,7 @@ export class Config {
 				displayMode: this.displayMode,
 				tapToBuy: this.tapToBuy,
 				autoRetry: this.autoRetry,
+				farmArea: this.farmArea,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
 				statusLineSwitches: this.statusLineSwitches,
@@ -204,6 +208,10 @@ export class Config {
 				}
 				if (typeof configData.autoRetry === 'boolean') {
 					this.autoRetry = configData.autoRetry;
+				}
+				// An unknown key is kept: the area may open later (or in a newer build)
+				if (typeof configData.farmArea === 'string' || configData.farmArea === null) {
+					this.farmArea = configData.farmArea;
 				}
 				if (typeof configData.showOwned === 'boolean') {
 					this.showOwned = configData.showOwned;

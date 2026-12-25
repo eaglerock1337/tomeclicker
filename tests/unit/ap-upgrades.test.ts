@@ -213,6 +213,7 @@ describe('buying (0018, draft §2 rules)', () => {
 			'training/1',
 			'training/2',
 			'training/3',
+			'training/4',
 			'active/1',
 			'active/2',
 			'active/3',
