@@ -211,6 +211,50 @@ new run, like gear, then comes back at its full level (operator,
 2026-12-22; replaces 0006 §7's "back at full level at once"). Drop chances and
 slots are the [item kit](../drafts/0024-item-kit.md) §4's (operator, 2026-12-24).
 
+### 6. Item themes and the pizza charms (operator, 2026-12-25)
+
+**Tone.** Early items are goofy, with NGU Idle's kind of whimsy. Later they turn
+serious: more traditional, magical armor. This matches the zones' own turn at
+zone 5 ([0005](0005-adventure-mode.md) §3).
+
+**The pizza set.** Four charms in four zones: one slice of pizza in each of zones
+1 to 4 (names are working names). Zone 5 gets something different.
+
+| Slice | Working name     | Zone                                                  |
+| ----- | ---------------- | ----------------------------------------------------- |
+| 1     | New York slice   | Zone 1, New York                                      |
+| 2     | New Jersey slice | Zone 2, NJ Transit                                    |
+| 3     | cafeteria slice  | Zone 3, now leaning to Montclair State University     |
+| 4     | _open_           | Zone 4: rest stop pizza or remote mountain town slice |
+
+- Each slice adds to **all stats but heavily favors one**. The four slices cover
+  the four main stats, one each.
+- **The set grows with the number of slices**: with 2, each of the two heavily
+  boosts 2 stats instead of 1. With all 4, they all become powerful. The operator
+  floated this as a "maybe", so the exact steps are open.
+- The aim is to give the charm slots a use, and keep old slices worth wearing.
+
+**Charms may stop being equipped** (operator, 2026-12-25, leaning, not decided).
+A charm would be something you always have with you: once found, it always
+counts. His idea for showing them is an expandable section listing the charms you
+have, and they would still appear in their zone's row in the arsenal. The UI is
+being handled in a separate thread.
+
+Staffy-boi recommends the change:
+
+- It takes 0006 §19's "carried, not worn" one step further: that rule still had
+  the player pick charms on the loadout page.
+- The pizza set would count found slices, so it needs no extra charm slots. Each
+  new slice improves the ones before it.
+- The cost is the choice between charms (item kit §4.2), and every charm adds up
+  over 10 zones. gamey-boi would need to size them as permanent bonuses: the kit's
+  mastery EXP charms reach the +500% cap with zones 1 and 2 alone.
+- Charm slots are live since v0.44.0, so this changes shipped behavior. Loading a
+  save with a charm equipped needs a plan (AGENTS.md hard rule 2).
+
+Not built. Zone 1's live charms keep their placeholder names and abilities. What
+is still undecided is in Open questions.
+
 ## Alternatives considered
 
 | Option                                     | Pros                 | Cons                                  | Why not                      |
@@ -313,6 +357,20 @@ draft's §4 are still derived, not simulated (slice 4).
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
 - The 15-item list per zone, including 2 charms each (operator).
-- Charm names: "subway charm 1" and "2" are placeholders (operator).
+- Charm names: "subway charm 1" and "2" are placeholders. One becomes the New
+  York slice (§6); the other is open (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
+- **Pizza charms (§6)**, for the operator:
+  - the fourth slice, which depends on what zone 4 is now (0005 §3);
+  - which four stats: the combat stats that items boost today (HP, attack,
+    defense, speed) or the trained ones (strength, agility, willpower,
+    endurance), and which slice favors which;
+  - what 3 slices do, and what "powerful" means at 4;
+  - whether charms are always active or equipped (§6). If equipped, a full set
+    needs 4 charm slots, and the [item kit](../drafts/0024-item-kit.md) §4.2
+    plans 2;
+  - if always active, whether a retreat still locks a charm until it drops again
+    (§5), which would mean rebuilding the pizza set each run;
+  - what happens to the kit's charm abilities (drop chance, mastery EXP, stat
+    EXP): each zone has 2 charms, so they could all move to the other one.

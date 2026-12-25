@@ -79,6 +79,10 @@ as is. The in-game text is written fresh, and the operator owns it.
 | 8–9 | _open_               | Serious, magical, snarky | Pair 4                                                              |
 | 10  | _open_               | Mythic edge              | Special zone; first clear: map piece 2. Boss: the Hydra             |
 
+**Zone 3 may change** (operator, 2026-12-25): he now thinks zone 3 will be
+Montclair State University. Open: whether the interstate rest stop moves to zone
+4, and what happens to the state park. The table above keeps the earlier plan.
+
 **Zone layout: pairs and special zones** (operator, 2026-12-13):
 
 - Zones 1–4 are two pairs, zone 5 is a special zone (the turning point),
