@@ -182,6 +182,35 @@ describe('retreat sim: runs', { timeout: 30_000 }, () => {
 		return playRuns({ gear, config: c, adventure, openings }, variant(over), c.policies[0], 1);
 	};
 
+	it('records each area’s arrival for a player who moves on early (0006 §8c)', () => {
+		const c = config((copy) => {
+			copy.runs = 1;
+			copy.maxHours = 20;
+		});
+		const player = (pushAt?: number) => {
+			const policy = {
+				...gearConfig.policy,
+				estimateRuns: 20,
+				estimateStep: 1.1,
+				arrivalGoodRate: 0.75,
+				pushAt
+			};
+			const gear = gearWorld(scenario, adventure, { ...gearConfig, policy }, simulated);
+			return playRuns({ gear, config: c, adventure, openings }, variant(), c.policies[0], 1)[0];
+		};
+		const early = player(0.1);
+		const areas = [1, 2, 3, 4, 5].map((n) => early.arrivals[`zone-1/area-${n}`]);
+		expect(early.openingHours).toBeGreaterThan(0);
+		expect(areas[0].openSeconds).toBe(0);
+		for (const [i, area] of areas.entries()) {
+			if (i > 0) expect(area.openSeconds).toBeGreaterThan(areas[i - 1].openSeconds);
+			expect(area.goodSeconds).toBeGreaterThanOrEqual(area.openSeconds);
+		}
+		// Moving on early is a different run from waiting for a safe area
+		expect(player().arrivals).not.toEqual(early.arrivals);
+		expect(play({ buys: [] })[0].arrivals).toEqual({});
+	});
+
 	it('raises the cap, resets the run, and pays KP for the retreat and each first boss', () => {
 		const runs = play({});
 		expect(runs.map((r) => r.done)).toEqual([true, true]);

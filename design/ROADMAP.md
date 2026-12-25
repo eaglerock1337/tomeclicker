@@ -46,6 +46,7 @@ opening retries and zone 2 entry are modelled.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
 - [ ] **0024 operator inputs.** 15 items per zone, charm names, training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
+- [x] **Enemy levels in New York** ([0006 §8c](decisions/0006-combat-ap-equipment.md), 2026-12-25): each area is a level harder. Scaling zone 2 to follow is open.
 - [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.

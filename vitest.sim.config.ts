@@ -11,7 +11,7 @@ export default defineConfig({
 		include: ['tests/sim/**/*.sim.ts'],
 		// The long ones run only when asked for by name. It also keeps `sim -- gear`,
 		// which filters by substring, to the gear sizing sim alone.
-		exclude: ['gear-progression', 'retreat']
+		exclude: ['arrivals', 'gear-progression', 'retreat']
 			.filter((name) => !process.argv.includes(name))
 			.map((name) => `tests/sim/${name}.sim.ts`),
 		environment: 'happy-dom',

@@ -31,6 +31,19 @@ export function tierProgress(e: BestiaryEntry): { label: string; fill: number } 
 	};
 }
 
+/** A growth multiplier as what one level adds: 1.05 -> "5%" */
+const added = (growth: number) => `${Number(((growth - 1) * 100).toFixed(2))}%`;
+
+/** Which level an entry's numbers are for, and what each level adds (0006 §8c) */
+export function levelNote(
+	level: number,
+	growth: { statGrowth: number; statExpGrowth: number },
+	showsStatExp: boolean
+): string {
+	const statExp = showsStatExp ? ` and ${added(growth.statExpGrowth)} to stat EXP` : '';
+	return `shown at level ${level}. each level adds ${added(growth.statGrowth)} to its stats${statExp}.`;
+}
+
 /** The rank, spelled for a player: roamingBoss -> "roaming boss" */
 export function rankLabel(rank: BestiaryEntry['rank']): string {
 	return rank === 'roamingBoss' ? 'roaming boss' : rank;

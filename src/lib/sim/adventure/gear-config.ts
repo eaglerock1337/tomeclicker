@@ -65,7 +65,14 @@ const ConfigSchema = z
 				/** Farm for copies while an item of a reachable area is under this refine */
 				farmRefineTarget: positiveInt,
 				/** What +100% of an economy special is worth to the loadout, in log combat power */
-				economyWeight: nonNegative
+				economyWeight: nonNegative,
+				/**
+				 * Goes on to the next area to unlock from this win rate, under
+				 * winRateThreshold: the player who idles the wins and moves on
+				 */
+				pushAt: chance.optional(),
+				/** Records each area's arrival, and when its win rate first reaches this */
+				arrivalGoodRate: chance.optional()
 			})
 			.strict(),
 		maxHours: positive,

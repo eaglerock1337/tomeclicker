@@ -124,6 +124,8 @@ const AreaSchema = z
 	.object({
 		id: structuralId('area'),
 		name,
+		/** The level its enemies fight at (rules.enemyLevels). Absent: level 1 numbers, no level shown */
+		level: positiveInt.optional(),
 		/** A line or two shown under the area's name in the picker; the operator's to write */
 		description: z.string().min(1).optional(),
 		favouredStats: z.array(statName).min(1).max(4),
@@ -154,6 +156,10 @@ const ZoneSchema = z
 		roamingBoss: RoamingBossSchema,
 		/** Either boss can drop it, at a low chance; a ring in some zones, an amulet in others */
 		rareJewelry: jewelry(z.enum(['amulet', 'ring'])),
+		/** Retired λ by enemy id, only for replaying runs saved before enemy levels */
+		retiredStrengths: z
+			.record(z.string().regex(/^(enemy-\d+|boss|roaming-boss)$/), positive)
+			.optional(),
 		areas: z.array(AreaSchema).length(AREAS_PER_ZONE)
 	})
 	.strict()
@@ -178,6 +184,17 @@ const ZoneSchema = z
 		for (const slot of ARMOR_SLOTS) {
 			const got = items.filter((i) => i.armor.slot === slot).length;
 			if (got !== 1) issue(['enemies'], `a zone has one ${slot}, got ${got}`);
+		}
+
+		for (const id of Object.keys(zone.retiredStrengths ?? {})) {
+			if (id !== 'boss' && id !== 'roaming-boss' && !(id in zone.enemies)) {
+				issue(['retiredStrengths', id], `unknown enemy ${id}`);
+			}
+		}
+		// A half-levelled zone would leave the bestiary with no lowest level
+		const levelled = zone.areas.filter((area) => area.level !== undefined).length;
+		if (levelled !== 0 && levelled !== zone.areas.length) {
+			issue(['areas'], 'give every area of a zone a level, or none');
 		}
 
 		zone.areas.forEach((area, i) => {
@@ -219,6 +236,8 @@ const ZonesFileSchema = z
 				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict(),
 				/** Chance that a fight is the roaming boss, once the zone boss is beaten (0006 §8a) */
 				roamingBossChance: z.number().min(0).max(1),
+				/** What each enemy level past 1 multiplies by, compounding (0006 §8c) */
+				enemyLevels: z.object({ statGrowth: positive, statExpGrowth: positive }).strict(),
 				/**
 				 * How many zones can be entered; later ones stay locked whatever the
 				 * player has beaten. Optional: no limit when absent
@@ -259,7 +278,9 @@ export type ZoneEnemy = Resolved<RawZone['enemies'][string]>;
 export type ZoneBoss = Resolved<RawZone['boss']>;
 export type RoamingBoss = Resolved<RawZone['roamingBoss']>;
 export type ZoneArea = RawZone['areas'][number];
-export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss'> & {
+export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss' | 'retiredStrengths'> & {
+	/** Retired stat blocks by enemy id (zones.yaml retiredStrengths) */
+	retired?: Record<string, StatBlock>;
 	enemies: Record<string, ZoneEnemy>;
 	boss: ZoneBoss;
 	roamingBoss: RoamingBoss;
@@ -277,14 +298,42 @@ function resolve<T extends object>(enemy: T, templates: RawZones['templates']): 
 		lambda: number;
 		template: keyof RawZones['templates'];
 	};
-	const t = templates[template];
+	return { ...rest, ...statsFor(lambda, templates[template]) } as unknown as Resolved<T>;
+}
+
+/** λ times a template */
+function statsFor(lambda: number, t: StatBlock): StatBlock {
 	return {
-		...rest,
 		maxHp: t.maxHp * lambda,
 		attack: t.attack * lambda,
 		defense: t.defense * lambda,
 		speed: t.speed * lambda
-	} as unknown as Resolved<T>;
+	};
+}
+
+/**
+ * The world as a run saved before enemy levels fought it: the retired
+ * strengths, and no area levels. Only for replaying such a run (0006 §8c).
+ */
+export function preLevelWorld(world: ZonesConfig): ZonesConfig {
+	return {
+		rules: world.rules,
+		zones: world.zones.map((zone) => {
+			const old = <T extends StatBlock>(id: string, enemy: T): T => ({
+				...enemy,
+				...zone.retired?.[id]
+			});
+			return {
+				...zone,
+				enemies: Object.fromEntries(
+					Object.entries(zone.enemies).map(([id, e]) => [id, old(id, e)])
+				),
+				boss: old('boss', zone.boss),
+				roamingBoss: old('roaming-boss', zone.roamingBoss),
+				areas: zone.areas.map(({ level: _, ...area }) => area)
+			};
+		})
+	};
 }
 
 /**
@@ -302,8 +351,16 @@ export function loadZonesFromData(data: unknown): ZonesConfig {
 	const raw = result.data;
 	return {
 		rules: raw.rules,
-		zones: raw.zones.map((zone) => ({
+		zones: raw.zones.map(({ retiredStrengths, ...zone }) => ({
 			...zone,
+			...(retiredStrengths && {
+				retired: Object.fromEntries(
+					Object.entries(retiredStrengths).map(([id, lambda]) => [
+						id,
+						statsFor(lambda, raw.templates[id.startsWith('enemy-') ? 'regular' : 'boss'])
+					])
+				)
+			}),
 			enemies: Object.fromEntries(
 				Object.entries(zone.enemies).map(([id, e]) => [id, resolve(e, raw.templates)])
 			),

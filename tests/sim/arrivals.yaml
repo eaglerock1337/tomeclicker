@@ -1,0 +1,8 @@
+# The player and report for `npm run sim -- arrivals` (0006 §8c): the retreat
+# sim's C set, playing someone who idles the wins that open an area and moves on.
+
+variant: C
+# Goes on to a newly opened area from this win rate; under it, trains first
+pushAt: 0.1
+# The climb to measure: when an area's win rate first reaches this
+arrivalGoodRate: 0.75

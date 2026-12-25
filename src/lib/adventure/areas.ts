@@ -10,7 +10,7 @@
 import { enemyCombatTraits } from '#lib/adventure/traits.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { GearConfig, GearItem } from '#lib/config/gear.ts';
-import type { EnemyTraits, StatBlock, ZonesConfig } from '#lib/config/zones.ts';
+import type { EnemyTraits, StatBlock, Zone, ZonesConfig } from '#lib/config/zones.ts';
 import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
 import { PHYSICAL_STATS, type Enemy, type PhysicalStat } from '#lib/adventure/rewards.ts';
 import { drawLineup, placeRoamingBoss, type Weighted } from '#lib/adventure/spawns.ts';
@@ -24,6 +24,50 @@ export const ROAMING_BOSS_ID = 'roaming-boss';
 export interface AreaEnemy extends Enemy {
 	id: string;
 	name: string;
+	/** Absent where the area has no level: nothing to show */
+	level?: number;
+}
+
+export type EnemyLevels = ZonesConfig['rules']['enemyLevels'];
+
+/**
+ * A level 1 enemy at a level (0006 §8c): each level past 1 multiplies its four
+ * combat stats and its stat EXP, compounding. No level leaves it as it is.
+ * The one place this happens: combat, estimates, rewards, the bestiary and the
+ * sims all read its result. Traits derive from attack, so scale before them.
+ */
+export function enemyAtLevel<T extends StatBlock & { rewards: { statExp: number } }>(
+	enemy: T,
+	level: number | undefined,
+	growth: EnemyLevels
+): T {
+	if (level === undefined) return enemy;
+	const stats = growth.statGrowth ** (level - 1);
+	return {
+		...enemy,
+		maxHp: enemy.maxHp * stats,
+		attack: enemy.attack * stats,
+		defense: enemy.defense * stats,
+		speed: enemy.speed * stats,
+		rewards: {
+			...enemy.rewards,
+			statExp: enemy.rewards.statExp * growth.statExpGrowth ** (level - 1)
+		}
+	};
+}
+
+/**
+ * The lowest level a zone's enemy is met at: what the bestiary shows. The zone
+ * boss fights only in the last area; the roaming boss can turn up in any.
+ * Undefined in a zone without levels.
+ */
+export function lowestLevel(zone: Zone, id: string): number | undefined {
+	const areas =
+		id === 'boss'
+			? zone.areas.slice(-1)
+			: zone.areas.filter((area) => id === ROAMING_BOSS_ID || id in area.spawns);
+	const levels = areas.flatMap((area) => area.level ?? []);
+	return levels.length > 0 ? Math.min(...levels) : undefined;
 }
 
 /** What toEnemy needs from a zone enemy or boss. */
@@ -47,6 +91,8 @@ export interface Area {
 	name: string;
 	/** Shown under the area's name in the picker */
 	description?: string;
+	/** The level its enemies fight at (0006 §8c) */
+	level?: number;
 	favouredStats: readonly PhysicalStat[];
 	entryCharExp: number;
 	/** Entry growth with the area's victories: the zones' rule, with the area's override applied */
@@ -132,20 +178,28 @@ export function handDrop(gear: GearConfig, zoneId: string, enemyId: string): Gea
  */
 export function worldAreas(world: ZonesConfig, rules?: EnemyRules): Area[] {
 	const share = world.rules.favouredShare;
-	const build = (zoneId: string, id: string, enemy: EnemySource, stats: readonly PhysicalStat[]) =>
-		toEnemy(
+	const build = (
+		zoneId: string,
+		id: string,
+		enemy: EnemySource,
+		stats: readonly PhysicalStat[],
+		level: number | undefined
+	): AreaEnemy => {
+		const built = toEnemy(
 			id,
-			enemy,
+			enemyAtLevel(enemy, level, world.rules.enemyLevels),
 			stats,
 			share,
 			rules && { drop: handDrop(rules.gear, zoneId, id), adventure: rules.adventure }
 		);
+		return level === undefined ? built : { ...built, level };
+	};
 	return world.zones.flatMap((zone, zoneIndex) =>
 		zone.areas.map((area, areaIndex) => {
 			const favouredStats = PHYSICAL_STATS.filter((s) => area.favouredStats.includes(s));
 			const isBossArea = areaIndex === AREAS_PER_ZONE - 1;
 			const spawns = Object.entries(area.spawns).map(([id, weight]) => ({
-				value: build(zone.id, id, zone.enemies[id], favouredStats),
+				value: build(zone.id, id, zone.enemies[id], favouredStats, area.level),
 				weight
 			}));
 			return {
@@ -156,13 +210,14 @@ export function worldAreas(world: ZonesConfig, rules?: EnemyRules): Area[] {
 				areaIndex,
 				name: area.name,
 				description: area.description,
+				level: area.level,
 				favouredStats,
 				entryCharExp: area.entryCharExp,
 				entryScaling: { ...world.rules.entryScaling, ...area.entryScaling },
 				spawns,
 				meanEnemySpeed: meanEnemySpeed(spawns),
-				boss: isBossArea ? build(zone.id, 'boss', zone.boss, favouredStats) : undefined,
-				roamingBoss: build(zone.id, ROAMING_BOSS_ID, zone.roamingBoss, favouredStats)
+				boss: isBossArea ? build(zone.id, 'boss', zone.boss, favouredStats, area.level) : undefined,
+				roamingBoss: build(zone.id, ROAMING_BOSS_ID, zone.roamingBoss, favouredStats, area.level)
 			};
 		})
 	);

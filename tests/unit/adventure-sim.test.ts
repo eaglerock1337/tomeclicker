@@ -90,10 +90,11 @@ describe('adventure scenario (design 0014, 0006 §11)', () => {
 		expect(e.rewards.statExp.endurance).toBeCloseTo((total * share) / 2, 10);
 		expect(e.rewards.statExp.agility).toBeCloseTo((total * (1 - share)) / 2, 10);
 		expect(e.rewards.statExp.willpower).toBeCloseTo((total * (1 - share)) / 2, 10);
-		// Area 5 favours all four: 25% each
+		// Area 5 favours all four: 25% each, of the boss's stat EXP at level 5
 		const boss = areas[4].boss!;
+		const atLevel = scenario.rules.enemyLevels.statExpGrowth ** (areas[4].level! - 1);
 		for (const s of ['strength', 'agility', 'willpower', 'endurance'] as const) {
-			expect(boss.rewards.statExp[s]).toBeCloseTo(zone.boss.rewards.statExp / 4, 10);
+			expect(boss.rewards.statExp[s]).toBeCloseTo((zone.boss.rewards.statExp * atLevel) / 4, 8);
 		}
 	});
 
@@ -162,10 +163,23 @@ describe('adventure progression', () => {
 		expect(formatProgression(r)).toContain('clear zone-1/area-1');
 	});
 
-	it('a capped profile walks zone 1 and kills its boss', () => {
+	it('a capped profile with no gear walks zone 1 but not its boss (0006 §8c)', () => {
 		const r = runProgression(small({ maxHours: 3 }), adventure, 'capped');
 		const at = (id: string) => r.milestones.find((m) => m.id === id)!.seconds;
 		expect(at('stats:cap')).not.toBeNull();
+		expect(at('clear:zone-1/area-4')).not.toBeNull();
+		expect(at('boss:zone-1')).toBeNull();
+		expect(at('enter:zone-2')).toBeNull();
+	});
+
+	it('a profile strong enough walks zone 1 and kills its boss', () => {
+		const s = small({ maxHours: 3, startProfiles: ['strong'] });
+		s.profiles = [
+			{ id: 'strong', stats: { strength: 40, agility: 40, willpower: 40, endurance: 40 } }
+		];
+		s.characterLevel = 8; // a stat cap of 40
+		const r = runProgression(s, adventure, 'strong');
+		const at = (id: string) => r.milestones.find((m) => m.id === id)!.seconds;
 		expect(at('boss:zone-1')).not.toBeNull();
 		// Zone 2 is entered only once one of its areas is safe, after the boss in any case
 		const entered = at('enter:zone-2');

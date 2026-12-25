@@ -340,6 +340,62 @@ _Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §5 (operator, 2
   for EXP and drops** and switch back when it's ready. An "auto-return to
   the boss when ready" option is the natural QoL.
 
+### 8c. Enemy levels and the New York ramp (operator, 2026-12-25)
+
+After 10 idled wins on Flatbush Avenue the next area already showed about 97%.
+The operator approved the [ramp draft](../drafts/area-difficulty-ramp.md)'s
+recommendation ("let's go for it"). Built the same day.
+
+- **An area's enemies have its level.** In New York the level is the area
+  number. The zone boss has area 5's level, the roaming boss the level of the
+  area it turns up in.
+- **Each level past 1 adds 5% to all four combat stats and 30% to stat EXP**,
+  compounding (`rules.enemyLevels` in `zones.yaml`). AP, character EXP and entry
+  costs don't change. Item mastery EXP is the kill's base stat EXP, so it rises
+  too (item level still caps it).
+- **Level 1 strengths (λ) changed with it:** Overzealous Jogger 10.35 → 12.3,
+  Angry Commuter 13.8 → 14, zone boss 14.95 → 14.2, roaming boss 13.8 → 13.2.
+- **Zone 2 keeps its numbers** and shows no level. The operator wants it scaled
+  later: give its areas a `level` in `zones.yaml` (all five or none), and lower
+  its level 1 strengths to match.
+  Open: he suggested its first area be level 6, and wondered about challenges
+  with much higher levels. The lead recommends 6, since strength and level are
+  separate numbers.
+- **The player sees** "level N" beside the enemy's name in the fight. The
+  bestiary shows stats, damage and stat EXP at the lowest level the enemy is met
+  at, says which, and says what a level adds. A level picker waits.
+- **Runs in progress keep their numbers.** A new run saves `rules: 2`. A run
+  with `rules: 1`, or none, replays with the retired strengths
+  (`retiredStrengths`) and no levels. No new save field.
+
+**Pacing** (retreat sim, set C, 8 seeds, a player who idles the 10 wins and moves
+on from a 10% win chance; active / passive, hours from the adventure unlock;
+`npm run sim -- arrivals`):
+
+| Area | Opens       | Win chance on opening | Climb to 75% |
+| ---- | ----------- | --------------------- | ------------ |
+| 1    | 0           | 0%                    | 35 / 66 min  |
+| 2    | 1.3 / 1.8 h | 61% / 61%             | 7 / 8 min    |
+| 3    | 2.0 / 2.6 h | 69% / 31%             | 5 / 11 min   |
+| 4    | 2.9 / 3.6 h | 35% / 27%             | 12 / 12 min  |
+| 5    | 3.9 / 4.8 h | 0%                    | 58 / 54 min  |
+
+|           | Run 1     | Run 2     | Run 3     |
+| --------- | --------- | --------- | --------- |
+| Boss      | 4.9 / 5.7 | 1.6 / 1.9 | 1.4 / 1.6 |
+| Retreat N | 5.8 / 6.9 | 3.1 / 3.7 | 3.3 / 3.8 |
+
+The plain retreat sim, whose player waits for an 80% area before moving on, has
+the boss at 5.2 / 6.0 h and retreat 1 at 6.1 / 7.0 h (3.6 / 4.0 and 4.9 / 5.8
+before). The gear sim has the boss at 5.0 / 5.1 h (3.2 / 3.3 before).
+
+**Known misses, accepted:**
+
+- The passive boss lands past 5 h, over the 3–5 h target.
+- Areas 2–5 still open at 100% in runs 2 and 3, so the ramp only shapes run 1.
+- Areas 2–4 are short climbs, not the length of area 1's.
+- Without gear, stats of 25 no longer finish New York (area 5 is out of reach).
+
 ### 8b. Adventure pays back character EXP (operator, 2026-12-13)
 
 > **Superseded for the early game by §15** (2026-12-15): EXP is spent to set
