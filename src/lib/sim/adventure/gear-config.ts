@@ -31,6 +31,7 @@ const Overrides = z
 				tierExp: positive,
 				costGrowth: nonNegative,
 				startLevel: chance,
+				firstLevelShare: chance,
 				expPerRefine: nonNegative,
 				surplusCopyShare: nonNegative
 			})

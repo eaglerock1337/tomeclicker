@@ -56,15 +56,10 @@ export function bonusText(value: number, isPercent = false): string {
 	return `+${valueText(value, isPercent)}`;
 }
 
-/**
- * Mastery EXP it takes to reach a mastery level. Counts what a new item's part
- * level is worth, so its bar opens at that share instead of at 0 EXP.
- */
+/** Mastery EXP it takes to reach a mastery level. */
 function masteryTotal(level: number): number {
-	const { startLevel } = gearRules.mastery;
-	const perLevel = masteryCost(1, gearRules) / startLevel;
-	let total = perLevel * Math.min(1, level);
-	for (let at = 1; at < level; at++) total += masteryCost(at, gearRules);
+	let total = 0;
+	for (let at = 0; at < level; at++) total += masteryCost(at, gearRules);
 	return total;
 }
 

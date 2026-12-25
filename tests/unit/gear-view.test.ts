@@ -6,6 +6,8 @@ import Bestiary from '#lib/views/bestiary.svelte';
 import Arsenal from '#lib/views/arsenal.svelte';
 import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
+import { masteryCost } from '#lib/adventure/gear.ts';
+import { loadGear } from '#lib/config/gear.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import PageHarness from '../components/PageHarness.svelte';
 
@@ -47,7 +49,8 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 	game.setStats({ ...game.stats, endurance: 5 });
 	game.adventure.load({
 		...emptyAdventureState(),
-		items: { [EITHER_HAND]: { level: 1, drops: 1, itemExp: 0 } }
+		// Trained to mastery 1, so its bonus shows in the totals too
+		items: { [EITHER_HAND]: { level: 1, drops: 1, itemExp: masteryCost(0, loadGear()) } }
 	});
 	const baseAttack = game.adventure.getPlayerCombatant().attack;
 	const page = render(PageHarness, { props: { game, page: Arsenal } });
@@ -61,7 +64,7 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 	).toHaveLength(2);
 
 	expect(
-		within(page.getByRole('region', { name: 'combat totals' })).getByText('25.006')
+		within(page.getByRole('region', { name: 'combat totals' })).getByText('25.012')
 	).toBeTruthy();
 
 	await fireEvent.click(page.getByRole('button', { name: 'equip in off hand' }));
