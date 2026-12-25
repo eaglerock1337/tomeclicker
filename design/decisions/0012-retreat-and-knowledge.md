@@ -530,7 +530,7 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   first defeat only, which takes effect in the same run; all other KP comes
   from retreating (§9, [0006 §13](../drafts/adventure-playtests.md#13-answers-to-gamey-bois-round-3-operator-2026-12-14)).
 
-### 30. Scope of the first retreat build (operator, 2026-12-24)
+### 30. Scope of the first retreat build (operator, 2026-12-24 and 25)
 
 - **About 7 hours from the adventure unlock to the first retreat is fine**
   (the gear sim's median: 6.9 h active, 7.5 h passive, with Second Wind). This
@@ -542,11 +542,63 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
 - **Run 2 reaches level 6 naturally over time, perhaps helped by KP upgrades.**
   The level cost curve stays as it is for now. In the retreat sim (2026-12-25), level 6
   does arrive on its own, but without KP run 2 is longer than run 1 and run 3
-  stalls. Proposed first nodes: [first retreat numbers](../drafts/0012-first-retreat-numbers.md),
-  awaiting the operator.
+  stalls ([first retreat numbers](../drafts/0012-first-retreat-numbers.md)).
+- **First KP nodes: set C** (operator, 2026-12-25), at 1 KP a level: "student"
+  (character EXP ×5, stat EXP ×1.5), "combat" (the four stats ×1.15 in fights) and
+  "walker" (AP ×2, 3 fewer wins to unlock an area), plus the lifetime KP bonus.
+  Sizes are starting values. The names are placeholders and his to choose.
+- **3 KP from the first retreat is fine, "even more for a stretch"** (operator,
+  2026-12-25), replacing §3's "about 2". Read as: a player who pushes further may
+  earn more than 3. The first build pays the base and boss KP only; how a stretch
+  pays (§3's overflow) is designed later.
+- **Boss KP may be spent at once and shorten run 1** (operator, 2026-12-25). In the
+  sim the first retreat then comes 4.9 / 5.8 h after the adventure unlock.
+- **Zone 2 opens before players reach their third retreat** (operator, 2026-12-25).
 - **Old saves are paid KP for the bosses they have already beaten.**
 - **Journey gate:** AP ≥ 1,000 and EXP ≥ 1e13 are "reasonable to start". They are
-  starting values, not final numbers.
+  starting values, not final numbers. Later gates **scale with a sensible ceiling for
+  that level** (operator, 2026-12-25). Read as: size each gate from what a normal
+  player has when the run's level and stats are maxed.
+  - **EXP: ×1,000 per retreat** (1e13, 1e16, 1e19), the same step as the level cost.
+  - **AP: about a fifth of what a set C player has by then**, from the sim: 1,000 of
+    5,300, 5,000 of 25,000, 15,000 of 77,000. Later gates get the same share once the
+    sim covers them. This replaces the ×10 AP rule.
+
+### 31. Build plan for the first retreat (proposal, 2026-12-25)
+
+Four stacked PRs, released together. Slice 1 needs no approval; the save change in
+slice 2 does.
+
+1. **One "fresh run" setup.** `Game.hardReset` repeats the constructor, and a retreat
+   would be a third copy. Give them one shared path. Hard reset also stops keeping past
+   runs. No other change for the player.
+2. **Knowledge and save 2.10.** The nodes, KP awards and gates live in YAML. Bosses pay
+   KP on their first defeat, the nodes and the lifetime bonus take effect, and the level
+   cap becomes 5 + retreats instead of a constant.
+3. **The retreat.** Resets and keeps what §2 and 0024 §2 say. Items lock until they
+   drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
+   first. The roaming boss waits for a zone boss win in the current run, so it can't
+   turn up in a fresh run's first fights.
+4. **The pages.** The retreat page shows now → after for level cap, stat cap and KP,
+   then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
+
+**Save 2.10, all additive:**
+
+| Field                              | Meaning                                           | A save without it                                        |
+| ---------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| `retreatCount`                     | Retreats so far; sets the level cap and the gate  | 0                                                        |
+| `knowledge.earned`                 | KP ever earned; never goes down                   | 1 for each zone 1 boss (zone and roaming) already beaten |
+| `knowledge.nodes`                  | Node id → level. Unspent KP is worked out from it | none                                                     |
+| `knowledge.planned`                | A respec waiting for the next retreat (§4)        | none                                                     |
+| `adventure.items[].locked`         | Owned, but not found again this run               | not locked                                               |
+| `adventure.items[].bestMasteryExp` | Best-ever mastery EXP, for the ×3 catch-up        | the item's mastery EXP now                               |
+
+Tests load a 2.9 save with both bosses beaten, one with neither, and check that a
+retreat keeps exactly the "kept" column. A 2.10 save opened in an older build is not
+supported, as before.
+
+Left out of the first build: overflow, Renown, milestones, capstones, meditation,
+Homecoming, Keepsake and tree loadouts.
 
 ## Alternatives considered
 
