@@ -33,7 +33,7 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import { ARMOR_SLOTS, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
+import { ARMOR_SLOTS, preLevelWorld, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
 import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
 import {
 	JEWELRY_SLOTS,
@@ -60,6 +60,7 @@ import { rollRunLoot } from '#lib/adventure/loot.ts';
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
+	ENEMY_LEVEL_RULES,
 	damageRange,
 	expectedRun,
 	resolveRun,
@@ -71,7 +72,9 @@ import {
 import {
 	ROAMING_BOSS_ID,
 	areaLineup,
+	enemyAtLevel,
 	handDrop,
+	lowestLevel,
 	splitStatExp,
 	worldAreas,
 	type Area,
@@ -424,6 +427,8 @@ export interface BestiaryEntry {
 	/** The real name; empty until the enemy has a kill (0021 §4: undiscovered entries are hidden) */
 	name: string;
 	rank: BestiaryRank;
+	/** The lowest level it is met at, which `stats` and `sheet` are read at (0006 §8c); null without levels */
+	level: number | null;
 	met: boolean;
 	/** At least `bestiaryIntel.discover` lifetime kills: only then may a view list it at all */
 	discovered: boolean;
@@ -616,7 +621,9 @@ export interface RunLogFight {
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
-	/** The same areas with plain stat blocks, for replaying runs saved before 0023 */
+	/** The same areas as before enemy levels, for replaying runs saved under rules 1 */
+	private readonly preLevelByKey: Map<string, Area>;
+	/** Those, with plain stat blocks too, for replaying runs saved before 0023 */
 	private readonly legacyByKey: Map<string, Area>;
 	/** The adventure config with no damage range: the rules a legacy run replays under */
 	private readonly legacyAdventure: AdventureConfig;
@@ -671,6 +678,8 @@ export class AdventureManager {
 		rank: BestiaryRank;
 		story: string;
 		combat: StatBlock;
+		/** The level `combat`, `fighter` and `rewards` are read at */
+		level: number | undefined;
 		/** The enemy as it fights now, kind and offhand traits applied (0023) */
 		fighter: Combatant;
 		rewards: BestiarySheet;
@@ -690,7 +699,11 @@ export class AdventureManager {
 		}
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
-		this.legacyByKey = new Map(worldAreas(world).map((a) => [a.key, a]));
+		const preLevel = preLevelWorld(world);
+		this.preLevelByKey = new Map(
+			worldAreas(preLevel, { gear: this.gear, adventure }).map((a) => [a.key, a])
+		);
+		this.legacyByKey = new Map(worldAreas(preLevel).map((a) => [a.key, a]));
 		this.legacyAdventure = {
 			...adventure,
 			combat: { ...adventure.combat, damage: { ...adventure.combat.damage, range: 0 } }
@@ -728,30 +741,35 @@ export class AdventureManager {
 					source: zone.roamingBoss,
 					drop: undefined
 				}
-			].map(({ source, drop, ...r }) => ({
-				...r,
-				key: enemyKey(zone.id, r.id),
-				zoneId: zone.id,
-				zoneName: zone.name,
-				combat: {
-					maxHp: source.maxHp,
-					attack: source.attack,
-					defense: source.defense,
-					speed: source.speed
-				},
-				fighter: enemyCombatant(
-					source,
-					drop,
-					source.traits,
-					adventure,
-					'items' in source ? source.items.hand.kind : undefined
-				),
-				rewards: {
-					statExp: source.rewards.statExp,
-					charExp: source.rewards.charExp,
-					ap: source.rewards.ap
-				}
-			}))
+			].map(({ source: levelOne, drop, ...r }) => {
+				const level = lowestLevel(zone, r.id);
+				const source = enemyAtLevel(levelOne, level, world.rules.enemyLevels);
+				return {
+					...r,
+					level,
+					key: enemyKey(zone.id, r.id),
+					zoneId: zone.id,
+					zoneName: zone.name,
+					combat: {
+						maxHp: source.maxHp,
+						attack: source.attack,
+						defense: source.defense,
+						speed: source.speed
+					},
+					fighter: enemyCombatant(
+						source,
+						drop,
+						levelOne.traits,
+						adventure,
+						'items' in levelOne ? levelOne.items.hand.kind : undefined
+					),
+					rewards: {
+						statExp: source.rewards.statExp,
+						charExp: source.rewards.charExp,
+						ap: source.rewards.ap
+					}
+				};
+			})
 		);
 	}
 
@@ -1342,9 +1360,15 @@ export class AdventureManager {
 
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
 	private replay(current: Area, saved: SavedRun): ActiveRun {
-		// A run saved before 0023 has no rules field: plain enemies and no range, as it was paid
+		// A run fights the enemies it was paid to fight. No rules field (before 0023): plain
+		// enemies and no range. Before enemy levels: the retired strengths and stat EXP
 		const legacy = !saved.rules;
-		const area = (legacy && this.legacyByKey.get(current.key)) || current;
+		const older = legacy
+			? this.legacyByKey
+			: saved.rules! < ENEMY_LEVEL_RULES
+				? this.preLevelByKey
+				: null;
+		const area = older?.get(current.key) ?? current;
 		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
 		const enemies = areaLineup(area, adventure.run.fights, saved.roamingBossChance)(rng);
@@ -2248,6 +2272,7 @@ export class AdventureManager {
 			const { available, blockedBy } = story[i];
 			return {
 				key: record.key,
+				level: record.level ?? null,
 				number: i + 1,
 				zoneId: record.zoneId,
 				zoneName: record.zoneName,
@@ -2279,6 +2304,11 @@ export class AdventureManager {
 				bonus: perRecordBonus * tierShares.slice(0, tier).reduce((a, b) => a + b, 0)
 			};
 		});
+	}
+
+	/** What each enemy level multiplies by, for the bestiary's note (0006 §8c) */
+	getEnemyLevelGrowth(): { statGrowth: number; statExpGrowth: number } {
+		return { ...this.world.rules.enemyLevels };
 	}
 
 	/** The entries a view may list: those with the discovery kills, in number order */

@@ -134,15 +134,17 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-25, after v0.47.0).** The retreat groundwork through #142 is merged. The open
-stack, bottom to top: #143 `claude/ap-page-polish` (AP page, combat log, mastery starts at 0),
-`claude/green-borders` (green and blue boxes, 0003), `claude/slot-bonus` (expertise, 0024 §4),
-`claude/auto-farm` (training row 4, 0018). None changes the save format. Next, in order:
+**Now (2026-12-25, after v0.48.0).** The retreat groundwork and UI fixes through #144 are
+merged. The open stack, bottom to top: #145 `claude/slot-bonus` (expertise, 0024 §4), #146
+`claude/auto-farm` (training row 4, 0018), `claude/enemy-levels`. None changes the save
+format. Next, in order:
 
-1. The area difficulty ramp inside New York (operator, 2026-12-25: after 10 idled wins on
-   Flatbush Avenue the next area already shows about 97%). gamey-boi is sizing a multiplier
-   per area, shown as enemy levels. The operator rules on the draft before it is built. Zone 2
-   is scaled up afterwards.
+1. **Built, awaiting review** on `claude/enemy-levels`: enemy levels in New York
+   ([0006 §8c](decisions/0006-combat-ap-equipment.md), operator, 2026-12-25). Level = area
+   number, +5% combat stats and +30% stat EXP a level, `rules: 2` on new runs, no save
+   format change. Zone 2 keeps its numbers and is scaled up later. The AP gates in 0012 §30
+   are now 27–43% of a set C player's AP and need a ruling with the retreat. The operator
+   wants a debrief after this, then a talk about knowledge points.
 2. The first retreat ([0012 §31](decisions/0012-retreat-and-knowledge.md)). Knowledge points
    are draft PR #139 (`claude/0012-knowledge`, save 2.12), to be rebased onto the stack; its
    numbers were sized before the ramp. Then the retreat itself (slice 3). Slice 4's two pages

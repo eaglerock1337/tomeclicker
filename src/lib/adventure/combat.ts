@@ -22,9 +22,12 @@ export const MAX_ACTIONS_PER_ROUND = 3;
 /**
  * The combat rules version a run is saved with (0023). Absent on a saved run
  * means 0: the legacy rules, which replay bit-identically. 1 is the damage range,
- * weapon kinds and offhand rules.
+ * weapon kinds and offhand rules. 2 adds enemy levels and their level 1
+ * strengths (0006 §8c).
  */
-export const COMBAT_RULES = 1;
+export const COMBAT_RULES = 2;
+/** The first rules version with enemy levels; older runs replay the retired strengths */
+export const ENEMY_LEVEL_RULES = 2;
 
 /** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
 export interface Combatant {

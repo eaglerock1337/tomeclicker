@@ -48,7 +48,18 @@ export interface AreaStats {
 	hpOnWins: number;
 }
 
+/** An area as the player finds it (policy.arrivalGoodRate). */
+export interface Arrival {
+	/** When it opened, and the win rate then */
+	openSeconds: number;
+	openRate: number;
+	/** When the win rate first reached arrivalGoodRate; null if never */
+	goodSeconds: number | null;
+}
+
 export interface GearProgressionResult {
+	/** By area key; empty unless policy.arrivalGoodRate is set */
+	arrivals: Record<string, Arrival>;
 	path: AdventurePath;
 	seed: number;
 	gear: boolean;
@@ -206,6 +217,23 @@ export function runGearProgression(
 	if (gateArea < 0) throw new Error(`unknown gate zone ${config.gate.zone}`);
 	const perArea: Record<string, AreaStats> = {};
 	const zoneWins: Record<string, number> = {};
+	const arrivals: Record<string, Arrival> = {};
+	let clock = 0;
+	const trackArrivals = (player: Combatant, open: readonly number[] = []) => {
+		const good = policy.arrivalGoodRate;
+		if (good === undefined) return;
+		for (const i of open) {
+			arrivals[areas[i].key] ??= {
+				openSeconds: clock,
+				openRate: estimate(i, player),
+				goodSeconds: null
+			};
+		}
+		areas.forEach((area, i) => {
+			const arrival = arrivals[area.key];
+			if (arrival?.goodSeconds === null && estimate(i, player) >= good) arrival.goodSeconds = clock;
+		});
+	};
 	const loot = createSeededRng(seed);
 	let target = 0;
 	let equipped = '';
@@ -230,6 +258,7 @@ export function runGearProgression(
 		choose({ open, stats: now, isUseful, isUnlocking }) {
 			dress(now);
 			const player = fighter(now);
+			trackArrivals(player, open);
 			const rates = new Map<number, number>();
 			const rate = (i: number) => {
 				let got = rates.get(i);
@@ -266,10 +295,14 @@ export function runGearProgression(
 				policy.farmOrder === 'stats'
 					? [...useful, ...farm]
 					: [...deepest.filter(isUnlocking), ...farm, ...useful];
-			target =
-				wanted.find(safe) ??
-				deepest.find(safe) ??
-				open.reduce((best, i) => (rate(i) >= rate(best) ? i : best));
+			const next = deepest.find(isUnlocking);
+			const pushes =
+				policy.pushAt !== undefined && next !== undefined && rate(next) >= policy.pushAt;
+			target = pushes
+				? next
+				: (wanted.find(safe) ??
+					deepest.find(safe) ??
+					open.reduce((best, i) => (rate(i) >= rate(best) ? i : best)));
 			return target;
 		},
 		statExpMultiplier: () =>
@@ -303,6 +336,8 @@ export function runGearProgression(
 				if (milestone.seconds === null && reached()) milestone.seconds = t;
 			}
 			const player = fighter(stats!);
+			clock = t;
+			trackArrivals(player);
 			const gateRate = estimate(gateArea, player);
 			for (const m of milestones as GearMilestone[]) {
 				if (m.seconds === null) {
@@ -345,6 +380,7 @@ export function runGearProgression(
 		endSeconds: result.endSeconds,
 		milestones: result.milestones,
 		areas: perArea,
+		arrivals,
 		deaths: result.deaths,
 		runs: result.runs
 	};
