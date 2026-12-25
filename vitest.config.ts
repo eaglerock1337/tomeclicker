@@ -25,11 +25,11 @@ export default defineConfig({
 			// deliberate, reviewed edit (ROADMAP: health pass).
 			thresholds: {
 				lines: 96,
-				functions: 96,
+				functions: 97,
 				// 69, not the old 75: Vitest 5 measures branches more strictly (operator-approved drop, v0.7.0).
 				// 86, not 87: the 0021 Bestiary slice lands at 86.99% in CI (operator-approved drop, PR #101).
 				branches: 90,
-				statements: 95,
+				statements: 96,
 				autoUpdate: (newThreshold: number) => Math.floor(newThreshold)
 			}
 		},

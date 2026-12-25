@@ -600,6 +600,13 @@ export class AdventureManager {
 	/** Gross AP earned since the window opened. Memory only, and spending never lowers it. */
 	private sessionAp = 0;
 
+	/** Forgets the journey log and the session's totals (hard reset). */
+	clearSession(): void {
+		this.pastRuns = [];
+		this.session = { won: 0, stopped: 0, died: 0, kills: 0 };
+		this.sessionAp = 0;
+	}
+
 	getSessionTotals() {
 		return { ...this.session };
 	}

@@ -138,13 +138,14 @@ them as skills, read the file when the operator names one and follow it.
 shared layout for the adventure unlock and retreat pages (`GatePage.svelte`, 0020 §9). It
 is in review with a preview; the operator approved the look. Next, in order:
 
-1. The first retreat. The operator chose KP node set C (0012 §30), sized with
-   `npm run sim -- retreat` (branch `claude/0012-retreat-sim`, on top of the layout
-   branch). The build plan is [0012 §31](decisions/0012-retreat-and-knowledge.md). Save
-   2.10 awaits his approval; slice 1 (one fresh-run setup) doesn't need it.
+1. The first retreat. The operator chose KP node set C and approved save 2.10. The plan
+   is [0012 §31](decisions/0012-retreat-and-knowledge.md). The stack, bottom to top: #134
+   (layout), #135 (`claude/0012-retreat-sim`, the sim and numbers), then slice 1 on
+   `claude/0012-fresh-run`. Next is slice 2 (knowledge and save 2.10), then the retreat
+   itself. Slice 4's two pages need a mockup for him first.
 2. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
 3. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
-   export doesn't check its clipboard copy, hard reset keeps past runs.
+   and export doesn't check its clipboard copy.
 
 Release 0.38.0 includes the [timing trial](decisions/0022-ui-and-fight-speed.md)
 and save 2.6. Existing runs retain the old timing. Keep newer saves separate
@@ -192,8 +193,7 @@ operator's merge: `claude/clean-house` (dead code out, no release) and
 no longer freezes idle actions, a large stat reward pays every level, and
 leaving the tab saves). Reopening the game pays nothing for the time away until
 offline progress is designed. Left open: nginx has no gzip or cache rules,
-unknown story triggers only warn, hard reset repeats the constructor and keeps
-past runs, pinch zoom is off, export doesn't check its clipboard copy. The
+unknown story triggers only warn, pinch zoom is off, export doesn't check its clipboard copy. The
 release commit already runs the full checks through the pre-commit hook.
 
 **Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
