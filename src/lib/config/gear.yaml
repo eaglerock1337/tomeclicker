@@ -16,6 +16,9 @@ zone: zone-1
 maxLevel: 100
 # Main stats grow linearly from x1 at +1 to this at maxLevel
 statScaleAtMax: 2
+# The slot bonus (0024 §4): this x sqrt(every item level found for the slot /
+# maxLevel), on the worn item's main stats. So one maxed item gives this
+slotBonusShare: 0.25
 # Every `special` below, and this set bonus, is the FULL value at mastery 100.
 # An item pays mastery% of it, and refine caps mastery: +20 allows at most 20%.
 armorSetPercentPerStat: 0.05

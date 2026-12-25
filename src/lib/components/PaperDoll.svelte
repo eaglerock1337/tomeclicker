@@ -3,19 +3,28 @@
 	import ItemTile from '#lib/components/ItemTile.svelte';
 	import type { JewelrySlot } from '#lib/config/jewelry.ts';
 	import type { LoadoutSlot, OwnedItem } from '#lib/managers/adventure-manager.ts';
-	import { slotLabel, type ItemIconName } from '#lib/utils/gear-display.ts';
+	import { formatPercent } from '#lib/utils/format.ts';
+	import {
+		SLOT_BONUS_NAME,
+		slotLabel,
+		totalText,
+		type ItemIconName
+	} from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		owned: OwnedItem[];
 		/** The jewelry slots open so far: later ones stay a surprise (0024 §3) */
 		jewelrySlots: JewelrySlot[];
+		/** The total and bonus of each worn slot (0024 §4) */
+		slotBonuses: ReadonlyMap<LoadoutSlot, { total: number; bonus: number }>;
 		/** Slots opened during play and not looked at yet: the blue "new" ring */
 		newSlots: JewelrySlot[];
 		selectedKey: string | null;
 		onselect: (key: string) => void;
 		onseen: (slot: JewelrySlot) => void;
 	}
-	let { owned, jewelrySlots, newSlots, selectedKey, onselect, onseen }: Props = $props();
+	let { owned, jewelrySlots, slotBonuses, newSlots, selectedKey, onselect, onseen }: Props =
+		$props();
 	const worn = $derived(new Map(owned.map((item) => [item.equippedSlot, item])));
 
 	// Slot centres in the silhouette's own units (0024 §3: weapon on the left, shield on the
@@ -45,12 +54,18 @@
 	{@const item = worn.get(slot)}
 	{@const fresh = newSlots.find((open) => open === slot)}
 	{#if item}
+		{@const worth = slotBonuses.get(slot)!}
+		{@const total = totalText(worth.total)}
+		{@const bonus = `+${formatPercent(worth.bonus, 3)}`}
 		<ItemTile
 			owned={item}
 			wornIn={slotLabel(slot)}
+			note="{SLOT_BONUS_NAME} {total}, {bonus}"
 			selected={item.key === selectedKey}
 			{onselect}
 		/>
+		<!-- No room for the name between the hands and the edge: the details and labels say it -->
+		<span class="worth" aria-hidden="true">{total} · {bonus}</span>
 	{:else if fresh}
 		<button
 			class="empty new cue-ring"
@@ -125,13 +140,30 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.4rem;
+		/* Wide enough apart for the line under each tile */
+		gap: 1rem 1.9rem;
 		width: 100%;
 		max-width: 20rem;
-		margin: 0.6rem auto 0;
+		margin: 0.85rem auto 0;
+		/* The rings' and charms' lines hang below their tiles */
+		padding-bottom: 0.75rem;
+	}
+	/* Centred under its tile, wider than it if need be */
+	.worth {
+		position: absolute;
+		top: calc(100% + 1px);
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0 2px;
+		border-radius: 3px;
+		background: var(--alt-bg);
+		font: 400 0.6rem/1.2 var(--font-data);
+		letter-spacing: -0.04em;
+		white-space: nowrap;
 	}
 	/* The size of a slot on the figure */
 	.bottom > div {
+		position: relative;
 		width: 22.73%;
 		aspect-ratio: 50 / 42;
 	}
@@ -173,6 +205,12 @@
 		}
 		.empty {
 			font-size: 0.6rem;
+		}
+	}
+	/* Two four-digit totals still clear each other on the narrowest phones */
+	@media (max-width: 349px) {
+		.worth {
+			font-size: 0.55rem;
 		}
 	}
 </style>

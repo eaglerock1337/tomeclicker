@@ -17,14 +17,29 @@
 		jewelryLines,
 		jewelryRules,
 		refineScale,
+		SLOT_BONUS_NAME,
 		slotLabel,
+		totalText,
 		training,
 		valueText
 	} from '#lib/utils/gear-display.ts';
-	import { formatValue } from '#lib/utils/format.ts';
+	import { formatPercent, formatValue } from '#lib/utils/format.ts';
+
+	/** The bonus of the slot the item is worn in, or would go in */
+	interface SlotView {
+		total: number;
+		bonus: number;
+		/** At one more level in the slot */
+		next: number;
+		/** Once the held copies are used */
+		leveled: number;
+		/** The hand assumed for an either-hand weapon that isn't worn, else empty */
+		hand: string;
+	}
 
 	interface Props {
 		owned: OwnedItem;
+		slot: SlotView;
 		zoneName: string;
 		/** Floating over the page: phones, and desktop once the panel has scrolled away */
 		docked: boolean;
@@ -33,7 +48,16 @@
 		onequip: (slot: LoadoutSlot) => void;
 		onunequip: (slot: LoadoutSlot) => void;
 	}
-	let { owned, zoneName, docked, onclose, onrefine, onequip, onunequip }: Props = $props();
+	let {
+		owned,
+		slot: slotView,
+		zoneName,
+		docked,
+		onclose,
+		onrefine,
+		onequip,
+		onunequip
+	}: Props = $props();
 
 	// Floating, it is out of the reading order, so it takes focus and Escape closes it
 	let panel = $state<HTMLElement>();
@@ -50,7 +74,10 @@
 	type Line = { stat: string; label: string; value: string; next?: string; max?: string };
 	// Values as text; `next` and `max` are what the held copies would raise them to
 	const lines = $derived.by((): { main: Line[]; special: Line[] } => {
-		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level);
+		// Main stats are what combat uses once worn: the slot's bonus is in them
+		const now = 1 + slotView.bonus;
+		const leveled = 1 + slotView.leveled;
+		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level, slotView.bonus);
 		const { item, level, mastery } = owned;
 		const nextLevel = level + owned.held;
 		const share = specialShare(level, mastery, gearRules);
@@ -60,8 +87,8 @@
 				.map(([stat, label]) => ({
 					stat,
 					label,
-					value: bonusText(item.base[stat]! * refineScale(level)),
-					next: bonusText(item.base[stat]! * refineScale(nextLevel))
+					value: bonusText(item.base[stat]! * refineScale(level) * now),
+					next: bonusText(item.base[stat]! * refineScale(nextLevel) * leveled)
 				})),
 			special: (['flat', 'percent'] as const).flatMap((kind) =>
 				combatStats
@@ -151,6 +178,21 @@
 				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
 				<p>{trainingNote}</p>
 			{/if}
+		</div>
+		<div class="expertise">
+			<p class="row">
+				<strong>
+					{SLOT_BONUS_NAME}
+					{totalText(slotView.total)}{slotView.hand ? ` · ${slotView.hand}` : ''}
+				</strong>
+				<strong>+{formatPercent(slotView.bonus, 3)}</strong>
+			</p>
+			<p>
+				from item levels in this slot, counted in the main stats. next level: +{formatPercent(
+					slotView.next,
+					3
+				)}
+			</p>
 		</div>
 		{#if !trained && trainingNote}<p class="note">{trainingNote}</p>{/if}
 	</div>
@@ -271,6 +313,12 @@
 		background: var(--green);
 		font-size: 0.85rem;
 		font-weight: 700;
+	}
+	.expertise {
+		margin: 0 0 0.6rem;
+	}
+	.expertise p:last-child {
+		opacity: 0.8;
 	}
 	.special {
 		margin: 0.3rem 0 0.6rem;

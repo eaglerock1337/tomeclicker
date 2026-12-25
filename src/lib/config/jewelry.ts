@@ -48,6 +48,8 @@ const JewelryFileSchema = z
 	.object({
 		maxLevel: z.number().int().min(2),
 		statScaleAtMax: z.number().min(1),
+		/** The slot bonus at a slot total of maxLevel (0024 §4) */
+		slotBonusShare: z.number().nonnegative(),
 		specialExponent: positive,
 		bossInChest: z.boolean(),
 		caps: z.object({ dropChancePerKill: chance, masteryExp: positive, statExp: positive }).strict(),

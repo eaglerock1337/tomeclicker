@@ -87,6 +87,12 @@ export function training({ level, mastery, masteryInto }: OwnedGear): {
 export const bonusLabel = (owned: OwnedItem) =>
 	isJewelry(owned.item) ? 'level bonus' : 'mastery bonus';
 
+/** The slot bonus's player-facing name, the operator's choice (0024 §4), here alone. */
+export const SLOT_BONUS_NAME = 'expertise';
+
+/** A slot total, `1,204`. */
+export const totalText = (total: number) => formatValue(total, { narrow: true });
+
 /** Main-stat multiplier of an item at a refine level. */
 export const refineScale = (level: number) => levelScale(level, gearRules);
 
@@ -106,8 +112,11 @@ const JEWELRY_LABELS = {
 	statExp: 'adventure stat EXP'
 } satisfies Record<keyof JewelryItem['special'], string>;
 
-/** One line per bonus a piece gives at a level: its label and value now, `+2.000%`. */
-export function jewelryLines(item: JewelryItem, level: number) {
+/**
+ * One line per bonus a piece gives at a level: its label and value now, `+2.000%`.
+ * Main stats take the slot's bonus.
+ */
+export function jewelryLines(item: JewelryItem, level: number, slotBonus = 0) {
 	const scale = jewelryScale(level, jewelryRules);
 	const lines = (values: Partial<JewelryItem['special']>, by: number) =>
 		Object.entries(values).map(([stat, value]) => ({
@@ -115,5 +124,8 @@ export function jewelryLines(item: JewelryItem, level: number) {
 			label: JEWELRY_LABELS[stat as keyof typeof JEWELRY_LABELS],
 			value: bonusText(value * by, true)
 		}));
-	return { main: lines(item.base, scale.main), special: lines(item.special, scale.special) };
+	return {
+		main: lines(item.base, scale.main * (1 + slotBonus)),
+		special: lines(item.special, scale.special)
+	};
 }

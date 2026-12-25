@@ -8,6 +8,7 @@ import {
 	type ItemRecord
 } from '#lib/adventure/gear.ts';
 import { rollLoot } from '#lib/adventure/loot.ts';
+import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { areaLineup, worldAreas } from '#lib/adventure/areas.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import gearYaml from '#lib/config/gear.yaml';
@@ -91,7 +92,8 @@ describe('gear progression sim: item rules', () => {
 			}
 		});
 		manager.load(emptyAdventureState());
-		const arsenal = arsenalOf();
+		// The manager has one ring slot, so the sim wears one too and the two can be compared
+		const arsenal = arsenalOf(config((c) => (c.jewelry.slots.ring = 1)));
 		let deaths = 0;
 
 		for (let n = 0; n < 40; n++) {
@@ -125,10 +127,26 @@ describe('gear progression sim: item rules', () => {
 				expect(manager.equipGear(`${item.zone}/${item.id}`, slot)).toBe(true);
 			}
 			for (const { item } of arsenal.wornJewelry()) expect(manager.equipGear(item.id)).toBe(true);
+			// Same combat block, slot bonuses included
+			expect(arsenal.combatant(stats(level))).toEqual(manager.getPlayerCombatant());
 		}
 		expect(arsenal.items.size).toBeGreaterThan(0);
 		expect(Math.max(...[...arsenal.items.values()].map((i) => i.itemExp))).toBeGreaterThan(0);
 		expect(deaths > 0).toBe(level < 20);
+	});
+
+	it('counts pieces a retreat locked toward their slot’s bonus', () => {
+		const arsenal = arsenalOf();
+		const [first, second] = ['zone-1/enemy-1/hand', 'zone-1/enemy-5/hand'].map((key) =>
+			arsenal.item(key)
+		);
+		for (let n = 0; n < 5; n++) arsenal.addCopy(second);
+		arsenal.retreat(0.5);
+		arsenal.addCopy(first);
+		arsenal.equip(stats(20), foe);
+		const [worn] = arsenal.worn();
+		expect(worn.item).toBe(first);
+		expect(worn.slotBonus).toBe(slotBonus(1 + 5, arsenal.gear.config));
 	});
 
 	it('pays a copy past the cap as mastery EXP at once, and banks past the refine', () => {

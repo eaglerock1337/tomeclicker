@@ -25,6 +25,7 @@ import {
 } from '#lib/adventure/gear.ts';
 import { jewelryLevel, jewelryTotals, type EconomyBonuses } from '#lib/adventure/jewelry.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
+import { slotBonus, slotTotals, type SlotTotals } from '#lib/adventure/slot-bonus.ts';
 import { ROAMING_BOSS_ID } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
@@ -265,22 +266,49 @@ export class Arsenal {
 		}
 	}
 
-	/** The worn gear with its slots, refines and mastery. */
+	/** The item levels found for each slot, pieces locked by a retreat included (0024 §4). */
+	private slotTotals(): SlotTotals {
+		return slotTotals([
+			...[...this.items].map(([key, record]) => {
+				const item = this.item(key);
+				return { slot: item.slot, level: itemProgress(record, this.rulesFor(item)).level };
+			}),
+			...this.rules.jewelry.items.flatMap(({ id, slot }) => {
+				const drops = this.jewelry.get(id);
+				return drops ? [{ slot, level: jewelryLevel(drops, this.rules.jewelry) }] : [];
+			})
+		]);
+	}
+
+	/** The worn gear with its slots, refines, mastery and slot bonuses. */
 	worn(loadout: Loadout = this.loadout): EquippedGear[] {
+		const totals = this.slotTotals();
 		return [...Object.entries(loadout.hands), ...Object.entries(loadout.armor)].map(
-			([slot, item]) => {
+			([key, item]) => {
+				const slot = key as EquipmentSlot;
 				const { level, mastery } = this.owned(item)!;
-				return { item, level, mastery, slot: slot as EquipmentSlot };
+				const bonus = slotBonus(totals[slot] ?? 0, this.rulesFor(item));
+				return { item, level, mastery, slot, slotBonus: bonus };
 			}
 		);
 	}
 
 	wornJewelry(loadout: Loadout = this.loadout) {
-		return JEWELRY_SLOTS.flatMap((slot) =>
-			loadout.jewelry[slot].flatMap((item) =>
-				item ? [{ item, level: jewelryLevel(this.jewelry.get(item.id)!, this.rules.jewelry) }] : []
-			)
-		);
+		const totals = this.slotTotals();
+		return JEWELRY_SLOTS.flatMap((slot) => {
+			const bonus = slotBonus(totals[slot] ?? 0, this.rules.jewelry);
+			return loadout.jewelry[slot].flatMap((item) =>
+				item
+					? [
+							{
+								item,
+								level: jewelryLevel(this.jewelry.get(item.id)!, this.rules.jewelry),
+								slotBonus: bonus
+							}
+						]
+					: []
+			);
+		});
 	}
 
 	private jewelryTotals(loadout: Loadout = this.loadout) {

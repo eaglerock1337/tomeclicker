@@ -2,6 +2,7 @@ import { fireEvent, render, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { ROAMING_BOSS_ID } from '#lib/adventure/areas.ts';
 import { jewelryTotals } from '#lib/adventure/jewelry.ts';
+import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { dropsFrom, rollRunLoot } from '#lib/adventure/loot.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadGear } from '#lib/config/gear.ts';
@@ -161,7 +162,9 @@ describe('wearing jewelry', () => {
 		const { manager } = harness({ items: owned([AMULET, 1]) });
 		expect(manager.equipGear(AMULET)).toBe(true);
 		const { base, special } = piece(AMULET);
-		const share = base.all! + special.all! / Math.sqrt(jewelry.maxLevel);
+		// The slot bonus raises the main stat only (0024 §4), here from the amulet's one copy
+		const share =
+			base.all! * (1 + slotBonus(1, jewelry)) + special.all! / Math.sqrt(jewelry.maxLevel);
 		const now = manager.getPlayerCombatant();
 		for (const stat of ['maxHp', 'attack', 'defense', 'speed'] as const) {
 			expect(now[stat]).toBeCloseTo(bare[stat] * (1 + share));

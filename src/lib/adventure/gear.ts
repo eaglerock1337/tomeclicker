@@ -15,6 +15,8 @@ export interface EquippedGear {
 	 * fitGear gives it.
 	 */
 	slot?: EquipmentSlot;
+	/** What its slot adds to its main stats (slot-bonus.ts), 0.15 for +15%. Default: none */
+	slotBonus?: number;
 }
 
 export interface GearBonuses {
@@ -235,7 +237,8 @@ export function gearBonuses(
 		if (!Number.isInteger(level) || level < 1 || level > config.maxLevel) {
 			throw new RangeError(`invalid gear level ${level} for ${item.id}`);
 		}
-		const scale = levelScale(level, config);
+		// Main stats only: neither the special nor the set bonus takes the slot's bonus
+		const scale = levelScale(level, config) * (1 + (entry.slotBonus ?? 0));
 		const share = specialShare(level, mastery, config);
 		for (const stat of combatStats) {
 			// An off-hand weapon's base attack is not the wearer's own (0023): it goes to
@@ -308,7 +311,8 @@ export const ALL_RULES: PlayerRules = { kinds: true, range: true, offhand: true,
  * bands, or an offhand weapon's parry and follow-ups.
  *
  * Follow-up attack = (followUpStrengthShare x Strength attack + the item's
- * level-scaled attack, halved by offhandShare for an either-hand item)
+ * level-scaled attack with the slot bonus, halved by offhandShare for an
+ * either-hand item)
  * x (1 + percent attack bonuses) x the main kind's damage multiplier. Flat
  * attack from other pieces and the main hand's own attack are not in it: stats
  * and the item only. The main kind's multiplier applies as it does to a main hit.
@@ -349,6 +353,7 @@ export function buildPlayerCombatant(
 	const { parryChance, parryShare, followUpStrengthShare } = combat.offhand.weapon;
 	const itemAttack =
 		levelScale(off.level, gear) *
+		(1 + (off.slotBonus ?? 0)) *
 		(off.item.base.attack ?? 0) *
 		(off.item.slot === 'either-hand' ? gear.offhandShare : 1);
 	player.offhand = {

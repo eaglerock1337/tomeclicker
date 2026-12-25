@@ -213,9 +213,13 @@ gamey-boi. Settled so far:
   "slot mastery" idea (2026-12-25): it grows with the total item levels of
   everything owned for that slot, and raises the worn item's main stats. The
   [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the curve and the sim.
-  It needs a name other than "mastery": one that says expertise from working
-  with many different items of that type. Not built yet. **Zone 2 stays as it
-  is for now** and is scaled up once zone 1 is settled.
+  It is called **"expertise"** (operator, 2026-12-25): what comes from working
+  with many different items of that type. **Built** (2026-12-25), as
+  25% × √(slot total ÷ one item's top level), with the share in `gear.yaml` and
+  `jewelry.yaml`. It is derived from the saved items, so there is no save
+  change, and a run keeps the stats it started with. **Zone 2 stays as it is for now** and is scaled up once zone 1 is
+  settled: items from both zones count, so zone 2 is now easier than in the
+  numbers it was drafted with.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
@@ -262,7 +266,7 @@ placeholder names, which are data only. Item ids don't depend on names.
    (2026-12-24). Three stacked PRs: the roaming boss, jewelry mechanics and the
    arsenal page (all built).
 4. **Balance pass**: drops, refine and mastery over time in the progression
-   sim, the slot bonus (§4; its size and which stat it adds to), then zone 2's
+   sim, the slot bonus (§4, built), then zone 2's
    own set and opening zone 2.
 5. **With the retreat build** (0012): locked items, half the mastery kept and
    the ×3 catch-up (§2), Homecoming, Keepsake, auto-refine, training slots.
@@ -305,7 +309,12 @@ placeholder names, which are data only. Item ids don't depend on names.
   comes with slice 5.
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
-- **No slot bonus line**: the bonus isn't built (slice 4).
+- **The slot bonus** (§4) shows as a line under each worn item on the doll
+  ("37 · +15.207%"; the name is in its details and accessible label). Every
+  found item's details show the total, bonus and next level's of the slot it
+  would go in, and include the bonus in its main stats, so worn and unworn
+  items compare. An either-hand weapon that isn't worn is read as in the main
+  hand, which the details name.
 - **Combat totals keep each stat's gear share**, as the old page did, because
   the Stats page links here for it.
 - **Item details** sit beside the doll on desktop. On phones, and once that
