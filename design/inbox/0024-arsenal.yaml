@@ -16,6 +16,7 @@
 
 zone_1: # New York
   armor:
+    # operator idea, not final: a Yankees hat, worn ironically by the rat
     helm: { name: subway helm, drops_from: Sewer Rat, special: }
     gauntlets: { name: subway gauntlets, drops_from: TikTok Influencer, special: }
     breastplate: { name: subway breastplate, drops_from: Bodega Cat, special: }
@@ -24,7 +25,9 @@ zone_1: # New York
   hands:
     - { name: subway weapon 1, kind: , drops_from: Sewer Rat, special: }
     - { name: subway weapon 2, kind: , drops_from: Bodega Cat, special: }
-    - { name: subway weapon 3, kind: , drops_from: Angry Commuter, special: }
+    # flavor to write later. Operator's idea: surprisingly effective as a weapon;
+    # no wonder he was carrying it when it wasn't raining.
+    - { name: commuter's umbrella, short: umbrella, kind: , drops_from: Angry Commuter, special: }
     - { name: subway shield 2, kind: , drops_from: Overzealous Jogger, special: } # off-hand weapon in gear.yaml today
     - { name: subway shield 1, kind: shield, drops_from: TikTok Influencer, special: }
   jewelry:
