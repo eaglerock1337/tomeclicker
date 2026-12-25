@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0, and the slot bonus in v0.49.0; see Rollout
 - **Names on screen** (operator, 2026-12-25): what this doc, the code and saves call item
   **mastery** is shown to players as **expertise**, and the **slot bonus** (§4) as **mastery**
 - **Date**: 2026-12-21
@@ -275,18 +275,17 @@ slots are the [item kit](../drafts/0024-item-kit.md) §4's (operator, 2026-12-24
 Item names can come later (operator, 2026-12-22): the build uses the
 placeholder names, which are data only. Item ids don't depend on names.
 
-1. **Drops, refining and mastery** (built, on a branch). The 10 zone 1 items
+1. **Drops, refining and mastery** (released in v0.42.0). The 10 zone 1 items
    from regular enemies: 3% per kill and one chest item per won run, refine
    per item, mastery EXP from kills, specials filled by mastery up to the
    refine. The journey log names what a run found.
-2. **Arsenal page** (built, on the same branch): the approved
+2. **Arsenal page** (released in v0.42.0): the approved
    [mockup](../mockups/arsenal/) (paper doll, one grid row per zone, item
    details), the rename and the nav move.
 3. **Jewelry and charms** (§5): boss drops, amulet, ring and charm slots.
    The operator approved the [item kit](../drafts/0024-item-kit.md)'s drop
    chances and slots as starting values, with the roaming boss included
-   (2026-12-24). Three stacked PRs: the roaming boss, jewelry mechanics and the
-   arsenal page (all built).
+   (2026-12-24). Released in v0.44.0.
 4. **Balance pass**: drops, refine and mastery over time in the progression
    sim, the slot bonus (§4, built), then zone 2's
    own set and opening zone 2.

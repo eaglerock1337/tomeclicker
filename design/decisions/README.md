@@ -22,35 +22,35 @@ accepted doc don't need one.
 Grouped by area. "Shipped" names the release where the decision (or the
 part already built) landed; the doc's own Status line has the detail.
 
-| #                                        | Title                                       | Status                         | Shipped                                      |
-| ---------------------------------------- | ------------------------------------------- | ------------------------------ | -------------------------------------------- |
-| **Workflow**                             |                                             |                                |                                              |
-| [0001](0001-agent-workflow.md)           | Agent workflow and docs layout              | Implemented                    | n/a                                          |
-| **Act I**                                |                                             |                                |                                              |
-| [0002](0002-act-1-progression.md)        | Act I canonical progression curve           | Implemented                    | 0.10.0–0.12.0                                |
-| [0003](0003-ui-cue-vocabulary.md)        | UI cue vocabulary and next goal             | Implemented                    | 0.4.2–0.14.0                                 |
-| [0004](0004-notes-page.md)               | Notes, the in-character help page           | Implemented                    | 0.12.0                                       |
-| [0015](0015-early-upgrade-structure.md)  | Early upgrade structure                     | Implemented                    | 0.10.0                                       |
-| [0016](0016-capitalization.md)           | Capitalization standard                     | Implemented                    | 0.15.0                                       |
-| **Adventure (Act II)**                   |                                             |                                |                                              |
-| [0005](0005-adventure-mode.md)           | World and progression structure             | Accepted                       | Zone 1 playable                              |
-| [0006](0006-combat-ap-equipment.md)      | Combat, AP and equipment                    | Accepted                       | Combat live, Gear pending                    |
-| [0007](0007-bestiary-and-mastery.md)     | Bestiary and mastery                        | Accepted                       | 0.22.0, intel in 0.34.0                      |
-| [0008](0008-quests.md)                   | Quests                                      | Draft                          | —                                            |
-| [0017](0017-gear-v1.md)                  | Gear in adventure v1, the zone-1 loadout    | Draft                          | Save fields only (0.21.0)                    |
-| [0018](0018-ap-upgrades.md)              | AP upgrades, the adventure grid             | Draft                          | 0.22.0, revised in 0021                      |
-| [0019](0019-act-interludes.md)           | Act interludes, the journal's cutscenes     | Draft                          | Act II in 0.22.0                             |
-| [0021](0021-adventure-playtest.md)       | Adventure playtest, intel and recovery      | Draft                          | 0.29.0–0.37.0                                |
-| [0022](0022-ui-and-fight-speed.md)       | UI cleanup and fight speed                  | Draft                          | 0.38.0, sim in 0.39.0                        |
-| [0023](0023-damage-and-offhands.md)      | Damage ranges and offhand defense           | Accepted (numbers provisional) | —                                            |
-| [0024](0024-arsenal-and-item-mastery.md) | Arsenal, item level and item mastery        | Accepted                       | Slices 1–3 released (v0.44.0)                |
-| **Retreat and beyond**                   |                                             |                                |                                              |
-| [0012](0012-retreat-and-knowledge.md)    | Retreat and knowledge                       | Draft                          | Preview and counters only                    |
-| [0013](0013-meditation.md)               | Meditation                                  | Draft                          |                                              |
-| **UI**                                   |                                             |                                |                                              |
-| [0020](0020-ui-consistency-pass.md)      | App-wide UI pass before the Gear page       | Draft                          | Slices 1–6 through 0.28.0                    |
-| **Technical**                            |                                             |                                |                                              |
-| [0009](0009-save-migrations.md)          | Save format versioning and migrations       | Implemented                    | 2.0–2.6, see [ledger](../SAVE-MIGRATIONS.md) |
-| [0010](0010-profiles-and-backups.md)     | Save profiles and backups                   | Draft                          | save details in 0.13.0                       |
-| [0011](0011-svelte-5-runes.md)           | Svelte 5 runes migration, performance first | Implemented                    | 0.10.0, tick bridge in 0.14.0                |
-| [0014](0014-balance-simulator.md)        | Headless balance simulator                  | Implemented                    | 0.10.0, AP trial in 0.39.0                   |
+| #                                        | Title                                       | Status                         | Shipped                                            |
+| ---------------------------------------- | ------------------------------------------- | ------------------------------ | -------------------------------------------------- |
+| **Workflow**                             |                                             |                                |                                                    |
+| [0001](0001-agent-workflow.md)           | Agent workflow and docs layout              | Implemented                    | n/a                                                |
+| **Act I**                                |                                             |                                |                                                    |
+| [0002](0002-act-1-progression.md)        | Act I canonical progression curve           | Implemented                    | 0.10.0–0.12.0                                      |
+| [0003](0003-ui-cue-vocabulary.md)        | UI cue vocabulary and next goal             | Implemented                    | 0.4.2–0.14.0                                       |
+| [0004](0004-notes-page.md)               | Notes, the in-character help page           | Implemented                    | 0.12.0                                             |
+| [0015](0015-early-upgrade-structure.md)  | Early upgrade structure                     | Implemented                    | 0.10.0                                             |
+| [0016](0016-capitalization.md)           | Capitalization standard                     | Implemented                    | 0.15.0                                             |
+| **Adventure (Act II)**                   |                                             |                                |                                                    |
+| [0005](0005-adventure-mode.md)           | World and progression structure             | Accepted                       | Zone 1 playable                                    |
+| [0006](0006-combat-ap-equipment.md)      | Combat, AP and equipment                    | Accepted                       | Combat 0.22.0, gear 0.40.0, enemy levels in review |
+| [0007](0007-bestiary-and-mastery.md)     | Bestiary and mastery                        | Accepted                       | 0.22.0, intel in 0.34.0                            |
+| [0008](0008-quests.md)                   | Quests                                      | Draft                          | —                                                  |
+| [0017](0017-gear-v1.md)                  | Gear in adventure v1, the zone-1 loadout    | Draft                          | First slice in 0.40.0, continued by 0024           |
+| [0018](0018-ap-upgrades.md)              | AP upgrades, the adventure grid             | Draft                          | 0.22.0, revised in 0021, auto-farm in review       |
+| [0019](0019-act-interludes.md)           | Act interludes, the journal's cutscenes     | Draft                          | Act II in 0.22.0                                   |
+| [0021](0021-adventure-playtest.md)       | Adventure playtest, intel and recovery      | Draft                          | 0.29.0–0.37.0                                      |
+| [0022](0022-ui-and-fight-speed.md)       | UI cleanup and fight speed                  | Draft                          | 0.38.0, sim in 0.39.0                              |
+| [0023](0023-damage-and-offhands.md)      | Damage ranges and offhand defense           | Accepted (numbers provisional) | 0.41.0                                             |
+| [0024](0024-arsenal-and-item-mastery.md) | Arsenal, item level and item mastery        | Accepted                       | Slices 1–3 through 0.44.0, slot bonus in 0.49.0    |
+| **Retreat and beyond**                   |                                             |                                |                                                    |
+| [0012](0012-retreat-and-knowledge.md)    | Retreat and knowledge                       | Draft                          | Preview and counters; slice 1 in 0.46.0            |
+| [0013](0013-meditation.md)               | Meditation                                  | Draft                          |                                                    |
+| **UI**                                   |                                             |                                |                                                    |
+| [0020](0020-ui-consistency-pass.md)      | App-wide UI pass before the Gear page       | Draft                          | Slices 1–6 through 0.28.0, §9 in 0.45.0            |
+| **Technical**                            |                                             |                                |                                                    |
+| [0009](0009-save-migrations.md)          | Save format versioning and migrations       | Implemented                    | 2.0–2.11, see [ledger](../SAVE-MIGRATIONS.md)      |
+| [0010](0010-profiles-and-backups.md)     | Save profiles and backups                   | Draft                          | save details in 0.13.0                             |
+| [0011](0011-svelte-5-runes.md)           | Svelte 5 runes migration, performance first | Implemented                    | 0.10.0, tick bridge in 0.14.0                      |
+| [0014](0014-balance-simulator.md)        | Headless balance simulator                  | Implemented                    | 0.10.0, AP trial in 0.39.0                         |
