@@ -1,3 +1,14 @@
+# [0.46.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.45.0...v0.46.0) (2026-12-25)
+
+### Bug Fixes
+
+- **reset:** clear past runs on a hard reset and share one fresh-run setup ([b0f58c3](https://github.com/eaglerock1337/tomeclicker/commit/b0f58c353bba2e7c59331e29751542f085a82c12))
+
+### Features
+
+- **bestiary:** mark stories read before a safe return, and fix the phone sheet ([e039eaf](https://github.com/eaglerock1337/tomeclicker/commit/e039eafcfe4ae8ced2f0623776106d6d7f5c3f0e))
+- **gear:** keep the gear notice up until the pickup is claimed ([9e0d578](https://github.com/eaglerock1337/tomeclicker/commit/9e0d5789c4262a4834d66b881fc81a7614d4b333))
+
 # [0.45.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.44.0...v0.45.0) (2026-12-25)
 
 ### Features
