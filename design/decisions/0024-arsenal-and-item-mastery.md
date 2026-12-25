@@ -176,6 +176,21 @@ earn nothing".
   to level up". The tag, the tile's border and the boxes around them are green on
   this page, while the nav icon stays blue for level-ups
   ([0003](0003-ui-cue-vocabulary.md)).
+- **Expertise has its own section, not the paper doll** (operator, 2026-12-25):
+  "I want [it] to show up instead in its own section that's expandable and not
+  have it on the paper doll." Item stats show "either a bolded or an italicized
+  power up value, or just show the base value". This replaces the line under
+  each doll tile and the expertise block in item details.
+  - The **"expertise" card** sits under combat totals, closed until opened
+    (nothing saved). Open, it says what expertise does and lists each slot with
+    something found: total levels, bonus, and the bonus at one more level. Slots
+    with nothing found are left out, so later ones stay a surprise, and no
+    maximum is shown.
+  - **Item details** give each main stat as the item's own value, then a smaller
+    italic "power up" for expertise: "attack +1.363 _+0.525_". The two add up to
+    what combat uses. Screen readers hear "expertise" before the second. The
+    level up preview ("→") is the item's own value too, so it compares like with
+    like.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
@@ -219,7 +234,8 @@ gamey-boi. Settled so far:
   `jewelry.yaml`. It is derived from the saved items, so there is no save
   change, and a run keeps the stats it started with. **Zone 2 stays as it is for now** and is scaled up once zone 1 is
   settled: items from both zones count, so zone 2 is now easier than in the
-  numbers it was drafted with.
+  numbers it was drafted with. Where it shows is in §3 (operator, 2026-12-25):
+  its own card and the italic part of an item's main stats.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
@@ -309,12 +325,10 @@ placeholder names, which are data only. Item ids don't depend on names.
   comes with slice 5.
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
-- **The slot bonus** (§4) shows as a line under each worn item on the doll
-  ("37 · +15.207%"; the name is in its details and accessible label). Every
-  found item's details show the total, bonus and next level's of the slot it
-  would go in, and include the bonus in its main stats, so worn and unworn
-  items compare. An either-hand weapon that isn't worn is read as in the main
-  hand, which the details name.
+- **The slot bonus** (§4) has its own card under combat totals, laid out as in
+  §3. Every found item's details count the bonus of the slot it would go in, so
+  worn and unworn items compare. An either-hand weapon that isn't worn is read
+  as in the main hand, which the power up's accessible label and tooltip name.
 - **Combat totals keep each stat's gear share**, as the old page did, because
   the Stats page links here for it.
 - **Item details** sit beside the doll on desktop. On phones, and once that

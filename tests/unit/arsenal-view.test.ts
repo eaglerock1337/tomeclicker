@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, within } from '@testing-library/svelte';
 import { masteryCost } from '#lib/adventure/gear.ts';
+import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { loadJewelry } from '#lib/config/jewelry.ts';
 import { loadGear } from '#lib/config/gear.ts';
@@ -12,7 +13,7 @@ import { formatPercent, formatValue } from '#lib/utils/format.ts';
 import {
 	bonusText,
 	formatCombatStat,
-	jewelryLines,
+	mainParts,
 	refineScale,
 	SLOT_BONUS_NAME
 } from '#lib/utils/gear-display.ts';
@@ -205,9 +206,8 @@ describe('item details', () => {
 		const text = (item: ReturnType<typeof copy>) => {
 			const page = mount({ items: { [HAND]: item } });
 			const panel = page.getByRole('region', { name: 'item details' });
-			// The slot bonus block is not about training, and its percentages can equal a
-			// special's by chance
-			panel.querySelector('.expertise')!.remove();
+			// Expertise is not about training, and its percentages can equal a special's by chance
+			panel.querySelectorAll('.power').forEach((power) => power.remove());
 			const all = panel.textContent!;
 			cleanup();
 			return all.replace(/\s+/g, ' ');
@@ -244,10 +244,9 @@ describe('item details', () => {
 	it('previews what the held copies would give', () => {
 		const page = mount({ items: { [HAND]: copy(1, 4) } });
 		const next = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!;
+		// The item's own value, to compare with the one shown before expertise
 		expect(
-			details(page).getByText(
-				`→ ${bonusText(next.base.attack! * refineScale(4) * (1 + slotBonus(4, gear)))}`
-			)
+			details(page).getByText(`→ ${bonusText(next.base.attack! * refineScale(4))}`)
 		).toBeTruthy();
 		expect(
 			details(page).getByText(
@@ -287,73 +286,153 @@ describe('item details', () => {
 
 describe('slot bonus (0024 §4)', () => {
 	const MAIN = 'zone-1/enemy-5/hand';
+	const AMULET = 'zone-1/amulet';
+	const jewelry = loadJewelry();
 	const base = (key: string) => gear.items.find((i) => `${i.zone}/${i.id}` === key)!.base.attack!;
 	const percent = (total: number, rules: Parameters<typeof slotBonus>[1] = gear) =>
 		`+${formatPercent(slotBonus(total, rules), 3)}`;
 	const details = (page: ReturnType<typeof mount>) =>
 		page.getByRole('region', { name: 'item details' });
-	const text = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ');
+	const text = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim();
 	const loadout = (page: ReturnType<typeof mount>) => page.getByRole('region', { name: 'loadout' });
+	const card = (page: ReturnType<typeof mount>) =>
+		page.getByRole('region', { name: SLOT_BONUS_NAME });
+	const toggle = (page: ReturnType<typeof mount>) =>
+		within(card(page)).getByRole('button', { name: SLOT_BONUS_NAME });
+	const rows = (page: ReturnType<typeof mount>) =>
+		[...card(page).querySelectorAll('tbody tr')].map((row) =>
+			[...row.children].map((cell) => cell.textContent!.trim())
+		);
+	const number = (shown: string) => Number(shown.match(/\+([\d.]+)%?$/)![1]);
+	/** Each main stat as the panel splits it: the item's own value, and what expertise adds */
+	const parts = (page: ReturnType<typeof mount>) =>
+		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => ({
+			own: number(text(line.querySelector('strong')!)),
+			power: number(text(line.querySelector<HTMLElement>('em.power')!))
+		}));
+	const sum = ({ own, power }: { own: number; power: number }) => (own + power).toFixed(3);
 
-	it('shows one line under each filled slot, and says what it is in the label', () => {
+	it('leaves the paper doll without a word of it', () => {
 		const page = mount({
-			// 30 worn, and 7 more that fit the main hand
-			items: { [HAND]: copy(30), [MAIN]: copy(7) },
-			loadout: { 'main-hand': HAND }
+			items: { [HAND]: copy(30), [AMULET]: copy(250) },
+			loadout: { 'main-hand': HAND, amulet: AMULET }
 		});
-		const doll = loadout(page);
-		expect(text(doll)).toContain(`37 · ${percent(37)}`);
-		expect(doll.querySelectorAll('.worth')).toHaveLength(1);
-		const tile = within(doll).getByRole('button', { name: /^main hand: / });
-		expect(tile.getAttribute('aria-label')).toContain(`${SLOT_BONUS_NAME} 37, ${percent(37)}`);
+		expect(loadout(page).innerHTML).not.toContain(SLOT_BONUS_NAME);
+		expect(loadout(page).textContent).not.toContain('%');
 	});
 
-	it('puts it in a worn item’s main stats and preview, as combat does', async () => {
+	it('has a card that starts closed, with a row for each slot something was found for', async () => {
+		const page = mount({
+			// Worn or not counts, and the either-hand weapon counts for both hands
+			items: {
+				[HAND]: copy(30),
+				[MAIN]: copy(7),
+				[EITHER]: copy(4),
+				[HELM]: copy(3),
+				[AMULET]: copy(250)
+			},
+			loadout: { 'main-hand': HAND }
+		});
+		expect(toggle(page).getAttribute('aria-expanded')).toBe('false');
+		expect(within(card(page)).queryByRole('table')).toBeNull();
+
+		await fireEvent.click(toggle(page));
+		expect(toggle(page).getAttribute('aria-expanded')).toBe('true');
+		expect(within(card(page)).getByRole('table')).toBeTruthy();
+		const row = (slot: string, total: number, rules: typeof gear | typeof jewelry = gear) => [
+			slot,
+			String(total),
+			percent(total, rules),
+			percent(total + 1, rules)
+		];
+		// Nothing for slots with nothing found, so none still to come is named
+		expect(rows(page)).toEqual([
+			row('main hand', 41),
+			row('off hand', 4),
+			row('helm', 3),
+			row('amulet', 250, jewelry)
+		]);
+		expect(card(page).textContent).not.toContain(percent(gear.maxLevel));
+
+		await fireEvent.click(toggle(page));
+		expect(toggle(page).getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('has no card before anything is found', () => {
+		expect(mount({}).queryByRole('region', { name: SLOT_BONUS_NAME })).toBeNull();
+	});
+
+	it('splits a worn item’s main stats so the two add up to combat’s number', async () => {
 		const page = mount({
 			items: { [HAND]: copy(3, 5), [MAIN]: copy(7) },
 			loadout: { 'main-hand': HAND }
 		});
-		const now = 1 + slotBonus(10, gear);
-		const value = base(HAND) * refineScale(3) * now;
-		const panel = text(details(page));
-		expect(panel).toContain(`attack ${bonusText(value)}`);
-		// Two held copies raise the item, and with it the slot's total
-		expect(panel).toContain(
-			`→ ${bonusText(base(HAND) * refineScale(5) * (1 + slotBonus(12, gear)))}`
-		);
-		expect(panel).toContain(`${SLOT_BONUS_NAME} 10`);
-		expect(panel).toContain(percent(10));
-		expect(panel).toContain(`next level: ${percent(11)}`);
-		expect(panel).not.toContain(percent(gear.maxLevel));
+		const own = base(HAND) * refineScale(3);
+		const value = own * (1 + slotBonus(10, gear));
+		const [attack] = parts(page);
+		expect(attack.own).toBe(Number(own.toFixed(3)));
+		expect(sum(attack)).toBe(value.toFixed(3));
+		const power = details(page).querySelector('em.power')!;
+		expect(power.textContent).toContain(SLOT_BONUS_NAME);
+		// Two held copies: the preview is the item's own value, like the one it replaces
+		expect(text(details(page))).toContain(`→ ${bonusText(base(HAND) * refineScale(5))}`);
 		expect(page.game.adventure.getGearBonuses().flat.attack).toBeCloseTo(value);
-		expect(text(page.getByRole('region', { name: 'combat totals' }))).toContain(
-			`gear ${bonusText(value)}`
-		);
-		expect(text(page.getByRole('region', { name: 'combat totals' }))).toContain(
-			formatCombatStat(page.game.adventure.getPlayerCombatant().attack)
-		);
+		const totals = () => text(page.getByRole('region', { name: 'combat totals' }));
+		expect(totals()).toContain(`gear ${bonusText(value)}`);
+		expect(totals()).toContain(formatCombatStat(page.game.adventure.getPlayerCombatant().attack));
 
-		// Levelling an item that isn't worn moves the worn one's numbers
+		// Levelling raises the slot's total, and the card with it
 		await fireEvent.click(details(page).querySelector('.refine')!);
-		expect(text(loadout(page))).toContain(`12 · ${percent(12)}`);
+		await fireEvent.click(toggle(page));
+		expect(rows(page)[0].slice(0, 3)).toEqual(['main hand', '12', percent(12)]);
+		expect(sum(parts(page)[0])).toBe(
+			(base(HAND) * refineScale(5) * (1 + slotBonus(12, gear))).toFixed(3)
+		);
+	});
+
+	it('never shows parts that round to a different sum', () => {
+		for (const isPercent of [false, true]) {
+			const places = isPercent ? 5 : 3;
+			const read = (shown: string) => (shown ? number(shown) : 0);
+			for (let i = 1; i < 2000; i++) {
+				const own = i * (isPercent ? 0.0000137 : 0.0137);
+				const total = own * 1.21357;
+				const { value, power } = mainParts(own, total, isPercent);
+				expect((read(value) + read(power)).toFixed(3)).toBe(
+					(Number(total.toFixed(places)) * (isPercent ? 100 : 1)).toFixed(3)
+				);
+			}
+		}
 	});
 
 	// The main stat lines, previews included, as the panel prints them
 	const mainStats = (page: ReturnType<typeof mount>) =>
-		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => text(line).trim());
+		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) =>
+			// An unworn either-hand weapon also names the hand it assumes
+			text(line).replace(', main hand', '')
+		);
 
 	it.each([
 		['a hand item', HAND, 'equip', 'main-hand'],
 		['an either-hand weapon', EITHER, 'equip in main hand', 'main-hand'],
 		['armor', HELM, 'equip', 'helm'],
-		['jewelry', 'zone-1/amulet', 'equip', 'amulet']
+		['jewelry', AMULET, 'equip', 'amulet']
 	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, slot) => {
 		// Alone in the arsenal, so the panel opens on it. Copies held, so gear has a preview
 		const page = mount({ items: { [key]: copy(3, 5) } });
 		const before = mainStats(page);
 		const { total } = page.game.adventure.getSlotBonus(slot);
-		expect(text(details(page))).toContain(`${SLOT_BONUS_NAME} ${total}`);
-		expect(text(details(page))).toContain(percent(total, slot === 'amulet' ? loadJewelry() : gear));
+		// Jewelry's level is its drops, and its stats are percentages
+		const own =
+			slot === 'amulet'
+				? Object.values(jewelry.items.find((i) => i.id === key)!.base).map(
+						(value) => value * jewelryScale(5, jewelry).main * 100
+					)
+				: Object.values(gear.items.find((i) => `${i.zone}/${i.id}` === key)!.base).map(
+						(value) => value * refineScale(3)
+					);
+		const by = 1 + slotBonus(total, slot === 'amulet' ? jewelry : gear);
+		expect(parts(page).map(sum).sort()).toEqual(own.map((v) => (v * by).toFixed(3)).sort());
 
 		await fireEvent.click(within(details(page)).getByRole('button', { name: button }));
 		expect(before.length).toBeGreaterThan(0);
@@ -362,26 +441,15 @@ describe('slot bonus (0024 §4)', () => {
 
 	it('names the hand it assumes only for an either-hand weapon that isn’t worn', async () => {
 		const page = mount({ items: { [EITHER]: copy() } });
-		const block = () => text(details(page).querySelector<HTMLElement>('.expertise')!);
-		expect(block()).toContain('main hand');
+		const label = () => details(page).querySelector('em.power')!.textContent;
+		expect(label()).toContain(`${SLOT_BONUS_NAME}, main hand`);
 		await fireEvent.click(within(details(page)).getByRole('button', { name: /in off hand/ }));
-		expect(block()).not.toMatch(/(main|off) hand/);
+		expect(label()).not.toMatch(/(main|off) hand/);
 	});
 
-	it('leaves the doll and combat alone for items that aren’t worn', () => {
+	it('leaves combat alone for items that aren’t worn', () => {
 		const page = mount({ items: { [HAND]: copy(30) } });
-		expect(loadout(page).querySelector('.worth')).toBeNull();
 		expect(page.game.adventure.getGearBonuses().flat.attack).toBe(0);
-	});
-
-	it('covers jewelry, on its own top level', () => {
-		const jewelry = loadJewelry();
-		const AMULET = 'zone-1/amulet';
-		const page = mount({ items: { [AMULET]: copy(250) }, loadout: { amulet: AMULET } });
-		expect(text(loadout(page))).toContain(`250 · ${percent(250, jewelry)}`);
-		const item = jewelry.items.find((i) => i.id === AMULET)!;
-		const [main] = jewelryLines(item, 250, slotBonus(250, jewelry)).main;
-		expect(text(details(page))).toContain(`${main.label} ${main.value}`);
 	});
 });
 

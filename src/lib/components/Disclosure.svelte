@@ -8,16 +8,18 @@
 	interface Props {
 		title: string;
 		id: string;
+		/** Heading level, to fit the page's outline */
+		level?: 2 | 3;
 		open?: boolean;
 		/** Extra class for the body, so a view can style or find its own */
 		bodyClass?: string;
 		children: Snippet;
 	}
 
-	let { title, id, open = $bindable(false), bodyClass = '', children }: Props = $props();
+	let { title, id, level = 3, open = $bindable(false), bodyClass = '', children }: Props = $props();
 </script>
 
-<h3 class="disclosure-head">
+<svelte:element this={`h${level}`} class="disclosure-head">
 	<button
 		type="button"
 		class="log-toggle"
@@ -28,7 +30,7 @@
 		<span>{title}</span>
 		<span class="chevron" class:open aria-hidden="true"><ChevronDown size={20} /></span>
 	</button>
-</h3>
+</svelte:element>
 <div class="disclosure-body {bodyClass}" {id} hidden={!open}>
 	{@render children()}
 </div>

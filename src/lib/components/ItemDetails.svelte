@@ -17,22 +17,17 @@
 		jewelryLines,
 		jewelryRules,
 		refineScale,
+		mainParts,
 		SLOT_BONUS_NAME,
 		slotLabel,
-		totalText,
 		training,
 		valueText
 	} from '#lib/utils/gear-display.ts';
-	import { formatPercent, formatValue } from '#lib/utils/format.ts';
+	import { formatValue } from '#lib/utils/format.ts';
 
-	/** The bonus of the slot the item is worn in, or would go in */
+	/** The slot whose expertise the main stats take: the one worn, or would go in */
 	interface SlotView {
-		total: number;
 		bonus: number;
-		/** At one more level in the slot */
-		next: number;
-		/** Once the held copies are used */
-		leveled: number;
 		/** The hand assumed for an either-hand weapon that isn't worn, else empty */
 		hand: string;
 	}
@@ -71,12 +66,17 @@
 	const held = $derived(isOwnedJewelry(owned) ? 0 : owned.held);
 	// Jewelry has no training: its specials grow with its level alone (0024 §5)
 	const trained = $derived(isOwnedJewelry(owned) ? undefined : training(owned));
-	type Line = { stat: string; label: string; value: string; next?: string; max?: string };
-	// Values as text; `next` and `max` are what the held copies would raise them to
+	type Line = {
+		stat: string;
+		label: string;
+		value: string;
+		power?: string;
+		next?: string;
+		max?: string;
+	};
+	// Values as text. A main stat's `value` is the item's own and `power` what expertise adds;
+	// `next` and `max` are what the held copies would raise the item's own value to
 	const lines = $derived.by((): { main: Line[]; special: Line[] } => {
-		// Main stats are what combat uses once worn: the slot's bonus is in them
-		const now = 1 + slotView.bonus;
-		const leveled = 1 + slotView.leveled;
 		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level, slotView.bonus);
 		const { item, level, mastery } = owned;
 		const nextLevel = level + owned.held;
@@ -84,12 +84,16 @@
 		return {
 			main: combatStats
 				.filter(([stat]) => item.base[stat])
-				.map(([stat, label]) => ({
-					stat,
-					label,
-					value: bonusText(item.base[stat]! * refineScale(level) * now),
-					next: bonusText(item.base[stat]! * refineScale(nextLevel) * leveled)
-				})),
+				.map(([stat, label]) => {
+					const base = item.base[stat]! * refineScale(level);
+					return {
+						stat,
+						label,
+						// The two add up to what combat uses once worn
+						...mainParts(base, base * (1 + slotView.bonus)),
+						next: bonusText(item.base[stat]! * refineScale(nextLevel))
+					};
+				}),
 			special: (['flat', 'percent'] as const).flatMap((kind) =>
 				combatStats
 					.filter(([stat]) => item.special[kind]?.[stat])
@@ -154,7 +158,17 @@
 	<div class="scroll">
 		{#each lines.main as line (line.stat)}
 			<p class="main">
-				<strong>{line.label} {line.value}</strong>
+				<span>
+					<strong>{line.label} {line.value}</strong>
+					{#if line.power}
+						{@const from = slotView.hand ? `${SLOT_BONUS_NAME}, ${slotView.hand}` : SLOT_BONUS_NAME}
+						<em class="power" title={from}>
+							<span class="visually-hidden">{from}</span>
+							{line.power}
+						</em>
+					{/if}
+				</span>
+				<!-- The item's own value, to compare with the one before the arrow -->
 				{#if held && line.next}
 					<span class="gain" title="after level up">→ {line.next}</span>
 				{/if}
@@ -178,21 +192,6 @@
 				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
 				<p>{trainingNote}</p>
 			{/if}
-		</div>
-		<div class="expertise">
-			<p class="row">
-				<strong>
-					{SLOT_BONUS_NAME}
-					{totalText(slotView.total)}{slotView.hand ? ` · ${slotView.hand}` : ''}
-				</strong>
-				<strong>+{formatPercent(slotView.bonus, 3)}</strong>
-			</p>
-			<p>
-				from item levels in this slot, counted in the main stats. next level: +{formatPercent(
-					slotView.next,
-					3
-				)}
-			</p>
 		</div>
 		{#if !trained && trainingNote}<p class="note">{trainingNote}</p>{/if}
 	</div>
@@ -314,11 +313,19 @@
 		font-size: 0.85rem;
 		font-weight: 700;
 	}
-	.expertise {
-		margin: 0 0 0.6rem;
+	.power {
+		margin-left: 0.35rem;
+		font-size: 0.8em;
+		white-space: nowrap;
 	}
-	.expertise p:last-child {
-		opacity: 0.8;
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.special {
 		margin: 0.3rem 0 0.6rem;
