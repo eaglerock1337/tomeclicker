@@ -1,3 +1,14 @@
+# [0.48.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.47.0...v0.48.0) (2026-12-25)
+
+### Bug Fixes
+
+- **ui:** move the AP balance to the bottom bar and even out the AP columns ([a2d7ec4](https://github.com/eaglerock1337/tomeclicker/commit/a2d7ec4280bc50a590b7421042b8a725cc5659cd))
+
+### Features
+
+- **gear:** start item mastery at 0 and list each enemy's drops in the combat log ([ce122a7](https://github.com/eaglerock1337/tomeclicker/commit/ce122a7d5497ce8d4f487e1cc5af889073a926d2))
+- **ui:** lead the eye with green and blue from the icon to the button ([0fb0d29](https://github.com/eaglerock1337/tomeclicker/commit/0fb0d29b77d308e3aaf8de12730a829600b6272a))
+
 # [0.47.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.46.0...v0.47.0) (2026-12-25)
 
 ### Features
