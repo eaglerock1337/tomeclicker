@@ -17,7 +17,8 @@
  * - area unlocks resetting at retreat, focus runs, bestiary bonuses, loot
  *
  * Loot and gear plug in through ProgressionHooks (gear-progression.ts). Without
- * hooks the player is unarmed throughout.
+ * hooks the player is unarmed throughout. The retreat sim's `journey` hooks add
+ * character levels, a purse that pays for entries, and which zones are open.
  */
 
 import type { Stats } from '#lib/game.ts';
@@ -45,6 +46,7 @@ import {
 	roundSeconds,
 	runSeconds
 } from '#lib/adventure/time.ts';
+import { calculateMaxStatLevel } from '#lib/utils/calculations.ts';
 import { StatsManager } from '#lib/managers/stats-manager.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import {
@@ -56,7 +58,7 @@ import {
 	type Scenario,
 	type SimArea
 } from '#lib/sim/adventure/scenario.ts';
-import { AdventureSpending, type ApPurchase } from '#lib/sim/adventure/spending.ts';
+import { AdventureSpending, type ApEconomy, type ApPurchase } from '#lib/sim/adventure/spending.ts';
 
 export interface ProgressionMilestone {
 	id: string;
@@ -65,6 +67,25 @@ export interface ProgressionMilestone {
 	seconds: number | null;
 	apEarned?: number;
 	apBalance?: number;
+}
+
+/** What a full journey adds to a progression (retreat.ts): levels, EXP and an end of its own. */
+export interface JourneyHooks {
+	/** Character level now; the scenario's characterLevel is then only the run's cap */
+	level(): number;
+	/** Whether the player ever sets out for this area */
+	isAllowed(index: number): boolean;
+	/** Wins that open the next area, from what the AP grid leaves */
+	unlockWins(wins: number): number;
+	ap: ApEconomy;
+	started(spending: AdventureSpending): void;
+	/** Game seconds spent at home before the next decision */
+	rest(stats: PhysicalStats): number;
+	/** Pays the entry (before the character EXP multiplier); returns seconds spent earning it */
+	pay(entry: number): number;
+	/** A finished run's character EXP before the multiplier, with the entry's refund */
+	earn(outcome: { charExp: number; refund: number; seconds: number }): void;
+	isDone(t: number, stats: PhysicalStats): boolean;
 }
 
 /** What gear changes in a progression: who fights, where, and what a run leaves behind. */
@@ -83,6 +104,7 @@ export interface ProgressionHooks {
 		isUnlocking(index: number): boolean;
 	}): number;
 	statExpMultiplier(): number;
+	journey?: JourneyHooks;
 	afterRun(outcome: {
 		areaIndex: number;
 		enemies: ReturnType<ReturnType<typeof areaLineup>>;
@@ -178,10 +200,11 @@ export function runProgression(
 ): ProgressionResult {
 	const policy = scenario.progression;
 	const fights = adventure.run.fights;
+	const journey = hooks?.journey;
 	const manager = new StatsManager(startingStats(profileStats(scenario, profileId)), {
-		getCharacterLevel: () => scenario.characterLevel
+		getCharacterLevel: () => journey?.level() ?? scenario.characterLevel
 	});
-	const statCap = manager.getMaxStatLevel('strength');
+	const statCap = calculateMaxStatLevel(scenario.characterLevel);
 	const areas = hooks?.areas ?? simAreas(scenario, adventure);
 	const lineups = areas.map((a) => areaLineup(a, fights));
 	// Runs meet the roaming boss once its zone boss has fallen (0006 §8a). Win
@@ -205,7 +228,10 @@ export function runProgression(
 	const totals = emptyRewards();
 	const rng = createSeededRng(scenario.seed);
 	const spending =
-		path === 'none' ? null : new AdventureSpending(scenario, adventure, profileId, path, rng);
+		path === 'none'
+			? null
+			: new AdventureSpending(scenario, adventure, profileId, path, rng, journey?.ap);
+	if (spending) journey?.started(spending);
 	const ap = spending?.manager;
 	const maxSeconds = policy.maxHours * 3600;
 	const winRates = new Map<string, number>();
@@ -218,7 +244,10 @@ export function runProgression(
 	let longHaulSecondsSaved = 0;
 
 	const statsAtCap = () => PHYSICAL_STATS.every((s) => manager.getStatLevel(s) >= statCap);
-	const unlockAt = () => ap?.getUnlockCompletions() ?? scenario.rules.areaUnlockCompletions;
+	const unlockAt = () => {
+		const wins = ap?.getUnlockCompletions() ?? scenario.rules.areaUnlockCompletions;
+		return journey?.unlockWins(wins) ?? wins;
+	};
 	// Area i is open when it's the first area, or the previous one has enough
 	// wins; a zone's area 1 opens on the previous zone's first boss kill.
 	const isOpen = (i: number) =>
@@ -239,12 +268,16 @@ export function runProgression(
 	// Still pays something the player needs: the next unlock, a first clear, or stat EXP below the cap
 	const isUseful = (i: number) =>
 		completions[i] < unlockAt() ||
-		areas[i].favouredStats.some((s) => manager.getStatLevel(s) < statCap);
-	const allHit = () => milestones.every((m) => m.seconds !== null);
+		areas[i].favouredStats.some(
+			(s) => manager.getStatLevel(s) < manager.getMaxStatLevel('strength')
+		);
+	const allHit = () =>
+		journey?.isDone(t, physical(manager)) ?? milestones.every((m) => m.seconds !== null);
 
 	while (t < maxSeconds && !allHit()) {
 		const stats = physical(manager);
-		const open = areas.map((_, i) => i).filter(isOpen);
+		t += journey?.rest(stats) ?? 0;
+		const open = areas.map((_, i) => i).filter((i) => isOpen(i) && (journey?.isAllowed(i) ?? true));
 		const greedy = () => {
 			const rates = new Map(open.map((i) => [i, winRate(i, stats)]));
 			const safe = open.filter((i) => rates.get(i)! >= policy.winRateThreshold);
@@ -269,7 +302,11 @@ export function runProgression(
 			const run = resolveRun(player, enemies, rng, adventure, { log: false });
 			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
 			const time = adventure.time;
-			const paid = runRewards(enemies, run, ap?.getEntryCost(area.key) ?? area.entryCharExp);
+			const entry = ap?.getEntryCost(area.key) ?? area.entryCharExp;
+			t += journey?.pay(entry) ?? 0;
+			const paid = runRewards(enemies, run, entry);
+			const charExp = paid.charExp + entry;
+			let refund = 0;
 			const gearStatExp = hooks?.statExpMultiplier() ?? 1;
 			let seconds = runSeconds(run, speeds, time);
 			let bought = false;
@@ -286,7 +323,8 @@ export function runProgression(
 				for (const stat of PHYSICAL_STATS)
 					paid.statExp[stat] = (split[stat] ?? 0) * statMultiplier * gearStatExp;
 				paid.ap *= ap.getApMultiplier();
-				if (run.won) paid.charExp += ap.getEntryRefund(area.key, rng);
+				if (run.won) refund = ap.getEntryRefund(area.key, rng);
+				paid.charExp += refund;
 				gainStatExp(manager, paid.statExp);
 
 				if (run.won) {
@@ -316,6 +354,7 @@ export function runProgression(
 				if (!run.won) defeatRecoverySeconds += defeatRecoverSeconds(speeds, time);
 			}
 			t += seconds;
+			journey?.earn({ charExp, refund, seconds });
 			secondsByArea[area.key] += seconds;
 			runs++;
 			addRewards(totals, paid);

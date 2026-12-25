@@ -22,6 +22,8 @@ export interface RunOptions {
 	/** Overrides the phase's time limit, in game seconds. */
 	maxSeconds?: number;
 	idleTickMs?: number;
+	/** Plays on this game instead of a new one (the retreat sim's later runs). */
+	game?: Game;
 }
 
 /**
@@ -38,7 +40,7 @@ export function runPersona(persona: Persona, phase: Phase, opts: RunOptions = {}
 	vi.useFakeTimers({ toFake: ['Date'] });
 	try {
 		vi.setSystemTime(EPOCH_MS);
-		const game = new Game('Sim');
+		const game = opts.game ?? new Game('Sim');
 		game.rng = createSeededRng(persona.seed);
 
 		const hits: Record<string, MilestoneHit> = {};

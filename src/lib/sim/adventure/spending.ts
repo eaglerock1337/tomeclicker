@@ -18,6 +18,17 @@ export interface ApPurchase {
 	exclusiveSide: ReturnType<AdventureManager['getExclusiveSide']>;
 }
 
+/** What a full economy (retreat.ts) changes: live Discipline, a bestiary, and AP past the list. */
+export interface ApEconomy {
+	disciplineFactor(): number;
+	/** Multiplies AP as it is earned */
+	apMultiplier(): number;
+	/** Once the target list is bought: the cheapest open one of these, forever */
+	thenCheapest: readonly string[];
+	/** Kills ever by enemy key: the bestiary bonus follows them */
+	defeats: Record<string, number>;
+}
+
 export class AdventureSpending {
 	readonly manager: AdventureManager;
 	readonly purchases: ApPurchase[] = [];
@@ -29,7 +40,8 @@ export class AdventureSpending {
 		adventure: AdventureConfig,
 		profileId: string,
 		path: Exclude<AdventurePath, 'none'>,
-		rng: Rng
+		rng: Rng,
+		private readonly economy?: ApEconomy
 	) {
 		const policy = scenario.progression.spending;
 		if (!policy) throw new Error(`AP spending policy is missing for ${path}`);
@@ -47,7 +59,7 @@ export class AdventureSpending {
 			addStatExp: ignore,
 			getCharExpMultiplier: baseMultiplier,
 			getStatExpMultiplier: baseMultiplier,
-			getDisciplineFactor: () => discipline,
+			getDisciplineFactor: () => economy?.disciplineFactor() ?? discipline,
 			onStopped: ignore,
 			rng
 		});
@@ -55,6 +67,11 @@ export class AdventureSpending {
 
 	settle(ap: number, key: string, outcome: 'won' | 'repeat' | 'lost', seconds: number): boolean {
 		const state = this.manager.serialize();
+		if (this.economy) {
+			ap *= this.economy.apMultiplier();
+			state.defeats = { ...this.economy.defeats };
+			for (const key of Object.keys(state.defeats)) state.bestiary[key] = { read: false };
+		}
 		if (outcome !== 'lost') {
 			state.areaCompletions[key] = (state.areaCompletions[key] ?? 0) + 1;
 			state.ap += ap;
@@ -74,9 +91,10 @@ export class AdventureSpending {
 					...this.manager.getApScalers().filter((scaler) => scaler.open)
 				].map(({ id }) => id)
 			);
-			const target = this.targets.find(
-				({ id, level }) => open.has(id) && this.manager.getApUpgradeLevel(id) < level
-			);
+			const target =
+				this.targets.find(
+					({ id, level }) => open.has(id) && this.manager.getApUpgradeLevel(id) < level
+				) ?? this.cheapest(open);
 			if (!target) break;
 			const cost = this.manager.getApUpgradeCost(target.id)!;
 			if (!this.manager.buyApUpgrade(target.id)) break;
@@ -93,6 +111,14 @@ export class AdventureSpending {
 			});
 		}
 		return previous !== this.purchases.length;
+	}
+
+	private cheapest(open: ReadonlySet<string>): { id: string } | undefined {
+		const cost = (id: string) => this.manager.getApUpgradeCost(id)!;
+		return this.economy?.thenCheapest
+			.filter((id) => open.has(id))
+			.sort((a, b) => cost(a) - cost(b))
+			.map((id) => ({ id }))[0];
 	}
 
 	/** Continuous approximation of hold clicks during the chosen share of travel. */

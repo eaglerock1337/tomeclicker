@@ -1,0 +1,129 @@
+# Candidate numbers for the retreat sim (0012 §30): `npm run sim -- retreat`.
+# Validated by src/lib/sim/adventure/retreat-config.ts. Nothing here ships, and
+# nothing about KP is in the game yet. Results and what they mean are in
+# design/drafts/0012-first-retreat-numbers.md.
+#
+# Gear, jewelry and zone 2's candidate items come from gear-progression.yaml, and
+# the AP lists from adventure-scenarios.yaml. Node names are PLACEHOLDERS: naming
+# is the operator's.
+
+seeds: 8
+runs: 3
+maxHours: 48 # a run that hasn't met its gate by then stops there
+policies:
+  # Active holds Practice the whole time; passive only clicks the opening. The
+  # passive player does Research to level 5 before setting out, which is quicker
+  - { path: active, persona: holder, homeUntilLevel: 0 }
+  - { path: passive, persona: idle-watching, homeUntilLevel: 5 }
+
+firstLevelCap: 5 # +1 each run (0012 §2)
+# What each retreat needs on top of the level and stat caps (0012 §28, §30).
+# Retreats 2 and 3 are gamey-boi's proposal
+gates:
+  - { ap: 1000, exp: 1.0e+13 }
+  - { ap: 5000, exp: 1.0e+16 }
+  - { ap: 15000, exp: 1.0e+19 }
+mastery: { kept: 0.5, catchUp: 3 } # 0024 §2
+
+# After the path's AP list: the cheapest open one of these each time
+thenCheapest: [packed-lunch, light-pack, disciplines-echo, supply-lines, bounty]
+farmRefineTarget: 20
+reserveEntries: 3
+savingSpendShare: 0.1
+
+kp:
+  perRetreat: 1 # 0012 §29
+  zoneBoss: { zone-1: 1, zone-2: 2 }
+  roamingBoss: { zone-1: 1, zone-2: 1 }
+  lifetime:
+    # Mostly character EXP, because the x1,000 level curve is what KP has to outrun
+    level: { charExp: 1, statExp: 0.1, ap: 0.1 }
+    even: { charExp: 0.1, statExp: 0.1, ap: 0.1 }
+
+# Each level lists the node's whole effect at that level, 1 KP a level
+nodes:
+  # Set A: one plain bonus each
+  exp:
+    costs: [1, 1, 1, 1]
+    levels: [{ charExp: 5 }, { charExp: 10 }, { charExp: 15 }, { charExp: 20 }]
+  stat:
+    costs: [1, 1, 1, 1]
+    levels: [{ statExp: 2 }, { statExp: 3 }, { statExp: 4 }, { statExp: 5 }]
+  combat:
+    costs: [1, 1, 1, 1]
+    levels: [{ combat: 1.15 }, { combat: 1.3 }, { combat: 1.45 }, { combat: 1.6 }]
+  ap:
+    costs: [1, 1, 1, 1]
+    levels: [{ ap: 2 }, { ap: 3 }, { ap: 4 }, { ap: 5 }]
+  # Set B: a head start on each run
+  kit:
+    costs: [1, 1]
+    levels:
+      - { startUpgrades: { second-wind: 1, breakthrough: 1, discipline: 5 } }
+      - { startUpgrades: { second-wind: 1, breakthrough: 1, discipline: 9 } }
+  road:
+    costs: [1, 1]
+    levels:
+      - { firstKillsReturn: true, unlockWins: 3 }
+      - { firstKillsReturn: true, unlockWins: 5 }
+  # Set C: one root for each part of the game (0012 §24): levels, combat (the
+  # node above) and adventure
+  student:
+    costs: [1, 1, 1, 1]
+    levels:
+      - { charExp: 5, statExp: 1.5 }
+      - { charExp: 10, statExp: 2 }
+      - { charExp: 15, statExp: 2.5 }
+      - { charExp: 20, statExp: 3 }
+  walker:
+    costs: [1, 1, 1, 1]
+    levels:
+      - { ap: 2, unlockWins: 3 }
+      - { ap: 3, unlockWins: 4 }
+      - { ap: 4, unlockWins: 5 }
+      - { ap: 5, unlockWins: 6 }
+
+# openZones: the live game has zone 1 only. Zone 2 needs its gear built first
+variants:
+  - { id: none, headline: true, buys: [], openZones: 1 }
+  - { id: A, headline: true, buys: [stat, exp, combat, ap], lifetime: level, openZones: 1 }
+  - { id: B, headline: true, buys: [stat, road, kit, combat], lifetime: level, openZones: 1 }
+  - {
+      id: C,
+      headline: true,
+      buys: &C [student, combat, walker, student, combat, walker],
+      lifetime: level,
+      openZones: 1
+    }
+  # Zone 2 open, with its candidate gear
+  - { id: none-zone2, buys: [], openZones: 2 }
+  - { id: C-zone2, buys: *C, lifetime: level, openZones: 2 }
+  # Which part of set C does what
+  - { id: C-passive-only, buys: [], lifetime: level, openZones: 1 }
+  - { id: C-no-passive, buys: *C, openZones: 1 }
+  - { id: C-even, buys: *C, lifetime: even, openZones: 1 }
+  # KP after each retreat, fixed, with no boss KP during a run
+  - { id: C-1kp, buys: *C, lifetime: level, openZones: 1, kpAtRetreat: [1, 2] }
+  - { id: C-2kp, buys: *C, lifetime: level, openZones: 1, kpAtRetreat: [2, 3] }
+  - { id: C-3kp, buys: *C, lifetime: level, openZones: 1, kpAtRetreat: [3, 4] }
+  # Everything in one node, against the spread above
+  - { id: all-student, buys: [student, student, student, student], lifetime: level, openZones: 1 }
+  - { id: all-combat, buys: [combat, combat, combat, combat], lifetime: level, openZones: 1 }
+  - { id: all-walker, buys: [walker, walker, walker, walker], lifetime: level, openZones: 1 }
+  # One node each, on 1 KP
+  - { id: 1-nothing, buys: [], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-student, buys: [student], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-combat, buys: [combat], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-walker, buys: [walker], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-exp, buys: [exp], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-stat, buys: [stat], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-ap, buys: [ap], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-kit, buys: [kit], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: 1-road, buys: [road], lifetime: level, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  # Never fights the zone 1 boss in run 1
+  - { id: C-no-boss, buys: *C, lifetime: level, openZones: 1, skipBossRuns: [1] }
+  # The player misses something
+  - { id: none-no-wind, buys: [], openZones: 1, secondWind: false, runs: 2 }
+  - { id: none-idle-ap, buys: [], openZones: 1, spendsLateAp: false, runs: 2 }
+  - { id: C-no-wind, buys: *C, lifetime: level, openZones: 1, secondWind: false }
+  - { id: C-idle-ap, buys: *C, lifetime: level, openZones: 1, spendsLateAp: false }
