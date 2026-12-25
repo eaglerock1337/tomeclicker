@@ -1,6 +1,7 @@
 # 0012 first retreat numbers (gamey-boi draft)
 
-- **Status**: Proposal for the operator. Every number here is provisional, and
+- **Status**: Set C, 3 KP, boss KP at once and zone 2 before the third retreat accepted as
+  starting values (operator, 2026-12-25; 0012 §30). Every number here is provisional, and
   every node name is a **placeholder**: naming is his.
 - **Date**: 2026-12-25
 - **For**: [0012](../decisions/0012-retreat-and-knowledge.md) §4 (first nodes),
