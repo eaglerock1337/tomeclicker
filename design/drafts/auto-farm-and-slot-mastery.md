@@ -1,8 +1,8 @@
 # Auto-farm and slot mastery (gamey-boi draft)
 
 - **Status**: Ruled on by the operator, 2026-12-25; not built. The rulings are in 0018 (training
-  row 4) and 0024 §4, and win over this draft: higher AP prices (decision 3), another name for slot
-  mastery (10), and zone 2 left alone until zone 1 is settled (9). Every number is provisional.
+  row 4) and 0024 §4, and win over this draft: higher AP prices (decision 3), expertise instead of slot
+  mastery (10) and a straight +0.1% per level instead of the square root (§2.3), and zone 2 left alone until zone 1 is settled (9). Every number is provisional.
 - **Date**: 2026-12-25
 - **For**: [0018](../decisions/0018-ap-upgrades.md) (training row 4) and
   [0024](../decisions/0024-arsenal-and-item-mastery.md) §4 (the slot bonus).

@@ -28,13 +28,12 @@ export function slotTotals(
 }
 
 /**
- * share x sqrt(slot total / the top level of one item), as a share of the worn
- * item's main stats (0.25 is +25%): one maxed item gives the full share, and the
- * curve pays from the first level and never stops.
+ * What the slot total adds to the worn item's main stats, as a share (0.1 is
+ * +10%): the same for every level, with no limit.
  */
 export function slotBonus(
 	total: number,
-	{ slotBonusShare, maxLevel }: { slotBonusShare: number; maxLevel: number }
+	{ slotBonusPerLevel }: { slotBonusPerLevel: number }
 ): number {
-	return slotBonusShare * Math.sqrt(total / maxLevel);
+	return slotBonusPerLevel * total;
 }

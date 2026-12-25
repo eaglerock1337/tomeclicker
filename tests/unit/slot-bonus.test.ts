@@ -65,21 +65,13 @@ describe('slot totals', () => {
 		).toEqual({ 'main-hand': 14, 'off-hand': 11, helm: 9, ring: 35 });
 	});
 
-	it('follows the draft’s curve: the square root of the total over one item’s top level', () => {
-		const armor = { slotBonusShare: 0.25, maxLevel: 100 };
-		const trinket = { slotBonusShare: 0.25, maxLevel: 1000 };
-		for (const [total, rules, percent] of [
-			[0, armor, 0],
-			[1, armor, 2.5],
-			[1, trinket, 0.8],
-			[100, armor, 25],
-			[200, armor, 35],
-			[300, armor, 43],
-			[600, armor, 61],
-			[1000, trinket, 25],
-			[2000, trinket, 35]
-		] as const) {
-			expect(slotBonus(total, rules) * 100).toBeCloseTo(percent, 0);
+	it('adds the same for every level, past one item’s top level too', () => {
+		for (const rules of [gear, jewelry]) {
+			const perLevel = rules.slotBonusPerLevel;
+			expect(perLevel).toBeGreaterThan(0);
+			for (const total of [0, 1, 20, rules.maxLevel, 3 * rules.maxLevel]) {
+				expect(slotBonus(total, rules)).toBeCloseTo(total * perLevel, 10);
+			}
 		}
 	});
 
