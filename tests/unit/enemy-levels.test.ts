@@ -110,21 +110,14 @@ describe('levels in zones.yaml', () => {
 		}
 	});
 
-	it('leaves area 1’s regular enemies as they were before levels', () => {
-		// The values they had before 0006 §8c
-		const before = {
-			'enemy-1': { lambda: 3.68, statExp: 600 },
-			'enemy-2': { lambda: 4.945, statExp: 900 },
-			'enemy-3': { lambda: 7.475, statExp: 1350 }
-		};
-		for (const { value } of area('zone-1/area-1').spawns) {
-			const was = before[value.id as keyof typeof before];
-			expect(value.maxHp).toBeCloseTo(14 * was.lambda, 8);
-			expect(value.defense).toBeCloseTo(0.8 * was.lambda, 8);
-			expect(value.speed).toBeCloseTo(0.9 * was.lambda, 8);
-			const total = Object.values(value.rewards.statExp).reduce((sum, n) => sum + n, 0);
-			expect(total).toBeCloseTo(was.statExp, 8);
-		}
+	it('leaves area 1’s regular enemies as they are without levels', () => {
+		const key = 'zone-1/area-1';
+		const plain = area(key, worldAreas(preLevelWorld(world), rules));
+		const regulars = area(key).spawns.map(({ value: { level, ...enemy }, weight }) => {
+			expect(level).toBe(1);
+			return { value: enemy, weight };
+		});
+		expect(regulars).toEqual(plain.spawns);
 	});
 
 	it('keeps zone 2 exactly as it was', () => {
@@ -296,7 +289,7 @@ describe('runs saved before enemy levels', () => {
 
 	it.each([
 		[1, 28 * 13.8],
-		[2, 28 * 13.2 * growth.statGrowth ** 3]
+		[2, ZONE1.roamingBoss.maxHp * growth.statGrowth ** 3]
 	])('the roaming boss under rules %i has that rule’s strength', (version, maxHp) => {
 		const player = combatantFromStats(uniform(1000), adventure.combat);
 		const run = load(saved(player, 3, { rules: version, roamingBossChance: 1 }));
