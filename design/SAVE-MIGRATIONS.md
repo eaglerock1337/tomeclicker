@@ -368,3 +368,17 @@ policy above.)
 - **Migration fix**: at the next version bump, stamp `rules: 0` on any saved run
   without one, so the field becomes required and the legacy branch can be
   removed once no pre-0023 runs remain. The branch itself can't go until then.
+
+### 9. Enemy levels on the saved run (2026-12-25)
+
+- **Where**: `SavedRun.rules`, read in `AdventureManager.replay`;
+  `retiredStrengths` in `zones.yaml`, applied by `preLevelWorld` (`zones.ts`).
+- **Workaround**: [0006 §8c](decisions/0006-combat-ap-equipment.md) made New
+  York's enemies stronger. A new run writes `rules: 2`. A run with `rules: 1` or
+  none replays with the retired strengths and no levels, so a paid win stays a
+  win. No new field and no version bump. Tested in
+  `tests/unit/enemy-levels.test.ts`. Accepted gap, as in #8: an older build
+  reading a `rules: 2` save replays that run with its own numbers (rollback
+  only).
+- **Migration fix**: none without dropping runs in progress. The retired data
+  and branch go together with #8's, once no run from before the levels remains.

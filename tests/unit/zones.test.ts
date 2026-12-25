@@ -56,8 +56,9 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 		// λ 38 boss: 28 λ HP = 1,064 and 0.85 λ attack = 32.3
 		expect(world.zones[1].boss.maxHp).toBeCloseTo(1064, 10);
 		expect(world.zones[1].boss.attack).toBeCloseTo(32.3, 10);
-		// The roaming boss uses the boss template too: λ 13.8 → 386.4 HP
-		expect(world.zones[0].roamingBoss.maxHp).toBeCloseTo(386.4, 10);
+		// The roaming boss uses the boss template too
+		const { lambda } = raw().zones[0].roamingBoss as unknown as { lambda: number };
+		expect(world.zones[0].roamingBoss.maxHp).toBeCloseTo(28 * lambda, 10);
 	});
 
 	it('takes explicit stat blocks as they are', () => {

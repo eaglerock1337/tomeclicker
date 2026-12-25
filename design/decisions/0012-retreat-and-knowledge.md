@@ -563,6 +563,10 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   - **AP: about a fifth of what a set C player has by then**, from the sim: 1,000 of
     5,300, 5,000 of 25,000, 15,000 of 77,000. Later gates get the same share once the
     sim covers them. This replaces the ×10 AP rule.
+  - **Needs a ruling with the retreat (2026-12-25):** [enemy levels](0006-combat-ap-equipment.md)
+    (§8c) slow AP, so these gates are no longer about a fifth. A set C player now
+    has about 3,700, 14,700 and 34,500 AP, making the gates 27–43%. The gates are
+    unchanged.
 
 ### 31. Build plan for the first retreat (save change approved, operator, 2026-12-25)
 

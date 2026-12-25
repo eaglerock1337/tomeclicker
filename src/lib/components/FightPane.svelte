@@ -175,7 +175,12 @@
 						{/if}
 					</div>
 					<div class="duel-side">
-						<span class="side-name">{enemyName ?? '...'}</span>
+						<span class="side-name">
+							{enemyName ?? '...'}
+							{#if status.enemy?.level}
+								<span class="level">level {status.enemy.level}</span>
+							{/if}
+						</span>
 						<div
 							class="bar foe"
 							role="progressbar"
@@ -417,6 +422,14 @@
 		font-weight: 700;
 		font-size: 0.85rem;
 		overflow-wrap: anywhere;
+	}
+
+	/* Beside the name, on its own line where the column is narrow; never split */
+	.side-name .level {
+		font-family: var(--font-data);
+		font-weight: 400;
+		font-size: 0.75rem;
+		white-space: nowrap;
 	}
 
 	.bar-value {

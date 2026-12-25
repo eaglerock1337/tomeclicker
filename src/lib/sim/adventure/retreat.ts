@@ -27,6 +27,7 @@ import { Arsenal } from '#lib/sim/adventure/arsenal.ts';
 import {
 	percentile,
 	runGearProgression,
+	type Arrival,
 	type GearWorld
 } from '#lib/sim/adventure/gear-progression.ts';
 import {
@@ -92,6 +93,10 @@ interface Carried {
 /** Hours from the start of the run, null if never. */
 export interface RunSummary {
 	run: number;
+	/** Hours to the adventure unlock, where the arrivals' clock starts */
+	openingHours: number;
+	/** By area key; empty unless the gear policy records them */
+	arrivals: Record<string, Arrival>;
 	kpAtStart: number;
 	kpAtEnd: number;
 	done: boolean;
@@ -282,7 +287,7 @@ function playRun(
 		game.applyKp(kp);
 	};
 
-	runGearProgression(world.gear, policy.path, runSeed, true, {
+	const { arrivals } = runGearProgression(world.gear, policy.path, runSeed, true, {
 		arsenal: carried.arsenal,
 		levelCap: cap,
 		maxHours: config.maxHours,
@@ -405,6 +410,8 @@ function playRun(
 	}
 	return {
 		run,
+		openingHours: opening / 3600,
+		arrivals,
 		kpAtStart,
 		kpAtEnd: carried.kp,
 		done,

@@ -18,6 +18,7 @@
 		entryNumber,
 		formatBonusMultiplier,
 		formatEntryBonus,
+		levelNote,
 		rankLabel,
 		tierProgress
 	} from '#lib/utils/bestiary-display.ts';
@@ -34,6 +35,7 @@
 	// Enemies with no kill yet stay hidden entirely (0021 §4)
 	const entries = $derived(game.adventure.getDiscoveredBestiary());
 	const multiplier = $derived(game.adventure.getBestiaryMultiplier());
+	const levelGrowth = $derived(game.adventure.getEnemyLevelGrowth());
 	// The kill counts that unlock each intel tier, from adventure.yaml
 	const intelAt = loadAdventure().bestiaryIntel;
 
@@ -243,6 +245,11 @@
 
 					<div class="intel" data-testid="bestiary-intel">
 						{#if entry.stats}
+							{#if entry.level !== null}
+								<p class="level-note">
+									{levelNote(entry.level, levelGrowth, entry.sheet !== null)}
+								</p>
+							{/if}
 							<dl>
 								<dt>max hp</dt>
 								<dd data-stat="maxHp">{formatFine(entry.stats.maxHp)}</dd>
@@ -480,6 +487,11 @@
 		font-size: 0.85rem;
 		opacity: 0.7;
 		font-style: italic;
+	}
+
+	.level-note {
+		font-size: 0.85rem;
+		margin: 0 0 0.4rem;
 	}
 
 	.unread-line {

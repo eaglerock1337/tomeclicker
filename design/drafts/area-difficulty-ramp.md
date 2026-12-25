@@ -1,6 +1,10 @@
 # Area difficulty ramp for New York (draft)
 
-Gamey-boi, 2026-12-25. **Not approved; every number is provisional.** Builds on
+**Approved by the operator and built, 2026-12-25.** The ruling, and what was
+built, are in [0006 §8c](../decisions/0006-combat-ap-equipment.md), which wins
+over this draft. Numbers are still tuned in `zones.yaml`.
+
+Gamey-boi, 2026-12-25. Builds on
 [0006](../decisions/0006-combat-ap-equipment.md) §8a and the
 [slot bonus draft](auto-farm-and-slot-mastery.md) §2.
 

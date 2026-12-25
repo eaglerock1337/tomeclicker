@@ -188,8 +188,9 @@ const AdventureSchema = z
 				secondsPerRound: z.number().positive(),
 				/**
 				 * Combat rules the run started under (0023): 1 is the damage range and
-				 * offhand rules. Absent: the legacy rules, which replay bit-identically
-				 * (no range, no offhand, enemies without traits). No version bump.
+				 * offhand rules, 2 adds enemy levels (0006 §8c). Absent: the legacy
+				 * rules, which replay bit-identically (no range, no offhand, enemies
+				 * without traits). 1 and absent keep the retired strengths. No version bump.
 				 */
 				rules: z.number().int().min(0).optional(),
 				/**

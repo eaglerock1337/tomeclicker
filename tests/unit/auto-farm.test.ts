@@ -326,6 +326,28 @@ describe('level 2: a preferred area', () => {
 			expect(researching(game)).toBe(true);
 		});
 
+		it('on an area that enemy levels made a sure loss (0006 §8c)', () => {
+			const game = farming();
+			// Stats that walked area 5 before the levels, with no gear, and can't now
+			game.adventure.load({
+				...game.adventure.serialize(),
+				areaCompletions: {
+					'zone-1/area-1': 10,
+					'zone-1/area-2': 10,
+					'zone-1/area-3': 10,
+					'zone-1/area-4': 10
+				}
+			});
+			setAll(game, 20);
+			const A5 = 'zone-1/area-5';
+			expect(game.adventure.getWinChance(A5)).toBe(0);
+			game.setFarmArea(A5);
+			for (let i = 0; i < DEFEAT_LIMIT; i++) trip(game);
+			expect(game.farmPause).toBe('defeats');
+			researchCycle(game);
+			expect(game.adventure.isRunning()).toBe(false);
+		});
+
 		it('counts again from zero after a win', () => {
 			const game = farming();
 			lose(game, DEFEAT_LIMIT - 1);
