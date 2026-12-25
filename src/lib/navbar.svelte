@@ -26,6 +26,7 @@
 	import type { MenuView } from '#lib/types/index.ts';
 	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 	import CountBadge from '#lib/components/CountBadge.svelte';
+	import { formatValue } from '#lib/utils/format.ts';
 	import { countAffordableAp } from '#lib/utils/ap-display.ts';
 	import { pickBadge, pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
 
@@ -123,6 +124,9 @@
 	const idleSlotEmpty = $derived(game.idleSlotEmpty());
 	// Not before the reveal: the page is still locked behind the interlude (0021 §1)
 	const adventureIdle = $derived(game.adventureRevealed() && idleSlotEmpty);
+
+	// The AP page's balance sits beside its name (0021 §5). Null on every other page.
+	const apBalance = $derived(game.menu === 'ap-upgrades' ? game.adventure.getAp() : null);
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
@@ -293,7 +297,12 @@
 
 <div class="navbar">
 	<div class="page-name">
-		<span>{MENU_LABELS[game.menu] ?? game.menu}</span>
+		<span class="label">{MENU_LABELS[game.menu] ?? game.menu}</span>
+		{#if apBalance !== null}
+			<!-- Not a live region: runs award AP while this page is open, and each would be read -->
+			<span class="label" aria-hidden="true">&nbsp;·&nbsp;</span>
+			<strong><span data-testid="ap-balance">{formatValue(apBalance)}</span> AP</strong>
+		{/if}
 	</div>
 	<div class="menu-wrap">
 		<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
@@ -641,6 +650,8 @@
 		justify-content: center;
 		align-items: center;
 		padding: 0.5rem;
+		/* One line, so the bar keeps its height on every page */
+		white-space: nowrap;
 		transition:
 			color 1s cubic-bezier(0, 0.5, 0, 1),
 			background-color 1s cubic-bezier(0, 0.5, 0, 1);
@@ -652,9 +663,13 @@
 		}
 	}
 
-	.page-name span {
+	.page-name .label {
 		font-size: 1em;
 		opacity: 0.8;
+	}
+
+	.page-name strong {
+		font-weight: 700;
 	}
 
 	p {

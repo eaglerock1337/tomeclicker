@@ -143,7 +143,8 @@ is in review with a preview; the operator approved the look. Next, in order:
    (layout), #135 (`claude/0012-retreat-sim`, the sim and numbers), then slice 1 on
    `claude/0012-fresh-run`, then the bestiary story fixes (save 2.10) on
    `claude/bestiary-story`, then the arsenal and badge changes (save 2.11) on
-   `claude/arsenal-feedback`. Next is slice 2 (knowledge, save 2.12), then the retreat
+   `claude/arsenal-feedback`, then the AP page's balance and column spacing (0021 §5) on
+   `claude/ap-page-polish`. Next is slice 2 (knowledge, save 2.12), then the retreat
    itself. Slice 4's two pages need a mockup for him first.
 2. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
 3. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,

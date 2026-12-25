@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import PageHarness from '../components/PageHarness.svelte';
+import ApPageHarness from '../components/ApPageHarness.svelte';
 import Retreat from '#lib/views/retreat.svelte';
 import { LEVEL_CAP, RETREAT_REVEAL_RUNS, RETREAT_REVEAL_KILLS } from '#lib/constants/game.ts';
 import Navbar from '#lib/navbar.svelte';
@@ -86,6 +87,31 @@ describe('navbar: AP upgrades and bestiary', () => {
 		cleanup();
 		const poor = mount({ apUnlocked: true, ap: 0 });
 		expect(ap(poor.container)!.querySelector('p.green')).toBeNull();
+	});
+
+	it('shows the AP balance beside the page name, on the AP page only', async () => {
+		const { container } = mount({ apUnlocked: true, ap: 100 });
+		const balance = () => container.querySelector('[data-testid="ap-balance"]');
+		expect(balance()).toBeNull();
+		await fireEvent.click(ap(container)!);
+		expect(balance()!.textContent).toBe('100');
+		expect(balance()!.closest('strong')!.textContent).toBe('100 AP');
+		expect(container.querySelector('.page-name')!.textContent).toContain('AP upgrades');
+		await fireEvent.click(container.querySelector('.track button')!); // practice
+		expect(balance()).toBeNull();
+	});
+
+	it('updates the AP balance in the bar after a buy on the page', async () => {
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventure.load({ ...emptyAdventureState(), ap: 100, apUnlocked: true });
+		game.menu = 'ap-upgrades';
+		const { container } = render(ApPageHarness, { props: { game } });
+		const balance = () => container.querySelector('[data-testid="ap-balance"]')!.textContent;
+		expect(balance()).toBe('100');
+		const cost = game.adventure.getApUpgradeCost('light-pack')!;
+		await fireEvent.click(container.querySelector('button.cell[aria-label^="light pack,"]')!);
+		expect(cost).toBeGreaterThan(0);
+		expect(balance()).toBe(String(100 - cost));
 	});
 
 	it('badges the bestiary with the unread count once no gear is waiting', () => {
