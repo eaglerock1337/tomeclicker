@@ -227,14 +227,17 @@ gamey-boi. Settled so far:
 - **The slot bonus stays** (0006 §3), and is now one bonus with the operator's
   "slot mastery" idea (2026-12-25): it grows with the total item levels of
   everything owned for that slot, and raises the worn item's main stats. The
-  [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the curve and the sim.
+  [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the reasoning and the first sim.
   It is called **"expertise"** (operator, 2026-12-25): what comes from working
-  with many different items of that type. **Built** (2026-12-25), as
-  25% × √(slot total ÷ one item's top level), with the share in `gear.yaml` and
-  `jewelry.yaml`. It is derived from the saved items, so there is no save
-  change, and a run keeps the stats it started with. **Zone 2 stays as it is for now** and is scaled up once zone 1 is
-  settled: items from both zones count, so zone 2 is now easier than in the
-  numbers it was drafted with. Where it shows is in §3 (operator, 2026-12-25):
+  with many different items of that type. **Built** (2026-12-25). It is
+  **linear**, not a curve (operator, 2026-12-25: a small start and a slow boost
+  over time): +0.1% for each item level, +0.05% for each jewelry copy
+  (`slotBonusPerLevel` in `gear.yaml` and `jewelry.yaml`, sized by gamey-boi).
+  Simulated, a hand reaches about +3% by the first retreat and 10–12% by the
+  third, armor 1% and 3%. The first version, 25% × √(total ÷ top level), gave
+  2.5% for the very first level. It is derived from the saved items, so there is
+  no save change, and a run keeps the stats it started with. **Zone 2 stays as
+  it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
   its own card and the italic part of an item's main stats.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent

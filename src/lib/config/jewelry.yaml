@@ -7,9 +7,9 @@
 maxLevel: 1000
 # Main stats grow linearly from x1 at level 1 to this at maxLevel
 statScaleAtMax: 10
-# The slot bonus (0024 §4): this x sqrt(every copy found for the slot /
-# maxLevel), on the worn piece's main stats
-slotBonusShare: 0.25
+# The slot bonus (0024 §4): each copy found for a slot adds this share to the worn
+# piece's main stats, without limit. Half gear's: jewelry runs to 1,000
+slotBonusPerLevel: 0.0005
 # Specials pay (level / maxLevel) to this power of their full value: a square root
 specialExponent: 0.5
 # Whether a won run's chest can hold a boss's jewelry, the boss counting as one kill

@@ -214,7 +214,7 @@ block nothing.
   `ItemDetails` in `src/lib/components/`). It sits left of the bestiary in the
   nav. It shows only what exists: seven weapon and armor slots, the open
   jewelry slots, 15 items per zone. 0024's Rollout lists how it differs from the mockup.
-- **Not built**: training slots, the slot bonus, zone 2's
+- **Not built**: training slots, zone 2's
   items, and everything a retreat does to gear.
 - Done (2026-12-24): the sim models drops, refining, mastery and jewelry over
   time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, under a
