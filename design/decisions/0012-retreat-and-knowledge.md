@@ -568,6 +568,11 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
     player now has about 3,700, 14,700 and 34,500 AP by then, and the gates ask for
     27–43% of that instead of a fifth.
 
+- **The knowledge page appears with the first KP** (operator, 2026-12-25), which a boss
+  can pay before the first retreat, with a green cue: there is something to do.
+- **No extra KP for a stretch in the first version** (operator, 2026-12-25). Add it after
+  playing a real retreat, once run lengths are known.
+
 ### 31. Build plan for the first retreat (save change approved, operator, 2026-12-25)
 
 Four stacked PRs. Slices 2 to 4 are released together.

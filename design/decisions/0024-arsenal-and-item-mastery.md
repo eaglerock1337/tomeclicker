@@ -80,6 +80,8 @@ earn nothing".
 
 ### 2. Retreats (operator, 2026-12-22)
 
+- **The slot bonus survives a retreat in full** (operator, 2026-12-25): it counts every item
+  ever found, locked ones too, so it never goes backwards.
 - **Refine and held duplicates are kept.** The arsenal lists every item
   ever found, but an item is locked after a retreat until it drops once in
   the new run.
@@ -267,7 +269,7 @@ gamey-boi. Settled so far:
   were for the shared version.
 - **Charms get no slot bonus once they are always active** (operator, 2026-12-25): "they
   should only have their stats", what the charm itself has built up. Until then a worn
-  charm still gets it.
+  charm still gets it. Rings and amulets keep it.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
