@@ -385,6 +385,10 @@ on from a 10% win chance; active / passive, hours from the adventure unlock;
 | Boss      | 4.9 / 5.7 | 1.6 / 1.9 | 1.4 / 1.6 |
 | Retreat N | 5.8 / 6.9 | 3.1 / 3.7 | 3.3 / 3.8 |
 
+These two tables and the sims below were run with expertise's first, larger curve. With the linear
+one (0024 §4) the same sim gives the boss at 5.0 / 6.0 h and retreat 1 at 6.1 / 7.1 h. Over 24
+seeds the boss moves by 0.2 h at most, so the approved strengths stay.
+
 The plain retreat sim, whose player waits for an 80% area before moving on, has
 the boss at 5.2 / 6.0 h and retreat 1 at 6.1 / 7.0 h (3.6 / 4.0 and 4.9 / 5.8
 before). The gear sim has the boss at 5.0 / 5.1 h (3.2 / 3.3 before).
