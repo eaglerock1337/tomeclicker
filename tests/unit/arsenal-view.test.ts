@@ -190,11 +190,10 @@ describe('item details', () => {
 	});
 
 	it('shows EXP toward what the item can reach now, and never past it', () => {
-		// To 1, to 2 and to 3, and what a new item's head start shows as
-		const [half, second, third] = [gear.mastery.startLevel, 1, 2].map((m) => masteryCost(m, gear));
-		const head = (gear.mastery.startLevel * half) / (1 - gear.mastery.startLevel);
+		// To 1, to 2 and to 3
+		const [half, second, third] = [0, 1, 2].map((m) => masteryCost(m, gear));
 		const first = half + second;
-		const goal = head + first + third;
+		const goal = first + third;
 		const text = (item: ReturnType<typeof copy>) => {
 			const page = mount({ items: { [HAND]: item } });
 			const all = page.getByRole('region', { name: 'item details' }).textContent!;
@@ -205,15 +204,15 @@ describe('item details', () => {
 		const full = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!.special.percent!.speed!;
 
 		const partway = text(copy(3, 3, first + 1000));
-		expect(partway).toContain(`${value(head + first + 1000)} / ${value(goal)} EXP`);
+		expect(partway).toContain(`${value(first + 1000)} / ${value(goal)} EXP`);
 		expect(partway).toContain(`speed ${bonusText((full * 2) / gear.maxLevel, true)}`);
 		expect(partway).toContain(`max ${formatPercent((full * 3) / gear.maxLevel, 3)}`);
 		// The level cap and the eventual maximum stay a surprise
 		expect(partway).not.toMatch(new RegExp(`(?<![\\d.])${gear.maxLevel}(?![\\d.])`));
 		expect(partway).not.toContain(bonusText(full, true));
 
-		// A new item opens half trained, never at 0 EXP
-		expect(text(copy(1))).toContain(`${value(head)} / ${value(head + half)} EXP`);
+		// A new item opens at 0 EXP and pays nothing yet
+		expect(text(copy(1))).toContain(`0 / ${value(half)} EXP`);
 		expect(text(copy(1, 1, half))).toContain('full. level up to raise it.');
 		const maxed = text(copy(gear.maxLevel, gear.maxLevel, 1e12));
 		expect(maxed).toContain('fully trained.');

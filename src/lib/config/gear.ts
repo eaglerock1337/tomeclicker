@@ -56,7 +56,9 @@ const gearFile = z
 				tierExp: z.number().positive(),
 				costGrowth: z.number().nonnegative(),
 				/** Mastery a new item starts at, up to 1 */
-				startLevel: z.number().positive().max(1),
+				startLevel: z.number().min(0).max(1),
+				/** Share of the first step's price that reaches mastery 1; the rest reaches 2 */
+				firstLevelShare: z.number().min(0).max(1),
 				expPerRefine: z.number().nonnegative(),
 				surplusCopyShare: z.number().nonnegative()
 			})

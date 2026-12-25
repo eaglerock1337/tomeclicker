@@ -24,8 +24,11 @@ mastery:
   # the zone's mean regular-enemy base stat EXP (zone 1: 1,583 a kill).
   tierExp: 158000
   costGrowth: 0.02
-  # A new item's special starts half full at level 1 (operator, 2026-12-24)
-  startLevel: 0.5
+  # A new item pays no special until it is trained (operator, 2026-12-25)
+  startLevel: 0
+  # Share of the first step's price that reaches mastery 1; the rest reaches 2.
+  # At 0.5 an item trained before startLevel was 0 keeps its mastery
+  firstLevelShare: 0.5
   # Extra mastery EXP per refine level above +1 (+25% at +100)
   expPerRefine: 0.0025
   # A copy found past +maxLevel pays this share of tierExp instead

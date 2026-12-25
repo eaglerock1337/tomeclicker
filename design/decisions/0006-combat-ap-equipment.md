@@ -512,6 +512,14 @@ zone 1 boss (operator, 2026-12-24; it was 1–2 hours). Later zones should requi
 - **§§17–18** — keep live numbers in the fight pane and separate the
   blow-by-blow from run history. Slower early rounds shipped in 0.38.0.
   Speed upgrades, named attacks and occasional enemy lines remain ideas.
+- **§17, combat log summary** (operator, 2026-12-25) — "I like the combat log
+  summary at the bottom, but instead of having 2 across, of the creatures, it
+  should have the list of the amount of enemies killed and how many items
+  picked up from those characters." One row per enemy: name, beaten, items.
+  Items are what that enemy's kills have dropped this run, plus its chest pick
+  once the run is won. A defeat loses them, so the column then reads "items
+  lost". A chest item that several enemies could drop stays out of the rows
+  (none can today).
 
 ### 19. Gear sets, trinkets and the gear page (operator, 2026-12-19)
 

@@ -3,14 +3,16 @@ import { fireEvent, render } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import { masteryCost } from '#lib/adventure/gear.ts';
-import { rollLoot } from '#lib/adventure/loot.ts';
+import { rollLoot, rollRunLoot } from '#lib/adventure/loot.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
-import { loadGear } from '#lib/config/gear.ts';
+import { loadGear, type GearItem } from '#lib/config/gear.ts';
+import { loadJewelry } from '#lib/config/jewelry.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	type AdventureState
+	type AdventureState,
+	type RunStatus
 } from '#lib/managers/adventure-manager.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import Arsenal from '#lib/views/arsenal.svelte';
@@ -139,6 +141,85 @@ describe('loot from runs', () => {
 	});
 });
 
+describe('items per enemy on the run in progress', () => {
+	const zone = world.zones[0];
+	const bossArea = `${zone.id}/${zone.areas.at(-1)!.id}`;
+	const unlocked = {
+		areaCompletions: Object.fromEntries(zone.areas.map((a) => [`${zone.id}/${a.id}`, 99]))
+	};
+	const sum = (n: readonly number[]) => n.reduce((total, x) => total + x, 0);
+
+	it.each([
+		['a won run, chest included', A1, null],
+		['a stop partway, without the chest', A1, 6],
+		['a won boss run, jewelry and all', bossArea, null]
+	])('match what is taken home: %s', (_name, area, stopAfter) => {
+		let found = 0;
+		let charms = 0;
+		for (let seed = 0; seed < 40; seed++) {
+			const { manager } = harness(500, unlocked, seed);
+			expect(manager.start(area)).toBe(true);
+			let kills: RunStatus['kills'] = [];
+			let stopped = false;
+			for (let i = 0; i < 100_000 && manager.isRunning(); i++) {
+				const status = manager.getRunStatus()!;
+				// A count already shown only ever grows (the chest), never shrinks
+				for (const kill of kills) {
+					const now = status.kills.find((k) => k.key === kill.key)!;
+					expect(now.items).toBeGreaterThanOrEqual(kill.items);
+				}
+				kills = status.kills;
+				if (!stopped && stopAfter !== null && status.fightsBeaten >= stopAfter) {
+					manager.stop();
+					stopped = true;
+				}
+				manager.advance(0.5);
+			}
+			expect(manager.getPastRuns()[0].result).toBe(stopped ? 'stopped' : 'won');
+			const jewelry = sum(manager.getOwnedJewelry().map((piece) => piece.drops));
+			expect(sum(kills.map((k) => k.items))).toBe(copies(manager) + jewelry);
+			// Every gear item names its enemy, so those must sit on its row
+			const rest = new Map(kills.map((k) => [k.id, k.items]));
+			for (const { item, drops } of manager.getOwnedGear()) {
+				const { enemyId } = item as GearItem;
+				expect(rest.get(enemyId)).toBeGreaterThanOrEqual(drops);
+				rest.set(enemyId, rest.get(enemyId)! - drops);
+			}
+			expect(sum([...rest.values()])).toBe(jewelry);
+			found += copies(manager);
+			charms += jewelry;
+		}
+		expect(found).toBeGreaterThan(0);
+		expect(charms).toBeGreaterThan(0);
+	});
+
+	it('leaves the chest out until the last fight is over', () => {
+		const { manager } = harness(60);
+		manager.start(A1);
+		const { seed } = manager.serialize().run!;
+		const shown = () => sum(manager.getRunStatus()!.kills.map((k) => k.items));
+		const rolled = (chest: boolean) =>
+			rollRunLoot(
+				seed,
+				manager.getRunLog().map(({ enemy: { id } }) => ({
+					id,
+					gear: gear.items.filter((item) => item.enemyId === id)
+				})),
+				chest,
+				0,
+				zone.id,
+				gear,
+				loadJewelry()
+			).length;
+		while (manager.getRunStatus()!.phase !== 'recover') {
+			expect(shown()).toBe(rolled(false));
+			manager.advance(0.5);
+		}
+		expect(shown()).toBe(rolled(true));
+		expect(rolled(true)).toBeGreaterThan(rolled(false));
+	});
+});
+
 describe('refining', () => {
 	const item = (drops: number, level = 1, itemExp = 0) => ({
 		items: { [HAND]: { drops, level, itemExp } }
@@ -231,7 +312,7 @@ describe('item mastery', () => {
 	});
 });
 
-it('loads a 2.7 save from before 0024: every item is +1, mastery 1, with nothing to refine', () => {
+it('loads a 2.7 save from before 0024: every item is +1, untrained, with nothing to refine', () => {
 	const game = new GameBuilder().build();
 	const raw = readFileSync('playtest/gear/06-full-wardrobe.json', 'utf8');
 	expect(game.importSave(raw).success).toBe(true);

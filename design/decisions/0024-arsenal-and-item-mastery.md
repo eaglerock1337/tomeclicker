@@ -59,11 +59,11 @@ the enemies fought. Mastery fills a special up to the cap that item level
 allows, so specials do almost nothing at first, by design. Main stats
 carry an item early, and mastery is the long climb.
 
-- **A new item's special starts half full** (operator, 2026-12-24): half of what
-  level 1 allows, so 0.5% of its full effect, and it trains from the first fight.
-  The other half comes out of the EXP to mastery 2, so later levels cost the same
-  total as before. Saves need no migration: an item's EXP is untouched, but one
-  with under about 81k EXP now reads 0.5% instead of 1%.
+- **A new item's mastery bonus starts at 0** (operator, 2026-12-25), so it is
+  earned. This replaces starting half full (2026-12-24). The EXP prices don't
+  change: about 81k reaches mastery 1, and as much again reaches 2. Saves need no
+  migration. An item already at mastery 1 or more keeps its bonus, and one with
+  less keeps its EXP but reads 0 instead of 0.5% of the full effect until 1.
 
 - **Every equipped item gets the enemy's full EXP** (operator,
   2026-12-21), so filling every slot costs nothing. This replaces the 0006

@@ -115,9 +115,9 @@ describe('item level and mastery (0024 §1, §4)', () => {
 		expect(total(100)).toBeCloseTo(198, 9);
 	});
 
-	it('starts a new item at half of what level 1 allows, 0.5% of its full special', () => {
+	it('starts a new item with no special, and pays from mastery 1', () => {
 		const fresh = itemProgress({ drops: 1, level: 1, itemExp: 0 }, gear);
-		expect(specialShare(fresh.level, fresh.mastery, gear)).toBeCloseTo(0.005, 9);
+		expect(specialShare(fresh.level, fresh.mastery, gear)).toBe(0);
 		const half = masteryCost(fresh.mastery, gear);
 		const trained = itemProgress({ drops: 1, level: 1, itemExp: half + 5 }, gear);
 		expect(trained).toMatchObject({ mastery: 1, masteryInto: 5 });

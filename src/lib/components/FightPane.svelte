@@ -270,11 +270,26 @@
 			{/if}
 
 			{#if status && status.kills.length > 0}
-				<ul class="kills" aria-label="enemies beaten this run">
-					{#each status.kills as kill (kill.key)}
-						<li>{kill.name} x{kill.count}</li>
-					{/each}
-				</ul>
+				<!-- A row per enemy (operator, 2026-12-25). A defeat loses the run's drops, so
+				     the column says so rather than showing them as kept. -->
+				<table class="kills" aria-label="enemies beaten this run">
+					<thead>
+						<tr>
+							<th scope="col">enemy</th>
+							<th scope="col" class="figure">beaten</th>
+							<th scope="col" class="figure">{status.defeated ? 'items lost' : 'items'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each status.kills as kill (kill.key)}
+							<tr>
+								<th scope="row">{kill.name}</th>
+								<td class="figure">{kill.count}</td>
+								<td class="figure" class:none={kill.items === 0}>{kill.items}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
 			{/if}
 
 			{#if !status || (status.hits.length === 0 && status.kills.length === 0)}
@@ -443,8 +458,7 @@
 		}
 	}
 
-	.hit-rows,
-	.kills {
+	.hit-rows {
 		list-style: none;
 		margin: 0 0 0.5rem;
 		padding: 0;
@@ -529,15 +543,44 @@
 
 	/* The summary, set apart from the blow rows: boxed, with its own fill */
 	.kills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
-		margin-top: 0.5rem;
-		padding: 0.4rem 0.5rem;
+		width: 100%;
+		margin: 0.5rem 0;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--green);
 		border-radius: 4px;
+		border-spacing: 0;
 		background: var(--bg);
-		font-weight: 700;
+		font-size: 0.8rem;
+		text-align: left;
+	}
+
+	.kills th,
+	.kills td {
+		padding: 0.15rem 0;
+		vertical-align: top;
+	}
+
+	.kills thead th {
+		font-size: 0.75rem;
+		border-bottom: 1px solid var(--text);
+	}
+
+	/* The name takes the spare width and wraps; the figures never do */
+	.kills tr > :first-child {
+		overflow-wrap: anywhere;
+	}
+
+	.kills .figure {
+		width: 1%;
+		padding-left: 0.75rem;
+		text-align: right;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.kills .none {
+		font-weight: 400;
+		opacity: 0.6;
 	}
 
 	button.stop-button {

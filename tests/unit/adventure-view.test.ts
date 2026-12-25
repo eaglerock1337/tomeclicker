@@ -332,13 +332,44 @@ describe('Adventure view', () => {
 		const status = game.adventure.getRunStatus()!;
 		const { container } = render(AdventureHarness, { props: { game } });
 		const kill = status.kills[0];
-		expect(labels(container, '.log .kills li')[0]).toBe(`${kill.name} x${kill.count}`);
+		expect(labels(container, '.log .kills thead th')).toEqual(['enemy', 'beaten', 'items']);
+		expect(labels(container, '.log .kills tbody tr:first-child > *')).toEqual([
+			kill.name,
+			`${kill.count}`,
+			`${kill.items}`
+		]);
 		expect(container.querySelector('.log .kills')!.textContent).not.toContain('AP');
 		expect(container.querySelector('.stage .kills')).toBeNull();
 		expect(container.querySelector('.stage .hits')).toBeNull();
 		// Two things only, in this order (0006 §17): blows, then kills; no past-fights list
 		const body = container.querySelector('.log-body')!;
 		expect([...body.children].map((el) => el.className.split(' ')[0])).toEqual(['hits', 'kills']);
+	});
+
+	it('gives each beaten enemy a row, and never shows a lost run’s items as kept', () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		const real = game.adventure.getRunStatus()!;
+		const kills = real.area.spawns.slice(0, 2).map(({ value }, i) => ({
+			key: `zone-1/${value.id}`,
+			id: value.id,
+			name: value.name,
+			count: 3 - i,
+			ap: 0,
+			items: i
+		}));
+		const spy = vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({ ...real, kills });
+		const { container } = render(AdventureHarness, { props: { game } });
+		const rows = () =>
+			[...container.querySelectorAll('.log .kills tbody tr')].map((row) => labels(row, 'th, td'));
+		expect(rows()).toEqual(kills.map((k) => [k.name, `${k.count}`, `${k.items}`]));
+		// Only the zero is quiet
+		expect(labels(container, '.log .kills .none')).toEqual(['0']);
+		cleanup();
+
+		spy.mockReturnValue({ ...real, kills, defeated: true });
+		const lost = render(AdventureHarness, { props: { game } }).container;
+		expect(labels(lost, '.log .kills thead th')).toEqual(['enemy', 'beaten', 'items lost']);
 	});
 
 	it('shows the run AP so far at the top, never the unspent AP or a chest', async () => {

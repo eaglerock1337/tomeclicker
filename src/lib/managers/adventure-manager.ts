@@ -459,6 +459,12 @@ interface ApEffects {
 	defeatDecay: number;
 }
 
+/** The one enemy a jewelry piece falls from, or undefined if several can drop it. */
+function soleSource({ source }: JewelryItem): string | undefined {
+	if (source === 'zone-boss') return 'boss';
+	if (source === 'roaming-boss') return ROAMING_BOSS_ID;
+}
+
 /** A run being played out: the saved part plus everything replayed from it. */
 interface ActiveRun {
 	saved: SavedRun;
@@ -479,6 +485,8 @@ interface ActiveRun {
 	recoverSeconds: number;
 	/** Fights whose outcome has been applied */
 	settled: number;
+	/** getRunStatus's items per enemy id, for the first `done` fights: rolled once, not every tick */
+	itemCounts?: { done: number; byId: ReadonlyMap<string, number> };
 }
 
 /** Where a run is: before its fights, in them, or after them. */
@@ -494,6 +502,11 @@ export interface RunKill {
 	count: number;
 	/** AP these kills earn, paid only if the run is won (rewards.ts) */
 	ap: number;
+	/**
+	 * Items this run's kills of this enemy dropped, its chest pick included once
+	 * the run is won. They reach home only if the run does: a defeat loses them.
+	 */
+	items: number;
 }
 
 /**
@@ -1009,12 +1022,15 @@ export class AdventureManager {
 				id: run.enemies[i].id,
 				name: run.enemies[i].name,
 				count: 0,
-				ap: 0
+				ap: 0,
+				items: 0
 			};
 			kill.count++;
 			kill.ap += run.enemies[i].rewards.ap;
 			kills.set(key, kill);
 		}
+		const items = this.itemsByEnemy(run, done);
+		for (const kill of kills.values()) kill.items = items.get(kill.id) ?? 0;
 
 		return {
 			area: run.area,
@@ -1843,21 +1859,57 @@ export class AdventureManager {
 		this.state.items[id] = { ...this.state.items[id], drops, level, itemExp };
 	}
 
-	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
-	private collectLoot(run: ActiveRun): string[] {
+	/** What the run's first `fights` fights dropped, with the chest if `chest`. */
+	private lootOf(run: ActiveRun, fights: number, chest: boolean): (GearItem | JewelryItem)[] {
 		const { zoneId } = run.area;
 		const kills = run.enemies
-			.slice(0, run.settled)
+			.slice(0, fights)
 			.map(({ id }) => ({ id, gear: this.gearByEnemy.get(enemyKey(zoneId, id)) ?? [] }));
-		const loot = rollRunLoot(
+		return rollRunLoot(
 			run.saved.seed,
 			kills,
-			run.result.won && !this.isStopped(run),
+			chest,
 			run.saved.dropBonus ?? 0,
 			zoneId,
 			this.gear,
 			this.jewelry
 		);
+	}
+
+	/**
+	 * Items per enemy id over the run's first `done` fights. A kill's rolls don't
+	 * depend on later kills, so what each one added to the loot is its own drop,
+	 * the same one collectLoot will take home. A lost fight is the run's last and
+	 * dropped nothing the player can see, so it is left out. The chest is only
+	 * counted once every fight is won, and only for an item one enemy owns.
+	 */
+	private itemsByEnemy(run: ActiveRun, done: number): ReadonlyMap<string, number> {
+		if (run.itemCounts?.done === done) return run.itemCounts.byId;
+		const byId = new Map<string, number>();
+		const add = (id: string, n: number) => byId.set(id, (byId.get(id) ?? 0) + n);
+		let before = 0;
+		for (let i = 0; i < done; i++) {
+			if (run.result.fights[i].winner !== 'player') continue;
+			const after = this.lootOf(run, i + 1, false).length;
+			add(run.enemies[i].id, after - before);
+			before = after;
+		}
+		if (done === run.result.fights.length && run.result.won && !this.isStopped(run)) {
+			// The chest is what winning adds to the same kills' loot
+			const chest = this.lootOf(run, done, true);
+			for (const item of this.lootOf(run, done, false)) chest.splice(chest.indexOf(item), 1);
+			for (const item of chest) {
+				const id = isJewelry(item) ? soleSource(item) : item.enemyId;
+				if (id) add(id, 1);
+			}
+		}
+		run.itemCounts = { done, byId };
+		return byId;
+	}
+
+	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
+	private collectLoot(run: ActiveRun): string[] {
+		const loot = this.lootOf(run, run.settled, run.result.won && !this.isStopped(run));
 		for (const item of loot) {
 			const key = isJewelry(item) ? item.id : gearKey(item);
 			const isNew = !this.state.items[key]?.drops;

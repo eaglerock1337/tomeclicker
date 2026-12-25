@@ -222,8 +222,8 @@ block nothing.
   the draft's run 1 timings (§5.1). The operator left the kit's values to
   gamey-boi (0024 §4).
 - Settled (operator, 2026-12-24): jewelry main stats are percentages, about 3–5 h
-  to the zone 1 boss is fine, and a new item's special starts half full (0024 §1).
-  The last one is built, unreleased (`mastery.startLevel` in `gear.yaml`).
+  to the zone 1 boss is fine, and a new item's mastery bonus starts at 0 (2026-12-25,
+  0024 §1; it was half full before). `mastery.startLevel` in `gear.yaml`.
 - Merged 2026-12-24: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
   (simpler item details, half-trained specials, three-decimal stats, the sim, the kit).
 - **Slice 3 merged, released in v0.44.0** (operator go-ahead 2026-12-24: kit numbers, roaming

@@ -48,21 +48,21 @@ export function armorSetBonus(levels: readonly number[], config: GearConfig): nu
 	return (config.armorSetPercentPerStat * Math.min(...levels)) / config.maxLevel;
 }
 
-/** The mastery after `level`: a new item's part level fills to 1 first. */
+/** The mastery after `level`: a new item fills to 1 first, wherever it starts. */
 function nextMastery(level: number): number {
 	return level < 1 ? 1 : level + 1;
 }
 
 /**
  * Mastery EXP from mastery `level` to the next. The first full step's price is
- * shared between filling a new item's part level and reaching 2, so every later
- * level costs the same total EXP wherever an item starts (0024 §1).
+ * shared between reaching 1 and reaching 2, so both come quickly and every later
+ * level costs the same total EXP (0024 §1).
  */
 export function masteryCost(level: number, { mastery }: GearConfig): number {
-	const { tierExp, costGrowth, startLevel } = mastery;
+	const { tierExp, costGrowth, firstLevelShare } = mastery;
 	const cost = tierExp * (1 + costGrowth * Math.max(1, level));
-	if (level < 1) return cost * (1 - startLevel);
-	return level === 1 ? cost * startLevel : cost;
+	if (level < 1) return cost * firstLevelShare;
+	return level === 1 ? cost * (1 - firstLevelShare) : cost;
 }
 
 /**
