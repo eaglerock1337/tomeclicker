@@ -243,28 +243,19 @@ block nothing.
 - Done (2026-12-24): simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.
 
-- Design settled, not built (operator, 2026-12-25, branch `claude/epic-bohr-graa9c`):
-  the pizza charm set for zones 1 to 4, and charms that are always active and
-  survive a retreat ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 3
-  is Montclair State University, zone 4 the interstate rest stop (0005 §3). Next:
-  gamey-boi's abilities for zones 2 to 4's other charm,
-  his OK on the charm sizes (item kit §4.2a), then names for the
-  other items (his picks go in the [inbox](inbox/0024-arsenal.yaml)), starting from the
-  [item name draft](drafts/0024-item-themes.md). Charm UI is a separate thread.
-  Zone 1's hand items also change hands (inbox): plumber's wrench (fast, Sewer
-  Rat), selfie stick (slow, Influencer), commuter's umbrella (off-hand, Angry
-  Commuter) and the shield to the Jogger. So does armor: tactical jacket
-  (breastplate, Angry Commuter), super shoes (boots, Jogger) and the legs to the
-  Bodega Cat. That changes live drops, so gamey-boi
-  re-checks the early fights, the Influencer gear check included, and the build
-  needs a save plan. Giant Penn Station Sewer Rat becomes Megarat; `zones.yaml`
-  and `zones.test.ts` still have the old name.
-  Settled names are in 0024 §6: zones 1 and 2 are fully named,
-  and zone 1 has all its descriptions (inbox). Aggressive Pigeon
-  becomes Hudson Seagull and Drunken Passenger becomes Drunken Hockey Fan, also not
-  in `zones.yaml` yet. Zone, enemy
-  and item names go lowercase as labels ([0016](decisions/0016-capitalization.md)
-  rule 5), not built. Next: zone 2's descriptions, then zone 3's enemies
+- **Zone 1's items come first, for a playtest** (operator, 2026-12-26: "it's difficult
+  to envision the game without them"). The build covers zone 1's names, descriptions
+  and new droppers, Megarat, zone 2's settled names, and lowercase names
+  ([0024 §6](decisions/0024-arsenal-and-item-mastery.md),
+  [0016](decisions/0016-capitalization.md) rule 5). An item keeps its save id, slot and
+  numbers and only its dropper changes, so owned gear needs no migration. The new
+  droppers change how enemies fight, so compare the sims before and after.
+- Settled, not built, and not part of that: always-active charms that survive a
+  retreat, and the pizza set bonus (0024 §6). Charm UI is a separate thread. Zone 3 is
+  Montclair State University, zone 4 the interstate rest stop (0005 §3).
+- Later: zone 2's 12 descriptions (its names are done, in the
+  [inbox](inbox/0024-arsenal.yaml)), gamey-boi's abilities for zones 2 to 4's other
+  charm, the operator's OK on the charm sizes (item kit §4.2a), then zone 3's enemies
   and items.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
