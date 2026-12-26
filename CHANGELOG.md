@@ -1,3 +1,9 @@
+# [0.50.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.49.0...v0.50.0) (2026-12-26)
+
+### Features
+
+- **adventure:** add auto-farm as training's fourth AP upgrade ([d795dfa](https://github.com/eaglerock1337/tomeclicker/commit/d795dfa0eacc715e09fa6761c396b68a4eccf90a))
+
 # [0.49.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.48.0...v0.49.0) (2026-12-25)
 
 ### Features
