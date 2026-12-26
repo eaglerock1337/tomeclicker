@@ -1,3 +1,11 @@
+# [0.52.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.51.0...v0.52.0) (2026-12-26)
+
+### Features
+
+- **gear:** call an item's trained bonus expertise and the slot bonus mastery ([5171817](https://github.com/eaglerock1337/tomeclicker/commit/51718175d16761de77f05b007500cee18c33baf6))
+- **gear:** give each hand item type its own mastery ([428414d](https://github.com/eaglerock1337/tomeclicker/commit/428414d80a8f1d07d411b63adaa7c476b3397ed7))
+- **gear:** name the mastery part of an item's stats in parentheses ([30fe3db](https://github.com/eaglerock1337/tomeclicker/commit/30fe3db1fe4c4a0fd3b301894b90934e350574c8))
+
 # [0.51.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.50.0...v0.51.0) (2026-12-26)
 
 ### Features
