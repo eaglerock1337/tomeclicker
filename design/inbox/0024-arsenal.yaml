@@ -63,23 +63,24 @@ zone_2: # NJ Transit
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
     # moved to enemy 1, because the Dudebro now has the breastplate (lead's reading)
-    gauntlets: { name: , pencil: [one lost mitten], drops_from: Aggressive Pigeon, special: }
+    # flavor to write later. Operator's idea: a commuter's gloves, stolen by a seagull.
+    gauntlets: { name: lost mittens, drops_from: Aggressive Pigeon, special: }
     # CLASH, operator to pick: he also wants a hockey jersey here, from the Drunken Passenger
     breastplate: { name: North Face vest, drops_from: Fintech Dudebro, special: }
-    legs: { name: , pencil: [somebody else's pants, pajama bottoms], drops_from: Drunken Passenger, special: }
-    boots: { name: , pencil: [clip-in cycling shoes, soggy foam clogs], drops_from: DoorDash Cyclist, special: }
+    legs: { name: , pencil: [slim-fit chinos (Dudebro), beer-soaked jeans (Passenger)], drops_from: Drunken Passenger, special: }
+    boots: { name: clip-in cycling shoes, short: bike shoes, drops_from: DoorDash Cyclist, special: }
   hands:
-    - { name: , pencil: [stolen french fry, plastic spork], kind: fast, drops_from: Aggressive Pigeon, special: }
+    - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Aggressive Pigeon, special: }
     # flavor to write later. Operator's idea: a bulky, phone-like device for
     # scanning tickets that also works well as a bludgeon.
     - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special: }
-    - { name: , pencil: [bike chain lock, frozen burrito], kind: slow, drops_from: DoorDash Cyclist, special: }
+    - { name: , pencil: [e-bike battery, bike chain lock, somebody's front wheel], kind: slow, drops_from: DoorDash Cyclist, special: }
     - { name: foam finger, kind: offhand, drops_from: Drunken Passenger, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
-    amulet: { name: , pencil: [whistle on a lanyard, junior officer badge], drops_from: The Transit Cop, special: }
-    ring_1: { name: , pencil: [silicone gym band, kettlebell keyring], drops_from: Crossfit Power Mom, special: }
-    ring_2: { name: , pencil: [championship ring, key ring with 40 keys], drops_from: either boss, special: }
+    amulet: { name: , pencil: [switched-off body cam, whistle on a lanyard], drops_from: The Transit Cop, special: }
+    ring_1: { name: , pencil: [fitness tracker ring, silicone gym band], drops_from: Crossfit Power Mom, special: }
+    ring_2: { name: , pencil: [championship ring, mood ring], drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:
       name: New Jersey slice
