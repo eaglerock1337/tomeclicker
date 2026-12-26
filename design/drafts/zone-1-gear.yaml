@@ -1,4 +1,6 @@
 # New York • Zone 1 gear worksheet
+# SUPERSEDED (2026-12-26): zone 1's names and droppers are settled in design/decisions/0024 §6,
+# and later zones use design/inbox/0024-arsenal.yaml.
 # Edit this file freely. The game and unit tests use separate files in src/lib/config.
 # To rename an item, edit its quoted name in items below. Empty quotes mean undecided.
 # To move an item, swap its short key with another in drops. For example, swap

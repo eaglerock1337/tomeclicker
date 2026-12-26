@@ -387,8 +387,7 @@ if the piece favors you more. The level itself doesn't change (§5).
 
 ## Rollout & verification
 
-Item names can come later (operator, 2026-12-22): the build uses the
-placeholder names, which are data only. Item ids don't depend on names.
+Zone 1's items have their real names (§6). Names are data only. Item ids don't depend on names.
 
 1. **Drops, refining and mastery** (built, on a branch). The 10 zone 1 items
    from regular enemies: 3% per kill and one chest item per won run, refine
@@ -472,7 +471,10 @@ draft's §4 are still derived, not simulated (slice 4).
 
 ## Open questions
 
-- **A line of flavor text per item**, like NGU Idle's (the operator's to write).
+- **Descriptions** (§6): zone 1's are done, and zone 2 needs 12 (the operator's to write).
+- **Zone 1's pace** (§6): keep the slower first run, or retune the enemies? After the
+  playtest (operator).
+- The two zone 1 charms' sizes are gamey-boi's proposal (item kit §4.2a, operator).
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
 - Training slot sources and their upgrades (§4); gamey-boi proposes
@@ -480,10 +482,8 @@ draft's §4 are still derived, not simulated (slice 4).
   "Drills" upgrade from 50% to 100% of kill EXP (draft §8).
 - The small levelling bonus (§4): gamey-boi proposes +0.25% mastery EXP
   per refine level (draft §9).
-- The 15-item list per zone, including 2 charms each (operator).
-- Charm names: "subway charm 2" becomes the New York slice (§6). "Subway charm 1"
-  is regular coffee. Zone 2's is the NJT ticket stub. The other charm in zones 3 and 4
-  needs a name (operator).
+- The 15-item list for zones 3 and up, including the other charm's name in zones 3
+  and 4 (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
 - Which abilities the other charm carries in zones 2 to 4, now that zone 1's has

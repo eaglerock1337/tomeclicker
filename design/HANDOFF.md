@@ -123,6 +123,10 @@ them as skills, read the file when the operator names one and follow it.
 - **After amending a lower stack branch, rebase the upper ones with
   `--onto`**: a plain `git rebase <lower>` replays the old, pre-amend commit and
   conflicts.
+- **Playwright with a test save**: put a fixture from `tests/fixtures/saves/` in localStorage as
+  `tomeclicker_save_v2`. The fixtures predate the `act2-interlude` story, so add it to
+  `story.entryStates` as unlocked and acknowledged, or the adventure page stays on its unlock
+  screen. Acknowledge the other stories too: each unread one opens a modal over the page.
 - happy-dom's `matchMedia` reports a match for every query: tests of
   width-dependent defaults must stub it (see `stubWidth` in
   `adventure-view.test.ts`).
@@ -134,143 +138,65 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-25, after v0.48.0).** The retreat groundwork and UI fixes through #144 are
-merged. The open stack, bottom to top: #145 `claude/slot-bonus` (the slot bonus, 0024 §4), #146
-`claude/auto-farm` (training row 4, 0018), #147 `claude/enemy-levels`, then
-`claude/swap-mastery-names` (on screen, item mastery reads "expertise" and the slot bonus "mastery"). None changes the save
-format. Next, in order:
+**Now (2026-12-26, v0.52.0 is live).** Everything through #148 is merged: the slot bonus,
+auto-farm, enemy levels in New York, and the expertise and mastery names. Two things are open:
 
-1. **Built, awaiting review** on `claude/enemy-levels`: enemy levels in New York
-   ([0006 §8c](decisions/0006-combat-ap-equipment.md), operator, 2026-12-25). Level = area
-   number, +5% combat stats and +30% stat EXP a level, `rules: 2` on new runs, no save
-   format change. Zone 2 keeps its numbers and is scaled up later. The AP gates in 0012 §30
-   are now 27–43% of a set C player's AP and need a ruling with the retreat. The operator
-   wants a debrief after this, then a talk about knowledge points.
-2. The first retreat ([0012 §31](decisions/0012-retreat-and-knowledge.md)). Knowledge points
-   are draft PR #139 (`claude/0012-knowledge`, save 2.12), to be rebased onto the stack; its
-   numbers were sized before the ramp. Then the retreat itself (slice 3). Slice 4's two pages
-   need a mockup for him first. Auto-farm should become permanent through retreats later.
-3. Zone 2's gear set alongside (0024 slice 4), including a gear loader for more than one zone.
-4. Small bugs found on the way: the boss card still says to beat the boss once it is beaten,
-   and export doesn't check its clipboard copy.
+- **The item theme stack** (native stack 151), waiting on the operator's playtest and merge.
+  He merges both together for one version bump, so docs for both go in #150.
+  1. [#149](https://github.com/eaglerock1337/tomeclicker/pull/149) `claude/epic-bohr-graa9c`:
+     the decisions, docs only.
+  2. [#150](https://github.com/eaglerock1337/tomeclicker/pull/150) `claude/zone-1-items`: zone 1
+     in the game, with the `preview` label.
+- **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
+  knowledge points, save 2.12. Its numbers predate the combat ramp, and it needs a rebase.
 
-Release 0.38.0 includes the [timing trial](decisions/0022-ui-and-fight-speed.md)
-and save 2.6. Existing runs retain the old timing. Keep newer saves separate
-from older previews.
+**What #150 has** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
+descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
+([0016](decisions/0016-capitalization.md) rule 5), and new abilities for zone 1's two charms.
+No save format change.
 
-[PR #108](https://github.com/eaglerock1337/tomeclicker/pull/108)
-shipped in 0.39.0 (`550a186`) and adds AP spending and recovery to the
-simulator. The `persona` label ran Balance sim successfully. It works
-independently of `preview`. Reproduce the [paired comparison](decisions/0022-ui-and-fight-speed.md#ap-spending-trial)
-with `ADVENTURE_SEEDS=12 npm run sim -- adventure`.
+**What to ask him after the playtest**
 
-**[Gear PR #111](https://github.com/eaglerock1337/tomeclicker/pull/111)** shipped in 0.40.0 after docs PR #110. The first
-slice covers zone 1 regular pickups, save 2.7, loadout and combat. Run
-`npm run sim -- gear` for the fixed-stat comparison. Before
-opening zone 2, model drops, refine and mastery over time. Boss jewelry
-remains separate. The release uses 15% stronger zone 1 enemies. See [test saves](../playtest/gear/README.md).
+1. Is the slower first run fine? Enemies fight with what they drop, so it got harder: the first
+   retreat goes from 6.1 to 6.8 h active and 7.1 to 8.2 h passive (0024 §6). Nothing was retuned.
+   To get the old pace back, lower zone 1's λ in `zones.yaml`.
+2. Are the two charms' sizes fine? They are gamey-boi's proposal (item kit §4.2a).
+3. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
+   some to fit, such as "yanks cap".
 
-**Damage and offhands ([0023](decisions/0023-damage-and-offhands.md)).**
-0023 is Accepted, with numbers approved as starting values (operator,
-2026-12-20). Kind names are owed by the operator. Native stack 116 merged
-together as one release, matching [ROADMAP §3](ROADMAP.md#damage-and-offhands):
+**Next, in order**
 
-1. Done: docs, [#114](https://github.com/eaglerock1337/tomeclicker/pull/114) (`claude/peaceful-dijkstra-6jh8w7`).
-2. Done: damage range, [#115](https://github.com/eaglerock1337/tomeclicker/pull/115) (`claude/0023-damage-range`), range 0 in YAML.
-3. Done: offhand follow-ups, parry and shield bands, [#117](https://github.com/eaglerock1337/tomeclicker/pull/117)
-   (`claude/0023-offhand-rolls`); nothing sets an offhand yet.
-4. Done: `npm run sim -- offhand` on the real code, [#118](https://github.com/eaglerock1337/tomeclicker/pull/118) (`claude/0023-sim`).
-5. Done: weapon kinds, gear data, enemy traits from drops, optional saved-run
-   `rules` field (runs without it replay on legacy rules, golden-tested),
-   0023 on for new runs, [#119](https://github.com/eaglerock1337/tomeclicker/pull/119) (`claude/0023-kinds`).
-6. Done: fight pane range line, follow-up rows and defense suffixes, bestiary
-   ranges (`claude/0023-ui`). Wording is a proposal for the operator.
-7. Done: balance pass (`claude/0023-balance`). Only the Aggressive Pigeon
-   changes (λ 18 to 19.6): the Hoboken gate is 0.8% fresh and 9.6% partly
-   levelled. Zone 1 is untouched. Details in
-   [the numbers draft §6](drafts/0023-numbers.md).
-8. Preview is up on #121 (`tomeclicker-dev.marks.dev`). Operator playtest
-   (2026-12-21): defenses go in the defender's column, the log box is fixed
-   height and scrolls, current fight only (`claude/0023-log`).
-9. Stack 116 is merged. UI PR #123 is merged and shipped in v0.41.0 and v0.41.1.
+1. **Item themes, with him**: zone 2's 12 descriptions (names are done, in the
+   [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
+   University; the North Face vest is saved for it). He gives names first and descriptions later.
+2. **Always-active charms** that survive a retreat, and the pizza set bonus. Settled in 0024 §6,
+   not built. The UI is a separate thread, and the build needs a plan for saves with a charm
+   equipped. gamey-boi still owes the other charm's abilities in zones 2 to 4.
+3. **The first retreat** ([0012 §31](decisions/0012-retreat-and-knowledge.md)): #139, then the
+   retreat itself (slice 3). Slice 4's two pages need a mockup for him first. The AP gates in
+   0012 §30 are 27–43% of a set C player's AP (before #150) and need a ruling. Auto-farm should
+   become permanent through retreats later. The roaming boss's chance has no limit for a weak
+   player until then (0006).
+4. **Zone 2's gear set** and opening zone 2 (0024 slice 4). It needs a gear loader for more than
+   one zone, and its enemy 1 must not drop the heavy weapon (item kit §2.3). Zone 2's enemies
+   keep their numbers until zone 1 is settled, then scale up.
 
-**Repo audit fixes (2026-12-22, before 0024).** Two stacked PRs, awaiting the
-operator's merge: `claude/clean-house` (dead code out, no release) and
-`claude/idle-save-fixes` (a hidden tab pays full Research, a clock moving back
-no longer freezes idle actions, a large stat reward pays every level, and
-leaving the tab saves). Reopening the game pays nothing for the time away until
-offline progress is designed. Left open: nginx has no gzip or cache rules,
-unknown story triggers only warn, pinch zoom is off, export doesn't check its clipboard copy. The
-release commit already runs the full checks through the pre-commit hook.
+**Small things left open**: the boss card still says to beat the boss once it is beaten; export
+says it copied to the clipboard without checking; unknown story triggers only warn; nginx has no
+gzip or cache rules; pinch zoom is off. Reopening the game pays nothing for the time away until
+offline progress is designed.
 
-**Arsenal, item level and mastery ([0024](decisions/0024-arsenal-and-item-mastery.md)).**
-Slices 1 and 2 are merged ([#128](https://github.com/eaglerock1337/tomeclicker/pull/128)). The operator
-accepted the doc on 2026-12-23. Item names come later (operator, 2026-12-22) and
-block nothing.
+**Combat rulings still in force** ([0023](decisions/0023-damage-and-offhands.md), operator,
+2026-12-21): the Influencer stays a gear check (about 1% gearless at level 5 is fine). The
+zone 2 gate targets about 10% for a partly levelled zone 1 set and about 1% for a fresh one. He
+still owes kind names and reach tags. Proposed, not built: the per-tier kind split and the
+follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
 
-- Done: slice 1, the mechanics. Zone 1's 10 regular items drop (3% per kill,
-  one chest item per won run), refine by a click to +100, and gain mastery EXP
-  while equipped. `src/lib/adventure/loot.ts` rolls the loot,
-  `src/lib/adventure/gear.ts` holds the curves, `gear.yaml` the numbers. No
-  save format change.
-- Done: slice 2, the arsenal page, which replaces the gear page
-  (`src/lib/views/arsenal.svelte`, with `PaperDoll`, `ItemTile` and
-  `ItemDetails` in `src/lib/components/`). It sits left of the bestiary in the
-  nav. It shows only what exists: seven weapon and armor slots, the open
-  jewelry slots, 15 items per zone. 0024's Rollout lists how it differs from the mockup.
-- **Not built**: training slots, zone 2's
-  items, and everything a retreat does to gear.
-- Done (2026-12-24): the sim models drops, refining, mastery and jewelry over
-  time, zone 2 included: `npm run sim -- gear-progression` (12 seeds, under a
-  minute). It runs gamey-boi's [item kit](drafts/0024-item-kit.md) and agrees with
-  the draft's run 1 timings (§5.1). The operator left the kit's values to
-  gamey-boi (0024 §4).
-- Settled (operator, 2026-12-24): jewelry main stats are percentages, about 3–5 h
-  to the zone 1 boss is fine, and a new item's mastery bonus starts at 0 (2026-12-25,
-  0024 §1; it was half full before). `mastery.startLevel` in `gear.yaml`.
-- Merged 2026-12-24: [#129](https://github.com/eaglerock1337/tomeclicker/pull/129)
-  (simpler item details, half-trained specials, three-decimal stats, the sim, the kit).
-- **Slice 3 merged, released in v0.44.0** (operator go-ahead 2026-12-24: kit numbers, roaming
-  boss and save change included), a stack of three PRs:
-  1. `claude/sweet-fermi-nemdpp`: the roaming boss, save 2.8. Its chance has no
-     limit for a weak player yet: 0006 leaves that to the retreat build.
-  2. `claude/0024-jewelry`: `jewelry.yaml`, drops, bonuses, slots, save 2.9.
-     On its own, jewelry can be equipped only from the bestiary pickup, so the
-     stack was merged together.
-  3. `claude/0024-jewelry-arsenal`: jewelry on the arsenal page.
-- After it: slice 4, zone 2's set and opening zone 2; its enemy 1 must
-  not drop the heavy weapon (kit §2.3). Retreats and KP aren't in the sim.
-- Done (2026-12-24): simpler item details and tiles (0024 §3). Two
-  small calls wait on the operator: 0024's first two open questions.
-
-- Built on branch `claude/zone-1-items`, waiting on the operator's playtest
-  (2026-12-26): zone 1's themed items ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)).
-  Names, descriptions in the item details, new droppers, Penn Station Megarat, lowercase names
-  ([0016](decisions/0016-capitalization.md) rule 5), and the coffee and New York
-  slice's abilities. Items keep their save ids and gear numbers (`from` in
-  `gear.yaml`). **The later areas got harder** (0024 §6 has the sim numbers); retune
-  zone 1's λ after the playtest if he wants the old pace back.
-- Settled, not built: always-active charms that survive a retreat, and the pizza set
-  bonus (0024 §6). Charm UI is a separate thread. Zone 3 is Montclair State
-  University, zone 4 the interstate rest stop (0005 §3).
-- Next: zone 2's 12 descriptions (names are done, in the
-  [inbox](inbox/0024-arsenal.yaml)), gamey-boi's abilities for zones 2 to 4's other
-  charm, the operator's OK on the charm sizes (item kit §4.2a), then zone 3's enemies
-  and items.
-
-Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
-and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
-§6. It changes nothing in zone 1, so it can wait for zone 2 gear.
-
-Operator decisions (2026-12-21): the Influencer stays a gear check (about 1%
-gearless at level 5 is fine); the zone 2 gate targets about 10% for a partly
-levelled zone 1 set and about 1% for a fresh one. Still owed: kind names and
-reach tags.
-
-The [Zone 1 worksheet](drafts/zone-1-gear.yaml) is for editing names and
-swapping drop assignments independently of the game and tests. The
-[deferred UI list](ROADMAP.md#deferred-ui-work-from-the-gear-playtest)
-includes the unresolved Adventure unlock and Retreat screens.
+**Sims**: `npm run sim -- <name>` with `arrivals` (when each area, boss and retreat comes; 25 s),
+`gear-progression` (drops and mastery over time; under a minute), `gear`, `offhand`, `retreat`
+(3 min), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
+before and after, run `arrivals` in a worktree of `origin/main` too. Retreats' kept gear and KP
+aren't modelled. The `persona` label runs the personas on a PR.
 
 **Playtest.** Follow the [roadmap](ROADMAP.md) and
 [Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
@@ -279,6 +205,12 @@ Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
 
 ### Integration notes
 
+- **Moving an item to another enemy**: set `from` in `gear.yaml` and rename it in `zones.yaml`
+  under the new dropper. Never change the `enemy-N/hand` keys, which are save ids. An enemy's
+  weapon comes from its drop, so this changes fights: bump `COMBAT_RULES` in `combat.ts` and keep
+  the old droppers for older runs, as `preThemeGear` does ([save note 10](SAVE-MIGRATIONS.md)).
+- **"Mastery" means two things.** Code, saves and docs call item training `mastery`, which players
+  read as "expertise". What players read as "mastery" is the slot bonus in code (0024).
 - Keep zone 2 progress on old saves. A pre-existing run can finish while the
   zone is closed, then auto-retry can report “unaffordable” for a locked area.
 - When wiring retreat, decide how to handle defeat recovery before calling

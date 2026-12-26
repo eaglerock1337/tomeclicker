@@ -20,7 +20,7 @@
 
 zone_1: # New York
   armor:
-    helm: { name: yankees cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
+    helm: { name: yankees cap, short: yanks cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
     gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special:, flavor: "The fingertips are capacitive cloth so you can use your phone even when it's cold. They also absorb all the grime from the subway railings." }
     breastplate: { name: tactical jacket, drops_from: Angry Commuter, special:, flavor: "Waterproof, windproof, and with no fewer than 17 pockets so your 10,000 mAh power bank and your tactical bacon are never too far away." }
     # the cat gets the legs because the jacket and shoes moved (lead's reading)
