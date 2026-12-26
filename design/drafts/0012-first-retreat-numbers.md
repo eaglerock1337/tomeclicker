@@ -1,6 +1,7 @@
 # 0012 first retreat numbers (gamey-boi draft)
 
-- **Status**: Set C, 3 KP, boss KP at once and zone 2 before the third retreat accepted as
+- **Status**: The nodes ship as **set D** (§9), sized by gamey-boi at the operator's
+  request (2026-12-26). §1–§8 were run with set C, before enemy levels. Set C, 3 KP, boss KP at once and zone 2 before the third retreat accepted as
   starting values (operator, 2026-12-25; 0012 §30). Every number here is provisional, and
   every node name is a **placeholder**: naming is his.
 - **Date**: 2026-12-25
@@ -189,26 +190,44 @@ Assumptions:
 - The runs 4–6 check used 3 seeds, `runs: 6`, retreat 3's gate for every later run and eight buys in set C's order. It isn't
   in the file.
 
-## 9. After enemy levels (2026-12-26)
+## 9. Set D: resized after enemy levels (2026-12-26)
 
 The tables above were run before [enemy levels](../decisions/0006-combat-ap-equipment.md) (§8c)
-and the slot bonus. Run again on the shipping rules (_sim_, 8 seeds, whole runs):
+and the slot bonus. KP takes more off the harder enemies than it did off the old ones, so set C
+now overshoots §1's target of run 2 at 60–75% of run 1. The operator left the sizes to gamey-boi
+("whatever bonuses [he] thinks is best for pacing"). Set D trims three effects and leaves character
+EXP, fewer wins, prices, the lifetime bonus and the gates alone:
 
-| Run | No KP      | Set C as approved     | Set C trimmed         |
-| --- | ---------- | --------------------- | --------------------- |
-| 1   | 7.1 / 9.5  | 6.7 / 8.9             | 6.7 / 9.1             |
-| 2   | 9.0 / 12.1 | 3.3 / 3.9 (49% / 44%) | 4.1 / 4.9 (61% / 54%) |
-| 3   | wall       | 3.4 / 4.1             | 4.6 / 5.5             |
+| Node                   | Set C, levels 1–4        | **Set D, levels 1–4**        |
+| ---------------------- | ------------------------ | ---------------------------- |
+| student: character EXP | ×5 / 10 / 15 / 20        | the same                     |
+| student: stat EXP      | ×1.5 / 2 / 2.5 / 3       | **×1.1 / 1.2 / 1.3 / 1.4**   |
+| combat: the four stats | ×1.15 / 1.3 / 1.45 / 1.6 | **×1.05 / 1.1 / 1.15 / 1.2** |
+| walker: AP             | ×2 / 3 / 4 / 5           | **×1.5 / 2 / 2.5 / 3**       |
+| walker: fewer wins     | 3 / 4 / 5 / 6            | the same                     |
 
-Percentages are of run 1's time; §1's target is 60–75%. Set C is now further below it, because
-KP takes more off the harder enemies than it did off the old ones.
+Whole runs (_sim_, 24 seeds):
 
-**Proposed, not approved:** trim each node, and leave the lifetime bonus and the prices alone.
+| Run           | Set C     | **Set D**     |
+| ------------- | --------- | ------------- |
+| 1             | 6.6 / 8.9 | **6.9 / 9.2** |
+| 2             | 3.2 / 3.9 | **4.6 / 5.6** |
+| 2, % of run 1 | 48 / 44   | **67 / 61**   |
+| 3             | 3.4 / 4.1 | **5.7 / 6.7** |
 
-| Node    | Approved, level 1 (each further level)      | Trimmed                           |
-| ------- | ------------------------------------------- | --------------------------------- |
-| student | character EXP ×5 (+5), stat EXP ×1.5 (+0.5) | the same, stat EXP ×1.25 (+0.25)  |
-| combat  | the four stats ×1.15 (+0.15)                | ×1.1 (+0.1)                       |
-| walker  | AP ×2 (+1), 3 fewer wins (+1)               | AP ×1.5 (+0.5), 3 fewer wins (+1) |
+- **No first pick is a trap or a must-buy** (_sim_, 24 seeds). One node on 1 KP, run 2:
+  student 6.8 / 8.2, combat 6.9 / 8.7, walker 6.8 / 8.8, against 7.8 / 9.7 with none.
+- **Spreading KP wins, but one node still finishes** (_sim_, 24 seeds). Run 3 with
+  everything in one: student 6.4 / 7.7, combat 8.6 / 11.7, walker 7.3 / 10.2.
+- **The gates never come last** in any run that finished (_sim_), including players
+  without the boss KP or Second Wind (8 seeds).
+- **Areas 2–5 are still easy in later runs** (_sim_, 8 seeds). On arrival, run 2 wins
+  86–100% and run 3 wins 100%, so smaller KP alone doesn't make them a fight again.
+  gamey-boi's view (_judgement_): enemy levels should rise per retreat, and set D would
+  then need another look.
+- **Leaving late AP unspent costs more**: run 2 is 6.3 / 8.0 instead of 4.6 / 5.6 (8 seeds).
+- **Not measured**: run 4 on, zone 2, and whether +5% combat feels like a reward. These
+  runs also came before each hand type got its own mastery (0024 §4), which moved the
+  arrivals sim's runs by 0.1 h or less.
 
-`RETREAT_VARIANTS=none,C,C-low npm run sim -- retreat` reproduces it.
+`RETREAT_VARIANTS=none,C,D npm run sim -- retreat` compares them (8 seeds by default).

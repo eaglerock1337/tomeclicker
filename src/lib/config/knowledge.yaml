@@ -16,7 +16,7 @@ awards:
 # What each KP ever earned adds, spent or not (0012 §3, §30). 1 = +100%
 lifetime: { charExp: 1, statExp: 0.1, ap: 0.1 }
 
-# The first nodes, set C (0012 §30). Each level lists the node's whole effect at
+# The first nodes, set D (0012 §30). Each level lists the node's whole effect at
 # that level. charExp, statExp, ap and combat are multipliers; unlockWins is
 # fewer wins to open an area. Ids are saved: never rename one
 nodes:
@@ -24,22 +24,22 @@ nodes:
     name: 'TODO(operator): student'
     costs: [1, 1, 1, 1]
     levels:
-      - { charExp: 5, statExp: 1.5 }
-      - { charExp: 10, statExp: 2 }
-      - { charExp: 15, statExp: 2.5 }
-      - { charExp: 20, statExp: 3 }
+      - { charExp: 5, statExp: 1.1 }
+      - { charExp: 10, statExp: 1.2 }
+      - { charExp: 15, statExp: 1.3 }
+      - { charExp: 20, statExp: 1.4 }
   fights:
     name: 'TODO(operator): combat'
     costs: [1, 1, 1, 1]
-    levels: [{ combat: 1.15 }, { combat: 1.3 }, { combat: 1.45 }, { combat: 1.6 }]
+    levels: [{ combat: 1.05 }, { combat: 1.1 }, { combat: 1.15 }, { combat: 1.2 }]
   adventure:
     name: 'TODO(operator): walker'
     costs: [1, 1, 1, 1]
     levels:
-      - { ap: 2, unlockWins: 3 }
-      - { ap: 3, unlockWins: 4 }
-      - { ap: 4, unlockWins: 5 }
-      - { ap: 5, unlockWins: 6 }
+      - { ap: 1.5, unlockWins: 3 }
+      - { ap: 2, unlockWins: 4 }
+      - { ap: 2.5, unlockWins: 5 }
+      - { ap: 3, unlockWins: 6 }
 
 # Journey totals a retreat also needs, on top of the level and stat caps (0012
 # §28, §30). Listed by retreat: the first entry is the first retreat
