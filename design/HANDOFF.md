@@ -262,7 +262,9 @@ block nothing.
   Settled names are in 0024 §6: zones 1 and 2 are fully named,
   and zone 1 has all its descriptions (inbox). Aggressive Pigeon
   becomes Hudson Seagull and Drunken Passenger becomes Drunken Hockey Fan, also not
-  in `zones.yaml` yet. Next: zone 2's descriptions, then zone 3's enemies
+  in `zones.yaml` yet. Zone, enemy
+  and item names go lowercase as labels ([0016](decisions/0016-capitalization.md)
+  rule 5), not built. Next: zone 2's descriptions, then zone 3's enemies
   and items.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)

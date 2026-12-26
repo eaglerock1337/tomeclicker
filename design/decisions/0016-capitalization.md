@@ -1,7 +1,8 @@
 # 0016: Capitalization standard
 
 - **Status**: Implemented (0.15.0; punctuation rule added 2026-12-14;
-  proper names restored 2026-12-14)
+  proper names restored 2026-12-14; game names lowercase, decided 2026-12-26,
+  not built)
 - **Date**: 2026-12-13
 - **Scope**: every player-facing string: Svelte views and components,
   `upgrades.yaml`, `story-content.yaml`, Notes, toasts and modals. No code
@@ -48,20 +49,27 @@ Exceptions that keep their capitalization:
    and the number suffixes (K, M, B, ...) from the number formatter.
    Roman numerals count too (`act I`).
 4. The player's own name is data, shown exactly as typed.
-5. **Proper names keep their capitals in most cases** (operator,
-   2026-12-14, replacing 2026-12-13's "proper names are lowercase too"):
-   place, product and people's names in labels, links, body text and game
-   content, for example GitHub, GitHub Pages, EagleRock, Penn Station and NJ
-   Transit ("giant Penn Station sewer rat"), theme names (Prussian Blue, Van
-   Dyke Brown: Bob Ross paint colours) and the Tomes. The game's own name is
-   the exception: `tomeclicker`, lowercase everywhere. The lowercase rule is
-   mainly for headings and UI chrome. The About page's credits paragraphs keep
-   normal capitalization throughout. A proper name inside a heading is decided
-   case by case, if it comes up.
+5. **Names in the game world are lowercase as labels** (operator, 2026-12-26,
+   replacing 2026-12-14's rule for them): zones, areas, enemies, bosses and items,
+   wherever the name stands on its own, such as a heading, tile, HP bar, log line or
+   button. So `penn station`, `the pigeon king` and `yankees cap`. Abbreviations keep
+   rule 3 (`NJ transit`). In a sentence that follows rule 1, 2 or 6, names keep
+   their capitals ("I'm facing the Pigeon King").
+   **Other proper names keep their capitals for now** (2026-12-14): GitHub, GitHub
+   Pages, EagleRock, theme names (Prussian Blue, Van Dyke Brown: Bob Ross paint
+   colours) and the Tomes. The game's own name is `tomeclicker`, lowercase
+   everywhere. The About page's credits paragraphs keep normal capitalization.
 6. Character-voice and narrative lines outside the journal and Notes keep
    normal capitalization: the Adventure and Retreat flavour text, and
    first-person upgrade descriptions such as "Ideas sink in when I stop
-   pushing them." (operator, 2026-12-13).
+   pushing them." (operator, 2026-12-13). **Item descriptions** count as the
+   character talking, so they are normal sentences too (operator, 2026-12-26).
+7. **The pizza slices are the joke exception** (operator, 2026-12-26): their
+   descriptions are all lowercase, names included ("arguably better than new york
+   pizza. fight me.").
+
+The statistics page doesn't change (operator, 2026-12-26): it shows no zone, enemy
+or item names.
 
 ### Punctuation (operator, 2026-12-14)
 
@@ -96,12 +104,12 @@ gained periods; every UI ellipsis was already three dots).
 Optional: a small lint check for `<h2>`/`<h3>` text with capitals, if
 regressions recur.
 
+**Still to do for the 2026-12-26 change**: lowercase the names in `zones.yaml`,
+`gear.yaml` and `jewelry.yaml`, then check any tests that assert them. The
+[mockup](../mockups/capitalization/capitalization-mockup.html) shows the chosen style
+(number 2, lowercase pizza on) beside the two he passed over.
+
 ## Open questions
 
-- **Should names be lowercase too?** (operator, 2026-12-26, trying it out.) He is
-  considering lowercase for proper names on screen, even Penn Station and New York,
-  with monologue and item descriptions as normal sentences. The pizza slices might
-  stay lowercase as a joke. This would replace exception 5. The
-  [mockup](../mockups/capitalization/capitalization-mockup.html) compares today's
-  rule, lowercase names, and lowercase for everything but story. Until he picks,
-  the rule above stands.
+- Should GitHub, the theme names and the Tomes go lowercase too? They keep their
+  capitals until the operator says.
