@@ -25,7 +25,7 @@ import {
 } from '#lib/adventure/gear.ts';
 import { jewelryLevel, jewelryTotals, type EconomyBonuses } from '#lib/adventure/jewelry.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
-import { slotBonus, slotTotals, type SlotTotals } from '#lib/adventure/slot-bonus.ts';
+import { bonusType, slotBonus, slotTotals, type SlotTotals } from '#lib/adventure/slot-bonus.ts';
 import { ROAMING_BOSS_ID } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
@@ -266,16 +266,16 @@ export class Arsenal {
 		}
 	}
 
-	/** The item levels found for each slot, pieces locked by a retreat included (0024 §4). */
+	/** The item levels found of each type, pieces locked by a retreat included (0024 §4). */
 	private slotTotals(): SlotTotals {
 		return slotTotals([
 			...[...this.items].map(([key, record]) => {
 				const item = this.item(key);
-				return { slot: item.slot, level: itemProgress(record, this.rulesFor(item)).level };
+				return { item, level: itemProgress(record, this.rulesFor(item)).level };
 			}),
-			...this.rules.jewelry.items.flatMap(({ id, slot }) => {
-				const drops = this.jewelry.get(id);
-				return drops ? [{ slot, level: jewelryLevel(drops, this.rules.jewelry) }] : [];
+			...this.rules.jewelry.items.flatMap((item) => {
+				const drops = this.jewelry.get(item.id);
+				return drops ? [{ item, level: jewelryLevel(drops, this.rules.jewelry) }] : [];
 			})
 		]);
 	}
@@ -287,7 +287,7 @@ export class Arsenal {
 			([key, item]) => {
 				const slot = key as EquipmentSlot;
 				const { level, mastery } = this.owned(item)!;
-				const bonus = slotBonus(totals[slot] ?? 0, this.rulesFor(item));
+				const bonus = slotBonus(totals[bonusType(item)] ?? 0, this.rulesFor(item));
 				return { item, level, mastery, slot, slotBonus: bonus };
 			}
 		);

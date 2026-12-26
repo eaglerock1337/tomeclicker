@@ -3,6 +3,7 @@ import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
 import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
+import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
 import type { OwnedGear, OwnedItem } from '#lib/managers/adventure-manager.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
@@ -21,6 +22,21 @@ export function slotLabel(slot: GearSlot | JewelrySlot): string {
 	return slot.replace('-', ' ');
 }
 
+/**
+ * An item type's name. Each hand type trains its own mastery, so its name has to
+ * tell them apart: two speeds of main hand, off hand, either hand and shield.
+ */
+const BONUS_TYPE_NAMES: Partial<Record<BonusType, string>> = {
+	'main-hand-heavy': 'slow main hand',
+	'main-hand-normal': 'main hand',
+	'main-hand-light': 'fast main hand',
+	'off-hand-weapon': 'off hand'
+};
+
+export function bonusTypeLabel(type: BonusType): string {
+	return BONUS_TYPE_NAMES[type] ?? type.replace('-', ' ');
+}
+
 /** Which glyph an item or an empty slot shows (icons/ItemIcon.svelte). */
 export type ItemIconName =
 	(typeof ARMOR_SLOTS)[number] | JewelrySlot | 'weapon' | 'offhand' | 'shield';
@@ -28,8 +44,7 @@ export type ItemIconName =
 export function itemIcon(item: GearItem | JewelryItem): ItemIconName {
 	if (isJewelry(item)) return item.slot;
 	if (item.slot === 'main-hand' || item.slot === 'either-hand') return 'weapon';
-	// An off-hand item that follows up is a weapon, otherwise a shield (0023)
-	if (item.slot === 'off-hand') return item.followUpBase === undefined ? 'shield' : 'offhand';
+	if (item.slot === 'off-hand') return bonusType(item) === 'shield' ? 'shield' : 'offhand';
 	return item.slot;
 }
 

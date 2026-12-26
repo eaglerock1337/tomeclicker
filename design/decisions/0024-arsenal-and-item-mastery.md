@@ -184,14 +184,14 @@ earn nothing".
   power up value, or just show the base value". This replaces the line under
   each doll tile and the slot bonus block in item details.
   - The **"mastery" card** sits under combat totals, closed until opened
-    (nothing saved). Open, it says what the bonus does and lists each slot with
-    something found: total levels, bonus, and the bonus at one more level. Slots
+    (nothing saved). Open, it says what the bonus does and lists each type (§4) with
+    something found: total levels, bonus, and the bonus at one more level. Types
     with nothing found are left out, so later ones stay a surprise, and no
     maximum is shown.
   - **Item details** give each main stat as the item's own value, then the slot
     bonus's part in smaller type: "attack +1.363 (+0.525 mastery)" (operator,
     2026-12-25, in place of unlabelled italics). The two add up to what combat
-    uses. An either-hand weapon that isn't worn names the hand it is read for. The
+    uses. The panel's heading names the item's type, as the card does. The
     level up preview ("→") is the item's own value too, so it compares like with
     like.
 
@@ -242,6 +242,15 @@ gamey-boi. Settled so far:
   no save change, and a run keeps the stats it started with. **Zone 2 stays as
   it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
   its own card and the part in parentheses after an item's main stats.
+- **Each hand type has its own mastery** (operator, 2026-12-26): slow main hand,
+  fast main hand, either hand, off-hand weapon and shield. Before, everything that
+  fit a hand counted for that hand, and an either-hand weapon for both. Now an
+  either-hand weapon has one mastery whichever hand holds it. Armor and jewelry
+  still count by slot. New York has one item of each hand type, so until zone 2 a
+  hand item's mastery comes from its own levels. Simulated, that hardly changes
+  zone 1: the first retreat stays at 6.1 / 7.1 h (active / passive, 8 seeds), later
+  ones move by up to 0.1 h. The "a hand reaches about +3%" figures above
+  were for the shared version.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
@@ -332,9 +341,8 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
 - **The slot bonus** (§4) has its own card under combat totals, laid out as in
-  §3. Every found item's details count the bonus of the slot it would go in, so
-  worn and unworn items compare. An either-hand weapon that isn't worn is read
-  as in the main hand, which the power up's accessible label and tooltip name.
+  §3. Every found item's details count the bonus of its own type, so worn and
+  unworn items compare.
 - **Combat totals keep each stat's gear share**, as the old page did, because
   the Stats page links here for it.
 - **Item details** sit beside the doll on desktop. On phones, and once that

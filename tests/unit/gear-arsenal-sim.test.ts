@@ -135,8 +135,14 @@ describe('gear progression sim: item rules', () => {
 		expect(deaths > 0).toBe(level < 20);
 	});
 
-	it('counts pieces a retreat locked toward their slot’s bonus', () => {
-		const arsenal = arsenalOf();
+	it('counts pieces a retreat locked toward their type’s bonus', () => {
+		// New York has one item of each hand type, so give two the same one
+		const twoHeavy = structuredClone(gearYaml) as {
+			items: Record<string, { hand: { kind?: string } }>;
+		};
+		twoHeavy.items['enemy-5'].hand.kind = twoHeavy.items['enemy-1'].hand.kind;
+		const c = config();
+		const arsenal = new Arsenal(simGear(twoHeavy, c, scenario), c, adventure, createSeededRng(3));
 		const [first, second] = ['zone-1/enemy-1/hand', 'zone-1/enemy-5/hand'].map((key) =>
 			arsenal.item(key)
 		);
