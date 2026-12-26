@@ -274,6 +274,8 @@ the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 | 1    | Overzealous Jogger  | CamelBak backpack (shield)     | super shoes (boots)            |
 | 1    | Angry Commuter      | commuter's umbrella (off-hand) | tactical jacket (breastplate)  |
 | 1    | Megarat             |                                | MetroCard pendant (amulet)     |
+| 1    | The Pigeon King     |                                | royal signet ring (ring)       |
+| 1    | either boss         |                                | lost diamond ring (rare ring)  |
 | 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
 | 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | any enemy           |                                | NJT ticket stub (second charm) |
