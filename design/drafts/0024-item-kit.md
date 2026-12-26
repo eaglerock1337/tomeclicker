@@ -40,7 +40,7 @@ piece pays 0.5% of its special, a fresh jewelry piece 3.2%.
 
 ### 2.1 Zone 1
 
-**Partly superseded** (operator, 2026-12-25): the hand items change droppers. The
+**Partly superseded** (operator, 2026-12-25): hand items and armor change droppers. The
 [inbox](../inbox/0024-arsenal.yaml) has the new list; these numbers predate it.
 
 The first ten rows are today's `gear.yaml`, unchanged.
