@@ -548,6 +548,10 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   (character EXP ×5, stat EXP ×1.5), "combat" (the four stats ×1.15 in fights) and
   "walker" (AP ×2, 3 fewer wins to unlock an area), plus the lifetime KP bonus.
   Sizes are starting values. The names are placeholders and his to choose.
+- **Resized to set D** (operator, 2026-12-26: "whatever bonuses [gamey-boi] thinks is best
+  for pacing"), because enemy levels made set C too strong. Level 1 is now stat EXP ×1.1,
+  combat ×1.05 and AP ×1.5; character EXP and the wins stay. Run 2 takes 67% / 61% of
+  run 1, inside the 60–75% target ([numbers](../drafts/0012-first-retreat-numbers.md) §9).
 - **3 KP from the first retreat is fine, "even more for a stretch"** (operator,
   2026-12-25), replacing §3's "about 2". Read as: a player who pushes further may
   earn more than 3. The first build pays the base and boss KP only; how a stretch
