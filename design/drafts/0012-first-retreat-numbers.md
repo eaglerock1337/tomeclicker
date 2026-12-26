@@ -188,3 +188,27 @@ Assumptions:
 - Nodes, costs, KP and gates are all in `tests/sim/retreat.yaml`.
 - The runs 4–6 check used 3 seeds, `runs: 6`, retreat 3's gate for every later run and eight buys in set C's order. It isn't
   in the file.
+
+## 9. After enemy levels (2026-12-26)
+
+The tables above were run before [enemy levels](../decisions/0006-combat-ap-equipment.md) (§8c)
+and the slot bonus. Run again on the shipping rules (_sim_, 8 seeds, whole runs):
+
+| Run | No KP      | Set C as approved     | Set C trimmed         |
+| --- | ---------- | --------------------- | --------------------- |
+| 1   | 7.1 / 9.5  | 6.7 / 8.9             | 6.7 / 9.1             |
+| 2   | 9.0 / 12.1 | 3.3 / 3.9 (49% / 44%) | 4.1 / 4.9 (61% / 54%) |
+| 3   | wall       | 3.4 / 4.1             | 4.6 / 5.5             |
+
+Percentages are of run 1's time; §1's target is 60–75%. Set C is now further below it, because
+KP takes more off the harder enemies than it did off the old ones.
+
+**Proposed, not approved:** trim each node, and leave the lifetime bonus and the prices alone.
+
+| Node    | Approved, level 1 (each further level)      | Trimmed                           |
+| ------- | ------------------------------------------- | --------------------------------- |
+| student | character EXP ×5 (+5), stat EXP ×1.5 (+0.5) | the same, stat EXP ×1.25 (+0.25)  |
+| combat  | the four stats ×1.15 (+0.15)                | ×1.1 (+0.1)                       |
+| walker  | AP ×2 (+1), 3 fewer wins (+1)               | AP ×1.5 (+0.5), 3 fewer wins (+1) |
+
+`RETREAT_VARIANTS=none,C,C-low npm run sim -- retreat` reproduces it.
