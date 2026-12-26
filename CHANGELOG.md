@@ -1,3 +1,9 @@
+# [0.51.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.50.0...v0.51.0) (2026-12-26)
+
+### Features
+
+- **adventure:** give New York's enemies levels that rise with each area ([feea802](https://github.com/eaglerock1337/tomeclicker/commit/feea80241c7e24b99b0572c536e897bc501e5cf8))
+
 # [0.50.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.49.0...v0.50.0) (2026-12-26)
 
 ### Features
