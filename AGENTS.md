@@ -104,9 +104,11 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
   player-facing text only), except that commitlint wants the subject's first
   word lowercase.
 - One concern per manager; views stay thin and call into `Game`/managers.
-- Player-facing text is lowercase, except story, Notes and character-voice
-  lines, proper names (GitHub, Penn Station), the About credits and
-  abbreviations:
+- Player-facing text is lowercase, including zone, enemy and item names used as
+  labels (`penn station`; decided 2026-12-26, game data not yet changed). Story,
+  Notes, item descriptions and character-voice lines are normal sentences, and
+  GitHub, theme names, Tomes, the About credits and abbreviations keep their
+  capitals:
   [0016](design/decisions/0016-capitalization.md). UI text has no `!`, uses
   `...` for an ellipsis, and ends messages with a period.
 - Comments explain _why_. No speculative abstractions.

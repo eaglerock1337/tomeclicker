@@ -14,11 +14,13 @@
 #   flavor: optional line of flavor text, in your words.
 #   short: optional name for the arsenal tile, about 11 characters at most.
 
+# Capitalization (0016): item names are lowercase, descriptions are normal
+# sentences, and the pizza slices are all lowercase.
 # pencil: ideas waiting for your pick, favorite first. Not final names.
 
 zone_1: # New York
   armor:
-    helm: { name: Yankees cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
+    helm: { name: yankees cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
     gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special:, flavor: "The fingertips are capacitive cloth so you can use your phone even when it's cold. They also absorb all the grime from the subway railings." }
     breastplate: { name: tactical jacket, drops_from: Angry Commuter, special:, flavor: "Waterproof, windproof, and with no fewer than 17 pockets so your 10,000 mAh power bank and your tactical bacon are never too far away." }
     # the cat gets the legs because the jacket and shoes moved (lead's reading)
@@ -31,10 +33,10 @@ zone_1: # New York
     # offhand is the lead's reading: the rat now has the fast weapon.
     - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special:, flavor: "A staple of NYC commuting. Comes out of a backpack like it was in a holster. Also doubles as a great sidearm for when the going gets rough." }
     # moved from the Influencer, who now carries the selfie stick
-    - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special:, flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks." }
+    - { name: camelbak backpack, short: camelbak, kind: shield, drops_from: Overzealous Jogger, special:, flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks." }
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
-    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special:, flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
+    amulet: { name: metrocard pendant, short: metrocard, drops_from: Megarat, special:, flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
     ring_1:
       name: avian signet ring
       short: signet ring
@@ -45,7 +47,7 @@ zone_1: # New York
       name: token ring
       drops_from: either boss
       special:
-      flavor: 'an old subway token crafted into a ring with "new york city transit authority" along the outside. the name reminds me of token-ring networking.'
+      flavor: 'An old subway token crafted into a ring with "New York City Transit Authority" along the outside. The name reminds me of token-ring networking.'
     # charms are always active, with no slots (0024 §6)
     charm_1:
       name: regular coffee
@@ -54,7 +56,7 @@ zone_1: # New York
       special: gear drop chance, mastery EXP, all stats
       flavor: "The kind that comes from every street cart in New York: stereotypical blue paper cup and a very subjective amount of coffee, milk, and sugar."
     charm_2:
-      name: New York slice
+      name: new york slice
       drops_from: any enemy
       special: all stats, heavily strength (attack); pizza set
       flavor: "arguably the best pizza there is. fight me."
@@ -80,10 +82,10 @@ zone_2: # NJ Transit
     ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:
-      name: New Jersey slice
+      name: new jersey slice
       drops_from: any enemy
       special: all stats, heavily agility (speed); pizza set
-      flavor: "arguably better than New York pizza. fight me."
+      flavor: "arguably better than new york pizza. fight me."
 
 zone_3: # Montclair State University
   # saved for here: North Face vest (breastplate), from zone 2's Fintech Dudebro

@@ -351,6 +351,8 @@ own things and animals drop what they took. Hudson Seagull is
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
   breastplate.
+- In the game these names are lowercase ([0016](0016-capitalization.md) rule 5); the
+  inbox has them that way.
 - Not built. Several items change droppers, and the Sewer Rat's weapon goes from
   slow to fast, so gamey-boi re-checks the early fights first and the build needs a
   save plan.

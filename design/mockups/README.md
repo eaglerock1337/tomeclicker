@@ -13,4 +13,5 @@ build may differ. Open the HTML file in a browser; it is self-contained.
   Its buttons work.
 - [capitalization/capitalization-mockup.html](capitalization/capitalization-mockup.html):
   three capitalization styles for names and item descriptions, for
-  [0016](../decisions/0016-capitalization.md). Not decided.
+  [0016](../decisions/0016-capitalization.md). The operator chose number 2
+  with lowercase pizza on 2026-12-26.
