@@ -1,9 +1,10 @@
 # Roadmap
 
-**Now — the arsenal.** [0024](decisions/0024-arsenal-and-item-mastery.md) slices 1 and 2
-(drops, refining and item mastery for the 10 zone 1 items, and the arsenal page) and
-slice 3 (the roaming boss, jewelry and charms) are released in v0.44.0. Next are the
-[first retreat](decisions/0012-retreat-and-knowledge.md) (§30) and slice 4, zone 2's items, from gamey-boi's [item kit](drafts/0024-item-kit.md). The slices are in [0024's rollout](decisions/0024-arsenal-and-item-mastery.md#rollout--verification).
+**Now — item themes.** New York's items have their real names, descriptions and droppers
+([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), waiting on the operator's playtest and merge.
+Next are zone 2's descriptions, always-active charms, the
+[first retreat](decisions/0012-retreat-and-knowledge.md) (§30) and zone 2's gear set. The
+[handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -37,17 +38,22 @@ leads into [combat](decisions/0006-combat-ap-equipment.md),
 [Agility-based timing](decisions/0022-ui-and-fight-speed.md). The simulator
 models AP purchases and recovery. Zone 2 has data but remains closed. Zone 1
 pickups, equipment and the Gear page shipped in 0.40.0, and fixed-stat
-opening retries and zone 2 entry are modelled.
+opening retries and zone 2 entry are modelled. The [arsenal](decisions/0024-arsenal-and-item-mastery.md)
+replaced that page: drops, item levels and mastery, then the roaming boss, jewelry and charms
+(0.44.0), the slot bonus and auto-farm. New York's enemies gain
+[levels](decisions/0006-combat-ap-equipment.md) by area (§8c).
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Arsenal and item level** ([0024](decisions/0024-arsenal-and-item-mastery.md), accepted 2026-12-23). The gear page becomes the arsenal, left of the bestiary, with one row per zone. The layout is approved ([mockup](mockups/arsenal/), fake data). A drop refines an item (+1, up to +100) and scales its main stats ×1 → ×2. Item mastery EXP fills its specials up to the refine level. Retreat keeps half the mastery levels, then a ×3 catch-up. Numbers are gamey-boi's [provisional draft](drafts/0024-gear-numbers.md). Slices 1 and 2 (drops, refine, mastery and the page) are merged, and slice 3 (jewelry) are released. Next: the balance pass and zone 2's items. Item names from the [inbox](inbox/README.md) can come at any time.
+- [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2 has its names and needs 12 descriptions. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
+- [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Retune zone 1 if the operator wants the old pace back.
+- [ ] **Always-active charms and the pizza set** (0024 §6). Charms need no slot and survive a retreat. Needs the UI, a plan for saves with a charm equipped, the other charm's abilities in zones 2 to 4, and the operator's OK on the sizes.
+- [ ] **Zone 2's gear set** (0024 slice 4). Build it, scale zone 2's enemies to follow New York's levels, and open the zone.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
-- [ ] **0024 operator inputs.** 15 items per zone, charm names, training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
-- [x] **Enemy levels in New York** ([0006 §8c](decisions/0006-combat-ap-equipment.md), 2026-12-25): each area is a level harder. Scaling zone 2 to follow is open.
-- [ ] Build remaining zone 1 drops and item progression, open zone 2 and test at phone and desktop widths. Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
+- [ ] **0024 operator inputs.** Training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
+- [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
 
@@ -70,12 +76,11 @@ redesigned ([0018](decisions/0018-ap-upgrades.md)), and cost pills condensed
 ([0020](decisions/0020-ui-consistency-pass.md) §6).
 
 The log typography, smaller unlock hint and win chance colors in #111
-are a first pass. Still open:
+are a first pass. The unlock and retreat pages now share one layout
+([0020](decisions/0020-ui-consistency-pass.md) §9), approved by the operator (2026-12-24), and
+the arsenal replaced the gear page. Still open:
 
-- [x] **Adventure unlock page.** Shares one layout with Retreat ([0020](decisions/0020-ui-consistency-pass.md) §9), approved by the operator (2026-12-24).
 - [ ] **Adventure area cards.** Reduce the amount of competing information. Revisit the layout of the area list, active fight and logs together on phone and desktop.
-- [x] **Arsenal (gear page).** Redesigned under [0024](decisions/0024-arsenal-and-item-mastery.md) §3, unreleased. Live combat stays in the header while changing gear.
-- [x] **Retreat page.** Both stages use the same shared layout, approved by the operator (2026-12-24).
 
 Check these screens at 375px and desktop widths in light and dark themes
 with the operator before closing the visual review.

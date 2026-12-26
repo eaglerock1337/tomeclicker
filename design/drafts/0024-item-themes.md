@@ -1,6 +1,7 @@
 # 0024 item themes: early gear names
 
-- **Status**: Proposal. Nothing here is in the game.
+- **Status**: Superseded for zones 1 and 2 by 0024 §6 (operator, 2026-12-26). Still
+  useful for zones 3 and up.
 - **Date**: 2026-12-25
 - **For**: [0024](../decisions/0024-arsenal-and-item-mastery.md) §6. Names are the
   operator's to choose.

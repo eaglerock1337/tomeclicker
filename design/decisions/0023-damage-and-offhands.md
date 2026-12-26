@@ -52,7 +52,8 @@ live settings, and its scripts were never committed. Its numbers are not sized.
 - **Speed and premium** (operator, 2026-12-20). Lighter kinds are faster and pair
   with an offhand; heavier kinds are slower and pair with a shield. Wider kinds
   average a little more damage. Kind speed is ordinary speed (0006 §14).
-- **Zone 1** (operator, 2026-12-20). Sewer Rat main is heavy (with the Influencer
+- **Zone 1** (operator, 2026-12-20; droppers since moved, [0024](0024-arsenal-and-item-mastery.md)
+  §6). Sewer Rat main is heavy (with the Influencer
   shield). Angry Commuter main is light (with the Jogger's offhand). Bodega Cat's
   either-hand weapon is normal. Higher tiers add kinds.
 - **Names** are `TODO(operator):` placeholders.
