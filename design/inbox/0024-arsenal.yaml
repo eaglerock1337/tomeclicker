@@ -42,9 +42,8 @@ zone_1: # New York
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
     amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special: }
-    # the operator wants both rings to be something cool that these bosses would want
-    ring_1: { name: , pencil: [pigeon leg band, soda tab], drops_from: The Pigeon King, special: }
-    ring_2: { name: , pencil: [onion ring, gumball prize ring], drops_from: , special: } # ordinary slot; may drop less often
+    ring_1: { name: royal signet ring, short: signet ring, drops_from: The Pigeon King, special: }
+    ring_2: { name: lost diamond ring, short: diamond, drops_from: either boss, special: } # ordinary slot; may drop less often
     # charms are always active, with no slots (0024 §6)
     charm_1:
       name: regular coffee
@@ -66,20 +65,20 @@ zone_2: # NJ Transit
     # moved to enemy 1, because the Dudebro now has the breastplate (lead's reading)
     gauntlets: { name: , pencil: [one lost mitten], drops_from: Aggressive Pigeon, special: }
     breastplate: { name: North Face vest, drops_from: Fintech Dudebro, special: }
-    legs: { name: transit legs, drops_from: Drunken Passenger, special: }
-    boots: { name: transit boots, drops_from: DoorDash Cyclist, special: }
+    legs: { name: , pencil: [somebody else's pants, pajama bottoms], drops_from: Drunken Passenger, special: }
+    boots: { name: , pencil: [clip-in cycling shoes, soggy foam clogs], drops_from: DoorDash Cyclist, special: }
   hands:
-    - { name: transit weapon 1, kind: , drops_from: Aggressive Pigeon, special: }
+    - { name: , pencil: [stolen french fry, plastic spork], kind: fast, drops_from: Aggressive Pigeon, special: }
     # flavor to write later. Operator's idea: a bulky, phone-like device for
     # scanning tickets that also works well as a bludgeon.
     - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special: }
-    - { name: transit weapon 3, kind: , drops_from: DoorDash Cyclist, special: }
-    - { name: transit shield 2, kind: , drops_from: Drunken Passenger, special: }
+    - { name: , pencil: [bike chain lock, frozen burrito], kind: slow, drops_from: DoorDash Cyclist, special: }
+    - { name: , pencil: [tall boy in a paper bag, foam finger], kind: offhand, drops_from: Drunken Passenger, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
-    amulet: { name: transit amulet, drops_from: The Transit Cop, special: }
-    ring_1: { name: transit ring, drops_from: Crossfit Power Mom, special: }
-    ring_2: { name: transit rare ring, drops_from: , special: }
+    amulet: { name: , pencil: [whistle on a lanyard, junior officer badge], drops_from: The Transit Cop, special: }
+    ring_1: { name: , pencil: [silicone gym band, kettlebell keyring], drops_from: Crossfit Power Mom, special: }
+    ring_2: { name: , pencil: [championship ring, key ring with 40 keys], drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:
       name: New Jersey slice
