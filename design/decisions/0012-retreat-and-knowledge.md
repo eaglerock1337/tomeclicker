@@ -571,6 +571,9 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
 
 - **The knowledge page appears with the first KP** (operator, 2026-12-25), which a boss
   can pay before the first retreat, with a green cue: there is something to do.
+- **Knowledge is its own upgrade page, right after AP upgrades in the nav** (operator,
+  2026-12-26), apart from the retreat page. Its name is his to choose; the mockup says
+  "KP upgrades" as a placeholder.
 - **No extra KP for a stretch in the first version** (operator, 2026-12-25). Add it after
   playing a real retreat, once run lengths are known.
 
