@@ -18,7 +18,11 @@ const piece = z
 		base: modifiers.refine((base) => Object.keys(base).length > 0),
 		special,
 		/** The name on an arsenal tile, where the full name doesn't fit. Default: the full name */
-		short: z.string().min(1).optional()
+		short: z.string().min(1).optional(),
+		/** The description under the item's stats, the operator's to write */
+		flavor: z.string().min(1).optional(),
+		/** The enemy that drops it. Default: the one its save id names */
+		from: z.string().optional()
 	})
 	.strict();
 /** What a hand item is beyond its stats (0023): a weapon kind and a follow-up base chance. */
@@ -87,7 +91,7 @@ const gearFile = z
 
 export type GearSlot = (typeof ARMOR_SLOTS)[number] | (typeof handSlots)[number];
 export type EquipmentSlot = Exclude<GearSlot, 'either-hand'>;
-export type GearItem = z.infer<typeof piece> & {
+export type GearItem = Omit<z.infer<typeof piece>, 'from'> & {
 	/** Main-hand and either-hand weapons (0023) */
 	kind?: WeaponKindId;
 	/** Off-hand and either-hand weapons: base chance of a follow-up (0023) */
@@ -95,6 +99,7 @@ export type GearItem = z.infer<typeof piece> & {
 	id: string;
 	name: string;
 	zone: string;
+	/** Who drops it. Not always the enemy in `id`, which is only the save key */
 	enemyId: string;
 	slot: GearSlot;
 };
@@ -117,31 +122,55 @@ export function loadGearFromData(data: unknown, world: ZonesConfig = loadZones()
 			throw new Error(`invalid gear configuration: unknown regular enemy ${id}`);
 		}
 	}
+	const dropped = new Set<string>();
+	/** The enemy a piece falls from: each gives one hand item and one armor piece. */
+	const dropper = (kind: 'hand' | 'armor', enemyId: string) => {
+		if (!Object.hasOwn(zone.enemies, enemyId)) {
+			throw new Error(`invalid gear configuration: unknown regular enemy ${enemyId}`);
+		}
+		if (dropped.has(`${enemyId}/${kind}`)) {
+			throw new Error(`invalid gear configuration: ${enemyId} drops two ${kind} items`);
+		}
+		dropped.add(`${enemyId}/${kind}`);
+		return zone.enemies[enemyId].items;
+	};
 	return {
 		...rules,
-		items: Object.entries(zone.enemies).flatMap(([enemyId, enemy]): GearItem[] => {
-			if (!Object.hasOwn(items, enemyId)) {
-				throw new Error(`invalid gear configuration: missing items for ${enemyId}`);
+		items: Object.keys(zone.enemies).flatMap((id): GearItem[] => {
+			if (!Object.hasOwn(items, id)) {
+				throw new Error(`invalid gear configuration: missing items for ${id}`);
 			}
-			const { hand, armor } = items[enemyId];
+			const { from: handFrom = id, ...hand } = items[id].hand;
+			const { from: armorFrom = id, ...armor } = items[id].armor;
+			const handDropper = dropper('hand', handFrom);
 			return [
 				{
 					...hand,
-					name: hand.name ?? enemy.items.hand.name,
-					id: `${enemyId}/hand`,
+					name: hand.name ?? handDropper.hand.name,
+					id: `${id}/hand`,
 					zone: zone.id,
-					enemyId
+					enemyId: handFrom
 				},
 				{
 					...armor,
-					name: enemy.items.armor.name,
-					slot: enemy.items.armor.slot,
-					id: `${enemyId}/armor`,
+					...dropper('armor', armorFrom).armor,
+					id: `${id}/armor`,
 					zone: zone.id,
-					enemyId
+					enemyId: armorFrom
 				}
 			];
 		})
+	};
+}
+
+/**
+ * The gear as it dropped before the item themes (0024 §6), when every item fell from
+ * the enemy its id names. Only for replaying a run saved then.
+ */
+export function preThemeGear(gear: GearConfig): GearConfig {
+	return {
+		...gear,
+		items: gear.items.map((item) => ({ ...item, enemyId: item.id.split('/')[0] }))
 	};
 }
 

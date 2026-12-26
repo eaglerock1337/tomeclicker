@@ -133,23 +133,25 @@ describe('building combatants', () => {
 			buildEnemy(area.zoneId, e, scenario, gear, adventure, ruleset);
 		expect(make(rat, noTraits).damageRange).toBe(kinds.normal.range);
 		expect(make(rat, noTraits).attack).toBe(rat.attack);
-		const heavyRat = make(rat, rules);
-		expect(heavyRat.damageRange).toBe(kinds.heavy.range);
-		expect(heavyRat.attack).toBeCloseTo(rat.attack * kinds.heavy.damage);
-		expect(heavyRat.speed).toBe(rat.speed);
-		expect(make(influencer, rules).offhand?.type).toBe('shield');
-		expect(make(influencer, noTraits).offhand).toBeUndefined();
+		const lightRat = make(rat, rules);
+		expect(lightRat.damageRange).toBe(kinds.light.range);
+		expect(lightRat.attack).toBeCloseTo(rat.attack * kinds.light.damage);
+		expect(lightRat.speed).toBe(rat.speed);
+		expect(make(influencer, rules).damageRange).toBe(kinds.heavy.range);
 		const jogger = { ...rat, id: 'enemy-4' };
-		expect(make(jogger, rules).offhand).toMatchObject({
+		expect(make(jogger, rules).offhand?.type).toBe('shield');
+		expect(make(jogger, noTraits).offhand).toBeUndefined();
+		const commuter = { ...rat, id: 'enemy-5' };
+		expect(make(commuter, rules).offhand).toMatchObject({
 			type: 'weapon',
-			followUpAttack: 0.5 * jogger.attack
+			followUpAttack: 0.5 * commuter.attack
 		});
-		expect(make(jogger, offhand.rulesets['new-no-followups']).offhand).toMatchObject({
+		expect(make(commuter, offhand.rulesets['new-no-followups']).offhand).toMatchObject({
 			type: 'weapon',
 			followUps: false
 		});
 		// Every effect off: the plain stat block
-		expect(make(jogger, legacy)).toEqual(jogger);
+		expect(make(commuter, legacy)).toEqual(commuter);
 	});
 
 	it('builds the boss too', () => {

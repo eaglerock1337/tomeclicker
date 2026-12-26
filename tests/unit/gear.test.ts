@@ -12,11 +12,15 @@ import {
 } from '#lib/adventure/gear.ts';
 import { loadGear, loadGearFromData } from '#lib/config/gear.ts';
 import rawGear from '#lib/config/gear.yaml';
+import { loadJewelry } from '#lib/config/jewelry.ts';
+import { loadZones } from '#lib/config/zones.ts';
 
 const gear = loadGear();
 const byId = (id: string) => gear.items.find((item) => item.id === id)!;
 const mutableGearFile = () =>
-	structuredClone(rawGear) as { items: Record<string, { hand: { special: unknown } }> };
+	structuredClone(rawGear) as {
+		items: Record<string, { hand: { special: unknown; from?: string }; armor: { from?: string } }>;
+	};
 
 describe('candidate gear configuration', () => {
 	it('has two pieces for each regular enemy with names and distinct armor slots', () => {
@@ -36,6 +40,40 @@ describe('candidate gear configuration', () => {
 		const noSpecial = mutableGearFile();
 		noSpecial.items['enemy-1'].hand.special = {};
 		expect(() => loadGearFromData(noSpecial)).toThrow('expected at least one magical bonus');
+	});
+
+	it('keeps an item’s save id when another enemy drops it (0024 §6)', () => {
+		const umbrella = gear.items.find((item) => item.id === 'enemy-4/hand')!;
+		expect(umbrella.enemyId).toBe('enemy-5');
+		expect(umbrella.name).toBe(loadZones().zones[0].enemies['enemy-5'].items.hand.name);
+		expect(umbrella).not.toHaveProperty('from');
+		// What a save calls the breastplate is still a breastplate, and so on
+		const slots = Object.fromEntries(gear.items.map((item) => [item.id, item.slot]));
+		expect(slots).toEqual({
+			'enemy-1/hand': 'main-hand',
+			'enemy-1/armor': 'helm',
+			'enemy-2/hand': 'off-hand',
+			'enemy-2/armor': 'gauntlets',
+			'enemy-3/hand': 'either-hand',
+			'enemy-3/armor': 'breastplate',
+			'enemy-4/hand': 'off-hand',
+			'enemy-4/armor': 'legs',
+			'enemy-5/hand': 'main-hand',
+			'enemy-5/armor': 'boots'
+		});
+	});
+
+	it('gives every zone 1 item a description', () => {
+		for (const item of [...gear.items, ...loadJewelry().items]) expect(item.flavor).toBeTruthy();
+	});
+
+	it('rejects an enemy that drops two of a kind, or that isn’t there', () => {
+		const twice = mutableGearFile();
+		twice.items['enemy-1'].armor.from = 'enemy-2';
+		expect(() => loadGearFromData(twice)).toThrow('enemy-2 drops two armor items');
+		const nobody = mutableGearFile();
+		nobody.items['enemy-1'].hand.from = 'enemy-9';
+		expect(() => loadGearFromData(nobody)).toThrow('unknown regular enemy enemy-9');
 	});
 });
 

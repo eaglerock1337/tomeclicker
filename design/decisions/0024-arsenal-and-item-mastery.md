@@ -319,8 +319,9 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 - Charm slots are live since v0.44.0. The build needs a plan for saves with a
   charm equipped (AGENTS.md hard rule 2).
 
-Not built. Zone 1's live charms keep their placeholder names and abilities, and
-are still equipped.
+Always-active charms and the set bonus aren't built: zone 1's two charms have their
+new names, abilities and sizes (item kit §4.2a, provisional), but are still equipped
+one at a time.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
 own things and animals drop what they took. Hudson Seagull is
@@ -353,9 +354,21 @@ own things and animals drop what they took. Hudson Seagull is
   breastplate.
 - In the game these names are lowercase ([0016](0016-capitalization.md) rule 5); the
   inbox has them that way.
-- Not built. Several items change droppers, and the Sewer Rat's weapon goes from
-  slow to fast, so gamey-boi re-checks the early fights first and the build needs a
-  save plan.
+- **Zone 1 is built** (2026-12-26). Each item keeps its save id, slot and numbers, and
+  only its dropper, name and description change, so owned items carry over with no
+  migration. An enemy fights with what it drops, so four of them fight differently:
+  the rat is light, the Influencer heavy with no shield, the Jogger has a shield and
+  the Commuter an off-hand weapon.
+- **That slows the first run** (`npm run sim -- arrivals`, 8 seeds, before → after;
+  no strengths were retuned):
+
+  | Player  | Area 5 opens | Zone boss   | First retreat |
+  | ------- | ------------ | ----------- | ------------- |
+  | active  | 4.0 → 4.7 h  | 5.1 → 5.8 h | 6.1 → 6.8 h   |
+  | passive | 5.1 → 6.1 h  | 6.0 → 7.3 h | 7.1 → 8.2 h   |
+
+  Area 1 is about the same (good after 33 → 36 min active). Runs 2 and 3 barely move.
+
 - The umbrella's off-hand slot and the either-hand slot for the salami are
   staffy-boi's reading: they keep the zone's five hand kinds.
 

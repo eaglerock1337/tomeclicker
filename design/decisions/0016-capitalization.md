@@ -1,8 +1,7 @@
 # 0016: Capitalization standard
 
 - **Status**: Implemented (0.15.0; punctuation rule added 2026-12-14;
-  proper names restored 2026-12-14; game names lowercase, decided 2026-12-26,
-  not built)
+  proper names restored 2026-12-14; game names lowercase, 2026-12-26)
 - **Date**: 2026-12-13
 - **Scope**: every player-facing string: Svelte views and components,
   `upgrades.yaml`, `story-content.yaml`, Notes, toasts and modals. No code
@@ -104,8 +103,8 @@ gained periods; every UI ellipsis was already three dots).
 Optional: a small lint check for `<h2>`/`<h3>` text with capitals, if
 regressions recur.
 
-**Still to do for the 2026-12-26 change**: lowercase the names in `zones.yaml`,
-`gear.yaml` and `jewelry.yaml`, then check any tests that assert them. The
+The 2026-12-26 change is in the data (`zones.yaml`, `jewelry.yaml`), and
+`zones.test.ts` checks that names stay lowercase. The
 [mockup](../mockups/capitalization/capitalization-mockup.html) shows the chosen style
 (number 2, lowercase pizza on) beside the two he passed over.
 

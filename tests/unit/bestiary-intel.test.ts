@@ -138,11 +138,11 @@ describe('discovery and intel by lifetime kills', () => {
 		expect(after.damageDealt.low).toBeGreaterThan(first.damageDealt.low);
 		expect(after.damageDealt.high).toBeGreaterThan(first.damageDealt.high);
 		const strong = 1000 * adventure.combat.stats.defensePerWillpower;
-		// The Sewer Rat drops a heavy weapon, so it hits with its kind's damage multiplier and range (0023)
-		const rat = src.attack * adventure.combat.weaponKinds.heavy.damage;
+		// The sewer rat drops a light weapon, so it hits with its kind's damage multiplier and range (0023)
+		const rat = src.attack * adventure.combat.weaponKinds.light.damage;
 		const taken = damageBounds(
 			damage(rat, strong, adventure.combat),
-			adventure.combat.weaponKinds.heavy.range
+			adventure.combat.weaponKinds.light.range
 		);
 		expect(after.damageTaken.low).toBeCloseTo(taken.min);
 		expect(after.damageTaken.high).toBeCloseTo(taken.max);

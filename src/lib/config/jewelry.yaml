@@ -30,11 +30,15 @@ caps:
 #   base    main stats at level 1, as a share of the player's stat (0.02 is +2%)
 #   special the full value at maxLevel, in shares too
 # `all` is all four combat stats. Economy specials: dropChance, masteryExp, statExp.
-# Boss pieces take their names from zones.yaml. The names here and `short` (the
-# arsenal tile) are placeholders, the operator's to choose.
+# Boss pieces take their names from zones.yaml. `short` is the arsenal tile's name.
+# `flavor` is the description, the operator's to write; the pizza slices stay lowercase
+# as a joke (0016 rule 7).
+# The zone 1 charms' specials follow 0024 §6: the coffee has both economy specials, the
+# slice is all stats and heavily attack. Sizes: item kit §4.2a, provisional.
 items:
   - id: zone-1/amulet
-    short: amulet
+    short: metrocard
+    flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card."
     slot: amulet
     source: zone-boss
     chancePerKill: 0.15
@@ -42,7 +46,8 @@ items:
     base: { all: 0.02 }
     special: { all: 0.25 }
   - id: zone-1/ring
-    short: ring
+    short: signet ring
+    flavor: "A beautiful ring with the Pigeon King's signet: planet Earth held inside a pigeon beak. It's pretty on the nose if you ask me."
     slot: ring
     source: roaming-boss
     chancePerKill: 0.5
@@ -50,7 +55,7 @@ items:
     base: { attack: 0.04 }
     special: { all: 0.05, attack: 0.4 }
   - id: zone-1/rare-ring
-    short: rare ring
+    flavor: 'An old subway token crafted into a ring with "New York City Transit Authority" along the outside. The name reminds me of token-ring networking.'
     slot: ring
     source: either-boss
     chancePerKill: 0.05
@@ -59,18 +64,20 @@ items:
     special: { all: 0.1, defense: 0.8 }
   # 1% a kill for a charm, half of them each
   - id: zone-1/charm-1
-    name: subway charm 1
-    short: charm 1
+    name: regular coffee
+    short: coffee
+    flavor: 'The kind that comes from every street cart in New York: stereotypical blue paper cup and a very subjective amount of coffee, milk, and sugar.'
     slot: charm
     source: any
     chancePerKill: 0.005
     base: { maxHp: 0.02 }
-    special: { all: 0.1, dropChance: 2 }
+    special: { all: 0.05, dropChance: 2, masteryExp: 2 }
   - id: zone-1/charm-2
-    name: subway charm 2
-    short: charm 2
+    name: new york slice
+    short: ny slice
+    flavor: 'arguably the best pizza there is. fight me.'
     slot: charm
     source: any
     chancePerKill: 0.005
-    base: { defense: 0.02 }
-    special: { all: 0.1, masteryExp: 2 }
+    base: { attack: 0.02 }
+    special: { all: 0.05, attack: 0.2 }

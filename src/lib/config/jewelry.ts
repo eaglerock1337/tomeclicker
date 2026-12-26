@@ -25,6 +25,8 @@ export const JewelryItemSchema = z
 		id: z.string().regex(/^zone-\d+\/[a-z][a-z0-9-]*$/),
 		name: z.string().min(1).optional(),
 		short: z.string().min(1).optional(),
+		/** The description under the item's stats, the operator's to write */
+		flavor: z.string().min(1).optional(),
 		slot: z.enum(JEWELRY_SLOTS),
 		source: z.enum(SOURCES),
 		/** Rolled on its own for each kill of the source */

@@ -9,6 +9,7 @@ import {
 } from '#lib/managers/adventure-manager.ts';
 import { areaLineup, enemyAtLevel, worldAreas, type Area } from '#lib/adventure/areas.ts';
 import {
+	COMBAT_RULES,
 	ENEMY_LEVEL_RULES,
 	resolveRun,
 	type Combatant,
@@ -17,7 +18,7 @@ import {
 import { combatantFromStats } from '#lib/adventure/combat.ts';
 import { masteryGain } from '#lib/adventure/gear.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
-import { loadGear } from '#lib/config/gear.ts';
+import { loadGear, preThemeGear } from '#lib/config/gear.ts';
 import { loadZones, loadZonesFromData, preLevelWorld } from '#lib/config/zones.ts';
 import zonesYaml from '#lib/config/zones.yaml';
 import { Game } from '#lib/game.ts';
@@ -34,6 +35,8 @@ import scenarioYaml from '../sim/adventure-scenarios.yaml';
 const adventure = loadAdventure();
 const world = loadZones();
 const rules = { gear: loadGear(world), adventure };
+// Those runs also fought enemies with the droppers of their time (0024 §6)
+const formerRules = { gear: preThemeGear(rules.gear), adventure };
 const growth = world.rules.enemyLevels;
 const areas = worldAreas(world, rules);
 const area = (key: string, from: Area[] = areas) => from.find((a) => a.key === key)!;
@@ -165,7 +168,7 @@ describe('levels in zones.yaml', () => {
 describe('the estimate and the live run', () => {
 	it('quotes the win chance live runs then show', () => {
 		// Strong enough to beat area 4 sometimes, so the estimate is neither 0 nor 1
-		const stats = uniform(21);
+		const stats = uniform(23);
 		const { manager } = harness(stats);
 		const key = 'zone-1/area-4';
 		const state = {
@@ -194,7 +197,7 @@ describe('the estimate and the live run', () => {
 
 /** The run as a build before enemy levels resolves it: its areas, its traits or none */
 function oldOutcome(key: string, player: Combatant, seed: number, traits: boolean) {
-	const old = area(key, worldAreas(preLevelWorld(world), traits ? rules : undefined));
+	const old = area(key, worldAreas(preLevelWorld(world), traits ? formerRules : undefined));
 	const config = traits
 		? adventure
 		: {
@@ -303,10 +306,36 @@ describe('runs saved before enemy levels', () => {
 		expect(run.manager.getDefeats(enemyKey('zone-1', 'roaming-boss'))).toBe(1);
 	});
 
-	it('a new run is saved with the levelled rules', () => {
+	it('a run saved before the item themes keeps its enemies and its loot (0024 §6)', () => {
+		const player = combatantFromStats(uniform(1000), adventure.combat);
+		const former = area(key, worldAreas(world, formerRules));
+		const commuter = former.spawns.find(({ value }) => value.id === 'enemy-5')!.value;
+		const slots = (version: number) => {
+			const found = new Set<string>();
+			for (let seed = 1; seed <= 150; seed++) {
+				const { manager } = load(saved(player, seed, { rules: version }));
+				while (manager.isRunning()) {
+					const enemy = manager.getRunStatus()!.enemy;
+					if (version < COMBAT_RULES && enemy?.id === 'enemy-5') {
+						expect(enemy.damageRange).toBe(commuter.damageRange);
+						expect(enemy.offhand).toEqual(commuter.offhand);
+					}
+					manager.advance(5);
+				}
+				for (const { item } of manager.getOwnedGear()) found.add(item.id);
+			}
+			return found;
+		};
+		// Area 4 has enemies 3 to 5. Then they dropped the items whose ids name them
+		expect([...slots(2)].every((id) => /^enemy-[345]/.test(id))).toBe(true);
+		// Now the jogger drops the shield, enemy-2/hand
+		expect(slots(COMBAT_RULES)).toContain('enemy-2/hand');
+	});
+
+	it('a new run is saved with the current rules', () => {
 		const { manager } = harness(uniform(60));
 		manager.start('zone-1/area-1');
-		expect(manager.serialize().run!.rules).toBe(ENEMY_LEVEL_RULES);
+		expect(manager.serialize().run!.rules).toBe(COMBAT_RULES);
 		expect(ENEMY_LEVEL_RULES).toBe(2);
 	});
 });

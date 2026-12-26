@@ -1,8 +1,12 @@
 # New York equipment and provisional balance for 0017. The balance sim and
-# first-kill pickups share these definitions. Sources and placeholder names
-# come from zones.yaml. Enemy 4's off-hand weapon replaces the listed shield
-# (zones.yaml keeps its `shield` label so the zone's 3 weapons + 2 shields
-# structure still validates; this file is the source of truth for the item).
+# first-kill pickups share these definitions. Names come from zones.yaml, by
+# the enemy that drops the item. Enemy 5's off-hand weapon keeps a `shield` label
+# there so the zone's 3 weapons + 2 shields structure still validates; this file is
+# the source of truth for the item.
+#
+# THE KEYS UNDER `items` ARE A SAVE CONTRACT. enemy-1/hand is an item's save id, not
+# who drops it: `from` says that, when it isn't the same enemy. The droppers moved
+# with the item themes (0024 §6), and each item kept its id and numbers.
 #
 # 0023 (provisional numbers): a main-hand or either-hand weapon has a `kind`
 # (weaponKinds in adventure.yaml: speed, damage and range). An off-hand weapon
@@ -10,6 +14,7 @@
 # hit after a surplus action. An off-hand item with neither is a shield.
 #
 # `short` is the name on an arsenal tile (0024 §3), about 11 characters at most.
+# `flavor` is the item's description, the operator's to write.
 zone: zone-1
 # Item level (refine +N) and item mastery (0024 §1, §4; provisional numbers and
 # their derivations in design/drafts/0024-gear-numbers.md §2, §5, §9).
@@ -49,42 +54,70 @@ offhandShare: 0.5
 items:
   enemy-1:
     hand:
-      short: weapon 1
+      from: enemy-2
+      flavor: "Perfect for getting just the right angle to your shot, or for giving a fellow subway passenger a shot once they've had enough of your crap."
       slot: main-hand
       kind: heavy
       base: { attack: 1 }
       special: { percent: { speed: 0.05 } }
-    armor: { short: helm, base: { maxHp: 5 }, special: { percent: { defense: 0.05 } } }
+    armor:
+      short: yanks cap
+      flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value."
+      base: { maxHp: 5 }
+      special: { percent: { defense: 0.05 } }
   enemy-2:
     hand:
-      short: shield 1
+      from: enemy-4
+      short: camelbak
+      flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks."
       slot: off-hand
       base: { defense: 1 }
       special: { percent: { maxHp: 0.05 } }
-    armor: { short: gauntlets, base: { attack: 0.6 }, special: { percent: { speed: 0.05 } } }
+    armor:
+      short: gloves
+      flavor: "The fingertips are capacitive cloth so you can use your phone even when it's cold. They also absorb all the grime from the subway railings."
+      base: { attack: 0.6 }
+      special: { percent: { speed: 0.05 } }
   enemy-3:
     hand:
-      short: weapon 2
+      flavor: "You know you got the good salami when it's as hard as a rock and heavy enough to bludgeon someone invading your personal space."
       slot: either-hand
       kind: normal
       followUpBase: 0.2
       base: { attack: 0.8 }
       special: { percent: { maxHp: 0.05 } }
-    armor: { short: breastplate, base: { maxHp: 6 }, special: { percent: { defense: 0.05 } } }
+    armor:
+      from: enemy-5
+      short: jacket
+      flavor: 'Waterproof, windproof, and with no fewer than 17 pockets so your 10,000 mAh power bank and your tactical bacon are never too far away.'
+      base: { maxHp: 6 }
+      special: { percent: { defense: 0.05 } }
   enemy-4:
     hand:
-      name: subway off-hand weapon
-      short: off-hand
+      from: enemy-5
+      short: umbrella
+      flavor: 'A staple of NYC commuting. Comes out of a backpack like it was in a holster. Also doubles as a great sidearm for when the going gets rough.'
       slot: off-hand
       followUpBase: 0.25
       base: { attack: 0.5 }
       special: { percent: { defense: 0.05 } }
-    armor: { short: legs, base: { defense: 0.7 }, special: { percent: { speed: 0.05 } } }
+    armor:
+      from: enemy-3
+      short: sweatpants
+      flavor: 'The cat was sleeping on these when I came in. They are warm and very comfortable, but all the cat fur is making me itch.'
+      base: { defense: 0.7 }
+      special: { percent: { speed: 0.05 } }
   enemy-5:
     hand:
-      short: weapon 3
+      from: enemy-1
+      short: wrench
+      flavor: 'The rat obviously stole it. Some guy from the UA Plumbers Local 1 was probably looking all over the sewers for this.'
       slot: main-hand
       kind: light
       base: { speed: 1 }
       special: { percent: { attack: 0.05 } }
-    armor: { short: boots, base: { speed: 1 }, special: { percent: { maxHp: 0.05 } } }
+    armor:
+      from: enemy-4
+      flavor: 'Did you know they make the soles out of pellet foam like a car bumper and it has a carbon fiber plate in the midsole?'
+      base: { speed: 1 }
+      special: { percent: { maxHp: 0.05 } }

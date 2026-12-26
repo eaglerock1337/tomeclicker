@@ -243,17 +243,17 @@ block nothing.
 - Done (2026-12-24): simpler item details and tiles (0024 §3). Two
   small calls wait on the operator: 0024's first two open questions.
 
-- **Zone 1's items come first, for a playtest** (operator, 2026-12-26: "it's difficult
-  to envision the game without them"). The build covers zone 1's names, descriptions
-  and new droppers, Megarat, zone 2's settled names, and lowercase names
-  ([0024 §6](decisions/0024-arsenal-and-item-mastery.md),
-  [0016](decisions/0016-capitalization.md) rule 5). An item keeps its save id, slot and
-  numbers and only its dropper changes, so owned gear needs no migration. The new
-  droppers change how enemies fight, so compare the sims before and after.
-- Settled, not built, and not part of that: always-active charms that survive a
-  retreat, and the pizza set bonus (0024 §6). Charm UI is a separate thread. Zone 3 is
-  Montclair State University, zone 4 the interstate rest stop (0005 §3).
-- Later: zone 2's 12 descriptions (its names are done, in the
+- Built on branch `claude/zone-1-items`, waiting on the operator's playtest
+  (2026-12-26): zone 1's themed items ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)).
+  Names, descriptions in the item details, new droppers, Megarat, lowercase names
+  ([0016](decisions/0016-capitalization.md) rule 5), and the coffee and New York
+  slice's abilities. Items keep their save ids and gear numbers (`from` in
+  `gear.yaml`). **The later areas got harder** (0024 §6 has the sim numbers); retune
+  zone 1's λ after the playtest if he wants the old pace back.
+- Settled, not built: always-active charms that survive a retreat, and the pizza set
+  bonus (0024 §6). Charm UI is a separate thread. Zone 3 is Montclair State
+  University, zone 4 the interstate rest stop (0005 §3).
+- Next: zone 2's 12 descriptions (names are done, in the
   [inbox](inbox/0024-arsenal.yaml)), gamey-boi's abilities for zones 2 to 4's other
   charm, the operator's OK on the charm sizes (item kit §4.2a), then zone 3's enemies
   and items.

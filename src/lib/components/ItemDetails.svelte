@@ -178,6 +178,7 @@
 			{/if}
 		</div>
 		{#if !trained && trainingNote}<p class="note">{trainingNote}</p>{/if}
+		{#if item.flavor}<p class="flavor">{item.flavor}</p>{/if}
 	</div>
 
 	<div class="actions">
@@ -308,6 +309,13 @@
 		border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
 		border-radius: 8px;
 	}
+	/* Prose, so Lato and larger than the figures (0024 §6) */
+	.flavor {
+		margin-bottom: 0.6rem;
+		font:
+			400 0.95rem/1.4 Lato,
+			sans-serif;
+	}
 	.note {
 		margin-bottom: 0.6rem;
 		opacity: 0.8;
@@ -403,7 +411,7 @@
 			right: 0.5rem;
 			bottom: 118px;
 			width: auto;
-			max-height: min(60dvh, 31rem);
+			max-height: min(70dvh, 31rem);
 			padding: 0.7rem 0.8rem;
 		}
 	}
