@@ -74,11 +74,11 @@
 <main id="page"></main>
 <nav id="nav"></nav>
 <script>
-	// Made-up play state on the real numbers: knowledge.yaml's set C, lifetime bonus and first gates
+	// Made-up play state on the real numbers: knowledge.yaml's set D, lifetime bonus and first gates
 	const NODES = [
-		{ id: 'student', fx: [['character EXP', (l) => '×' + (l ? l * 5 : 1)], ['stat EXP', (l) => '×' + (1 + l * 0.5)]] },
-		{ id: 'combat', fx: [['all combat stats', (l) => '+' + l * 15 + '%']] },
-		{ id: 'walker', fx: [['AP', (l) => '×' + (1 + l)], ['wins per area', (l) => (l ? '−' + (l + 2) : '0')]] }
+		{ id: 'student', fx: [['character EXP', (l) => '×' + (l ? l * 5 : 1)], ['stat EXP', (l) => '×' + (1 + l / 10)]] },
+		{ id: 'combat', fx: [['all combat stats', (l) => '+' + l * 5 + '%']] },
+		{ id: 'walker', fx: [['AP', (l) => '×' + (1 + l / 2)], ['wins per area', (l) => (l ? '−' + (l + 2) : '0')]] }
 	];
 	const STATES = {
 		boss: { retreats: 0, earned: 1, levels: [0, 0, 0], ready: false, page: 'knowledge', lvl: 5, stats: [23, 21, 19, 22], ap: 2100, exp: '6.2e15' },

@@ -154,11 +154,11 @@ names. It predates the names swap and enemy levels. Don't edit it from another s
 **Next, in order** ([ROADMAP](ROADMAP.md) §4 and §5 have the full lists):
 
 1. **Knowledge points** (0012 §31, slice 2): built, draft #139 on `claude/0012-knowledge`, save
-   2.12, on top of the debrief's docs. Its KP bonuses were sized before enemy levels and now
-   overshoot; a trimmed set waits on the operator ([numbers](drafts/0012-first-retreat-numbers.md) §9). **Hold it until slices 3 and 4 are ready**: alone, it pays bonuses
+   2.12, on top of the debrief's docs. Its KP bonuses are set D, resized by
+   gamey-boi after enemy levels ([numbers](drafts/0012-first-retreat-numbers.md) §9). **Hold it until slices 3 and 4 are ready**: alone, it pays bonuses
    with no page.
-2. **[Mockup](mockups/README.md)** of slice 4's retreat and knowledge pages: made, waiting for
-   his review before code.
+2. **[Mockup](mockups/README.md)** of slice 4's retreat and knowledge pages: made and
+   reviewed. Knowledge gets its own upgrade page after AP upgrades; its name is his.
 3. **The retreat itself** (slice 3): raise `retreatCount` and `knowledge.earned` together, call
    `applyPlanned`, and keep the retreat page reachable below the new level cap. Then slice 4. Slices 2 to 4 are released together.
 4. **Zone 2**: levels, items, then opening it. Its enemy 1 must not drop the heavy weapon

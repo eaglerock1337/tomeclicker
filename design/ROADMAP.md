@@ -60,9 +60,9 @@ The level 5 mystery tab, stat checklist, journey EXP and AP are live, and the
 are accepted as starting values. Slice 1, one shared "fresh run" setup, shipped in 0.46.0.
 Slices 2 to 4 are released together.
 
-- [ ] **Slice 2, knowledge points** (draft #139, save 2.12): rebase it onto main, and size the KP bonuses again now that areas are harder.
-- [ ] Settle whether areas should get harder in later runs ([0006 §8c](decisions/0006-combat-ap-equipment.md)).
-- [ ] **Slice 4's mockups** for the operator: the retreat page (now → after) and the knowledge page.
+- [ ] **Slice 2, knowledge points** (draft #139, save 2.12): bonuses resized for the harder areas ([set D](drafts/0012-first-retreat-numbers.md)). Rebase it onto main.
+- [ ] Settle whether areas should get harder in later runs ([0006 §8c](decisions/0006-combat-ap-equipment.md)). gamey-boi says yes: in run 2 every area is easy again. The KP bonuses then need another look.
+- [x] **Slice 4's mockups**: [the retreat page and the knowledge upgrade page](mockups/README.md). The page and node names are still the operator's to choose.
 - [ ] **Slice 3, the retreat**: the reset, locked items (charms stay), half the trained levels kept and the ×3 catch-up ([0024 §2](decisions/0024-arsenal-and-item-mastery.md)).
 - [ ] **Slice 4, the two pages.**
 - [ ] Extend the sims to cover boss bonus decay and focus thresholds across retreats.
