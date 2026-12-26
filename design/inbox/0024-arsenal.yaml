@@ -45,7 +45,7 @@ zone_1: # New York
       name: token ring
       drops_from: either boss
       special:
-      flavor: 'A ring made from an old subway token with "New York City Transit Authority" along the outside. A nice old-school touch.'
+      flavor: 'an old subway token crafted into a ring with "new york city transit authority" along the outside. the name reminds me of token-ring networking.'
     # charms are always active, with no slots (0024 §6)
     charm_1:
       name: regular coffee

@@ -98,4 +98,10 @@ regressions recur.
 
 ## Open questions
 
-- None.
+- **Should names be lowercase too?** (operator, 2026-12-26, trying it out.) He is
+  considering lowercase for proper names on screen, even Penn Station and New York,
+  with monologue and item descriptions as normal sentences. The pizza slices might
+  stay lowercase as a joke. This would replace exception 5. The
+  [mockup](../mockups/capitalization/capitalization-mockup.html) compares today's
+  rule, lowercase names, and lowercase for everything but story. Until he picks,
+  the rule above stands.
