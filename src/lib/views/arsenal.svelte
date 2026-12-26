@@ -3,11 +3,7 @@
 	import { Check } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
-	import {
-		isItemReady,
-		type LoadoutSlot,
-		type OwnedItem
-	} from '#lib/managers/adventure-manager.ts';
+	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
@@ -22,9 +18,10 @@
 		jewelryRules,
 		ITEM_BONUS_NAME,
 		SLOT_BONUS_NAME,
-		slotLabel,
+		bonusTypeLabel,
 		totalText
 	} from '#lib/utils/gear-display.ts';
+	import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -87,32 +84,24 @@
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
-	// Every item's details count the slot it would go in, so worn and unworn compare fairly.
-	// An either-hand weapon that isn't worn is read as in the main hand
-	const shownSlot = $derived.by(() => {
-		if (!shown) return undefined;
-		const { equippedSlot, item } = shown;
-		const slot = equippedSlot ?? (item.slot === 'either-hand' ? 'main-hand' : item.slot);
-		return {
-			bonus: game.adventure.getSlotBonus(slot).bonus,
-			hand: !equippedSlot && item.slot === 'either-hand' ? slotLabel(slot) : ''
-		};
-	});
-
-	// Only slots with something found, so later slots stay a surprise (0024 §3)
-	const BONUS_SLOTS: LoadoutSlot[] = [
-		'main-hand',
-		'off-hand',
+	// Only types with something found, so later ones stay a surprise (0024 §3)
+	const BONUS_TYPES: BonusType[] = [
+		'main-hand-heavy',
+		'main-hand-normal',
+		'main-hand-light',
+		'either-hand',
+		'off-hand-weapon',
+		'shield',
 		...ARMOR_SLOTS,
 		'amulet',
 		'ring',
 		'charm'
 	];
 	const slotBonuses = $derived(
-		BONUS_SLOTS.map((slot) => ({
-			slot,
-			...game.adventure.getSlotBonus(slot),
-			next: game.adventure.getSlotBonus(slot, 1).bonus
+		BONUS_TYPES.map((type) => ({
+			type,
+			...game.adventure.getSlotBonus(type),
+			next: game.adventure.getSlotBonus(type, 1).bonus
 		})).filter((row) => row.total > 0)
 	);
 	let slotBonusOpen = $state(false);
@@ -158,7 +147,7 @@
 					{#if shown}
 						<ItemDetails
 							owned={shown}
-							slot={shownSlot!}
+							slotBonus={game.adventure.getSlotBonus(bonusType(shown.item)).bonus}
 							zoneName={zoneName(shown.item.zone)}
 							{docked}
 							onclose={close}
@@ -206,20 +195,20 @@
 							level={2}
 							bind:open={slotBonusOpen}
 						>
-							<p>every item found for a slot raises the main stats of the one you wear.</p>
+							<p>everything you find of a type raises the main stats of the one you wear.</p>
 							<table>
 								<thead>
 									<tr>
-										<th scope="col">slot</th>
+										<th scope="col">type</th>
 										<th scope="col">levels</th>
 										<th scope="col">bonus</th>
 										<th scope="col">next level</th>
 									</tr>
 								</thead>
 								<tbody>
-									{#each slotBonuses as row (row.slot)}
+									{#each slotBonuses as row (row.type)}
 										<tr>
-											<th scope="row">{slotLabel(row.slot)}</th>
+											<th scope="row">{bonusTypeLabel(row.type)}</th>
 											<td>{totalText(row.total)}</td>
 											<td>+{formatPercent(row.bonus, 3)}</td>
 											<td>+{formatPercent(row.next, 3)}</td>

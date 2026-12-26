@@ -19,22 +19,18 @@
 		refineScale,
 		mainParts,
 		SLOT_BONUS_NAME,
+		bonusTypeLabel,
 		slotLabel,
 		training,
 		valueText
 	} from '#lib/utils/gear-display.ts';
+	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { formatValue } from '#lib/utils/format.ts';
-
-	/** The slot whose bonus the main stats take: the one worn, or would go in */
-	interface SlotView {
-		bonus: number;
-		/** The hand assumed for an either-hand weapon that isn't worn, else empty */
-		hand: string;
-	}
 
 	interface Props {
 		owned: OwnedItem;
-		slot: SlotView;
+		/** What its type's slot bonus adds to the main stats, worn or not, as a share */
+		slotBonus: number;
 		zoneName: string;
 		/** Floating over the page: phones, and desktop once the panel has scrolled away */
 		docked: boolean;
@@ -43,16 +39,8 @@
 		onequip: (slot: LoadoutSlot) => void;
 		onunequip: (slot: LoadoutSlot) => void;
 	}
-	let {
-		owned,
-		slot: slotView,
-		zoneName,
-		docked,
-		onclose,
-		onrefine,
-		onequip,
-		onunequip
-	}: Props = $props();
+	let { owned, slotBonus, zoneName, docked, onclose, onrefine, onequip, onunequip }: Props =
+		$props();
 
 	// Floating, it is out of the reading order, so it takes focus and Escape closes it
 	let panel = $state<HTMLElement>();
@@ -77,7 +65,7 @@
 	// Values as text. A main stat's `value` is the item's own and `power` what the slot bonus adds;
 	// `next` and `max` are what the held copies would raise the item's own value to
 	const lines = $derived.by((): { main: Line[]; special: Line[] } => {
-		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level, slotView.bonus);
+		if (isOwnedJewelry(owned)) return jewelryLines(owned.item, owned.level, slotBonus);
 		const { item, level, mastery } = owned;
 		const nextLevel = level + owned.held;
 		const share = specialShare(level, mastery, gearRules);
@@ -90,7 +78,7 @@
 						stat,
 						label,
 						// The two add up to what combat uses once worn
-						...mainParts(base, base * (1 + slotView.bonus)),
+						...mainParts(base, base * (1 + slotBonus)),
 						next: bonusText(item.base[stat]! * refineScale(nextLevel))
 					};
 				}),
@@ -141,7 +129,7 @@
 		<div class="title">
 			<h2>{item.name}</h2>
 			<small>
-				{zoneName} · {slotLabel(item.slot)}{owned.equippedSlot ? ' · equipped' : ''}
+				{zoneName} · {bonusTypeLabel(bonusType(item))}{owned.equippedSlot ? ' · equipped' : ''}
 			</small>
 		</div>
 		<div class="level">
@@ -161,9 +149,7 @@
 				<span>
 					<strong>{line.label} {line.value}</strong>
 					{#if line.power}
-						<!-- Names the hand it assumes for an either-hand weapon that isn't worn -->
-						{@const from = slotView.hand ? `${slotView.hand} ${SLOT_BONUS_NAME}` : SLOT_BONUS_NAME}
-						<span class="power">{`(${line.power} ${from})`}</span>
+						<span class="power">{`(${line.power} ${SLOT_BONUS_NAME})`}</span>
 					{/if}
 				</span>
 				<!-- The item's own value, to compare with the one before the arrow -->
