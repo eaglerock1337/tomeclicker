@@ -51,8 +51,9 @@
 	.fx div { display: flex; justify-content: space-between; gap: 0.5rem; }
 	.fx div span:last-child { white-space: nowrap; }
 	.fx em { font-style: normal; color: var(--green); font-weight: 700; }
-	nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 0.5rem; padding: 0.6rem; background: var(--bg); border-top: 1px solid var(--text); }
-	nav button { position: relative; min-width: 7rem; padding: 0.6rem; background: var(--alt); border: 2px solid var(--text); border-radius: 6px; }
+	nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 0.3rem; padding: 0.6rem; background: var(--bg); border-top: 1px solid var(--text); }
+	nav button { position: relative; min-width: 0; padding: 0.5rem 0.3rem; font-size: clamp(0.6rem, 2.9vw, 0.8rem); background: var(--alt); border: 2px solid var(--text); border-radius: 6px; }
+	nav button:disabled { opacity: 0.45; }
 	nav button[aria-current='page'] { box-shadow: inset 0 -4px var(--text); }
 	nav .badge { position: absolute; top: -0.5rem; right: -0.4rem; min-width: 1.3rem; padding: 0 0.3rem; border-radius: 9px; background: var(--green); color: var(--alt); font-size: 0.75rem; font-weight: 700; }
 	@media (min-width: 640px) {
@@ -154,10 +155,15 @@
 		$('lvl').textContent = st.lvl;
 		$('page').innerHTML = st.page === 'retreat' ? retreatPage() : knowledgePage();
 		const free = st.earned - spent(st.levels);
-		$('nav').innerHTML = ['retreat', 'knowledge'].map((p) => {
-			const badge = p === 'retreat' ? (st.ready ? '•' : '') : free || '';
-			return `<button data-page="${p}" ${st.page === p ? 'aria-current="page"' : ''}>${p}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
-		}).join('');
+		// Its own page in the row of upgrade pages, right after AP upgrades (operator, 2026-12-26).
+		// "KP upgrades" is a placeholder name. The dimmed pages are only there to show the order
+		const pages = [['', 'upgrades'], ['', 'AP upgrades'], ['knowledge', 'KP upgrades'], ['', '...'], ['retreat', 'retreat']];
+		$('nav').innerHTML = pages
+			.map(([p, label]) => {
+				const badge = p === 'retreat' ? (st.ready ? '•' : '') : (p && free) || '';
+				return `<button ${p ? `data-page="${p}"` : 'disabled'} ${st.page === p ? 'aria-current="page"' : ''}>${label}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
+			})
+			.join('');
 		document.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === key));
 	}
 	document.addEventListener('click', (e) => {
