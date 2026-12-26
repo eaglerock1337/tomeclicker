@@ -33,8 +33,10 @@ const BOSS = 'zone-1/boss';
 const AMULET = 'zone-1/amulet';
 const RING = 'zone-1/ring';
 const RARE = 'zone-1/rare-ring';
+// The coffee has both economy specials (0024 §6)
 const DROP_CHARM = 'zone-1/charm-1';
-const MASTERY_CHARM = 'zone-1/charm-2';
+const MASTERY_CHARM = DROP_CHARM;
+const SLICE_CHARM = 'zone-1/charm-2';
 const HAND = 'zone-1/enemy-1/hand';
 const A1 = 'zone-1/area-1';
 const piece = (id: string) => jewelry.items.find((item) => item.id === id)!;
@@ -103,9 +105,9 @@ describe('jewelry drops', () => {
 	it('come from their own source only', () => {
 		const from = (id: string) =>
 			ids(rollRunLoot(1, [kill(id)], false, 0, 'zone-1', noGear, sure(1)));
-		expect(from('enemy-1')).toEqual([DROP_CHARM, MASTERY_CHARM]);
-		expect(from('boss')).toEqual([AMULET, DROP_CHARM, MASTERY_CHARM, RARE]);
-		expect(from(ROAMING_BOSS_ID)).toEqual([DROP_CHARM, MASTERY_CHARM, RARE, RING]);
+		expect(from('enemy-1')).toEqual([DROP_CHARM, SLICE_CHARM]);
+		expect(from('boss')).toEqual([AMULET, DROP_CHARM, SLICE_CHARM, RARE]);
+		expect(from(ROAMING_BOSS_ID)).toEqual([DROP_CHARM, SLICE_CHARM, RARE, RING]);
 		expect(rollRunLoot(1, [kill('boss')], false, 0, 'zone-2', noGear, sure(1))).toEqual([]);
 		expect(dropsFrom('zone-boss', ROAMING_BOSS_ID)).toBe(false);
 	});

@@ -170,6 +170,8 @@ describe('item details', () => {
 			loadout: { helm: HELM }
 		});
 		expect(details(page).getByRole('heading', { name: nameOf(HELM) })).toBeTruthy();
+		const { flavor } = gear.items.find((i) => `${i.zone}/${i.id}` === HELM)!;
+		expect(details(page).getByText(flavor!)).toBeTruthy();
 		await fireEvent.click(page.getByRole('button', { name: new RegExp(`^${nameOf(HAND)}`) }));
 		expect(details(page).getByRole('heading', { name: nameOf(HAND) })).toBeTruthy();
 

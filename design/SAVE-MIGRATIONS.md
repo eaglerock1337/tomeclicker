@@ -382,3 +382,18 @@ policy above.)
   only).
 - **Migration fix**: none without dropping runs in progress. The retired data
   and branch go together with #8's, once no run from before the levels remains.
+
+### 10. Zone 1's droppers on the saved run (2026-12-26)
+
+- **Where**: `SavedRun.rules`, read in `AdventureManager.replay` and `lootOf`;
+  `from` in `gear.yaml`, undone by `preThemeGear` (`gear.ts`).
+- **Workaround**: [0024 §6](decisions/0024-arsenal-and-item-mastery.md) moved zone 1's
+  items to other enemies. An item's save id still names its first dropper
+  (`enemy-4/hand` is the umbrella, which enemy 5 drops), so owned items and loadouts
+  need nothing. An enemy fights with what it drops, so a new run writes `rules: 3`,
+  and an older one replays with the former droppers and loot. No new field and no
+  version bump. Tested in `tests/unit/enemy-levels.test.ts` and
+  `tests/unit/gear.test.ts`. Accepted gap, as in #8 and #9: an older build reading a
+  `rules: 3` save replays that run with its own droppers (rollback only).
+- **Migration fix**: none needed. If a migration ever renames the item ids to neutral
+  ones, `from` becomes the plain dropper. The replay branch goes with #8's and #9's.

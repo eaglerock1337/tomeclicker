@@ -34,7 +34,13 @@ import {
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, preLevelWorld, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
-import { loadGear, type EquipmentSlot, type GearConfig, type GearItem } from '#lib/config/gear.ts';
+import {
+	loadGear,
+	preThemeGear,
+	type EquipmentSlot,
+	type GearConfig,
+	type GearItem
+} from '#lib/config/gear.ts';
 import {
 	JEWELRY_SLOTS,
 	isJewelry,
@@ -67,6 +73,7 @@ import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
 	ENEMY_LEVEL_RULES,
+	ITEM_THEME_RULES,
 	damageRange,
 	expectedRun,
 	resolveRun,
@@ -230,6 +237,16 @@ export interface ArsenalZone {
 
 function gearKey(item: GearItem): string {
 	return `${item.zone}/${item.id}`;
+}
+
+/** Enemy key → the items it can drop. */
+function gearPools(gear: GearConfig): Map<string, GearItem[]> {
+	const pools = new Map<string, GearItem[]>();
+	for (const item of gear.items) {
+		const key = enemyKey(item.zone, item.enemyId);
+		pools.set(key, [...(pools.get(key) ?? []), item]);
+	}
+	return pools;
 }
 
 function fitsSlot(item: GearItem, slot: LoadoutSlot): boolean {
@@ -627,14 +644,18 @@ export interface RunLogFight {
 export class AdventureManager {
 	private readonly areas: Area[];
 	private readonly byKey: Map<string, Area>;
-	/** The same areas as before enemy levels, for replaying runs saved under rules 1 */
+	/** The same areas with the former droppers, for replaying runs saved under rules 2 */
+	private readonly preThemeByKey: Map<string, Area>;
+	/** Those before enemy levels too, for replaying runs saved under rules 1 */
 	private readonly preLevelByKey: Map<string, Area>;
 	/** Those, with plain stat blocks too, for replaying runs saved before 0023 */
 	private readonly legacyByKey: Map<string, Area>;
 	/** The adventure config with no damage range: the rules a legacy run replays under */
 	private readonly legacyAdventure: AdventureConfig;
 	private readonly gearByKey: ReadonlyMap<string, GearItem>;
-	private readonly gearByEnemy = new Map<string, GearItem[]>();
+	private readonly gearByEnemy: ReadonlyMap<string, GearItem[]>;
+	/** Who dropped what before rules 3, for the loot of runs saved then */
+	private readonly preThemeGearByEnemy: ReadonlyMap<string, GearItem[]>;
 	private readonly jewelry: JewelryConfig;
 	private readonly jewelryByKey: Map<string, JewelryItem>;
 	/** Boss key → the piece its first kill gives */
@@ -698,6 +719,9 @@ export class AdventureManager {
 		private readonly gear: GearConfig = loadGear()
 	) {
 		this.gearByKey = new Map(gear.items.map((item) => [gearKey(item), item]));
+		this.gearByEnemy = gearPools(gear);
+		const formerGear = preThemeGear(gear);
+		this.preThemeGearByEnemy = gearPools(formerGear);
 		this.jewelry = loadJewelry(world);
 		this.jewelryByKey = new Map(this.jewelry.items.map((item) => [item.id, item]));
 		for (const item of this.jewelry.items.filter((item) => item.firstKill)) {
@@ -706,22 +730,15 @@ export class AdventureManager {
 		}
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		const formerRules = { gear: formerGear, adventure };
+		this.preThemeByKey = new Map(worldAreas(world, formerRules).map((a) => [a.key, a]));
 		const preLevel = preLevelWorld(world);
-		this.preLevelByKey = new Map(
-			worldAreas(preLevel, { gear: this.gear, adventure }).map((a) => [a.key, a])
-		);
+		this.preLevelByKey = new Map(worldAreas(preLevel, formerRules).map((a) => [a.key, a]));
 		this.legacyByKey = new Map(worldAreas(preLevel).map((a) => [a.key, a]));
 		this.legacyAdventure = {
 			...adventure,
 			combat: { ...adventure.combat, damage: { ...adventure.combat.damage, range: 0 } }
 		};
-		for (const item of this.gear.items) {
-			if (!world.zones.find((zone) => zone.id === item.zone)?.enemies[item.enemyId]) continue;
-			const key = enemyKey(item.zone, item.enemyId);
-			const pool = this.gearByEnemy.get(key) ?? [];
-			pool.push(item);
-			this.gearByEnemy.set(key, pool);
-		}
 		this.records = world.zones.flatMap((zone) =>
 			[
 				...Object.entries(zone.enemies).map(([id, e]) => ({
@@ -1368,13 +1385,16 @@ export class AdventureManager {
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
 	private replay(current: Area, saved: SavedRun): ActiveRun {
 		// A run fights the enemies it was paid to fight. No rules field (before 0023): plain
-		// enemies and no range. Before enemy levels: the retired strengths and stat EXP
+		// enemies and no range. Before enemy levels: the retired strengths and stat EXP.
+		// Before the item themes: enemies fighting with what they used to drop
 		const legacy = !saved.rules;
 		const older = legacy
 			? this.legacyByKey
 			: saved.rules! < ENEMY_LEVEL_RULES
 				? this.preLevelByKey
-				: null;
+				: saved.rules! < ITEM_THEME_RULES
+					? this.preThemeByKey
+					: null;
 		const area = older?.get(current.key) ?? current;
 		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
@@ -1935,9 +1955,11 @@ export class AdventureManager {
 	/** What the run's first `fights` fights dropped, with the chest if `chest`. */
 	private lootOf(run: ActiveRun, fights: number, chest: boolean): (GearItem | JewelryItem)[] {
 		const { zoneId } = run.area;
+		const pools =
+			(run.saved.rules ?? 0) < ITEM_THEME_RULES ? this.preThemeGearByEnemy : this.gearByEnemy;
 		const kills = run.enemies
 			.slice(0, fights)
-			.map(({ id }) => ({ id, gear: this.gearByEnemy.get(enemyKey(zoneId, id)) ?? [] }));
+			.map(({ id }) => ({ id, gear: pools.get(enemyKey(zoneId, id)) ?? [] }));
 		return rollRunLoot(
 			run.saved.seed,
 			kills,

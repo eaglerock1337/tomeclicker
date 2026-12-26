@@ -5,9 +5,8 @@ import { gearSizing } from '#lib/sim/adventure/gear.ts';
 import { loadScenario } from '#lib/sim/adventure/scenario.ts';
 import rawScenario from '../sim/adventure-scenarios.yaml';
 
-// Under the 0023 rules the Influencer's shield makes the gearless L5 opening fight a
-// near-certain loss (design/drafts/0023-numbers.md §3.1, accepted as a known cost), so
-// only the Sewer Rat gives a first kill at full strength. The pickup logic is still
+// The Influencer is a gear check: the gearless L5 opening fight is a near-certain loss
+// (design/drafts/0023-numbers.md §3.1, accepted as a known cost), so only the sewer rat gives a first kill at full strength. The pickup logic is still
 // exercised at half-strength enemies, where both enemies give one.
 const FIRST_KILL_SCALE = 0.5;
 
@@ -48,8 +47,8 @@ it('replays all singles and compatible pairs deterministically, with the cap in 
 	expect(opening.builds[0].firstKillsByEnemy).toHaveProperty('enemy-1');
 	expect(opening.builds[0].firstKillsByEnemy).toHaveProperty('enemy-2');
 	expect(rewardCase('enemy-1/hand')).toBe('pickup candidate');
-	expect(rewardCase('enemy-1/hand + enemy-2/hand')).toBe('pickup candidate');
-	expect(rewardCase('enemy-1/hand + enemy-1/armor')).toBe('hypothetical');
+	expect(rewardCase('enemy-1/hand + enemy-1/armor')).toBe('pickup candidate');
+	expect(rewardCase('enemy-1/hand + enemy-2/armor')).toBe('hypothetical');
 	expect(rewardCase('enemy-5/armor')).toBe('hypothetical');
 	expect(zone2.area).toBe('zone-2/area-1');
 	expect(Object.values(zone2.stats)).toEqual([25, 25, 25, 25]);

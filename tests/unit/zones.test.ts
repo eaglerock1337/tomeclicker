@@ -40,8 +40,17 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 			const armor = Object.values(zone.enemies).map((e) => e.items.armor.slot);
 			expect([...armor].sort()).toEqual([...ARMOR_SLOTS].sort());
 		}
-		expect(world.zones[0].name).toBe('New York');
-		expect(world.zones[0].boss.name).toBe('Giant Penn Station Sewer Rat');
+		// Names on their own are lowercase, abbreviations aside (0016 rule 5)
+		const names = world.zones.flatMap((zone) => [
+			zone.name,
+			...[...Object.values(zone.enemies), zone.boss, zone.roamingBoss, ...zone.areas].map(
+				({ name }) => name
+			),
+			...Object.values(zone.enemies).flatMap(({ items }) => [items.hand.name, items.armor.name]),
+			...[zone.boss.jewelry, zone.roamingBoss.jewelry, zone.rareJewelry].map(({ name }) => name)
+		]);
+		for (const name of names)
+			expect(name.replace(/\bNJ\b/, 'nj')).toBe(name.replace(/\bNJ\b/, 'nj').toLowerCase());
 	});
 
 	it('resolves λ blocks against the templates (draft §3)', () => {
@@ -74,7 +83,7 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 		expect(loadZonesFromData(data).zones[0].enemies['enemy-1']).toMatchObject({
 			maxHp: 8,
 			speed: 2,
-			name: 'Sewer Rat'
+			name: world.zones[0].enemies['enemy-1'].name
 		});
 	});
 
@@ -135,7 +144,7 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 		expect(() => loadZonesFromData(sixth)).toThrow(/5 regular enemies, got 6/);
 
 		const weapons = raw();
-		weapons.zones[0].enemies['enemy-2'].items.hand.kind = 'weapon';
+		weapons.zones[0].enemies['enemy-4'].items.hand.kind = 'weapon';
 		expect(() => loadZonesFromData(weapons)).toThrow(/3 weapons, got 4/);
 
 		const helms = raw();
@@ -171,7 +180,11 @@ describe('worldAreas (design 0006 §8a, §10)', () => {
 			...[1, 2, 3, 4, 5].map((i) => `zone-1/area-${i}`),
 			...[1, 2, 3, 4, 5].map((i) => `zone-2/area-${i}`)
 		]);
-		expect(areas[0]).toMatchObject({ zoneId: 'zone-1', areaId: 'area-1', name: 'Flatbush Avenue' });
+		expect(areas[0]).toMatchObject({
+			zoneId: 'zone-1',
+			areaId: 'area-1',
+			name: loadZones().zones[0].areas[0].name
+		});
 	});
 
 	it('carries each area’s description for the picker', () => {
@@ -181,9 +194,12 @@ describe('worldAreas (design 0006 §8a, §10)', () => {
 
 	it('carries each enemy’s id and name into its runs', () => {
 		const first = areas[0].spawns[0].value;
-		expect(first).toMatchObject({ id: 'enemy-1', name: 'Sewer Rat' });
+		expect(first).toMatchObject({
+			id: 'enemy-1',
+			name: loadZones().zones[0].enemies['enemy-1'].name
+		});
 		expect(first).not.toHaveProperty('items');
-		expect(areas[4].boss).toMatchObject({ id: 'boss', name: 'Giant Penn Station Sewer Rat' });
+		expect(areas[4].boss).toMatchObject({ id: 'boss', name: loadZones().zones[0].boss.name });
 	});
 });
 

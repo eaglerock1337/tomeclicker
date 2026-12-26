@@ -237,9 +237,10 @@ describe('refining', () => {
 	it('stops at the maximum, and a copy past it pays mastery EXP', () => {
 		const enemy = 'zone-1/enemy-1';
 		const full = { drops: 100, level: 98, itemExp: 0 };
+		const pool = gear.items.filter((item) => item.enemyId === 'enemy-1');
 		const { manager } = harness(5, {
 			defeats: { [enemy]: 1 },
-			items: { [HAND]: { ...full }, [ARMOR]: { ...full } }
+			items: Object.fromEntries(pool.map((item) => [`zone-1/${item.id}`, { ...full }]))
 		});
 		const { key } = manager.claimBestiaryGear(enemy)!;
 		const { surplusCopyShare, tierExp } = gear.mastery;

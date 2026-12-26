@@ -163,7 +163,7 @@ describe('the player under the 0023 rules', () => {
 });
 
 describe('enemies from their drops', () => {
-	const rat = world.zones[0].enemies['enemy-1'];
+	const enemies = world.zones[0].enemies;
 	const traits = (id: string) => {
 		const enemy = world.zones[0].enemies[id];
 		return enemyCombatTraits(enemy, handDrop(gear, 'zone-1', id), enemy.traits, adventure);
@@ -171,26 +171,29 @@ describe('enemies from their drops', () => {
 
 	it('gives a main-hand weapon its kind range and damage, not its speed', () => {
 		expect(traits('enemy-1')).toEqual({
-			attack: rat.attack * kinds.heavy.damage,
+			attack: enemies['enemy-1'].attack * kinds.light.damage,
+			damageRange: kinds.light.range
+		});
+		expect(traits('enemy-2')).toEqual({
+			attack: enemies['enemy-2'].attack * kinds.heavy.damage,
 			damageRange: kinds.heavy.range
 		});
-		expect(traits('enemy-5').damageRange).toBe(kinds.light.range);
 	});
 
 	it('gives a shield drop the shield bands and the default range', () => {
-		expect(traits('enemy-2')).toEqual({
-			attack: world.zones[0].enemies['enemy-2'].attack,
+		expect(traits('enemy-4')).toEqual({
+			attack: enemies['enemy-4'].attack,
 			damageRange: kinds[adventure.combat.defaultKind].range,
 			offhand: { type: 'shield', ...bands.shield }
 		});
 	});
 
 	it('gives an offhand weapon parry and follow-ups at half the enemy attack', () => {
-		const jogger = world.zones[0].enemies['enemy-4'];
-		expect(traits('enemy-4').offhand).toEqual({
+		// enemy-4/hand is the umbrella's save id; the commuter, enemy 5, drops it (0024 §6)
+		expect(traits('enemy-5').offhand).toEqual({
 			type: 'weapon',
 			followUpBase: item('enemy-4/hand').followUpBase,
-			followUpAttack: bands.weapon.followUpStrengthShare * jogger.attack,
+			followUpAttack: bands.weapon.followUpStrengthShare * enemies['enemy-5'].attack,
 			parryChance: bands.weapon.parryChance,
 			parryShare: bands.weapon.parryShare
 		});
@@ -213,7 +216,7 @@ describe('enemies from their drops', () => {
 
 	it('lets a zones.yaml override win', () => {
 		const stat = { maxHp: 10, attack: 4, defense: 1, speed: 2 };
-		const drop = handDrop(gear, 'zone-1', 'enemy-2');
+		const drop = handDrop(gear, 'zone-1', 'enemy-4');
 		const shield = enemyCombatTraits(
 			stat,
 			drop,
@@ -257,19 +260,19 @@ describe('enemies from their drops', () => {
 		for (const id of zone2.map((e) => e.id)) {
 			expect(shields.has(id)).toBe(labelled.includes(id));
 		}
-		// Zone 1's enemy 4 is labelled a shield too, but its gear.yaml item is an offhand weapon
-		const jogger = worldAreas(world, { gear, adventure })
+		// Zone 1's enemy 5 is labelled a shield too, but its gear.yaml item is an offhand weapon
+		const commuter = worldAreas(world, { gear, adventure })
 			.flatMap((area) => area.spawns.map(({ value }) => value))
-			.find((e) => e.id === 'enemy-4');
-		expect(world.zones[0].enemies['enemy-4'].items.hand.kind).toBe('shield');
-		expect(jogger?.offhand?.type).toBe('weapon');
+			.find((e) => e.id === 'enemy-5');
+		expect(world.zones[0].enemies['enemy-5'].items.hand.kind).toBe('shield');
+		expect(commuter?.offhand?.type).toBe('weapon');
 	});
 
 	it('builds area enemies with traits only when given the rules', () => {
 		const withRules = worldAreas(world, { gear, adventure })[0].spawns.map((s) => s.value);
 		const plain = worldAreas(world)[0].spawns.map((s) => s.value);
 		expect(plain.every((e) => e.damageRange === undefined && e.offhand === undefined)).toBe(true);
-		expect(withRules.find((e) => e.id === 'enemy-2')?.offhand?.type).toBe('shield');
+		expect(withRules.find((e) => e.id === 'enemy-3')?.offhand?.type).toBe('weapon');
 		expect(withRules.every((e) => e.damageRange !== undefined)).toBe(true);
 	});
 });

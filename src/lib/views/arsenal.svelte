@@ -506,7 +506,7 @@
 	@media (max-width: 1023px) {
 		/* Room to scroll the last rows clear of the open sheet (its height: ItemDetails) */
 		.sheet-open {
-			padding-bottom: min(60dvh, 31rem);
+			padding-bottom: min(70dvh, 31rem);
 		}
 		.top {
 			display: flex;

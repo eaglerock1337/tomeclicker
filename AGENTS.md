@@ -105,7 +105,7 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
   word lowercase.
 - One concern per manager; views stay thin and call into `Game`/managers.
 - Player-facing text is lowercase, including zone, enemy and item names used as
-  labels (`penn station`; decided 2026-12-26, game data not yet changed). Story,
+  labels (`penn station`). Story,
   Notes, item descriptions and character-voice lines are normal sentences, and
   GitHub, theme names, Tomes, the About credits and abbreviations keep their
   capitals:
