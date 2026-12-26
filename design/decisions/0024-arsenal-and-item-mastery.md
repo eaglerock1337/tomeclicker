@@ -275,7 +275,7 @@ the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 | 1    | Angry Commuter      | commuter's umbrella (off-hand) | tactical jacket (breastplate)  |
 | 1    | Megarat             |                                | MetroCard pendant (amulet)     |
 | 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
-| 2    | Impatient Conductor |                                | conductor hat (helm)           |
+| 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | any enemy           |                                | NJT ticket stub (second charm) |
 
 - **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
