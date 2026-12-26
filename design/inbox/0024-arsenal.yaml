@@ -41,7 +41,7 @@ zone_1: # New York
     - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special: }
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
-    amulet: { name: , pencil: [token on a shoelace, expired MetroCard on a lanyard], drops_from: Megarat, special: }
+    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special: }
     ring_1: { name: , pencil: [pigeon leg band, soda tab], drops_from: The Pigeon King, special: }
     ring_2: { name: , pencil: [onion ring, gumball prize ring], drops_from: , special: } # ordinary slot; may drop less often
     # charms are always active, with no slots (0024 §6)
@@ -59,11 +59,12 @@ zone_1: # New York
 
 zone_2: # NJ Transit
   # The operator wants a new name for Aggressive Pigeon (too close to The Pigeon King).
+  # Leaning: a Hudson River seagull, with a shorter name.
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
-    gauntlets: { name: transit gauntlets, drops_from: Fintech Dudebro, special: }
-    # needs a dropper: the Conductor now has the helm, so by default this is enemy 1's
-    breastplate: { name: , drops_from: , special: }
+    # moved to enemy 1, because the Dudebro now has the breastplate (lead's reading)
+    gauntlets: { name: , pencil: [one lost mitten], drops_from: Aggressive Pigeon, special: }
+    breastplate: { name: North Face vest, drops_from: Fintech Dudebro, special: }
     legs: { name: transit legs, drops_from: Drunken Passenger, special: }
     boots: { name: transit boots, drops_from: DoorDash Cyclist, special: }
   hands:
