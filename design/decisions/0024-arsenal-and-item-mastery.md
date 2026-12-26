@@ -327,28 +327,29 @@ one at a time.
 own things and animals drop what they took. Hudson Seagull is
 "for now". The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 
-| Zone | Enemy               | Hand item                      | Armor or jewelry               |
-| ---- | ------------------- | ------------------------------ | ------------------------------ |
-| 1    | Sewer Rat           | plumber's wrench (fast)        | Yankees cap (helm)             |
-| 1    | TikTok Influencer   | selfie stick (slow)            | touchscreen gloves (gauntlets) |
-| 1    | Bodega Cat          | deli salami (either hand)      | comfy sweatpants (legs)        |
-| 1    | Overzealous Jogger  | CamelBak backpack (shield)     | super shoes (boots)            |
-| 1    | Angry Commuter      | commuter's umbrella (off-hand) | tactical jacket (breastplate)  |
-| 1    | Megarat             |                                | MetroCard pendant (amulet)     |
-| 1    | The Pigeon King     |                                | avian signet ring (ring)       |
-| 1    | either boss         |                                | token ring (rare ring)         |
-| 2    | Hudson Seagull      | piece of driftwood (fast)      | lost mittens (gauntlets)       |
-| 2    | Fintech Dudebro     | fancy attaché (shield)         | slim-fit chinos (legs)         |
-| 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
-| 2    | Drunken Hockey Fan  | foam finger (off-hand)         | hockey jersey (breastplate)    |
-| 2    | DoorDash Cyclist    | e-bike battery (slow)          | clip-in cycling shoes (boots)  |
-| 2    | The Transit Cop     |                                | switched-off body cam (amulet) |
-| 2    | Crossfit Power Mom  |                                | fitness tracker ring (ring)    |
-| 2    | either boss         |                                | championship ring (rare ring)  |
-| 2    | any enemy           |                                | NJT ticket stub (second charm) |
+| Zone | Enemy                | Hand item                      | Armor or jewelry               |
+| ---- | -------------------- | ------------------------------ | ------------------------------ |
+| 1    | Sewer Rat            | plumber's wrench (fast)        | Yankees cap (helm)             |
+| 1    | TikTok Influencer    | selfie stick (slow)            | touchscreen gloves (gauntlets) |
+| 1    | Bodega Cat           | deli salami (either hand)      | comfy sweatpants (legs)        |
+| 1    | Overzealous Jogger   | CamelBak backpack (shield)     | super shoes (boots)            |
+| 1    | Angry Commuter       | commuter's umbrella (off-hand) | tactical jacket (breastplate)  |
+| 1    | Penn Station Megarat |                                | MetroCard pendant (amulet)     |
+| 1    | The Pigeon King      |                                | avian signet ring (ring)       |
+| 1    | either boss          |                                | token ring (rare ring)         |
+| 2    | Hudson Seagull       | piece of driftwood (fast)      | lost mittens (gauntlets)       |
+| 2    | Fintech Dudebro      | fancy attaché (shield)         | slim-fit chinos (legs)         |
+| 2    | Impatient Conductor  | ticket scanner (either hand)   | conductor hat (helm)           |
+| 2    | Drunken Hockey Fan   | foam finger (off-hand)         | hockey jersey (breastplate)    |
+| 2    | DoorDash Cyclist     | e-bike battery (slow)          | clip-in cycling shoes (boots)  |
+| 2    | The Transit Cop      |                                | switched-off body cam (amulet) |
+| 2    | Crossfit Power Mom   |                                | fitness tracker ring (ring)    |
+| 2    | either boss          |                                | championship ring (rare ring)  |
+| 2    | any enemy            |                                | NJT ticket stub (second charm) |
 
-- **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
-  to scroll. Zone 2's Aggressive Pigeon becomes Hudson Seagull (for now), because it
+- **Giant Penn Station Sewer Rat is renamed Penn Station Megarat** (operator,
+  2026-12-26; "Megarat" at first): the old name wraps in the fight view on a phone,
+  and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull (for now), because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
   breastplate.

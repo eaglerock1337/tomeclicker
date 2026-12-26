@@ -35,8 +35,8 @@ zone_1: # New York
     # moved from the Influencer, who now carries the selfie stick
     - { name: camelbak backpack, short: camelbak, kind: shield, drops_from: Overzealous Jogger, special:, flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks." }
   jewelry:
-    # Megarat: the operator's new name for Giant Penn Station Sewer Rat
-    amulet: { name: metrocard pendant, short: metrocard, drops_from: Megarat, special:, flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
+    # Penn Station Megarat: the operator's new name for Giant Penn Station Sewer Rat
+    amulet: { name: metrocard pendant, short: metrocard, drops_from: Penn Station Megarat, special:, flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
     ring_1:
       name: avian signet ring
       short: signet ring

@@ -245,7 +245,7 @@ block nothing.
 
 - Built on branch `claude/zone-1-items`, waiting on the operator's playtest
   (2026-12-26): zone 1's themed items ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)).
-  Names, descriptions in the item details, new droppers, Megarat, lowercase names
+  Names, descriptions in the item details, new droppers, Penn Station Megarat, lowercase names
   ([0016](decisions/0016-capitalization.md) rule 5), and the coffee and New York
   slice's abilities. Items keep their save ids and gear numbers (`from` in
   `gear.yaml`). **The later areas got harder** (0024 §6 has the sim numbers); retune
