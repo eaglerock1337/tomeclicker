@@ -262,6 +262,31 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 Not built. Zone 1's live charms keep their placeholder names and abilities, and
 are still equipped.
 
+**Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
+own things and animals drop what they took. Anything missing here is still open, and
+the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
+
+| Zone | Enemy               | Hand item                      | Armor or jewelry               |
+| ---- | ------------------- | ------------------------------ | ------------------------------ |
+| 1    | Sewer Rat           | plumber's wrench (fast)        | Yankees cap (helm)             |
+| 1    | TikTok Influencer   | selfie stick (slow)            | touchscreen gloves (gauntlets) |
+| 1    | Bodega Cat          | deli salami (either hand)      | comfy sweatpants (legs)        |
+| 1    | Overzealous Jogger  | CamelBak backpack (shield)     | super shoes (boots)            |
+| 1    | Angry Commuter      | commuter's umbrella (off-hand) | tactical jacket (breastplate)  |
+| 1    | Megarat             |                                | MetroCard pendant (amulet)     |
+| 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
+| 2    | Impatient Conductor |                                | conductor hat (helm)           |
+| 2    | any enemy           |                                | NJT ticket stub (second charm) |
+
+- **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
+  to scroll. Zone 2's Aggressive Pigeon also gets a new name, still open, because it
+  is too close to The Pigeon King.
+- Not built. Several items change droppers, and the Sewer Rat's weapon goes from
+  slow to fast, so gamey-boi re-checks the early fights first and the build needs a
+  save plan.
+- The umbrella's off-hand slot and the either-hand slot for the salami are
+  staffy-boi's reading: they keep the zone's five hand kinds.
+
 **Jewelry's growth is called "affinity"** (operator, 2026-12-25). "Item mastery"
 suits gear, because you get better at using it. Jewelry grows with each drop, as
 if the piece favors you more. The level itself doesn't change (§5).
@@ -369,7 +394,8 @@ draft's §4 are still derived, not simulated (slice 4).
   per refine level (draft §9).
 - The 15-item list per zone, including 2 charms each (operator).
 - Charm names: "subway charm 2" becomes the New York slice (§6). "Subway charm 1"
-  is regular coffee. The other charm in zones 2 to 4 needs a name (operator).
+  is regular coffee. Zone 2's is the NJT ticket stub. The other charm in zones 3 and 4
+  needs a name (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
 - Which abilities the other charm carries in zones 2 to 4, now that zone 1's has

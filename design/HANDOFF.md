@@ -251,7 +251,8 @@ block nothing.
   re-checks the early fights, the Influencer gear check included, and the build
   needs a save plan. Giant Penn Station Sewer Rat becomes Megarat; `zones.yaml`
   and `zones.test.ts` still have the old name.
-  Open: zone 1's amulet and rings, most of zone 2, a new name for Aggressive Pigeon.
+  Settled names are in 0024 §6. Open: zone 1's two rings, most of zone 2, and a new
+  name for Aggressive Pigeon (leaning toward a Hudson River seagull).
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
