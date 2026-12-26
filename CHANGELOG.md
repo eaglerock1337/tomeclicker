@@ -1,3 +1,10 @@
+# [0.53.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.52.0...v0.53.0) (2026-12-26)
+
+### Features
+
+- **adventure:** name New York's boss penn station megarat ([2f1b8e1](https://github.com/eaglerock1337/tomeclicker/commit/2f1b8e1219dc4dc12e31f40ef1b19151b8a58182))
+- **gear:** give New York's items their names, descriptions and new droppers ([7c00893](https://github.com/eaglerock1337/tomeclicker/commit/7c00893d2291522b4e15ead40867ae0231f7724e))
+
 # [0.52.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.51.0...v0.52.0) (2026-12-26)
 
 ### Features
