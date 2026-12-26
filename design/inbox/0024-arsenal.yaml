@@ -34,10 +34,18 @@ zone_1: # New York
     - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special:, flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks." }
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
-    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special:, flavor: "The turnstiles don't accept these anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
-    # both ring names are reopened: the operator isn't feeling them yet
-    ring_1: { name: royal signet ring, short: signet ring, drops_from: The Pigeon King, special: }
-    ring_2: { name: lost diamond ring, short: diamond, drops_from: either boss, special: } # ordinary slot; may drop less often
+    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special:, flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
+    ring_1:
+      name: avian signet ring
+      short: signet ring
+      drops_from: The Pigeon King
+      special:
+      flavor: "A beautiful ring with the Pigeon King's signet: planet Earth held inside a pigeon beak. It's pretty on the nose if you ask me."
+    ring_2: # ordinary slot; may drop less often
+      name: token ring
+      drops_from: either boss
+      special:
+      flavor: 'A ring made from an old subway token with "New York City Transit Authority" along the outside. A nice old-school touch.'
     # charms are always active, with no slots (0024 §6)
     charm_1:
       name: regular coffee

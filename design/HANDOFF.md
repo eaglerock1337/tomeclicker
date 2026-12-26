@@ -259,9 +259,11 @@ block nothing.
   re-checks the early fights, the Influencer gear check included, and the build
   needs a save plan. Giant Penn Station Sewer Rat becomes Megarat; `zones.yaml`
   and `zones.test.ts` still have the old name.
-  Settled names are in 0024 §6: zones 1 and 2 are fully named. Aggressive Pigeon
+  Settled names are in 0024 §6: zones 1 and 2 are fully named,
+  and zone 1 has all its descriptions (inbox). Aggressive Pigeon
   becomes Hudson Seagull and Drunken Passenger becomes Drunken Hockey Fan, also not
-  in `zones.yaml` yet. Next: zone 3's enemies and items.
+  in `zones.yaml` yet. Next: zone 2's descriptions, then zone 3's enemies
+  and items.
 
 Proposed, not built: per-tier kind split (1.0 in zone 1 to 2.0 in zone 10)
 and follow-up soft cap (0.60 to 0.80), with a code spec in the numbers draft
