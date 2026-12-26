@@ -323,8 +323,8 @@ Not built. Zone 1's live charms keep their placeholder names and abilities, and
 are still equipped.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
-own things and animals drop what they took. Zone 1's diamond ring and
-Hudson Seagull are "for now". The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
+own things and animals drop what they took. Zone 1's two rings are
+reopened, and Hudson Seagull is "for now". The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 
 | Zone | Enemy               | Hand item                      | Armor or jewelry               |
 | ---- | ------------------- | ------------------------------ | ------------------------------ |

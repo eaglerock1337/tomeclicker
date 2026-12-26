@@ -19,22 +19,23 @@
 zone_1: # New York
   armor:
     helm: { name: Yankees cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
-    gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special: }
-    breastplate: { name: tactical jacket, drops_from: Angry Commuter, special: }
+    gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special:, flavor: "The fingertips are capacitive cloth so you can use your phone even when it's cold. They also absorb all the grime from the subway railings." }
+    breastplate: { name: tactical jacket, drops_from: Angry Commuter, special:, flavor: "Waterproof, windproof, and with no fewer than 17 pockets so your 10,000 mAh power bank and your tactical bacon are never too far away." }
     # the cat gets the legs because the jacket and shoes moved (lead's reading)
-    legs: { name: comfy sweatpants, short: sweatpants, drops_from: Bodega Cat, special: }
-    boots: { name: super shoes, drops_from: Overzealous Jogger, special:, flavor: "Did you know they make the soles out of the same foam used in car bumpers and it has a carbon fiber plate in the midsole?" }
+    legs: { name: comfy sweatpants, short: sweatpants, drops_from: Bodega Cat, special:, flavor: "The cat was sleeping on these when I came in. They are warm and very comfortable, but all the cat fur is making me itch." }
+    boots: { name: super shoes, drops_from: Overzealous Jogger, special:, flavor: "Did you know they make the soles out of pellet foam like a car bumper and it has a carbon fiber plate in the midsole?" }
   hands:
     - { name: plumber's wrench, short: wrench, kind: fast, drops_from: Sewer Rat, special:, flavor: "The rat obviously stole it. Some guy from the UA Plumbers Local 1 was probably looking all over the sewers for this." }
-    - { name: selfie stick, kind: slow, drops_from: TikTok Influencer, special: speed }
-    - { name: deli salami, kind: switch, drops_from: Bodega Cat, special: }
+    - { name: selfie stick, kind: slow, drops_from: TikTok Influencer, special: speed, flavor: "Perfect for getting just the right angle to your shot, or for giving a fellow subway passenger a shot once they've had enough of your crap." }
+    - { name: deli salami, kind: switch, drops_from: Bodega Cat, special:, flavor: "You know you got the good salami when it's as hard as a rock and heavy enough to bludgeon someone invading your personal space." }
     # offhand is the lead's reading: the rat now has the fast weapon.
     - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special:, flavor: "A staple of NYC commuting. Comes out of a backpack like it was in a holster. Also doubles as a great sidearm for when the going gets rough." }
     # moved from the Influencer, who now carries the selfie stick
-    - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special: }
+    - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special:, flavor: "A backpack that holds two liters of water and literally nothing else. At least it's wear-resistant and can shield me from commuter body-checks." }
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
-    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special: }
+    amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special:, flavor: "The turnstiles don't accept these anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card." }
+    # both ring names are reopened: the operator isn't feeling them yet
     ring_1: { name: royal signet ring, short: signet ring, drops_from: The Pigeon King, special: }
     ring_2: { name: lost diamond ring, short: diamond, drops_from: either boss, special: } # ordinary slot; may drop less often
     # charms are always active, with no slots (0024 §6)
