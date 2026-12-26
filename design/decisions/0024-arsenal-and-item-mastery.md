@@ -278,11 +278,14 @@ the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 | 1    | either boss         |                                | lost diamond ring (rare ring)  |
 | 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
 | 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
+| 2    | Drunken Passenger   | foam finger (off-hand)         |                                |
 | 2    | any enemy           |                                | NJT ticket stub (second charm) |
 
 - **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
   to scroll. Zone 2's Aggressive Pigeon also gets a new name, still open, because it
   is too close to The Pigeon King.
+- **Zone 2's breastplate has two picks**: the North Face vest and a hockey jersey from
+  the Drunken Passenger. A zone has one breastplate, so the operator chooses.
 - Not built. Several items change droppers, and the Sewer Rat's weapon goes from
   slow to fast, so gamey-boi re-checks the early fights first and the build needs a
   save plan.
