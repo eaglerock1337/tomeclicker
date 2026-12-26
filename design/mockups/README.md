@@ -11,3 +11,6 @@ build may differ. Open the HTML file in a browser; it is self-contained.
 - [arsenal/item-details-mockup.html](arsenal/item-details-mockup.html): simpler
   item details for 0024 §3. The operator approved the direction on 2026-12-24.
   Its buttons work.
+- [capitalization/capitalization-mockup.html](capitalization/capitalization-mockup.html):
+  three capitalization styles for names and item descriptions, for
+  [0016](../decisions/0016-capitalization.md). Not decided.
