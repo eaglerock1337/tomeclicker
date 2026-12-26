@@ -58,10 +58,12 @@ zone_1: # New York
       flavor: "arguably the best pizza there is. fight me."
 
 zone_2: # NJ Transit
+  # The operator wants a new name for Aggressive Pigeon (too close to The Pigeon King).
   armor:
-    helm: { name: transit helm, drops_from: Aggressive Pigeon, special: }
+    helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
     gauntlets: { name: transit gauntlets, drops_from: Fintech Dudebro, special: }
-    breastplate: { name: transit breastplate, drops_from: Impatient Conductor, special: }
+    # needs a dropper: the Conductor now has the helm, so by default this is enemy 1's
+    breastplate: { name: , drops_from: , special: }
     legs: { name: transit legs, drops_from: Drunken Passenger, special: }
     boots: { name: transit boots, drops_from: DoorDash Cyclist, special: }
   hands:
@@ -69,12 +71,12 @@ zone_2: # NJ Transit
     - { name: transit weapon 2, kind: , drops_from: Impatient Conductor, special: }
     - { name: transit weapon 3, kind: , drops_from: DoorDash Cyclist, special: }
     - { name: transit shield 2, kind: , drops_from: Drunken Passenger, special: }
-    - { name: transit shield 1, kind: shield, drops_from: Fintech Dudebro, special: }
+    - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
     amulet: { name: transit amulet, drops_from: The Transit Cop, special: }
     ring_1: { name: transit ring, drops_from: Crossfit Power Mom, special: }
     ring_2: { name: transit rare ring, drops_from: , special: }
-    charm_1: { name: , drops_from: , special: }
+    charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:
       name: New Jersey slice
       drops_from: any enemy
