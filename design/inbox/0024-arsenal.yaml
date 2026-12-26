@@ -18,12 +18,12 @@
 
 zone_1: # New York
   armor:
-    # operator idea, not final: a Yankees hat, worn ironically by the rat
-    helm: { name: , pencil: [fitted cap, bootleg Yankees cap], drops_from: Sewer Rat, special: }
-    gauntlets: { name: , pencil: [touchscreen gloves, sponsored oven mitts], drops_from: TikTok Influencer, special: }
+    # flavor to write later. Operator's idea: the rat wears it ironically.
+    helm: { name: Yankees cap, drops_from: Sewer Rat, special: }
+    gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special: }
     breastplate: { name: tactical jacket, drops_from: Angry Commuter, special: }
     # the cat gets the legs because the jacket and shoes moved (lead's reading)
-    legs: { name: , pencil: [cat hair sweatpants, shredded jeans], drops_from: Bodega Cat, special: }
+    legs: { name: comfy sweatpants, short: sweatpants, drops_from: Bodega Cat, special: }
     # flavor to write later. Operator's idea: makes fun of running shoes with
     # car bumper foam and carbon fiber.
     boots: { name: super shoes, drops_from: Overzealous Jogger, special: }
@@ -32,13 +32,13 @@ zone_1: # New York
     # someone who was working down there.
     - { name: plumber's wrench, short: wrench, kind: fast, drops_from: Sewer Rat, special: }
     - { name: selfie stick, kind: slow, drops_from: TikTok Influencer, special: speed }
-    - { name: , pencil: [deli salami, rolled-up newspaper], kind: switch, drops_from: Bodega Cat, special: }
+    - { name: deli salami, kind: switch, drops_from: Bodega Cat, special: }
     # flavor to write later. Operator's idea: surprisingly effective as a weapon;
     # no wonder he was carrying it when it wasn't raining.
     # offhand is the lead's reading: the rat now has the fast weapon.
     - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special: }
     # moved from the Influencer, who now carries the selfie stick
-    - { name: , pencil: [jogging stroller, hydration pack], kind: shield, drops_from: Overzealous Jogger, special: }
+    - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special: }
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
     amulet: { name: , pencil: [token on a shoelace, expired MetroCard on a lanyard], drops_from: Megarat, special: }
