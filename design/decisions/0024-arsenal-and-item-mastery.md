@@ -276,9 +276,11 @@ the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 | 1    | Megarat             |                                | MetroCard pendant (amulet)     |
 | 1    | The Pigeon King     |                                | royal signet ring (ring)       |
 | 1    | either boss         |                                | lost diamond ring (rare ring)  |
+| 2    | Aggressive Pigeon   | piece of driftwood (fast)      | lost mittens (gauntlets)       |
 | 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
 | 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | Drunken Passenger   | foam finger (off-hand)         |                                |
+| 2    | DoorDash Cyclist    |                                | clip-in cycling shoes (boots)  |
 | 2    | any enemy           |                                | NJT ticket stub (second charm) |
 
 - **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
