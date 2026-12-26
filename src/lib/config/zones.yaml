@@ -124,7 +124,7 @@ zones:
           hand: { name: commuter's umbrella, kind: shield }
           armor: { name: tactical jacket, slot: breastplate }
     boss: # 5 × rho(e5)
-      name: megarat # (doc) 0005 §3
+      name: penn station megarat # (doc) 0005 §3
       story: "Finding a train that will take me out of New York, I head down to platform 13 West and wait for my train to arrive. Since the platform is completely empty, I can't help but feel uneasy as I feel a rumbling of the trains beneath my feet. After a moment, the rumbling gets worse and I start to hear a loud squeaking noise. I turn around and am greeted by a giant sewer rat. The rat towers over me and takes up the width of the platform, staring me down with its red, beety eyes. Now I know why the platform was empty. Trying to gain some courage, I slowly step away hoping to avoid a fight. The rat has other ideas, though, as it eventually bounds forward at me. Well, if I wanted adventure, I sure as hell found it."
       lambda: 14.2
       template: boss
