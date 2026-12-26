@@ -42,6 +42,7 @@ zone_1: # New York
   jewelry:
     # Megarat: the operator's new name for Giant Penn Station Sewer Rat
     amulet: { name: MetroCard pendant, short: MetroCard, drops_from: Megarat, special: }
+    # the operator wants both rings to be something cool that these bosses would want
     ring_1: { name: , pencil: [pigeon leg band, soda tab], drops_from: The Pigeon King, special: }
     ring_2: { name: , pencil: [onion ring, gumball prize ring], drops_from: , special: } # ordinary slot; may drop less often
     # charms are always active, with no slots (0024 §6)
@@ -69,7 +70,9 @@ zone_2: # NJ Transit
     boots: { name: transit boots, drops_from: DoorDash Cyclist, special: }
   hands:
     - { name: transit weapon 1, kind: , drops_from: Aggressive Pigeon, special: }
-    - { name: transit weapon 2, kind: , drops_from: Impatient Conductor, special: }
+    # flavor to write later. Operator's idea: a bulky, phone-like device for
+    # scanning tickets that also works well as a bludgeon.
+    - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special: }
     - { name: transit weapon 3, kind: , drops_from: DoorDash Cyclist, special: }
     - { name: transit shield 2, kind: , drops_from: Drunken Passenger, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
