@@ -64,6 +64,7 @@ zone_2: # NJ Transit
     helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
     # moved to enemy 1, because the Dudebro now has the breastplate (lead's reading)
     gauntlets: { name: , pencil: [one lost mitten], drops_from: Aggressive Pigeon, special: }
+    # CLASH, operator to pick: he also wants a hockey jersey here, from the Drunken Passenger
     breastplate: { name: North Face vest, drops_from: Fintech Dudebro, special: }
     legs: { name: , pencil: [somebody else's pants, pajama bottoms], drops_from: Drunken Passenger, special: }
     boots: { name: , pencil: [clip-in cycling shoes, soggy foam clogs], drops_from: DoorDash Cyclist, special: }
@@ -73,7 +74,7 @@ zone_2: # NJ Transit
     # scanning tickets that also works well as a bludgeon.
     - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special: }
     - { name: , pencil: [bike chain lock, frozen burrito], kind: slow, drops_from: DoorDash Cyclist, special: }
-    - { name: , pencil: [tall boy in a paper bag, foam finger], kind: offhand, drops_from: Drunken Passenger, special: }
+    - { name: foam finger, kind: offhand, drops_from: Drunken Passenger, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
     amulet: { name: , pencil: [whistle on a lanyard, junior officer badge], drops_from: The Transit Cop, special: }
