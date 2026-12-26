@@ -263,8 +263,8 @@ Not built. Zone 1's live charms keep their placeholder names and abilities, and
 are still equipped.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
-own things and animals drop what they took. Anything missing here is still open, and
-the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
+own things and animals drop what they took. Zone 1's diamond ring and
+Hudson Seagull are "for now". The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 
 | Zone | Enemy               | Hand item                      | Armor or jewelry               |
 | ---- | ------------------- | ------------------------------ | ------------------------------ |
@@ -276,18 +276,21 @@ the [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 | 1    | Megarat             |                                | MetroCard pendant (amulet)     |
 | 1    | The Pigeon King     |                                | royal signet ring (ring)       |
 | 1    | either boss         |                                | lost diamond ring (rare ring)  |
-| 2    | Aggressive Pigeon   | piece of driftwood (fast)      | lost mittens (gauntlets)       |
-| 2    | Fintech Dudebro     | fancy attaché (shield)         | North Face vest (breastplate)  |
+| 2    | Hudson Seagull      | piece of driftwood (fast)      | lost mittens (gauntlets)       |
+| 2    | Fintech Dudebro     | fancy attaché (shield)         | slim-fit chinos (legs)         |
 | 2    | Impatient Conductor | ticket scanner (either hand)   | conductor hat (helm)           |
-| 2    | Drunken Passenger   | foam finger (off-hand)         |                                |
-| 2    | DoorDash Cyclist    |                                | clip-in cycling shoes (boots)  |
+| 2    | Drunken Hockey Fan  | foam finger (off-hand)         | hockey jersey (breastplate)    |
+| 2    | DoorDash Cyclist    | e-bike battery (slow)          | clip-in cycling shoes (boots)  |
+| 2    | The Transit Cop     |                                | switched-off body cam (amulet) |
+| 2    | Crossfit Power Mom  |                                | fitness tracker ring (ring)    |
+| 2    | either boss         |                                | championship ring (rare ring)  |
 | 2    | any enemy           |                                | NJT ticket stub (second charm) |
 
 - **Giant Penn Station Sewer Rat is renamed Megarat**: the old name is long enough
-  to scroll. Zone 2's Aggressive Pigeon also gets a new name, still open, because it
-  is too close to The Pigeon King.
-- **Zone 2's breastplate has two picks**: the North Face vest and a hockey jersey from
-  the Drunken Passenger. A zone has one breastplate, so the operator chooses.
+  to scroll. Zone 2's Aggressive Pigeon becomes Hudson Seagull (for now), because it
+  was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
+- The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
+  breastplate.
 - Not built. Several items change droppers, and the Sewer Rat's weapon goes from
   slow to fast, so gamey-boi re-checks the early fights first and the build needs a
   save plan.
