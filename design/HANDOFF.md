@@ -245,7 +245,9 @@ block nothing.
   [item name draft](drafts/0024-item-themes.md). Charm UI is a separate thread.
   Zone 1's hand items also change hands (inbox): plumber's wrench (fast, Sewer
   Rat), selfie stick (slow, Influencer), commuter's umbrella (off-hand, Angry
-  Commuter) and the shield to the Jogger. That changes live drops, so gamey-boi
+  Commuter) and the shield to the Jogger. So does armor: tactical jacket
+  (breastplate, Angry Commuter), super shoes (boots, Jogger) and the legs to the
+  Bodega Cat. That changes live drops, so gamey-boi
   re-checks the early fights, the Influencer gear check included, and the build
   needs a save plan. Giant Penn Station Sewer Rat becomes Megarat; `zones.yaml`
   and `zones.test.ts` still have the old name.

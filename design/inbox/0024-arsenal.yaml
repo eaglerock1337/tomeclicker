@@ -21,9 +21,12 @@ zone_1: # New York
     # operator idea, not final: a Yankees hat, worn ironically by the rat
     helm: { name: , pencil: [fitted cap, bootleg Yankees cap], drops_from: Sewer Rat, special: }
     gauntlets: { name: , pencil: [touchscreen gloves, sponsored oven mitts], drops_from: TikTok Influencer, special: }
-    breastplate: { name: , pencil: [chip bag vest, flattened cardboard box], drops_from: Bodega Cat, special: }
-    legs: { name: , pencil: [tiny running shorts, compression tights], drops_from: Overzealous Jogger, special: }
-    boots: { name: , pencil: [commuter sneakers, one wet loafer], drops_from: Angry Commuter, special: }
+    breastplate: { name: tactical jacket, drops_from: Angry Commuter, special: }
+    # the cat gets the legs because the jacket and shoes moved (lead's reading)
+    legs: { name: , pencil: [cat hair sweatpants, shredded jeans], drops_from: Bodega Cat, special: }
+    # flavor to write later. Operator's idea: makes fun of running shoes with
+    # car bumper foam and carbon fiber.
+    boots: { name: super shoes, drops_from: Overzealous Jogger, special: }
   hands:
     # flavor to write later. Operator's idea: the rat managed to take it from
     # someone who was working down there.
