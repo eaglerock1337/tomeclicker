@@ -1,6 +1,8 @@
 # 0024: Arsenal, item level and item mastery
 
 - **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0; see Rollout
+- **Names on screen** (operator, 2026-12-25): what this doc, the code and saves call item
+  **mastery** is shown to players as **expertise**, and the **slot bonus** (§4) as **mastery**
 - **Date**: 2026-12-21
 - **Scope**: gear model (0006 §3, §5, §6), the gear page (renamed
   arsenal), adventure manager, save shape, zones/gear YAML
@@ -176,19 +178,20 @@ earn nothing".
   to level up". The tag, the tile's border and the boxes around them are green on
   this page, while the nav icon stays blue for level-ups
   ([0003](0003-ui-cue-vocabulary.md)).
-- **Expertise has its own section, not the paper doll** (operator, 2026-12-25):
+- **The slot bonus has its own section, not the paper doll** (operator, 2026-12-25):
   "I want [it] to show up instead in its own section that's expandable and not
   have it on the paper doll." Item stats show "either a bolded or an italicized
   power up value, or just show the base value". This replaces the line under
-  each doll tile and the expertise block in item details.
-  - The **"expertise" card** sits under combat totals, closed until opened
-    (nothing saved). Open, it says what expertise does and lists each slot with
-    something found: total levels, bonus, and the bonus at one more level. Slots
+  each doll tile and the slot bonus block in item details.
+  - The **"mastery" card** sits under combat totals, closed until opened
+    (nothing saved). Open, it says what the bonus does and lists each type (§4) with
+    something found: total levels, bonus, and the bonus at one more level. Types
     with nothing found are left out, so later ones stay a surprise, and no
     maximum is shown.
-  - **Item details** give each main stat as the item's own value, then a smaller
-    italic "power up" for expertise: "attack +1.363 _+0.525_". The two add up to
-    what combat uses. Screen readers hear "expertise" before the second. The
+  - **Item details** give each main stat as the item's own value, then the slot
+    bonus's part in smaller type: "attack +1.363 (+0.525 mastery)" (operator,
+    2026-12-25, in place of unlabelled italics). The two add up to what combat
+    uses. The panel's heading names the item's type, as the card does. The
     level up preview ("→") is the item's own value too, so it compares like with
     like.
 
@@ -215,8 +218,8 @@ gamey-boi. Settled so far:
   takes about 1 h longer. A full set at mastery 20 now needs copies of every
   piece: on the active and passive paths 1 of 12 seeds gets there, from 12 of 12.
   The sim levels up at once, so a player who leaves items full loses more.
-- **The special is called the "mastery bonus"** on the page (operator,
-  2026-12-25). Jewelry has no mastery, so its own is the "level bonus". The data
+- **The special is called the "expertise bonus"** on the page (operator,
+  2026-12-25; "mastery bonus" until the names were swapped that day). Jewelry has no mastery, so its own is the "level bonus". The data
   keeps the key `special`.
 - **An item found on a run is green, with a "new" tag, until it is tapped or
   equipped** (operator, 2026-12-25). Later copies of it show only the +n.
@@ -228,8 +231,8 @@ gamey-boi. Settled so far:
   "slot mastery" idea (2026-12-25): it grows with the total item levels of
   everything owned for that slot, and raises the worn item's main stats. The
   [draft](../drafts/auto-farm-and-slot-mastery.md) §2 has the reasoning and the first sim.
-  It is called **"expertise"** (operator, 2026-12-25): what comes from working
-  with many different items of that type. **Built** (2026-12-25). It is
+  Players see it as **"mastery"** (operator, 2026-12-25; first built as "expertise"):
+  a slow boost over time, from every item of that type. **Built** (2026-12-25). It is
   **linear**, not a curve (operator, 2026-12-25: a small start and a slow boost
   over time): +0.1% for each item level, +0.05% for each jewelry copy
   (`slotBonusPerLevel` in `gear.yaml` and `jewelry.yaml`, sized by gamey-boi).
@@ -238,7 +241,16 @@ gamey-boi. Settled so far:
   2.5% for the very first level. It is derived from the saved items, so there is
   no save change, and a run keeps the stats it started with. **Zone 2 stays as
   it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
-  its own card and the italic part of an item's main stats.
+  its own card and the part in parentheses after an item's main stats.
+- **Each hand type has its own mastery** (operator, 2026-12-26): slow main hand,
+  fast main hand, either hand, off-hand weapon and shield. Before, everything that
+  fit a hand counted for that hand, and an either-hand weapon for both. Now an
+  either-hand weapon has one mastery whichever hand holds it. Armor and jewelry
+  still count by slot. New York has one item of each hand type, so until zone 2 a
+  hand item's mastery comes from its own levels. Simulated, that hardly changes
+  zone 1: the first retreat stays at 6.1 / 7.1 h (active / passive, 8 seeds), later
+  ones move by up to 0.1 h. The "a hand reaches about +3%" figures above
+  were for the shared version.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
@@ -329,9 +341,8 @@ placeholder names, which are data only. Item ids don't depend on names.
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
 - **The slot bonus** (§4) has its own card under combat totals, laid out as in
-  §3. Every found item's details count the bonus of the slot it would go in, so
-  worn and unworn items compare. An either-hand weapon that isn't worn is read
-  as in the main hand, which the power up's accessible label and tooltip name.
+  §3. Every found item's details count the bonus of its own type, so worn and
+  unworn items compare.
 - **Combat totals keep each stat's gear share**, as the old page did, because
   the Stats page links here for it.
 - **Item details** sit beside the doll on desktop. On phones, and once that

@@ -34,7 +34,7 @@ import {
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, preLevelWorld, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
-import { loadGear, type EquipmentSlot, type GearItem } from '#lib/config/gear.ts';
+import { loadGear, type EquipmentSlot, type GearConfig, type GearItem } from '#lib/config/gear.ts';
 import {
 	JEWELRY_SLOTS,
 	isJewelry,
@@ -55,7 +55,13 @@ import {
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
 import { jewelryLevel, jewelryTotals } from '#lib/adventure/jewelry.ts';
-import { slotBonus, slotTotals, type SlotTotals } from '#lib/adventure/slot-bonus.ts';
+import {
+	bonusType,
+	slotBonus,
+	slotTotals,
+	type BonusType,
+	type SlotTotals
+} from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
 import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
@@ -627,8 +633,7 @@ export class AdventureManager {
 	private readonly legacyByKey: Map<string, Area>;
 	/** The adventure config with no damage range: the rules a legacy run replays under */
 	private readonly legacyAdventure: AdventureConfig;
-	private readonly gear = loadGear();
-	private readonly gearByKey = new Map(this.gear.items.map((item) => [gearKey(item), item]));
+	private readonly gearByKey: ReadonlyMap<string, GearItem>;
 	private readonly gearByEnemy = new Map<string, GearItem[]>();
 	private readonly jewelry: JewelryConfig;
 	private readonly jewelryByKey: Map<string, JewelryItem>;
@@ -689,8 +694,10 @@ export class AdventureManager {
 		private readonly world: ZonesConfig,
 		private readonly adventure: AdventureConfig,
 		private readonly deps: AdventureDeps,
-		private readonly apConfig: ApUpgradesConfig = loadApUpgrades()
+		private readonly apConfig: ApUpgradesConfig = loadApUpgrades(),
+		private readonly gear: GearConfig = loadGear()
 	) {
+		this.gearByKey = new Map(gear.items.map((item) => [gearKey(item), item]));
 		this.jewelry = loadJewelry(world);
 		this.jewelryByKey = new Map(this.jewelry.items.map((item) => [item.id, item]));
 		for (const item of this.jewelry.items.filter((item) => item.firstKill)) {
@@ -2061,36 +2068,34 @@ export class AdventureManager {
 				.map(({ item, level }) => ({
 					item,
 					level,
-					slotBonus: slotBonus(totals[item.slot] ?? 0, this.jewelry)
+					slotBonus: slotBonus(totals[bonusType(item)] ?? 0, this.jewelry)
 				})),
 			this.jewelry
 		);
 	}
 
-	/** The item levels found for each slot, read straight from the saved items. */
+	/** The item levels found of each type, read straight from the saved items. */
 	private slotTotals(): SlotTotals {
 		const { items } = this.state;
 		return slotTotals([
 			...this.gear.items.flatMap((item) => {
 				const saved = items[gearKey(item)];
-				return saved?.drops
-					? [{ slot: item.slot, level: itemProgress(saved, this.gear).level }]
-					: [];
+				return saved?.drops ? [{ item, level: itemProgress(saved, this.gear).level }] : [];
 			}),
-			...this.jewelry.items.flatMap(({ id, slot }) => {
-				const drops = items[id]?.drops;
-				return drops ? [{ slot, level: jewelryLevel(drops, this.jewelry) }] : [];
+			...this.jewelry.items.flatMap((item) => {
+				const drops = items[item.id]?.drops;
+				return drops ? [{ item, level: jewelryLevel(drops, this.jewelry) }] : [];
 			})
 		]);
 	}
 
 	/**
-	 * A slot's total and the bonus it gives whatever is worn there (0024 §4).
+	 * An item type's total and the bonus it gives the one worn (0024 §4).
 	 * @param added - levels not yet there, for a preview
 	 */
-	getSlotBonus(slot: LoadoutSlot, added = 0): { total: number; bonus: number } {
-		const total = (this.slotTotals()[slot] ?? 0) + added;
-		const rules = isJewelrySlot(slot) ? this.jewelry : this.gear;
+	getSlotBonus(type: BonusType, added = 0): { total: number; bonus: number } {
+		const total = (this.slotTotals()[type] ?? 0) + added;
+		const rules = (JEWELRY_SLOTS as readonly string[]).includes(type) ? this.jewelry : this.gear;
 		return { total, bonus: slotBonus(total, rules) };
 	}
 
@@ -2216,7 +2221,7 @@ export class AdventureManager {
 							level,
 							mastery,
 							slot: equippedSlot,
-							slotBonus: slotBonus(totals[equippedSlot] ?? 0, this.gear)
+							slotBonus: slotBonus(totals[bonusType(item)] ?? 0, this.gear)
 						}
 					]
 				: []

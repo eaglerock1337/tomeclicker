@@ -3,11 +3,7 @@
 	import { Check } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
-	import {
-		isItemReady,
-		type LoadoutSlot,
-		type OwnedItem
-	} from '#lib/managers/adventure-manager.ts';
+	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
@@ -20,10 +16,12 @@
 		formatCombatStat,
 		gearRules,
 		jewelryRules,
+		ITEM_BONUS_NAME,
 		SLOT_BONUS_NAME,
-		slotLabel,
+		bonusTypeLabel,
 		totalText
 	} from '#lib/utils/gear-display.ts';
+	import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -86,35 +84,27 @@
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
-	// Every item's details count the slot it would go in, so worn and unworn compare fairly.
-	// An either-hand weapon that isn't worn is read as in the main hand
-	const shownSlot = $derived.by(() => {
-		if (!shown) return undefined;
-		const { equippedSlot, item } = shown;
-		const slot = equippedSlot ?? (item.slot === 'either-hand' ? 'main-hand' : item.slot);
-		return {
-			bonus: game.adventure.getSlotBonus(slot).bonus,
-			hand: !equippedSlot && item.slot === 'either-hand' ? slotLabel(slot) : ''
-		};
-	});
-
-	// Only slots with something found, so later slots stay a surprise (0024 §3)
-	const EXPERTISE_SLOTS: LoadoutSlot[] = [
-		'main-hand',
-		'off-hand',
+	// Only types with something found, so later ones stay a surprise (0024 §3)
+	const BONUS_TYPES: BonusType[] = [
+		'main-hand-heavy',
+		'main-hand-normal',
+		'main-hand-light',
+		'either-hand',
+		'off-hand-weapon',
+		'shield',
 		...ARMOR_SLOTS,
 		'amulet',
 		'ring',
 		'charm'
 	];
-	const expertise = $derived(
-		EXPERTISE_SLOTS.map((slot) => ({
-			slot,
-			...game.adventure.getSlotBonus(slot),
-			next: game.adventure.getSlotBonus(slot, 1).bonus
+	const slotBonuses = $derived(
+		BONUS_TYPES.map((type) => ({
+			type,
+			...game.adventure.getSlotBonus(type),
+			next: game.adventure.getSlotBonus(type, 1).bonus
 		})).filter((row) => row.total > 0)
 	);
-	let expertiseOpen = $state(false);
+	let slotBonusOpen = $state(false);
 
 	let opener: Element | null = null;
 	function select(key: string) {
@@ -136,7 +126,7 @@
 
 <ViewLayout title="arsenal" width="dashboard" bottomFade>
 	<div class="arsenal" class:sheet-open={docked}>
-		<div class="top" class:expertise-open={expertiseOpen}>
+		<div class="top" class:slot-bonus-open={slotBonusOpen}>
 			<section class="card" aria-labelledby="loadout-heading">
 				<div class="card-head">
 					<h2 id="loadout-heading">loadout</h2>
@@ -157,7 +147,7 @@
 					{#if shown}
 						<ItemDetails
 							owned={shown}
-							slot={shownSlot!}
+							slotBonus={game.adventure.getSlotBonus(bonusType(shown.item)).bonus}
 							zoneName={zoneName(shown.item.zone)}
 							{docked}
 							onclose={close}
@@ -197,28 +187,28 @@
 						</div>
 					</dl>
 				</section>
-				{#if expertise.length}
-					<section class="card expertise" aria-label={SLOT_BONUS_NAME}>
+				{#if slotBonuses.length}
+					<section class="card slot-bonus" aria-label={SLOT_BONUS_NAME}>
 						<Disclosure
 							title={SLOT_BONUS_NAME}
-							id="expertise-body"
+							id="slot-bonus-body"
 							level={2}
-							bind:open={expertiseOpen}
+							bind:open={slotBonusOpen}
 						>
-							<p>every item found for a slot raises the main stats of the one you wear.</p>
+							<p>everything you find of a type raises the main stats of the one you wear.</p>
 							<table>
 								<thead>
 									<tr>
-										<th scope="col">slot</th>
+										<th scope="col">type</th>
 										<th scope="col">levels</th>
 										<th scope="col">bonus</th>
 										<th scope="col">next level</th>
 									</tr>
 								</thead>
 								<tbody>
-									{#each expertise as row (row.slot)}
+									{#each slotBonuses as row (row.type)}
 										<tr>
-											<th scope="row">{slotLabel(row.slot)}</th>
+											<th scope="row">{bonusTypeLabel(row.type)}</th>
 											<td>{totalText(row.total)}</td>
 											<td>+{formatPercent(row.bonus, 3)}</td>
 											<td>+{formatPercent(row.next, 3)}</td>
@@ -248,7 +238,7 @@
 					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
 					{/if}
-					<span><i class="bar"><i></i></i>mastery EXP</span>
+					<span><i class="bar"><i></i></i>{ITEM_BONUS_NAME} EXP</span>
 				</div>
 			</div>
 			<div class="groups column-heads" aria-hidden="true">
@@ -308,7 +298,7 @@
 		min-width: 0;
 	}
 	/* The details scroll inside whatever height is left, so keep them a usable one now that
-	   the expertise card shares the column */
+	   the slot bonus card shares the column */
 	.panel-place {
 		flex: 1;
 		min-height: 27rem;
@@ -362,19 +352,19 @@
 		font-size: 0.65rem;
 	}
 	/* The head is the card's whole height when closed: the button supplies the padding */
-	.card.expertise {
+	.card.slot-bonus {
 		padding-block: 0.25rem;
 	}
-	.expertise :global(.disclosure-head) {
+	.slot-bonus :global(.disclosure-head) {
 		font:
 			700 1.05rem Lato,
 			sans-serif;
 	}
 	/* Ten short rows: no scrolling inside the card */
-	.expertise :global(.disclosure-body) {
+	.slot-bonus :global(.disclosure-body) {
 		max-height: none;
 	}
-	.expertise p {
+	.slot-bonus p {
 		margin: 0 0 0.5rem;
 		font-size: 0.7rem;
 		opacity: 0.8;
@@ -509,7 +499,7 @@
 	}
 	/* Opened, the card makes its column longer: the doll's card doesn't stretch to match */
 	@media (min-width: 1024px) {
-		.expertise-open > .card {
+		.slot-bonus-open > .card {
 			align-self: start;
 		}
 	}

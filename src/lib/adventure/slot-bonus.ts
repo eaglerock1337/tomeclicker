@@ -1,28 +1,45 @@
 /**
- * The slot bonus (design 0024 §4): everything found for a slot raises the main
- * stats of whatever is worn in it. Derived from item levels, so nothing is saved.
+ * The slot bonus (design 0024 §4): everything found of one type raises the main
+ * stats of the item of that type you wear. A type is an item's slot, except in the
+ * hands, where each type of weapon and the shield has its own (operator,
+ * 2026-12-26). Derived from item levels, so nothing is saved.
  * Pure, and shared by the game and the balance sim.
  */
 
-import type { EquipmentSlot, GearSlot } from '#lib/config/gear.ts';
-import type { JewelrySlot } from '#lib/config/jewelry.ts';
+import type { GearItem } from '#lib/config/gear.ts';
+import { isJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
+import type { WeaponKindId } from '#lib/config/config-loader.ts';
+import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 
-/** A slot with a bonus of its own. Repeated slots (rings) share one. */
-export type BonusSlot = EquipmentSlot | JewelrySlot;
+/** An item type with a bonus of its own. Repeated slots (rings) share one. */
+export type BonusType =
+	| `main-hand-${WeaponKindId}`
+	| 'either-hand'
+	| 'off-hand-weapon'
+	| 'shield'
+	| (typeof ARMOR_SLOTS)[number]
+	| JewelrySlot;
 
-export type SlotTotals = Partial<Record<BonusSlot, number>>;
+export type SlotTotals = Partial<Record<BonusType, number>>;
 
-/**
- * The item levels found for each slot, worn or not. An either-hand weapon fits
- * both hands, so it counts in full for each. Jewelry's level is its copies.
- */
+/** The type an item counts for, whichever hand it is in. */
+export function bonusType(item: GearItem | JewelryItem): BonusType {
+	if (isJewelry(item)) return item.slot;
+	if (item.slot === 'main-hand') return `main-hand-${item.kind!}`;
+	// An off-hand item that follows up is a weapon, otherwise a shield (0023)
+	if (item.slot === 'off-hand')
+		return item.followUpBase === undefined ? 'shield' : 'off-hand-weapon';
+	return item.slot;
+}
+
+/** The item levels found of each type, worn or not. Jewelry's level is its copies. */
 export function slotTotals(
-	found: Iterable<{ slot: GearSlot | JewelrySlot; level: number }>
+	found: Iterable<{ item: GearItem | JewelryItem; level: number }>
 ): SlotTotals {
 	const totals: SlotTotals = {};
-	for (const { slot, level } of found) {
-		const fits: readonly BonusSlot[] = slot === 'either-hand' ? ['main-hand', 'off-hand'] : [slot];
-		for (const at of fits) totals[at] = (totals[at] ?? 0) + level;
+	for (const { item, level } of found) {
+		const type = bonusType(item);
+		totals[type] = (totals[type] ?? 0) + level;
 	}
 	return totals;
 }

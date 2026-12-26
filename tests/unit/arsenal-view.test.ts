@@ -15,7 +15,8 @@ import {
 	formatCombatStat,
 	mainParts,
 	refineScale,
-	SLOT_BONUS_NAME
+	SLOT_BONUS_NAME,
+	bonusTypeLabel
 } from '#lib/utils/gear-display.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import PageHarness from '../components/PageHarness.svelte';
@@ -244,7 +245,7 @@ describe('item details', () => {
 	it('previews what the held copies would give', () => {
 		const page = mount({ items: { [HAND]: copy(1, 4) } });
 		const next = gear.items.find((i) => `${i.zone}/${i.id}` === HAND)!;
-		// The item's own value, to compare with the one shown before expertise
+		// The item's own value, to compare with the one shown before the slot bonus
 		expect(
 			details(page).getByText(`→ ${bonusText(next.base.attack! * refineScale(4))}`)
 		).toBeTruthy();
@@ -303,12 +304,12 @@ describe('slot bonus (0024 §4)', () => {
 		[...card(page).querySelectorAll('tbody tr')].map((row) =>
 			[...row.children].map((cell) => cell.textContent!.trim())
 		);
-	const number = (shown: string) => Number(shown.match(/\+([\d.]+)%?$/)![1]);
-	/** Each main stat as the panel splits it: the item's own value, and what expertise adds */
+	const number = (shown: string) => Number(shown.match(/\+([\d.]+)/)![1]);
+	/** Each main stat as the panel splits it: the item's own value, and what the slot bonus adds */
 	const parts = (page: ReturnType<typeof mount>) =>
 		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => ({
 			own: number(text(line.querySelector('strong')!)),
-			power: number(text(line.querySelector<HTMLElement>('em.power')!))
+			power: number(text(line.querySelector<HTMLElement>('.power')!))
 		}));
 	const sum = ({ own, power }: { own: number; power: number }) => (own + power).toFixed(3);
 
@@ -323,7 +324,7 @@ describe('slot bonus (0024 §4)', () => {
 
 	it('has a card that starts closed, with a row for each slot something was found for', async () => {
 		const page = mount({
-			// Worn or not counts, and the either-hand weapon counts for both hands
+			// Worn or not counts, and each hand type keeps to itself
 			items: {
 				[HAND]: copy(30),
 				[MAIN]: copy(7),
@@ -347,8 +348,9 @@ describe('slot bonus (0024 §4)', () => {
 		];
 		// Nothing for slots with nothing found, so none still to come is named
 		expect(rows(page)).toEqual([
-			row('main hand', 41),
-			row('off hand', 4),
+			row(bonusTypeLabel('main-hand-heavy'), 30),
+			row(bonusTypeLabel('main-hand-light'), 7),
+			row(bonusTypeLabel('either-hand'), 4),
 			row('helm', 3),
 			row('amulet', 250, jewelry)
 		]);
@@ -368,11 +370,11 @@ describe('slot bonus (0024 §4)', () => {
 			loadout: { 'main-hand': HAND }
 		});
 		const own = base(HAND) * refineScale(3);
-		const value = own * (1 + slotBonus(10, gear));
+		const value = own * (1 + slotBonus(3, gear));
 		const [attack] = parts(page);
 		expect(attack.own).toBe(Number(own.toFixed(3)));
 		expect(sum(attack)).toBe(value.toFixed(3));
-		const power = details(page).querySelector('em.power')!;
+		const power = details(page).querySelector('.power')!;
 		expect(power.textContent).toContain(SLOT_BONUS_NAME);
 		// Two held copies: the preview is the item's own value, like the one it replaces
 		expect(text(details(page))).toContain(`→ ${bonusText(base(HAND) * refineScale(5))}`);
@@ -384,9 +386,9 @@ describe('slot bonus (0024 §4)', () => {
 		// Levelling raises the slot's total, and the card with it
 		await fireEvent.click(details(page).querySelector('.refine')!);
 		await fireEvent.click(toggle(page));
-		expect(rows(page)[0].slice(0, 3)).toEqual(['main hand', '12', percent(12)]);
+		expect(rows(page)[0].slice(0, 3)).toEqual([bonusTypeLabel('main-hand-heavy'), '5', percent(5)]);
 		expect(sum(parts(page)[0])).toBe(
-			(base(HAND) * refineScale(5) * (1 + slotBonus(12, gear))).toFixed(3)
+			(base(HAND) * refineScale(5) * (1 + slotBonus(5, gear))).toFixed(3)
 		);
 	});
 
@@ -407,44 +409,34 @@ describe('slot bonus (0024 §4)', () => {
 
 	// The main stat lines, previews included, as the panel prints them
 	const mainStats = (page: ReturnType<typeof mount>) =>
-		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) =>
-			// An unworn either-hand weapon also names the hand it assumes
-			text(line).replace(', main hand', '')
-		);
+		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => text(line));
 
 	it.each([
-		['a hand item', HAND, 'equip', 'main-hand'],
-		['an either-hand weapon', EITHER, 'equip in main hand', 'main-hand'],
+		['a hand item', HAND, 'equip', 'main-hand-heavy'],
+		['an either-hand weapon', EITHER, 'equip in main hand', 'either-hand'],
+		['an either-hand weapon, off hand,', EITHER, 'equip in off hand', 'either-hand'],
 		['armor', HELM, 'equip', 'helm'],
 		['jewelry', AMULET, 'equip', 'amulet']
-	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, slot) => {
+	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, type) => {
 		// Alone in the arsenal, so the panel opens on it. Copies held, so gear has a preview
 		const page = mount({ items: { [key]: copy(3, 5) } });
 		const before = mainStats(page);
-		const { total } = page.game.adventure.getSlotBonus(slot);
+		const { total } = page.game.adventure.getSlotBonus(type);
 		// Jewelry's level is its drops, and its stats are percentages
 		const own =
-			slot === 'amulet'
+			type === 'amulet'
 				? Object.values(jewelry.items.find((i) => i.id === key)!.base).map(
 						(value) => value * jewelryScale(5, jewelry).main * 100
 					)
 				: Object.values(gear.items.find((i) => `${i.zone}/${i.id}` === key)!.base).map(
 						(value) => value * refineScale(3)
 					);
-		const by = 1 + slotBonus(total, slot === 'amulet' ? jewelry : gear);
+		const by = 1 + slotBonus(total, type === 'amulet' ? jewelry : gear);
 		expect(parts(page).map(sum).sort()).toEqual(own.map((v) => (v * by).toFixed(3)).sort());
 
 		await fireEvent.click(within(details(page)).getByRole('button', { name: button }));
 		expect(before.length).toBeGreaterThan(0);
 		expect(mainStats(page)).toEqual(before);
-	});
-
-	it('names the hand it assumes only for an either-hand weapon that isn’t worn', async () => {
-		const page = mount({ items: { [EITHER]: copy() } });
-		const label = () => details(page).querySelector('em.power')!.textContent;
-		expect(label()).toContain(`${SLOT_BONUS_NAME}, main hand`);
-		await fireEvent.click(within(details(page)).getByRole('button', { name: /in off hand/ }));
-		expect(label()).not.toMatch(/(main|off) hand/);
 	});
 
 	it('leaves combat alone for items that aren’t worn', () => {
