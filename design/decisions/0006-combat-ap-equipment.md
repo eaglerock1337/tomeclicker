@@ -400,6 +400,11 @@ before). The gear sim has the boss at 5.0 / 5.1 h (3.2 / 3.3 before).
 - Areas 2–4 are short climbs, not the length of area 1's.
 - Without gear, stats of 25 no longer finish New York (area 5 is out of reach).
 
+**Enemy levels rise with each retreat** (operator, 2026-12-26). With KP, areas 2–5 are
+won at least 86% of the time on arrival in run 2 and always in run 3
+([sim](../drafts/0012-first-retreat-numbers.md) §9). By how much isn't sized yet. It ships with
+the retreat, and the KP bonuses are checked again with it.
+
 ### 8b. Adventure pays back character EXP (operator, 2026-12-13)
 
 > **Superseded for the early game by §15** (2026-12-15): EXP is spent to set
