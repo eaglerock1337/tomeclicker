@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>retreat and knowledge mockup</title>
+<style>
+	:root { font-size: 16px; --bg: #2d384e; --alt: #1e2534; --text: #57adef; --green: #33cc80; --yellow: #e6a819; --blue: #aa90f9; }
+	:root.light { --bg: #97a6c3; --alt: #a4b1cb; --text: #0c4f83; --green: #0c5732; --yellow: #60470b; --blue: #2e32b8; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', ui-monospace, monospace; padding-bottom: 6rem; }
+	button { font: inherit; color: inherit; cursor: pointer; }
+	.demo { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem; background: #111; color: #ddd; font: 13px sans-serif; align-items: center; }
+	.demo button { padding: 0.25rem 0.6rem; background: #333; border: 1px solid #777; border-radius: 4px; }
+	.demo button[aria-pressed='true'] { background: #ddd; color: #111; }
+	header { display: flex; justify-content: space-between; padding: 0.4rem 0.75rem; border-bottom: 3px solid var(--yellow); }
+	main { max-width: 44.44rem; margin: 0 auto; padding: 1rem 0.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+	.box { padding: 0.75rem; background: var(--alt); border: 1px solid var(--text); border-radius: 8px; }
+	.voice { border-left-width: 4px; font-size: 0.85rem; line-height: 1.5; }
+	h2 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 400; }
+	.go { border: 2px solid var(--green); }
+	.reqs { display: grid; gap: 0.7rem 1.5rem; font-size: 0.85rem; }
+	.req { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; }
+	.req b { white-space: nowrap; }
+	.req i { flex: 0 0 100%; height: 4px; border-radius: 2px; background: var(--bg); overflow: hidden; }
+	.req i i { display: block; height: 100%; background: var(--text); }
+	.req.met b { color: var(--green); }
+	.req.met i i { background: var(--green); }
+	table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+	td, th { padding: 0.4rem 0.2rem; text-align: right; border-top: 1px solid color-mix(in srgb, var(--text) 30%, transparent); }
+	th { font-weight: 400; opacity: 0.8; border: 0; }
+	td:first-child, th:first-child { text-align: left; }
+	td:last-child { color: var(--green); font-weight: 700; }
+	.main { width: 100%; padding: 0.8rem; border-radius: 8px; border: 2px solid var(--text); background: var(--bg); font-weight: 700; }
+	.main.green { background: var(--green); border-color: var(--green); color: var(--alt); }
+	.main:disabled { opacity: 0.55; cursor: not-allowed; }
+	.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.7rem; }
+	.points { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+	.big { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+	.big.some { color: var(--green); }
+	.earned { text-align: left; }
+	small { font-size: 0.75rem; opacity: 0.85; line-height: 1.45; }
+	.nodes { display: grid; gap: 0.75rem; }
+	.node { display: flex; flex-direction: column; gap: 0.55rem; }
+	.node.can { border: 2px solid var(--green); }
+	.node.max { border: 2px solid var(--yellow); }
+	.top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+	.pips { display: flex; gap: 0.25rem; }
+	.pips span { width: 0.75rem; height: 0.75rem; border: 1px solid var(--text); border-radius: 3px; }
+	.pips .on { background: var(--text); }
+	.fx { flex: 1; display: grid; gap: 0.25rem; font-size: 0.82rem; }
+	.fx div { display: flex; justify-content: space-between; gap: 0.5rem; }
+	.fx div span:last-child { white-space: nowrap; }
+	.fx em { font-style: normal; color: var(--green); font-weight: 700; }
+	nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 0.3rem; padding: 0.6rem; background: var(--bg); border-top: 1px solid var(--text); }
+	nav button { position: relative; min-width: 0; padding: 0.5rem 0.3rem; font-size: clamp(0.6rem, 2.9vw, 0.8rem); background: var(--alt); border: 2px solid var(--text); border-radius: 6px; }
+	nav button:disabled { opacity: 0.45; }
+	nav button[aria-current='page'] { box-shadow: inset 0 -4px var(--text); }
+	nav .badge { position: absolute; top: -0.5rem; right: -0.4rem; min-width: 1.3rem; padding: 0 0.3rem; border-radius: 9px; background: var(--green); color: var(--alt); font-size: 0.75rem; font-weight: 700; }
+	@media (min-width: 640px) {
+		.reqs { grid-template-columns: 1fr 1fr; }
+		.earned { text-align: right; }
+		.wide { grid-column: 1 / -1; }
+		.nodes { grid-template-columns: repeat(3, 1fr); }
+	}
+</style>
+<div class="demo">
+	mockup:
+	<button data-s="boss">1. first boss beaten</button>
+	<button data-s="ready">2. ready to retreat</button>
+	<button data-s="after">3. after the retreat</button>
+	<button id="theme">light / dark</button>
+</div>
+<header><span>EXP: <span id="exp"></span></span><span>level: <span id="lvl"></span></span></header>
+<main id="page"></main>
+<nav id="nav"></nav>
+<script>
+	// Made-up play state on the real numbers: knowledge.yaml's set D, lifetime bonus and first gates
+	const NODES = [
+		{ id: 'student', fx: [['character EXP', (l) => '×' + (l ? l * 5 : 1)], ['stat EXP', (l) => '×' + (1 + l / 10)]] },
+		{ id: 'combat', fx: [['all combat stats', (l) => '+' + l * 5 + '%']] },
+		{ id: 'walker', fx: [['AP', (l) => '×' + (1 + l / 2)], ['wins per area', (l) => (l ? '−' + (l + 2) : '0')]] }
+	];
+	const STATES = {
+		boss: { retreats: 0, earned: 1, levels: [0, 0, 0], ready: false, page: 'knowledge', lvl: 5, stats: [23, 21, 19, 22], ap: 2100, exp: '6.2e15' },
+		ready: { retreats: 0, earned: 2, levels: [1, 1, 0], ready: true, page: 'retreat', lvl: 5, stats: [25, 25, 25, 25], ap: 3688, exp: '3.1e16' },
+		after: { retreats: 1, earned: 3, levels: [1, 1, 0], ready: false, page: 'knowledge', lvl: 1, stats: [1, 1, 1, 1], ap: 0, exp: '0' }
+	};
+	let st, key, confirming, planning, plan;
+	const load = (k) => { key = k; st = structuredClone(STATES[k]); confirming = planning = false; plan = null; draw(); };
+	const cap = () => 5 + st.retreats;
+	const spent = (l) => l.reduce((a, b) => a + b, 0);
+	const life = (kp) => ({ c: '×' + (1 + kp), s: '+' + kp * 10 + '%', a: '+' + kp * 10 + '%' });
+	const $ = (id) => document.getElementById(id);
+
+	function retreatPage() {
+		const gate = st.retreats ? [5000, '1.0e16'] : [1000, '1.0e13'];
+		const expMet = Number(st.exp) >= Number(gate[1]);
+		const req = (label, now, need, met, wide) =>
+			`<div class="req ${met ? 'met' : ''} ${wide ? 'wide' : ''}"><span>${label}:</span><b>${now} / ${need}${met ? ' ✓' : ''}</b><i><i style="width:${met ? 100 : Math.min(97, (Number(now) / Number(need)) * 100)}%"></i></i></div>`;
+		const now = life(st.earned), next = life(st.earned + 1);
+		const free = st.earned - spent(st.levels);
+		return `
+		<p class="box voice" style="margin:0">The farther I go, the more I want to head home and rest up. It’ll put me right back where I started, but I’ll be all the stronger and wiser for it.</p>
+		<section class="box"><h2>requirements</h2><div class="reqs">
+			${req('max level', st.lvl, cap(), st.lvl >= cap(), true)}
+			${['strength', 'agility', 'willpower', 'endurance'].map((s, i) => req(s, st.stats[i], cap() * 5, st.stats[i] >= cap() * 5)).join('')}
+			${req('AP this journey', st.ap, gate[0], st.ap >= gate[0])}
+			${req('EXP this journey', st.exp, gate[1], expMet)}
+		</div></section>
+		<section class="box ${st.ready ? 'go' : ''}"><h2>what the next retreat gives</h2>
+			<table><tr><th></th><th>now</th><th>after</th></tr>
+				<tr><td>max level</td><td>${cap()}</td><td>${cap() + 1}</td></tr>
+				<tr><td>max stats</td><td>${cap() * 5}</td><td>${cap() * 5 + 5}</td></tr>
+				<tr><td>KP to spend</td><td>${free}</td><td>${free + 1}</td></tr>
+				<tr><td>character EXP bonus</td><td>${now.c}</td><td>${next.c}</td></tr>
+				<tr><td>stat EXP bonus</td><td>${now.s}</td><td>${next.s}</td></tr>
+				<tr><td>AP bonus</td><td>${now.a}</td><td>${next.a}</td></tr>
+			</table>
+			${confirming
+				? `<p style="margin:0.9rem 0 0;font-size:0.85rem;line-height:1.5">retreat now? your level, stats, upgrades and AP start over.</p>
+					<div class="row"><button class="main" data-do="cancel">keep going</button><button class="main green" data-do="do">retreat</button></div>`
+				: `<div style="margin-top:0.9rem"><button class="main ${st.ready ? 'green' : ''}" data-do="ask" ${st.ready ? '' : 'disabled'}>retreat</button></div>`}
+		</section>`;
+	}
+
+	function knowledgePage() {
+		const levels = planning ? plan : st.levels;
+		const free = st.earned - spent(levels);
+		const now = life(st.earned);
+		return `
+		<section class="box points">
+			<div><small>${planning ? 'KP left in the new plan' : 'KP to spend'}</small><div class="big ${free ? 'some' : ''}">${free}</div></div>
+			<div class="earned"><small>KP ever earned: <b>${st.earned}</b><br>character EXP ${now.c} · stat EXP ${now.s} · AP ${now.a}<br>spending KP never lowers this.</small></div>
+		</section>
+		<div class="nodes">${NODES.map((n, i) => {
+			const l = levels[i], max = l === 4, can = !max && free > 0;
+			return `<section class="box node ${max ? 'max' : can ? 'can' : ''}">
+				<div class="top"><span>${n.id}</span><span class="pips" title="level ${l} of 4">${[0, 1, 2, 3].map((p) => `<span class="${p < l ? 'on' : ''}"></span>`).join('')}</span></div>
+				<div class="fx">${n.fx.map(([label, f]) => `<div><span>${label}</span><span>${f(l)}${max ? '' : ` <em>→ ${f(l + 1)}</em>`}</span></div>`).join('')}</div>
+				<button class="main ${can ? 'green' : ''}" data-buy="${i}" ${can ? '' : 'disabled'}>${max ? 'maxed' : '1 KP'}</button>
+			</section>`;
+		}).join('')}</div>
+		<section class="box">
+			<h2>respec</h2>
+			${planning
+				? `<small>spend your KP again above. it changes when you next retreat, and costs nothing.</small>
+					<div class="row"><button class="main" data-do="drop">cancel</button><button class="main" data-do="keep">save for the next run</button></div>`
+				: `<small>${plan ? 'a new plan is saved. it takes effect when you next retreat.' : 'move your KP around for free. it takes effect when you next retreat.'}</small>
+					<div style="margin-top:0.7rem"><button class="main" data-do="plan">${plan ? 'change the plan' : 'plan the next run'}</button></div>`}
+		</section>`;
+	}
+
+	function draw() {
+		$('exp').textContent = st.exp;
+		$('lvl').textContent = st.lvl;
+		$('page').innerHTML = st.page === 'retreat' ? retreatPage() : knowledgePage();
+		const free = st.earned - spent(st.levels);
+		// Its own page in the row of upgrade pages, right after AP upgrades (operator, 2026-12-26).
+		// "KP upgrades" is a placeholder name. The dimmed pages are only there to show the order
+		const pages = [['', 'upgrades'], ['', 'AP upgrades'], ['knowledge', 'KP upgrades'], ['', '...'], ['retreat', 'retreat']];
+		$('nav').innerHTML = pages
+			.map(([p, label]) => {
+				const badge = p === 'retreat' ? (st.ready ? '•' : '') : (p && free) || '';
+				return `<button ${p ? `data-page="${p}"` : 'disabled'} ${st.page === p ? 'aria-current="page"' : ''}>${label}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
+			})
+			.join('');
+		document.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === key));
+	}
+	document.addEventListener('click', (e) => {
+		const b = e.target.closest('button');
+		if (!b || b.disabled) return;
+		const { s, page, buy, do: act } = b.dataset;
+		if (b.id === 'theme') return document.documentElement.classList.toggle('light');
+		if (s) return load(s);
+		if (page) st.page = page;
+		if (buy) (planning ? plan : st.levels)[buy]++;
+		if (act === 'ask') confirming = true;
+		if (act === 'cancel') confirming = false;
+		if (act === 'do') return load('after');
+		if (act === 'plan') { planning = true; plan = [0, 0, 0]; }
+		if (act === 'drop') { planning = false; plan = null; }
+		if (act === 'keep') planning = false;
+		draw();
+	});
+	load('boss');
+</script>
+</html>

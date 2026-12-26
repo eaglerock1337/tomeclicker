@@ -2,7 +2,8 @@
 
 - **Status**: Draft. Level 5 preview and journey EXP shipped in 0.11.0–0.13.0.
   Journey AP shipped in 0.22.0. [0021](0021-adventure-playtest.md) updates the
-  teaser. The reset, effort thresholds and KP remain unbuilt.
+  teaser. §31 slices 1 and 2 (the shared reset, knowledge and save 2.12) are built,
+  unreleased. The retreat itself and its pages remain unbuilt.
 - **Date**: 2026-12-12
 - **Scope**: the retreat (prestige) reset, knowledge points (KP), the
   knowledge tree, retreat-count milestones, a Retreat view and a Knowledge
@@ -547,6 +548,10 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   (character EXP ×5, stat EXP ×1.5), "combat" (the four stats ×1.15 in fights) and
   "walker" (AP ×2, 3 fewer wins to unlock an area), plus the lifetime KP bonus.
   Sizes are starting values. The names are placeholders and his to choose.
+- **Resized to set D** (operator, 2026-12-26: "whatever bonuses [gamey-boi] thinks is best
+  for pacing"), because enemy levels made set C too strong. Level 1 is now stat EXP ×1.1,
+  combat ×1.05 and AP ×1.5; character EXP and the wins stay. Run 2 takes 67% / 61% of
+  run 1, inside the 60–75% target ([numbers](../drafts/0012-first-retreat-numbers.md) §9).
 - **3 KP from the first retreat is fine, "even more for a stretch"** (operator,
   2026-12-25), replacing §3's "about 2". Read as: a player who pushes further may
   earn more than 3. The first build pays the base and boss KP only; how a stretch
@@ -570,6 +575,9 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
 
 - **The knowledge page appears with the first KP** (operator, 2026-12-25), which a boss
   can pay before the first retreat, with a green cue: there is something to do.
+- **Knowledge is its own upgrade page, right after AP upgrades in the nav** (operator,
+  2026-12-26), apart from the retreat page. Its name is his to choose; the mockup says
+  "KP upgrades" as a placeholder.
 - **No extra KP for a stretch in the first version** (operator, 2026-12-25). Add it after
   playing a real retreat, once run lengths are known.
 
@@ -580,9 +588,12 @@ Four stacked PRs. Slices 2 to 4 are released together.
 1. **One "fresh run" setup** (built). `Game.hardReset` repeats the constructor, and a retreat
    would be a third copy. Give them one shared path. Hard reset also stops keeping past
    runs. No other change for the player.
-2. **Knowledge and save 2.10.** The nodes, KP awards and gates live in YAML. Bosses pay
+2. **Knowledge and save 2.12** (built). The nodes, KP awards and gates live in YAML. Bosses pay
    KP on their first defeat, the nodes and the lifetime bonus take effect, and the level
-   cap becomes 5 + retreats instead of a constant.
+   cap becomes 5 + retreats instead of a constant. Built, with three details: every load
+   checks that a save holds at least the KP its retreats and beaten bosses pay, rather than
+   paying old saves once; the fights node also strengthens an offhand weapon's follow-ups;
+   and entry costs rise with KP's character EXP, as they do with Discipline.
 3. **The retreat.** Resets and keeps what §2 and 0024 §2 say. Items lock until they
    drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
    first. The roaming boss waits for a zone boss win in the current run, so it can't
@@ -590,7 +601,7 @@ Four stacked PRs. Slices 2 to 4 are released together.
 4. **The pages.** The retreat page shows now → after for level cap, stat cap and KP,
    then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
 
-**Save 2.10, all additive:**
+**Save 2.12, all additive:**
 
 | Field                              | Meaning                                           | A save without it                                        |
 | ---------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
