@@ -18,25 +18,18 @@
 
 zone_1: # New York
   armor:
-    # flavor to write later. Operator's idea: the rat wears it ironically.
-    helm: { name: Yankees cap, drops_from: Sewer Rat, special: }
+    helm: { name: Yankees cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
     gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special: }
     breastplate: { name: tactical jacket, drops_from: Angry Commuter, special: }
     # the cat gets the legs because the jacket and shoes moved (lead's reading)
     legs: { name: comfy sweatpants, short: sweatpants, drops_from: Bodega Cat, special: }
-    # flavor to write later. Operator's idea: makes fun of running shoes with
-    # car bumper foam and carbon fiber.
-    boots: { name: super shoes, drops_from: Overzealous Jogger, special: }
+    boots: { name: super shoes, drops_from: Overzealous Jogger, special:, flavor: "Did you know they make the soles out of the same foam used in car bumpers and it has a carbon fiber plate in the midsole?" }
   hands:
-    # flavor to write later. Operator's idea: the rat managed to take it from
-    # someone who was working down there.
-    - { name: plumber's wrench, short: wrench, kind: fast, drops_from: Sewer Rat, special: }
+    - { name: plumber's wrench, short: wrench, kind: fast, drops_from: Sewer Rat, special:, flavor: "The rat obviously stole it. Some guy from the UA Plumbers Local 1 was probably looking all over the sewers for this." }
     - { name: selfie stick, kind: slow, drops_from: TikTok Influencer, special: speed }
     - { name: deli salami, kind: switch, drops_from: Bodega Cat, special: }
-    # flavor to write later. Operator's idea: surprisingly effective as a weapon;
-    # no wonder he was carrying it when it wasn't raining.
     # offhand is the lead's reading: the rat now has the fast weapon.
-    - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special: }
+    - { name: commuter's umbrella, short: umbrella, kind: offhand, drops_from: Angry Commuter, special:, flavor: "A staple of NYC commuting. Comes out of a backpack like it was in a holster. Also doubles as a great sidearm for when the going gets rough." }
     # moved from the Influencer, who now carries the selfie stick
     - { name: CamelBak backpack, short: CamelBak, kind: shield, drops_from: Overzealous Jogger, special: }
   jewelry:
@@ -62,16 +55,13 @@ zone_2: # NJ Transit
   # Drunken Hockey Fan (was Drunken Passenger).
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
-    # flavor to write later. Operator's idea: a commuter's gloves, stolen by a seagull.
-    gauntlets: { name: lost mittens, drops_from: Hudson Seagull, special: }
+    gauntlets: { name: lost mittens, drops_from: Hudson Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }
     breastplate: { name: hockey jersey, drops_from: Drunken Hockey Fan, special: }
     legs: { name: slim-fit chinos, short: chinos, drops_from: Fintech Dudebro, special: }
     boots: { name: clip-in cycling shoes, short: bike shoes, drops_from: DoorDash Cyclist, special: }
   hands:
     - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Hudson Seagull, special: }
-    # flavor to write later. Operator's idea: a bulky, phone-like device for
-    # scanning tickets that also works well as a bludgeon.
-    - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special: }
+    - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special:, flavor: "It's bulky, built like a brick, and comes on an industrial-strength lanyard so you can flail it about like a mace at troublesome passengers." }
     - { name: e-bike battery, short: battery, kind: slow, drops_from: DoorDash Cyclist, special: }
     - { name: foam finger, kind: offhand, drops_from: Drunken Hockey Fan, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
