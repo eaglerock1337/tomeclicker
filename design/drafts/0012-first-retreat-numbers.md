@@ -321,3 +321,22 @@ play. The boss in run 1 is unchanged.
 `npm run sim -- arrivals` prints the 10% player's arrivals for each run, now with set D.
 `RETREAT_VARIANTS=D npm run sim -- retreat` prints the whole runs (8 seeds by default). The other
 rises and the smaller node were tried by editing `perRetreat` and `retreat.yaml`.
+
+## 11. Smaller node levels (2026-12-27)
+
+The operator wondered whether set D is too strong, and pictured one fewer win per level. Nothing
+here is applied. _Sim_, 8 seeds, +2 enemy levels, active / passive:
+
+| Run           | **Set D (in the game)** | One fewer win per level | Every node about half as strong |
+| ------------- | ----------------------- | ----------------------- | ------------------------------- |
+| 1             | **7.0 / 9.4**           | 7.0 / 9.4               | 7.0 / 9.4                       |
+| 2             | **4.5 / 5.6**           | 4.5 / 5.5               | 5.4 / 6.4                       |
+| 2, % of run 1 | **64 / 60**             | 64 / 59                 | 77 / 68                         |
+| 3             | **5.2 / 6.3**           | 5.2 / 6.1               | 6.4 / 7.6                       |
+
+- **One fewer win per level**: "learn your way" gives 1 / 2 / 3 / 4 fewer wins instead of
+  3 / 4 / 5 / 6, with the same AP. It hardly changes a run's length.
+- **Half as strong**: character EXP ×2 / 3 / 4 / 5, stat EXP ×1.05 / 1.1 / 1.15 / 1.2, combat
+  ×1.025 / 1.05 / 1.075 / 1.1, AP ×1.25 / 1.5 / 1.75 / 2, and 1 / 2 / 3 / 4 fewer wins. Active
+  run 2 lands just past the 60–75% target.
+- **Not measured**: more than 4 levels per node, or run 4 on.

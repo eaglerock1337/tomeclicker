@@ -3,7 +3,7 @@
 **Now — the first retreat, after item themes.** New York's items have their real names, descriptions and droppers
 ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
 The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) is built and waits on
-the operator's playtest and node names. Then come
+the operator's playtest. Then come
 always-active charms and zone 2's gear set (operator, 2026-12-27). The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 

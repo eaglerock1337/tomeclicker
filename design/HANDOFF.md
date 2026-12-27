@@ -172,7 +172,8 @@ No save format change.
 
 1. **Release the first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)):
    his playtest, then slices 2 to 4 merge together. Waiting on him:
-   - the three node names (`knowledge.yaml`, `TODO(operator)`);
+   - whether the KP nodes feel too strong: he will try set D, and pictured more, smaller levels
+     (0012 §32, numbers draft §11);
    - later, from play ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): whether the
      combat node shrinks and whether the third retreat's AP gate drops. He accepted +2 enemy
      levels per retreat to try;
