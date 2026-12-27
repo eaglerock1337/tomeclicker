@@ -146,6 +146,28 @@ describe('Settings cards', () => {
 		expect(container.ownerDocument.body.textContent).toContain('confirm hard reset');
 		expect(container.ownerDocument.body.textContent).toContain('this action cannot be undone.');
 	});
+
+	it('deletes only after a second confirmation, and can back out of it', async () => {
+		const game = createTestGame();
+		const { container } = setup(game);
+		game.level = 3;
+		const click = async (selector: string) => {
+			await fireEvent.click(container.querySelector(selector)!);
+		};
+		await click('.danger-btn');
+		await click('.confirm-reset-btn');
+		expect(game.level).toBe(3);
+		expect(container.querySelectorAll('dialog')).toHaveLength(1);
+		await click('.cancel-btn');
+		expect(container.querySelector('dialog')).toBeNull();
+		expect(game.level).toBe(3);
+
+		await click('.danger-btn');
+		await click('.confirm-reset-btn');
+		await click('.confirm-reset-btn');
+		expect(container.querySelector('dialog')).toBeNull();
+		expect(game.level).toBe(1);
+	});
 });
 
 it('groups settings in five cards and keeps destructive actions together', () => {

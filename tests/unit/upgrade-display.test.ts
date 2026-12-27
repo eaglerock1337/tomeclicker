@@ -13,7 +13,9 @@ import {
 	getPreviewLevel,
 	getPreviewUpgrades,
 	getPreviewCategories,
-	getUnlockLabel
+	getUnlockLabel,
+	formatShare,
+	upgradeProgress
 } from '#lib/utils/upgrade-display.ts';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -222,5 +224,30 @@ describe('next-level preview', () => {
 
 	it('labels the unlock level', () => {
 		expect(getUnlockLabel(3)).toBe('unlocks at level 3');
+	});
+});
+
+describe('upgradeProgress (0020 §10)', () => {
+	const u = (id: string, currentLevel: number, maxLevel: number, minLevel: number) =>
+		({ id, currentLevel, maxLevel, minLevel }) as Parameters<typeof upgradeProgress>[0][number];
+
+	it('counts each upgrade the same and leaves out discipline', () => {
+		const upgrades = [u('a', 10, 10, 1), u('b', 0, 1, 5), u('discipline', 0, 100, 1)];
+		expect(upgradeProgress(upgrades, 5)).toEqual({ run: 0.5, game: null });
+	});
+
+	it('gives the whole-game share once an upgrade is out of this run', () => {
+		const upgrades = [u('a', 5, 5, 1), u('later', 0, 5, 6)];
+		expect(upgradeProgress(upgrades, 5)).toEqual({ run: 1, game: 0.5 });
+		expect(upgradeProgress(upgrades, 6)).toEqual({ run: 0.5, game: null });
+	});
+
+	it('is null when this run reaches none of them', () => {
+		expect(upgradeProgress([u('later', 0, 5, 6)], 5)).toBeNull();
+	});
+
+	it('rounds down, so 100% means everything', () => {
+		expect(formatShare(0.99999)).toBe('99.9%');
+		expect(formatShare(1)).toBe('100.0%');
 	});
 });

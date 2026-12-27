@@ -145,7 +145,8 @@ merged. Open:
   in `calculations.ts` into one helper and adds the `ponytail` skill. No change for players or
   saves. #139 is stacked on it.
 - **Playtest from a fresh start**, branch `claude/youthful-wright-0h6m3z`, no PR yet: lifetime
-  records on the Statistics page (save 2.12) and a hard reset dialog that fits phones. He is
+  records and upgrade progress on the Statistics page (save 2.12), and a hard reset
+  that fits phones and asks twice. He is
   sending feedback as he plays, so more fixes will follow. #139 also claims save 2.12: whichever
   merges second becomes 2.13.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to

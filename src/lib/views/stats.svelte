@@ -10,6 +10,9 @@
 		statExpLabel
 	} from '#lib/utils/format.ts';
 
+	import { LEVEL_CAP } from '#lib/constants/game.ts';
+	import { formatShare, ownedShare, upgradeProgress } from '#lib/utils/upgrade-display.ts';
+
 	interface Props {
 		game: Game;
 	}
@@ -18,6 +21,34 @@
 	let { game = $bindable() }: Props = $props();
 
 	const combatant = $derived(game.showGear() ? game.adventure.getPlayerCombatant() : null);
+
+	const CATEGORIES = [
+		{ category: 'click', label: 'click power' },
+		{ category: 'research', label: 'research' },
+		{ category: 'studying', label: 'studying' },
+		{ category: 'special', label: 'special' }
+	] as const;
+
+	const upgradeRows = $derived.by(() => {
+		const row = (label: string, upgrades: Parameters<typeof upgradeProgress>[0]) => {
+			const progress = upgradeProgress(upgrades, LEVEL_CAP);
+			return progress ? [{ label, ...progress }] : [];
+		};
+		return [
+			...row('all upgrades', Object.values(game.upgrades)),
+			...CATEGORIES.flatMap((c) => row(c.label, game.getUpgradesByCategory(c.category)))
+		];
+	});
+
+	// Per column only: the active/passive choice locks one side out, so a grid total
+	// couldn't say what is still possible before the choice. Scalers have no maximum
+	const apRows = $derived.by(() => {
+		const cells = game.adventure.getApGrid().filter((c) => c.status !== 'excluded');
+		return [...new Set(cells.map((c) => c.column))].map((column) => ({
+			label: column,
+			share: ownedShare(cells.filter((c) => c.column === column))
+		}));
+	});
 
 	const playTime = (ms: number) => formatDuration(Math.floor(ms / 1000));
 
@@ -313,23 +344,27 @@
 		</div>
 	{/if}
 
-	<!-- Upgrades Owned - Condensed -->
-	<div class="section-header">
-		upgrades owned (<span class="count">
-			{Object.values(game.upgrades).reduce((sum, u) => sum + u.currentLevel, 0)}
-		</span> total)
-	</div>
-	<div class="upgrades-section">
-		{#each Object.values(game.upgrades).filter((u) => u.currentLevel > 0) as upgrade (upgrade.id)}
-			<div class="upgrade-row">
-				<span class="upgrade-name">{upgrade.name}</span>
-				<span class="upgrade-level">lv.{upgrade.currentLevel}</span>
-			</div>
+	<!-- Upgrade progress (0020 §10) -->
+	<div class="section-header">upgrades bought this run</div>
+	<div class="rates-section">
+		{#each upgradeRows as row (row.label)}
+			{@render record(
+				row.label,
+				row.game === null
+					? formatShare(row.run)
+					: `${formatShare(row.run)} (${formatShare(row.game)} of the whole game)`
+			)}
 		{/each}
-		{#if Object.values(game.upgrades).filter((u) => u.currentLevel > 0).length === 0}
-			<div class="empty-message">no upgrades purchased yet</div>
-		{/if}
 	</div>
+
+	{#if game.showApUpgrades()}
+		<div class="section-header">AP upgrades bought this run</div>
+		<div class="rates-section">
+			{#each apRows as row (row.label)}
+				{@render record(row.label, formatShare(row.share))}
+			{/each}
+		</div>
+	{/if}
 </ViewLayout>
 
 {#snippet record(label: string, value: string)}
@@ -355,10 +390,6 @@
 	}
 
 	/* Section Headers */
-	.section-header .count {
-		font-family: var(--font-data);
-	}
-
 	.section-header {
 		color: var(--text);
 		font-family: Lato, sans-serif;
@@ -559,47 +590,6 @@
 	}
 
 	/* Upgrades Section - Compact list */
-	.upgrades-section {
-		background: var(--alt-bg);
-		border: 1px solid var(--text);
-		border-radius: 4px;
-		padding: 0.5rem;
-		max-height: 300px;
-		overflow-y: auto;
-	}
-
-	.upgrade-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 0.35rem 0.5rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-	}
-
-	.upgrade-row:last-child {
-		border-bottom: none;
-	}
-
-	.upgrade-name {
-		color: var(--text);
-		font-size: 0.85rem;
-		opacity: 0.9;
-	}
-
-	.upgrade-level {
-		color: var(--text);
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-
-	.empty-message {
-		color: var(--text);
-		font-size: 0.85rem;
-		opacity: 0.6;
-		text-align: center;
-		padding: 1rem;
-	}
-
 	/* Mobile optimizations */
 	@media (max-width: 768px) {
 		.section-header {
@@ -609,10 +599,6 @@
 
 		.info-row,
 		.rate-row,
-		.upgrade-row {
-			padding: 0.3rem 0.4rem;
-		}
-
 		.stat-row {
 			padding: 0.4rem;
 		}

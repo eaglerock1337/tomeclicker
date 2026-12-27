@@ -43,6 +43,7 @@
 	let messageType = $state<'success' | 'warning' | 'error'>('success');
 	let showMessage = $state(false);
 	let showResetConfirm = $state(false);
+	let showFinalReset = $state(false);
 	let showSettingsResetConfirm = $state(false);
 
 	// Which cards are open. Component-local on purpose: not persisted, so nothing to migrate.
@@ -166,8 +167,15 @@
 		showResetConfirm = true;
 	}
 
+	// The second, separate check (operator, 2026-12-27)
+	function askOnceMore() {
+		showResetConfirm = false;
+		showFinalReset = true;
+	}
+
 	function cancelReset() {
 		showResetConfirm = false;
+		showFinalReset = false;
 	}
 
 	function performHardReset() {
@@ -183,7 +191,7 @@
 			// Force Svelte reactivity
 			game = game;
 
-			showResetConfirm = false;
+			showFinalReset = false;
 			showMessageFor('game has been completely reset.', 'success');
 		} catch {
 			showMessageFor('failed to reset game.', 'error');
@@ -545,8 +553,29 @@
 			</div>
 			<div class="modal-buttons">
 				<button class="cancel-btn" onclick={cancelReset}>cancel</button>
-				<button class="confirm-reset-btn" onclick={performHardReset}>
+				<button class="confirm-reset-btn" onclick={askOnceMore}>
 					<TriangleAlert size={20} /> confirm reset
+				</button>
+			</div>
+		</dialog>
+	{/if}
+
+	{#if showFinalReset}
+		<dialog
+			class="modal"
+			aria-labelledby="final-reset-title"
+			{@attach openModal}
+			oncancel={cancelReset}
+		>
+			<h3 id="final-reset-title">are you really sure?</h3>
+			<div class="modal-body">
+				<p>last chance. everything you've done here is about to be gone for good.</p>
+			</div>
+			<!-- Swapped, so a double tap on "confirm reset" can't land on the real button -->
+			<div class="modal-buttons swapped">
+				<button class="cancel-btn" onclick={cancelReset}>never mind</button>
+				<button class="confirm-reset-btn" onclick={performHardReset}>
+					<TriangleAlert size={20} /> away with you
 				</button>
 			</div>
 		</dialog>
@@ -982,6 +1011,10 @@
 		margin-top: 1rem;
 	}
 
+	.modal-buttons.swapped {
+		flex-direction: row-reverse;
+	}
+
 	.cancel-btn {
 		background-color: var(--text);
 		color: var(--bg);
@@ -1111,6 +1144,10 @@
 
 		.modal-buttons {
 			flex-direction: column;
+		}
+
+		.modal-buttons.swapped {
+			flex-direction: column-reverse;
 		}
 	}
 </style>
