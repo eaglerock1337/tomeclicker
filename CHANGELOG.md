@@ -1,3 +1,19 @@
+# [0.55.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.54.1...v0.55.0) (2026-12-27)
+
+### Bug Fixes
+
+- **stats:** remove the view arsenal button ([34f9446](https://github.com/eaglerock1337/tomeclicker/commit/34f9446289c4c454230135554a9db065551a7601))
+- **ui:** quieter enemy level, and highlight a maxed item ([5c0cf90](https://github.com/eaglerock1337/tomeclicker/commit/5c0cf90e41032fd14d05df7acbdbd11625f98137))
+- **ui:** say study for stat study everywhere ([709a4c6](https://github.com/eaglerock1337/tomeclicker/commit/709a4c6dc1b1798d06ef5bf7f07dc9dd4dd1632e))
+- **upgrades:** call research by its current name in upgrade labels ([d20de55](https://github.com/eaglerock1337/tomeclicker/commit/d20de555af7c0362e7963951bf2802006dd51763))
+
+### Features
+
+- **settings:** show the game version and the version a save started on ([33201f4](https://github.com/eaglerock1337/tomeclicker/commit/33201f487e2e7d233be80d1388fc3ab1e81b90b3))
+- **stats:** show play time and lifetime records, fit reset dialogs ([00625d2](https://github.com/eaglerock1337/tomeclicker/commit/00625d28b88330371b49d96d8cddef11725e573c))
+- **stats:** show upgrade progress, and ask twice before a hard reset ([9267720](https://github.com/eaglerock1337/tomeclicker/commit/926772060656b95b1612eff315fda51955b0a281))
+- **upgrades:** cap discipline at 60 and count it in upgrade progress ([068eb69](https://github.com/eaglerock1337/tomeclicker/commit/068eb6939d6a0f1694a020ed6f0ca7ec1c1a1151))
+
 ## [0.54.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.54.0...v0.54.1) (2026-12-27)
 
 # [0.54.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.53.0...v0.54.0) (2026-12-27)
