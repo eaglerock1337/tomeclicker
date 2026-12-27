@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Download, Upload, TriangleAlert, CircleCheck, ChevronDown } from '@lucide/svelte';
 	import type { Config, StatusLineSwitches as Switches } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
@@ -36,6 +37,12 @@
 
 	// Name change state
 	let newName = $state(game.name);
+
+	// While a name is wanted, open on its box: on a phone it is below the first screen
+	let nameInput = $state<HTMLInputElement>();
+	onMount(() => {
+		if (nameOffered) nameInput?.scrollIntoView?.({ block: 'center' });
+	});
 
 	// Save management state
 	let importText = $state('');
@@ -410,6 +417,7 @@
 						<h3>player name</h3>
 						<input
 							type="text"
+							bind:this={nameInput}
 							bind:value={newName}
 							placeholder="enter your name"
 							maxlength="20"

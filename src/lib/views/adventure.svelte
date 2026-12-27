@@ -158,6 +158,11 @@
 	// The journey log names the outcome in player words; the CSS class keeps the save-side key
 	const resultLabel = { won: 'won', died: 'defeated', stopped: 'stopped' } as const;
 
+	function openSettings() {
+		game.menu = 'settings';
+		game = game;
+	}
+
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
 
@@ -202,6 +207,7 @@
 				intro="There's a whole world out there for you to explore, but you still don't feel like you're ready for action."
 				{requirements}
 				identity={showIdentityRequirement ? game.nameChanged : undefined}
+				onIdentity={openSettings}
 				note={lockedNote}
 				ready={canUnlock}
 				actionable={game.adventureUnlockCue() === 'green'}

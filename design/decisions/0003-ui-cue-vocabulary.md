@@ -161,7 +161,9 @@ save migration.
 - **Adventure waits on a name: yellow** (operator, 2026-12-13): after the first unlock click,
   until a name is set, the Adventure icon is yellow instead of green; the green Settings badge
   shows where to act. On the Adventure page the "Define your identity" requirement has a yellow
-  border and a red ✗ until a name is set.
+  border and a red ✗ until a name is set. The block says to go to settings to change
+  the name, and tapping it opens them, scrolled to the name box: where to go wasn't obvious in
+  play (operator, 2026-12-27).
 - **Adventure runs: a calm dot** (2026-12-14, delegated to the UI lead): while a run is going the
   Adventure icon gets a small neutral dot (`--text`, no colour, no pulse): in progress, not
   something to act on. Derived by `Game.adventureNavState()`. (After a death the slot is empty:
