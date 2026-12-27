@@ -2,13 +2,12 @@
 // Pure so the choice is testable without a DOM; navbar.svelte feeds it IntersectionObserver
 // results.
 
-export type NavCue = 'yellow' | 'red' | 'green' | 'blue' | 'accent';
+export type NavCue = 'yellow' | 'red' | 'green' | 'blue';
 export type NavSide = 'left' | 'right';
 
-/** Highest first. Stalled progress beats an empty idle slot (red, 0003), which beats an available action, which beats something to
- * read, which beats the next-goal hint. Follows 0003's pulse priority order, with the
- * accent last because it is only a "head this way" hint. */
-export const NAV_CUE_PRIORITY: readonly NavCue[] = ['yellow', 'red', 'green', 'blue', 'accent'];
+/** Highest first: stalled progress, an empty idle slot (red), something to do, something to
+ * read. Follows 0003's pulse priority order. */
+export const NAV_CUE_PRIORITY: readonly NavCue[] = ['yellow', 'red', 'green', 'blue'];
 
 export interface EdgeCue {
 	id: string;

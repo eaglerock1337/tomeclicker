@@ -3,7 +3,7 @@
  * Bob Ross inspired color palettes
  *
  * Cue colours (design/decisions/0003-ui-cue-vocabulary.md): green = act here, blue = new to read,
- * yellow = needs attention, red = error/destructive only, accent = next goal.
+ * yellow = needs attention, red = error/destructive only, accent = level cap and fight highlights.
  * --red is Gruvbox orange (bright #fe8019 / faded #af3a03), darkened or lightened per theme where
  * contrast requires; tests also require it to stay distinct from the amber --yellow (CIE76 dE >= 20).
  * --on-blue is the text on a --blue fill, at least 4.5:1.

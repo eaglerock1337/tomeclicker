@@ -29,9 +29,8 @@ describe('pickEdgeCues', () => {
 		expect(r.right).toEqual({ id: 'settings', cue: 'blue' });
 	});
 
-	it('picks the highest priority cue: yellow, green, blue, accent', () => {
+	it('picks the highest priority cue: yellow, green, blue', () => {
 		const cues = {
-			upgrades: 'accent',
 			library: 'blue',
 			journal: 'green',
 			settings: 'yellow'
@@ -40,9 +39,6 @@ describe('pickEdgeCues', () => {
 		expect(pickEdgeCues(order, cues, all).right?.cue).toBe('yellow');
 		const noYellow = { ...cues, settings: undefined };
 		expect(pickEdgeCues(order, noYellow, all).right?.cue).toBe('green');
-		expect(pickEdgeCues(order, { upgrades: 'accent', library: 'blue' }, all).right?.cue).toBe(
-			'blue'
-		);
 	});
 
 	it('breaks ties toward the button nearest the visible area', () => {

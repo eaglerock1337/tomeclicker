@@ -65,7 +65,7 @@ describe('navbar: AP upgrades and bestiary', () => {
 	it('does not ring a page that was already open on load', () => {
 		const { container } = mount({ apUnlocked: true });
 		expect(ap(container)!.classList.contains('pulse')).toBe(false);
-		expect(ap(container)!.classList.contains('cue-ring')).toBe(false);
+		expect(ap(container)!.classList.contains('new-page')).toBe(false);
 	});
 
 	it('rings a page that opens mid-session until it is visited', async () => {
@@ -75,10 +75,10 @@ describe('navbar: AP upgrades and bestiary', () => {
 		await tick();
 		const button = ap(container)!;
 		expect(button.classList.contains('pulse')).toBe(true);
-		expect(button.classList.contains('cue-ring')).toBe(true);
+		expect(button.classList.contains('new-page')).toBe(true);
 		await fireEvent.click(button);
 		await tick();
-		expect(ap(container)!.classList.contains('cue-ring')).toBe(false);
+		expect(ap(container)!.classList.contains('new-page')).toBe(false);
 	});
 
 	it('turns the AP icon green when something is affordable', () => {
