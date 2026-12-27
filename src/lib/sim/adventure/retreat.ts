@@ -15,7 +15,7 @@ import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import { scaleCombatant } from '#lib/adventure/gear.ts';
 import { ROAMING_BOSS_ID, splitStatExp, type Area } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
-import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
+import { AREAS_PER_ZONE, worldAtRetreat } from '#lib/config/zones.ts';
 import { Game } from '#lib/game.ts';
 import type { AdventureManager } from '#lib/managers/adventure-manager.ts';
 import { runPersona } from '#lib/sim/loop.ts';
@@ -25,6 +25,7 @@ import type { Persona } from '#lib/sim/types.ts';
 import { estimateIncome } from '#lib/sim/policies/greedy.ts';
 import { Arsenal } from '#lib/sim/adventure/arsenal.ts';
 import {
+	gearWorld,
 	percentile,
 	runGearProgression,
 	type Arrival,
@@ -215,6 +216,22 @@ function playOpening(
 	return { game, seconds: opening.seconds };
 }
 
+const raised = new WeakMap<GearWorld, Map<number, GearWorld>>();
+
+/** The gear world a run is played in, built once so that every seed shares its win-rate estimates. */
+function gearWorldFor(first: GearWorld, run: number): GearWorld {
+	if (run === 1) return first;
+	let byRun = raised.get(first);
+	if (!byRun) raised.set(first, (byRun = new Map()));
+	let world = byRun.get(run);
+	if (!world) {
+		const { scenario, adventure, config, gear } = first;
+		const zones = worldAtRetreat(scenario, run - 1).zones;
+		byRun.set(run, (world = gearWorld({ ...scenario, zones }, adventure, config, gear)));
+	}
+	return world;
+}
+
 function playRun(
 	world: RetreatWorld,
 	variant: RetreatVariant,
@@ -224,7 +241,8 @@ function playRun(
 	carried: Carried
 ): RunSummary {
 	const { config } = world;
-	const { areas } = world.gear;
+	const gear = gearWorldFor(world.gear, run);
+	const { areas } = gear;
 	const persona = PERSONAS.find((p) => p.id === policy.persona)!;
 	const cap = config.firstLevelCap + run - 1;
 	const statCap = calculateMaxStatLevel(cap);
@@ -287,7 +305,7 @@ function playRun(
 		game.applyKp(kp);
 	};
 
-	const { arrivals } = runGearProgression(world.gear, policy.path, runSeed, true, {
+	const { arrivals } = runGearProgression(gear, policy.path, runSeed, true, {
 		arsenal: carried.arsenal,
 		levelCap: cap,
 		maxHours: config.maxHours,

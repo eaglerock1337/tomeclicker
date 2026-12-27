@@ -224,7 +224,7 @@ Whole runs (_sim_, 24 seeds):
 - **Areas 2–5 are still easy in later runs** (_sim_, 8 seeds). On arrival, run 2 wins
   86–100% and run 3 wins 100%, so smaller KP alone doesn't make them a fight again.
   gamey-boi's view (_judgement_): enemy levels should rise per retreat, and set D would
-  then need another look.
+  then need another look. Done in §10.
 - **Set D still fits with zone 1's new droppers** (_sim_, 8 seeds, 2026-12-27): runs 1 to 3 take
   7.0 / 9.4, 4.7 / 5.8 and 6.0 / 7.1, so run 2 is 67% / 62% of run 1. All runs finished.
 - **Leaving late AP unspent costs more**: run 2 is 6.3 / 8.0 instead of 4.6 / 5.6 (8 seeds).
@@ -233,3 +233,91 @@ Whole runs (_sim_, 24 seeds):
   arrivals sim's runs by 0.1 h or less.
 
 `RETREAT_VARIANTS=none,C,D npm run sim -- retreat` compares them (8 seeds by default).
+
+## 10. Enemy levels rise with each retreat (2026-12-27)
+
+**Each retreat adds 2 levels to every New York area** (0006 §8c). It is a starting value for the
+operator to review. Set D is unchanged. Everything here is _sim_ unless marked, and shown
+active / passive.
+
+Whole runs (24 seeds, set D):
+
+| Run             | No rise   | **+2 levels** |
+| --------------- | --------- | ------------- |
+| 1               | 7.0 / 9.4 | **the same**  |
+| 2               | 4.7 / 5.7 | **4.6 / 5.5** |
+| 2, % of run 1   | 68 / 61   | **66 / 58**   |
+| 3               | 6.0 / 7.1 | **5.2 / 6.2** |
+| Boss in run 2   | 2.6 / 3.2 | **2.9 / 3.6** |
+| Boss in run 3   | 2.1 / 2.6 | **2.6 / 3.3** |
+| AP ready, run 3 | 40k / 40k | **20k / 20k** |
+| Finished 3 runs | 24 / 24   | **24 / 24**   |
+
+Median win chance as an area opens, same runs. This player waits for an 80% area before moving on:
+
+| Area | Run 1   | Run 2, no rise | **Run 2, +2** | Run 3, no rise | **Run 3, +2** |
+| ---- | ------- | -------------- | ------------- | -------------- | ------------- |
+| 1    | 0 / 0   | 0 / 0          | **0 / 0**     | 0 / 0          | **0 / 0**     |
+| 2    | 55 / 55 | 79 / 72        | **86 / 71**   | 88 / 86        | **86 / 85**   |
+| 3    | 81 / 48 | 96 / 97        | **86 / 86**   | 100 / 99       | **95 / 94**   |
+| 4    | 15 / 15 | 69 / 73        | **35 / 27**   | 100 / 100      | **67 / 55**   |
+| 5    | 3 / 3   | 97 / 97        | **15 / 19**   | 100 / 100      | **9 / 18**    |
+
+- **Why these are right** (_judgement_): areas 4 and 5 are a fight again, but a short one. Area 5
+  reaches 75% in 16 / 23 min in run 2, against 38 / 40 in run 1. Areas 2 and 3 stay fairly easy:
+  area 1 always starts from fresh stats, and training there covers them.
+- **A player who moves on from a 10% chance** (24 seeds) opens areas 2–5 of run 2 at
+  84 / 67, 86 / 85, 25 / 16 and 0 / 0%. Run 2 is 64% / 57% of run 1. It was 64% / 57% with no
+  rise too (8 seeds).
+- **Runs get slightly shorter, not longer**, because a level adds more stat EXP (×1.3) than
+  difficulty (×1.05).
+
+**Other sizes** (24 seeds; +4 and +5: 8 seeds):
+
+| Levels per retreat | Run 2, % of run 1 | Run 3     | Areas 4 and 5 open in run 3 | Verdict                                  |
+| ------------------ | ----------------- | --------- | --------------------------- | ---------------------------------------- |
+| 0                  | 68 / 61           | 6.0 / 7.1 | 100 / 100, 100 / 100        | walkover                                 |
+| 1                  | 67 / 60           | 5.5 / 6.5 | 98 / 98, 97 / 99            | run 3 is still a walkover                |
+| **2**              | 66 / 58           | 5.2 / 6.2 | 67 / 55, 9 / 18             | **chosen**                               |
+| 3                  | 64 / 58           | 5.3 / 6.2 | 17 / 11, 0 / 0              | retreat 3's AP gate now comes last       |
+| 4                  | 64 / 58           | 6.9 / 8.2 | 4 / 4, 0 / 0                | some runs over 10 h                      |
+| 5                  | 62 / 56           | never     | never open                  | run 3 is stuck in area 1 for all 8 seeds |
+
+One number is enough. A second one, for stat EXP, isn't needed.
+
+**Passive misses the target by about 2 points** (58%, target 60–75%). No size fixes it without
+making run 3 a walkover. **Proposal for the operator, not applied:** make the "combat" node
+×1.03 / 1.06 / 1.09 / 1.12 instead of ×1.05 / 1.1 / 1.15 / 1.2.
+
+| 24 seeds, +2 levels    | Set D now | Smaller combat node |
+| ---------------------- | --------- | ------------------- |
+| Run 2, % of run 1      | 66 / 58   | 68 / 62             |
+| Run 3                  | 5.2 / 6.2 | 5.4 / 6.4           |
+| Run 2, area 2 opens at | 86 / 71   | 69 / 61             |
+| Run 2, area 3 opens at | 86 / 86   | 79 / 85             |
+| Run 2, area 4 opens at | 35 / 27   | 18 / 19             |
+| Run 2, area 5 opens at | 15 / 19   | 31 / 33             |
+
+As the only node on 1 KP it still helps (7.2 / 8.9, against 7.9 / 9.8 with none; 8 seeds), but +3%
+may not feel like a reward (_judgement_). Playtest set D first.
+
+**Checks with +2 levels** (8 seeds):
+
+- **No first pick is a trap.** One node on 1 KP, run 2: student 6.9 / 8.2, combat 6.9 / 8.6,
+  walker 6.7 / 8.6, against 7.9 / 9.8 with none.
+- **Everything in one node still finishes.** Run 3: student 6.6 / 7.7, combat 6.8 / 9.4, walker
+  6.9 / 10.0. All in combat is still a walkover: areas 3–5 open at 100%, area 2 at 98% or more.
+- **Retreat 3's AP gate (15,000) is now close.** It asks for 77% of what a set D player has by
+  then, and adds about 0.4 h for a player with everything in student. It never comes last for
+  plain set D (24 seeds). 10,000 would restore the slack (_judgement_).
+- **Leaving late AP unspent** makes run 3 take 22 / 21 h. With no rise it didn't finish in 48 h.
+- **Skipping the boss or Second Wind** still finishes all three runs.
+- **Run 4 is no longer a wall** (3 seeds): 7.9 / 10.9 h, against 44 / 38 h with no rise. Run 5
+  still doesn't finish in 48 h either way, so zone 2 is still needed.
+
+**Not measured**: zone 2 with levels, run 5's cause, offline time, and how any of this feels to
+play. The boss in run 1 is unchanged.
+
+`npm run sim -- arrivals` prints the 10% player's arrivals for each run, now with set D.
+`RETREAT_VARIANTS=D npm run sim -- retreat` prints the whole runs (8 seeds by default). The other
+rises and the smaller node were tried by editing `perRetreat` and `retreat.yaml`.

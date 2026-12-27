@@ -396,14 +396,25 @@ before). The gear sim has the boss at 5.0 / 5.1 h (3.2 / 3.3 before).
 **Known misses, accepted:**
 
 - The passive boss lands past 5 h, over the 3–5 h target.
-- Areas 2–5 still open at 100% in runs 2 and 3, so the ramp only shapes run 1.
+- Areas 2–5 still open at 100% in runs 2 and 3, so the ramp only shapes run 1. Levels that
+  rise with each retreat (below) answer this.
 - Areas 2–4 are short climbs, not the length of area 1's.
 - Without gear, stats of 25 no longer finish New York (area 5 is out of reach).
 
-**Enemy levels rise with each retreat** (operator, 2026-12-26). With KP, areas 2–5 are
-won at least 86% of the time on arrival in run 2 and always in run 3
-([sim](../drafts/0012-first-retreat-numbers.md) §9). By how much isn't sized yet. It ships with
-the retreat, and the KP bonuses are checked again with it.
+**Enemy levels rise with each retreat** (operator, 2026-12-26). With KP alone, later runs were
+mostly walkovers. **Each retreat adds 2 levels to every area that has one**
+(`rules.enemyLevels.perRetreat` in `zones.yaml`), so New York is levels 1–5 in run 1, 3–7 in run 2
+and 5–9 in run 3. **2 is gamey-boi's starting value for the operator to review, not final.**
+
+- **The level rules above don't change.** Two levels are ×1.10 to the four combat stats and ×1.69
+  to stat EXP. AP, character EXP and entry costs stay.
+- **Run 1 is exactly as it was.** A run in progress keeps its enemies, since a retreat ends it
+  first, so there are no new combat rules and no save field: the rise comes from `retreatCount`.
+- **In the sim**, area 4 opens at 27–35% in run 2 and area 5 at 15–19%, instead of 69–73% and 97%.
+  Areas 2 and 3 stay fairly easy. Run 2 takes 66% / 58% of run 1, so passive is just under the
+  60–75% target. Tables, and a smaller "combat" node that would fix it:
+  [numbers](../drafts/0012-first-retreat-numbers.md) §10.
+- **Zone 2 has no levels yet, so it doesn't rise.** Give it levels before it opens.
 
 ### 8b. Adventure pays back character EXP (operator, 2026-12-13)
 
