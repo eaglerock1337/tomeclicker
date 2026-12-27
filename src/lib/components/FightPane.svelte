@@ -178,7 +178,7 @@
 						<span class="side-name">
 							{enemyName ?? '...'}
 							{#if status.enemy?.level}
-								<span class="level">level {status.enemy.level}</span>
+								<span class="level" title="level {status.enemy.level}">L.{status.enemy.level}</span>
 							{/if}
 						</span>
 						<div
@@ -418,7 +418,12 @@
 		min-width: 0;
 	}
 
+	/* Wraps the enemy's level under a long name, with no indent there */
 	.side-name {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.6rem;
 		font-weight: 700;
 		font-size: 0.85rem;
 		overflow-wrap: anywhere;
@@ -428,7 +433,7 @@
 	.side-name .level {
 		font-family: var(--font-data);
 		font-weight: 400;
-		font-size: 0.75rem;
+		font-size: 0.65rem;
 		white-space: nowrap;
 	}
 

@@ -44,7 +44,7 @@ Exceptions that keep their capitalization:
    modal body. Chapter and entry titles are headings, so they are lowercase.
 2. Notes prose (the topic text, in the character's voice). Act and topic
    titles are headings, so they are lowercase.
-3. Abbreviations stay uppercase: EXP, STR, AGI, WIL, END, AP, KP, HP, RPG,
+3. Abbreviations stay uppercase (so does an enemy's level, `L.2`): EXP, STR, AGI, WIL, END, AP, KP, HP, RPG,
    and the number suffixes (K, M, B, ...) from the number formatter.
    Roman numerals count too (`act I`).
 4. The player's own name is data, shown exactly as typed.
