@@ -43,7 +43,7 @@ delegated work when supported and authorized, or applies them in session.
   and placeholders start with `TODO(operator):`.
 
 The workflow skills are in `.agents/skills/<name>/SKILL.md`: `boi-squad`, `huddle`,
-`design-doc`, `ideate`, `debrief`, `second-opinion`. If your agent doesn't load
+`design-doc`, `ideate`, `debrief`, `second-opinion`, `ponytail`. If your agent doesn't load
 them as skills, read the file when the operator names one and follow it.
 `second-opinion` calls Codex, so from Codex skip it (the skill says so).
 
@@ -141,8 +141,9 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-27, v0.54.0 is released).** The item themes and the zone 1 feedback round are
 merged. Open:
 
-- **Cleanup**, branch `claude/eloquent-euler-0n03sf`, no PR yet: deletes unused code and folds the
-  upgrade loops in `calculations.ts` into one helper. No change for players or saves.
+- **Cleanup**, PR from `claude/eloquent-euler-0n03sf`: deletes unused code, folds the upgrade loops
+  in `calculations.ts` into one helper and adds the `ponytail` skill. No change for players or
+  saves. #139 is stacked on it.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
