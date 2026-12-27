@@ -98,23 +98,27 @@ describe('knowledge page', () => {
 		expect(game.knowledge.getPlanned()).toEqual({ [KNOWLEDGE_NODES[1].id]: 1 });
 		// Back to what is owned now; the plan waits
 		expect(pips(c)).toBe(1);
-		expect(document.activeElement).toBe(respecButtons(c)[0]);
+		expect(document.activeElement).toBe(respecButtons(c)[1]);
 	});
 
-	it('cancels a plan, including a saved one', async () => {
+	it('keeps a saved plan when a change is cancelled, and drops it only when asked', async () => {
 		const game = gameWithKp(1);
-		game.knowledge.plan({});
+		const plan = { [first.id]: 1 };
+		game.knowledge.plan(plan);
 		const { c } = mount(game);
-		await press(respecButtons(c)[0]);
-		await press(respecButtons(c)[0]);
+		await press(respecButtons(c)[1]); // change
+		await press(respecButtons(c)[0]); // cancel
+		expect(game.knowledge.getPlanned()).toEqual(plan);
+		await press(respecButtons(c)[0]); // drop
 		expect(game.knowledge.getPlanned()).toBeNull();
-		expect(c.querySelectorAll('.choices')).toHaveLength(0);
+		expect(respecButtons(c)).toHaveLength(1);
+		expect(document.activeElement).toBe(respecButtons(c)[0]);
 	});
 
 	it('joins the nav after AP upgrades with the first KP, counting what can be bought', () => {
 		const nav = (game: ReturnType<typeof gameWithKp>) =>
 			render(PageHarness, { props: { page: Navbar, game } }).container;
-		const tab = (c: Element) => c.querySelector('button[aria-label="KP upgrades"]');
+		const tab = (c: Element) => c.querySelector('.lucide-lightbulb')?.closest('button') ?? null;
 		expect(tab(nav(gameWithKp(0)))).toBeNull();
 		cleanup();
 

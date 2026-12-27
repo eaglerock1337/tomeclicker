@@ -137,9 +137,9 @@ Adventure page.
   including repeats) and 75 lifetime enemy defeats (Bestiary, including
   partial runs). At 12 fights per run, the seventh flawless run reaches
   the kill target. Both goals use saved counters and balance.yaml.
-- After both goals, append the four stat rows below the completed goals and replace the teaser with the operator’s line:
+- After both goals, the page shows the retreat's real requirements instead of the two goals (0012 §32), and the teaser gives way to the operator’s line:
   “The farther I go, the more I want to head home and rest up. It’ll put me right back where I started, but I’ll be all the stronger and wiser for it.”
-- This controls the teaser only. Actual retreat mechanics remain in 0012.
+- This controls the teaser only. The retreat itself is in 0012.
 - **Shared page layout (operator, 2026-12-24).** The adventure unlock and the
   retreat page use `GatePage.svelte`: the character's line in fixed width in a
   box, the checklist in one panel with a progress bar per row, then a

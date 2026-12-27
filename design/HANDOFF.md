@@ -138,25 +138,21 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-27, v0.54.1 is released).** The item themes, the zone 1 feedback round and the
-code cleanup are merged. Open:
+**Now (2026-12-27, v0.55.0 is released).** The item themes, the zone 1 feedback round, the code
+cleanup and the first round of his fresh-start playtest (#155) are merged. Open:
 
-- **Fresh-start playtest, round 1**: PR [#155](https://github.com/eaglerock1337/tomeclicker/pull/155)
-  from `claude/youthful-wright-0h6m3z`, waiting for him to merge. Statistics gains lifetime records
-  and upgrade progress ([0020 §10](decisions/0020-ui-consistency-pass.md)), hard reset fits phones
-  and asks twice, save details show the game version and the one the save started on, Discipline
-  caps at 60, and labels say "research" and "study" throughout. Save 2.12.
-- **After it merges**: a huddle with him on what comes next. New rulings to bring: the
+- **His playtest continues** from a fresh start. Statistics now records play time at each level,
+  which helps answer the pace question below.
+- **Rulings to bring to the next huddle**: the
   [long-term shape and the fresh start for everyone](ROADMAP.md), and "ruminate" as the passive
-  meditation's name ([0013 §8](decisions/0013-meditation.md)). #139 also claims save 2.12, so it
-  becomes 2.13. His playtest continues: the pace question below is still open, and Statistics now
-  records play time at each level to answer it.
+  meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
-  knowledge points and save 2.12, rebased onto the cleanup PR on 2026-12-27. The KP bonuses are
-  set D ([numbers](drafts/0012-first-retreat-numbers.md) §9). **Hold it until slices 3 and 4 are
-  ready**: alone, it pays bonuses with no page.
+  knowledge points and save 2.13, slice 2 of the retreat. **Hold it until the next item is
+  ready too**: alone, it pays bonuses with no page.
+- **The retreat and its pages**, slices 3 and 4, on `claude/eloquent-euler-0n03sf`, on top of
+  #139. Built and reviewed, not played by him yet.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
@@ -174,13 +170,16 @@ No save format change.
 
 **Next, in order** (operator, 2026-12-27: the retreat may ship before zone 2)
 
-1. **The first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)). Slice 2 is
-   #139. Slice 3 is the reset: raise `retreatCount` and `knowledge.earned` together, call
-   `applyPlanned`, keep the retreat page reachable below the new level cap, and size how much enemy
-   levels rise with each retreat ([0006 §8c](decisions/0006-combat-ap-equipment.md)). Slice 4 is
-   the two pages; the mockup is approved and the names are his. Slices 2 to 4 are released
-   together. Auto-farm should become permanent through retreats later. The roaming boss's chance
-   has no limit for a weak player until then (0006).
+1. **Release the first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)):
+   his playtest, then slices 2 to 4 merge together. Waiting on him:
+   - the KP page's name and the three node names (`knowledge.yaml`, `TODO(operator)`);
+   - the numbers ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): enemy levels +2 per
+     retreat, whether the combat node shrinks (passive run 2 is 58% of run 1, target 60 to
+     75%), and whether the third retreat's AP gate drops;
+   - whether the confirmation should also say that gear locks.
+
+   Auto-farm should become permanent through retreats later.
+
 2. **Always-active charms** that survive a retreat, and the pizza set bonus. Settled in 0024 §6,
    not built. The UI is a separate thread, and the build needs a plan for saves with a charm
    equipped. gamey-boi still owes the other charm's abilities in zones 2 to 4.
@@ -205,8 +204,8 @@ follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
 **Sims**: `npm run sim -- <name>` with `arrivals` (when each area, boss and retreat comes; 25 s),
 `gear-progression` (drops and mastery over time; under a minute), `gear`, `offhand`, `retreat`
 (3 min), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
-before and after, run `arrivals` in a worktree of `origin/main` too. Retreats' kept gear and KP
-aren't modelled. The `persona` label runs the personas on a PR.
+before and after, run `arrivals` in a worktree of `origin/main` too. `arrivals` and
+`retreat` model kept gear and KP, but lock charms at a retreat, which the game doesn't. The `persona` label runs the personas on a PR.
 
 **Playtest.** Follow the [roadmap](ROADMAP.md) and
 [Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
@@ -225,8 +224,10 @@ Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
   read as "expertise". What players read as "mastery" is the slot bonus in code (0024).
 - Keep zone 2 progress on old saves. A pre-existing run can finish while the
   zone is closed, then auto-retry can report “unaffordable” for a locked area.
-- When wiring retreat, decide how to handle defeat recovery before calling
-  `AdventureManager.resetJourney()`. Recalculate idle EXP after the reset.
+- **Enemy levels follow the retreat count**: `AdventureManager.setRetreatCount` rebuilds the areas
+  and bestiary records. Call it before `load`, which replays a saved run. The older replay maps
+  stay at the base levels; they only serve runs from before retreats.
+- **Zone 2 needs area levels before it opens**, or its enemies won't rise with retreats.
 - Bestiary review follow-ups include catalog rebuilds on ticks, the shared
   1024px breakpoint and phone coverage for the safe-return read hint.
 - Leave the stray remote `status-setting` branch alone without operator approval.

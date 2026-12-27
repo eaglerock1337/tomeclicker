@@ -598,8 +598,8 @@ Four stacked PRs. Slices 2 to 4 are released together.
    drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
    first. The roaming boss waits for a zone boss win in the current run, so it can't
    turn up in a fresh run's first fights. Charms stay unlocked and worn
-   (0024 §6). Built as `Game.retreat()`; the retreat page isn't wired to it yet.
-4. **The pages.** The retreat page shows now → after for level cap, stat cap and KP,
+   (0024 §6). Enemy levels rise by 2 with each retreat (0006 §8c), a starting value.
+4. **The pages** (built). The retreat page shows now → after for level cap, stat cap and KP,
    then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
 
 **Save 2.13, all additive:**
@@ -627,8 +627,11 @@ Homecoming, Keepsake and tree loadouts.
   node names are still placeholders for him to choose.
 - **The retreat page stays up for good after the first retreat**, from level 1, and never goes
   back to `???`, so progress to the next retreat is always in view. The first run keeps the
-  level 5 teaser (§27). `Game.showRetreat()` only shows it at the level cap today.
+  level 5 teaser (§27).
 - **Knowledge spending is a separate page**, like the AP page.
+- **A saved respec replaces everything bought**, including nodes bought after saving it; the
+  page says so. "cancel" only leaves planning, and a separate button drops a saved plan. This
+  differs from the mockup, where cancel also dropped it (staffy-boi, for his review).
 - **The retreat may ship before zone 2**, with zone 2 next.
 
 ## Alternatives considered

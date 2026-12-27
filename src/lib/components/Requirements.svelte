@@ -65,6 +65,7 @@
 		display: flex;
 		flex-wrap: wrap; /* the bar takes its own line; on very narrow phones so does the value */
 		justify-content: space-between;
+		align-content: space-between; /* bars line up when only one of a pair wraps */
 		gap: 0.375rem 0.5rem;
 		color: var(--text);
 		font-family: var(--font-data);

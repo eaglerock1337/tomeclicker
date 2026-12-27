@@ -2,7 +2,8 @@
 
 **Now — the first retreat, after item themes.** New York's items have their real names, descriptions and droppers
 ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
-Next is the [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32), then
+The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) is built and waits on
+the operator's playtest, names and numbers. Then come
 always-active charms and zone 2's gear set (operator, 2026-12-27). The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
@@ -89,10 +90,11 @@ with the operator before closing the visual review.
 ## 4. Retreat and beyond
 
 The level 5 mystery tab reveals the stat checklist after five wins and
-75 lifetime kills. Journey EXP and AP are tracked. Retreat remains disabled.
+75 lifetime kills. Journey EXP and AP are tracked. The
+retreat and its pages are built, not released.
 
-- [ ] Size and implement [retreat and knowledge](decisions/0012-retreat-and-knowledge.md), including effort thresholds, resets, boss KP and the knowledge tree.
-- [ ] **Enemy levels rise with each retreat** (operator, 2026-12-26; [0006 §8c](decisions/0006-combat-ap-equipment.md)). Size the rise and check the KP bonuses against it. Ships with the retreat.
+- [ ] Playtest and release the first [retreat and knowledge](decisions/0012-retreat-and-knowledge.md) build (§31). Later parts: overflow, Renown, milestones and the full trees.
+- [ ] **Enemy levels rise with each retreat** (operator, 2026-12-26; [0006 §8c](decisions/0006-combat-ap-equipment.md)). Built at +2 levels per retreat, a starting value to review ([numbers](drafts/0012-first-retreat-numbers.md) §10).
 - [ ] Revisit [Meditation](decisions/0013-meditation.md) at the first or second retreat.
 - [ ] After retreats, build the map and [Quest 1](decisions/0008-quests.md) through the Light Golem, then the Act III interlude and Tomes.
 
