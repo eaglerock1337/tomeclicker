@@ -1,6 +1,6 @@
 # 0020: App-wide UI pass before the Gear page
 
-- **Status**: Draft. Slices 1–6 shipped through 0.28.0. Statistics links depend on Gear.
+- **Status**: Draft. Slices 1–6 shipped through 0.28.0.
 - **Date**: 2026-12-19
 - **Scope**: `ViewLayout` and every view's width, `header.svelte`,
   `navbar.svelte`, `utils/format.ts` and its callers, `settings.svelte`,
@@ -148,7 +148,7 @@ Adventure page.
 ### 10. Statistics page
 
 - **Statistics keeps lifetime records** (deaths, kills, time played and so on).
-  Each stat links to its every-source breakdown on the Gear page.
+  No link to the Arsenal: the button was pointless (operator, 2026-12-27).
 - Adventure keeps the player's stat sheet (0006 §19).
 - **Shipped records** (operator, 2026-12-27): play time, taps, clicks from holding, critical
   clicks, EXP by source, enemies defeated, deaths, and the play time at which each level was first
