@@ -353,3 +353,38 @@ describe('the roaming boss after a retreat', () => {
 		expect(chance()).toBe(loadZones().rules.roamingBossChance);
 	});
 });
+
+describe('enemy levels after a retreat (0006 §8c)', () => {
+	const { perRetreat } = loadZones().rules.enemyLevels;
+	const level = (game: Game) => game.adventure.getArea(AREA)!.level!;
+
+	it('rise with each retreat, on a loaded save too, and fall back on a hard reset', () => {
+		const game = ready();
+		const first = level(game);
+		const record = game.adventure.getBestiary()[0].level!;
+		game.retreat();
+		expect(level(game)).toBe(first + perRetreat);
+		earn(game).retreat();
+		expect(level(game)).toBe(first + 2 * perRetreat);
+		expect(game.adventure.getBestiary()[0].level).toBe(record + 2 * perRetreat);
+
+		const reloaded = load(game.exportSave());
+		expect(level(reloaded)).toBe(first + 2 * perRetreat);
+		reloaded.hardReset();
+		expect(level(reloaded)).toBe(first);
+	});
+
+	it('replays a saved run the same after a reload', () => {
+		const game = ready();
+		game.retreat();
+		earn(game);
+		game.exp = 1e15;
+		game.adventureModeUnlocked = true;
+		expect(game.startAdventure(AREA)).toBe(true);
+		play(game, 30);
+		expect(game.adventure.isRunning()).toBe(true);
+		expect(game.adventure.getRunLog().length).toBeGreaterThan(0);
+		const reloaded = load(game.exportSave());
+		expect(reloaded.adventure.getRunLog()).toEqual(game.adventure.getRunLog());
+	});
+});
