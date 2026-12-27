@@ -9,6 +9,7 @@ import {
 	liveKey,
 	parseSaveVersion,
 	premigrationKey,
+	type FirstVersion,
 	type GameState,
 	type MigrationRecord
 } from './save-schema';
@@ -75,7 +76,10 @@ export interface SaveProblem {
 /** What Settings shows, read-only, so a conversion can be verified in the app */
 export interface SaveInfo {
 	saveVersion: string;
+	/** The running build */
 	appVersion: string;
+	/** The build the save started on, or the earliest on record */
+	firstVersion: FirstVersion;
 	migrations: MigrationRecord[];
 	/** The key this build reads and writes */
 	liveKey: string;
@@ -120,6 +124,8 @@ export class LocalStorageBackend implements StorageBackend {
 interface SaveContext {
 	/** The version the next write claims: never older than the save's own (0009 §1) */
 	saveVersion: string;
+	/** Null for a game this build started */
+	firstVersion: FirstVersion | null;
 	migrations: MigrationRecord[];
 	/** gameState fields this build doesn't know, written back on every save (0009 §3) */
 	extra: Record<string, unknown>;
@@ -163,13 +169,16 @@ const PAUSED_RESULT: SaveResult = {
 	error: 'not saved: tomeclicker is open in another tab.'
 };
 
+const newContext = (): SaveContext => ({
+	saveVersion: SAVE_VERSION,
+	firstVersion: null,
+	migrations: [],
+	extra: {},
+	envelopeExtra: {}
+});
+
 export class SaveManager {
-	private context: SaveContext = {
-		saveVersion: SAVE_VERSION,
-		migrations: [],
-		extra: {},
-		envelopeExtra: {}
-	};
+	private context = newContext();
 	private problem: SaveProblem | null = null;
 	/** The stored string that failed to load, so Export save can still hand it over */
 	private rawStored: string | null = null;
@@ -197,6 +206,7 @@ export class SaveManager {
 			...this.context.envelopeExtra,
 			saveVersion: this.context.saveVersion,
 			appVersion: this.deps.appVersion ?? '',
+			firstVersion: this.firstVersion(),
 			timestamp: Date.now(),
 			gameState: this.deps.getGameState(),
 			...(hasExtra ? { extra: this.context.extra } : {}),
@@ -313,7 +323,7 @@ export class SaveManager {
 			this.storage.removeItem(liveKey(major));
 			this.storage.removeItem(premigrationKey(major));
 		}
-		this.context = { saveVersion: SAVE_VERSION, migrations: [], extra: {}, envelopeExtra: {} };
+		this.context = newContext();
 		this.problem = null;
 		this.rawStored = null;
 	}
@@ -360,6 +370,7 @@ export class SaveManager {
 		return {
 			saveVersion: this.context.saveVersion,
 			appVersion: this.deps.appVersion ?? '',
+			firstVersion: this.firstVersion(),
 			migrations: this.context.migrations,
 			liveKey: SAVE_STORAGE_KEY,
 			legacySaves,
@@ -368,6 +379,10 @@ export class SaveManager {
 	}
 
 	// Private helper methods
+
+	private firstVersion(): FirstVersion {
+		return this.context.firstVersion ?? { appVersion: this.deps.appVersion ?? '', exact: true };
+	}
 
 	private commit(context: SaveContext): void {
 		this.context = context;
@@ -520,6 +535,15 @@ export class SaveManager {
 				? versionString
 				: SAVE_VERSION;
 
+		// A save from before 2.12 didn't note its first build. The earliest on record is
+		// the one that converted it, then the one that last wrote it
+		const migrations = [...result.data.migrations, ...history];
+		const firstVersion = result.data.firstVersion ?? {
+			appVersion:
+				migrations[0]?.appVersion || result.data.appVersion || (this.deps.appVersion ?? ''),
+			exact: false
+		};
+
 		return {
 			ok: true,
 			state: result.data.gameState,
@@ -527,7 +551,8 @@ export class SaveManager {
 			savedAt: result.data.timestamp,
 			context: {
 				saveVersion: effective,
-				migrations: [...result.data.migrations, ...history],
+				firstVersion,
+				migrations,
 				extra,
 				envelopeExtra
 			}

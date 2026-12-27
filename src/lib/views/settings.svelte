@@ -463,6 +463,16 @@
 							<span class="label">save version:</span>
 							<span class="value">{saveInfo.saveVersion}</span>
 						</div>
+						<div class="info-row">
+							<span class="label">game version:</span>
+							<span class="value">{saveInfo.appVersion}</span>
+						</div>
+						<div class="info-row">
+							<span class="label">started on:</span>
+							<span class="value">
+								{saveInfo.firstVersion.appVersion}{saveInfo.firstVersion.exact ? '' : ' or earlier'}
+							</span>
+						</div>
 						{#if game.lastSaveError}
 							<div class="info-row">
 								<span class="label">last save failed:</span>

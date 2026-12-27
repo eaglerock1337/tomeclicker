@@ -327,10 +327,19 @@ export type GameState = z.infer<typeof GameStateSchema>;
 /** Field names `gameState` knows. Anything else in a save goes to `extra`. */
 export const GAME_STATE_FIELDS: readonly string[] = Object.keys(GameStateSchema.shape);
 
+const FirstVersionSchema = z.object({
+	appVersion: z.string(),
+	/** False when the save is older than this field, so it is only the earliest build on record */
+	exact: z.boolean()
+});
+export type FirstVersion = z.infer<typeof FirstVersionSchema>;
+
 /** The envelope around `gameState`. `extra` holds the gameState fields this build doesn't know. */
 export const SaveEnvelopeSchema = z.object({
 	saveVersion: z.string().default(SAVE_VERSION),
 	appVersion: z.string().default(''),
+	/** The build this save started on (2.12). Seeded in save-manager for an older save */
+	firstVersion: FirstVersionSchema.optional(),
 	timestamp: z.number().default(() => Date.now()),
 	gameState: GameStateSchema,
 	extra: z.record(z.string(), z.unknown()).optional(),
