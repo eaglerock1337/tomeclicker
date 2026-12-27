@@ -8,7 +8,7 @@
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import UpgradeCard, { type CardModel } from '#lib/components/UpgradeCard.svelte';
 	import { Lock } from '@lucide/svelte';
-	import { LEVEL_POWER_MULTIPLIER, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL } from '#lib/constants/game.ts';
+	import { LEVEL_POWER_MULTIPLIER, UPGRADE_PREVIEW_LEVEL } from '#lib/constants/game.ts';
 	import {
 		getLevelLabel,
 		getPerLevelLabel,
@@ -214,10 +214,20 @@
 
 	// Next level's greyed look-ahead: normal upgrades only, none at the cap (design 0002 round 3)
 	const previewUpgrades = $derived(
-		getPreviewUpgrades(Object.values(game.upgrades), game.level, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL)
+		getPreviewUpgrades(
+			Object.values(game.upgrades),
+			game.level,
+			game.getLevelCap(),
+			UPGRADE_PREVIEW_LEVEL
+		)
 	);
 	const previewCategories = $derived(
-		getPreviewCategories(Object.values(game.upgrades), game.level, LEVEL_CAP, UPGRADE_PREVIEW_LEVEL)
+		getPreviewCategories(
+			Object.values(game.upgrades),
+			game.level,
+			game.getLevelCap(),
+			UPGRADE_PREVIEW_LEVEL
+		)
 	);
 
 	// Persist the categories the player collapsed: anything not in the set is expanded,

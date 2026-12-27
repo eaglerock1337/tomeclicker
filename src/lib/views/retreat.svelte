@@ -1,8 +1,6 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { LEVEL_CAP } from '#lib/constants/game.ts';
-	import { calculateMaxStatLevel } from '#lib/utils/calculations.ts';
 	import GatePage from '#lib/components/GatePage.svelte';
 	import { getRetreatRequirements } from '#lib/utils/retreat.ts';
 
@@ -17,9 +15,9 @@
 	const requirements = $derived.by(() => {
 		const [level, ...stats] = getRetreatRequirements({
 			level: game.level,
-			levelCap: LEVEL_CAP,
+			levelCap: game.getLevelCap(),
 			stats: game.stats,
-			maxStatLevel: () => calculateMaxStatLevel(LEVEL_CAP)
+			maxStatLevel: () => game.getRunStatCap()
 		});
 		return [level, ...game.getRetreatGoals(), ...(showStats ? stats : [])];
 	});

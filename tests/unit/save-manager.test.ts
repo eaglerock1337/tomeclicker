@@ -44,6 +44,8 @@ class SaveManagerBuilder {
 		story: { entryStates: [] },
 		playTimeMs: 0,
 		seenNotes: [],
+		retreatCount: 0,
+		knowledge: { earned: 0, nodes: {}, planned: null },
 		adventure: {
 			areaCompletions: {},
 			selectedArea: null,
