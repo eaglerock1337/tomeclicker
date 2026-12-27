@@ -121,7 +121,7 @@ items:
     hand:
       from: enemy-1
       short: wrench
-      icon: wrench
+      icon: pipe-wrench
       flavor: 'The rat obviously stole it. Some guy from the UA Plumbers Local 1 was probably looking all over the sewers for this.'
       slot: main-hand
       kind: light

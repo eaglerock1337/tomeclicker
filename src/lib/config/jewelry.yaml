@@ -70,7 +70,7 @@ items:
   - id: zone-1/charm-1
     name: regular coffee
     short: coffee
-    icon: paper-cup
+    icon: greek-cup
     flavor: 'The kind that comes from every street cart in New York: stereotypical blue paper cup and a very subjective amount of coffee, milk, and sugar.'
     slot: charm
     source: any

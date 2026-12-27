@@ -82,18 +82,23 @@ export const ITEM_ART = {
 		'm17.3 6.7-.35.35',
 		'm7.05 16.95-.35.35'
 	],
-	'paper-cup': [
-		'M6 7.5 7.5 21.5h9L18 7.5',
-		'M4.5 5h15v2.5h-15z',
-		'm7 5 .7-2.5h8.6L17 5',
-		'M6.5 12h11',
-		'M7 17h10',
-		'm9 14.5 1.5-1 1.5 1 1.5-1 1.5 1'
+	// The classic New York street cart cup, with its Greek key band
+	'greek-cup': [
+		'M4.5 6.5 6.7 20.7A1.5 1.5 0 0 0 8.2 22h7.6a1.5 1.5 0 0 0 1.5-1.3L19.5 6.5z',
+		'M5.6 13.2h2V10h3v3.2h2.8V10h3v3.2h2',
+		'M6.5 17.8h11',
+		'M9.5 1.5c-1 1 1 1.7 0 2.7',
+		'M14.5 1.5c-1 1 1 1.7 0 2.7'
+	],
+	'pipe-wrench': [
+		'M15.5 10.3L17.3 8L11.8 3.7L14.4 1.7L20.3 6.3A2.3 2.3 0 0 1 20.7 9.5L18.4 12.6',
+		'M15.1 10L10.2 6.2L8.9 7.8L10.9 12.4L6 18.7A2 2 0 0 0 9.1 21.2L14.8 14',
+		'M15.1 10L18.9 13L16.8 15.6L13.1 12.6z'
 	]
 } as const satisfies Record<string, readonly string[]>;
 
 /** Art Lucide already has: drawn by its own components (icons/ItemIcon.svelte) */
-export const LUCIDE_ART = ['wrench', 'umbrella', 'backpack', 'pizza'] as const;
+export const LUCIDE_ART = ['umbrella', 'backpack', 'pizza'] as const;
 
 export type ItemArtName = keyof typeof ITEM_ART | (typeof LUCIDE_ART)[number];
 export const ITEM_ART_NAMES = [...Object.keys(ITEM_ART), ...LUCIDE_ART] as ItemArtName[];
