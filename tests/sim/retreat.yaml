@@ -23,7 +23,6 @@ gates:
   - { ap: 1000, exp: 1.0e+13 }
   - { ap: 5000, exp: 1.0e+16 }
   - { ap: 15000, exp: 1.0e+19 }
-mastery: { kept: 0.5, catchUp: 3 } # 0024 §2
 
 # After the path's AP list: the cheapest open one of these each time
 thenCheapest: [packed-lunch, light-pack, disciplines-echo, supply-lines, bounty]

@@ -147,7 +147,7 @@ describe('gear progression sim: item rules', () => {
 			arsenal.item(key)
 		);
 		for (let n = 0; n < 5; n++) arsenal.addCopy(second);
-		arsenal.retreat(0.5);
+		arsenal.retreat();
 		arsenal.addCopy(first);
 		arsenal.equip(stats(20), foe);
 		const [worn] = arsenal.worn();

@@ -69,7 +69,11 @@ const gearFile = z
 				/** Share of the first step's price that reaches mastery 1; the rest reaches 2 */
 				firstLevelShare: z.number().min(0).max(1),
 				expPerRefine: z.number().nonnegative(),
-				surplusCopyShare: z.number().nonnegative()
+				surplusCopyShare: z.number().nonnegative(),
+				/** Share of its mastery levels an item keeps through a retreat (0024 §2) */
+				retreatKept: z.number().min(0).max(1),
+				/** Mastery EXP multiplier until back at the best-ever mastery */
+				catchUp: z.number().min(1)
 			})
 			.strict(),
 		drops: z

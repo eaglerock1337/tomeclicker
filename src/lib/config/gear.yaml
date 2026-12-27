@@ -43,6 +43,10 @@ mastery:
   expPerRefine: 0.0025
   # A copy found past +maxLevel pays this share of tierExp instead
   surplusCopyShare: 0.25
+  # A retreat keeps this share of each item's mastery levels, at least 1 (0024 §2)
+  retreatKept: 0.5
+  # Mastery EXP multiplier until the item is back at its best-ever mastery (0024 §2)
+  catchUp: 3
 drops:
   # Chance that a kill drops one of that enemy's items (0006 §4), kept on a
   # win or a voluntary return, lost on a defeat (0017)

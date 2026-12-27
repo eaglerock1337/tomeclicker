@@ -71,6 +71,12 @@ export class KnowledgeManager {
 		this.changed();
 	}
 
+	/** The base KP of one retreat (0012 §29). */
+	awardRetreat(): void {
+		this.state.earned += this.config.awards.perRetreat;
+		this.changed();
+	}
+
 	/** Raises `earned` to what the save's history must have paid; never lowers it. */
 	ensureEarned(owed: number): void {
 		if (owed <= this.state.earned) return;

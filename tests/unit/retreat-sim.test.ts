@@ -117,7 +117,7 @@ describe('retreat sim: what a retreat does to gear (0024 §2)', () => {
 	it('keeps refine and half the mastery, locked until the item drops again', () => {
 		const arsenal = owned();
 		const before = masteryFromExp(5_000_000, rules).level;
-		arsenal.retreat(0.5);
+		arsenal.retreat();
 		expect(arsenal.owned(item)).toBeUndefined();
 		expect(arsenal.need(item.zone, item.enemyId, 1)).toBeGreaterThan(0);
 		arsenal.equip({ strength: 5, agility: 5, willpower: 5, endurance: 5 }, enemy);
@@ -131,7 +131,7 @@ describe('retreat sim: what a retreat does to gear (0024 §2)', () => {
 	it('never lifts an item above the mastery it had', () => {
 		const arsenal = owned();
 		arsenal.items.get(key)!.itemExp = 0;
-		arsenal.retreat(0.5);
+		arsenal.retreat();
 		expect(arsenal.items.get(key)!.itemExp).toBe(0);
 	});
 
@@ -139,7 +139,7 @@ describe('retreat sim: what a retreat does to gear (0024 §2)', () => {
 		const gained = (retreats: boolean) => {
 			const arsenal = owned();
 			if (retreats) {
-				arsenal.retreat(0.5);
+				arsenal.retreat();
 				arsenal.addCopy(item);
 			}
 			arsenal.equip({ strength: 5, agility: 5, willpower: 5, endurance: 5 }, enemy);
@@ -156,10 +156,10 @@ describe('retreat sim: what a retreat does to gear (0024 §2)', () => {
 		const arsenal = owned();
 		// Take the once-a-lifetime pickup first
 		arsenal.collect(1, item.zone, [kill], lost);
-		arsenal.retreat(0.5);
+		arsenal.retreat();
 		arsenal.collect(2, item.zone, [kill], lost);
 		expect(arsenal.owned(item)).toBeUndefined();
-		arsenal.retreat(0.5, true);
+		arsenal.retreat(true);
 		arsenal.collect(3, item.zone, [kill], lost);
 		expect(arsenal.owned(item)).toBeDefined();
 	});

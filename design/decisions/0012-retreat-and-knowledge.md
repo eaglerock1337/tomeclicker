@@ -594,10 +594,11 @@ Four stacked PRs. Slices 2 to 4 are released together.
    checks that a save holds at least the KP its retreats and beaten bosses pay, rather than
    paying old saves once; the fights node also strengthens an offhand weapon's follow-ups;
    and entry costs rise with KP's character EXP, as they do with Discipline.
-3. **The retreat.** Resets and keeps what §2 and 0024 §2 say. Items lock until they
+3. **The retreat** (built). Resets and keeps what §2 and 0024 §2 say. Items lock until they
    drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
    first. The roaming boss waits for a zone boss win in the current run, so it can't
-   turn up in a fresh run's first fights.
+   turn up in a fresh run's first fights. Charms stay unlocked and worn
+   (0024 §6). Built as `Game.retreat()`; the retreat page isn't wired to it yet.
 4. **The pages.** The retreat page shows now → after for level cap, stat cap and KP,
    then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
 
