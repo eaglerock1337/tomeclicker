@@ -65,6 +65,8 @@ describe('Game.retreat', () => {
 		game.name = 'Keeper';
 		game.nameChanged = true;
 		game.playTimeMs = 5000;
+		game.records.taps = 7;
+		game.records.levelTimes = { 5: 4000 };
 		game.seenNotes = ['practice'];
 		game.upgrades.discipline.currentLevel = 2;
 		game.startIdleAction('studying', 'study-research');
@@ -83,7 +85,8 @@ describe('Game.retreat', () => {
 			'lifetimeExp',
 			'playTimeMs',
 			'seenNotes',
-			'seenUpgrades'
+			'seenUpgrades',
+			'records'
 		] as const) {
 			expect(after[key], key).toEqual(before[key]);
 		}
