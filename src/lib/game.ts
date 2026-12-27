@@ -1502,6 +1502,7 @@ export class Game {
 		if (!this.meetsRetreatGate()) return false;
 		this.adventureManager.resetJourney();
 		this.retreatCount++;
+		this.adventureManager.setRetreatCount(this.retreatCount);
 		this.knowledgeManager.awardRetreat();
 		this.knowledgeManager.applyPlanned();
 		this.startJourney();
@@ -2060,6 +2061,8 @@ export class Game {
 		this.researchTookOver = false;
 		this.resumeFarm();
 		this.lastAdventureTickAt = null;
+		// Before load: it replays a saved run at this journey's enemy levels
+		this.adventureManager.setRetreatCount(this.retreatCount);
 		this.adventureManager.load({
 			areaCompletions,
 			selectedArea,
@@ -2305,6 +2308,7 @@ export class Game {
 		this.lastTickAt = null;
 		this.lastSaveError = null;
 		this.unknownSaved = emptyUnknownSaved();
+		this.adventureManager.setRetreatCount(0);
 		this.adventureManager.load(emptyAdventureState());
 		this.adventureManager.clearSession();
 		this.unknownAdventure = {};

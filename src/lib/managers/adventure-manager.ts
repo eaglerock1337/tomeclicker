@@ -33,7 +33,13 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import { ARMOR_SLOTS, preLevelWorld, type StatBlock, type ZonesConfig } from '#lib/config/zones.ts';
+import {
+	ARMOR_SLOTS,
+	preLevelWorld,
+	worldAtRetreat,
+	type StatBlock,
+	type ZonesConfig
+} from '#lib/config/zones.ts';
 import {
 	loadGear,
 	preThemeGear,
@@ -656,8 +662,9 @@ export interface RunLogFight {
 }
 
 export class AdventureManager {
-	private readonly areas: Area[];
-	private readonly byKey: Map<string, Area>;
+	/** At this journey's enemy levels, like `byKey` and `records`: setRetreatCount builds all three */
+	private areas: Area[] = [];
+	private byKey = new Map<string, Area>();
 	/** The same areas with the former droppers, for replaying runs saved under rules 2 */
 	private readonly preThemeByKey: Map<string, Area>;
 	/** Those before enemy levels too, for replaying runs saved under rules 1 */
@@ -709,7 +716,7 @@ export class AdventureManager {
 	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
 
 	/** Every bestiary record in number order, with its rank and prose */
-	private readonly records: {
+	private records: {
 		key: string;
 		zoneId: string;
 		zoneName: string;
@@ -723,7 +730,7 @@ export class AdventureManager {
 		/** The enemy as it fights now, kind and offhand traits applied (0023) */
 		fighter: Combatant;
 		rewards: BestiarySheet;
-	}[];
+	}[] = [];
 
 	constructor(
 		private readonly world: ZonesConfig,
@@ -742,8 +749,6 @@ export class AdventureManager {
 			const boss = item.source === 'roaming-boss' ? ROAMING_BOSS_ID : 'boss';
 			this.jewelryPickups.set(enemyKey(item.zone, boss), item);
 		}
-		this.areas = worldAreas(world, { gear: this.gear, adventure });
-		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
 		const formerRules = { gear: formerGear, adventure };
 		this.preThemeByKey = new Map(worldAreas(world, formerRules).map((a) => [a.key, a]));
 		const preLevel = preLevelWorld(world);
@@ -753,6 +758,19 @@ export class AdventureManager {
 			...adventure,
 			combat: { ...adventure.combat, damage: { ...adventure.combat.damage, range: 0 } }
 		};
+		this.setRetreatCount(0);
+	}
+
+	/**
+	 * Builds the areas and bestiary records at the enemy levels of this many
+	 * retreats (0006 §8c). Call it before `load`, which replays a saved run.
+	 */
+	setRetreatCount(retreatCount: number): void {
+		const { adventure } = this;
+		const world = worldAtRetreat(this.world, retreatCount);
+		this.areas = worldAreas(world, { gear: this.gear, adventure });
+		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		this.winChances.clear();
 		this.records = world.zones.flatMap((zone) =>
 			[
 				...Object.entries(zone.enemies).map(([id, e]) => ({
