@@ -1,6 +1,6 @@
 {
 	"name": "tomeclicker",
-	"version": "0.54.0",
+	"version": "0.54.1",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",

@@ -1,3 +1,5 @@
+## [0.54.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.54.0...v0.54.1) (2026-12-27)
+
 # [0.54.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.53.0...v0.54.0) (2026-12-27)
 
 ### Features
