@@ -133,7 +133,7 @@
 	const currentMenu = $derived(game.menu);
 
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
-	// the steady .cue-ring. Visiting the target ends the pulse for that goal.
+	// a steady glow. Visiting the target ends the pulse for that goal.
 	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads it
 	let pulsingGoal = $state<MenuView | null>(null);
 	// Depends on two primitives, so it runs on a goal or page change, not every tick
@@ -199,11 +199,9 @@
 			? 'yellow'
 			: adventureIdle
 				? 'red'
-				: isAdventureReadyToProgress
+				: isAdventureReadyToProgress || (nextGoal === 'adventure' && currentMenu !== 'adventure')
 					? 'green'
-					: nextGoal === 'adventure' && currentMenu !== 'adventure'
-						? 'accent'
-						: undefined,
+					: undefined,
 		arsenal: arsenalBadge?.tone,
 		bestiary: bestiaryBadge?.tone ?? (newBestiaryPage ? 'blue' : undefined),
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
@@ -340,7 +338,6 @@
 						aria-label="AP upgrades"
 						aria-describedby={apBadge ? 'nav-ap-badge' : undefined}
 						class:new-page={newApPage}
-						class:cue-ring={newApPage}
 						class:pulse={newApPage}
 						onclick={() => goTo('ap-upgrades')}
 					>
@@ -398,7 +395,6 @@
 						class:current={game.menu === 'adventure'}
 						aria-current={game.menu === 'adventure' ? 'page' : undefined}
 						class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
-						class:cue-ring={nextGoal === 'adventure' && game.menu !== 'adventure'}
 						class:pulse={pulsingGoal === 'adventure'}
 						onclick={() => goTo('adventure')}
 					>
@@ -441,7 +437,6 @@
 						aria-label="bestiary"
 						aria-describedby={bestiaryBadge ? 'nav-bestiary-badge' : undefined}
 						class:new-page={newBestiaryPage}
-						class:cue-ring={newBestiaryPage}
 						class:pulse={newBestiaryPage}
 						onclick={() => goTo('bestiary')}
 					>
@@ -589,7 +584,7 @@
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
-		/* Room above for the next-goal ring (up to 6px) so the scroller doesn't clip it */
+		/* Room above for the next-goal glow so the scroller doesn't clip it */
 		padding: 4px 0 0;
 		transition:
 			color 1s cubic-bezier(0, 0.5, 0, 1),
@@ -724,14 +719,32 @@
 		background-color: var(--text);
 	}
 
-	/* A page that just opened: blue ring until its first visit */
+	/* The two big moments glow until the page is visited: the next goal (green) and a page that
+	   just opened (blue). Nothing else does, so the glow keeps its weight (0003) */
+	.menu button.goal,
 	.menu button.new-page {
 		--pulse-color: var(--blue);
+		box-shadow:
+			0 0 0 2px var(--pulse-color),
+			0 0 7px 3px var(--pulse-color);
 	}
 
-	/* Next goal: accent ring (.pulse / .cue-ring come from app.css) */
 	.menu button.goal {
-		--pulse-color: var(--accent);
+		--pulse-color: var(--green);
+	}
+
+	/* Swells three times (.pulse), then stays lit */
+	.menu button.goal.pulse,
+	.menu button.new-page.pulse {
+		animation-name: nav-glow;
+	}
+
+	@keyframes nav-glow {
+		50% {
+			box-shadow:
+				0 0 0 3px var(--pulse-color),
+				0 0 12px 7px var(--pulse-color);
+		}
 	}
 
 	.green {
@@ -875,9 +888,5 @@
 
 	.edge-cue.blue {
 		--cue-color: var(--blue);
-	}
-
-	.edge-cue.accent {
-		--cue-color: var(--accent);
 	}
 </style>

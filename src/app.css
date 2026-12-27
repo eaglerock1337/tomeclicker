@@ -52,8 +52,8 @@
  *
  * .pulse    "this just changed": three ring cycles, then the element returns to
  *           whatever static styling it has (give it .cue-ring to settle into a ring).
- * .cue-ring steady-state companion: a soft ring/glow in --pulse-color. Also the
- *           next-goal resting state.
+ * .cue-ring steady-state companion: a soft ring/glow in --pulse-color.
+ *           (The nav glows instead: navbar.svelte.)
  *
  * Colour comes from --pulse-color (default currentColor); set it on the element or a parent.
  * Only box-shadow and opacity animate, so there is no layout shift.
