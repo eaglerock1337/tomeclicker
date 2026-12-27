@@ -160,12 +160,19 @@ describe('jewelry (0024 §5)', () => {
 	it('lists every charm found in its own section, active without equipping', async () => {
 		const page = mount({ items: { [CHARM]: { ...copy(8), unseen: true } } });
 		const charms = within(page.getByRole('region', { name: 'charms' }));
-		const row = charms.getByRole('button', { name: /level 8/ });
-		expect(row.textContent).toMatch(/\+[\d.]+%/);
-		await fireEvent.click(row);
+		await fireEvent.click(charms.getByRole('button', { name: /level 8/ }));
 		expect(page.game.adventure.getArsenalCues().unseen).toBe(0);
 		expect(details(page).queryByRole('button', { name: /equip/ })).toBeNull();
 		expect(loadout(page).queryByRole('button')).toBeNull();
+	});
+
+	it('swaps the charm tiles for every bonus at once', async () => {
+		const page = mount({ items: { [CHARM]: copy(8) } });
+		const charms = within(page.getByRole('region', { name: 'charms' }));
+		const charm = () => charms.getByRole('button', { name: /level 8/ });
+		expect(charm().textContent).not.toContain('%');
+		await fireEvent.click(charms.getByRole('button', { name: /bonuses/ }));
+		expect(charm().textContent).toMatch(/\+[\d.]+%/);
 	});
 
 	it('has no charms section before the first charm', () => {
