@@ -17,5 +17,5 @@ build may differ. Open the HTML file in a browser; it is self-contained.
   with lowercase pizza on 2026-12-26.
 - [retreat/retreat-mockup.html](retreat/retreat-mockup.html): the retreat and
   knowledge pages for [0012](../decisions/0012-retreat-and-knowledge.md) §31, slice 4.
-  **Waiting for the operator's review** (2026-12-26). The buttons at the top switch
+  The operator approved both layouts on 2026-12-27. The buttons at the top switch
   between the first KP, ready to retreat and after it. Wording is a placeholder.
