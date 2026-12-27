@@ -22,6 +22,7 @@ describe('save schema (0009 §1)', () => {
 			  "envelope": [
 			    "saveVersion",
 			    "appVersion",
+			    "firstVersion",
 			    "timestamp",
 			    "gameState",
 			    "extra",

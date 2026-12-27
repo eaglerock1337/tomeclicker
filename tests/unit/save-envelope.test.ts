@@ -673,3 +673,47 @@ describe('save envelope', () => {
 		});
 	});
 });
+
+describe('the version a save started on (2.12)', () => {
+	const old = (overrides: Record<string, unknown>) => {
+		const { firstVersion: _f, ...save } = currentSave({ saveVersion: '2.11', ...overrides });
+		return JSON.stringify(save);
+	};
+
+	it('is this build for a new game', () => {
+		const { m } = manager();
+		const first = { appVersion: 'test-build', exact: true };
+		expect(m.getSaveInfo().firstVersion).toEqual(first);
+		expect(JSON.parse(m.exportSave()).firstVersion).toEqual(first);
+	});
+
+	it('survives later builds writing the save', () => {
+		const { m } = manager();
+		const first = { appVersion: '0.60.0', exact: true };
+		m.importSave(JSON.stringify(currentSave({ appVersion: '0.70.0', firstVersion: first })));
+		const saved = JSON.parse(m.exportSave());
+		expect(saved.appVersion).toBe('test-build');
+		expect(saved.firstVersion).toEqual(first);
+	});
+
+	it('falls back to the earliest build on record for an older save', () => {
+		const { m } = manager();
+		m.importSave(old({ appVersion: '0.54.1' }));
+		expect(m.getSaveInfo().firstVersion).toEqual({ appVersion: '0.54.1', exact: false });
+
+		const migrations = [{ from: '1.0', to: '2.0', at: 1, appVersion: '0.10.0' }];
+		m.importSave(old({ appVersion: '0.54.1', migrations }));
+		expect(m.getSaveInfo().firstVersion).toEqual({ appVersion: '0.10.0', exact: false });
+
+		// Once written, it no longer moves with the build that writes it
+		m.importSave(m.exportSave());
+		expect(m.getSaveInfo().firstVersion).toEqual({ appVersion: '0.10.0', exact: false });
+	});
+
+	it('starts over on a hard reset', () => {
+		const { m } = manager();
+		m.importSave(old({ appVersion: '0.54.1' }));
+		m.clearSave();
+		expect(m.getSaveInfo().firstVersion).toEqual({ appVersion: 'test-build', exact: true });
+	});
+});
