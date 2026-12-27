@@ -36,14 +36,14 @@ contrast. From team huddles on 2026-12-11, with the operator's answers the same 
 
 ### Cue vocabulary
 
-| Cue        | Meaning                                       | Examples                                                                      |
-| ---------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| **Green**  | You can act here, for a benefit               | Upgrade affordable, training startable, adventure next, name change available |
-| **Blue**   | Something new to read                         | Unread journal, newly unlocked system                                         |
-| **Yellow** | Needs attention: progress has stalled         | Studying blocked, name change blocking the story                              |
-| **Red**    | Error or destructive                          | Hard reset, failed save import. Never a navigation cue (one exception below)  |
-| **Pulse**  | A modifier, not a colour: "this just changed" | Applied to green, blue or yellow when the state turns on                      |
-| Neutral    | You are here                                  | Current page: 3px bottom bar, full-contrast icon, `aria-current`              |
+| Cue        | Meaning                                       | Examples                                                                       |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Green**  | You can act here, for a benefit               | Upgrade affordable, training startable, adventure ready, a page not opened yet |
+| **Blue**   | Something new to read                         | Unread journal, next goal once seen                                            |
+| **Yellow** | Needs attention: progress has stalled         | Studying blocked, name change blocking the story                               |
+| **Red**    | Error or destructive                          | Hard reset, failed save import. Never a navigation cue (one exception below)   |
+| **Pulse**  | A modifier, not a colour: "this just changed" | Applied to green, blue or yellow when the state turns on                       |
+| Neutral    | You are here                                  | Current page: 3px bottom bar, full-contrast icon, `aria-current`               |
 
 Rules:
 
@@ -77,11 +77,12 @@ Rules:
 ### Next-goal cue
 
 - `Game.nextGoal()` returns at most one page id, or `null`.
-- Look: the nav button's ring pulses three times in `--green` on page load (or when the goal
-  first appears), then glows steadily until the page is opened. It was a faint `--accent`
+- Look: the nav button's ring pulses three times on page load (or when the goal first
+  appears), then glows steadily: green until the page is opened for the first time, then blue
+  for as long as it is the goal (operator, 2026-12-27; `Config.hints.adventureSeen`). It was a faint `--accent`
   ring until the operator barely noticed it in play and asked for green and a glow (2026-12-27).
-- **The glow is only for big moments** (operator, 2026-12-27): the next goal in green, and a
-  page that just opened (AP upgrades, bestiary) in blue.
+- **The glow is only for big moments** (operator, 2026-12-27): the next goal, and a page
+  that just opened (AP upgrades, bestiary), which is green until its first visit.
 - First goal: **Adventure**, from when it appears (level 4) until `adventureModeUnlocked`. Once
   all four stats meet the requirement it is green instead. Both derive from existing save state,
   so `adventureViewed` and its "new" highlight are gone and ledger #4 is resolved without a migration.

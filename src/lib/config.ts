@@ -44,6 +44,8 @@ export interface HintsState {
 	holdTipShows: number;
 	/** The player has held long enough to know the trick; the tip never shows again. */
 	holdLearned: boolean;
+	/** The adventure page has been opened, so its nav glow goes from green to blue. Absent: not yet */
+	adventureSeen?: boolean;
 }
 
 export const DEFAULT_HINTS: HintsState = { holdTipShows: 0, holdLearned: false };
@@ -59,6 +61,7 @@ function parseHints(raw: unknown): HintsState {
 		if (typeof r.holdLearned === 'boolean') {
 			hints.holdLearned = r.holdLearned;
 		}
+		if (r.adventureSeen === true) hints.adventureSeen = true;
 	}
 	return hints;
 }

@@ -5,6 +5,7 @@ import PageHarness from '../components/PageHarness.svelte';
 import ApPageHarness from '../components/ApPageHarness.svelte';
 import Retreat from '#lib/views/retreat.svelte';
 import { LEVEL_CAP, RETREAT_REVEAL_RUNS, RETREAT_REVEAL_KILLS } from '#lib/constants/game.ts';
+import { Config } from '#lib/config.ts';
 import Navbar from '#lib/navbar.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
@@ -79,6 +80,21 @@ describe('navbar: AP upgrades and bestiary', () => {
 		await fireEvent.click(button);
 		await tick();
 		expect(ap(container)!.classList.contains('new-page')).toBe(false);
+	});
+
+	it('marks the adventure goal as seen from its first visit on', async () => {
+		const config = new Config();
+		const game = new GameBuilder().withLevel(4).build();
+		const { container } = render(PageHarness, { props: { page: Navbar, game, config } });
+		const goal = () => container.querySelector<HTMLButtonElement>('button.goal');
+		expect(goal()!.classList.contains('seen')).toBe(false);
+		await fireEvent.click(goal()!);
+		await tick();
+		expect(goal()).toBeNull(); // no glow while on the page
+		expect(config.hints.adventureSeen).toBe(true);
+		await fireEvent.click(container.querySelector('.track button')!);
+		await tick();
+		expect(goal()!.classList.contains('seen')).toBe(true);
 	});
 
 	it('turns the AP icon green when something is affordable', () => {

@@ -304,7 +304,7 @@
 			</main>
 			{#if game.showMenu()}
 				<footer class="footer">
-					<Navbar bind:game />
+					<Navbar bind:config bind:game />
 				</footer>
 			{/if}
 		{:else}
