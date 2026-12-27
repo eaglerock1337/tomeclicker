@@ -129,7 +129,9 @@
 		<div class="title">
 			<h2>{item.name}</h2>
 			<small>
-				{zoneName} · {bonusTypeLabel(bonusType(item))}{owned.equippedSlot ? ' · equipped' : ''}
+				{zoneName} · {bonusTypeLabel(bonusType(item))}{owned.equippedSlot
+					? ' · equipped'
+					: ''}{owned.locked ? ' · locked' : ''}
 			</small>
 		</div>
 		<div class="level" class:maxed>
@@ -187,7 +189,10 @@
 				{maxed ? 'max level' : held ? `level up +${held}` : 'no copies to use'}
 			</button>
 		{/if}
-		{#each slots as slot (slot)}
+		{#if owned.locked}
+			<p class="locked">returns when it drops again.</p>
+		{/if}
+		{#each owned.locked ? [] : slots as slot (slot)}
 			{#if owned.equippedSlot === slot}
 				<button aria-label="unequip {slotLabel(slot)}" onclick={() => onunequip(slot)}>
 					unequip
@@ -363,6 +368,12 @@
 		gap: 0.4rem;
 		padding-top: 0.55rem;
 		border-top: 2px solid var(--text);
+	}
+	.locked {
+		flex: 1 1 8rem;
+		align-self: center;
+		font-size: 0.8rem;
+		text-align: center;
 	}
 	button {
 		color: var(--text);

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Check } from '@lucide/svelte';
+	import { Check, Lock } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
 	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
@@ -76,9 +76,10 @@
 	});
 	const docked = $derived(opened && (!wide || !panelInView));
 
-	// Something worn, else anything. Picked once: the loadout and the drops that decide it
+	// Something worn, else something wearable, else anything. Picked once: the loadout and the drops that decide it
 	// change while the page is open, and the panel must not move to another item by itself
-	const defaultItem = () => owned.find((item) => item.equippedSlot) ?? owned[0];
+	const defaultItem = () =>
+		owned.find((item) => item.equippedSlot) ?? owned.find((item) => !item.locked) ?? owned[0];
 	let chosenKey = $state<string | undefined>(untrack(() => defaultItem()?.key));
 	const selected = $derived<OwnedItem | undefined>(
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
@@ -234,6 +235,9 @@
 						<span><i class="held new">new</i>not looked at yet</span>
 					{/if}
 					<span><i class="held">+n</i>ready to level up</span>
+					{#if owned.some((item) => item.locked)}
+						<span><Lock size="0.75rem" aria-hidden="true" />locked until it drops again</span>
+					{/if}
 					<!-- Kept quiet until one is reached, so the cap isn't spoiled (0024 §3) -->
 					{#if gear.some((item) => item.level === gearRules.maxLevel) || jewelry.some((item) => item.level === jewelryRules.maxLevel)}
 						<span><i class="maxed"></i>max level</span>
