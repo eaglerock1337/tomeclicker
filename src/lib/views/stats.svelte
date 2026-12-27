@@ -181,17 +181,6 @@
 				</span>
 			</div>
 		{/if}
-		{#if combatant}
-			<button
-				class="gear-link"
-				onclick={() => {
-					game.menu = 'arsenal';
-					game = game;
-				}}
-			>
-				view arsenal
-			</button>
-		{/if}
 		<div class="info-row">
 			<span class="info-label">current EXP:</span>
 			<span class="info-value">{formatValue(game.exp)}</span>
@@ -370,20 +359,6 @@
 {/snippet}
 
 <style>
-	.gear-link {
-		min-height: 2.75rem;
-		margin: 0.25rem 0;
-		padding: 0.25rem 0.75rem;
-		border: 1px solid var(--text);
-		border-radius: 6px;
-		color: var(--text);
-		background: var(--bg);
-		font: inherit;
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-
 	/* Section Headers */
 	.section-header {
 		color: var(--text);
