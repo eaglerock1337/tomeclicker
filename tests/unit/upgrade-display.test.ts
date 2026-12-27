@@ -22,9 +22,9 @@ import {
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
 
 describe('upgrade-display', () => {
-	it('calls research by its current name', () => {
-		for (const u of Object.values(loadUpgrades()).filter((u) => u.category === 'research')) {
-			expect(getPerLevelLabel({ ...u, currentLevel: 0 })).not.toMatch(/ruminate|thought/);
+	it('calls research and studying by their current names', () => {
+		for (const u of Object.values(loadUpgrades())) {
+			expect(getPerLevelLabel({ ...u, currentLevel: 0 })).not.toMatch(/ruminate|thought|training/);
 		}
 	});
 
@@ -74,7 +74,7 @@ describe('upgrade-display', () => {
 			'×2.5 stat EXP'
 		);
 		expect(getPerLevelLabel({ ...base, effectType: 'studyingEfficiency', effectValue: 0.05 })).toBe(
-			'-5% training cost'
+			'-5% study cost'
 		);
 	});
 

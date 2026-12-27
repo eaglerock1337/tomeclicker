@@ -275,7 +275,7 @@
 			case 'research':
 				return 'improve your research and experience gain';
 			case 'studying':
-				return 'prepare and improve stat development and training';
+				return 'improve your stat development and studying';
 			case 'special':
 				return 'powerful universal bonuses';
 			default:

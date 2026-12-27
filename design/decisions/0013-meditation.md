@@ -146,6 +146,8 @@ from the Tomes. Candidates for the operator, none decided:
 - **The unlock opens a few basic meditations:** **Disassociate** (offline
   time, §7), and meditations that boost a style of play: **click** (active),
   **passive** (idle), and the skill types (studying, stat training, adventure).
+  **Ruminate** is the name for the passive one (operator, 2026-12-27): idle growth in the
+  background. It was Research's old name, so never use it for Research again.
 - **The page will be redesigned**: the current Meditation page goes. The new
   one is a list of meditations to select and level up, like Progress Knight's,
   with its own design pass before code.
