@@ -154,11 +154,10 @@ Adventure page.
   clicks, EXP by source, enemies defeated, deaths, and the play time at which each level was first
   reached. Counters start at 0 on an old save.
 - **Upgrade progress replaces the list of owned upgrades** (operator, 2026-12-27: the list repeated
-  the Upgrades page). It shows the share bought of what this run's level cap can reach, in total and
-  by category, then of the whole game. The whole-game figure stays hidden while the two are equal,
-  as they are until an upgrade opens above level 5. Every upgrade counts the same. Discipline is
-  left out, since its 100 levels never finish. AP upgrades show by column, without the side the
-  active/passive choice locked out and without the endless scalers.
+  the Upgrades page). It shows the share owned of every upgrade in the game, in total and by
+  category. Every upgrade counts the same, and Discipline counts toward its full level range, so a
+  first run stops short of 100%. AP upgrades show by column, without the side the active/passive
+  choice locked out and without the endless scalers.
 - **Hard reset asks twice** (operator, 2026-12-27): a second "are you really sure?" dialog, with a
   snarky button.
 

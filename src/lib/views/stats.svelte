@@ -10,8 +10,7 @@
 		statExpLabel
 	} from '#lib/utils/format.ts';
 
-	import { LEVEL_CAP } from '#lib/constants/game.ts';
-	import { formatShare, ownedShare, upgradeProgress } from '#lib/utils/upgrade-display.ts';
+	import { formatShare, ownedShare } from '#lib/utils/upgrade-display.ts';
 
 	interface Props {
 		game: Game;
@@ -29,14 +28,15 @@
 		{ category: 'special', label: 'special' }
 	] as const;
 
+	// Of every upgrade in the game, so a first run can't reach 100% (0020 §10)
 	const upgradeRows = $derived.by(() => {
-		const row = (label: string, upgrades: Parameters<typeof upgradeProgress>[0]) => {
-			const progress = upgradeProgress(upgrades, LEVEL_CAP);
-			return progress ? [{ label, ...progress }] : [];
-		};
+		const row = (label: string, upgrades: { currentLevel: number; maxLevel: number }[]) => ({
+			label,
+			share: ownedShare(upgrades.map((u) => ({ level: u.currentLevel, maxLevel: u.maxLevel })))
+		});
 		return [
-			...row('all upgrades', Object.values(game.upgrades)),
-			...CATEGORIES.flatMap((c) => row(c.label, game.getUpgradesByCategory(c.category)))
+			row('all upgrades', Object.values(game.upgrades)),
+			...CATEGORIES.map((c) => row(c.label, game.getUpgradesByCategory(c.category)))
 		];
 	});
 
@@ -345,20 +345,15 @@
 	{/if}
 
 	<!-- Upgrade progress (0020 §10) -->
-	<div class="section-header">upgrades bought this run</div>
+	<div class="section-header">upgrades owned</div>
 	<div class="rates-section">
 		{#each upgradeRows as row (row.label)}
-			{@render record(
-				row.label,
-				row.game === null
-					? formatShare(row.run)
-					: `${formatShare(row.run)} (${formatShare(row.game)} of the whole game)`
-			)}
+			{@render record(row.label, formatShare(row.share))}
 		{/each}
 	</div>
 
 	{#if game.showApUpgrades()}
-		<div class="section-header">AP upgrades bought this run</div>
+		<div class="section-header">AP upgrades owned</div>
 		<div class="rates-section">
 			{#each apRows as row (row.label)}
 				{@render record(row.label, formatShare(row.share))}

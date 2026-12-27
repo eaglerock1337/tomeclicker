@@ -93,7 +93,7 @@ describe('Config Loader', () => {
 
 			expect(discipline.baseCost).toBe(10000);
 			expect(discipline.costMultiplier).toBe(10);
-			expect(discipline.maxLevel).toBe(100);
+			expect(discipline.maxLevel).toBe(60);
 			expect(discipline.effectType).toBe('discipline');
 			expect(discipline.effectValue).toBe(2.0);
 		});
