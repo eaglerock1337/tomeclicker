@@ -1,0 +1,73 @@
+/**
+ * What the knowledge and retreat pages show (design 0012 §30-32), worked out from
+ * knowledge.yaml with the same maths the game uses, so retuning it needs no change here.
+ */
+
+import { loadKnowledge } from '#lib/config/knowledge.ts';
+import type { KnowledgeManager } from '#lib/managers/knowledge-manager.ts';
+import { knowledgeEffects, nodeSpend, type KnowledgeEffects } from '#lib/utils/knowledge.ts';
+
+const config = loadKnowledge();
+
+/** Names are the operator's; until he picks one, the player sees the placeholder without its tag. */
+export const KNOWLEDGE_NODES = Object.entries(config.nodes).map(([id, node]) => ({
+	id,
+	name: node.name.replace(/^TODO\(operator\):\s*/, ''),
+	costs: node.costs,
+	levels: node.levels
+}));
+
+export type KnowledgeNode = (typeof KNOWLEDGE_NODES)[number];
+
+const times = (x: number) => `×${Number(x.toFixed(2))}`;
+const plus = (x: number) => `+${Math.round((x - 1) * 100)}%`;
+
+const EFFECTS: Record<
+	keyof KnowledgeEffects,
+	{ label: string; none: number; show: (x: number) => string }
+> = {
+	charExp: { label: 'character EXP', none: 1, show: times },
+	statExp: { label: 'stat EXP', none: 1, show: times },
+	combat: { label: 'all combat stats', none: 1, show: plus },
+	ap: { label: 'AP', none: 1, show: times },
+	unlockWins: { label: 'wins per area', none: 0, show: (n) => (n ? `−${n}` : '0') }
+};
+
+/** A node's effects at `level`, and at the level after it (null once maxed). */
+export function nodeEffectRows(node: KnowledgeNode, level: number) {
+	const keys = new Set(node.levels.flatMap((l) => Object.keys(l) as (keyof KnowledgeEffects)[]));
+	return [...keys].map((key) => {
+		const { label, none, show } = EFFECTS[key];
+		const at = (l: number) => show(node.levels[l - 1]?.[key] ?? none);
+		return { label, now: at(level), next: level < node.levels.length ? at(level + 1) : null };
+	});
+}
+
+/** The lifetime bonuses `earned` KP give, as shown. */
+export function lifetimeBonuses(earned: number) {
+	const { charExp, statExp, ap } = knowledgeEffects(config, earned, {});
+	return { charExp: times(charExp), statExp: plus(statExp), ap: plus(ap) };
+}
+
+export function spendOn(levels: Readonly<Record<string, number>>): number {
+	return nodeSpend(config, levels);
+}
+
+/** How many nodes can take their next level with this much KP. */
+export function countBuyable(knowledge: KnowledgeManager): number {
+	const unspent = knowledge.getUnspent();
+	// A maxed node has no next cost, and undefined <= n is false
+	return KNOWLEDGE_NODES.filter((n) => n.costs[knowledge.getLevel(n.id)] <= unspent).length;
+}
+
+/**
+ * KP ever earned and left to spend right after the next retreat. A saved respec
+ * applies then; one that no longer fits is dropped (KnowledgeManager.applyPlanned).
+ */
+export function afterRetreat(knowledge: KnowledgeManager): { earned: number; unspent: number } {
+	const earned = knowledge.getEarned() + config.awards.perRetreat;
+	const current = Object.fromEntries(KNOWLEDGE_NODES.map((n) => [n.id, knowledge.getLevel(n.id)]));
+	const planned = knowledge.getPlanned();
+	const nodes = planned && spendOn(planned) <= earned ? planned : current;
+	return { earned, unspent: Math.max(0, earned - spendOn(nodes)) };
+}

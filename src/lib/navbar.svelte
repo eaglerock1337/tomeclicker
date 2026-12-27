@@ -14,6 +14,7 @@
 		PawPrint,
 		Swords,
 		House,
+		Lightbulb,
 		CircleQuestionMark,
 		NotebookTabs,
 		ChevronLeft,
@@ -27,6 +28,7 @@
 	import CountBadge from '#lib/components/CountBadge.svelte';
 	import { formatValue } from '#lib/utils/format.ts';
 	import { countAffordableAp } from '#lib/utils/ap-display.ts';
+	import { countBuyable } from '#lib/utils/knowledge-display.ts';
 	import { pickBadge, pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
 
 	interface Props {
@@ -38,7 +40,10 @@
 	let { game = $bindable() }: Props = $props();
 
 	// The page name under the nav: AP stays uppercase as an abbreviation (0016)
-	const MENU_LABELS: Record<string, string> = { 'ap-upgrades': 'AP upgrades' };
+	const MENU_LABELS: Record<string, string> = {
+		'ap-upgrades': 'AP upgrades',
+		knowledge: 'KP upgrades'
+	};
 
 	function goTo(view: string) {
 		game.menu = view;
@@ -64,6 +69,11 @@
 			: 0
 	);
 
+	// Green on the knowledge page's icon while a node can be bought (0012 §30)
+	const buyableNodes = $derived(game.showKnowledge() ? countBuyable(game.knowledge) : 0);
+	// Green on retreat once this journey has earned one; never on the unnamed teaser
+	const retreatReady = $derived(game.showRetreatStats() && game.meetsRetreatGate());
+
 	// Bestiary records unlocked but not yet opened: a blue count, like the Journal's
 	const unreadBestiary = $derived(
 		game.showBestiary() ? game.adventure.getUnreadBestiaryCount() : 0
@@ -86,6 +96,7 @@
 	);
 	const upgradesBadge = $derived(pickBadge({ count: availableUpgrades, label: 'available' }));
 	const apBadge = $derived(pickBadge({ count: affordableAp, label: 'available' }));
+	const knowledgeBadge = $derived(pickBadge({ count: buyableNodes, label: 'available' }));
 
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
@@ -178,6 +189,8 @@
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: upgradesBadge?.tone,
 		'ap-upgrades': apBadge ? 'green' : newApPage ? 'blue' : undefined,
+		knowledge: knowledgeBadge?.tone,
+		retreat: retreatReady ? 'green' : undefined,
 		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
 		adventure: isAdventureWaitingOnName
 			? 'yellow'
@@ -242,6 +255,7 @@
 		'practice',
 		'upgrades',
 		'ap-upgrades',
+		'knowledge',
 		'library',
 		'meditation',
 		'adventure',
@@ -330,6 +344,21 @@
 						<p class:green={affordableAp > 0}>
 							<Sparkles size={24} />
 							<CountBadge id="nav-ap-badge" badge={apBadge} />
+						</p>
+					</button>
+				{/if}
+				{#if game.showKnowledge()}
+					<button
+						use:navButton={'knowledge'}
+						class:current={game.menu === 'knowledge'}
+						aria-current={game.menu === 'knowledge' ? 'page' : undefined}
+						aria-label="KP upgrades"
+						aria-describedby={knowledgeBadge ? 'nav-knowledge-badge' : undefined}
+						onclick={() => goTo('knowledge')}
+					>
+						<p class:green={buyableNodes > 0}>
+							<Lightbulb size={24} />
+							<CountBadge id="nav-knowledge-badge" badge={knowledgeBadge} />
 						</p>
 					</button>
 				{/if}
@@ -427,13 +456,20 @@
 						aria-label={game.showRetreatStats() ? 'retreat' : '???'}
 						class:current={game.menu === 'retreat'}
 						aria-current={game.menu === 'retreat' ? 'page' : undefined}
+						aria-describedby={retreatReady ? 'nav-retreat-ready' : undefined}
 						onclick={() => goTo('retreat')}
 					>
-						<p>
+						<p class:green={retreatReady}>
 							{#if game.showRetreatStats()}
 								<House size={24} />
 							{:else}
 								<CircleQuestionMark size={24} />
+							{/if}
+							{#if retreatReady}
+								<!-- The dot is the shape beside the colour (0003 rule 5) -->
+								<span id="nav-retreat-ready" class="ready-dot">
+									<span class="visually-hidden">ready</span>
+								</span>
 							{/if}
 						</p>
 					</button>
@@ -755,6 +791,25 @@
 		background-color: var(--text);
 		border-radius: 50%;
 		border: 2px solid var(--bg);
+	}
+
+	.ready-dot {
+		position: absolute;
+		top: -4px;
+		right: -4px;
+		width: 10px;
+		height: 10px;
+		background-color: var(--green);
+		border-radius: 50%;
+		border: 2px solid var(--bg);
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 
 	/* Blue = something new to read (journal entries) */

@@ -209,7 +209,7 @@ describe('retreat teaser', () => {
 		const tab = nav.container.querySelector<HTMLButtonElement>('button[aria-label="retreat"]')!;
 		expect(tab.querySelector('svg')).not.toBeNull();
 		const view = render(Retreat, { props: { game } });
-		const button = view.container.querySelector<HTMLButtonElement>('.action-button')!;
+		const button = view.container.querySelector<HTMLButtonElement>('.gains button')!;
 		expect(button.disabled).toBe(true);
 		expect(button.textContent?.trim()).toBe('retreat');
 		expect(view.container.querySelector('h1')?.textContent).toBe('retreat');
@@ -256,7 +256,8 @@ describe('retreat teaser', () => {
 		const { container } = render(Retreat, { props: { game } });
 		expect(container.querySelector('.intro')?.textContent?.trim()).toBeTruthy();
 		expect(container.querySelectorAll('.requirement-item')).toHaveLength(7);
-		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(3);
+		// The teaser goals are gone: only max level is met of level, stats, AP and EXP
+		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(1);
 		expect(container.querySelector('.rewards, .soon')).toBeNull();
 	});
 });

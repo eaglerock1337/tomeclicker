@@ -2,6 +2,7 @@
 	import Practice from '#lib/views/practice.svelte';
 	import Upgrades from '#lib/views/upgrades.svelte';
 	import ApUpgrades from '#lib/views/ap-upgrades.svelte';
+	import Knowledge from '#lib/views/knowledge.svelte';
 	import Bestiary from '#lib/views/bestiary.svelte';
 	import Arsenal from '#lib/views/arsenal.svelte';
 	import Library from '#lib/views/library.svelte';
@@ -33,12 +34,14 @@
 
 <div class="view">
 	{#key currentMenu}
-		{#if game && (game.menu === 'practice' || (game.menu === 'retreat' && !game.showRetreat()))}
+		{#if game && (game.menu === 'practice' || (game.menu === 'retreat' && !game.showRetreat()) || (game.menu === 'knowledge' && !game.showKnowledge()))}
 			<Practice bind:config bind:game />
 		{:else if game && game.menu === 'upgrades'}
 			<Upgrades bind:config bind:game />
 		{:else if game && game.menu === 'ap-upgrades'}
 			<ApUpgrades bind:config bind:game />
+		{:else if game && game.menu === 'knowledge'}
+			<Knowledge bind:game />
 		{:else if game && game.menu === 'bestiary'}
 			<Bestiary bind:game initialEntryKey={bestiaryEntryKey} />
 		{:else if game && game.menu === 'arsenal'}
