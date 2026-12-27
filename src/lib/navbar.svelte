@@ -22,6 +22,7 @@
 	} from '@lucide/svelte';
 
 	import { onMount, tick, untrack } from 'svelte';
+	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { createElasticScroll, type ElasticScrollApi } from '#lib/utils/elastic-scroll.ts';
 	import type { MenuView } from '#lib/types/index.ts';
@@ -33,11 +34,12 @@
 
 	interface Props {
 		game: Game;
+		config: Config;
 	}
 
 	// Bindable: the legacy parent passes `bind:game`, and goTo re-signals it so the page
 	// changes at once instead of on the next 100 ms tick (0011 §4).
-	let { game = $bindable() }: Props = $props();
+	let { game = $bindable(), config = $bindable() }: Props = $props();
 
 	// The page name under the nav: AP stays uppercase as an abbreviation (0016)
 	const MENU_LABELS: Record<string, string> = {
@@ -132,6 +134,15 @@
 	// The current page as a primitive, so the effects below re-run only when it changes
 	const currentMenu = $derived(game.menu);
 
+	// Green until the page's first visit, then blue for as long as it stays the goal. The
+	// config isn't reactive: nextGoal() reads the game, which re-runs this every tick
+	const goalSeen = $derived(game.nextGoal() !== null && config.hints.adventureSeen === true);
+	$effect(() => {
+		if (currentMenu !== 'adventure' || config.hints.adventureSeen) return;
+		config.hints = { ...config.hints, adventureSeen: true };
+		config.saveToLocalStorage();
+	});
+
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
 	// a steady glow. Visiting the target ends the pulse for that goal.
 	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads it
@@ -145,7 +156,7 @@
 		if (currentMenu === untrack(() => pulsingGoal)) pulsingGoal = null;
 	});
 
-	// A page that opens mid-session rings blue (pulse x3, then steady) until its first visit.
+	// A page that opens mid-session glows green (pulse x3, then steady) until its first visit.
 	// Not persisted and not on load (0003 rule 2): a reload with the page already open stays calm.
 	const apOpen = $derived(game.showApUpgrades());
 	const bestiaryOpen = $derived(game.showBestiary());
@@ -191,7 +202,7 @@
 	// from the primitives above, so this only recomputes when a cue really changes.
 	const navCues = $derived<Record<string, NavCue | undefined>>({
 		upgrades: upgradesBadge?.tone,
-		'ap-upgrades': apBadge ? 'green' : newApPage ? 'blue' : undefined,
+		'ap-upgrades': apBadge || newApPage ? 'green' : undefined,
 		knowledge: knowledgeBadge?.tone,
 		retreat: retreatReady ? 'green' : undefined,
 		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
@@ -199,11 +210,15 @@
 			? 'yellow'
 			: adventureIdle
 				? 'red'
-				: isAdventureReadyToProgress || (nextGoal === 'adventure' && currentMenu !== 'adventure')
+				: isAdventureReadyToProgress
 					? 'green'
-					: undefined,
+					: nextGoal === 'adventure' && currentMenu !== 'adventure'
+						? goalSeen
+							? 'blue'
+							: 'green'
+						: undefined,
 		arsenal: arsenalBadge?.tone,
-		bestiary: bestiaryBadge?.tone ?? (newBestiaryPage ? 'blue' : undefined),
+		bestiary: newBestiaryPage ? 'green' : bestiaryBadge?.tone,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
@@ -395,6 +410,7 @@
 						class:current={game.menu === 'adventure'}
 						aria-current={game.menu === 'adventure' ? 'page' : undefined}
 						class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
+						class:seen={goalSeen}
 						class:pulse={pulsingGoal === 'adventure'}
 						onclick={() => goTo('adventure')}
 					>
@@ -719,18 +735,18 @@
 		background-color: var(--text);
 	}
 
-	/* The two big moments glow until the page is visited: the next goal (green) and a page that
-	   just opened (blue). Nothing else does, so the glow keeps its weight (0003) */
+	/* Only big moments glow, so it keeps its weight (0003): green for a page not opened yet,
+	   blue for the next goal once it has been */
 	.menu button.goal,
 	.menu button.new-page {
-		--pulse-color: var(--blue);
+		--pulse-color: var(--green);
 		box-shadow:
 			0 0 0 2px var(--pulse-color),
 			0 0 7px 3px var(--pulse-color);
 	}
 
-	.menu button.goal {
-		--pulse-color: var(--green);
+	.menu button.goal.seen {
+		--pulse-color: var(--blue);
 	}
 
 	/* Swells three times (.pulse), then stays lit */

@@ -11,4 +11,4 @@
 </script>
 
 <ApUpgrades bind:config bind:game />
-<Navbar bind:game />
+<Navbar bind:config bind:game />
