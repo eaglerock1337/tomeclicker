@@ -441,6 +441,6 @@ describe('the fight pane', () => {
 		expect(game.startAdventure('zone-1/area-1')).toBe(true);
 		while (game.adventure.getRunStatus()!.phase === 'prepare') game.adventure.advance(1);
 		const { container } = render(AdventureHarness, { props: { game } });
-		expect(container.querySelector('.side-name .level')!.textContent).toBe('level 1');
+		expect(container.querySelector('.side-name .level')!.textContent).toBe('L.1');
 	});
 });

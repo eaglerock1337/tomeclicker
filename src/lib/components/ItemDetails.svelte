@@ -132,7 +132,7 @@
 				{zoneName} · {bonusTypeLabel(bonusType(item))}{owned.equippedSlot ? ' · equipped' : ''}
 			</small>
 		</div>
-		<div class="level">
+		<div class="level" class:maxed>
 			level {owned.level}
 			{#if maxed}<small>max</small>{/if}
 		</div>
@@ -265,6 +265,14 @@
 		font-weight: 700;
 		text-align: right;
 		white-space: nowrap;
+	}
+	/* The header's max level colour, as on a maxed tile */
+	.level.maxed {
+		color: var(--yellow);
+	}
+	.level.maxed small {
+		font-weight: 700;
+		opacity: 1;
 	}
 	.scroll {
 		flex: 1;

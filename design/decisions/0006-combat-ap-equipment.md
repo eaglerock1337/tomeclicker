@@ -361,7 +361,8 @@ recommendation ("let's go for it"). Built the same day.
   Open: he suggested its first area be level 6, and wondered about challenges
   with much higher levels. The lead recommends 6, since strength and level are
   separate numbers.
-- **The player sees** "level N" beside the enemy's name in the fight. The
+- **The player sees** a small "L.2" beside the enemy's name in the fight (operator,
+  2026-12-27; it was "level 2", which stood out too much). The
   bestiary shows stats, damage and stat EXP at the lowest level the enemy is met
   at, says which, and says what a level adds. A level picker waits.
 - **Runs in progress keep their numbers.** A new run saves `rules: 2`. A run
