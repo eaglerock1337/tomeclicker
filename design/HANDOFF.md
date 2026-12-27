@@ -172,11 +172,11 @@ No save format change.
 
 1. **Release the first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)):
    his playtest, then slices 2 to 4 merge together. Waiting on him:
-   - the KP page's name and the three node names (`knowledge.yaml`, `TODO(operator)`);
-   - the numbers ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): enemy levels +2 per
-     retreat, whether the combat node shrinks (passive run 2 is 58% of run 1, target 60 to
-     75%), and whether the third retreat's AP gate drops;
-   - whether the confirmation should also say that gear locks.
+   - the three node names (`knowledge.yaml`, `TODO(operator)`);
+   - later, from play ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): whether the
+     combat node shrinks and whether the third retreat's AP gate drops. He accepted +2 enemy
+     levels per retreat to try;
+   - how finding items again should work. He agrees with "at least once" for now.
 
    Auto-farm should become permanent through retreats later.
 

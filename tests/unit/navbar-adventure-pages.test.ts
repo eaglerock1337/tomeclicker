@@ -91,11 +91,10 @@ describe('navbar: AP upgrades and bestiary', () => {
 
 	it('shows the AP balance beside the page name, on the AP page only', async () => {
 		const { container } = mount({ apUnlocked: true, ap: 100 });
-		const balance = () => container.querySelector('[data-testid="ap-balance"]');
+		const balance = () => container.querySelector('[data-testid="balance"]');
 		expect(balance()).toBeNull();
 		await fireEvent.click(ap(container)!);
-		expect(balance()!.textContent).toBe('100');
-		expect(balance()!.closest('strong')!.textContent).toBe('100 AP');
+		expect(balance()!.textContent).toBe('100 AP');
 		expect(container.querySelector('.page-name')!.textContent).toContain('AP upgrades');
 		await fireEvent.click(container.querySelector('.track button')!); // practice
 		expect(balance()).toBeNull();
@@ -106,12 +105,12 @@ describe('navbar: AP upgrades and bestiary', () => {
 		game.adventure.load({ ...emptyAdventureState(), ap: 100, apUnlocked: true });
 		game.menu = 'ap-upgrades';
 		const { container } = render(ApPageHarness, { props: { game } });
-		const balance = () => container.querySelector('[data-testid="ap-balance"]')!.textContent;
-		expect(balance()).toBe('100');
+		const balance = () => container.querySelector('[data-testid="balance"]')!.textContent;
+		expect(balance()).toBe('100 AP');
 		const cost = game.adventure.getApUpgradeCost('light-pack')!;
 		await fireEvent.click(container.querySelector('button.cell[aria-label^="light pack,"]')!);
 		expect(cost).toBeGreaterThan(0);
-		expect(balance()).toBe(String(100 - cost));
+		expect(balance()).toBe(`${100 - cost} AP`);
 	});
 
 	it('badges the bestiary with the unread count once no gear is waiting', () => {

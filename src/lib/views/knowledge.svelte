@@ -71,17 +71,21 @@
 
 <ViewLayout title="KP upgrades">
 	<div class="knowledge">
-		<section class="box points" aria-label="knowledge points" data-kp-summary tabindex="-1">
-			<div>
-				<div class="small">{draft ? 'KP left in the new plan' : 'KP to spend'}</div>
-				<div class="big" class:some={free > 0}>{free}</div>
-			</div>
-			<div class="small earned">
-				KP ever earned: <b>{kp.earned}</b><br />
-				character EXP {bonuses.charExp} · stat EXP {bonuses.statExp} · AP {bonuses.ap}<br />
-				spending KP never lowers this.
-			</div>
-		</section>
+		<div class="points">
+			<section class="box spend" aria-label="knowledge points" data-kp-summary tabindex="-1">
+				<div class="big" class:some={free > 0}>{free} KP</div>
+				<div class="small">{draft ? 'left in the new plan' : 'to spend'}</div>
+			</section>
+			<section class="box" aria-labelledby="lifetime-title">
+				<h2 id="lifetime-title">lifetime KP: <b class="earned">{kp.earned}</b></h2>
+				<ul>
+					<li><span>character EXP</span><b class="value">{bonuses.charExp}</b></li>
+					<li><span>stat EXP</span><b class="value">{bonuses.statExp}</b></li>
+					<li><span>AP</span><b class="value">{bonuses.ap}</b></li>
+				</ul>
+				<p class="small">spending KP never lowers this.</p>
+			</section>
+		</div>
 
 		<div class="nodes">
 			{#each KNOWLEDGE_NODES as node (node.id)}
@@ -179,12 +183,22 @@
 		border-radius: 8px;
 	}
 
+	/* Side by side on phones too: what can be spent, then what all KP ever earned gives */
 	.points {
+		display: grid;
+		grid-template-columns: minmax(6.5rem, 1fr) 2fr;
+		gap: 0.75rem;
+	}
+
+	.points p {
+		margin: 0.4rem 0 0;
+	}
+
+	.spend {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: flex-end;
-		gap: 0.5rem 1rem;
+		flex-direction: column;
+		justify-content: center;
+		text-align: center;
 	}
 
 	.big {
@@ -323,10 +337,6 @@
 	}
 
 	@media (min-width: 640px) {
-		.earned {
-			text-align: right;
-		}
-
 		.nodes {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
