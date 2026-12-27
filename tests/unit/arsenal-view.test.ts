@@ -486,3 +486,38 @@ it('sits left of the bestiary in the nav', () => {
 	expect(labels).toContain('arsenal');
 	expect(labels.indexOf('bestiary')).toBe(labels.indexOf('arsenal') + 1);
 });
+
+describe('arsenal after a retreat (0024 §2)', () => {
+	const locked = (held = 0) => ({ ...copy(1, 1 + held), locked: true });
+	const tile = (page: ReturnType<typeof mount>, key: string) =>
+		within(page.getByRole('region', { name: 'zone 1' })).getByRole('button', {
+			name: new RegExp(`^${nameOf(key)}, `)
+		});
+	const details = (page: ReturnType<typeof mount>) =>
+		within(page.getByRole('region', { name: 'item details' }));
+
+	it('reads a locked item as locked and offers no way to wear it', async () => {
+		const page = mount({ items: { [HELM]: locked(), [HAND]: copy() } });
+		expect(tile(page, HELM).getAttribute('aria-label')).toContain('locked');
+		expect(tile(page, HELM).classList.contains('locked')).toBe(true);
+		expect(tile(page, HAND).getAttribute('aria-label')).not.toContain('locked');
+		await fireEvent.click(tile(page, HELM));
+		expect(details(page).queryByRole('button', { name: /^equip/ })).toBeNull();
+		expect(page.container.querySelector('.actions .locked')!.textContent?.trim()).toBeTruthy();
+		await fireEvent.click(tile(page, HAND));
+		expect(details(page).getByRole('button', { name: /^equip/ })).toBeTruthy();
+		expect(page.container.querySelector('.actions .locked')).toBeNull();
+	});
+
+	it('opens on something wearable, not the first locked item', () => {
+		const page = mount({ items: { [HELM]: locked(), [EITHER]: copy() } });
+		expect(details(page).getByRole('heading', { name: nameOf(EITHER) })).toBeTruthy();
+	});
+
+	it('still spends held copies on a locked item', async () => {
+		const page = mount({ items: { [HELM]: locked(2) } });
+		await fireEvent.click(details(page).getByRole('button', { name: /^level up/ }));
+		const [item] = page.game.adventure.getOwnedGear();
+		expect([item.level, item.held, item.locked]).toEqual([3, 0, true]);
+	});
+});

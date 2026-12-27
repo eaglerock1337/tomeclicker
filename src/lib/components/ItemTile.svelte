@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check } from '@lucide/svelte';
+	import { Check, Lock } from '@lucide/svelte';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
@@ -34,6 +34,7 @@
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
 					wornIn ? '' : slotLabel(owned.item.slot),
 					owned.unseen ? 'new' : '',
+					owned.locked ? 'locked' : '',
 					`level ${owned.level}`,
 					trained &&
 						(trained.full
@@ -56,6 +57,7 @@
 		class:maxed
 		class:ready={held > 0}
 		class:unseen={owned.unseen}
+		class:locked={owned.locked}
 		class:selected
 		aria-label={label}
 		aria-pressed={selected}
@@ -65,6 +67,9 @@
 			<span class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></span>
 		{/if}
 		{#if owned.unseen}<span class="new">new</span>{/if}
+		{#if owned.locked}
+			<span class="lock"><Lock size="0.75rem" aria-hidden="true" /></span>
+		{/if}
 		{#if held > 0}<span class="held">+{held}</span>{/if}
 		<!-- Where it goes, since the drawing is of the item (operator, 2026-12-27). The doll's
 		     tiles already say it by their place -->
@@ -124,6 +129,20 @@
 	.unseen {
 		border: 2px solid var(--green);
 		background: color-mix(in srgb, var(--green) 18%, var(--alt-bg));
+	}
+	/* Not found again since the retreat (0024 §2): dashed, faded and marked, as a locked
+	   AP cell is, so colour is never the only cue (0003 rule 5) */
+	.locked {
+		border-style: dashed;
+	}
+	.locked > :global(:not(.lock, .new, .held)) {
+		opacity: 0.45;
+	}
+	.lock {
+		position: absolute;
+		top: 40%;
+		left: 3px;
+		display: flex;
 	}
 	.selected {
 		outline: 2px solid var(--text);
