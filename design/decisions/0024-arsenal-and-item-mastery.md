@@ -333,9 +333,10 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
   again each run (§5). The low drop chance balances this. gamey-boi
   checked it: a first retreat keeps about 8 levels, worth 0.2–0.3 h (item kit §4.2a).
 - **Levels stay as they are**: the drop count, with a very high cap and no mastery.
-- They have an expandable section of their own on the arsenal page, between the loadout
-  and every item, and also appear in their zone's row (operator, 2026-12-25 and 27). The
-  layout is staffy-boi's, for his review.
+- They have a section of their own on the arsenal page, between the loadout and every item,
+  and also appear in their zone's row. The tiles are the size of every other item's, and one
+  opens the same details. The bigger view is an option (operator, 2026-12-27): a button shows
+  every charm's bonuses at once.
 - **The charm slot is retired** (operator, 2026-12-27). It was live from v0.44.0. A save that
   wears a charm loads unchanged: the old `loadout.charm` is ignored and kept, and every
   charm found counts.
