@@ -41,13 +41,13 @@ export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
 		case 'clickCritDamage':
 			return `+${num(v * 100, 0)}% crit damage`;
 		case 'researchMultiplierPercent':
-			return `+${num(v * 100, 0)}% ruminate EXP`;
+			return `+${num(v * 100, 0)}% research EXP`;
 		case 'researchSpeed':
-			return `-${num(v)}s per thought`;
+			return `-${num(v)}s per session`;
 		case 'researchCrit':
-			return `+${num(v * 100, 1)}% ruminate crit`;
+			return `+${num(v * 100, 1)}% research crit`;
 		case 'researchCritDamage':
-			return `+${num(v * 100, 0)}% ruminate crit dmg`;
+			return `+${num(v * 100, 0)}% research crit dmg`;
 		case 'statGainPercent':
 			return `+${num(v * 100, 0)}% stat EXP`;
 		case 'studyingSpeed':

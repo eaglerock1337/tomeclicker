@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { loadUpgrades } from '#lib/config/config-loader.ts';
 import {
 	getLevelLabel,
 	getPerLevelLabel,
@@ -21,6 +22,12 @@ import {
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
 
 describe('upgrade-display', () => {
+	it('calls research by its current name', () => {
+		for (const u of Object.values(loadUpgrades()).filter((u) => u.category === 'research')) {
+			expect(getPerLevelLabel({ ...u, currentLevel: 0 })).not.toMatch(/ruminate|thought/);
+		}
+	});
+
 	it('adds per-level effect linearly', () => {
 		expect(getTotalEffectValue(base, 3)).toBe(6);
 	});
