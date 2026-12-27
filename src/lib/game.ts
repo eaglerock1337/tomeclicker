@@ -1493,6 +1493,11 @@ export class Game {
 		);
 	}
 
+	/** The knowledge page appears with the first KP (0012 §30) */
+	showKnowledge(): boolean {
+		return this.knowledgeManager.getEarned() > 0;
+	}
+
 	/**
 	 * The retreat (0012 §2, §29): any run ends with no loot, the retreat and its KP
 	 * are counted, a planned respec applies and the journey starts over.

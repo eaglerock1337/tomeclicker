@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { formatValue } from '#lib/utils/format.ts';
+
 	interface Props {
 		requirements: { label: string; current: number; required: number; met: boolean }[];
 		wideFirst?: boolean;
@@ -13,7 +15,7 @@
 			<div class="requirement-item" class:met={req.met} class:wide={wideFirst && i === 0}>
 				<span class="requirement-label">{req.label}:</span>
 				<span class="requirement-value">
-					{req.current} / {req.required}
+					{formatValue(req.current)} / {formatValue(req.required)}
 					{#if req.met}✓{/if}
 				</span>
 				<span class="visually-hidden">{req.met ? '(done)' : '(not yet)'}</span>

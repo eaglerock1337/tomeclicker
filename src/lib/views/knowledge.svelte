@@ -1,0 +1,326 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import type { Game } from '#lib/game.ts';
+	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import {
+		KNOWLEDGE_NODES,
+		lifetimeBonuses,
+		nodeEffectRows,
+		spendOn
+	} from '#lib/utils/knowledge-display.ts';
+
+	interface Props {
+		game: Game;
+	}
+
+	// Bindable like the other pages: a purchase re-signals `game` so the root saves and
+	// re-renders (0011 §4).
+	let { game = $bindable() }: Props = $props();
+
+	const kp = $derived({
+		earned: game.knowledge.getEarned(),
+		unspent: game.knowledge.getUnspent(),
+		levels: Object.fromEntries(KNOWLEDGE_NODES.map((n) => [n.id, game.knowledge.getLevel(n.id)])),
+		planned: game.knowledge.getPlanned()
+	});
+	const bonuses = $derived(lifetimeBonuses(kp.earned));
+
+	// The respec being drawn up; null outside planning. Only "save" hands it to the game
+	let draft = $state<Record<string, number> | null>(null);
+	const levels = $derived(draft ?? kp.levels);
+	const free = $derived(draft ? kp.earned - spendOn(draft) : kp.unspent);
+
+	let planButton = $state<HTMLButtonElement>();
+	let cancelButton = $state<HTMLButtonElement>();
+
+	function save() {
+		game = game;
+		game.autoSave();
+	}
+
+	async function buy(id: string, event: MouseEvent) {
+		const button = event.currentTarget as HTMLButtonElement;
+		if (draft) draft = { ...draft, [id]: (draft[id] ?? 0) + 1 };
+		else if (game.knowledge.buy(id)) save();
+		else return;
+		await tick();
+		// A button that just disabled itself drops focus; keep it on the node
+		if (button.disabled) button.closest<HTMLElement>('.node')?.focus();
+	}
+
+	async function startPlan() {
+		draft = {};
+		await tick();
+		cancelButton?.focus();
+	}
+
+	/** null cancels, including a respec saved earlier */
+	async function endPlan(nodes: Record<string, number> | null) {
+		if (!game.knowledge.plan(nodes)) return;
+		draft = null;
+		save();
+		await tick();
+		planButton?.focus();
+	}
+</script>
+
+<ViewLayout title="KP upgrades">
+	<div class="knowledge">
+		<section class="box points" aria-label="knowledge points" data-kp-summary tabindex="-1">
+			<div>
+				<div class="small">{draft ? 'KP left in the new plan' : 'KP to spend'}</div>
+				<div class="big" class:some={free > 0}>{free}</div>
+			</div>
+			<div class="small earned">
+				KP ever earned: <b>{kp.earned}</b><br />
+				character EXP {bonuses.charExp} · stat EXP {bonuses.statExp} · AP {bonuses.ap}<br />
+				spending KP never lowers this.
+			</div>
+		</section>
+
+		<div class="nodes">
+			{#each KNOWLEDGE_NODES as node (node.id)}
+				{@const level = levels[node.id] ?? 0}
+				{@const max = node.costs.length}
+				{@const cost = node.costs[level]}
+				{@const can = level < max && cost <= free}
+				<section
+					class="box node"
+					class:maxed={level >= max}
+					aria-label={node.name}
+					data-cue-box={can ? 'green' : undefined}
+					tabindex="-1"
+				>
+					<div class="top">
+						<span>{node.name}</span>
+						<span class="pips" role="img" aria-label="level {level} of {max}">
+							{#each node.costs as _, i (i)}<span class:on={i < level}></span>{/each}
+						</span>
+					</div>
+					<ul>
+						{#each nodeEffectRows(node, level) as row (row.label)}
+							<li>
+								<span>{row.label}</span>
+								<span class="value">
+									{row.now}
+									{#if row.next}
+										<em>
+											<span aria-hidden="true">→</span><span class="visually-hidden">
+												next level
+											</span>
+											{row.next}
+										</em>
+									{/if}
+								</span>
+							</li>
+						{/each}
+					</ul>
+					<button
+						type="button"
+						class:go={can}
+						disabled={!can}
+						aria-label={level < max ? `${cost} KP: ${node.name}` : `${node.name}, maxed`}
+						onclick={(e) => buy(node.id, e)}
+					>
+						{level < max ? `${cost} KP` : 'maxed'}
+					</button>
+				</section>
+			{/each}
+		</div>
+
+		<section class="box">
+			<h2>respec</h2>
+			{#if draft}
+				<p class="small">
+					spend your KP again above. it changes when you next retreat, and costs nothing.
+				</p>
+				<div class="choices">
+					<button type="button" bind:this={cancelButton} onclick={() => endPlan(null)}>
+						cancel
+					</button>
+					<button type="button" onclick={() => endPlan(draft)}>save for the next run</button>
+				</div>
+			{:else}
+				<p class="small" role="status">
+					{kp.planned
+						? 'a new plan is saved. it takes effect when you next retreat.'
+						: 'move your KP around for free. it takes effect when you next retreat.'}
+				</p>
+				<button type="button" bind:this={planButton} onclick={startPlan}>
+					{kp.planned ? 'change the plan' : 'plan the next run'}
+				</button>
+			{/if}
+		</section>
+	</div>
+</ViewLayout>
+
+<style>
+	.knowledge {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		color: var(--text);
+		font-family: var(--font-data);
+		font-weight: 400;
+	}
+
+	.box {
+		padding: 0.75rem;
+		background: var(--alt-bg);
+		border: 1px solid var(--text);
+		border-radius: 8px;
+	}
+
+	.points {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 0.5rem 1rem;
+	}
+
+	.big {
+		font-size: 1.9rem;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	.some {
+		color: var(--green);
+	}
+
+	.small {
+		font-size: 0.75rem;
+		line-height: 1.45;
+	}
+
+	.nodes {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.node {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+	}
+
+	/* Yellow edge for a finished one, as on the AP page; the label says maxed too */
+	.node.maxed {
+		border: 2px solid var(--yellow);
+	}
+
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 700;
+	}
+
+	.pips {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.pips span {
+		width: 0.75rem;
+		height: 0.75rem;
+		box-sizing: border-box;
+		border: 1px solid var(--text);
+		border-radius: 3px;
+	}
+
+	.pips .on {
+		background: var(--text);
+	}
+
+	ul {
+		flex: 1;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.82rem;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 0.5rem;
+		padding: 0.125rem 0;
+	}
+
+	.value {
+		margin-left: auto;
+		white-space: nowrap;
+	}
+
+	em {
+		color: var(--green);
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	h2 {
+		margin: 0 0 0.5rem;
+		font-size: 1rem;
+		font-weight: 400;
+	}
+
+	p {
+		margin: 0 0 0.7rem;
+	}
+
+	button {
+		width: 100%;
+		min-height: 44px;
+		padding: 0.6rem;
+		font-family: var(--font-data);
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--text);
+		background: var(--bg);
+		border: 2px solid var(--text);
+		border-radius: 8px;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	button.go {
+		color: var(--alt-bg);
+		background: var(--green);
+		border-color: var(--green);
+	}
+
+	button:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+
+	.choices {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (min-width: 640px) {
+		.earned {
+			text-align: right;
+		}
+
+		.nodes {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+</style>
