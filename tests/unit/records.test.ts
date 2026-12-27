@@ -155,6 +155,13 @@ describe('Statistics page', () => {
 		const shown = rows(game);
 		expect(shown).toMatchObject({ 'click power:': '100.0%', 'research:': '0.0%' });
 		expect(shown).toHaveProperty('all upgrades:');
+		cleanup();
+		// Discipline's levels count toward special, like any other upgrade
+		for (const u of game.getUpgradesByCategory('special')) u.currentLevel = u.maxLevel;
+		expect(rows(game)).toMatchObject({ 'special:': '100.0%' });
+		cleanup();
+		game.upgrades['discipline'].currentLevel--;
+		expect(rows(game)['special:']).not.toBe('100.0%');
 		// AP has its own section, once it opens
 		expect(shown).not.toHaveProperty('supplies:');
 	});

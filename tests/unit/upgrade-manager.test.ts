@@ -123,7 +123,7 @@ describe('UpgradeManager', () => {
 			expect(discipline?.effectValue).toBe(2.0); // 2x multiplier per level
 			expect(discipline?.baseCost).toBe(10000);
 			expect(discipline?.costMultiplier).toBe(10); // Very expensive
-			expect(discipline?.maxLevel).toBe(100);
+			expect(discipline?.maxLevel).toBe(60);
 			expect(discipline?.minLevel).toBe(1);
 		});
 
@@ -182,7 +182,7 @@ describe('UpgradeManager', () => {
 		});
 
 		it('leaves Discipline, Breakthrough and Settled Mind unchanged', () => {
-			expect(manager.getUpgrade('discipline')).toMatchObject({ maxLevel: 100, baseCost: 10000 });
+			expect(manager.getUpgrade('discipline')).toMatchObject({ maxLevel: 60, baseCost: 10000 });
 			expect(manager.getUpgrade('breakthrough')).toMatchObject({ maxLevel: 1, baseCost: 1e8 });
 			expect(manager.getUpgrade('settled-mind')).toMatchObject({ maxLevel: 1, baseCost: 1e8 });
 		});
@@ -505,8 +505,8 @@ describe('UpgradeManager', () => {
 			upgrades['perfect-form'].currentLevel = 5;
 			expect(manager.canPurchaseUpgrade('perfect-form')).toBe(false);
 
-			// Discipline: max level 100
-			upgrades['discipline'].currentLevel = 100;
+			// Discipline: max level 60
+			upgrades['discipline'].currentLevel = 60;
 			expect(manager.canPurchaseUpgrade('discipline')).toBe(false);
 		});
 	});

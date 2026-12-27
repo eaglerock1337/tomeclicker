@@ -15,7 +15,7 @@ import {
 	getPreviewCategories,
 	getUnlockLabel,
 	formatShare,
-	upgradeProgress
+	ownedShare
 } from '#lib/utils/upgrade-display.ts';
 
 const base = { maxLevel: 10, currentLevel: 0, effectType: 'clickMultiplier', effectValue: 2 };
@@ -227,23 +227,14 @@ describe('next-level preview', () => {
 	});
 });
 
-describe('upgradeProgress (0020 §10)', () => {
-	const u = (id: string, currentLevel: number, maxLevel: number, minLevel: number) =>
-		({ id, currentLevel, maxLevel, minLevel }) as Parameters<typeof upgradeProgress>[0][number];
-
-	it('counts each upgrade the same and leaves out discipline', () => {
-		const upgrades = [u('a', 10, 10, 1), u('b', 0, 1, 5), u('discipline', 0, 100, 1)];
-		expect(upgradeProgress(upgrades, 5)).toEqual({ run: 0.5, game: null });
-	});
-
-	it('gives the whole-game share once an upgrade is out of this run', () => {
-		const upgrades = [u('a', 5, 5, 1), u('later', 0, 5, 6)];
-		expect(upgradeProgress(upgrades, 5)).toEqual({ run: 1, game: 0.5 });
-		expect(upgradeProgress(upgrades, 6)).toEqual({ run: 0.5, game: null });
-	});
-
-	it('is null when this run reaches none of them', () => {
-		expect(upgradeProgress([u('later', 0, 5, 6)], 5)).toBeNull();
+describe('owned share (0020 §10)', () => {
+	it('counts each upgrade the same, whatever its number of levels', () => {
+		const owned = [
+			{ level: 10, maxLevel: 10 },
+			{ level: 0, maxLevel: 1 }
+		];
+		expect(ownedShare(owned)).toBe(0.5);
+		expect(ownedShare([])).toBe(0);
 	});
 
 	it('rounds down, so 100% means everything', () => {

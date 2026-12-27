@@ -95,6 +95,18 @@ The level 5 mystery tab reveals the stat checklist after five wins and
 - [ ] Revisit [Meditation](decisions/0013-meditation.md) at the first or second retreat.
 - [ ] After retreats, build the map and [Quest 1](decisions/0008-quests.md) through the Light Golem, then the Act III interlude and Tomes.
 
+### Long-term shape (operator, 2026-12-27)
+
+A direction, not a design yet.
+
+- Around level 20 the player ends up fully upgraded. From then on, growth comes from other
+  sources, which multiply on top.
+- Each prestige resets that climb. A second prestige layer, beyond retreats, later lets the
+  player skip that whole stretch, as a quality of life reward.
+- Discipline's cap (`upgrades.yaml`) is 60 as a first guess, to be tuned in play. On the current
+  curves, reaching level 20 (1e57 EXP) affords about 54 levels, so the last few need the other
+  multipliers. An idea for stretching it further: an upgrade that raises Discipline's cap.
+
 ## Later
 
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
