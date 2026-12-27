@@ -81,14 +81,22 @@ describe('placing the roaming boss', () => {
 	});
 });
 
+/** The zone boss beaten this journey */
+const FELLED = { areaCompletions: { 'zone-1/area-5': 1 } };
+
 describe('the roaming boss in runs', () => {
-	it('stays away until the zone boss has been beaten once', () => {
+	it('stays away until the zone boss has been beaten this journey', () => {
 		const before = harness(certain());
 		before.start(A1);
 		expect(before.serialize().run).not.toHaveProperty('roamingBossChance');
 		expect(fought(before)).not.toContain(ROAMING_BOSS_ID);
 
-		const after = harness(certain(), { defeats: { [BOSS]: 1 } });
+		// Beaten before a retreat doesn't count (0012 §31)
+		const retreated = harness(certain(), { defeats: { [BOSS]: 1 } });
+		retreated.start(A1);
+		expect(retreated.serialize().run).not.toHaveProperty('roamingBossChance');
+
+		const after = harness(certain(), FELLED);
 		after.start(A1);
 		expect(fought(after)).toContain(ROAMING_BOSS_ID);
 	});
@@ -105,6 +113,7 @@ describe('the roaming boss in runs', () => {
 
 	it('counts for the bestiary and is remembered as met', () => {
 		const manager = harness(certain(), {
+			...FELLED,
 			defeats: { [BOSS]: 1 },
 			bestiary: { [BOSS]: { read: true } }
 		});
@@ -116,16 +125,16 @@ describe('the roaming boss in runs', () => {
 	});
 
 	it('shows in the win chance and the expected AP once it roams', () => {
-		const weak = (defeats: Record<string, number>) => harness(certain(), { defeats }, 12);
-		expect(weak({}).getWinChance(A1)).toBeGreaterThan(0.9);
-		expect(weak({ [BOSS]: 1 }).getWinChance(A1)).toBe(0);
-		expect(weak({ [BOSS]: 1 }).getExpectedRunAp(A1)).toBeGreaterThan(weak({}).getExpectedRunAp(A1));
+		const weak = (state: Partial<AdventureState> = {}) => harness(certain(), state, 12);
+		expect(weak().getWinChance(A1)).toBeGreaterThan(0.9);
+		expect(weak(FELLED).getWinChance(A1)).toBe(0);
+		expect(weak(FELLED).getExpectedRunAp(A1)).toBeGreaterThan(weak().getExpectedRunAp(A1));
 	});
 });
 
 describe('saves with a roaming boss (2.8)', () => {
 	it('replays the same lineup after a reload', () => {
-		const manager = harness(certain(), { defeats: { [BOSS]: 1 } });
+		const manager = harness(certain(), FELLED);
 		manager.start(A1);
 		manager.advance(20);
 		const saved = throughSave(manager.serialize());

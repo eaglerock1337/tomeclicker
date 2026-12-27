@@ -281,7 +281,7 @@ export class Game {
 			loadStoryEntries() // Load story entries from YAML
 		);
 
-		this.notesManager = new NotesManager(this.triggerDeps(), loadNotes());
+		this.notesManager = new NotesManager(this.noteDeps(), loadNotes());
 
 		const adventure = loadAdventure();
 		this.adventureMaxTickMs = adventure.time.maxTickSeconds * 1000;
@@ -709,6 +709,26 @@ export class Game {
 			isBestiaryOpen: () => this.showBestiary(),
 			isRetreatRevealed: () => this.showRetreatStats(),
 			isApUnlocked: () => this.showApUpgrades()
+		};
+	}
+
+	/**
+	 * Notes are derived, so a retreat would hide them. It proves last run's level
+	 * cap and stat target were reached: what those opened stays open (0012 §2).
+	 */
+	private noteDeps(): TriggerDependencies {
+		const lastCap = () => this.getLevelCap() - RETREAT_CAP_GAIN;
+		return {
+			...this.triggerDeps(),
+			getCurrentLevel: () => (this.retreatCount > 0 ? Math.max(this.level, lastCap()) : this.level),
+			getStats: () => {
+				const stats = { ...this.stats };
+				if (this.retreatCount === 0) return stats;
+				for (const stat of ['strength', 'agility', 'willpower', 'endurance'] as const) {
+					stats[stat] = Math.max(stats[stat], calculateMaxStatLevel(lastCap()));
+				}
+				return stats;
+			}
 		};
 	}
 
@@ -1392,10 +1412,10 @@ export class Game {
 
 	/**
 	 * Determines if the Notes page should be accessible
-	 * @returns True from the same level as the Library
+	 * @returns True from the same level as the Library, and for good after a retreat
 	 */
 	showNotes(): boolean {
-		return this.level >= TRAINING_UNLOCK_LEVEL;
+		return this.retreatCount > 0 || this.level >= TRAINING_UNLOCK_LEVEL;
 	}
 
 	/**
@@ -1424,10 +1444,11 @@ export class Game {
 
 	/**
 	 * Determines if the Retreat page should be accessible
-	 * @returns True once the character reaches this run's level cap
+	 * @returns True once the character reaches this run's level cap, and for good
+	 * after the first retreat (0012 §32)
 	 */
 	showRetreat(): boolean {
-		return this.isAtLevelCap();
+		return this.retreatCount > 0 || this.isAtLevelCap();
 	}
 
 	getRetreatGoals() {
@@ -1449,6 +1470,7 @@ export class Game {
 	}
 
 	showRetreatStats(): boolean {
+		if (this.retreatCount > 0) return true;
 		return this.showRetreat() && this.getRetreatGoals().every((goal) => goal.met);
 	}
 
@@ -1469,6 +1491,23 @@ export class Game {
 			this.adventureManager.getJourneyAp() >= gate.ap &&
 			this.journeyExp >= gate.exp
 		);
+	}
+
+	/**
+	 * The retreat (0012 §2, §29): any run ends with no loot, the retreat and its KP
+	 * are counted, a planned respec applies and the journey starts over.
+	 * @returns false, changing nothing, unless the gate is met
+	 */
+	retreat(): boolean {
+		if (!this.meetsRetreatGate()) return false;
+		this.adventureManager.resetJourney();
+		this.retreatCount++;
+		this.knowledgeManager.awardRetreat();
+		this.knowledgeManager.applyPlanned();
+		this.startJourney();
+		// At once, so closing the tab can't undo it
+		this.saveToLocalStorage();
+		return true;
 	}
 
 	/**

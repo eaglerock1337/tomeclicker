@@ -15,10 +15,10 @@ import {
 	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
+	catchUpGain,
 	itemProgress,
-	masteryCost,
-	masteryFromExp,
 	masteryGain,
+	retreatMastery,
 	trainMastery,
 	type EquippedGear,
 	type ItemRecord
@@ -143,22 +143,15 @@ export class Arsenal {
 	}
 
 	/**
-	 * A retreat (0024 §2): refine is kept, half the mastery levels are, and every
-	 * piece is locked until it drops again. Pickups stay claimed.
+	 * A retreat (0024 §2): refine is kept, part of the mastery is (gear.yaml), and
+	 * every piece is locked until it drops again. Pickups stay claimed.
 	 * @param firstKillsReturn - each enemy's first kill of the run unlocks one of its items
 	 */
-	retreat(masteryKept: number, firstKillsReturn = false): void {
+	retreat(firstKillsReturn = false): void {
 		for (const [key, record] of this.items) {
 			const rules = this.rulesFor(this.item(key));
 			this.best.set(key, Math.max(this.best.get(key) ?? 0, record.itemExp));
-			const { level } = masteryFromExp(record.itemExp, rules);
-			const kept = Math.max(1, Math.floor(level * masteryKept));
-			let itemExp = 0;
-			for (let at = rules.mastery.startLevel; at < kept; at = at < 1 ? 1 : at + 1) {
-				itemExp += masteryCost(at, rules);
-			}
-			// The floor of 1 never lifts a piece above what it had earned
-			record.itemExp = Math.min(record.itemExp, itemExp);
+			record.itemExp = retreatMastery(record.itemExp, rules);
 			this.locked.add(key);
 		}
 		for (const id of this.jewelry.keys()) this.locked.add(id);
@@ -259,8 +252,12 @@ export class Arsenal {
 			const record = this.items.get(key)!;
 			const before = itemProgress(record, rules);
 			// Faster until it is back at its best-ever mastery (0024 §2)
-			const catchUp = record.itemExp < (this.best.get(key) ?? 0) ? this.catchUp : 1;
-			const gain = masteryGain(base, before.level, rules) * multiplier * catchUp;
+			const gain = catchUpGain(
+				record.itemExp,
+				masteryGain(base, before.level, rules) * multiplier,
+				this.best.get(key) ?? 0,
+				this.catchUp
+			);
 			record.itemExp = trainMastery(record.itemExp, gain, before.level, rules);
 			if (itemProgress(record, rules).mastery !== before.mastery) this.version++;
 		}

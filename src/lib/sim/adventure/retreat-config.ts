@@ -86,7 +86,6 @@ const ConfigSchema = z
 		firstLevelCap: positiveInt,
 		/** Journey totals a retreat needs, by run; the last repeats */
 		gates: z.array(z.object({ ap: positive, exp: positive }).strict()).min(1),
-		mastery: z.object({ kept: share, catchUp: z.number().min(1) }).strict(),
 		/** AP cells and scalers bought cheapest first once the path's list is done */
 		thenCheapest: z.array(z.string()),
 		/** Farm copies up to this refine before stat EXP: 1 only finds every item again */

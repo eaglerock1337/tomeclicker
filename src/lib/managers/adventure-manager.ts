@@ -53,6 +53,8 @@ import {
 	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
+	catchUpGain,
+	retreatMastery,
 	scaleCombatant,
 	gearBonuses,
 	itemProgress,
@@ -185,6 +187,8 @@ export interface OwnedGear {
 	equippedSlot: EquipmentSlot | null;
 	/** Found on a run and not looked at yet: the green "new" cue */
 	unseen: boolean;
+	/** Not found again since the retreat: it can't be worn (0024 §2) */
+	locked: boolean;
 }
 
 export interface OwnedJewelry {
@@ -195,6 +199,7 @@ export interface OwnedJewelry {
 	drops: number;
 	equippedSlot: JewelrySlot | null;
 	unseen: boolean;
+	locked: boolean;
 }
 
 /** Anything the arsenal holds. `isJewelry(owned.item)` tells the two apart. */
@@ -962,11 +967,13 @@ export class AdventureManager {
 		return true;
 	}
 
-	/** Per-fight chance of the zone's roaming boss: 0 until its zone boss has been beaten once. */
+	/** Per-fight chance of the zone's roaming boss: 0 until its zone boss falls this journey. */
 	private roamingChanceIn(area: Area): number {
-		return this.getDefeats(enemyKey(area.zoneId, 'boss')) > 0
-			? this.world.rules.roamingBossChance
-			: 0;
+		// The boss is the last fight of its area, so a win there is a boss beaten
+		const beaten = this.areas.some(
+			(a) => a.zoneId === area.zoneId && a.boss && this.getCompletions(a.key) > 0
+		);
+		return beaten ? this.world.rules.roamingBossChance : 0;
 	}
 
 	/**
@@ -1700,8 +1707,8 @@ export class AdventureManager {
 
 	/**
 	 * The retreat (0018, 0012 §2): unspent AP, every AP purchase, journey AP and
-	 * each area's victories reset, and any run is dropped. The bestiary, met
-	 * enemies, deaths, gear and the AP page's unlock are kept.
+	 * each area's victories reset, any run is dropped and items lock (0024 §2).
+	 * The bestiary, met enemies, deaths, items and the AP page's unlock are kept.
 	 */
 	resetJourney(): void {
 		this.abandon();
@@ -1711,6 +1718,29 @@ export class AdventureManager {
 		this.invalidateEffects();
 		this.state.areaCompletions = {};
 		this.state.selectedArea = null;
+		this.lockItems();
+	}
+
+	/**
+	 * Every owned item but a charm locks until it drops again, and is taken off;
+	 * gear also loses part of its mastery (0024 §2, §6). Unknown items stay as they are.
+	 */
+	private lockItems(): void {
+		for (const item of this.gear.items) {
+			const saved = this.state.items[gearKey(item)];
+			if (!saved?.drops) continue;
+			saved.locked = true;
+			const best = Math.max(saved.bestMasteryExp ?? 0, saved.itemExp);
+			saved.itemExp = retreatMastery(saved.itemExp, this.gear);
+			if (best > saved.itemExp) saved.bestMasteryExp = best;
+		}
+		for (const { id, slot } of this.jewelry.items) {
+			const saved = this.state.items[id];
+			if (slot !== 'charm' && saved?.drops) saved.locked = true;
+		}
+		for (const slot of [...EQUIPMENT_SLOTS, ...JEWELRY_SLOTS]) {
+			if (slot !== 'charm') delete this.state.loadout[slot];
+		}
 	}
 
 	private cellStatus(id: string, cell: ApCellConfig): ApCellStatus {
@@ -1951,9 +1981,17 @@ export class AdventureManager {
 		return this.ownedGear(key);
 	}
 
-	/** One more copy of an item: the first is the item at +1, later ones are held to refine. */
+	/**
+	 * One more copy of an item: the first is the item at +1, later ones are held to
+	 * refine. The first since a retreat unlocks it and refines it at once (0024 §2).
+	 */
 	private addCopy(key: string): void {
-		this.state.items[key] = addItemCopy(this.state.items[key], this.gear);
+		const item = addItemCopy(this.state.items[key], this.gear);
+		if (item.locked) {
+			delete item.locked;
+			item.level = Math.min(this.gear.maxLevel, item.level + 1);
+		}
+		this.state.items[key] = item;
 	}
 
 	/** One more drop of a piece: its level is the count. */
@@ -1963,6 +2001,7 @@ export class AdventureManager {
 		const itemExp = this.state.items[id]?.itemExp ?? 0;
 		// The spread keeps a newer build's fields
 		this.state.items[id] = { ...this.state.items[id], drops, level, itemExp };
+		delete this.state.items[id].locked;
 	}
 
 	/** What the run's first `fights` fights dropped, with the chest if `chest`. */
@@ -2040,7 +2079,12 @@ export class AdventureManager {
 		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
 			if (!equippedSlot) continue;
 			const saved = this.state.items[key];
-			const gain = masteryGain(exp, level, this.gear);
+			const gain = catchUpGain(
+				saved.itemExp,
+				masteryGain(exp, level, this.gear),
+				saved.bestMasteryExp ?? 0,
+				this.gear.mastery.catchUp
+			);
 			saved.itemExp = trainMastery(saved.itemExp, gain, level, this.gear);
 		}
 	}
@@ -2057,8 +2101,10 @@ export class AdventureManager {
 		const item = this.gearByKey.get(key);
 		const saved = this.state.items[key];
 		if (!item || !saved?.drops) return;
+		// An older build can wear a locked item: it doesn't count here
+		const locked = saved.locked === true;
 		const equippedSlot = EQUIPMENT_SLOTS.find(
-			(slot) => this.state.loadout[slot] === key && fitsSlot(item, slot)
+			(slot) => !locked && this.state.loadout[slot] === key && fitsSlot(item, slot)
 		);
 		return {
 			key,
@@ -2066,7 +2112,8 @@ export class AdventureManager {
 			drops: saved.drops,
 			...itemProgress(saved, this.gear),
 			equippedSlot: equippedSlot ?? null,
-			unseen: saved.unseen === true
+			unseen: saved.unseen === true,
+			locked
 		};
 	}
 
@@ -2080,13 +2127,15 @@ export class AdventureManager {
 	private ownedJewelry(item: JewelryItem): OwnedJewelry | undefined {
 		const drops = this.state.items[item.id]?.drops;
 		if (!drops) return;
+		const locked = this.state.items[item.id].locked === true;
 		return {
 			key: item.id,
 			item,
 			drops,
 			level: jewelryLevel(drops, this.jewelry),
-			equippedSlot: this.state.loadout[item.slot] === item.id ? item.slot : null,
-			unseen: this.state.items[item.id].unseen === true
+			equippedSlot: !locked && this.state.loadout[item.slot] === item.id ? item.slot : null,
+			unseen: this.state.items[item.id].unseen === true,
+			locked
 		};
 	}
 
@@ -2215,7 +2264,8 @@ export class AdventureManager {
 	equipGear(key: string, slot?: LoadoutSlot): boolean {
 		const piece = this.jewelryByKey.get(key);
 		if (piece) {
-			if (!this.ownedJewelry(piece) || (slot && slot !== piece.slot)) return false;
+			const worn = this.ownedJewelry(piece);
+			if (!worn || worn.locked || (slot && slot !== piece.slot)) return false;
 			this.state.loadout[piece.slot] = key;
 			// Wearing something there is having seen it
 			this.markSlotSeen(piece.slot);
@@ -2223,7 +2273,7 @@ export class AdventureManager {
 			return true;
 		}
 		const owned = this.ownedGear(key);
-		if (!owned) return false;
+		if (!owned || owned.locked) return false;
 		const preferred =
 			owned.item.slot === 'either-hand'
 				? (owned.equippedSlot ??

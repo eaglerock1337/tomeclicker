@@ -400,7 +400,7 @@ function playRun(
 		: carried.kp + config.kp.perRetreat;
 	if (done) {
 		const next = kpEffects(config, variant, carried.kp);
-		carried.arsenal.retreat(config.mastery.kept, next.firstKillsReturn);
+		carried.arsenal.retreat(next.firstKillsReturn);
 	}
 	return {
 		run,
@@ -432,7 +432,7 @@ export function playRuns(
 			gear.config,
 			adventure,
 			createSeededRng(seed),
-			config.mastery.catchUp
+			gear.gear.config.mastery.catchUp
 		),
 		defeats: {},
 		kp: 0

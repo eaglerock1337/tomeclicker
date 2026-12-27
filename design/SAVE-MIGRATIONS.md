@@ -227,8 +227,8 @@ or drops.
 | `knowledge.earned`                     | KP ever earned; never goes down                                                             | 0, then raised below |
 | `knowledge.nodes`                      | Node id → level (ids in `knowledge.yaml`). Unspent KP is worked out from it, never saved    | None                 |
 | `knowledge.planned`                    | The respec the next retreat applies: null is none, `{}` refunds everything                  | Null                 |
-| `adventure.items.<key>.locked`         | Owned, but not found again this run. Nothing sets or reads it yet                           | Absent: not locked   |
-| `adventure.items.<key>.bestMasteryExp` | Best-ever mastery EXP, for the catch-up. Nothing sets or reads it yet                       | Absent: `itemExp`    |
+| `adventure.items.<key>.locked`         | Owned, but not found again this run. Set by a retreat, cleared by the next drop             | Absent: not locked   |
+| `adventure.items.<key>.bestMasteryExp` | Best-ever mastery EXP, set by a retreat, for the catch-up                                   | Absent: `itemExp`    |
 
 The two item fields are only written once something sets them, so an untouched
 item saves as it did in 2.12.

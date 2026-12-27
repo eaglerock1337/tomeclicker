@@ -136,6 +136,32 @@ export function masteryGain(baseStatExp: number, level: number, config: GearConf
 	return baseStatExp * (1 + config.mastery.expPerRefine * (level - 1));
 }
 
+/** Mastery EXP it takes to reach mastery `level` from a new item. */
+function masteryExpFor(level: number, config: GearConfig): number {
+	let exp = 0;
+	for (let at = config.mastery.startLevel; at < level; at = nextMastery(at)) {
+		exp += masteryCost(at, config);
+	}
+	return exp;
+}
+
+/**
+ * Mastery EXP a retreat leaves (0024 §2): that of the kept share of the levels
+ * the banked EXP is worth, at least level 1, and never more than there was.
+ */
+export function retreatMastery(itemExp: number, config: GearConfig): number {
+	const { level } = masteryFromExp(itemExp, config);
+	const kept = Math.max(1, Math.floor(level * config.mastery.retreatKept));
+	return Math.min(itemExp, masteryExpFor(kept, config));
+}
+
+/** `gain` is worth `catchUp` times as much up to the best-ever EXP, and itself past it (0024 §2). */
+export function catchUpGain(itemExp: number, gain: number, best: number, catchUp: number): number {
+	const room = best - itemExp;
+	if (room <= 0) return gain;
+	return gain * catchUp <= room ? gain * catchUp : room + gain - room / catchUp;
+}
+
 /**
  * Mastery EXP after training by `gain`: it stops at what the refine lets the item
  * pay, so an item earns nothing more until it levels up (operator, 2026-12-25).
@@ -147,10 +173,7 @@ export function trainMastery(
 	level: number,
 	config: GearConfig
 ): number {
-	let cap = 0;
-	for (let at = config.mastery.startLevel; at < level; at = nextMastery(at)) {
-		cap += masteryCost(at, config);
-	}
+	const cap = masteryExpFor(level, config);
 	return Math.max(itemExp, Math.min(itemExp + gain, cap));
 }
 
