@@ -28,9 +28,8 @@ agents propose, he decides.
 
 ## Stack
 
-- SvelteKit 3 + Svelte 5, with components in mixed modes: about half use
-  runes, the rest legacy `export let`/`$:` (migration in progress, design
-  0011). TypeScript 6, Vite 8, `@sveltejs/adapter-static`. Kit config lives
+- SvelteKit 3 + Svelte 5, with components in runes, except the root
+  `src/routes/+page.svelte`, which is still legacy `$:` (design 0011). TypeScript 6, Vite 8, `@sveltejs/adapter-static`. Kit config lives
   in the `sveltekit()` options in `vite.config.js`; imports use
   `#lib/<path>.ts` (Node subpath imports), not `$lib`. Node 22.
 - Game data in YAML (`src/lib/config/upgrades.yaml`, `src/lib/data/story-content.yaml`),
@@ -47,7 +46,7 @@ src/lib/config/            # upgrades.yaml + zod loader
 src/lib/constants/game.ts  # balance/progression constants (moving to YAML)
 src/lib/data/              # story content + loader
 src/lib/views/             # one Svelte view per game page
-src/lib/components/        # ViewLayout, StoryModal, UnlockHint
+src/lib/components/        # ViewLayout, StoryModal
 tests/unit/, tests/helpers/  # Vitest; GameBuilder fixtures in helpers/
 design/                    # OUTLINE, STORY, ROADMAP, decisions/, reference/, archive/
 design/tomes*.yaml, tiers*.yaml  # operator's tome/tier data. Don't move or reformat.
