@@ -337,7 +337,6 @@ describe('Goal notice on the final crossing', () => {
 			getCurrentLevel: () => 3,
 			getGlobalIdleSpeedMultiplier: () => 1,
 			getRuminateSpeedMultiplier: () => 1,
-			getStatLevelCost: () => 100,
 			getStatStudyingCost: () => 1,
 			// The last stat reaching the requirement unlocks adventure in the same step
 			addStatExp: () => {

@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
 	calculateLevelUpCost,
 	calculateUpgradeCost,
-	calculateStatLevelCost,
 	calculateStudyingSpeedMultiplier,
 	calculateStudyingCostMultiplier,
 	calculateRuminateExpBonus,
@@ -30,29 +29,6 @@ describe('Level Calculations', () => {
 			for (let level = 1; level <= 5; level++) {
 				const expected = 1000 * Math.pow(1000, level - 1);
 				expect(calculateLevelUpCost(level)).toBe(expected);
-			}
-		});
-	});
-
-	describe('calculateStatLevelCost', () => {
-		it('should calculate cost for stat level 1', () => {
-			expect(calculateStatLevelCost(1)).toBe(100);
-		});
-
-		it('should calculate cost for stat level 2', () => {
-			expect(calculateStatLevelCost(2)).toBe(150);
-		});
-
-		it('should calculate cost for stat level 5', () => {
-			// 100 * 1.5^4 = 100 * 5.0625 = 506.25 -> floor to 506
-			expect(calculateStatLevelCost(5)).toBe(506);
-		});
-
-		it('should use exponential scaling with base 1.5', () => {
-			// Formula: floor(100 * 1.5^(level-1))
-			for (let level = 1; level <= 10; level++) {
-				const expected = Math.floor(100 * Math.pow(1.5, level - 1));
-				expect(calculateStatLevelCost(level)).toBe(expected);
 			}
 		});
 	});

@@ -547,25 +547,6 @@ describe('Game', () => {
 			expect(game.studyingActions['study-selfdefense'].trainsStat).toBe('willpower');
 			expect(game.studyingActions['study-fitness'].trainsStat).toBe('endurance');
 		});
-
-		describe('getStatLevelCost', () => {
-			it('should return base cost for level 1 stat', () => {
-				const game = new GameBuilder().withStats({ strength: 1 }).build();
-				const cost = game.getStatLevelCost('strength');
-
-				// Base: 100 * 1.5^(1-1) = 100
-				expect(cost).toBe(100);
-			});
-
-			it('should scale with stat level', () => {
-				const game = new GameBuilder().withStats({ strength: 5 }).build();
-
-				const cost = game.getStatLevelCost('strength');
-
-				// 100 * 1.5^(5-1) = 100 * 1.5^4 = 506.25 -> 506
-				expect(cost).toBe(506);
-			});
-		});
 	});
 
 	describe('Helper Methods', () => {

@@ -117,8 +117,6 @@ const BalanceSchema = z
 			.strict(),
 		stats: z
 			.object({
-				baseCost: positive,
-				costMultiplier: positive,
 				adventureRequirement: positiveInt,
 				expBase: positive,
 				expGrowth: positive,
