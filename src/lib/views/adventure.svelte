@@ -8,6 +8,7 @@
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
+	import { countLoot } from '#lib/utils/gear-display.ts';
 	import { formatValue } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
@@ -228,7 +229,11 @@
 											{formatValue(past.ap, { narrow: narrowScreen.value })} AP
 										</span>
 										{#if past.loot}
-											<span class="loot">found {past.loot.join(', ')}</span>
+											<ul class="loot" aria-label="found">
+												{#each countLoot(past.loot) as [item, count] (item)}
+													<li>{item}{count > 1 ? ` ×${count}` : ''}</li>
+												{/each}
+											</ul>
 										{/if}
 									</li>
 								{/each}
@@ -444,7 +449,7 @@
 	}
 
 	/* area, outcome and AP earned on one row; the area name wraps before the figures do */
-	.past-list li {
+	.past-list > li {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto auto;
 		gap: 0 0.75rem;
@@ -459,10 +464,25 @@
 		text-align: right;
 	}
 
+	/* Blue, like the arsenal's badge for finds. Green and red are the run's outcome */
 	.past-list .loot {
 		grid-column: 1 / -1;
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0.15rem 1rem;
+		color: var(--blue);
+	}
+
+	.past-list .loot li {
+		position: relative;
+		padding-left: 1.2em;
 		overflow-wrap: anywhere;
-		opacity: 0.8;
+	}
+
+	.past-list .loot li::before {
+		content: '+';
+		position: absolute;
+		left: 0;
 	}
 
 	.past-list .won .result {

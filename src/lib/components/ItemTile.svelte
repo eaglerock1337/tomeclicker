@@ -8,6 +8,7 @@
 		gearRules,
 		itemIcon,
 		jewelryRules,
+		slotLabel,
 		training
 	} from '#lib/utils/gear-display.ts';
 
@@ -31,6 +32,7 @@
 		owned
 			? [
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
+					wornIn ? '' : slotLabel(owned.item.slot),
 					owned.unseen ? 'new' : '',
 					`level ${owned.level}`,
 					trained &&
@@ -64,7 +66,10 @@
 		{/if}
 		{#if owned.unseen}<span class="new">new</span>{/if}
 		{#if held > 0}<span class="held">+{held}</span>{/if}
-		<ItemIcon name={itemIcon(owned.item)} />
+		<!-- Where it goes, since the drawing is of the item (operator, 2026-12-27). The doll's
+		     tiles already say it by their place -->
+		{#if !wornIn}<span class="slot">{slotLabel(owned.item.slot)}</span>{/if}
+		<ItemIcon name={itemIcon(owned.item)} size={wornIn ? '1.4rem' : '1.7rem'} />
 		<span class="name">{name}</span>
 		<span class="level">level {owned.level}</span>
 		{#if trained}
@@ -86,8 +91,9 @@
 		box-sizing: border-box;
 		width: 100%;
 		min-width: 0;
-		height: 4.5rem;
-		padding: 4px 2px 9px;
+		height: 6rem;
+		/* The badges hang over the top edge, above the slot label */
+		padding: 9px 2px 9px;
 		color: var(--text);
 		background: var(--alt-bg);
 		border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
@@ -123,11 +129,19 @@
 		outline: 2px solid var(--text);
 		outline-offset: 2px;
 	}
+	.slot {
+		flex: none;
+		font-size: 0.58rem;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+		opacity: 0.8;
+	}
 	.name {
 		flex: none;
 		max-width: 100%;
 		font:
-			400 0.72rem/1.1 Lato,
+			400 0.72rem/1.25 Lato,
 			sans-serif;
 		white-space: nowrap;
 		overflow: hidden;
@@ -160,8 +174,10 @@
 	}
 	.mark {
 		position: absolute;
-		top: 3px;
-		left: 3px;
+		/* The corner "new" uses: wearing an item clears its "new" */
+		z-index: 2;
+		top: -7px;
+		left: -5px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -174,7 +190,7 @@
 	.held {
 		position: absolute;
 		z-index: 2;
-		top: -6px;
+		top: -9px;
 		right: -5px;
 		padding: 3px 5px;
 		border: 1px solid var(--bg);
@@ -188,7 +204,7 @@
 	.new {
 		position: absolute;
 		z-index: 2;
-		top: -6px;
+		top: -9px;
 		left: -5px;
 		padding: 3px 5px;
 		border: 1px solid var(--bg);
@@ -216,16 +232,14 @@
 			letter-spacing: -0.07em;
 		}
 	}
-	/* Fifteen to a row on a small screen: the tightest tiles */
-	@media (min-width: 851px) and (max-width: 1149px) {
-		.tile:not(.on-doll) :is(.name, .level) {
-			font-size: 0.58rem;
-		}
-	}
 	@media (max-width: 700px) {
 		.tile:not(.on-doll) {
-			height: 4.3rem;
-			padding: 3px 1px 9px;
+			height: 5.6rem;
+			padding: 9px 1px 9px;
+		}
+		.slot {
+			font-size: 0.52rem;
+			letter-spacing: -0.06em;
 		}
 		.name,
 		.level {
@@ -240,6 +254,12 @@
 		}
 	}
 	@media (max-width: 349px) {
+		.slot {
+			font-size: 0.44rem;
+		}
+		.level {
+			font-size: 0.52rem;
+		}
 		.name {
 			font-size: 0.5rem;
 		}

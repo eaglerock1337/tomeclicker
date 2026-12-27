@@ -89,6 +89,11 @@ timed recovery after defeat. Section 6 records the prices used for the trial.
   Voluntary stops still follow the existing safe-return path.
 - Use “enemy” in the compact fight header. Check both HP values fit at 375px.
 
+**Finds in the journey log** (operator, 2026-12-27): each item a run brought home gets its own
+indented line under the run, with "+" instead of "found". They are in the theme's blue
+(staffy-boi's pick), because green and red already mark won and defeated. Several of one item
+share a line, as in "+ deli salami ×2".
+
 ### 3. Status line, currencies and Settings
 
 - Gate the running-action line and controls on Adventure being unlocked.

@@ -11,7 +11,8 @@ import {
 	NOTE_PLACEHOLDERS
 } from '#lib/data/notes-loader.ts';
 import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
-import { createGameAtLevel } from '../helpers/gameFactory.ts';
+import type { Stats } from '#lib/game.ts';
+import { GameBuilder, createGameAtLevel } from '../helpers/gameFactory.ts';
 
 const topic = (over: Record<string, unknown> = {}) => ({
 	id: 't1',
@@ -83,11 +84,22 @@ describe('notes unlocks', () => {
 		]);
 	});
 
-	it('level 3 adds Stats, level 4 Adventure', () => {
-		expect(titles(3)).toContain('stats and training');
+	it('level 4 adds Adventure', () => {
 		expect(titles(3)).not.toContain('adventure');
 		expect(titles(4)).toContain('adventure');
-		expect(titles(5)).toHaveLength(8);
+		expect(titles(5)).toHaveLength(7);
+	});
+
+	it('hides Stats, which names every stat, until all four are trained', () => {
+		const shown = (stats: Partial<Stats>) =>
+			new GameBuilder()
+				.withLevel(5)
+				.withStats(stats)
+				.build()
+				.getNotesActs()
+				.flatMap((a) => a.topics.map((t) => t.id));
+		expect(shown({ strength: 3, agility: 1, willpower: 1, endurance: 0 })).not.toContain('stats');
+		expect(shown({ strength: 1, agility: 1, willpower: 1, endurance: 1 })).toContain('stats');
 	});
 
 	it('keeps the max-level topic hidden until the Retreat is named (0021 §1)', () => {
@@ -99,7 +111,7 @@ describe('notes unlocks', () => {
 		game.showRetreatStats = () => true;
 		const shown = game.getNotesActs().flatMap((a) => a.topics.map((t) => t.id));
 		expect(shown).toContain('max-level');
-		expect(shown).toHaveLength(9);
+		expect(shown).toHaveLength(8);
 	});
 });
 

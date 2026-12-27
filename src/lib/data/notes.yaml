@@ -64,7 +64,8 @@ acts:
 
       - id: stats
         title: 'stats and training'
-        trigger: { type: level, threshold: 3 }
+        # Names all four stats, so it waits until each is trained (operator, 2026-12-27)
+        trigger: { type: allStatsLevel, level: 1 }
         text: >-
           If I am ever going to be ready for adventure, I need to improve my physical fitness and
           capabilities. My Strength lets me attack harder, while my Agility lets me attack faster. My

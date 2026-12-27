@@ -2165,9 +2165,13 @@ export class AdventureManager {
 		};
 	}
 
-	/** Every item in the world by zone, unfound ones as null so nothing leaks (0024 §3). */
+	/**
+	 * Every item by zone, unfound ones as null so nothing leaks (0024 §3). A zone is left out
+	 * until it opens, so nothing says more are coming (operator, 2026-12-27); one with
+	 * something found stays, whatever is open.
+	 */
 	getArsenal(): ArsenalZone[] {
-		return this.world.zones.map((zone, index) => {
+		const all = this.world.zones.map((zone, index) => {
 			const cells = (kind: 'armor' | 'hand') =>
 				Object.keys(zone.enemies).map(
 					(enemyId) => this.ownedGear(`${zone.id}/${enemyId}/${kind}`) ?? null
@@ -2175,12 +2179,16 @@ export class AdventureManager {
 			return {
 				id: zone.id,
 				number: index + 1,
-				name: this.isZoneOpen(zone.id) ? zone.name : UNMET_ENEMY_NAME,
+				name: zone.name,
 				armor: cells('armor'),
 				hands: cells('hand'),
 				jewelry: this.jewelryRow(zone.id)
 			};
 		});
+		return all.filter(
+			(zone) =>
+				this.isZoneOpen(zone.id) || [...zone.armor, ...zone.hands, ...zone.jewelry].some(Boolean)
+		);
 	}
 
 	/** A zone's five pieces. One this build has no numbers for yet is an unfound one. */

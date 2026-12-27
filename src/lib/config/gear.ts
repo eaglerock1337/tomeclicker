@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ITEM_ART_NAMES } from '#lib/data/item-icons.ts';
 import { WEAPON_KINDS, type WeaponKindId } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 import gearYaml from './gear.yaml';
@@ -19,6 +20,8 @@ const piece = z
 		special,
 		/** The name on an arsenal tile, where the full name doesn't fit. Default: the full name */
 		short: z.string().min(1).optional(),
+		/** Its own drawing (data/item-icons.ts). Default: its slot's glyph */
+		icon: z.enum(ITEM_ART_NAMES).optional(),
 		/** The description under the item's stats, the operator's to write */
 		flavor: z.string().min(1).optional(),
 		/** The enemy that drops it. Default: the one its save id names */

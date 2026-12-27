@@ -773,6 +773,21 @@ describe('Adventure logs (0021 §2)', () => {
 		]);
 	});
 
+	it('lists what a run found under it, one line per item', () => {
+		const game = readyGame();
+		vi.spyOn(game.adventure, 'getPastRuns').mockReturnValue([
+			{
+				areaKey: 'zone-1/area-1',
+				areaName: 'Alpha',
+				result: 'won',
+				ap: 12,
+				loot: ['a cap', 'a stick', 'a cap']
+			}
+		]);
+		const { container } = render(AdventureHarness, { props: { game } });
+		expect(labels(container, '.past-list .loot li')).toEqual(['a cap ×2', 'a stick']);
+	});
+
 	it('shows gross AP in the session log, and a new game starts at 0', () => {
 		const game = readyGame();
 		vi.spyOn(game.adventure, 'getSessionAp').mockReturnValue(42);

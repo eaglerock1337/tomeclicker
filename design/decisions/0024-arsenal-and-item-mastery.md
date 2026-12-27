@@ -129,7 +129,7 @@ earn nothing".
     many and when is open.
   - **Refining is per item**: one button refines every held duplicate of
     that item ("refine ×3").
-  - **Unreached zones show as rows of "?"**, as mocked.
+  - ~~**Unreached zones show as rows of "?"**, as mocked.~~ Replaced 2026-12-27, below.
   - The **fight pane is dropped** from this page (replaces 0020 §4's left
     column here); the grid takes the full width.
   - Grid, zone rows and tile states stand as mocked; they can change
@@ -194,6 +194,19 @@ earn nothing".
     uses. The panel's heading names the item's type, as the card does. The
     level up preview ("→") is the item's own value too, so it compares like with
     like.
+
+- **After the zone 1 playtest** (operator, 2026-12-27):
+  - **A zone that isn't open doesn't appear at all**, so the player never learns how many
+    are coming. In an open zone, the "?" tiles and "n / 15 found" stay: knowing how many
+    items it has is fine. (A zone with something found also stays, for after a retreat.)
+  - **Each item has its own drawing** that looks like the thing it is, set by `icon` in the
+    YAML ([item-icons.ts](../../src/lib/data/item-icons.ts)). One color for now, in the
+    line style of the font, and a little bigger. Two colors or pixel art may come later.
+    Empty slots keep the slot glyphs, and an item without a drawing falls back to them.
+  - **Grid tiles name their slot in small text along the top**, so there is no guessing.
+    The paper doll doesn't, because the place already says it (staffy-boi's call).
+  - To fit the label, the equipped check and the badges hang over the tile's top corners,
+    and rows of 15 split into three rows of 5 below 1200px instead of 850px.
 
 ### 4. Numbers and pacing (operator, 2026-12-22)
 
