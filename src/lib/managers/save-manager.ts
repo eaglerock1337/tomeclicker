@@ -20,6 +20,8 @@ import {
 	type MigrationStep,
 	type RawSave
 } from './save-migrations';
+import { loadKnowledge } from '#lib/config/knowledge.ts';
+import { owedKnowledge } from '#lib/utils/knowledge.ts';
 
 export type { GameState } from './save-schema';
 
@@ -527,6 +529,16 @@ export class SaveManager {
 			const where = issue ? ` (${issue.path.join('.') || 'save'}: ${issue.message})` : '';
 			return fail(failKind, `${VALIDATION_FAILED}${where}`);
 		}
+
+		// 2.13 (0012 §31): a save must hold at least the KP its retreats and banked
+		// boss defeats pay. This pays a pre-2.13 save for the bosses it has beaten.
+		// Not gated by version: an older 2.x build playing a 2.13 save writes it back as
+		// 2.13, and a boss first beaten there would otherwise never pay
+		const { knowledge, retreatCount, adventure } = result.data.gameState;
+		knowledge.earned = Math.max(
+			knowledge.earned,
+			owedKnowledge(loadKnowledge(), retreatCount, adventure.bestiary)
+		);
 
 		// Same major: keep a newer minor so a save never claims to be older than
 		// its contents. After a migration the save is this build's own version.

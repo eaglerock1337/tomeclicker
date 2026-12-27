@@ -12,7 +12,7 @@
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import type { Combatant } from '#lib/adventure/combat.ts';
+import { scaleCombatant } from '#lib/adventure/gear.ts';
 import { ROAMING_BOSS_ID, splitStatExp, type Area } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import { AREAS_PER_ZONE } from '#lib/config/zones.ts';
@@ -305,13 +305,7 @@ function playRun(
 			return useful / ((lastSeconds.get(i) ?? UNSEEN_RUN_SECONDS) + short / homeRate());
 		},
 		statExpMultiplier: () => calculateStatGainBoost(game.upgrades) * ap.getBestiaryMultiplier(),
-		empower: (player: Combatant) => ({
-			...player,
-			maxHp: player.maxHp * kp.combat,
-			attack: player.attack * kp.combat,
-			defense: player.defense * kp.combat,
-			speed: player.speed * kp.combat
-		}),
+		empower: (player) => scaleCombatant(player, kp.combat),
 		afterRun({ areaIndex, enemies, run: fought, seconds, t }) {
 			lastSeconds.set(areaIndex, seconds);
 			const { zoneId } = areas[areaIndex];

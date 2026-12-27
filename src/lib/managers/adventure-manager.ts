@@ -53,6 +53,7 @@ import {
 	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
+	scaleCombatant,
 	gearBonuses,
 	itemProgress,
 	masteryGain,
@@ -151,6 +152,10 @@ export interface SavedItem {
 	itemExp: number;
 	/** Found on a run and not looked at yet (2.11). Absent: seen */
 	unseen?: boolean;
+	/** Owned, but not found again this run (2.13, 0024 §2). Absent: not locked */
+	locked?: boolean;
+	/** Best-ever mastery EXP (2.13, 0024 §2). Absent: itemExp is the best */
+	bestMasteryExp?: number;
 	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
 	[field: string]: unknown;
 }
@@ -365,6 +370,10 @@ export interface AdventureDeps {
 	 * Separate because a refund is the player's own EXP back, not EXP earned.
 	 */
 	refundCharacterExp?(amount: number): void;
+	/** Knowledge's AP, combat and unlock effects (0012 §30). Absent: none, as in the sim */
+	getKnowledgeEffects?(): { ap: number; combat: number; unlockWins: number };
+	/** A bestiary record unlocked: a first defeat is banked, once ever (0007 §1) */
+	onRecordUnlocked?(key: string): void;
 	/** Draws run seeds ('spawns'); a run's own rolls derive from its seed */
 	rng: Rng;
 }
@@ -1627,11 +1636,13 @@ export class AdventureManager {
 		return this.effects().holdRateAdd;
 	}
 
-	/** Wins of an area that open the next one (shortcuts lowers it; at least 1) */
+	/** Wins of an area that open the next one (shortcuts and knowledge lower it; at least 1) */
 	getUnlockCompletions(): number {
 		return Math.max(
 			1,
-			this.world.rules.areaUnlockCompletions + this.effects().unlockCompletionsAdd
+			this.world.rules.areaUnlockCompletions +
+				this.effects().unlockCompletionsAdd -
+				(this.deps.getKnowledgeEffects?.().unlockWins ?? 0)
 		);
 	}
 
@@ -1648,9 +1659,11 @@ export class AdventureManager {
 		return this.effects().statExp;
 	}
 
-	/** Multiplier on AP as it is earned: bounty × the bestiary bonus */
+	/** Multiplier on AP as it is earned: bounty × the bestiary bonus × knowledge */
 	getApMultiplier(): number {
-		return this.effects().ap * this.getBestiaryMultiplier();
+		return (
+			this.effects().ap * this.getBestiaryMultiplier() * (this.deps.getKnowledgeEffects?.().ap ?? 1)
+		);
 	}
 
 	/** AP travel modifiers for callers calculating a run without playing its timeline. */
@@ -2269,9 +2282,13 @@ export class AdventureManager {
 		return { flat, percent };
 	}
 
-	/** The player's combat block under the current rules: stats, gear, kind and offhand (0023). */
+	/**
+	 * The player's combat block under the current rules: stats, gear, kind and
+	 * offhand (0023), then knowledge on the four stats, as the retreat sim
+	 * measured it (0012 §30)
+	 */
 	getPlayerCombatant(): Combatant {
-		return buildPlayerCombatant(
+		const player = buildPlayerCombatant(
 			this.deps.getStats(),
 			this.getEquipped(),
 			this.gear,
@@ -2279,6 +2296,7 @@ export class AdventureManager {
 			ALL_RULES,
 			this.wornJewelry().bonuses
 		);
+		return scaleCombatant(player, this.deps.getKnowledgeEffects?.().combat ?? 1);
 	}
 
 	// -------------------------------------------------------------------------
@@ -2439,6 +2457,7 @@ export class AdventureManager {
 			const { readStories } = this.state;
 			this.state.bestiary[record.key] = { read: readStories.includes(record.key) };
 			this.state.readStories = readStories.filter((key) => key !== record.key);
+			this.deps.onRecordUnlocked?.(record.key);
 		}
 	}
 
