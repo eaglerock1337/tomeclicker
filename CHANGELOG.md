@@ -1,3 +1,10 @@
+# [0.54.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.53.0...v0.54.0) (2026-12-27)
+
+### Features
+
+- **arsenal:** draw each item, name its slot and hide unopened zones ([6bf2adb](https://github.com/eaglerock1337/tomeclicker/commit/6bf2adb26b4c30320d1e95d0c9cf0039e1264cd3))
+- **arsenal:** redraw the wrench as a pipe wrench and the coffee cup ([ef0e7ca](https://github.com/eaglerock1337/tomeclicker/commit/ef0e7ca937bb45cabcf584e94cd8b56c1178dd54))
+
 # [0.53.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.52.0...v0.53.0) (2026-12-26)
 
 ### Features
