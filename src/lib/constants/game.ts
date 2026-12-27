@@ -72,18 +72,6 @@ export const RETREAT_REVEAL_KILLS = balance.levels.retreatRevealKills;
 // ============================================================================
 
 /**
- * Base EXP cost for the first stat level (Strength/Dex/Int/Wis 1 → 2)
- * Scaling formula: STAT_BASE_COST * STAT_COST_MULTIPLIER^(currentLevel-1)
- */
-export const STAT_BASE_COST = balance.stats.baseCost;
-
-/**
- * Exponential multiplier for stat studying costs
- * Results in: 100, 150, 225, 337... (1.5x per level)
- */
-export const STAT_COST_MULTIPLIER = balance.stats.costMultiplier;
-
-/**
  * Base EXP cost to start a stat studying session
  * Paid upfront before studying begins
  */

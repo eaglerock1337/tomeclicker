@@ -7,8 +7,6 @@ import type { Upgrade } from '#lib/game.ts';
 import {
 	BASE_LEVEL_COST,
 	LEVEL_COST_MULTIPLIER,
-	STAT_BASE_COST,
-	STAT_COST_MULTIPLIER,
 	STUDYING_BASE_DURATION,
 	RUMINATE_BASE_DURATION,
 	RUMINATE_BASE_REWARD,
@@ -69,171 +67,66 @@ export function calculateUpgradeCost(upgrade: Upgrade): number {
 	return Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.currentLevel));
 }
 
-/**
- * Calculates the EXP cost to level up a specific stat
- * Uses exponential scaling: STAT_BASE_COST * STAT_COST_MULTIPLIER^(level-1)
- *
- * @param currentStatLevel - The current level of the stat
- * @returns EXP cost for next stat level
- *
- * @example
- * calculateStatLevelCost(1) // 100
- * calculateStatLevelCost(2) // 150
- * calculateStatLevelCost(5) // 506
- */
-export function calculateStatLevelCost(currentStatLevel: number): number {
-	return Math.floor(STAT_BASE_COST * Math.pow(STAT_COST_MULTIPLIER, currentStatLevel - 1));
+type Upgrades = { [key: string]: Upgrade };
+
+/** `base` plus effectValue × level over every upgrade of one effect type. */
+function sumEffect(upgrades: Upgrades, type: Upgrade['effectType'], base = 0): number {
+	let total = base;
+	for (const upgrade of Object.values(upgrades)) {
+		if (upgrade.effectType === type) total += upgrade.effectValue * upgrade.currentLevel;
+	}
+	return total;
 }
 
-/**
- * Calculates the studying speed multiplier from upgrades
- * Lower multiplier = faster studying
- *
- * @param upgrades - Map of all upgrades
- * @returns Multiplier for studying duration (lower is faster)
- *
- * @example
- * // No upgrades: 1.0 (100% duration)
- * calculateStudyingSpeedMultiplier({})
- *
- * // One level of -10% studying time: 0.9 (90% duration)
- * calculateStudyingSpeedMultiplier({
- *   'efficient-studying': { effectType: 'trainingSpeed', effectValue: 0.1, currentLevel: 1 }
- * })
- */
-export function calculateStudyingSpeedMultiplier(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
+/** Speed from upgrades that take seconds off a base duration. Separate upgrades multiply. */
+function speedFromSecondsOff(
+	upgrades: Upgrades,
+	type: Upgrade['effectType'],
+	baseMs: number,
+	minMs: number
+): number {
+	const base = baseMs / 1000;
+	let multiplier = 1;
 	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'studyingSpeed') {
-			// -0.1s per level from the studying base duration
-			// Convert seconds reduction to multiplier: base / (base - (0.1 * level))
-			const secondsReduced = upgrade.effectValue * upgrade.currentLevel; // 0.1s * level
-			const baseDuration = STUDYING_BASE_DURATION / 1000;
-			const newDuration = Math.max(1, baseDuration - secondsReduced); // Min 1 second
-			multiplier *= baseDuration / newDuration;
+		if (upgrade.effectType === type) {
+			const secondsOff = upgrade.effectValue * upgrade.currentLevel;
+			multiplier *= base / Math.max(minMs / 1000, base - secondsOff);
 		}
 	}
-
 	return multiplier;
 }
 
-/**
- * Calculates the studying cost multiplier from upgrades
- * Lower multiplier = cheaper studying
- *
- * @param upgrades - Map of all upgrades
- * @returns Multiplier for studying EXP cost (lower is cheaper)
- *
- * @example
- * // No upgrades: 1.0 (100% cost)
- * calculateStudyingCostMultiplier({})
- *
- * // One level of -20% cost: 0.8 (80% cost)
- * calculateStudyingCostMultiplier({
- *   'cost-reduction': { effectType: 'trainingCost', effectValue: 0.2, currentLevel: 1 }
- * })
- */
-export function calculateStudyingCostMultiplier(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
+export function calculateStudyingSpeedMultiplier(upgrades: Upgrades): number {
+	// 1 second is the shortest a study session gets
+	return speedFromSecondsOff(upgrades, 'studyingSpeed', STUDYING_BASE_DURATION, 1000);
+}
 
+/** Lower is cheaper. Each level takes its cut from what's left, so it never reaches 0. */
+export function calculateStudyingCostMultiplier(upgrades: Upgrades): number {
+	let multiplier = 1;
 	for (const upgrade of Object.values(upgrades)) {
 		if (upgrade.effectType === 'studyingEfficiency') {
-			// v0.1.5+: -1% studying cost per level
 			multiplier *= Math.pow(1 - upgrade.effectValue, upgrade.currentLevel);
 		}
 	}
-
 	return multiplier;
 }
 
-/**
- * Calculates the ruminate EXP bonus from upgrades
- *
- * @param upgrades - Map of all upgrades
- * @returns Additional EXP gained per ruminate completion
- *
- * @example
- * // No upgrades: 0 bonus EXP
- * calculateRuminateExpBonus({})
- *
- * // 5 levels of +1 EXP: 5 bonus EXP
- * calculateRuminateExpBonus({
- *   'ruminate-power': { effectType: 'ruminatePower', effectValue: 1, currentLevel: 5 }
- * })
- */
-export function calculateRuminateExpBonus(upgrades: { [key: string]: Upgrade }): number {
-	let bonus = 0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'researchPower') {
-			// v0.1.5+: +1 EXP per tick per level
-			bonus += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return bonus;
+export function calculateRuminateExpBonus(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'researchPower');
 }
 
-/**
- * Calculates the global idle speed multiplier from upgrades
- * Higher multiplier = faster idle actions
- *
- * @param upgrades - Map of all upgrades
- * @returns Speed multiplier (higher is faster)
- *
- * @example
- * // No upgrades: 1.0 (100% speed)
- * calculateGlobalIdleSpeedMultiplier({})
- *
- * // 10 levels of +5% speed: 1.5 (150% speed = 1.5x faster)
- * calculateGlobalIdleSpeedMultiplier({
- *   'temporal-mastery': { effectType: 'globalIdleSpeed', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateGlobalIdleSpeedMultiplier(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'globalIdleSpeed') {
-			multiplier += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return multiplier;
+export function calculateGlobalIdleSpeedMultiplier(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'globalIdleSpeed', 1);
 }
 
-/**
- * Calculates the ruminate-specific speed multiplier
- * Higher multiplier = faster ruminate
- *
- * @param upgrades - Map of all upgrades
- * @returns Speed multiplier for ruminate actions (higher is faster)
- *
- * @example
- * // No upgrades: 1.0 (100% speed)
- * calculateRuminateSpeedMultiplier({})
- *
- * // 5 levels of +2% speed: 1.1 (110% speed)
- * calculateRuminateSpeedMultiplier({
- *   'ruminate-speed': { effectType: 'ruminateSpeed', effectValue: 0.02, currentLevel: 5 }
- * })
- */
-export function calculateRuminateSpeedMultiplier(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'researchSpeed') {
-			// -0.1s per level from the Research base duration
-			// Convert seconds reduction to speed multiplier
-			const secondsReduced = upgrade.effectValue * upgrade.currentLevel; // 0.1s * level
-			const baseDuration = RUMINATE_BASE_DURATION / 1000;
-			const newDuration = Math.max(RUMINATE_MIN_DURATION / 1000, baseDuration - secondsReduced);
-			multiplier *= baseDuration / newDuration; // Speed multiplier (higher = faster)
-		}
-	}
-
-	return multiplier;
+export function calculateRuminateSpeedMultiplier(upgrades: Upgrades): number {
+	return speedFromSecondsOff(
+		upgrades,
+		'researchSpeed',
+		RUMINATE_BASE_DURATION,
+		RUMINATE_MIN_DURATION
+	);
 }
 
 /**
@@ -312,295 +205,46 @@ export function calculateMaxStatLevel(characterLevel: number): number {
 	return characterLevel * STAT_LEVELS_PER_CHARACTER_LEVEL;
 }
 
-/**
- * Calculates the stat gain bonus from upgrades (v0.1.5+ studying system)
- * Additional stat EXP gained per studying completion
- *
- * @param upgrades - Map of all upgrades
- * @returns Additional stat EXP per studying completion
- *
- * @example
- * // No upgrades: 0 bonus stat EXP
- * calculateStatGainBonus({})
- *
- * // 5 levels of +1 stat EXP: 5 bonus stat EXP
- * calculateStatGainBonus({
- *   'stat-gain': { effectType: 'statGain', effectValue: 1, currentLevel: 5 }
- * })
- */
-export function calculateStatGainBonus(upgrades: { [key: string]: Upgrade }): number {
-	let bonus = 0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'statGain') {
-			// v0.1.5+: +1 stat EXP per studying per level
-			bonus += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return bonus;
+/** Flat stat EXP added to each study completion. */
+export function calculateStatGainBonus(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'statGain');
 }
 
-/**
- * Calculates the studying crit chance from upgrades (v0.1.5+ studying system)
- * Chance for studying to grant double stat EXP
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit chance for studying (0.0 to 1.0)
- *
- * @example
- * // No upgrades: 0.0 (0% crit chance)
- * calculateStudyingCritChance({})
- *
- * // 10 levels of +2% crit: 0.2 (20% crit chance)
- * calculateStudyingCritChance({
- *   'perfect-form': { effectType: 'trainingCrit', effectValue: 0.02, currentLevel: 10 }
- * })
- */
-export function calculateStudyingCritChance(upgrades: { [key: string]: Upgrade }): number {
-	let critChance = 0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'studyingCrit') {
-			// v0.1.5+: +2% studying crit chance per level
-			critChance += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_CHANCE_CAP, critChance);
+export function calculateStudyingCritChance(upgrades: Upgrades): number {
+	return Math.min(CRIT_CHANCE_CAP, sumEffect(upgrades, 'studyingCrit'));
 }
 
-/**
- * Calculates the click crit chance from upgrades (v0.1.5+ click system)
- * Chance for clicks to grant double EXP
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit chance for clicks (0.0 to 0.25)
- *
- * @example
- * // No upgrades: 0.0 (0% crit chance)
- * calculateClickCritChance({})
- *
- * // 10 levels of +2% crit: 0.2 (20% crit chance)
- * calculateClickCritChance({
- *   'critical-clicks': { effectType: 'clickCrit', effectValue: 0.02, currentLevel: 10 }
- * })
- */
-export function calculateClickCritChance(upgrades: { [key: string]: Upgrade }): number {
-	let critChance = 0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'clickCrit') {
-			// v0.1.5+: +2% click crit chance per level
-			critChance += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_CHANCE_CAP, critChance);
+export function calculateClickCritChance(upgrades: Upgrades): number {
+	return Math.min(CRIT_CHANCE_CAP, sumEffect(upgrades, 'clickCrit'));
 }
 
-/**
- * Calculates the click crit damage multiplier from upgrades (v0.1.5+ click system)
- * Additional damage dealt when a crit occurs
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit damage multiplier (0.5 to 1.5, meaning 1.5x to 2.5x total damage)
- *
- * @example
- * // No upgrades: 0.5 (1.5x damage on crit)
- * calculateClickCritDamage({})
- *
- * // 10 levels of +5% crit damage: 1.0 (2.0x damage on crit)
- * calculateClickCritDamage({
- *   'devastating-click': { effectType: 'clickCritDamage', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateClickCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'clickCritDamage') {
-			// v0.1.5+: +5% crit damage per level
-			critDamage += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_DAMAGE_CAP, critDamage);
+export function calculateClickCritDamage(upgrades: Upgrades): number {
+	return Math.min(CRIT_DAMAGE_CAP, sumEffect(upgrades, 'clickCritDamage', BASE_CRIT_DAMAGE));
 }
 
-/**
- * Calculates the ruminate crit chance from upgrades (v0.1.5+ ruminate system)
- * Chance for ruminate ticks to grant double EXP
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit chance for ruminate (0.0 to 0.25)
- *
- * @example
- * // No upgrades: 0.0 (0% crit chance)
- * calculateRuminateCritChance({})
- *
- * // 10 levels of +2% crit: 0.2 (20% crit chance)
- * calculateRuminateCritChance({
- *   'ruminate-crit': { effectType: 'ruminateCrit', effectValue: 0.02, currentLevel: 10 }
- * })
- */
-export function calculateRuminateCritChance(upgrades: { [key: string]: Upgrade }): number {
-	let critChance = 0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'researchCrit') {
-			// v0.1.5+: +2% ruminate crit chance per level
-			critChance += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_CHANCE_CAP, critChance);
+export function calculateRuminateCritChance(upgrades: Upgrades): number {
+	return Math.min(CRIT_CHANCE_CAP, sumEffect(upgrades, 'researchCrit'));
 }
 
-/**
- * Calculates the ruminate crit damage multiplier from upgrades (v0.1.5+ ruminate system)
- * Additional EXP gained when a ruminate crit occurs
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit damage multiplier (0.5 to 1.5, meaning 1.5x to 2.5x total EXP)
- *
- * @example
- * // No upgrades: 0.5 (1.5x EXP on crit)
- * calculateRuminateCritDamage({})
- *
- * // 10 levels of +5% crit damage: 1.0 (2.0x EXP on crit)
- * calculateRuminateCritDamage({
- *   'devastating-ruminate': { effectType: 'ruminateCritDamage', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateRuminateCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'researchCritDamage') {
-			// v0.1.5+: +5% crit damage per level
-			critDamage += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_DAMAGE_CAP, critDamage);
+export function calculateRuminateCritDamage(upgrades: Upgrades): number {
+	return Math.min(CRIT_DAMAGE_CAP, sumEffect(upgrades, 'researchCritDamage', BASE_CRIT_DAMAGE));
 }
 
-/**
- * Calculates the studying crit damage multiplier from upgrades (v0.1.5+ studying system)
- * Additional stat EXP gained when a studying crit occurs
- *
- * @param upgrades - Map of all upgrades
- * @returns Crit damage multiplier (0.5 to 1.5, meaning 1.5x to 2.5x total stat EXP)
- *
- * @example
- * // No upgrades: 0.5 (1.5x stat EXP on crit)
- * calculateStudyingCritDamage({})
- *
- * // 10 levels of +5% crit damage: 1.0 (2.0x stat EXP on crit)
- * calculateStudyingCritDamage({
- *   'devastating-studying': { effectType: 'trainingCritDamage', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateStudyingCritDamage(upgrades: { [key: string]: Upgrade }): number {
-	let critDamage = BASE_CRIT_DAMAGE;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'studyingCritDamage') {
-			// v0.1.5+: +5% crit damage per level
-			critDamage += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return Math.min(CRIT_DAMAGE_CAP, critDamage);
+export function calculateStudyingCritDamage(upgrades: Upgrades): number {
+	return Math.min(CRIT_DAMAGE_CAP, sumEffect(upgrades, 'studyingCritDamage', BASE_CRIT_DAMAGE));
 }
 
-/**
- * Calculates the click power percentage multiplier from upgrades (v0.1.5+ click system)
- * Multiplicative bonus to all click EXP gain
- *
- * @param upgrades - Map of all upgrades
- * @returns Multiplier for click EXP (higher is more EXP)
- *
- * @example
- * // No upgrades: 1.0 (100% EXP)
- * calculateClickMultiplierPercent({})
- *
- * // 10 levels of +5% bonus: 1.5 (150% EXP)
- * calculateClickMultiplierPercent({
- *   'click-mastery': { effectType: 'clickMultiplierPercent', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateClickMultiplierPercent(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'clickMultiplierPercent') {
-			// v0.1.5+: +5% click power per level (additive)
-			multiplier += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return multiplier;
+export function calculateClickMultiplierPercent(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'clickMultiplierPercent', 1);
 }
 
-/**
- * Calculates the ruminate power percentage multiplier from upgrades (v0.1.5+ ruminate system)
- * Multiplicative bonus to all ruminate EXP gain
- *
- * @param upgrades - Map of all upgrades
- * @returns Multiplier for ruminate EXP (higher is more EXP)
- *
- * @example
- * // No upgrades: 1.0 (100% EXP)
- * calculateRuminateMultiplierPercent({})
- *
- * // 10 levels of +5% bonus: 1.5 (150% EXP)
- * calculateRuminateMultiplierPercent({
- *   'ruminate-mastery': { effectType: 'ruminateMultiplierPercent', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateRuminateMultiplierPercent(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'researchMultiplierPercent') {
-			// v0.1.5+: +5% ruminate power per level (additive)
-			multiplier += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	return multiplier;
+export function calculateRuminateMultiplierPercent(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'researchMultiplierPercent', 1);
 }
 
-/**
- * Calculates the stat gain percentage multiplier from upgrades (v0.1.5+ studying system)
- * Multiplicative bonus to all stat EXP gain from studying
- *
- * @param upgrades - Map of all upgrades
- * @returns Multiplier for stat EXP (higher is more stat EXP)
- *
- * @example
- * // No upgrades: 1.0 (100% stat EXP)
- * calculateStatGainMultiplierPercent({})
- *
- * // 10 levels of +5% bonus: 1.5 (150% stat EXP)
- * calculateStatGainMultiplierPercent({
- *   'studying-mastery': { effectType: 'statGainPercent', effectValue: 0.05, currentLevel: 10 }
- * })
- */
-export function calculateStatGainMultiplierPercent(upgrades: { [key: string]: Upgrade }): number {
-	let multiplier = 1.0;
-
-	for (const upgrade of Object.values(upgrades)) {
-		if (upgrade.effectType === 'statGainPercent') {
-			// v0.1.5+: +5% stat gain per level (additive)
-			multiplier += upgrade.effectValue * upgrade.currentLevel;
-		}
-	}
-
-	// Multiplicative boosts (Second Wind) apply on top of the additive sum
-	return multiplier * calculateStatGainBoost(upgrades);
+/** Multiplicative boosts (Second Wind) apply on top of the additive sum. */
+export function calculateStatGainMultiplierPercent(upgrades: Upgrades): number {
+	return sumEffect(upgrades, 'statGainPercent', 1) * calculateStatGainBoost(upgrades);
 }
 
 /**

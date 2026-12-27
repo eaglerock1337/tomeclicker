@@ -34,9 +34,6 @@ levels:
 
 # Stat training
 stats:
-  # Cost of a stat level = baseCost * costMultiplier^(level-1)
-  baseCost: 100
-  costMultiplier: 1.5
   # Stat level every physical stat needs for the adventure unlock
   adventureRequirement: 5
   # Stat EXP curve: expBase * expGrowth^level, rounded to nearest 5

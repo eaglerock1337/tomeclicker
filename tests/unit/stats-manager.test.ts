@@ -153,45 +153,6 @@ describe('StatsManager', () => {
 		});
 	});
 
-	describe('Get Stat Level Cost', () => {
-		it('should calculate cost for stat level 1 (unlocked)', () => {
-			const manager = new StatsManagerBuilder()
-				.withStrength(1)
-				.withAgility(1)
-				.withWillpower(1)
-				.withEndurance(1)
-				.build();
-
-			// From calculations.ts: level 1 should cost 100 EXP
-			expect(manager.getStatLevelCost('strength')).toBe(100);
-			expect(manager.getStatLevelCost('agility')).toBe(100);
-			expect(manager.getStatLevelCost('willpower')).toBe(100);
-			expect(manager.getStatLevelCost('endurance')).toBe(100);
-		});
-
-		it('should calculate increasing cost for higher stat levels', () => {
-			const manager = new StatsManagerBuilder().withStrength(10).build();
-
-			const cost = manager.getStatLevelCost('strength');
-			expect(cost).toBeGreaterThan(100); // Cost should scale up from level 1 cost
-		});
-
-		it('should calculate different costs for different stat levels', () => {
-			const manager = new StatsManagerBuilder()
-				.withStrength(1)
-				.withAgility(10)
-				.withWillpower(20)
-				.build();
-
-			const costStr = manager.getStatLevelCost('strength');
-			const costAgi = manager.getStatLevelCost('agility');
-			const costWil = manager.getStatLevelCost('willpower');
-
-			expect(costAgi).toBeGreaterThan(costStr);
-			expect(costWil).toBeGreaterThan(costAgi);
-		});
-	});
-
 	describe('Set Stat', () => {
 		it('should set stat to exact value', () => {
 			const manager = new StatsManager();

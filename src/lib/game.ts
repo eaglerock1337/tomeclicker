@@ -961,15 +961,6 @@ export class Game {
 	}
 
 	/**
-	 * Gets the EXP cost to level up a specific stat (legacy method)
-	 * @param stat - The stat to check
-	 * @returns EXP cost for next level
-	 */
-	getStatLevelCost(stat: keyof Stats): number {
-		return this.statsManager.getStatLevelCost(stat);
-	}
-
-	/**
 	 * Gets the current stat EXP for a specific stat (v0.1.5+)
 	 * @param stat - The stat to check
 	 * @returns Current stat EXP
@@ -2112,7 +2103,6 @@ export class Game {
 			getCurrentLevel: () => this.level,
 			getGlobalIdleSpeedMultiplier: () => this.getGlobalIdleSpeedMultiplier(),
 			getRuminateSpeedMultiplier: () => this.getRuminateSpeedMultiplier(),
-			getStatLevelCost: (stat) => this.getStatLevelCost(stat),
 			getStatStudyingCost: (stat) => this.getStatStudyingCost(stat), // includes cost-reduction upgrades, same as the UI
 			addStatExp: (stat, amount) => this.statsManager.addStatExp(stat, amount),
 			getCritChance: () => this.critChance,

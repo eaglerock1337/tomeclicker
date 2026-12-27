@@ -1,5 +1,4 @@
 import {
-	calculateStatLevelCost,
 	calculateStatExpRequired,
 	calculateStatStudyingCost,
 	calculateMaxStatLevel
@@ -75,15 +74,6 @@ export class StatsManager {
 	 */
 	getStatLevel(stat: keyof Stats): number {
 		return this.stats[stat];
-	}
-
-	/**
-	 * Calculate the EXP cost to level up a specific stat
-	 * @param stat - The stat to calculate cost for
-	 * @returns EXP required to increase this stat by 1
-	 */
-	getStatLevelCost(stat: keyof Stats): number {
-		return calculateStatLevelCost(this.stats[stat]);
 	}
 
 	/**

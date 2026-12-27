@@ -19,7 +19,6 @@ class IdleActionManagerBuilder {
 		getCurrentLevel: () => 1,
 		getGlobalIdleSpeedMultiplier: () => 1.0,
 		getRuminateSpeedMultiplier: () => 1.0,
-		getStatLevelCost: () => 100,
 		getStatStudyingCost: () => 100,
 		addStatExp: () => ({ success: true, leveledUp: false, newLevel: 1 }),
 		getCritChance: () => 0.0,
@@ -53,11 +52,6 @@ class IdleActionManagerBuilder {
 
 	withRuminateBonus(bonus: number): this {
 		this.deps.getRuminateExpBonus = () => bonus;
-		return this;
-	}
-
-	withStatCost(cost: number): this {
-		this.deps.getStatLevelCost = () => cost;
 		return this;
 	}
 

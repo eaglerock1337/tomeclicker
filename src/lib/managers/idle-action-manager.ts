@@ -96,8 +96,6 @@ export interface IdleActionDependencies {
 	getGlobalIdleSpeedMultiplier: () => number;
 	/** Get ruminate-specific speed multiplier */
 	getRuminateSpeedMultiplier: () => number;
-	/** Get EXP cost to level up a specific stat (legacy - kept for migration) */
-	getStatLevelCost: (stat: keyof Stats) => number;
 	/** Get character EXP cost to start studying a specific stat (v0.1.5+) */
 	getStatStudyingCost: (
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>

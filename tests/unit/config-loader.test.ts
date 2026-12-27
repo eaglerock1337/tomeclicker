@@ -238,8 +238,6 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				retreatRevealKills: 75
 			},
 			stats: {
-				baseCost: 100,
-				costMultiplier: 1.5,
 				adventureRequirement: 5,
 				expBase: 100,
 				expGrowth: 1.5,
