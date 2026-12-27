@@ -299,10 +299,10 @@ Additive: everything in 2.8, plus two fields. Jewelry reuses the 2.4 maps: an
 `items` entry whose `level` is its drop count (`itemExp` stays 0), and the
 `amulet`, `ring` and `charm` slots of `loadout`. Older builds keep both untouched.
 
-| Field                     | Shape                                                                                    | Migration                             |
-| ------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- |
-| `adventure.seenSlots`     | Slots opened during play that the player has looked at (the blue "new" ring)             | Empty. Only the charm slot uses it    |
-| `adventure.run.dropBonus` | The drop chance special worn at entry, so swapping a charm in before the end doesn't pay | Absent: none, as when the run started |
+| Field                     | Shape                                                                              | Migration                             |
+| ------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------- |
+| `adventure.seenSlots`     | Slots opened during play that the player has looked at (the blue "new" ring)       | Empty. Unused since charms have none  |
+| `adventure.run.dropBonus` | The drop chance special worn at entry, so a charm found before the end doesn't pay | Absent: none, as when the run started |
 
 A save whose bosses are already beaten gets their first-kill pickups to claim.
 
@@ -438,6 +438,14 @@ policy above.)
   only).
 - **Migration fix**: none without dropping runs in progress. The retired data
   and branch go together with #8's, once no run from before the levels remains.
+
+### 11. The retired charm slot (2026-12-27)
+
+- **Where**: `loadout.charm` and `seenSlots`, ignored by `AdventureManager`.
+- **Workaround**: charms are always active ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)),
+  so nothing reads the slot. Both fields load and save untouched, and an older build still
+  finds its worn charm. Tested in `tests/unit/jewelry.test.ts`.
+- **Migration fix**: drop `loadout.charm` and `seenSlots`.
 
 ### 10. Zone 1's droppers on the saved run (2026-12-26)
 

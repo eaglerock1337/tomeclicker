@@ -33,10 +33,11 @@ import type { EquipmentSlot, GearItem } from '#lib/config/gear.ts';
 import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import {
 	ECONOMY_STATS,
-	JEWELRY_SLOTS,
+	WORN_JEWELRY_SLOTS,
+	isCharm,
 	isJewelry,
 	type JewelryItem,
-	type JewelrySlot
+	type WornJewelrySlot
 } from '#lib/config/jewelry.ts';
 import type { GearProgressionConfig, SimGear } from '#lib/sim/adventure/gear-config.ts';
 import type { Rng } from '#lib/utils/rng.ts';
@@ -80,13 +81,13 @@ export function combatPower(player: Combatant, enemy: Combatant, adventure: Adve
 interface Loadout {
 	hands: Partial<Record<(typeof HAND_SLOTS)[number], GearItem>>;
 	armor: Partial<Record<(typeof ARMOR_SLOTS)[number], GearItem>>;
-	jewelry: Record<JewelrySlot, (JewelryItem | undefined)[]>;
+	jewelry: Record<WornJewelrySlot, (JewelryItem | undefined)[]>;
 }
 
 const copyLoadout = (l: Loadout): Loadout => ({
 	hands: { ...l.hands },
 	armor: { ...l.armor },
-	jewelry: { amulet: [...l.jewelry.amulet], ring: [...l.jewelry.ring], charm: [...l.jewelry.charm] }
+	jewelry: { amulet: [...l.jewelry.amulet], ring: [...l.jewelry.ring] }
 });
 
 export class Arsenal {
@@ -133,18 +134,18 @@ export class Arsenal {
 	}
 
 	private emptyLoadout(): Loadout {
-		const empty = (slot: JewelrySlot) =>
+		const empty = (slot: WornJewelrySlot) =>
 			Array.from<JewelryItem | undefined>({ length: this.rules.jewelry.slots[slot] });
 		return {
 			hands: {},
 			armor: {},
-			jewelry: { amulet: empty('amulet'), ring: empty('ring'), charm: empty('charm') }
+			jewelry: { amulet: empty('amulet'), ring: empty('ring') }
 		};
 	}
 
 	/**
 	 * A retreat (0024 §2): refine is kept, part of the mastery is (gear.yaml), and
-	 * every piece is locked until it drops again. Pickups stay claimed.
+	 * every piece but a charm is locked until it drops again. Pickups stay claimed.
 	 * @param firstKillsReturn - each enemy's first kill of the run unlocks one of its items
 	 */
 	retreat(firstKillsReturn = false): void {
@@ -154,7 +155,9 @@ export class Arsenal {
 			record.itemExp = retreatMastery(record.itemExp, rules);
 			this.locked.add(key);
 		}
-		for (const id of this.jewelry.keys()) this.locked.add(id);
+		for (const item of this.rules.jewelry.items) {
+			if (this.jewelry.has(item.id) && !isCharm(item)) this.locked.add(item.id);
+		}
 		this.returned.clear();
 		this.firstKillsReturn = firstKillsReturn;
 		this.loadout = this.emptyLoadout();
@@ -290,22 +293,17 @@ export class Arsenal {
 		);
 	}
 
+	/** The worn pieces, and every charm found (0024 §6). */
 	wornJewelry(loadout: Loadout = this.loadout) {
 		const totals = this.slotTotals();
-		return JEWELRY_SLOTS.flatMap((slot) => {
-			const bonus = slotBonus(totals[slot] ?? 0, this.rules.jewelry);
-			return loadout.jewelry[slot].flatMap((item) =>
-				item
-					? [
-							{
-								item,
-								level: jewelryLevel(this.jewelry.get(item.id)!, this.rules.jewelry),
-								slotBonus: bonus
-							}
-						]
-					: []
-			);
-		});
+		const worn = WORN_JEWELRY_SLOTS.flatMap((slot) => loadout.jewelry[slot]);
+		return this.rules.jewelry.items
+			.filter((item) => (isCharm(item) ? this.jewelry.has(item.id) : worn.includes(item)))
+			.map((item) => ({
+				item,
+				level: jewelryLevel(this.jewelry.get(item.id)!, this.rules.jewelry),
+				slotBonus: slotBonus(totals[item.slot] ?? 0, this.rules.jewelry)
+			}));
 	}
 
 	private jewelryTotals(loadout: Loadout = this.loadout) {
@@ -392,10 +390,12 @@ export class Arsenal {
 					}) || changed;
 			}
 			for (const item of jewelry) {
-				for (let i = 0; i < best.jewelry[item.slot].length; i++) {
+				const slot = WORN_JEWELRY_SLOTS.find((s) => s === item.slot);
+				if (!slot) continue;
+				for (let i = 0; i < best.jewelry[slot].length; i++) {
 					// One of each item: never the same piece in two slots
-					if (best.jewelry[item.slot].includes(item)) break;
-					changed = attempt((l) => (l.jewelry[item.slot][i] = item)) || changed;
+					if (best.jewelry[slot].includes(item)) break;
+					changed = attempt((l) => (l.jewelry[slot][i] = item)) || changed;
 				}
 			}
 			if (!changed) break;

@@ -87,9 +87,9 @@ zones:
 # Zone 1's jewelry and every jewelry rule come from src/lib/config/jewelry.yaml;
 # these are the next zone's candidates, in its shape
 jewelry:
-  # The charm slot opens with the first charm. Not modelled: the second ring and
-  # charm slots, which come with the zone 2 boss and the first retreat (kit §4.2)
-  slots: { amulet: 1, ring: 1, charm: 1 }
+  # Charms need no slot (0024 §6). Not modelled: the second ring slot, which comes
+  # with the zone 2 boss (kit §4.2)
+  slots: { amulet: 1, ring: 1 }
   items:
     - id: zone-2/amulet
       slot: amulet

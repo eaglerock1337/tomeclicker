@@ -51,7 +51,6 @@ import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-mana
 import { loadKnowledge } from './config/knowledge';
 import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
-import type { JewelrySlot } from './config/jewelry';
 import {
 	StoryManager,
 	type StoryEntry,
@@ -554,13 +553,6 @@ export class Game {
 		const equipped = this.adventureManager.equipGear(item, slot);
 		if (equipped) this.saveToLocalStorage();
 		return equipped;
-	}
-
-	/** The player looked at a newly opened slot: its "new" ring goes (0024 §3) */
-	markSlotSeen(slot: JewelrySlot): boolean {
-		const marked = this.adventureManager.markSlotSeen(slot);
-		if (marked) this.saveToLocalStorage();
-		return marked;
 	}
 
 	/** The player opened an item in the arsenal: its "new" cue goes */

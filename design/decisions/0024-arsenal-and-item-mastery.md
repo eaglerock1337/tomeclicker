@@ -268,8 +268,8 @@ gamey-boi. Settled so far:
   ones move by up to 0.1 h. The "a hand reaches about +3%" figures above
   were for the shared version.
 - **Charms get no slot bonus once they are always active** (operator, 2026-12-25): "they
-  should only have their stats", what the charm itself has built up. Until then a worn
-  charm still gets it. Rings and amulets keep it.
+  should only have their stats", what the charm itself has built up. Rings and
+  amulets keep it.
 - **Auto-refine is a KP upgrade.**
 - **Training slots** come from a mix of milestones, KP and other persistent
   sources, never AP (it resets at retreat). Upgrades can improve them, for
@@ -333,14 +333,18 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
   again each run (§5). The low drop chance balances this. gamey-boi
   checked it: a first retreat keeps about 8 levels, worth 0.2–0.3 h (item kit §4.2a).
 - **Levels stay as they are**: the drop count, with a very high cap and no mastery.
-- His idea for showing them is an expandable section listing your charms, and they
-  also appear in their zone's row in the arsenal. The UI is in a separate thread.
-- Charm slots are live since v0.44.0. The build needs a plan for saves with a
-  charm equipped (AGENTS.md hard rule 2).
+- They have an expandable section of their own on the arsenal page, between the loadout
+  and every item, and also appear in their zone's row (operator, 2026-12-25 and 27). The
+  layout is staffy-boi's, for his review.
+- **The charm slot is retired** (operator, 2026-12-27). It was live from v0.44.0. A save that
+  wears a charm loads unchanged: the old `loadout.charm` is ignored and kept, and every
+  charm found counts.
+- **The sizes in the item kit §4.2a are approved to try** (operator, 2026-12-27), the four
+  slices' set bonus included.
+- **Pace** (_sim_, 8 seeds, active / passive): runs 1 to 3 take 6.7 / 9.0, 4.4 / 5.4 and
+  5.0 / 5.9 h, against 7.0 / 9.4, 4.5 / 5.6 and 5.2 / 6.3 before.
 
-Always-active charms and the set bonus aren't built: zone 1's two charms have their
-new names, abilities and sizes (item kit §4.2a, provisional), but are still equipped
-one at a time.
+The set bonus isn't built. Proposed: build it with zone 2, when a second slice can drop.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
 own things and animals drop what they took. Hudson Seagull is
@@ -443,11 +447,10 @@ Zone 1's items have their real names (§6). Names are data only. Item ids don't 
 - **Each charm rolls 0.5% on its own**, the same as 1% for a charm and then one
   of the two.
 - **The drop chance special counts as worn when the run starts**, like combat, so
-  swapping a charm in at the end doesn't pay. Mastery EXP follows what is worn
+  a charm found on the way doesn't pay for that run. Mastery EXP follows what is worn
   when the kill lands.
-- **On the arsenal page**: the amulet hangs beside the neck, with rings and
-  charms in a row under the feet. The charm slot appears with the first charm,
-  with the "new" ring until it is tapped or a charm is worn. Zone rows hold 15.
+- **On the arsenal page**: the amulet hangs beside the neck, with rings in a row
+  under the feet. Zone rows hold 15.
   Jewelry has no bar on its tile, because one would give away the level cap; the
   mockup's segmented bar is dropped for that. Its details say "levels up each
   time it drops.". Below 851px each group of five gets its own row.
@@ -492,7 +495,6 @@ draft's §4 are still derived, not simulated (slice 4).
 - **Descriptions** (§6): zone 1's are done, and zone 2 needs 12 (the operator's to write).
 - **Zone 1's pace** (§6): keep the slower first run, or retune the enemies? After the
   playtest (operator).
-- The two zone 1 charms' sizes are gamey-boi's proposal (item kit §4.2a, operator).
 - Names: "item level" / "refine +N" and "item mastery" are the working
   terms (operator, 2026-12-21).
 - Training slot sources and their upgrades (§4); gamey-boi proposes

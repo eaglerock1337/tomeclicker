@@ -12,6 +12,7 @@ import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { areaLineup, worldAreas } from '#lib/adventure/areas.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import gearYaml from '#lib/config/gear.yaml';
+import { isCharm } from '#lib/config/jewelry.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { AdventureManager, emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { jewelryBonus, jewelryLevel } from '#lib/adventure/jewelry.ts';
@@ -44,7 +45,7 @@ const bundled = loadGearProgression(configYaml);
 function config(edit: (c: GearProgressionConfig) => void = () => {}): GearProgressionConfig {
 	const copy = structuredClone(bundled);
 	delete copy.gearOverrides;
-	copy.jewelry.slots = { amulet: 1, ring: 2, charm: 1 };
+	copy.jewelry.slots = { amulet: 1, ring: 2 };
 	edit(copy);
 	return copy;
 }
@@ -126,7 +127,9 @@ describe('gear progression sim: item rules', () => {
 			for (const { item, slot } of arsenal.worn()) {
 				expect(manager.equipGear(`${item.zone}/${item.id}`, slot)).toBe(true);
 			}
-			for (const { item } of arsenal.wornJewelry()) expect(manager.equipGear(item.id)).toBe(true);
+			for (const { item } of arsenal.wornJewelry()) {
+				expect(manager.equipGear(item.id)).toBe(!isCharm(item));
+			}
 			// Same combat block, slot bonuses included
 			expect(arsenal.combatant(stats(level))).toEqual(manager.getPlayerCombatant());
 		}

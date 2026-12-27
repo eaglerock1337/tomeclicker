@@ -49,11 +49,13 @@ import {
 } from '#lib/config/gear.ts';
 import {
 	JEWELRY_SLOTS,
+	WORN_JEWELRY_SLOTS,
+	isCharm,
 	isJewelry,
 	loadJewelry,
 	type JewelryConfig,
 	type JewelryItem,
-	type JewelrySlot
+	type WornJewelrySlot
 } from '#lib/config/jewelry.ts';
 import {
 	ALL_RULES,
@@ -144,8 +146,8 @@ export interface SavedRun {
 	 */
 	roamingBossChance?: number;
 	/**
-	 * The drop chance special worn at entry (2.9, 0024 §5), like the combat block:
-	 * swapping a charm in before the run ends must not pay. Absent: none.
+	 * The drop chance special at entry (2.9, 0024 §5), like the combat block:
+	 * a charm found before the run ends must not pay for it. Absent: none.
 	 */
 	dropBonus?: number;
 }
@@ -203,7 +205,8 @@ export interface OwnedJewelry {
 	/** Its drop count, up to maxLevel (0024 §5) */
 	level: number;
 	drops: number;
-	equippedSlot: JewelrySlot | null;
+	/** Always null for a charm, which needs no slot */
+	equippedSlot: WornJewelrySlot | null;
 	unseen: boolean;
 	locked: boolean;
 }
@@ -231,10 +234,10 @@ export function isStoryUnread(entry: Pick<BestiaryEntry, 'storyAvailable' | 'rea
 }
 
 /** Every slot of the loadout. */
-export type LoadoutSlot = EquipmentSlot | JewelrySlot;
+export type LoadoutSlot = EquipmentSlot | WornJewelrySlot;
 
-const isJewelrySlot = (slot: LoadoutSlot): slot is JewelrySlot =>
-	(JEWELRY_SLOTS as readonly string[]).includes(slot);
+const isJewelrySlot = (slot: LoadoutSlot): slot is WornJewelrySlot =>
+	(WORN_JEWELRY_SLOTS as readonly string[]).includes(slot);
 
 /** Pieces a zone has: 1 amulet, 2 rings, 2 charms (0024 §3) */
 const JEWELRY_PER_ZONE = 5;
@@ -301,7 +304,7 @@ export interface AdventureState {
 	bestiary: Record<string, BestiaryRecordState>;
 	/** Enemy key → its guaranteed first-kill pickup has been claimed (2.7, 0017) */
 	gearPickupClaims: Record<string, boolean>;
-	/** Slots opened during play that the player has looked at (2.9, 0024 §3) */
+	/** Slots opened during play that the player has looked at (2.9). Unused since charms have none */
 	seenSlots: string[];
 	/** Stories marked read before the safe return unlocked their record (2.10, 0007) */
 	readStories: string[];
@@ -1754,10 +1757,10 @@ export class AdventureManager {
 		}
 		for (const { id, slot } of this.jewelry.items) {
 			const saved = this.state.items[id];
-			if (slot !== 'charm' && saved?.drops) saved.locked = true;
+			if (!isCharm({ slot }) && saved?.drops) saved.locked = true;
 		}
-		for (const slot of [...EQUIPMENT_SLOTS, ...JEWELRY_SLOTS]) {
-			if (slot !== 'charm') delete this.state.loadout[slot];
+		for (const slot of [...EQUIPMENT_SLOTS, ...WORN_JEWELRY_SLOTS]) {
+			delete this.state.loadout[slot];
 		}
 	}
 
@@ -2151,7 +2154,10 @@ export class AdventureManager {
 			item,
 			drops,
 			level: jewelryLevel(drops, this.jewelry),
-			equippedSlot: !locked && this.state.loadout[item.slot] === item.id ? item.slot : null,
+			equippedSlot:
+				WORN_JEWELRY_SLOTS.find(
+					(slot) => !locked && slot === item.slot && this.state.loadout[slot] === item.id
+				) ?? null,
 			unseen: this.state.items[item.id].unseen === true,
 			locked
 		};
@@ -2161,12 +2167,12 @@ export class AdventureManager {
 		return this.jewelry.items.flatMap((item) => this.ownedJewelry(item) ?? []);
 	}
 
-	/** What the worn jewelry adds up to, economy specials included. */
+	/** What the worn jewelry and every charm add up to, economy specials included. */
 	private wornJewelry() {
 		const totals = this.slotTotals();
 		return jewelryTotals(
 			this.getOwnedJewelry()
-				.filter((owned) => owned.equippedSlot)
+				.filter((owned) => owned.equippedSlot || isCharm(owned.item))
 				.map(({ item, level }) => ({
 					item,
 					level,
@@ -2199,32 +2205,6 @@ export class AdventureManager {
 		const total = (this.slotTotals()[type] ?? 0) + added;
 		const rules = (JEWELRY_SLOTS as readonly string[]).includes(type) ? this.jewelry : this.gear;
 		return { total, bonus: slotBonus(total, rules) };
-	}
-
-	/**
-	 * The jewelry slots open now (item kit §4.2). The amulet and ring slots are
-	 * there from the start; the charm slot opens with the first charm. A view shows
-	 * only these, so a later slot stays a surprise (0024 §3).
-	 */
-	getJewelrySlots(): JewelrySlot[] {
-		return JEWELRY_SLOTS.filter(
-			(slot) => slot !== 'charm' || this.getOwnedJewelry().some(({ item }) => item.slot === slot)
-		);
-	}
-
-	/** Whether a slot opened during play and hasn't been looked at (0024 §3). */
-	isSlotNew(slot: JewelrySlot): boolean {
-		return (
-			slot === 'charm' &&
-			this.getJewelrySlots().includes(slot) &&
-			!this.state.seenSlots.includes(slot)
-		);
-	}
-
-	markSlotSeen(slot: JewelrySlot): boolean {
-		if (!this.isSlotNew(slot)) return false;
-		this.state.seenSlots.push(slot);
-		return true;
 	}
 
 	/** The player opened or equipped an item: its "new" cue goes. False if it had none. */
@@ -2283,10 +2263,8 @@ export class AdventureManager {
 		const piece = this.jewelryByKey.get(key);
 		if (piece) {
 			const worn = this.ownedJewelry(piece);
-			if (!worn || worn.locked || (slot && slot !== piece.slot)) return false;
+			if (!worn || worn.locked || isCharm(piece) || (slot && slot !== piece.slot)) return false;
 			this.state.loadout[piece.slot] = key;
-			// Wearing something there is having seen it
-			this.markSlotSeen(piece.slot);
 			this.markItemSeen(key);
 			return true;
 		}

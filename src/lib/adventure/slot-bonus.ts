@@ -7,7 +7,7 @@
  */
 
 import type { GearItem } from '#lib/config/gear.ts';
-import { isJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
+import { isCharm, isJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
 import type { WeaponKindId } from '#lib/config/config-loader.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 
@@ -32,12 +32,13 @@ export function bonusType(item: GearItem | JewelryItem): BonusType {
 	return item.slot;
 }
 
-/** The item levels found of each type, worn or not. Jewelry's level is its copies. */
+/** The item levels found of each type, worn or not. Jewelry's level is its copies. Charms get none. */
 export function slotTotals(
 	found: Iterable<{ item: GearItem | JewelryItem; level: number }>
 ): SlotTotals {
 	const totals: SlotTotals = {};
 	for (const { item, level } of found) {
+		if (isCharm(item)) continue;
 		const type = bonusType(item);
 		totals[type] = (totals[type] ?? 0) + level;
 	}

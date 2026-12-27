@@ -5,7 +5,7 @@ import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib
 import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
 import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
-import type { OwnedGear, OwnedItem } from '#lib/managers/adventure-manager.ts';
+import type { LoadoutSlot, OwnedGear, OwnedItem } from '#lib/managers/adventure-manager.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 
@@ -21,6 +21,12 @@ export const combatStats = [
 
 export function slotLabel(slot: GearSlot | JewelrySlot): string {
 	return slot.replace('-', ' ');
+}
+
+/** Where an item can be equipped: a charm nowhere, since it needs no slot (0024 §6). */
+export function equipSlots({ slot }: GearItem | JewelryItem): LoadoutSlot[] {
+	if (slot === 'charm') return [];
+	return slot === 'either-hand' ? ['main-hand', 'off-hand'] : [slot];
 }
 
 /**
@@ -169,6 +175,24 @@ export function jewelryLines(item: JewelryItem, level: number, slotBonus = 0) {
 		main: lines(item.base, scale.main, slotBonus),
 		special: lines(item.special, scale.special)
 	};
+}
+
+/** Everything a charm gives now, one line per bonus: a stat it raises twice is added up. */
+export function charmLines({ item, level }: { item: JewelryItem; level: number }) {
+	const scale = jewelryScale(level, jewelryRules);
+	const totals = new Map<keyof typeof JEWELRY_LABELS, number>();
+	for (const [values, by] of [
+		[item.base, scale.main],
+		[item.special, scale.special]
+	] as const) {
+		for (const [stat, value] of Object.entries(values) as [keyof typeof JEWELRY_LABELS, number][])
+			totals.set(stat, (totals.get(stat) ?? 0) + value * by);
+	}
+	return [...totals].map(([stat, value]) => ({
+		stat,
+		label: JEWELRY_LABELS[stat],
+		value: bonusText(value, true)
+	}));
 }
 
 /** A run can bring home several of one item: one line each, with how many */

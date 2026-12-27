@@ -203,8 +203,8 @@ All (P). Lost on a defeat, like other loot.
 
 ### 4.2a Always-active charms (2026-12-25)
 
-For [0024](../decisions/0024-arsenal-and-item-mastery.md) §6. Only zone 1's two charms
-have these sizes in the game, and they are still equipped one at a time.
+For [0024](../decisions/0024-arsenal-and-item-mastery.md) §6. The operator approved these
+sizes to try (2026-12-27). Zone 1's two charms are in the game; the set bonus isn't.
 
 **Keeping charms through a retreat is fine.** A player has about 8 levels of each
 zone 1 charm at the first retreat (D), 9–10 in the sim (S). Keeping them speeds up

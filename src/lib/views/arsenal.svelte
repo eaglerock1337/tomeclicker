@@ -4,7 +4,9 @@
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import type { Game } from '#lib/game.ts';
 	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import { isCharm } from '#lib/config/jewelry.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
+	import CharmList from '#lib/components/CharmList.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import ItemDetails from '#lib/components/ItemDetails.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
@@ -30,7 +32,7 @@
 	const gear = $derived(game.adventure.getOwnedGear());
 	const jewelry = $derived(game.adventure.getOwnedJewelry());
 	const owned = $derived<OwnedItem[]>([...gear, ...jewelry]);
-	const jewelrySlots = $derived(game.adventure.getJewelrySlots());
+	const charms = $derived(jewelry.filter(({ item }) => isCharm(item)));
 	const bonuses = $derived(game.adventure.getGearBonuses());
 	const combatant = $derived(game.adventure.getPlayerCombatant());
 	const wornArmor = $derived(
@@ -95,8 +97,7 @@
 		'shield',
 		...ARMOR_SLOTS,
 		'amulet',
-		'ring',
-		'charm'
+		'ring'
 	];
 	const slotBonuses = $derived(
 		BONUS_TYPES.map((type) => ({
@@ -133,14 +134,7 @@
 					<h2 id="loadout-heading">loadout</h2>
 					<span class="muted">changes apply on your next run.</span>
 				</div>
-				<PaperDoll
-					{owned}
-					{jewelrySlots}
-					newSlots={jewelrySlots.filter((slot) => game.adventure.isSlotNew(slot))}
-					selectedKey={shown?.key ?? null}
-					onselect={select}
-					onseen={(slot) => apply(game.markSlotSeen(slot))}
-				/>
+				<PaperDoll {owned} selectedKey={shown?.key ?? null} onselect={select} />
 			</section>
 
 			<div class="side">
@@ -222,6 +216,10 @@
 				{/if}
 			</div>
 		</div>
+
+		{#if charms.length}
+			<CharmList {charms} selectedKey={shown?.key ?? null} onselect={select} />
+		{/if}
 
 		<section class="card" aria-labelledby="items-heading">
 			<div class="grid-head">

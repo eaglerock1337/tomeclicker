@@ -157,8 +157,6 @@ describe('jewelry drops', () => {
 });
 
 describe('wearing jewelry', () => {
-	const worn = (...ids: string[]) => Object.fromEntries(ids.map((id) => [piece(id).slot, id]));
-
 	it('raises combat stats by a share of the stat, with gear', () => {
 		const bare = harness().manager.getPlayerCombatant();
 		const { manager } = harness({ items: owned([AMULET, 1]) });
@@ -188,19 +186,19 @@ describe('wearing jewelry', () => {
 		expect(manager.refineGear(RING)).toBe(false);
 	});
 
-	it('trains worn gear faster with the mastery special', () => {
-		const run = (loadout: Record<string, string>) => {
+	it('trains worn gear faster once a charm with the mastery special is found', () => {
+		const run = (charm: number) => {
 			const { manager } = harness({
-				items: owned([HAND, 1], [MASTERY_CHARM, jewelry.maxLevel]),
-				loadout: { 'main-hand': HAND, ...loadout }
+				items: owned([HAND, 1], [MASTERY_CHARM, charm]),
+				loadout: { 'main-hand': HAND }
 			});
 			manager.start(A1);
 			finish(manager);
 			return manager.serialize().items;
 		};
 		const { special } = piece(MASTERY_CHARM);
-		const plain = run({});
-		const charmed = run(worn(MASTERY_CHARM));
+		const plain = run(0);
+		const charmed = run(jewelry.maxLevel);
 		expect(charmed[HAND].itemExp).toBeCloseTo(plain[HAND].itemExp * (1 + special.masteryExp!));
 		expect(charmed[MASTERY_CHARM].itemExp).toBe(0);
 	});
@@ -218,36 +216,50 @@ describe('wearing jewelry', () => {
 	});
 
 	it('fixes the drop chance special when a run starts', () => {
-		const items = owned([DROP_CHARM, jewelry.maxLevel]);
-		const { manager } = harness({ items, loadout: worn(DROP_CHARM) });
+		const { manager } = harness({ items: owned([DROP_CHARM, jewelry.maxLevel]) });
 		manager.start(A1);
-		expect(manager.serialize().run!.dropBonus).toBeCloseTo(piece(DROP_CHARM).special.dropChance!);
-		manager.unequipGear('charm');
-		expect(throughSave(manager.serialize()).run!.dropBonus).toBeGreaterThan(0);
+		const { dropBonus } = manager.serialize().run!;
+		expect(dropBonus).toBeCloseTo(piece(DROP_CHARM).special.dropChance!);
+		expect(throughSave(manager.serialize()).run!.dropBonus).toBe(dropBonus);
 
-		const late = harness({ items });
-		late.manager.start(A1);
-		late.manager.equipGear(DROP_CHARM);
-		expect(late.manager.serialize().run).not.toHaveProperty('dropBonus');
+		const none = harness().manager;
+		none.start(A1);
+		expect(none.serialize().run).not.toHaveProperty('dropBonus');
 	});
 });
 
-describe('jewelry slots', () => {
-	it('opens the charm slot with the first charm, new until looked at', () => {
-		const { manager } = harness();
-		expect(manager.getJewelrySlots()).toEqual(['amulet', 'ring']);
-		expect(manager.isSlotNew('amulet')).toBe(false);
-		expect(manager.isSlotNew('charm')).toBe(false);
+describe('charms (0024 §6)', () => {
+	const charms = owned([DROP_CHARM, 8], [SLICE_CHARM, 9]);
 
-		const found = harness({ items: owned([DROP_CHARM, 1]) }).manager;
-		expect(found.getJewelrySlots()).toEqual(['amulet', 'ring', 'charm']);
-		expect(found.isSlotNew('charm')).toBe(true);
-		expect(found.markSlotSeen('charm')).toBe(true);
-		expect(found.markSlotSeen('charm')).toBe(false);
-		const reloaded = harness(throughSave(found.serialize())).manager;
-		expect(reloaded.isSlotNew('charm')).toBe(false);
+	it('all count at once, with nothing worn and no slot bonus', () => {
+		const { manager } = harness({ items: charms });
+		const { bonuses } = jewelryTotals(
+			[
+				{ item: piece(DROP_CHARM), level: 8 },
+				{ item: piece(SLICE_CHARM), level: 9 }
+			],
+			jewelry
+		);
+		expect(manager.getGearBonuses().percent).toEqual(bonuses.percent);
+		expect(manager.getSlotBonus('charm')).toEqual({ total: 0, bonus: 0 });
 	});
 
+	it('can’t be equipped', () => {
+		const { manager } = harness({ items: charms });
+		expect(manager.equipGear(DROP_CHARM)).toBe(false);
+		expect(manager.serialize().loadout).toEqual({});
+	});
+
+	it('count once in a save that wears one in the old slot, which is kept for older builds', () => {
+		const old = { items: charms, loadout: { charm: DROP_CHARM }, seenSlots: ['charm'] };
+		const worn = harness(throughSave(harness(old).manager.serialize())).manager;
+		expect(worn.getGearBonuses()).toEqual(harness({ items: charms }).manager.getGearBonuses());
+		expect(worn.getOwnedJewelry().map((o) => o.equippedSlot)).toEqual([null, null]);
+		expect(worn.serialize()).toMatchObject({ loadout: old.loadout, seenSlots: old.seenSlots });
+	});
+});
+
+describe('arsenal rows', () => {
 	it('lists five pieces a zone, unfound ones as nothing, and leaves out closed zones', () => {
 		const { manager } = harness({ items: owned([RING, 3]) });
 		const zones = manager.getArsenal();

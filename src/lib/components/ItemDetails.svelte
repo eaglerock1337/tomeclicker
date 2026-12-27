@@ -12,6 +12,7 @@
 		bonusLabel,
 		bonusText,
 		combatStats,
+		equipSlots,
 		gearRules,
 		itemIcon,
 		jewelryLines,
@@ -24,6 +25,7 @@
 		training,
 		valueText
 	} from '#lib/utils/gear-display.ts';
+	import { isCharm } from '#lib/config/jewelry.ts';
 	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { formatValue } from '#lib/utils/format.ts';
 
@@ -105,9 +107,7 @@
 		const [exp, goal] = [trained.exp, trained.goal].map((n) => formatValue(n, { narrow: true }));
 		return `${exp} / ${goal} EXP`;
 	});
-	const slots = $derived<LoadoutSlot[]>(
-		item.slot === 'either-hand' ? ['main-hand', 'off-hand'] : [item.slot]
-	);
+	const slots = $derived(owned.locked ? [] : equipSlots(item));
 </script>
 
 <svelte:window
@@ -192,7 +192,8 @@
 		{#if owned.locked}
 			<p class="locked">returns when it drops again.</p>
 		{/if}
-		{#each owned.locked ? [] : slots as slot (slot)}
+		{#if isCharm(item)}<p class="locked">always active.</p>{/if}
+		{#each slots as slot (slot)}
 			{#if owned.equippedSlot === slot}
 				<button aria-label="unequip {slotLabel(slot)}" onclick={() => onunequip(slot)}>
 					unequip

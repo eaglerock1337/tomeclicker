@@ -164,8 +164,7 @@ No save format change.
 1. How does the slower first run feel? He is keeping it for now and will playtest from a fresh
    start (2026-12-27). The first retreat went from 6.1 to 6.8 h active and 7.1 to 8.2 h passive
    (0024 §6). To get the old pace back, lower zone 1's λ in `zones.yaml`.
-2. Are the two charms' sizes fine? They are gamey-boi's proposal (item kit §4.2a).
-3. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
+2. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
    some to fit, such as "yanks cap".
 
 **Next, in order** (operator, 2026-12-27: the retreat may ship before zone 2)
@@ -181,9 +180,9 @@ No save format change.
 
    Auto-farm should become permanent through retreats later.
 
-2. **Always-active charms** that survive a retreat, and the pizza set bonus. Settled in 0024 §6,
-   not built. The UI is a separate thread, and the build needs a plan for saves with a charm
-   equipped. gamey-boi still owes the other charm's abilities in zones 2 to 4.
+2. **Always-active charms** (0024 §6), built on `claude/0024-always-active-charms`, on top of
+   #156. Waiting on his review of the charms section and his answer on building the pizza set
+   bonus with zone 2. gamey-boi still owes the other charm's abilities in zones 2 to 4.
 3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
@@ -206,7 +205,7 @@ follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
 `gear-progression` (drops and mastery over time; under a minute), `gear`, `offhand`, `retreat`
 (3 min), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
 before and after, run `arrivals` in a worktree of `origin/main` too. `arrivals` and
-`retreat` model kept gear and KP, but lock charms at a retreat, which the game doesn't. The `persona` label runs the personas on a PR.
+`retreat` model kept gear and KP. The `persona` label runs the personas on a PR.
 
 **Playtest.** Follow the [roadmap](ROADMAP.md) and
 [Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
