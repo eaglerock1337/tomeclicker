@@ -51,13 +51,13 @@ export function getPerLevelLabel(upgrade: UpgradeDisplayInput): string {
 		case 'statGainPercent':
 			return `+${num(v * 100, 0)}% stat EXP`;
 		case 'studyingSpeed':
-			return `-${num(v)}s per training`;
+			return `-${num(v)}s per study`;
 		case 'studyingCrit':
-			return `+${num(v * 100, 1)}% training crit`;
+			return `+${num(v * 100, 1)}% study crit`;
 		case 'studyingCritDamage':
-			return `+${num(v * 100, 0)}% training crit dmg`;
+			return `+${num(v * 100, 0)}% study crit dmg`;
 		case 'studyingEfficiency':
-			return `-${num(v * 100, 0)}% training cost`;
+			return `-${num(v * 100, 0)}% study cost`;
 		case 'discipline':
 			return `×${num(v)} EXP`;
 		case 'statGainMultiplier':

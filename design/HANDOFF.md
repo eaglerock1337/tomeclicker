@@ -138,18 +138,19 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-27, v0.54.0 is released).** The item themes and the zone 1 feedback round are
-merged. Open:
+**Now (2026-12-27, v0.54.1 is released).** The item themes, the zone 1 feedback round and the
+code cleanup are merged. Open:
 
-- **Cleanup**, PR from `claude/eloquent-euler-0n03sf`: deletes unused code, folds the upgrade loops
-  in `calculations.ts` into one helper and adds the `ponytail` skill. No change for players or
-  saves. #139 is stacked on it.
-- **Playtest from a fresh start**, PR from `claude/youthful-wright-0h6m3z` with the `preview`
-  label: Discipline's cap at 60, lifetime
-  records and upgrade progress on the Statistics page (save 2.12), and a hard reset
-  that fits phones and asks twice. He is
-  sending feedback as he plays, so more fixes will follow. #139 also claims save 2.12: whichever
-  merges second becomes 2.13.
+- **Fresh-start playtest, round 1**: PR [#155](https://github.com/eaglerock1337/tomeclicker/pull/155)
+  from `claude/youthful-wright-0h6m3z`, waiting for him to merge. Statistics gains lifetime records
+  and upgrade progress ([0020 §10](decisions/0020-ui-consistency-pass.md)), hard reset fits phones
+  and asks twice, save details show the game version and the one the save started on, Discipline
+  caps at 60, and labels say "research" and "study" throughout. Save 2.12.
+- **After it merges**: a huddle with him on what comes next. New rulings to bring: the
+  [long-term shape and the fresh start for everyone](ROADMAP.md), and "ruminate" as the passive
+  meditation's name ([0013 §8](decisions/0013-meditation.md)). #139 also claims save 2.12, so it
+  becomes 2.13. His playtest continues: the pace question below is still open, and Statistics now
+  records play time at each level to answer it.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:

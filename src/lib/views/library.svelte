@@ -155,7 +155,7 @@
 						{#if goalReached}
 							<span
 								class="focused-badge goal-badge"
-								title="this stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). training past it still helps."
+								title="this stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). studying past it still helps."
 							>
 								<span class="goal-dot" aria-hidden="true"></span>goal reached
 							</span>

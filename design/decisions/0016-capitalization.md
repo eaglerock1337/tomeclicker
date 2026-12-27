@@ -70,6 +70,12 @@ Exceptions that keep their capitalization:
 The statistics page doesn't change (operator, 2026-12-26): it shows no zone, enemy
 or item names.
 
+### Research and study (operator, 2026-12-27)
+
+UI text says **research** for the free Library action and **study** for the stat ones, never the
+old "ruminate", "thought" or "training". Item EXP ("trained") and the AP column "training" are
+different things and keep their words. Story and Notes keep whatever the operator writes.
+
 ### Punctuation (operator, 2026-12-14)
 
 Same scope as the capitalization rule: UI text, not story, Notes or

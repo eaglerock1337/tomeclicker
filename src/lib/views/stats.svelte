@@ -263,7 +263,7 @@
 								<span class="progress-text locked-text">unlock at level 3</span>
 							{:else if stat.isLocked}
 								<span class="progress-text locked-text">
-									train to unlock (0 / {formatValue(stat.requiredExp, EXACT_COUNT)}
+									study to unlock (0 / {formatValue(stat.requiredExp, EXACT_COUNT)}
 									{statExpLabel(stat.id, true)})
 								</span>
 							{:else if stat.atCap}
@@ -279,7 +279,7 @@
 									{statExpLabel(stat.id)}
 								</span>
 								<span class="progress-cost">
-									training: {formatValue(stat.trainingCost, EXACT_COUNT)} EXP
+									study cost: {formatValue(stat.trainingCost, EXACT_COUNT)} EXP
 								</span>
 							{/if}
 						</div>
@@ -304,11 +304,11 @@
 		{/if}
 		{#if game.level >= 3}
 			<div class="rate-row">
-				<span class="rate-label">training speed:</span>
+				<span class="rate-label">study speed:</span>
 				<span class="rate-value">{(game.getStudyingSpeedMultiplier() * 100).toFixed(0)}%</span>
 			</div>
 			<div class="rate-row">
-				<span class="rate-label">training cost:</span>
+				<span class="rate-label">study cost:</span>
 				<span class="rate-value">{(game.getStudyingCostMultiplier() * 100).toFixed(0)}%</span>
 			</div>
 		{/if}
