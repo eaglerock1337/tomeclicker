@@ -623,8 +623,9 @@ Homecoming, Keepsake and tree loadouts.
 
 ### 32. The retreat and knowledge pages (operator, 2026-12-27)
 
-- **The mockup's retreat page is approved**, and so is the knowledge page's layout. Node
-  names are still placeholders for him to choose.
+- **The mockup's retreat page is approved**, and so is the knowledge page's layout. The
+  nodes are named "cover your basics" (student), "hold your ground" (combat) and "learn your
+  way" (walker).
 - **The retreat page stays up for good after the first retreat**, from level 1, and never goes
   back to `???`, so progress to the next retreat is always in view. The first run keeps the
   level 5 teaser (§27).
@@ -635,6 +636,11 @@ Homecoming, Keepsake and tree loadouts.
   passive bonuses on the right. The header makes clear those are all-time.
 - **The confirmation mentions items**: you keep them and their levels, but have to find them again.
   He agrees with finding each at least once (0024 §2) and may revisit how it works.
+- **Node sizes: try set D first.** He suspects the nodes are too strong and pictured more, smaller
+  levels (one fewer win each). His alternative: 1 KP starter upgrades with a special boost, then a
+  repeatable one with weaker steps. Set D is already shaped that way (3 fewer wins, then 1 each),
+  but stops at 4 levels. Not decided. Sizes tried in the sim are in the
+  [numbers draft](../drafts/0012-first-retreat-numbers.md) §11.
 - **Enemy levels +2 per retreat** is accepted to try, and can be tweaked later.
 - **A saved respec replaces everything bought**, including nodes bought after saving it; the
   page says so. "cancel" only leaves planning, and a separate button drops a saved plan. This

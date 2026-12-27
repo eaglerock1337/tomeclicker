@@ -9,10 +9,9 @@ import { knowledgeEffects, nodeSpend, type KnowledgeEffects } from '#lib/utils/k
 
 const config = loadKnowledge();
 
-/** Names are the operator's; until he picks one, the player sees the placeholder without its tag. */
 export const KNOWLEDGE_NODES = Object.entries(config.nodes).map(([id, node]) => ({
 	id,
-	name: node.name.replace(/^TODO\(operator\):\s*/, ''),
+	name: node.name,
 	costs: node.costs,
 	levels: node.levels
 }));
