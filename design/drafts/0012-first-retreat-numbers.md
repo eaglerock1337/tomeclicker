@@ -225,6 +225,8 @@ Whole runs (_sim_, 24 seeds):
   86–100% and run 3 wins 100%, so smaller KP alone doesn't make them a fight again.
   gamey-boi's view (_judgement_): enemy levels should rise per retreat, and set D would
   then need another look.
+- **Set D still fits with zone 1's new droppers** (_sim_, 8 seeds, 2026-12-27): runs 1 to 3 take
+  7.0 / 9.4, 4.7 / 5.8 and 6.0 / 7.1, so run 2 is 67% / 62% of run 1. All runs finished.
 - **Leaving late AP unspent costs more**: run 2 is 6.3 / 8.0 instead of 4.6 / 5.6 (8 seeds).
 - **Not measured**: run 4 on, zone 2, and whether +5% combat feels like a reward. These
   runs also came before each hand type got its own mastery (0024 §4), which moved the

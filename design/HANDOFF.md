@@ -154,11 +154,9 @@ code cleanup are merged. Open:
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
-  knowledge points, save 2.12, and the retreat mockup. Seven of its 15 commits are already on
-  main; the other 8 need a rebase (17 files conflict in a plain merge). **Its docs hold operator
-  rulings main lacks**: set D's KP bonuses, the journey gates staying as they are, enemy levels
-  rising with each retreat, and runs from before 0023 finishing under the old rules. Rerun
-  `retreat` and `arrivals` after it: set D was sized before zone 1's new droppers.
+  knowledge points and save 2.12, rebased onto the cleanup PR on 2026-12-27. The KP bonuses are
+  set D ([numbers](drafts/0012-first-retreat-numbers.md) §9). **Hold it until slices 3 and 4 are
+  ready**: alone, it pays bonuses with no page.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
@@ -176,10 +174,13 @@ No save format change.
 
 **Next, in order** (operator, 2026-12-27: the retreat may ship before zone 2)
 
-1. **The first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)): #139, then
-   the reset and the two pages, released together. The mockup is approved; names are his. Auto-farm
-   should become permanent through retreats later. The roaming boss's chance has no limit for a
-   weak player until then (0006).
+1. **The first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)). Slice 2 is
+   #139. Slice 3 is the reset: raise `retreatCount` and `knowledge.earned` together, call
+   `applyPlanned`, keep the retreat page reachable below the new level cap, and size how much enemy
+   levels rise with each retreat ([0006 §8c](decisions/0006-combat-ap-equipment.md)). Slice 4 is
+   the two pages; the mockup is approved and the names are his. Slices 2 to 4 are released
+   together. Auto-farm should become permanent through retreats later. The roaming boss's chance
+   has no limit for a weak player until then (0006).
 2. **Always-active charms** that survive a retreat, and the pizza set bonus. Settled in 0024 §6,
    not built. The UI is a separate thread, and the build needs a plan for saves with a charm
    equipped. gamey-boi still owes the other charm's abilities in zones 2 to 4.
