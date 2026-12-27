@@ -54,11 +54,16 @@
 		cancelButton?.focus();
 	}
 
-	/** null cancels, including a respec saved earlier */
-	async function endPlan(nodes: Record<string, number> | null) {
+	/** Hands the game a plan, or null to drop the saved one */
+	async function setPlan(nodes: Record<string, number> | null) {
 		if (!game.knowledge.plan(nodes)) return;
-		draft = null;
 		save();
+		await closePlan();
+	}
+
+	/** Leaves planning; a plan saved earlier stays */
+	async function closePlan() {
+		draft = null;
 		await tick();
 		planButton?.focus();
 	}
@@ -135,20 +140,23 @@
 					spend your KP again above. it changes when you next retreat, and costs nothing.
 				</p>
 				<div class="choices">
-					<button type="button" bind:this={cancelButton} onclick={() => endPlan(null)}>
-						cancel
-					</button>
-					<button type="button" onclick={() => endPlan(draft)}>save for the next run</button>
+					<button type="button" bind:this={cancelButton} onclick={closePlan}> cancel </button>
+					<button type="button" onclick={() => setPlan(draft)}>save for the next run</button>
 				</div>
 			{:else}
 				<p class="small" role="status">
 					{kp.planned
-						? 'a new plan is saved. it takes effect when you next retreat.'
+						? 'a new plan is saved. it replaces your upgrades when you next retreat.'
 						: 'move your KP around for free. it takes effect when you next retreat.'}
 				</p>
-				<button type="button" bind:this={planButton} onclick={startPlan}>
-					{kp.planned ? 'change the plan' : 'plan the next run'}
-				</button>
+				<div class:choices={kp.planned}>
+					{#if kp.planned}
+						<button type="button" onclick={() => setPlan(null)}>drop the plan</button>
+					{/if}
+					<button type="button" bind:this={planButton} onclick={startPlan}>
+						{kp.planned ? 'change the plan' : 'plan the next run'}
+					</button>
+				</div>
 			{/if}
 		</section>
 	</div>

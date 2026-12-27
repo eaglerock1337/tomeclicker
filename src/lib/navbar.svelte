@@ -352,7 +352,7 @@
 						use:navButton={'knowledge'}
 						class:current={game.menu === 'knowledge'}
 						aria-current={game.menu === 'knowledge' ? 'page' : undefined}
-						aria-label="KP upgrades"
+						aria-label={MENU_LABELS.knowledge}
 						aria-describedby={knowledgeBadge ? 'nav-knowledge-badge' : undefined}
 						onclick={() => goTo('knowledge')}
 					>
