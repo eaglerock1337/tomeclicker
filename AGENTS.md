@@ -150,7 +150,10 @@ knowledge and current state a new session needs; read it after this file.
 | learny-boi        | haiku       | Tutor: explains concepts with sources                                                                              |
 
 Shared workflow skills live in `.agents/skills/` (symlinked into
-`.claude/skills/`): `boi-squad`, `huddle`, `design-doc`, `second-opinion`, `debrief`, `ideate`.
+`.claude/skills/`): `boi-squad`, `huddle`, `design-doc`, `second-opinion`, `debrief`, `ideate`, `ponytail`.
+`ponytail` (the smallest change that fully works) applies to all code work here. It is copied from
+[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT, v5.4.0, commit
+`c018488`), skill only, without the plugin's hooks. The hard rules above win over it.
 
 ## Hosting
 
