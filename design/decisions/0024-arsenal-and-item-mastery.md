@@ -345,7 +345,8 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 - **Pace** (_sim_, 8 seeds, active / passive): runs 1 to 3 take 6.7 / 9.0, 4.4 / 5.4 and
   5.0 / 5.9 h, against 7.0 / 9.4, 4.5 / 5.6 and 5.2 / 6.3 before.
 
-The set bonus isn't built. Proposed: build it with zone 2, when a second slice can drop.
+The set bonus isn't built. It comes with zone 2, when a second slice can drop (operator,
+2026-12-27).
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
 own things and animals drop what they took. Hudson Seagull is

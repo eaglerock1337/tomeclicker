@@ -48,7 +48,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
 - [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2 has its names and needs 12 descriptions. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
 - [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
-- [ ] **Always-active charms and the pizza set** (0024 §6). Charms are built, not released: his review of the layout is next. The set bonus waits for a second slice, and the other charm's abilities in zones 2 to 4 are still open.
+- [ ] **Always-active charms and the pizza set** (0024 §6). Charms are built, not released. The set bonus comes with zone 2 (operator, 2026-12-27), and the other charm's abilities in zones 2 to 4 are still open.
 - [ ] **Zone 2's gear set** (0024 slice 4). Build it, scale zone 2's enemies to follow New York's levels, and open the zone.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). They finish under the old rules (operator, 2026-12-25). Proposed, not ruled on: retire that code at 1.0.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
