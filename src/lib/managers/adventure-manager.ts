@@ -2404,6 +2404,11 @@ export class AdventureManager {
 		return this.state.defeats[key] ?? 0;
 	}
 
+	/** Kills of every enemy, ever */
+	getTotalDefeats(): number {
+		return Object.values(this.state.defeats).reduce((sum, n) => sum + n, 0);
+	}
+
 	/**
 	 * The running bestiary bonus on adventure stat EXP and AP (0007, draft §6):
 	 * (1 + Σ perRecordBonus × the record's reached tier shares) ×

@@ -2,7 +2,13 @@
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatCombatStat } from '#lib/utils/gear-display.ts';
-	import { formatValue, formatRate, EXACT_COUNT, statExpLabel } from '#lib/utils/format.ts';
+	import {
+		formatDuration,
+		formatValue,
+		formatRate,
+		EXACT_COUNT,
+		statExpLabel
+	} from '#lib/utils/format.ts';
 
 	interface Props {
 		game: Game;
@@ -12,6 +18,8 @@
 	let { game = $bindable() }: Props = $props();
 
 	const combatant = $derived(game.showGear() ? game.adventure.getPlayerCombatant() : null);
+
+	const playTime = (ms: number) => formatDuration(Math.floor(ms / 1000));
 
 	// Define all 4 physical stats with their effects (v0.1.5+ stat system)
 	// Magic stats (INT/WIS) will be unlocked later through meditation
@@ -275,6 +283,36 @@
 		{/if}
 	</div>
 
+	<!-- Lifetime records (0020 §10) -->
+	<div class="section-header">lifetime records</div>
+	<div class="rates-section">
+		{@render record('play time', playTime(game.playTimeMs))}
+		{@render record('taps', formatValue(game.records.taps, EXACT_COUNT))}
+		{@render record('clicks from holding', formatValue(game.records.holdClicks, EXACT_COUNT))}
+		{#if game.critChance > 0 || game.records.criticalClicks > 0}
+			{@render record('critical clicks', formatValue(game.records.criticalClicks, EXACT_COUNT))}
+		{/if}
+		{@render record('EXP from clicking', formatValue(game.records.clickExp))}
+		{@render record('EXP from research', formatValue(game.records.researchExp))}
+		{#if game.adventureModeUnlocked || game.adventure.getTotalDefeats() > 0}
+			{@render record('EXP from adventure', formatValue(game.records.adventureExp))}
+			{@render record(
+				'enemies defeated',
+				formatValue(game.adventure.getTotalDefeats(), EXACT_COUNT)
+			)}
+			{@render record('deaths', formatValue(game.adventure.getDeaths(), EXACT_COUNT))}
+		{/if}
+	</div>
+
+	{#if Object.keys(game.records.levelTimes).length > 0}
+		<div class="section-header">play time at each level</div>
+		<div class="rates-section">
+			{#each Object.entries(game.records.levelTimes) as [level, ms] (level)}
+				{@render record(`level ${level}`, playTime(ms))}
+			{/each}
+		</div>
+	{/if}
+
 	<!-- Upgrades Owned - Condensed -->
 	<div class="section-header">
 		upgrades owned (<span class="count">
@@ -293,6 +331,13 @@
 		{/if}
 	</div>
 </ViewLayout>
+
+{#snippet record(label: string, value: string)}
+	<div class="rate-row">
+		<span class="rate-label">{label}:</span>
+		<span class="rate-value">{value}</span>
+	</div>
+{/snippet}
 
 <style>
 	.gear-link {

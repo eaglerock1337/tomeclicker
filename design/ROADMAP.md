@@ -54,6 +54,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
 - [ ] **0024 operator inputs.** Training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
 - [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
+- [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
 

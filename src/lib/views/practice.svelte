@@ -88,7 +88,7 @@
 		if (holdState !== 'active') sendTip({ type: 'tap', at: Date.now() });
 		else autoClickCount++;
 
-		const { value, isCrit } = game.click();
+		const { value, isCrit } = game.click(holdState === 'active');
 		if (isCrit) {
 			critFloats = [
 				...critFloats,

@@ -50,6 +50,7 @@ without a bump, so update it, the constant and this table together.
 | 2.9     | Adds `adventure.seenSlots` and `adventure.run.dropBonus`, and jewelry in the existing `items` and `loadout` maps ([0024](decisions/0024-arsenal-and-item-mastery.md) §5).                                                                                                                                                                                                                                                                    |
 | 2.10    | Adds `adventure.readStories`: bestiary stories marked read before a safe return ([0007](decisions/0007-bestiary-and-mastery.md))                                                                                                                                                                                                                                                                                                             | Pending     |
 | 2.11    | Adds the optional `adventure.items[].unseen`: found on a run and not looked at yet ([0024](decisions/0024-arsenal-and-item-mastery.md))                                                                                                                                                                                                                                                                                                      | Pending     |
+| 2.12    | Adds `records`: click counts, EXP by source and play time at each level, for the Statistics page ([0020 §10](decisions/0020-ui-consistency-pass.md)). A save without it starts them at 0, with no backfill (operator, 2026-12-27)                                                                                                                                                                                                            | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -213,7 +214,20 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                                      | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                                | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.11 (current)
+### Version 2.12 (current)
+
+Additive: everything in 2.11, plus one `gameState` field. Display only: nothing in
+play reads it. It outlasts a journey, and a hard reset clears it.
+
+| Field                                                             | Meaning                                                              | A save without it                            |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| `records.taps`, `records.holdClicks`                              | Clicks by tap or key, and automatic ones while holding               | 0                                            |
+| `records.criticalClicks`                                          | Critical clicks of both kinds                                        | 0                                            |
+| `records.clickExp`, `records.researchExp`, `records.adventureExp` | EXP earned from each source. Research includes Settled Mind's top-up | 0, so they add up to less than `lifetimeExp` |
+| `records.levelTimes`                                              | `{ [level]: playTimeMs }` when the level was first reached           | Empty; levels already reached stay missing   |
+| other `records` fields                                            | Written by a newer build                                             | Kept and written back                        |
+
+### Version 2.11
 
 Additive: everything in 2.10, plus one optional field.
 

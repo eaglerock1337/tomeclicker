@@ -6,7 +6,7 @@ import {
 	type GameState
 } from '../../src/lib/managers/save-manager';
 import type { Stats } from '../../src/lib/game';
-import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
+import { SAVE_VERSION, emptyRecords } from '#lib/managers/save-schema.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 
 /**
@@ -62,7 +62,8 @@ class SaveManagerBuilder {
 			seenSlots: [],
 			readStories: []
 		},
-		seenUpgrades: []
+		seenUpgrades: [],
+		records: emptyRecords()
 	};
 
 	private storage: StorageBackend = new MemoryStorage();
