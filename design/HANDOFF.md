@@ -140,10 +140,11 @@ them as skills, read the file when the operator names one and follow it.
 
 **Now (2026-12-27, v0.53.0 is released).** The item theme stack (#149, #150) is merged. Open:
 
-- **Zone 1 feedback round**, on `claude/dreamy-darwin-3vt9yn`, no PR yet: item drawings and slot
+- **Zone 1 feedback round**, PR from `claude/dreamy-darwin-3vt9yn`, with the `preview` label: item drawings and slot
   labels on arsenal tiles, unopened zones hidden, finds listed in the journey log, and the stats
   note held until all four stats are trained. Rulings are in 0024 §3, 0021 §2 and 0004. No save
-  change. Waiting on his look at the drawings.
+  change. He asked for the wrench and coffee to be redrawn (done); his playtest
+  and merge are next.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:

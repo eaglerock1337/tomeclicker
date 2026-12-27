@@ -202,6 +202,7 @@ earn nothing".
   - **Each item has its own drawing** that looks like the thing it is, set by `icon` in the
     YAML ([item-icons.ts](../../src/lib/data/item-icons.ts)). One color for now, in the
     line style of the font, and a little bigger. Two colors or pixel art may come later.
+    The wrench is a pipe wrench, and the coffee is the classic Greek key cup.
     Empty slots keep the slot glyphs, and an item without a drawing falls back to them.
   - **Grid tiles name their slot in small text along the top**, so there is no guessing.
     The paper doll doesn't, because the place already says it (staffy-boi's call).
