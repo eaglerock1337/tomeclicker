@@ -248,11 +248,12 @@ describe('jewelry slots', () => {
 		expect(reloaded.isSlotNew('charm')).toBe(false);
 	});
 
-	it('lists five pieces a zone, unfound ones and unbuilt zones as nothing', () => {
+	it('lists five pieces a zone, unfound ones as nothing, and leaves out closed zones', () => {
 		const { manager } = harness({ items: owned([RING, 3]) });
-		const [first, second] = manager.getArsenal();
+		const zones = manager.getArsenal();
+		const [first] = zones;
 		expect(first.jewelry.map((o) => o?.key ?? null)).toEqual([null, RING, null, null, null]);
-		expect(second.jewelry).toEqual([null, null, null, null, null]);
+		expect(zones).toHaveLength(1);
 	});
 });
 

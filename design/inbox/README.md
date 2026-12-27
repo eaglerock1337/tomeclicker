@@ -9,6 +9,7 @@ rule 4).
 
 | File                                   | For                                     | Status       |
 | -------------------------------------- | --------------------------------------- | ------------ |
+| [0004-notes.yaml](0004-notes.yaml)     | Help pages to write, with fact lists    | Waiting      |
 | [0024-arsenal.yaml](0024-arsenal.yaml) | Items per zone and the open 0024 values | Waiting      |
 
 Leave a field blank or write `?` if you are unsure. A comment (`# ...`) is

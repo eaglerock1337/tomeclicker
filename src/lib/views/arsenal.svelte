@@ -517,16 +517,8 @@
 			display: contents;
 		}
 	}
-	@media (min-width: 851px) and (max-width: 1149px) {
-		.groups {
-			gap: 0.4rem;
-		}
-		.group {
-			gap: 0.15rem;
-		}
-	}
-	/* Fifteen no longer fit: each group gets its own row */
-	@media (max-width: 850px) {
+	/* Fifteen no longer fit with their slot labels: each group gets its own row */
+	@media (max-width: 1199px) {
 		.groups {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0.55rem;

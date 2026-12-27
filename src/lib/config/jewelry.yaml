@@ -30,7 +30,8 @@ caps:
 #   base    main stats at level 1, as a share of the player's stat (0.02 is +2%)
 #   special the full value at maxLevel, in shares too
 # `all` is all four combat stats. Economy specials: dropChance, masteryExp, statExp.
-# Boss pieces take their names from zones.yaml. `short` is the arsenal tile's name.
+# Boss pieces take their names from zones.yaml. `short` is the arsenal tile's name
+# and `icon` its drawing (src/lib/data/item-icons.ts).
 # `flavor` is the description, the operator's to write; the pizza slices stay lowercase
 # as a joke (0016 rule 7).
 # The zone 1 charms' specials follow 0024 §6: the coffee has both economy specials, the
@@ -38,6 +39,7 @@ caps:
 items:
   - id: zone-1/amulet
     short: metrocard
+    icon: metrocard
     flavor: "They don't even sell these cards anymore, but I'll be damned if I'm letting the MTA off the hook for the $2.75 that's still left on this card."
     slot: amulet
     source: zone-boss
@@ -47,6 +49,7 @@ items:
     special: { all: 0.25 }
   - id: zone-1/ring
     short: signet ring
+    icon: signet-ring
     flavor: "A beautiful ring with the Pigeon King's signet: planet Earth held inside a pigeon beak. It's pretty on the nose if you ask me."
     slot: ring
     source: roaming-boss
@@ -55,6 +58,7 @@ items:
     base: { attack: 0.04 }
     special: { all: 0.05, attack: 0.4 }
   - id: zone-1/rare-ring
+    icon: token-ring
     flavor: 'An old subway token crafted into a ring with "New York City Transit Authority" along the outside. The name reminds me of token-ring networking.'
     slot: ring
     source: either-boss
@@ -66,6 +70,7 @@ items:
   - id: zone-1/charm-1
     name: regular coffee
     short: coffee
+    icon: paper-cup
     flavor: 'The kind that comes from every street cart in New York: stereotypical blue paper cup and a very subjective amount of coffee, milk, and sugar.'
     slot: charm
     source: any
@@ -75,6 +80,7 @@ items:
   - id: zone-1/charm-2
     name: new york slice
     short: ny slice
+    icon: pizza
     flavor: 'arguably the best pizza there is. fight me.'
     slot: charm
     source: any

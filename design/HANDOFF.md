@@ -138,24 +138,23 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-26, v0.52.0 is live).** Everything through #148 is merged: the slot bonus,
-auto-farm, enemy levels in New York, and the expertise and mastery names. Two things are open:
+**Now (2026-12-27, v0.53.0 is released).** The item theme stack (#149, #150) is merged. Open:
 
-- **The item theme stack** (native stack 151), waiting on the operator's playtest and merge.
-  He merges both together for one version bump, so docs for both go in #150.
-  1. [#149](https://github.com/eaglerock1337/tomeclicker/pull/149) `claude/epic-bohr-graa9c`:
-     the decisions, docs only.
-  2. [#150](https://github.com/eaglerock1337/tomeclicker/pull/150) `claude/zone-1-items`: zone 1
-     in the game, with the `preview` label.
+- **Zone 1 feedback round**, on `claude/dreamy-darwin-3vt9yn`, no PR yet: item drawings and slot
+  labels on arsenal tiles, unopened zones hidden, finds listed in the journey log, and the stats
+  note held until all four stats are trained. Rulings are in 0024 §3, 0021 §2 and 0004. No save
+  change. Waiting on his look at the drawings.
+- **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
+  `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
   knowledge points, save 2.12. Its numbers predate the combat ramp, and it needs a rebase.
 
-**What #150 has** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
+**What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
 ([0016](decisions/0016-capitalization.md) rule 5), and new abilities for zone 1's two charms.
 No save format change.
 
-**What to ask him after the playtest**
+**Still to ask him from the zone 1 playtest**
 
 1. Is the slower first run fine? Enemies fight with what they drop, so it got harder: the first
    retreat goes from 6.1 to 6.8 h active and 7.1 to 8.2 h passive (0024 §6). Nothing was retuned.
@@ -205,6 +204,8 @@ Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
 
 ### Integration notes
 
+- **A new item needs a drawing**: add it to `src/lib/data/item-icons.ts` and name it with `icon`
+  in the YAML. `item-icons.test.ts` fails without one.
 - **Moving an item to another enemy**: set `from` in `gear.yaml` and rename it in `zones.yaml`
   under the new dropper. Never change the `enemy-N/hand` keys, which are save ids. An enemy's
   weapon comes from its drop, so this changes fights: bump `COMBAT_RULES` in `combat.ts` and keep

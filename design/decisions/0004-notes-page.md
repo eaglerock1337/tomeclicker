@@ -67,7 +67,12 @@ is `src/lib/data/notes.yaml`. The operator cut **How the numbers stack**, **Read
 (unlocks with Settings, operator 2026-12-12) waits for save management
 ([0010](0010-profiles-and-backups.md)), and its name is the operator's to choose.
 The max-level topic now requires `retreatRevealed` ([0021](0021-adventure-playtest.md)).
-Combat and AP still need dedicated topics. Later systems can add their own.
+Stats and training unlocks once all four stats are trained, because it names them all
+(operator, 2026-12-27).
+
+**Next topics** (2026-12-27): an act II introduction, combat, AP, the bestiary and the
+arsenal, then auto-farm and saving. The operator writes them in the
+[inbox](../inbox/0004-notes.yaml), which lists the facts each should cover.
 
 Each topic has a "must cover" checklist; the operator writes it in his voice and adds jokes
 freely as long as every item is still there. The must-cover items for the shipped topics:
@@ -80,7 +85,7 @@ freely as long as every item is still there. The must-cover items for the shippe
    Adventure L4); it is the main "what next" lever.
 4. **Library: research and studying** (L2): idle actions run on their own and what they cost; why
    studying blocks (yellow "!") and how to unblock it; the Studying upgrades.
-5. **Stats and training** (L3 or first stat training): what each stat does _today_ (implemented
+5. **Stats and training** (all four stats trained): what each stat does _today_ (implemented
    effects only, not OUTLINE plans); how to raise each.
 6. **Adventure** (L4): requirement every stat ≥ {adventureStat}; what unlocking does; expands as
    combat lands.

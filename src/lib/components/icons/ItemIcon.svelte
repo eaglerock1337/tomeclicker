@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { Shield, Sword } from '@lucide/svelte';
+	import { Backpack, Pizza, Shield, Sword, Umbrella, Wrench } from '@lucide/svelte';
+	import { ITEM_ART } from '#lib/data/item-icons.ts';
 	import type { ItemIconName } from '#lib/utils/gear-display.ts';
 
 	let { name, size = '1.15rem' }: { name: ItemIconName; size?: string } = $props();
 
 	// Lucide has no armor or jewelry glyphs: these are drawn in its 24px stroke style (0024 mockup)
-	const DRAWN: Partial<Record<ItemIconName, string[]>> = {
+	const DRAWN: Partial<Record<ItemIconName, readonly string[]>> = {
+		...ITEM_ART,
 		helm: ['M4 20v-8a8 8 0 0 1 16 0v8h-5v-6H9v6z', 'M12 4v7'],
 		gauntlets: [
 			'M7 21v-4l-3-4V9a1.5 1.5 0 0 1 3 0v2V5a1.5 1.5 0 0 1 3 0v5-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6c0 3-1 4-2 5v3z',
@@ -23,12 +25,19 @@
 			'm12 10 2.5 4 4.5 1-3 3 .5 4-4.5-2-4.5 2 .5-4-3-3 4.5-1z'
 		]
 	};
+	const LUCIDE: Partial<Record<ItemIconName, typeof Sword>> = {
+		weapon: Sword,
+		shield: Shield,
+		backpack: Backpack,
+		pizza: Pizza,
+		umbrella: Umbrella,
+		wrench: Wrench
+	};
+	const Glyph = $derived(LUCIDE[name]);
 </script>
 
-{#if name === 'weapon'}
-	<Sword {size} strokeWidth={1.75} aria-hidden="true" />
-{:else if name === 'shield'}
-	<Shield {size} strokeWidth={1.75} aria-hidden="true" />
+{#if Glyph}
+	<Glyph {size} strokeWidth={1.75} aria-hidden="true" />
 {:else}
 	<svg
 		viewBox="0 0 24 24"

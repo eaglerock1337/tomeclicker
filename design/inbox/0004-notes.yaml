@@ -1,0 +1,113 @@
+# Help pages for you to write (Notes, design 0004).
+# Nothing reads this file: edit freely, and skip any page you don't want.
+#
+# For each page:
+#   title:  a suggestion in lowercase, change it as you like
+#   unlock: when it would appear, so it never spoils a system
+#   cover:  facts the page should get across, checked against the game on 2026-12-27
+#   text:   yours. About 60 to 150 words, in the character's voice, as notes to himself
+#
+# Good order: what is this, how do I get more of it, what should I do next.
+# Numbers get tuned, so leave them out or write a placeholder in braces, like
+# {holdRate}, and the game will fill in the live value.
+
+# --- Write these first ------------------------------------------------------
+
+act_2_intro:
+  title: introduction
+  unlock: adventure is unlocked
+  cover:
+    - The gist of this part of the game, the way act I's introduction does it.
+    - The only page here that touches the story. Every other page is how-to.
+  text: |
+
+
+combat:
+  title: combat
+  unlock: adventure is unlocked
+  cover:
+    - Fights play out on their own. My job is picking the area and being ready for it.
+    - A run costs EXP to enter and is a series of fights. My HP carries over from one
+      fight to the next and refills between runs.
+    - Strength is attack, Agility is speed, Willpower is defense, Endurance is HP.
+      Being much faster than an enemy earns extra attacks in a round.
+    - Every kill trains my stats, and I keep that even when I lose.
+    - Each area favors certain stats, so switching areas evens me out.
+    - Losing forfeits the run's AP, the entry EXP and anything I found, and I need
+      longer to recover.
+    - Returning home early keeps the stat EXP and the items, but pays no AP and no chest.
+    - Each area shows my odds. Winning there enough times opens the next area.
+  text: |
+
+
+ap:
+  title: adventure points
+  unlock: the AP page opens (the first win that pays AP)
+  cover:
+    - Only a won run pays AP. Tougher enemies pay more.
+    - AP buys upgrades in four columns. Buying one opens the one below it.
+    - Near the bottom, active and passive are a choice. Buying one side locks the other.
+      Active rewards clicking, passive rewards leaving it alone.
+    - Finishing a column opens an upgrade under it that never runs out.
+    - Auto-retry is in here, and it repeats a won run for me.
+  text: |
+
+
+bestiary:
+  title: bestiary
+  unlock: the bestiary opens (the first kill)
+  cover:
+    - Every enemy I beat gets an entry. Kills count even if I lose the run.
+    - More kills reveal more, first its stats, then everything it pays.
+    - Every entry raises my stat EXP and AP, more so at higher kill counts.
+    - The bonus only starts once I get home safe, by winning or returning early.
+    - The first kill of an enemy leaves gear for me to pick up there.
+    - Each enemy has a story to read.
+  text: |
+
+
+arsenal:
+  title: arsenal
+  unlock: the first item is found (needs a new trigger, which I'll add)
+  cover:
+    - Everything I've ever found is here. I wear one item per slot, and changes apply
+      on my next run.
+    - Items drop from kills, and a won run ends with a chest.
+    - Extra copies level an item up, which raises its main stat. I have to click level up.
+    - Expertise is training. Wearing an item earns it, and it raises the item's special
+      ability. The item's level limits how far it can go.
+    - Mastery is per type. Everything I find of a type makes the one I wear stronger.
+    - Main hand, off hand and either hand items. A shield blocks, an off-hand weapon
+      parries and can get in an extra hit.
+    - Wearing all five armor pieces gives a set bonus.
+  text: |
+
+
+# --- Optional for now -------------------------------------------------------
+
+auto_farm:
+  title: auto-farm
+  unlock: the auto-farm upgrade is bought (needs a new trigger)
+  cover:
+    - First level, research takes over whenever an adventure ends.
+    - Second level, I pick an area, and it farms there once research has paid for it.
+    - It pauses after several defeats in a row, or when I return home myself.
+  text: |
+
+
+saving:
+  title: # yours to name (0004)
+  unlock: with settings
+  cover:
+    - The game saves itself in this browser.
+    - Settings can export the save and import it again. Worth doing now and then.
+    - A hard reset is permanent.
+  text: |
+
+
+# --- Waiting on the game ----------------------------------------------------
+# jewelry and charms: after always-active charms are built, which changes how they work
+# retreat and knowledge: when the first retreat is built
+
+# Anything else you think needs a page?
+ideas:

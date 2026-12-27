@@ -1,6 +1,7 @@
 /** Jewelry and charm data (design 0024 §5): jewelry.yaml, validated and named. */
 
 import { z } from 'zod';
+import { ITEM_ART_NAMES } from '#lib/data/item-icons.ts';
 import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 import jewelryYaml from './jewelry.yaml';
 
@@ -25,6 +26,8 @@ export const JewelryItemSchema = z
 		id: z.string().regex(/^zone-\d+\/[a-z][a-z0-9-]*$/),
 		name: z.string().min(1).optional(),
 		short: z.string().min(1).optional(),
+		/** Its own drawing (data/item-icons.ts). Default: its slot's glyph */
+		icon: z.enum(ITEM_ART_NAMES).optional(),
 		/** The description under the item's stats, the operator's to write */
 		flavor: z.string().min(1).optional(),
 		slot: z.enum(JEWELRY_SLOTS),

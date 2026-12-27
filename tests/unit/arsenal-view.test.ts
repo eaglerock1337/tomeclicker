@@ -42,20 +42,39 @@ afterEach(() => {
 });
 
 describe('arsenal grid', () => {
-	it('has a row per zone, with a "?" for everything unfound and no name leaked', () => {
+	it('has a "?" for everything unfound, and nothing about a zone that is not open', () => {
 		const page = mount({ items: { [HAND]: copy(), [HELM]: copy() } });
 		const zones = loadZones().zones;
-		const [first, second] = zones.map((_, i) =>
-			within(page.getByRole('region', { name: `zone ${i + 1}` }))
-		);
+		const first = within(page.getByRole('region', { name: 'zone 1' }));
 		expect(first.getByText('2 / 15 found')).toBeTruthy();
 		expect(first.getAllByRole('img', { name: 'not found yet' })).toHaveLength(13);
-		expect(second.getByText('zone 2 · ???')).toBeTruthy();
-		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(15);
-		expect(second.queryAllByRole('button')).toHaveLength(0);
+		expect(page.queryByRole('region', { name: 'zone 2' })).toBeNull();
+		expect(page.queryByText(/\?\?\?/)).toBeNull();
 		const text = page.container.innerHTML;
 		expect(text).not.toContain(zones[1].name);
 		expect(text).not.toContain(nameOf(EITHER));
+	});
+
+	it('adds the next zone once it opens', () => {
+		vi.stubGlobal('matchMedia', () => ({ matches: true }));
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventure.load({ ...emptyAdventureState(), items: { [HAND]: copy() } });
+		vi.spyOn(game.adventure, 'isZoneOpen').mockReturnValue(true);
+		const page = render(PageHarness, { props: { game, page: Arsenal } });
+		const second = within(page.getByRole('region', { name: 'zone 2' }));
+		expect(second.getByText(`zone 2 · ${loadZones().zones[1].name}`)).toBeTruthy();
+		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(15);
+	});
+
+	it('names the slot on each grid tile, but not on the paper doll', () => {
+		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
+		const tile = within(page.getByRole('region', { name: 'zone 1' })).getByRole('button');
+		expect(tile.querySelector('.slot')!.textContent).toBe('either hand');
+		expect(tile.getAttribute('aria-label')).toContain('either hand');
+		const worn = within(page.getByRole('region', { name: 'loadout' })).getByRole('button', {
+			name: /^main hand: /
+		});
+		expect(worn.querySelector('.slot')).toBeNull();
 	});
 
 	it('marks equipped, refinable and maxed items', () => {

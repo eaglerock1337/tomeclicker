@@ -1,4 +1,5 @@
 import { loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
+import type { ItemArtName } from '#lib/data/item-icons.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
 import { jewelryScale } from '#lib/adventure/jewelry.ts';
@@ -39,9 +40,10 @@ export function bonusTypeLabel(type: BonusType): string {
 
 /** Which glyph an item or an empty slot shows (icons/ItemIcon.svelte). */
 export type ItemIconName =
-	(typeof ARMOR_SLOTS)[number] | JewelrySlot | 'weapon' | 'offhand' | 'shield';
+	(typeof ARMOR_SLOTS)[number] | JewelrySlot | 'weapon' | 'offhand' | 'shield' | ItemArtName;
 
 export function itemIcon(item: GearItem | JewelryItem): ItemIconName {
+	if (item.icon) return item.icon;
 	if (isJewelry(item)) return item.slot;
 	if (item.slot === 'main-hand' || item.slot === 'either-hand') return 'weapon';
 	if (item.slot === 'off-hand') return bonusType(item) === 'shield' ? 'shield' : 'offhand';
@@ -167,4 +169,11 @@ export function jewelryLines(item: JewelryItem, level: number, slotBonus = 0) {
 		main: lines(item.base, scale.main, slotBonus),
 		special: lines(item.special, scale.special)
 	};
+}
+
+/** A run can bring home several of one item: one line each, with how many */
+export function countLoot(loot: string[]): [string, number][] {
+	const counts = new Map<string, number>();
+	for (const item of loot) counts.set(item, (counts.get(item) ?? 0) + 1);
+	return [...counts];
 }
