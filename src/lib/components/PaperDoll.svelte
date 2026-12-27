@@ -1,26 +1,20 @@
 <script lang="ts">
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
-	import type { JewelrySlot } from '#lib/config/jewelry.ts';
 	import type { LoadoutSlot, OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { slotLabel, type ItemIconName } from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		owned: OwnedItem[];
-		/** The jewelry slots open so far: later ones stay a surprise (0024 §3) */
-		jewelrySlots: JewelrySlot[];
-		/** Slots opened during play and not looked at yet: the blue "new" ring */
-		newSlots: JewelrySlot[];
 		selectedKey: string | null;
 		onselect: (key: string) => void;
-		onseen: (slot: JewelrySlot) => void;
 	}
-	let { owned, jewelrySlots, newSlots, selectedKey, onselect, onseen }: Props = $props();
+	let { owned, selectedKey, onselect }: Props = $props();
 	const worn = $derived(new Map(owned.map((item) => [item.equippedSlot, item])));
 
 	// Slot centres in the silhouette's own units (0024 §3: weapon on the left, shield on the
-	// right, gauntlets off to the side, the amulet beside the neck). Rings and charms
-	// go in a row under the feet that grows as slots open.
+	// right, gauntlets off to the side, the amulet beside the neck). Rings go
+	// in a row under the feet.
 	const WIDTH = 220;
 	const HEIGHT = 298;
 	const TOP = -8;
@@ -34,7 +28,6 @@
 		{ slot: 'legs', icon: 'legs', x: 110, y: 188 },
 		{ slot: 'boots', icon: 'boots', x: 110, y: 262 }
 	];
-	const bottom = $derived(jewelrySlots.filter((slot) => slot !== 'amulet'));
 	// Drawn only while an amulet is worn, so it reads as hanging from the neck
 	const CHAIN = 'M98 66L110 80L122 66M110 80L147 66';
 	const BODY =
@@ -43,7 +36,6 @@
 
 {#snippet place(slot: LoadoutSlot, icon: ItemIconName)}
 	{@const item = worn.get(slot)}
-	{@const fresh = newSlots.find((open) => open === slot)}
 	{#if item}
 		<ItemTile
 			owned={item}
@@ -51,25 +43,13 @@
 			selected={item.key === selectedKey}
 			{onselect}
 		/>
-	{:else if fresh}
-		<button
-			class="empty new cue-ring"
-			aria-label="{slotLabel(slot)}: empty, new"
-			onclick={() => onseen(fresh)}
-		>
-			{@render vacant(slot, icon)}
-		</button>
 	{:else}
 		<div class="empty" role="img" aria-label="{slotLabel(slot)}: empty">
-			{@render vacant(slot, icon)}
+			<ItemIcon name={icon} size="1.1rem" />
+			<span>{slotLabel(slot)}</span>
+			<span>empty</span>
 		</div>
 	{/if}
-{/snippet}
-
-{#snippet vacant(slot: LoadoutSlot, icon: ItemIconName)}
-	<ItemIcon name={icon} size="1.1rem" />
-	<span>{slotLabel(slot)}</span>
-	<span>empty</span>
 {/snippet}
 
 <div class="doll">
@@ -85,9 +65,7 @@
 	{/each}
 </div>
 <div class="bottom">
-	{#each bottom as slot (slot)}
-		<div>{@render place(slot, slot)}</div>
-	{/each}
+	<div>{@render place('ring', 'ring')}</div>
 </div>
 
 <style>
@@ -134,17 +112,6 @@
 	.bottom > div {
 		width: 22.73%;
 		aspect-ratio: 50 / 42;
-	}
-	button.empty {
-		width: 100%;
-		color: var(--text);
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.empty.new {
-		--pulse-color: var(--blue);
-		border-color: var(--blue);
 	}
 	.empty {
 		display: flex;

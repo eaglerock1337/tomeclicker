@@ -7,6 +7,9 @@ import jewelryYaml from './jewelry.yaml';
 
 export const JEWELRY_SLOTS = ['amulet', 'ring', 'charm'] as const;
 export type JewelrySlot = (typeof JEWELRY_SLOTS)[number];
+/** The slots you wear. A charm has none: every one found always counts (0024 §6) */
+export const WORN_JEWELRY_SLOTS = ['amulet', 'ring'] as const;
+export type WornJewelrySlot = (typeof WORN_JEWELRY_SLOTS)[number];
 
 /** Specials that change what a run pays, not the fight. A new one is added here and where it applies. */
 export const ECONOMY_STATS = ['dropChance', 'masteryExp', 'statExp'] as const;
@@ -73,6 +76,11 @@ export type JewelryConfig = Omit<z.infer<typeof JewelryFileSchema>, 'items'> & {
 /** Tells jewelry from gear: gear drops name an enemy, jewelry a source. */
 export function isJewelry(item: object): item is JewelryItem {
 	return 'source' in item;
+}
+
+/** Always active: it is never worn, never locked and gets no slot bonus (0024 §6). */
+export function isCharm({ slot }: { slot: string }): boolean {
+	return slot === 'charm';
 }
 
 /** The name zones.yaml gives a boss's piece, by its source and slot. */

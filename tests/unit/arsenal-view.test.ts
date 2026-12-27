@@ -157,21 +157,20 @@ describe('jewelry (0024 §5)', () => {
 		expect(loadout(page).getByRole('img', { name: 'amulet: empty' })).toBeTruthy();
 	});
 
-	it('marks the charm slot new until it is tapped', async () => {
-		const page = mount({ items: { [CHARM]: copy() } });
-		const fresh = loadout(page).getByRole('button', { name: 'charm: empty, new' });
-		expect(fresh.classList.contains('cue-ring')).toBe(true);
-		await fireEvent.click(fresh);
-		expect(loadout(page).getByRole('img', { name: 'charm: empty' })).toBeTruthy();
-		expect(page.game.adventure.serialize().seenSlots).toEqual(['charm']);
+	it('lists every charm found in its own section, active without equipping', async () => {
+		const page = mount({ items: { [CHARM]: { ...copy(8), unseen: true } } });
+		const charms = within(page.getByRole('region', { name: 'charms' }));
+		const row = charms.getByRole('button', { name: /level 8/ });
+		expect(row.textContent).toMatch(/\+[\d.]+%/);
+		await fireEvent.click(row);
+		expect(page.game.adventure.getArsenalCues().unseen).toBe(0);
+		expect(details(page).queryByRole('button', { name: /equip/ })).toBeNull();
+		expect(loadout(page).queryByRole('button')).toBeNull();
 	});
 
-	it('takes the new mark off once a charm is worn', async () => {
-		const page = mount({ items: { [CHARM]: copy() } });
-		await fireEvent.click(details(page).getByRole('button', { name: 'equip' }));
-		expect(loadout(page).getByRole('button', { name: /^charm: / })).toBeTruthy();
-		await fireEvent.click(details(page).getByRole('button', { name: 'unequip charm' }));
-		expect(loadout(page).queryByRole('button')).toBeNull();
+	it('has no charms section before the first charm', () => {
+		const page = mount({ items: { [AMULET]: copy() } });
+		expect(page.queryByRole('region', { name: 'charms' })).toBeNull();
 	});
 
 	it('opens the page on its own', () => {

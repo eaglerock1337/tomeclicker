@@ -102,8 +102,7 @@ const ConfigSchema = z
 				slots: z
 					.object({
 						amulet: z.number().int().nonnegative(),
-						ring: z.number().int().nonnegative(),
-						charm: z.number().int().nonnegative()
+						ring: z.number().int().nonnegative()
 					})
 					.strict(),
 				items: z.array(JewelryItemSchema)
