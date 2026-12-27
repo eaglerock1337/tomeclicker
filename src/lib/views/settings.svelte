@@ -158,6 +158,10 @@
 		target.value = '';
 	}
 
+	function openModal(dialog: HTMLDialogElement) {
+		dialog.showModal();
+	}
+
 	function confirmHardReset() {
 		showResetConfirm = true;
 	}
@@ -519,51 +523,54 @@
 		</div>
 	</div>
 	{#if showResetConfirm}
-		<div class="modal-overlay">
-			<div class="modal">
-				<h3>confirm hard reset</h3>
-				<p>this will permanently delete all your progress, including:</p>
-				<ul>
-					<li>all EXP and levels</li>
-					<li>all upgrades</li>
-					<li>every save of every version, and the backup copies of old saves</li>
-				</ul>
+		<dialog
+			class="modal"
+			aria-labelledby="hard-reset-title"
+			{@attach openModal}
+			oncancel={cancelReset}
+		>
+			<h3 id="hard-reset-title">confirm hard reset</h3>
+			<div class="modal-body">
+				<p>
+					this deletes all your progress, with every save and backup copy in this browser. your
+					settings are kept, but tips will show again.
+				</p>
 				{#if saveProblem}
 					<p>
 						<strong>your stored save could not be loaded, and this deletes it.</strong>
-						use export save at the top of this page first if you want to keep a copy.
 					</p>
 				{/if}
-				<p>
-					this deletes the current save and any older-format save and backup copy kept in this
-					browser. your settings are kept, but tips will show again. to keep a copy, use export save
-					first.
-				</p>
+				<p>to keep a copy, use export save first.</p>
 				<p><strong>this action cannot be undone.</strong></p>
-				<div class="modal-buttons">
-					<button class="cancel-btn" onclick={cancelReset}>cancel</button>
-					<button class="confirm-reset-btn" onclick={performHardReset}>
-						<TriangleAlert size={20} /> confirm reset
-					</button>
-				</div>
 			</div>
-		</div>
+			<div class="modal-buttons">
+				<button class="cancel-btn" onclick={cancelReset}>cancel</button>
+				<button class="confirm-reset-btn" onclick={performHardReset}>
+					<TriangleAlert size={20} /> confirm reset
+				</button>
+			</div>
+		</dialog>
 	{/if}
 
 	{#if showSettingsResetConfirm}
-		<div class="modal-overlay">
-			<div class="modal">
-				<h3>confirm reset settings</h3>
+		<dialog
+			class="modal"
+			aria-labelledby="settings-reset-title"
+			{@attach openModal}
+			oncancel={cancelSettingsReset}
+		>
+			<h3 id="settings-reset-title">confirm reset settings</h3>
+			<div class="modal-body">
 				<p>
 					this puts your theme, display mode, upgrade taps and tips back to their defaults. your
 					save and your progress are not touched.
 				</p>
-				<div class="modal-buttons">
-					<button class="cancel-btn" onclick={cancelSettingsReset}>cancel</button>
-					<button class="confirm-reset-btn" onclick={performSettingsReset}> confirm reset </button>
-				</div>
 			</div>
-		</div>
+			<div class="modal-buttons">
+				<button class="cancel-btn" onclick={cancelSettingsReset}>cancel</button>
+				<button class="confirm-reset-btn" onclick={performSettingsReset}> confirm reset </button>
+			</div>
+		</dialog>
 	{/if}
 </ViewLayout>
 
@@ -932,29 +939,33 @@
 		border-color: var(--text);
 	}
 
-	/* Modal */
-	.modal-overlay {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-color: rgba(0, 0, 0, 0.7);
+	/* A native modal dialog: the top layer isn't clipped by the page's scroller,
+	   which on iOS cut a fixed overlay off at the header and nav bar. Only the text
+	   scrolls, so the buttons always stay on screen */
+	.modal[open] {
 		display: flex;
-		justify-content: center;
-		align-items: center;
-		z-index: 1000;
-	}
-
-	.modal {
-		background-color: var(--alt-bg);
+		flex-direction: column;
+		box-sizing: border-box;
+		width: min(27.78rem, 100% - 2rem);
+		max-width: none;
+		max-height: calc(100vh / var(--zoom, 1) - 2rem);
+		max-height: calc(100dvh / var(--zoom, 1) - 2rem);
+		margin: auto;
+		padding: 2rem;
 		border: 2px solid var(--red);
 		border-radius: 10px;
-		padding: 2rem;
-		max-width: 27.78rem;
-		width: 90%;
-		text-align: left;
+		background-color: var(--alt-bg);
 		color: var(--text);
+		text-align: left;
+	}
+
+	.modal::backdrop {
+		background-color: rgba(0, 0, 0, 0.7);
+	}
+
+	.modal-body {
+		min-height: 0;
+		overflow-y: auto;
 	}
 
 	.modal h3 {
@@ -964,15 +975,11 @@
 		margin-top: 0;
 	}
 
-	.modal ul {
-		margin: 1rem 0;
-		padding-left: 1.5rem;
-	}
-
 	.modal-buttons {
 		display: flex;
+		flex-shrink: 0;
 		gap: 1rem;
-		margin-top: 2rem;
+		margin-top: 1rem;
 	}
 
 	.cancel-btn {
@@ -1098,7 +1105,7 @@
 			line-height: 1;
 		}
 
-		.modal {
+		.modal[open] {
 			padding: 1.5rem;
 		}
 

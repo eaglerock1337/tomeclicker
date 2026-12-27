@@ -12,7 +12,7 @@ import { z } from 'zod';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.11';
+export const SAVE_VERSION = '2.12';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -247,6 +247,34 @@ const AdventureSchema = z
 	.loose();
 
 /**
+ * Lifetime records for the Statistics page (2.12, 0020 §10). Display only: nothing
+ * in play reads them, and an older save starts them at 0. Loose, so a newer
+ * build's records round-trip.
+ */
+const RecordsSchema = z
+	.object({
+		/** Clicks made by a tap or key press */
+		taps: z.number().int().min(0).default(0),
+		/** Clicks made automatically while holding */
+		holdClicks: z.number().int().min(0).default(0),
+		/** Of both kinds */
+		criticalClicks: z.number().int().min(0).default(0),
+		clickExp: z.number().min(0).default(0),
+		/** Research, with Settled Mind's top-up */
+		researchExp: z.number().min(0).default(0),
+		adventureExp: z.number().min(0).default(0),
+		/** Level → `playTimeMs` when it was first reached */
+		levelTimes: z.record(z.string(), z.number().min(0)).default(() => ({}))
+	})
+	.loose();
+
+export type GameRecords = z.infer<typeof RecordsSchema>;
+
+export function emptyRecords(): GameRecords {
+	return RecordsSchema.parse({});
+}
+
+/**
  * Everything the save persists. Fields are listed in the order they appear in
  * the file. `.default()` takes a function for objects so parses never share a
  * mutable default.
@@ -286,7 +314,8 @@ export const GameStateSchema = z
 		 * "new" badges. Null means a save from before 2.4: the Game seeds it with
 		 * every upgrade unlocked on load, so existing players get no wall of badges.
 		 */
-		seenUpgrades: z.array(z.string()).nullable().default(null)
+		seenUpgrades: z.array(z.string()).nullable().default(null),
+		records: RecordsSchema.default(emptyRecords)
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {

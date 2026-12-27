@@ -144,6 +144,10 @@ merged. Open:
 - **Cleanup**, PR from `claude/eloquent-euler-0n03sf`: deletes unused code, folds the upgrade loops
   in `calculations.ts` into one helper and adds the `ponytail` skill. No change for players or
   saves. #139 is stacked on it.
+- **Playtest from a fresh start**, branch `claude/youthful-wright-0h6m3z`, no PR yet: lifetime
+  records on the Statistics page (save 2.12) and a hard reset dialog that fits phones. He is
+  sending feedback as he plays, so more fixes will follow. #139 also claims save 2.12: whichever
+  merges second becomes 2.13.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:

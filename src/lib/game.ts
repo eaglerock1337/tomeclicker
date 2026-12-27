@@ -1,3 +1,4 @@
+import { emptyRecords, type GameRecords } from './managers/save-schema';
 import {
 	calculateLevelUpCost,
 	calculateStudyingSpeedMultiplier,
@@ -164,6 +165,8 @@ export class Game {
 	public nameChanged = false;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
 	public playTimeMs = 0;
+	/** Lifetime records for the Statistics page (0020 §10). Outlast a journey */
+	public records: GameRecords = emptyRecords();
 	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
 	public seenNotes: string[] = [];
 	/**
@@ -279,7 +282,10 @@ export class Game {
 			spendCharacterExp: (amount) => {
 				this.exp -= amount;
 			},
-			addCharacterExp: (amount) => this.addExp(amount),
+			addCharacterExp: (amount) => {
+				this.records.adventureExp += amount;
+				this.addExp(amount);
+			},
 			addStatExp: (stat, amount) => {
 				if (this.statsManager.addStatExp(stat, amount).leveledUp) this.adventureStatLevelUp = true;
 			},
@@ -1221,6 +1227,7 @@ export class Game {
 		for (const result of results) {
 			// Add EXP gained (mainly from ruminate)
 			if (result.expGained > 0) {
+				this.records.researchExp += result.expGained;
 				this.addExp(result.expGained);
 			}
 
@@ -1598,12 +1605,18 @@ export class Game {
 	/**
 	 * One manual click: rolls the crit and adds the EXP. Views and the balance
 	 * simulator both call this, so click logic lives in one place (0014).
+	 * @param held - An automatic click from holding, not a tap (records only)
 	 * @returns The EXP gained and whether it critted
 	 */
-	click(): { value: number; isCrit: boolean } {
+	click(held = false): { value: number; isCrit: boolean } {
 		let value = this.getClickValue();
 		const isCrit = this.rng.next('crit') < this.critChance;
-		if (isCrit) value *= 1 + this.critDamage;
+		if (isCrit) {
+			value *= 1 + this.critDamage;
+			this.records.criticalClicks++;
+		}
+		if (held) this.records.holdClicks++;
+		else this.records.taps++;
 		this.addClickExp(value);
 		// Quick march (0018 C4): a click while preparing or recovering hurries it
 		this.adventureManager.hurryPhase();
@@ -1617,6 +1630,7 @@ export class Game {
 	 */
 	addClickExp(amount: number): void {
 		this.clickExpSinceResearch += amount;
+		this.records.clickExp += amount;
 		this.addExp(amount);
 	}
 
@@ -1634,7 +1648,10 @@ export class Game {
 		const focus = this.getIdleFocusUpgrade();
 		if (!focus) return 0;
 		const bonus = Math.max(0, (focus.effectValue - 1) * researchReward - clicked);
-		if (bonus > 0) this.addExp(bonus);
+		if (bonus > 0) {
+			this.records.researchExp += bonus;
+			this.addExp(bonus);
+		}
 		return bonus;
 	}
 
@@ -1705,6 +1722,7 @@ export class Game {
 		if (!this.canLevelUp()) return false;
 		this.exp -= this.getLevelUpCost();
 		this.level++;
+		this.records.levelTimes[this.level] ??= this.playTimeMs;
 		this.sessionLevels++;
 		// Click value includes the level power, so it must follow the new level
 		// at once, not at the next upgrade purchase or load.
@@ -1859,7 +1877,8 @@ export class Game {
 			playTimeMs: this.playTimeMs,
 			seenNotes: [...this.seenNotes],
 			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() },
-			seenUpgrades: [...this.seenUpgrades]
+			seenUpgrades: [...this.seenUpgrades],
+			records: structuredClone(this.records)
 		};
 	}
 
@@ -1905,6 +1924,7 @@ export class Game {
 		this.nameChanged = state.nameChanged;
 		this.trainingPause = null;
 		this.playTimeMs = state.playTimeMs;
+		this.records = structuredClone(state.records);
 		this.seenNotes = [...state.seenNotes];
 		this.lastTickAt = null;
 		this.lastResearchPayout = undefined;
@@ -2170,6 +2190,7 @@ export class Game {
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
 		this.playTimeMs = 0;
+		this.records = emptyRecords();
 		this.seenNotes = [];
 		this.seenUpgrades = [];
 		this.sessionLevels = 0;

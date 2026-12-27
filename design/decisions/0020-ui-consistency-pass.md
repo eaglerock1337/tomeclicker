@@ -150,6 +150,9 @@ Adventure page.
 - **Statistics keeps lifetime records** (deaths, kills, time played and so on).
   Each stat links to its every-source breakdown on the Gear page.
 - Adventure keeps the player's stat sheet (0006 §19).
+- **Shipped records** (operator, 2026-12-27): play time, taps, clicks from holding, critical
+  clicks, EXP by source, enemies defeated, deaths, and the play time at which each level was first
+  reached. Counters start at 0 on an old save.
 
 ## Alternatives considered
 
