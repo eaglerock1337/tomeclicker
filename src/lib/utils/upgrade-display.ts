@@ -2,6 +2,8 @@
  * Pure display helpers for upgrade cards. No game state is read or changed here.
  */
 
+import type { Upgrade } from '../managers/upgrade-manager';
+
 export interface UpgradeDisplayInput {
 	maxLevel: number;
 	currentLevel: number;
@@ -246,4 +248,46 @@ export function getPreviewCategories(
 /** Label under a previewed upgrade or category name. */
 export function getUnlockLabel(level: number): string {
 	return `unlocks at level ${level}`;
+}
+
+/**
+ * Share of the given upgrades (or AP cells) bought, 0 to 1. Each one counts the
+ * same whatever its number of levels, so a ten-level upgrade doesn't outweigh
+ * the rest.
+ */
+export function ownedShare(upgrades: readonly { level: number; maxLevel: number }[]): number {
+	if (upgrades.length === 0) return 0;
+	return upgrades.reduce((sum, u) => sum + u.level / u.maxLevel, 0) / upgrades.length;
+}
+
+/** One decimal, rounded down, so 100% only ever means everything */
+export function formatShare(share: number): string {
+	return `${(Math.floor(share * 1000 + 1e-6) / 10).toFixed(1)}%`;
+}
+
+export interface UpgradeProgress {
+	/** Of the upgrades this run's level cap can reach */
+	run: number;
+	/** Of every upgrade in the game; null while the run can reach them all */
+	game: number | null;
+}
+
+/**
+ * Upgrade progress for the Statistics page. Leaves out discipline: at 100 levels
+ * and ×10 cost each it never finishes, so nothing would ever read 100%.
+ * @returns null if this run can't reach any of them
+ */
+export function upgradeProgress(
+	upgrades: readonly Upgrade[],
+	levelCap: number
+): UpgradeProgress | null {
+	const all = upgrades
+		.filter((u) => u.id !== 'discipline')
+		.map((u) => ({ level: u.currentLevel, maxLevel: u.maxLevel, minLevel: u.minLevel ?? 0 }));
+	const reachable = all.filter((u) => u.minLevel <= levelCap);
+	if (reachable.length === 0) return null;
+	return {
+		run: ownedShare(reachable),
+		game: reachable.length === all.length ? null : ownedShare(all)
+	};
 }

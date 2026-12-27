@@ -148,4 +148,20 @@ describe('Statistics page', () => {
 		expect(rows(game)).toMatchObject({ 'critical clicks:': '0', 'enemies defeated:': '0' });
 		expect(rows(game)).toHaveProperty('deaths:');
 	});
+
+	it('shows upgrade progress by category, not a list of owned upgrades', () => {
+		const game = new GameBuilder().withLevel(5).build();
+		for (const u of game.getUpgradesByCategory('click')) u.currentLevel = u.maxLevel;
+		const shown = rows(game);
+		expect(shown).toMatchObject({ 'click power:': '100.0%', 'research:': '0.0%' });
+		expect(shown).toHaveProperty('all upgrades:');
+		// AP has its own section, once it opens
+		expect(shown).not.toHaveProperty('supplies:');
+	});
+
+	it('shows AP upgrades by column once AP opens', () => {
+		const game = new GameBuilder().withLevel(5).build();
+		vi.spyOn(game, 'showApUpgrades').mockReturnValue(true);
+		expect(rows(game)).toMatchObject({ 'supplies:': '0.0%', 'passive:': '0.0%' });
+	});
 });
