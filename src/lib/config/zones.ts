@@ -236,8 +236,17 @@ const ZonesFileSchema = z
 				entryScaling: z.object({ perVictory: z.number().min(0), exponent: positive }).strict(),
 				/** Chance that a fight is the roaming boss, once the zone boss is beaten (0006 §8a) */
 				roamingBossChance: z.number().min(0).max(1),
-				/** What each enemy level past 1 multiplies by, compounding (0006 §8c) */
-				enemyLevels: z.object({ statGrowth: positive, statExpGrowth: positive }).strict(),
+				/**
+				 * What each enemy level past 1 multiplies by, compounding, and the levels
+				 * every retreat adds to each levelled area (0006 §8c)
+				 */
+				enemyLevels: z
+					.object({
+						statGrowth: positive,
+						statExpGrowth: positive,
+						perRetreat: z.number().int().min(0)
+					})
+					.strict(),
 				/**
 				 * How many zones can be entered; later ones stay locked whatever the
 				 * player has beaten. Optional: no limit when absent
@@ -333,6 +342,24 @@ export function preLevelWorld(world: ZonesConfig): ZonesConfig {
 				areas: zone.areas.map(({ level: _, ...area }) => area)
 			};
 		})
+	};
+}
+
+/**
+ * The world after this many retreats: every area level is `perRetreat` higher
+ * for each one (0006 §8c). Zones without levels don't change.
+ */
+export function worldAtRetreat(world: ZonesConfig, retreatCount: number): ZonesConfig {
+	const added = world.rules.enemyLevels.perRetreat * retreatCount;
+	if (added === 0) return world;
+	return {
+		...world,
+		zones: world.zones.map((zone) => ({
+			...zone,
+			areas: zone.areas.map((area) =>
+				area.level === undefined ? area : { ...area, level: area.level + added }
+			)
+		}))
 	};
 }
 

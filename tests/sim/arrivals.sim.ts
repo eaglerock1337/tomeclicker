@@ -13,7 +13,7 @@ import configYaml from './retreat.yaml';
 
 // `npm run sim -- arrivals`: each zone 1 area's win rate as it opens and the
 // climb from there, then boss and retreat hours from the adventure unlock, per
-// path. Not part of a plain `npm run sim`. Reports only (0014 §5).
+// path and run. Not part of a plain `npm run sim`. Reports only (0014 §5).
 const median = (values: (number | null | undefined)[]) => {
 	const at = percentile(
 		values.map((v) => v ?? Infinity),
@@ -60,15 +60,9 @@ describe('balance sim: area arrivals', () => {
 		for (const policy of config.policies) {
 			const seeds = Array.from({ length: config.seeds }, (_, i) => scenario.seed + i);
 			const results = seeds.map((seed) => playRuns(world, variant, policy, seed));
-			console.log(`\n${policy.path}, run 1`);
-			console.log(
-				areaLines(
-					results.map((r) => r[0]),
-					keys
-				).join('\n')
-			);
 			for (let k = 0; k < (variant.runs ?? config.runs); k++) {
 				const runs = results.flatMap((r) => r[k] ?? []);
+				console.log(`\n${policy.path}, run ${k + 1}\n${areaLines(runs, keys).join('\n')}`);
 				const hours = (mark: 'boss1' | 'retreat') =>
 					fixed(median(runs.map((r) => r.hours[mark] && r.hours[mark] - r.openingHours)), 1);
 				console.log(

@@ -19,7 +19,7 @@ import { combatantFromStats } from '#lib/adventure/combat.ts';
 import { masteryGain } from '#lib/adventure/gear.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadGear, preThemeGear } from '#lib/config/gear.ts';
-import { loadZones, loadZonesFromData, preLevelWorld } from '#lib/config/zones.ts';
+import { loadZones, loadZonesFromData, preLevelWorld, worldAtRetreat } from '#lib/config/zones.ts';
 import zonesYaml from '#lib/config/zones.yaml';
 import { Game } from '#lib/game.ts';
 import { simAreas, loadScenario } from '#lib/sim/adventure/scenario.ts';
@@ -162,6 +162,52 @@ describe('levels in zones.yaml', () => {
 	it('gives the sim the game’s enemies', () => {
 		const game = harness(uniform(5)).manager;
 		expect(simAreas(loadScenario(scenarioYaml), adventure)).toEqual(game.getAreas());
+	});
+});
+
+describe('levels rise with each retreat', () => {
+	it('changes nothing before the first retreat', () => {
+		expect(worldAtRetreat(world, 0)).toBe(world);
+	});
+
+	it('raises every levelled area, its bosses and their stat EXP, and leaves zone 2', () => {
+		const before = structuredClone(world);
+		for (const count of [1, 3]) {
+			const added = growth.perRetreat * count;
+			expect(added).toBeGreaterThan(0);
+			const later = worldAreas(worldAtRetreat(world, count), rules);
+			for (const a of later) {
+				const first = area(a.key);
+				if (a.zoneId === 'zone-2') {
+					expect(a).toEqual(first);
+					continue;
+				}
+				expect(a.level).toBe(first.level! + added);
+				expect(a.entryCharExp).toBe(first.entryCharExp);
+				const pairs = [
+					...a.spawns.map((s, i) => [s.value, first.spawns[i].value]),
+					[a.roamingBoss, first.roamingBoss],
+					...(a.boss ? [[a.boss, first.boss!]] : [])
+				];
+				for (const [now, then] of pairs) {
+					expect(now.level).toBe(a.level);
+					expect(now.maxHp).toBeCloseTo(then.maxHp * growth.statGrowth ** added, 6);
+					expect(now.rewards.statExp.strength).toBeCloseTo(
+						then.rewards.statExp.strength! * growth.statExpGrowth ** added,
+						6
+					);
+					expect(now.rewards.ap).toBe(then.rewards.ap);
+				}
+			}
+		}
+		// The first run's world is shared, so it must stay as it was
+		expect(world).toEqual(before);
+	});
+
+	it.each([-1, 0.5, undefined])('rejects %s levels a retreat', (perRetreat) => {
+		const data = rawZones();
+		data.rules.enemyLevels.perRetreat = perRetreat;
+		expect(() => loadZonesFromData(data)).toThrow(/rules\.enemyLevels\.perRetreat/);
 	});
 });
 
