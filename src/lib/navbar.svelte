@@ -121,8 +121,11 @@
 	// Not before the reveal: the page is still locked behind the interlude (0021 §1)
 	const adventureIdle = $derived(game.adventureRevealed() && idleSlotEmpty);
 
-	// The AP page's balance sits beside its name (0021 §5). Null on every other page.
-	const apBalance = $derived(game.menu === 'ap-upgrades' ? game.adventure.getAp() : null);
+	// The AP and KP pages show their balance beside the page name (0021 §5, 0012 §32)
+	const balance = $derived.by(() => {
+		if (game.menu === 'ap-upgrades') return `${formatValue(game.adventure.getAp())} AP`;
+		return game.menu === 'knowledge' ? `${game.knowledge.getUnspent()} KP` : null;
+	});
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
@@ -297,10 +300,10 @@
 <div class="navbar">
 	<div class="page-name">
 		<span class="label">{MENU_LABELS[game.menu] ?? game.menu}</span>
-		{#if apBalance !== null}
+		{#if balance}
 			<!-- Not a live region: runs award AP while this page is open, and each would be read -->
 			<span class="label" aria-hidden="true">&nbsp;·&nbsp;</span>
-			<strong><span data-testid="ap-balance">{formatValue(apBalance)}</span> AP</strong>
+			<strong data-testid="balance">{balance}</strong>
 		{/if}
 	</div>
 	<div class="menu-wrap">

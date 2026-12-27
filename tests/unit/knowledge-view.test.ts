@@ -65,7 +65,7 @@ describe('knowledge page', () => {
 		expect(game.knowledge.getLevel(first.id)).toBe(1);
 		expect(save).toHaveBeenCalled();
 		expect(pips(c)).toBe(1);
-		expect(unspent(c)).toBe('0');
+		expect(unspent(c)).toBe('0 KP');
 		for (let i = 0; i < KNOWLEDGE_NODES.length; i++) expect(buyButton(c, i).disabled).toBe(true);
 		expect(c.querySelector('[data-cue-box]')).toBeNull();
 		expect(document.activeElement).toBe(nodeEl(c));
@@ -88,7 +88,7 @@ describe('knowledge page', () => {
 		game.knowledge.buy(first.id);
 		const { c } = mount(game);
 		await press(respecButtons(c)[0]);
-		expect(unspent(c)).toBe('2');
+		expect(unspent(c)).toBe('2 KP');
 		expect(pips(c)).toBe(0);
 		await press(buyButton(c, 1));
 		expect(pips(c, 1)).toBe(1);
@@ -131,6 +131,18 @@ describe('knowledge page', () => {
 
 		game.knowledge.buy(first.id);
 		expect(tab(nav(game))!.getAttribute('aria-describedby')).toBeNull();
+	});
+
+	it('shows the KP to spend beside the page name, on its own page only', () => {
+		const game = gameWithKp(2);
+		const balance = () => {
+			cleanup();
+			const c = render(PageHarness, { props: { page: Navbar, game } }).container;
+			return c.querySelector('[data-testid="balance"]')?.textContent;
+		};
+		expect(balance()).toBeUndefined();
+		game.menu = 'knowledge';
+		expect(balance()).toBe('2 KP');
 	});
 
 	it('is routed to by the menu id, only once there is KP', () => {

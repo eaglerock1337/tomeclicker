@@ -55,7 +55,7 @@ describe('AP upgrades view', () => {
 	it('shows the whole 4x4 grid with a cell in every slot', () => {
 		const { container, game } = mount();
 		// the balance lives in the bottom bar, not on the page (navbar test covers it)
-		expect(container.querySelector('[data-testid="ap-balance"]')).toBeNull();
+		expect(container.querySelector('[data-testid="balance"]')).toBeNull();
 		expect(container.querySelectorAll('.col-head')).toHaveLength(4);
 		expect(game.adventure.getApGrid()).toHaveLength(16);
 		expect(container.querySelectorAll('button.cell')).toHaveLength(16);

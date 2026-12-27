@@ -598,7 +598,7 @@ Four stacked PRs. Slices 2 to 4 are released together.
    drop again, half the mastery levels stay, then ×3 catch-up. A run in progress ends
    first. The roaming boss waits for a zone boss win in the current run, so it can't
    turn up in a fresh run's first fights. Charms stay unlocked and worn
-   (0024 §6). Enemy levels rise by 2 with each retreat (0006 §8c), a starting value.
+   (0024 §6). Enemy levels rise by 2 with each retreat (0006 §8c; accepted to try, §32).
 4. **The pages** (built). The retreat page shows now → after for level cap, stat cap and KP,
    then asks for confirmation. A knowledge page spends KP. Both get a mockup first.
 
@@ -623,12 +623,19 @@ Homecoming, Keepsake and tree loadouts.
 
 ### 32. The retreat and knowledge pages (operator, 2026-12-27)
 
-- **The mockup's retreat page is approved**, and so is the knowledge page's layout. Page and
-  node names are still placeholders for him to choose.
+- **The mockup's retreat page is approved**, and so is the knowledge page's layout. Node
+  names are still placeholders for him to choose.
 - **The retreat page stays up for good after the first retreat**, from level 1, and never goes
   back to `???`, so progress to the next retreat is always in view. The first run keeps the
   level 5 teaser (§27).
 - **Knowledge spending is a separate page**, like the AP page.
+- **The KP page is called "KP upgrades"** and matches the AP upgrades page: the KP to spend shows
+  beside the page name in the nav. Upgrade pages should share one standard look.
+- **Two boxes at the top**: the big number of KP to spend on the left, and "lifetime KP" with its
+  passive bonuses on the right. The header makes clear those are all-time.
+- **The confirmation mentions items**: you keep them and their levels, but have to find them again.
+  He agrees with finding each at least once (0024 §2) and may revisit how it works.
+- **Enemy levels +2 per retreat** is accepted to try, and can be tweaked later.
 - **A saved respec replaces everything bought**, including nodes bought after saving it; the
   page says so. "cancel" only leaves planning, and a separate button drops a saved plan. This
   differs from the mockup, where cancel also dropped it (staffy-boi, for his review).
