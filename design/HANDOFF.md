@@ -138,17 +138,19 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-27, v0.53.0 is released).** The item theme stack (#149, #150) is merged. Open:
+**Now (2026-12-27, v0.54.0 is released).** The item themes and the zone 1 feedback round are
+merged. Open:
 
-- **Zone 1 feedback round**, PR from `claude/dreamy-darwin-3vt9yn`, with the `preview` label: item drawings and slot
-  labels on arsenal tiles, unopened zones hidden, finds listed in the journey log, and the stats
-  note held until all four stats are trained. Rulings are in 0024 §3, 0021 §2 and 0004. No save
-  change. He asked for the wrench and coffee to be redrawn (done); his playtest
-  and merge are next.
+- **Cleanup**, branch `claude/eloquent-euler-0n03sf`, no PR yet: deletes unused code and folds the
+  upgrade loops in `calculations.ts` into one helper. No change for players or saves.
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
 - **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
-  knowledge points, save 2.12. Its numbers predate the combat ramp, and it needs a rebase.
+  knowledge points, save 2.12, and the retreat mockup. Seven of its 15 commits are already on
+  main; the other 8 need a rebase (17 files conflict in a plain merge). **Its docs hold operator
+  rulings main lacks**: set D's KP bonuses, the journey gates staying as they are, enemy levels
+  rising with each retreat, and runs from before 0023 finishing under the old rules. Rerun
+  `retreat` and `arrivals` after it: set D was sized before zone 1's new droppers.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
@@ -157,26 +159,25 @@ No save format change.
 
 **Still to ask him from the zone 1 playtest**
 
-1. Is the slower first run fine? Enemies fight with what they drop, so it got harder: the first
-   retreat goes from 6.1 to 6.8 h active and 7.1 to 8.2 h passive (0024 §6). Nothing was retuned.
-   To get the old pace back, lower zone 1's λ in `zones.yaml`.
+1. How does the slower first run feel? He is keeping it for now and will playtest from a fresh
+   start (2026-12-27). The first retreat went from 6.1 to 6.8 h active and 7.1 to 8.2 h passive
+   (0024 §6). To get the old pace back, lower zone 1's λ in `zones.yaml`.
 2. Are the two charms' sizes fine? They are gamey-boi's proposal (item kit §4.2a).
 3. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
    some to fit, such as "yanks cap".
 
-**Next, in order**
+**Next, in order** (operator, 2026-12-27: the retreat may ship before zone 2)
 
-1. **Item themes, with him**: zone 2's 12 descriptions (names are done, in the
-   [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
-   University; the North Face vest is saved for it). He gives names first and descriptions later.
+1. **The first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)): #139, then
+   the reset and the two pages, released together. The mockup is approved; names are his. Auto-farm
+   should become permanent through retreats later. The roaming boss's chance has no limit for a
+   weak player until then (0006).
 2. **Always-active charms** that survive a retreat, and the pizza set bonus. Settled in 0024 §6,
    not built. The UI is a separate thread, and the build needs a plan for saves with a charm
    equipped. gamey-boi still owes the other charm's abilities in zones 2 to 4.
-3. **The first retreat** ([0012 §31](decisions/0012-retreat-and-knowledge.md)): #139, then the
-   retreat itself (slice 3). Slice 4's two pages need a mockup for him first. The AP gates in
-   0012 §30 are 27–43% of a set C player's AP (before #150) and need a ruling. Auto-farm should
-   become permanent through retreats later. The roaming boss's chance has no limit for a weak
-   player until then (0006).
+3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
+   the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
+   University; the North Face vest is saved for it). He gives names first and descriptions later.
 4. **Zone 2's gear set** and opening zone 2 (0024 slice 4). It needs a gear loader for more than
    one zone, and its enemy 1 must not drop the heavy weapon (item kit §2.3). Zone 2's enemies
    keep their numbers until zone 1 is settled, then scale up.

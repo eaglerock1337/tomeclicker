@@ -1,9 +1,9 @@
 # Roadmap
 
-**Now — item themes.** New York's items have their real names, descriptions and droppers
-([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), waiting on the operator's playtest and merge.
-Next are zone 2's descriptions, always-active charms, the
-[first retreat](decisions/0012-retreat-and-knowledge.md) (§30) and zone 2's gear set. The
+**Now — the first retreat, after item themes.** New York's items have their real names, descriptions and droppers
+([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
+Next is the [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32), then
+always-active charms and zone 2's gear set (operator, 2026-12-27). The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
@@ -46,7 +46,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
 - [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2 has its names and needs 12 descriptions. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
-- [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Retune zone 1 if the operator wants the old pace back.
+- [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
 - [ ] **Always-active charms and the pizza set** (0024 §6). Charms need no slot and survive a retreat. Needs the UI, a plan for saves with a charm equipped, the other charm's abilities in zones 2 to 4, and the operator's OK on the sizes.
 - [ ] **Zone 2's gear set** (0024 slice 4). Build it, scale zone 2's enemies to follow New York's levels, and open the zone.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). The operator wants an old save to act like the new one. Decide whether to switch in-progress legacy runs to the new rules.
@@ -99,4 +99,5 @@ The level 5 mystery tab reveals the stat checklist after five wins and
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, achievements, offline progress outside Adventure and the Act IV dream reset.
+- **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.

@@ -604,6 +604,16 @@ build lets locked items be worn and stops at level 5.
 Left out of the first build: overflow, Renown, milestones, capstones, meditation,
 Homecoming, Keepsake and tree loadouts.
 
+### 32. The retreat and knowledge pages (operator, 2026-12-27)
+
+- **The mockup's retreat page is approved**, and so is the knowledge page's layout. Page and
+  node names are still placeholders for him to choose.
+- **The retreat page stays up for good after the first retreat**, from level 1, and never goes
+  back to `???`, so progress to the next retreat is always in view. The first run keeps the
+  level 5 teaser (§27). `Game.showRetreat()` only shows it at the level cap today.
+- **Knowledge spending is a separate page**, like the AP page.
+- **The retreat may ship before zone 2**, with zone 2 next.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
