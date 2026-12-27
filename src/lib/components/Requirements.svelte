@@ -5,8 +5,10 @@
 		requirements: { label: string; current: number; required: number; met: boolean }[];
 		wideFirst?: boolean;
 		identity?: boolean;
+		/** Opens the page where the name is set */
+		onIdentity?: () => void;
 	}
-	let { requirements, wideFirst = false, identity }: Props = $props();
+	let { requirements, wideFirst = false, identity, onIdentity }: Props = $props();
 </script>
 
 <div class="requirements">
@@ -25,13 +27,17 @@
 				</span>
 			</div>
 		{/each}
-		{#if identity !== undefined}
-			<div class="requirement-item identity-requirement" class:met={identity}>
+		{#if identity}
+			<div class="requirement-item identity-requirement met">
 				<span class="requirement-label">define your identity:</span>
-				<span class="requirement-value">
-					{identity ? '✓' : '✗'}
-				</span>
+				<span class="requirement-value">✓</span>
 			</div>
+		{:else if identity === false}
+			<button type="button" class="requirement-item identity-requirement" onclick={onIdentity}>
+				<span class="requirement-label">define your identity:</span>
+				<span class="requirement-value">✗</span>
+				<span class="where">go to settings to change your name</span>
+			</button>
 		{/if}
 	</div>
 </div>
@@ -127,7 +133,23 @@
 	}
 
 	.identity-requirement:not(.met) {
+		background: none;
 		border-color: var(--yellow);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.where {
+		text-align: left;
+		flex: 0 0 100%;
+		color: var(--yellow);
+		text-decoration: underline;
+	}
+
+	@media (hover: hover) {
+		.identity-requirement:not(.met):hover {
+			background: var(--bg);
+		}
 	}
 
 	.identity-requirement:not(.met) .requirement-value {

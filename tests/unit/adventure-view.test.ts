@@ -85,6 +85,10 @@ describe('Adventure unlock page', () => {
 		expect(game.adventureModeUnlocked).toBe(false);
 		expect(container.querySelector('.identity-requirement:not(.met)')).not.toBeNull();
 		expect(button(container)).toBeNull();
+		// The block itself leads to where the name is set
+		await fireEvent.click(container.querySelector('button.identity-requirement')!);
+		expect(game.menu).toBe('settings');
+		expect(game.adventureModeUnlocked).toBe(false);
 		cleanup();
 
 		game.nameChanged = true;
