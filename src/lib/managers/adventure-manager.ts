@@ -59,7 +59,6 @@ import {
 	type WornJewelrySlot
 } from '#lib/config/jewelry.ts';
 import {
-	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
 	catchUpGain,
@@ -2342,7 +2341,6 @@ export class AdventureManager {
 			this.getEquipped(),
 			this.gear,
 			this.adventure,
-			ALL_RULES,
 			this.wornJewelry().bonuses
 		);
 		return scaleCombatant(player, this.deps.getKnowledgeEffects?.().combat ?? 1);

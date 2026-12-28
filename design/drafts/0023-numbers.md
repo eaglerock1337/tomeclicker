@@ -322,6 +322,8 @@ one; each enemy is harder than the one before; both pairings stay valid.
 Sims run on the real code at a249155 plus this pass's data edits. The
 scratch harness is not committed.
 
+> The offhand sim behind these numbers was deleted after 0.58.0 (2026-12-28). Git history has it.
+
 ### 6.1 Changes
 
 | File                               | Value                                | Before | After |

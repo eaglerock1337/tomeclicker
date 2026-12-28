@@ -71,7 +71,7 @@ export interface WeaponOffhand {
 	type: 'weapon';
 	followUpBase: number;
 	followUpAttack: number;
-	/** False turns follow-ups off entirely (sim ablations); speed alone can't add them back. */
+	/** False turns follow-ups off entirely (an enemy's `traits` in zones.yaml); speed alone can't add them back. */
 	followUps?: boolean;
 	parryChance: number;
 	parryShare: number;

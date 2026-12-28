@@ -148,8 +148,8 @@ and the hand types' names, with zone 2 still closed. He is playtesting productio
    follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack. Built
    (0024 §6), and compared in the offhand sim.
 3. Zone 2's enemy levels, solved from the gate, so only the final numbers wait on his pace feedback.
-4. Delete the offhand sim and its tests, after using it to compare a shield with an offhand weapon
-   under the new specials. Then split `adventure-manager.ts`, the bestiary first.
+4. The offhand sim is deleted, after that last comparison (its rules are settled, and git keeps it).
+   Next, split `adventure-manager.ts`, the bestiary first.
 
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 
@@ -207,7 +207,7 @@ still owes kind names and reach tags. Proposed, not built: the per-tier kind spl
 follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
 
 **Sims**: `npm run sim -- <name>` with `arrivals` (when each area, boss and retreat comes; 25 s),
-`gear-progression` (drops and mastery over time; under a minute), `gear`, `offhand`, `retreat`
+`gear-progression` (drops and mastery over time; under a minute), `gear`, `retreat`
 (3 min), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
 before and after, run `arrivals` in a worktree of `origin/main` too. `arrivals` and
 `retreat` model kept gear and KP. The `persona` label runs the personas on a PR.

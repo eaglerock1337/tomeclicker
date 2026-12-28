@@ -168,11 +168,6 @@ export function simAreas(
 	return worldAreas(scenario, { gear, adventure });
 }
 
-/** The areas with plain stat blocks: what the ablation rulesets start from (offhand sim). */
-export function plainAreas(scenario: Scenario): SimArea[] {
-	return worldAreas(scenario);
-}
-
 export function profileStats(scenario: Scenario, id: string): PhysicalStats {
 	const profile = scenario.profiles.find((p) => p.id === id);
 	if (!profile) throw new Error(`unknown profile ${id}`);

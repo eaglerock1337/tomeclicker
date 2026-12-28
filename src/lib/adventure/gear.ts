@@ -242,19 +242,7 @@ function isOffhandWeapon(entry: EquippedGear, off: EquippedGear | undefined): bo
 	return entry === off && entry.item.followUpBase !== undefined;
 }
 
-export interface GearBonusOptions {
-	/**
-	 * The pre-0023 reading, for ablations: an off-hand weapon's attack feeds the
-	 * wearer's main hits too, in full. The live game never sets it.
-	 */
-	legacyOffhandAttack?: boolean;
-}
-
-export function gearBonuses(
-	loadout: readonly EquippedGear[],
-	config: GearConfig,
-	options: GearBonusOptions = {}
-): GearBonuses {
+export function gearBonuses(loadout: readonly EquippedGear[], config: GearConfig): GearBonuses {
 	if (
 		new Set(loadout.map(({ item }) => `${item.zone}/${item.id}`)).size !== loadout.length ||
 		!fitGear(loadout.map(({ item }) => item))
@@ -275,10 +263,7 @@ export function gearBonuses(
 		for (const stat of combatStats) {
 			// An off-hand weapon's base attack is not the wearer's own (0023): it goes to
 			// the follow-up. Its special and percent bonuses still apply
-			const base =
-				stat === 'attack' && !options.legacyOffhandAttack && isOffhandWeapon(entry, off)
-					? 0
-					: (item.base[stat] ?? 0);
+			const base = stat === 'attack' && isOffhandWeapon(entry, off) ? 0 : (item.base[stat] ?? 0);
 			flat[stat] += scale * base + share * (item.special.flat?.[stat] ?? 0);
 			percent[stat] += share * (item.special.percent?.[stat] ?? 0);
 		}
@@ -324,20 +309,6 @@ export function unarmedCombatant(stats: PhysicalStats, adventure: AdventureConfi
 	};
 }
 
-/** Switches for the 0023 effects. The game leaves them all on; the sim ablates them (knob-at-0). */
-export interface PlayerRules {
-	/** Weapon kind speed and damage multipliers on the wearer */
-	kinds: boolean;
-	/** The kind's per-hit damage range */
-	range: boolean;
-	/** The shield or offhand weapon's effects, and the off-hand weapon's attack leaving main hits */
-	offhand: boolean;
-	/** Follow-up hits (parry stays on) */
-	followUps: boolean;
-}
-
-export const ALL_RULES: PlayerRules = { kinds: true, range: true, offhand: true, followUps: true };
-
 /**
  * The player's combat block under the 0023 rules, from stats and the worn
  * pieces (with their real slots): kind of the main hand (default kind when
@@ -359,12 +330,11 @@ export function buildPlayerCombatant(
 	loadout: readonly EquippedGear[],
 	gear: GearConfig,
 	adventure: AdventureConfig,
-	rules: PlayerRules = ALL_RULES,
 	extra?: GearBonuses
 ): Combatant {
 	const combat = adventure.combat;
 	const unarmed = combatantFromStats(stats, combat);
-	const bonuses = gearBonuses(loadout, gear, { legacyOffhandAttack: !rules.offhand });
+	const bonuses = gearBonuses(loadout, gear);
 	if (extra) {
 		for (const stat of combatStats) {
 			bonuses.flat[stat] += extra.flat[stat];
@@ -374,12 +344,10 @@ export function buildPlayerCombatant(
 	const player = applyGear(unarmed, bonuses);
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
-	if (rules.kinds) {
-		player.speed *= kind.speed;
-		player.attack *= kind.damage;
-	}
-	if (rules.range) player.damageRange = kind.range;
-	if (!rules.offhand || !off) return player;
+	player.speed *= kind.speed;
+	player.attack *= kind.damage;
+	player.damageRange = kind.range;
+	if (!off) return player;
 	if (off.item.followUpBase === undefined) {
 		const { shield } = combat.offhand;
 		player.offhand = {
@@ -401,11 +369,10 @@ export function buildPlayerCombatant(
 		followUpAttack:
 			(followUpStrengthShare * unarmed.attack + itemAttack) *
 			(1 + bonuses.percent.attack) *
-			(rules.kinds ? kind.damage : 1),
+			kind.damage,
 		parryChance,
 		parryShare
 	};
-	if (!rules.followUps) player.offhand.followUps = false;
 	return player;
 }
 
