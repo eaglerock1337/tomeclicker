@@ -125,6 +125,7 @@ items:
     name: NJT ticket stub
     short: ticket stub
     icon: ticket
+    flavor: 'The lovely memories this ticket stub reminds you of, such as when the train is so full you have to stand in the vestibule huffing brake dust.'
     slot: charm
     source: any
     chancePerKill: 0.005

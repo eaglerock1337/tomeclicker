@@ -153,6 +153,7 @@ zones:
         hand:
           short: driftwood
           icon: driftwood
+          flavor: "A piece of driftwood straight out of the Hudson River. It's very light but very dense, so it's good for whacking people around at high speed."
           # Must not be heavy: this enemy carries the zone's gate (item kit §2.3)
           slot: main-hand
           kind: light
@@ -168,6 +169,7 @@ zones:
         hand:
           short: attaché
           icon: briefcase
+          flavor: "A hipster-approved leather bag slung over your shoulder. At the right height, it's an effective shield while protecting your laptop and e-book reader."
           slot: off-hand
           base: { defense: 2.5 }
           special: { blockChance: 0.2 }
@@ -190,11 +192,13 @@ zones:
         armor:
           short: hat
           icon: conductor-hat
+          flavor: 'The fancy-ish hats the train conductors wear. It screams, "I want to look like a milkman straight out of a 1950''s Looney Tunes cartoon."'
           base: { maxHp: 12.5 }
           special: { percent: { defense: 0.06 } }
       enemy-4:
         hand:
           icon: foam-finger
+          flavor: "It looks like your average, oversized foam arm the annoying fans love to wear. It is. It's also surprisingly good for whacking people in the face."
           slot: off-hand
           followUpBase: 0.25
           base: { attack: 1.25 }
@@ -202,6 +206,7 @@ zones:
         armor:
           short: jersey
           icon: jersey
+          flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Meadowlands, two sizes too large for someone two shots too drunk."
           base: { maxHp: 15 }
           special: { percent: { maxHp: 0.06 } }
       enemy-5:
@@ -217,5 +222,6 @@ zones:
         armor:
           short: bike shoes
           icon: cycling-shoe
+          flavor: "You can tell the cyclist doesn't know what he's doing. These use Look Delta clips, so you have to walk in them waddling around like a duck holding in a crap."
           base: { speed: 2.5 }
           special: { percent: { speed: 0.06 } }
