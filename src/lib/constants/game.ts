@@ -208,8 +208,6 @@ export const STATS_UNLOCK_LEVEL = balance.unlocks.statsLevel;
 export const STAT_TRAINING_UNLOCK_LEVEL = balance.unlocks.statTrainingLevel;
 export const ADVENTURE_GOAL_LEVEL = balance.unlocks.adventureGoalLevel;
 
-/** Every physical stat at this level opens Meditation (dev builds only). */
-
 /** From this character level, the next level's upgrades show greyed on the Upgrades page. */
 export const UPGRADE_PREVIEW_LEVEL = balance.unlocks.upgradePreviewLevel;
 export const STAT_STUDYING_COST_BASE = balance.stats.studyingCostBase;

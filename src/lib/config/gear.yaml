@@ -1,5 +1,5 @@
-# Equipment and provisional balance for 0017. The balance sim and first-kill
-# pickups share these definitions. The rules and `items` below are New York's;
+# Every gear item and its provisional balance (0024). The game and the balance sim
+# share these definitions. The rules and `items` below are New York's;
 # later zones are under `zones` at the end. Names come from zones.yaml, by
 # the enemy that drops the item. Enemy 5's off-hand weapon keeps a `shield` label
 # there so the zone's 3 weapons + 2 shields structure still validates; this file is

@@ -79,14 +79,21 @@
 		}, duration);
 	}
 
-	function exportSaveData() {
+	async function exportSaveData() {
+		let saveData: string;
 		try {
-			const saveData = game.exportSave();
-			navigator.clipboard.writeText(saveData);
+			saveData = game.exportSave();
 			downloadFile(saveData, 'tomeclicker-save.json');
-			showMessageFor('save exported and copied to clipboard.', 'success');
 		} catch {
 			showMessageFor('failed to export save.', 'error');
+			return;
+		}
+		// The clipboard can be missing or refused, and the file is already on its way
+		try {
+			await navigator.clipboard.writeText(saveData);
+			showMessageFor('save exported and copied to clipboard.', 'success');
+		} catch {
+			showMessageFor("save exported as a file, but it couldn't be copied.", 'warning');
 		}
 	}
 

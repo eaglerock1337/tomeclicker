@@ -1,9 +1,7 @@
 # 0012: Retreat and knowledge
 
-- **Status**: Draft. Level 5 preview and journey EXP shipped in 0.11.0–0.13.0.
-  Journey AP shipped in 0.22.0. [0021](0021-adventure-playtest.md) updates the
-  teaser. §31 slices 1 and 2 (the shared reset, knowledge and save 2.13) are built,
-  unreleased. The retreat itself and its pages remain unbuilt.
+- **Status**: Draft. The first retreat, its pages and the KP upgrades (§30–§32) shipped in 0.56.0
+  and are in playtest. Overflow, Renown, milestones and the full trees are not built.
 - **Date**: 2026-12-12
 - **Scope**: the retreat (prestige) reset, knowledge points (KP), the
   knowledge tree, retreat-count milestones, a Retreat view and a Knowledge

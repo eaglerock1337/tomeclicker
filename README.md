@@ -27,8 +27,8 @@ See [design/ROADMAP.md](design/ROADMAP.md) for the current status and what's nex
 
 1. **Foundations** ✅ done (0.10.0)
 2. **Finish Act I** ✅ done (0.15.0)
-3. **Adventure** 📝 designing
-4. **Retreat and beyond** 📝 designing
+3. **Adventure** 🚧 zone 1 is playable, zone 2 is next
+4. **Retreat and beyond** 🚧 the first retreat is playable (0.56.0)
 
 ## development
 

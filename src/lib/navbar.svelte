@@ -328,6 +328,7 @@
 					aria-current={game.menu === 'practice' ? 'page' : undefined}
 					onclick={() => goTo('practice')}
 				>
+					<span class="visually-hidden">practice</span>
 					<p><MousePointer size={24} /></p>
 				</button>
 				{#if game.showUpgrades()}
@@ -384,6 +385,7 @@
 						aria-current={game.menu === 'library' ? 'page' : undefined}
 						onclick={() => goTo('library')}
 					>
+						<span class="visually-hidden">library</span>
 						<p class:red={idleSlotEmpty && !hasBlockedStudying}>
 							<Library size={24} />
 							{#if hasBlockedStudying}
@@ -401,6 +403,7 @@
 						aria-current={game.menu === 'meditation' ? 'page' : undefined}
 						onclick={() => goTo('meditation')}
 					>
+						<span class="visually-hidden">meditation</span>
 						<p><Brain size={24} /></p>
 					</button>
 				{/if}
@@ -414,6 +417,7 @@
 						class:pulse={pulsingGoal === 'adventure'}
 						onclick={() => goTo('adventure')}
 					>
+						<span class="visually-hidden">adventure</span>
 						<p
 							class:green={isAdventureReadyToProgress &&
 								!isAdventureWaitingOnName &&
@@ -495,6 +499,7 @@
 					aria-current={game.menu === 'journal' ? 'page' : undefined}
 					onclick={() => goTo('journal')}
 				>
+					<span class="visually-hidden">journal</span>
 					<p>
 						<Book size={24} />
 						{#if hasUnreadJournalEntries}
@@ -509,6 +514,7 @@
 						aria-current={game.menu === 'notes' ? 'page' : undefined}
 						onclick={() => goTo('notes')}
 					>
+						<span class="visually-hidden">notes</span>
 						<p>
 							<NotebookTabs size={24} />
 							{#if unreadNotes > 0}
@@ -524,6 +530,7 @@
 						aria-current={game.menu === 'stats' ? 'page' : undefined}
 						onclick={() => goTo('stats')}
 					>
+						<span class="visually-hidden">stats</span>
 						<p><BarChart3 size={24} /></p>
 					</button>
 				{/if}
@@ -533,6 +540,7 @@
 					aria-current={game.menu === 'settings' ? 'page' : undefined}
 					onclick={() => goTo('settings')}
 				>
+					<span class="visually-hidden">settings</span>
 					<p>
 						<Settings size={24} />
 						{#if isNameChangeBlocking}
@@ -548,6 +556,7 @@
 					aria-current={game.menu === 'about' ? 'page' : undefined}
 					onclick={() => goTo('about')}
 				>
+					<span class="visually-hidden">about</span>
 					<p><Info size={24} /></p>
 				</button>
 			</div>

@@ -135,6 +135,7 @@
 	class="modal-container"
 	role="dialog"
 	aria-modal="true"
+	aria-label="story"
 	aria-describedby="story-text"
 	bind:this={modalElement}
 	tabindex="-1"

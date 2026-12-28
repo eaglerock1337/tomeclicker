@@ -35,6 +35,16 @@ const ap = (c: Element) => c.querySelector<HTMLButtonElement>('button[aria-label
 const bestiary = (c: Element) =>
 	c.querySelector<HTMLButtonElement>('button[aria-label="bestiary"]');
 
+describe('navbar: button names', () => {
+	it('gives every page button a name, since the icons have none', () => {
+		const { container } = mount();
+		const buttons = [...container.querySelectorAll<HTMLButtonElement>('.track button')];
+		expect(buttons.length).toBeGreaterThan(5);
+		for (const button of buttons)
+			expect(button.getAttribute('aria-label') || button.textContent!.trim()).toMatch(/[a-z?]{3}/i);
+	});
+});
+
 describe('navbar: AP upgrades and bestiary', () => {
 	it('hides both until their systems unlock', () => {
 		const { container } = mount();

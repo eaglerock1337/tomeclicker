@@ -1,6 +1,6 @@
 # 0020: App-wide UI pass before the Gear page
 
-- **Status**: Draft. Slices 1–6 shipped through 0.28.0.
+- **Status**: Implemented. Slices 1–6 shipped through 0.28.0, and §9 in 0.45.0.
 - **Date**: 2026-12-19
 - **Scope**: `ViewLayout` and every view's width, `header.svelte`,
   `navbar.svelte`, `utils/format.ts` and its callers, `settings.svelte`,

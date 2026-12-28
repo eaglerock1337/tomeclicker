@@ -43,7 +43,7 @@ agents propose, he decides.
 src/lib/game.ts            # Game: top-level state, unlock conditions
 src/lib/managers/          # idle-action, save, stats, story, upgrade managers
 src/lib/config/            # upgrades.yaml + zod loader
-src/lib/constants/game.ts  # balance/progression constants (moving to YAML)
+src/lib/constants/game.ts  # typed names for balance.yaml's numbers
 src/lib/data/              # story content + loader
 src/lib/views/             # one Svelte view per game page
 src/lib/components/        # ViewLayout, StoryModal
