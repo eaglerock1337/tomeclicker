@@ -52,7 +52,7 @@ Settled with the operator (2026-12-19).
 - Show unlocked AP between EXP and level when the formatted balance fits.
 - **Each bar sits under its own line** (operator, 2026-12-28): the EXP bar (next level-up or
   special upgrade) between the EXP row and this line, the action's bar at the bottom. Both were
-  stacked at the bottom, often in the same color.
+  stacked at the bottom, often in the same color. From 1024px both are 5px thick, not 3px.
 
 - **The nav cues stay** (operator, 2026-12-19): the line doesn't replace the
   empty-slot cue or the running dot. The cues point to a page; the line says

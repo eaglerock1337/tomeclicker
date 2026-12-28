@@ -214,6 +214,7 @@
 
 <style>
 	header {
+		--bar-height: 3px; /* both progress bars */
 		background-color: var(--alt-bg);
 		padding: 2px 2px;
 		font-size: 1.2em;
@@ -269,7 +270,7 @@
 		align-self: stretch;
 		flex: none;
 		margin: 0 -2px; /* edge to edge, past the header's padding */
-		height: 3px;
+		height: var(--bar-height);
 		background-color: rgba(0, 0, 0, 0.1);
 		overflow: hidden;
 	}
@@ -377,9 +378,14 @@
 		}
 	}
 
-	/* Big screens: same size as the EXP / level row above */
+	/* Big screens: same size as the EXP / level row above, and thicker bars to match */
 	@media (min-width: 1024px) {
+		header {
+			--bar-height: 5px;
+		}
+
 		.running {
+			padding-bottom: 5px;
 			font-size: 1em;
 		}
 
@@ -399,7 +405,7 @@
 		/* Anchored to the header, not this box, so it spans the full width like the
 		   EXP bar (the header's 2px padding would inset it) */
 		bottom: 0;
-		height: 3px; /* same as the EXP bar */
+		height: var(--bar-height);
 		background-color: rgba(0, 0, 0, 0.1);
 	}
 
