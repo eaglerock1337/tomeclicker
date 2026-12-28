@@ -4,10 +4,12 @@
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import {
 		bonusLabel,
+		bonusText,
 		gearRules,
 		itemEffects,
 		jewelryLines,
 		refineScale,
+		specialValues,
 		bonusTypeLabel
 	} from '#lib/utils/gear-display.ts';
 
@@ -23,11 +25,8 @@
 		const share = specialShare(level, mastery, gearRules);
 		return {
 			main: itemEffects(item.base, refineScale(level)),
-			special: [
-				itemEffects(item.special.flat ?? {}, share),
-				itemEffects(item.special.percent ?? {}, share, true)
-			]
-				.filter(Boolean)
+			special: specialValues(item)
+				.map(({ full, isPercent, label }) => `${bonusText(full * share, isPercent)} ${label}`)
 				.join(' · ')
 		};
 	});

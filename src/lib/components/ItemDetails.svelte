@@ -22,6 +22,7 @@
 		SLOT_BONUS_NAME,
 		bonusTypeLabel,
 		slotLabel,
+		specialValues,
 		training,
 		valueText
 	} from '#lib/utils/gear-display.ts';
@@ -84,21 +85,13 @@
 						next: bonusText(item.base[stat]! * refineScale(nextLevel))
 					};
 				}),
-			special: (['flat', 'percent'] as const).flatMap((kind) =>
-				combatStats
-					.filter(([stat]) => item.special[kind]?.[stat])
-					.map(([stat, label]) => {
-						const full = item.special[kind]![stat]!;
-						const isPercent = kind === 'percent';
-						return {
-							stat: `${kind}-${stat}`,
-							label,
-							value: bonusText(full * share, isPercent),
-							max: valueText((full * level) / MAX, isPercent),
-							next: valueText((full * nextLevel) / MAX, isPercent)
-						};
-					})
-			)
+			special: specialValues(item).map(({ stat, label, full, isPercent }) => ({
+				stat,
+				label,
+				value: bonusText(full * share, isPercent),
+				max: valueText((full * level) / MAX, isPercent),
+				next: valueText((full * nextLevel) / MAX, isPercent)
+			}))
 		};
 	});
 	const trainingNote = $derived.by(() => {

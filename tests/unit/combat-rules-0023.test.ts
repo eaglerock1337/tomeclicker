@@ -61,6 +61,26 @@ describe('the player under the 0023 rules', () => {
 		expect(player.offhand).toEqual({ type: 'shield', ...bands.shield });
 	});
 
+	it('adds chance specials from any worn piece, by expertise, to the off hand that uses them', () => {
+		const armor = item('enemy-1/armor');
+		const helm = (mastery: number): EquippedGear => ({
+			item: { ...armor, special: { blockChance: 0.2, followUpChance: 0.1 } },
+			level: gear.maxLevel,
+			mastery,
+			slot: 'helm'
+		});
+		const offhand = (id: string, mastery: number) =>
+			buildPlayerCombatant(stats, [helm(mastery), worn(id, 'off-hand')], gear, adventure).offhand!;
+		const shield = (mastery: number) => offhand('enemy-2/hand', mastery);
+		expect(shield(0)).toEqual({ type: 'shield', ...bands.shield });
+		expect(shield(gear.maxLevel / 2)).toMatchObject({
+			blockChance: bands.shield.blockChance + 0.1
+		});
+		expect(offhand('enemy-4/hand', gear.maxLevel)).toMatchObject({
+			followUpBase: item('enemy-4/hand').followUpBase! + 0.1
+		});
+	});
+
 	it('keeps an offhand weapon attack out of main hits but its percent bonus in', () => {
 		const loadout = [worn('enemy-5/hand', 'main-hand'), worn('enemy-4/hand', 'off-hand')];
 		const bonuses = gearBonuses(loadout, gear);

@@ -362,8 +362,19 @@ table below. Sizes follow the item kit §2.2 and are provisional.
 - **The NJT ticket stub gives stat EXP**: +5% all stats and +100% stat EXP at full level.
   staffy-boi's reading of the kit: a mastery EXP charm here would reach
   the +500% cap together with zone 1's coffee, and charms don't grow by zone (kit §4.2a).
-- The shield and the off-hand weapon give +6% defense and +6% attack. The kit's block and
-  follow-up chance need combat code.
+- **Chance specials** (operator, 2026-12-28): zone 2's shield adds 20 points of block chance (50% to
+  70%) and its off-hand weapon 15 points of follow-up chance (25% to 40%) at full expertise, paid
+  by expertise like any special. They replace +6% defense and +6% attack.
+  - Any piece can carry either one. It pays only while a shield, or an off-hand weapon, is worn.
+  - Follow-up points go in before 0023's soft cap. The kit's limit of 90% for deflect plus block
+    isn't in the code: today's most is 80%, so add it with the next block special.
+  - Measured in zone 2 (full set at level 20, 50 and 100, areas 1, 3 and 5): block reaches a clear
+    at the same stat level as +6% defense did, within one. Follow-up needs up to one level more and,
+    at level 100, a clear takes 1% to 6% longer. Doubling it to 30 points gains back only part of
+    that, so a stronger foam finger needs a second special, not a bigger number.
+  - **Where this goes** (operator, 2026-12-28): more specials that add up together, so there are more
+    ways to help in combat. Later gates and bosses can then ask for a certain block chance or
+    evasion, or for themed armor, such as magic armor at the quest levels.
 - **Zone 2's drawings** (operator, 2026-12-28): good, with six redrawn. The championship ring is big
   and bulky like a Super Bowl ring, with no football on it. The tracker ring is thin, with
   its chip on the inside of the band and a plain outside. The driftwood is a worn, jagged plank with no twigs. The foam finger has a #1 on it.

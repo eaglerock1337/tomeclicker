@@ -146,11 +146,33 @@ export const totalText = (total: number) => formatValue(total, { narrow: true })
 /** Main-stat multiplier of an item at a refine level. */
 export const refineScale = (level: number) => levelScale(level, gearRules);
 
+/** Every special of a gear item at full expertise, in the order they are listed. */
+export function specialValues({ special }: GearItem) {
+	const stats = (['flat', 'percent'] as const).flatMap((kind) =>
+		combatStats.map(([stat, label]) => ({
+			stat: `${kind}-${stat}`,
+			label: label as string,
+			full: special[kind]?.[stat] ?? 0,
+			isPercent: kind === 'percent'
+		}))
+	);
+	const chances = [
+		{ stat: 'blockChance', label: 'block chance', full: special.blockChance ?? 0, isPercent: true },
+		{
+			stat: 'followUpChance',
+			label: 'follow-up chance',
+			full: special.followUpChance ?? 0,
+			isPercent: true
+		}
+	];
+	return [...stats, ...chances].filter(({ full }) => full);
+}
+
 /** An item's bonuses at `scale` of the values in gear.yaml. */
-export function itemEffects(values: Partial<Combatant>, scale: number, isPercent = false) {
+export function itemEffects(values: Partial<Combatant>, scale: number) {
 	return combatStats
 		.filter(([stat]) => values[stat])
-		.map(([stat, label]) => `${bonusText(values[stat]! * scale, isPercent)} ${label}`)
+		.map(([stat, label]) => `${bonusText(values[stat]! * scale)} ${label}`)
 		.join(' · ');
 }
 

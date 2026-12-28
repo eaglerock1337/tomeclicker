@@ -145,7 +145,8 @@ and the hand types' names, with zone 2 still closed. He is playtesting productio
 
 1. Fixes and docs (this branch): the retreat confirmation, the boss hint, export, accessible names.
 2. Block and follow-up chance specials, their own PR: +20 points of block chance and +15 points of
-   follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack.
+   follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack. Built
+   (0024 §6), and compared in the offhand sim.
 3. Zone 2's enemy levels, solved from the gate, so only the final numbers wait on his pace feedback.
 4. Delete the offhand sim and its tests, after using it to compare a shield with an offhand weapon
    under the new specials. Then split `adventure-manager.ts`, the bestiary first.
@@ -194,12 +195,8 @@ No save format change.
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
    He isn't sure about a couple of zone 2's items and will say which later (2026-12-28).
-4. **Block and follow-up chance specials** (item kit §3) need combat code. Zone 2's shield and
-   off-hand weapon give a plain stat until then.
 
-**Small things left open**: the retreat confirmation doesn't say that expertise is halved; the
-boss card still says to beat the boss once it is beaten; export
-says it copied to the clipboard without checking; unknown story triggers only warn; nginx has no
+**Small things left open**: unknown story triggers only warn; nginx has no
 gzip or cache rules; pinch zoom is off. Reopening the game pays nothing for the time away until
 offline progress is designed.
 

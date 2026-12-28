@@ -8,10 +8,20 @@ const handSlots = ['main-hand', 'off-hand', 'either-hand'] as const;
 const bonusStats = z.enum(['maxHp', 'attack', 'defense', 'speed']);
 const modifiers = z.partialRecord(bonusStats, z.number().positive());
 const special = z
-	.object({ flat: modifiers.optional(), percent: modifiers.optional() })
+	.object({
+		flat: modifiers.optional(),
+		percent: modifiers.optional(),
+		/** Points added to a worn shield's block chance, 0.2 for +20 points (0024 §4) */
+		blockChance: z.number().positive().max(1).optional(),
+		/** Points added to a worn off-hand weapon's base follow-up chance */
+		followUpChance: z.number().positive().max(1).optional()
+	})
 	.strict()
 	.refine(
-		({ flat = {}, percent = {} }) => Object.keys(flat).length + Object.keys(percent).length > 0,
+		({ flat = {}, percent = {}, blockChance, followUpChance }) =>
+			Object.keys(flat).length + Object.keys(percent).length > 0 ||
+			blockChance !== undefined ||
+			followUpChance !== undefined,
 		'expected at least one magical bonus'
 	);
 const piece = z
