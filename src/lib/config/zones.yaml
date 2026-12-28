@@ -212,7 +212,7 @@ zones:
         rewards: { statExp: 6000, charExp: 225000, ap: 15 }
         items:
           hand: { name: fancy attaché, kind: shield }
-          armor: { name: slim-fit chinos, slot: legs }
+          armor: { name: salmon shorts, slot: legs }
       enemy-3: # draft e3, rho 22.5
         name: impatient conductor
         story: 'TODO(operator): #010 Impatient Conductor, story.'

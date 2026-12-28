@@ -103,6 +103,7 @@ items:
   - id: zone-2/ring
     short: tracker
     icon: tracker-ring
+    flavor: 'One of those fancy fitness tracker rings. Some rings say "I do," but this one says, "I do consent to giving your company all of my health data!"'
     slot: ring
     source: roaming-boss
     chancePerKill: 0.5

@@ -398,7 +398,7 @@ own things and animals drop what they took. Hudson Seagull is
 | 1    | The Pigeon King      |                                | avian signet ring (ring)       |
 | 1    | either boss          |                                | token ring (rare ring)         |
 | 2    | Hudson Seagull       | piece of driftwood (fast)      | lost mittens (gauntlets)       |
-| 2    | Fintech Dudebro      | fancy attaché (shield)         | slim-fit chinos (legs)         |
+| 2    | Fintech Dudebro      | fancy attaché (shield)         | salmon shorts (legs)           |
 | 2    | Impatient Conductor  | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | Drunken Hockey Fan   | foam finger (off-hand)         | hockey jersey (breastplate)    |
 | 2    | DoorDash Cyclist     | e-bike battery (slow)          | clip-in cycling shoes (boots)  |
@@ -411,6 +411,7 @@ own things and animals drop what they took. Hudson Seagull is
   2026-12-26; "Megarat" at first): the old name wraps in the fight view on a phone,
   and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull (for now), because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
+- **Salmon shorts replace the slim-fit chinos** (operator, 2026-12-28), with a new drawing.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
   breastplate.
 - In the game these names are lowercase ([0016](0016-capitalization.md) rule 5); the
