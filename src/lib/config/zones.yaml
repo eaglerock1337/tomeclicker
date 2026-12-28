@@ -247,7 +247,7 @@ zones:
       lambda: 38
       template: boss
       rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 }
-      jewelry: { name: switched-off body cam, slot: amulet }
+      jewelry: { name: transit police badge, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: crossfit power mom
       story: 'TODO(operator): #014 Crossfit Power Mom, story.'

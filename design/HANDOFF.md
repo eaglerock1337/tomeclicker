@@ -193,11 +193,11 @@ No save format change.
    `zones.yaml` keeps the zone shut. Left to do: scale its enemies to follow New York's levels
    once zone 1's pace is settled, then open it. In the sim a first run stops at its first area
    (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
-3. **Item themes, with him**, whenever he writes them: zone 2's 10 descriptions, 7 enemy
-   stories and last name checks (listed at the top of `zone_2` in the
+3. **Item themes, with him**, whenever he writes them: zone 2's 8 descriptions and 7 enemy
+   stories (listed at the top of `zone_2` in the
    [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
-   Salmon shorts and the fitness tracker ring are locked (2026-12-28).
+   Zone 2's names are final (2026-12-28).
 
 **Small things left open**: unknown story triggers only warn; nginx has no
 gzip or cache rules; pinch zoom is off. Reopening the game pays nothing for the time away until

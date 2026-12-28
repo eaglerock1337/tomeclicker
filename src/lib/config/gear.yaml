@@ -208,6 +208,7 @@ zones:
         hand:
           short: battery
           icon: battery
+          flavor: 'Screw your Anker, this 12-pounder is a *real* power brick. It has a handle on it which is good for wielding it against people that get in your way, too!'
           slot: main-hand
           kind: heavy
           base: { attack: 2.5 }

@@ -41,6 +41,18 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+describe('item descriptions', () => {
+	it('stresses the words between asterisks, and shows no asterisk', async () => {
+		const item = gear.items.find((i) => i.flavor?.includes('*'))!;
+		const key = `${item.zone}/${item.id}`;
+		const page = mount({ items: { [key]: copy() } });
+		await fireEvent.click(page.getAllByRole('button', { name: new RegExp(item.name) })[0]);
+		const flavor = page.container.querySelector('.flavor')!;
+		expect(flavor.querySelector('em')!.textContent).toBe(item.flavor!.split('*')[1]);
+		expect(flavor.textContent!.trim()).toBe(item.flavor!.replaceAll('*', ''));
+	});
+});
+
 describe('arsenal grid', () => {
 	it('has a "?" for everything unfound, and nothing about a zone that is not open', () => {
 		const page = mount({ items: { [HAND]: copy(), [HELM]: copy() } });

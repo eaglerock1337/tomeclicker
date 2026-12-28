@@ -63,18 +63,11 @@ zone_1: # New York
 
 zone_2: # NJ Transit
   # LEFT TO DO (operator, 2026-12-28). Take a line out when it is done.
-  # Name still open: the amulet. He is leaning to a police badge over the switched-off body cam.
-  #   His joke: it makes the trip easier, but impersonating an officer may be an issue later.
-  # Locked on 2026-12-28: salmon shorts (was slim-fit chinos), fitness tracker ring,
-  #   championship ring, and the enemy Hudson Seagull
-  # Keeping the e-bike battery (his leaning): it looks like a big brick, "a real power brick".
-  #   Real 48V down-tube packs: about 36 x 11 x 9 cm and 8 to 13 lb (seller listings).
-  #   It has a chance to add shock damage (0024 §6).
-  # Championship ring: Lawrence Taylor's Super Bowl XXV ring (operator, 2026-12-28). His joke: of
-  #   course it's really LT's, didn't you hear he had to... (his son sold it in 2012 for $230,401)
-  # Descriptions (10): conductor hat, hockey jersey, clip-in cycling shoes, piece of driftwood,
-  #   e-bike battery, foam finger, fancy attaché, switched-off body cam, championship ring,
-  #   NJT ticket stub
+  # Names: all final (2026-12-28).
+  # Descriptions (8): conductor hat, hockey jersey, clip-in cycling shoes, piece of driftwood,
+  #   foam finger, fancy attaché, championship ring, NJT ticket stub
+  # Championship ring: Lawrence Taylor's Super Bowl XXV ring. His joke: of course it's really
+  #   LT's, didn't you hear he had to... (LT gave it to his son, who sold it in 2012 for $230,401)
   # Enemy stories (7, in zones.yaml): Hudson Seagull, Fintech Dudebro, Impatient Conductor,
   #   Drunken Hockey Fan, DoorDash Cyclist, The Transit Cop, Crossfit Power Mom
   # New enemy names: Hudson Seagull (was Aggressive Pigeon, "good for now") and
@@ -88,11 +81,11 @@ zone_2: # NJ Transit
   hands:
     - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Hudson Seagull, special: }
     - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special:, flavor: "It's bulky, built like a brick, and comes on an industrial-strength lanyard so you can flail it about like a mace at troublesome passengers." }
-    - { name: e-bike battery, short: battery, kind: slow, drops_from: DoorDash Cyclist, special: }
+    - { name: e-bike battery, short: battery, kind: slow, drops_from: DoorDash Cyclist, special: shock damage, flavor: "Screw your Anker, this 12-pounder is a *real* power brick. It has a handle on it which is good for wielding it against people that get in your way, too!" }
     - { name: foam finger, kind: offhand, drops_from: Drunken Hockey Fan, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
-    amulet: { name: switched-off body cam, short: body cam, drops_from: The Transit Cop, special: }
+    amulet: { name: transit police badge, short: police badge, drops_from: The Transit Cop, special:, flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into the actual NJ Transit Police, in which case...have fun." }
     ring_1: { name: fitness tracker ring, short: tracker, drops_from: Crossfit Power Mom, special:, flavor: 'One of those fancy fitness tracker rings. Some rings say "I do," but this one says, "I do consent to giving your company all of my health data!"' }
     ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
