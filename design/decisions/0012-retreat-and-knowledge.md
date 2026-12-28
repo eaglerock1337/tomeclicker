@@ -162,6 +162,13 @@ and automate upgrades.
 | All-time KP   | A global speed multiplier                                      |
 | Spent KP      | Tree nodes, including optional automation                      |
 
+**Permanent AP upgrades** (operator, 2026-12-28): from about the third retreat, quality of life
+upgrades start to appear, and some let certain AP upgrades stay through retreats. Buying those
+again each time is the point at first. Once permanent, the player stops thinking about them, so
+parts of the game automate away before their pages become obsolete, as Practice will eventually.
+Which upgrades, and at which retreat, is open. Auto-farm was already planned this way
+([0018](0018-ap-upgrades.md)).
+
 ### 6. The retreat screen
 
 The proposed retreat screen previews KP gained, the level and stat caps,

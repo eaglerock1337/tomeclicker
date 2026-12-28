@@ -3,7 +3,7 @@
 **Now — playtesting the first retreat, then zone 2.** New York's items have their real names, descriptions and droppers
 ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
 The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) shipped in 0.56.0, and
-always-active charms in 0.57.0. Zone 2's gear set is built; opening the zone is next. The
+always-active charms in 0.57.0. Zone 2's gear set is in 0.58.0; opening the zone is next. The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
@@ -113,6 +113,7 @@ A direction, not a design yet.
 
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
-- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, achievements, offline progress outside Adventure and the Act IV dream reset.
+- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, achievements, [offline progress](decisions/0025-offline-progress.md) and the Act IV dream reset.
+- **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.

@@ -138,9 +138,27 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-28, v0.57.0 is released).** The first retreat (0.56.0) and always-active charms
-with the three-bar run display (0.57.0) are out. On `claude/eloquent-euler-0n03sf`: zone 2's gear
-set and the pizza set bonus, with zone 2 still closed ([#158](https://github.com/eaglerock1337/tomeclicker/pull/158)). Open:
+**Now (2026-12-28, v0.58.0 is released and live).** It added zone 2's gear set, the pizza set bonus
+and the hand types' names, with zone 2 still closed. He is playtesting production from scratch.
+
+**Proposed for while he plays** (huddle, 2026-12-28; he hasn't said go yet), in order:
+
+1. Fixes and docs, one PR:
+   - the retreat confirmation says half the items' expertise is lost (wording approved: "you keep
+     your items and their levels, but half of their expertise is lost, and you must find most of
+     them again before you can use them.");
+   - the boss hint after the boss is beaten (his wording, in the game's text style: "you've
+     defeated the boss, but the next zone isn't ready yet. stay tuned.");
+   - export downloads first, and says "copied" only if the copy worked;
+   - accessible names for the nav buttons and the story dialog;
+   - stale statuses in 0012, 0020 and 0024, the README's feature list, and stale code comments.
+2. Block and follow-up chance specials, its own PR. Asked, not answered: +20 points of block chance
+   and +15 points of follow-up chance at full expertise, instead of +6% defense and +6% attack.
+3. Zone 2's enemy levels, solved from the gate, so only the final numbers wait on his pace feedback.
+4. Delete the offhand sim and its tests, after using it to check the specials (needs his OK), then
+   split `adventure-manager.ts`, the bestiary first.
+
+Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,
   which helps answer the pace question below.
