@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { specialShare } from '#lib/adventure/gear.ts';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import {
@@ -7,7 +8,7 @@
 		itemEffects,
 		jewelryLines,
 		refineScale,
-		slotLabel
+		bonusTypeLabel
 	} from '#lib/utils/gear-display.ts';
 
 	let { owned }: { owned: OwnedItem } = $props();
@@ -32,7 +33,7 @@
 	});
 </script>
 
-<p>{slotLabel(owned.item.slot)} · level {owned.level}</p>
+<p>{bonusTypeLabel(bonusType(owned.item))} · level {owned.level}</p>
 <dl>
 	<dt>main</dt>
 	<dd>{effects.main}</dd>
