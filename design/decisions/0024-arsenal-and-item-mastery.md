@@ -384,8 +384,8 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   first area 13.3% of the time and a fresh one 0.8%.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
-own things and animals drop what they took. Hudson Seagull is
-"for now". The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
+own things and animals drop what they took. Hudson Seagull
+is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 
 | Zone | Enemy                | Hand item                      | Armor or jewelry               |
 | ---- | -------------------- | ------------------------------ | ------------------------------ |
@@ -409,7 +409,7 @@ own things and animals drop what they took. Hudson Seagull is
 
 - **Giant Penn Station Sewer Rat is renamed Penn Station Megarat** (operator,
   2026-12-26; "Megarat" at first): the old name wraps in the fight view on a phone,
-  and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull (for now), because it
+  and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull, because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
 - **Salmon shorts replace the slim-fit chinos** (operator, 2026-12-28), with a new drawing.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
