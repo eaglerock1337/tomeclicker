@@ -360,10 +360,11 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   the +500% cap together with zone 1's coffee, and charms don't grow by zone (kit §4.2a).
 - The shield and the off-hand weapon give +6% defense and +6% attack. The kit's block and
   follow-up chance need combat code.
-- **Zone 2's drawings** (operator, 2026-12-28): good, with five redrawn. The championship ring is big
-  and bulky like a Super Bowl ring, with no football on it. The tracker ring has its chips on the
-  band itself. The driftwood is a worn, jagged plank with no twigs. The foam finger has a #1 on it.
-  The ticket scanner is a big brick with a phone inside, the scanner in front and a lanyard.
+- **Zone 2's drawings** (operator, 2026-12-28): good, with six redrawn. The championship ring is big
+  and bulky like a Super Bowl ring, with no football on it. The tracker ring is thin, with
+  its chip on the inside of the band and a plain outside. The driftwood is a worn, jagged plank with no twigs. The foam finger has a #1 on it.
+  The ticket scanner is a big brick with a phone inside, the scanner in front and a lanyard. The
+  conductor hat is the official railroad cap, seen at an angle.
 - **The gate holds** (`npm run sim -- gear`, 2,000 runs): a partly levelled zone 1 set clears the
   first area 13.3% of the time and a fresh one 0.8%.
 
