@@ -1,3 +1,9 @@
+## [0.58.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.58.0...v0.58.1) (2026-12-28)
+
+### Bug Fixes
+
+- **ui:** tell the truth about expertise, the beaten boss and a failed copy ([0d31174](https://github.com/eaglerock1337/tomeclicker/commit/0d31174538f11e7eb6850ea85dcbcbecb406a683))
+
 # [0.58.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.57.0...v0.58.0) (2026-12-28)
 
 ### Features
