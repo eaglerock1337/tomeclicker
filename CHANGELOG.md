@@ -1,3 +1,26 @@
+# [0.56.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.55.0...v0.56.0) (2026-12-28)
+
+### Bug Fixes
+
+- **adventure:** link the name requirement to settings ([ff4b979](https://github.com/eaglerock1337/tomeclicker/commit/ff4b97994b085d42ccd82a0921b8513f72c358ad))
+- **header:** put the EXP bar under the EXP row ([a66c232](https://github.com/eaglerock1337/tomeclicker/commit/a66c2320b83c6feb65b6c08d53797cd1e5054fe3))
+- **header:** thicken the progress bars on big screens ([7d19852](https://github.com/eaglerock1337/tomeclicker/commit/7d1985255b7616f3103778b2693e5fae2fffc1f8))
+- **nav:** make the next-goal glow green and easy to notice ([9394537](https://github.com/eaglerock1337/tomeclicker/commit/9394537775d75fbcfc76d6dfed46d85c443e6886))
+- **nav:** turn the next-goal glow blue once the page has been opened ([0ceb2b2](https://github.com/eaglerock1337/tomeclicker/commit/0ceb2b23e973de9eab6be1180d167b5bcae8e817))
+- **retreat:** keep a saved respec when a change is cancelled ([4f93c60](https://github.com/eaglerock1337/tomeclicker/commit/4f93c60b76d5f9e3861fb7ad6c74c280eafae321))
+
+### Features
+
+- **arsenal:** show items locked since the retreat ([0877d8d](https://github.com/eaglerock1337/tomeclicker/commit/0877d8de999c387b5fce6375366c0260e5ec77ee))
+- **knowledge:** add knowledge points, the first nodes and save 2.13 ([009b42a](https://github.com/eaglerock1337/tomeclicker/commit/009b42a4dcaec1e139728ad5be6e8828d9f36603))
+- **knowledge:** name the three KP nodes ([f8c867b](https://github.com/eaglerock1337/tomeclicker/commit/f8c867b35e893d2eb17a90bde98339a6a78bed6f))
+- **knowledge:** resize the first nodes to set D after enemy levels ([7a3c06c](https://github.com/eaglerock1337/tomeclicker/commit/7a3c06c24e9d0d21deb4d118bf12430f8a98a896))
+- raise enemy levels with each retreat ([3b6c266](https://github.com/eaglerock1337/tomeclicker/commit/3b6c2660daf3521cc69aad3bba9584a81fc27682))
+- **retreat:** add the retreat and knowledge upgrade pages ([18f8faf](https://github.com/eaglerock1337/tomeclicker/commit/18f8fafea577e0ddcb036ad4097c6413dfc8393a))
+- **retreat:** add the retreat reset ([2ad267b](https://github.com/eaglerock1337/tomeclicker/commit/2ad267b2bc16873819218b12293e530f795fbddd))
+- **retreat:** raise the live game's enemy levels with each retreat ([4ffbc00](https://github.com/eaglerock1337/tomeclicker/commit/4ffbc000e758b42f6c3638e5ec34f2f63682680f))
+- **retreat:** split the KP page's header and mention items when retreating ([a460b30](https://github.com/eaglerock1337/tomeclicker/commit/a460b30921efb195a5b4785290eede4371b675ec))
+
 # [0.55.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.54.1...v0.55.0) (2026-12-27)
 
 ### Bug Fixes
