@@ -131,6 +131,20 @@
 			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
 		</div>
 	</div>
+	<!-- Under the EXP it tracks, and the running action's bar under its own line, so each bar
+	     reads with the text above it (operator, 2026-12-28) -->
+	{#if progressInfo}
+		<div class="progress-container">
+			<div
+				class="progress-bar"
+				class:special={progressInfo.target === 'special'}
+				class:capped={progressInfo.capped}
+				class:full={progressInfo.canAfford}
+				class:pulse={pulsing}
+				style="width: {progressInfo.progress * 100}%"
+			></div>
+		</div>
+	{/if}
 	{#if running && lineMode === 'action'}
 		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
 		<div class="running">
@@ -196,18 +210,6 @@
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
 		<div class="save-warning" role="alert">save failed: go to settings to back up your save</div>
 	{/if}
-	{#if progressInfo}
-		<div class="progress-container">
-			<div
-				class="progress-bar"
-				class:special={progressInfo.target === 'special'}
-				class:capped={progressInfo.capped}
-				class:full={progressInfo.canAfford}
-				class:pulse={pulsing}
-				style="width: {progressInfo.progress * 100}%"
-			></div>
-		</div>
-	{/if}
 </header>
 
 <style>
@@ -264,13 +266,17 @@
 	}
 
 	.progress-container {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 100%;
+		align-self: stretch;
+		flex: none;
+		margin: 0 -2px; /* edge to edge, past the header's padding */
 		height: 3px;
 		background-color: rgba(0, 0, 0, 0.1);
 		overflow: hidden;
+	}
+
+	/* Nothing under it: flush with the header's edge */
+	.progress-container:last-child {
+		margin-bottom: -2px;
 	}
 
 	.progress-bar {
@@ -391,9 +397,9 @@
 		left: 0;
 		right: 0;
 		/* Anchored to the header, not this box, so it spans the full width like the
-		   EXP bar (the header's 2px padding would inset it) and sits flush on top of it */
-		bottom: 3px;
-		height: 3px; /* same as the EXP bar below */
+		   EXP bar (the header's 2px padding would inset it) */
+		bottom: 0;
+		height: 3px; /* same as the EXP bar */
 		background-color: rgba(0, 0, 0, 0.1);
 	}
 
