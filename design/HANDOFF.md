@@ -140,7 +140,7 @@ them as skills, read the file when the operator names one and follow it.
 
 **Now (2026-12-28, v0.57.0 is released).** The first retreat (0.56.0) and always-active charms
 with the three-bar run display (0.57.0) are out. On `claude/eloquent-euler-0n03sf`: zone 2's gear
-set and the pizza set bonus, with zone 2 still closed. No PR yet. Open:
+set and the pizza set bonus, with zone 2 still closed ([#158](https://github.com/eaglerock1337/tomeclicker/pull/158)). Open:
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,
   which helps answer the pace question below.
