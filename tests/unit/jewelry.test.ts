@@ -1,7 +1,7 @@
 import { fireEvent, render, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { ROAMING_BOSS_ID } from '#lib/adventure/areas.ts';
-import { jewelryTotals } from '#lib/adventure/jewelry.ts';
+import { jewelryTotals, withSet } from '#lib/adventure/jewelry.ts';
 import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { dropsFrom, rollRunLoot } from '#lib/adventure/loot.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
@@ -69,8 +69,8 @@ const finish = (manager: AdventureManager) => {
 };
 
 describe('jewelry.yaml', () => {
-	it('gives zone 1 an amulet, two rings and two charms, named', () => {
-		const slots = jewelry.items.filter((i) => i.zone === 'zone-1').map((i) => i.slot);
+	it.each(['zone-1', 'zone-2'])('gives %s an amulet, two rings and two charms, named', (zone) => {
+		const slots = jewelry.items.filter((i) => i.zone === zone).map((i) => i.slot);
 		expect(slots.sort()).toEqual(['amulet', 'charm', 'charm', 'ring', 'ring']);
 		expect(piece(AMULET).name).toBe(loadZones().zones[0].boss.jewelry.name);
 	});
@@ -98,7 +98,7 @@ describe('jewelry drops', () => {
 	const noGear = { drops: { chancePerKill: 0, chestItems: 0 } };
 	const kill = (id: string) => ({
 		id,
-		gear: gear.items.filter((item) => item.enemyId === id)
+		gear: gear.items.filter((item) => item.zone === 'zone-1' && item.enemyId === id)
 	});
 	const ids = (loot: ReturnType<typeof rollRunLoot>) => loot.map((i) => i.id).sort();
 
@@ -108,7 +108,8 @@ describe('jewelry drops', () => {
 		expect(from('enemy-1')).toEqual([DROP_CHARM, SLICE_CHARM]);
 		expect(from('boss')).toEqual([AMULET, DROP_CHARM, SLICE_CHARM, RARE]);
 		expect(from(ROAMING_BOSS_ID)).toEqual([DROP_CHARM, SLICE_CHARM, RARE, RING]);
-		expect(rollRunLoot(1, [kill('boss')], false, 0, 'zone-2', noGear, sure(1))).toEqual([]);
+		const zone2 = rollRunLoot(1, [kill('boss')], false, 0, 'zone-2', noGear, sure(1));
+		expect(new Set(zone2.map((item) => item.zone))).toEqual(new Set(['zone-2']));
 		expect(dropsFrom('zone-boss', ROAMING_BOSS_ID)).toBe(false);
 	});
 
@@ -242,6 +243,41 @@ describe('charms (0024 §6)', () => {
 		);
 		expect(manager.getGearBonuses().percent).toEqual(bonuses.percent);
 		expect(manager.getSlotBonus('charm')).toEqual({ total: 0, bonus: 0 });
+	});
+
+	it('widen each other in the pizza set, each slice at its own level', () => {
+		const NJ_SLICE = 'zone-2/charm-2';
+		const [ny, nj] = [piece(SLICE_CHARM), piece(NJ_SLICE)];
+		const at = (...worn: [JewelryItem, number][]) =>
+			jewelryTotals(
+				worn.map(([item, level]) => ({ item, level })),
+				jewelry
+			).bonuses.percent;
+		const both = at([ny, 100], [nj, 4]);
+		const share = (level: number) => (level / jewelry.maxLevel) ** jewelry.specialExponent;
+		// The other slice's stat, at this slice's level
+		expect(both.speed).toBeCloseTo(
+			at([ny, 100]).speed + at([nj, 4]).speed + nj.special.speed! * share(100)
+		);
+		expect(both.attack).toBeCloseTo(
+			at([ny, 100]).attack + at([nj, 4]).attack + ny.special.attack! * share(4)
+		);
+		// "All stats" isn't a stat a slice favors, so it doesn't spread
+		expect(both.maxHp).toBeCloseTo(at([ny, 100]).maxHp + at([nj, 4]).maxHp);
+		// Each slice of four boosts four stats: 16 boosts in all (0024 §6)
+		const slices = (['attack', 'speed', 'defense', 'maxHp'] as const).map((stat, i) => ({
+			...ny,
+			id: `zone-${i + 1}/slice`,
+			special: { [stat]: 0.2 }
+		}));
+		for (const slice of slices) {
+			expect(Object.values(withSet(slice, slices).special)).toEqual([0.2, 0.2, 0.2, 0.2]);
+		}
+
+		// The game counts it too, and a charm outside the set changes nothing
+		const { manager } = harness({ items: owned([SLICE_CHARM, 100], [NJ_SLICE, 4]) });
+		expect(manager.getGearBonuses().percent).toEqual(both);
+		expect(withSet(ny, [ny, piece(DROP_CHARM)])).toBe(ny);
 	});
 
 	it('can’t be equipped', () => {

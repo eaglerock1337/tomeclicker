@@ -1,6 +1,11 @@
 import { combatantFromStats, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import type { EquipmentSlot, GearConfig, GearItem } from '#lib/config/gear.ts';
+import {
+	gearRulesFor,
+	type EquipmentSlot,
+	type GearConfig,
+	type GearItem
+} from '#lib/config/gear.ts';
 import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 
 export interface EquippedGear {
@@ -26,12 +31,6 @@ export interface GearBonuses {
 
 const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
 
-/**
- * The gear config with further armor sets, zone id to that zone's full set bonus.
- * The game's gear.yaml holds one zone; the balance sim adds the next one's.
- */
-export type SetGearConfig = GearConfig & { zoneSets?: Readonly<Record<string, number>> };
-
 /** Main-stat multiplier at a refine level: linear, x1 at +1 to statScaleAtMax at +maxLevel (0024 §4). */
 export function levelScale(
 	level: number,
@@ -45,9 +44,20 @@ export function specialShare(level: number, mastery: number, config: GearConfig)
 	return Math.min(mastery, level) / config.maxLevel;
 }
 
-/** The five-piece bonus to every combat stat, from the refines of the worn set. */
-export function armorSetBonus(levels: readonly number[], config: GearConfig): number {
-	return (config.armorSetPercentPerStat * Math.min(...levels)) / config.maxLevel;
+/**
+ * The five-piece bonus to every combat stat, from the lowest refine of the worn set.
+ * All five have to come from one zone; other worn pieces are ignored.
+ */
+export function armorSetBonus(
+	worn: readonly Pick<EquippedGear, 'item' | 'level'>[],
+	config: GearConfig
+): number {
+	const armor = worn.filter(({ item }) => ARMOR_SLOTS.some((slot) => slot === item.slot));
+	const [first] = armor;
+	if (armor.length < ARMOR_SLOTS.length || armor.some(({ item }) => item.zone !== first.item.zone))
+		return 0;
+	const { armorSetPercentPerStat } = gearRulesFor(config, first.item.zone);
+	return (armorSetPercentPerStat * Math.min(...armor.map(({ level }) => level))) / config.maxLevel;
 }
 
 /** The mastery after `level`: a new item fills to 1 first, wherever it starts. */
@@ -242,7 +252,7 @@ export interface GearBonusOptions {
 
 export function gearBonuses(
 	loadout: readonly EquippedGear[],
-	config: SetGearConfig,
+	config: GearConfig,
 	options: GearBonusOptions = {}
 ): GearBonuses {
 	if (
@@ -253,7 +263,6 @@ export function gearBonuses(
 	}
 	const flat = emptyBonuses();
 	const percent = emptyBonuses();
-	const setLevels = new Map<string, Map<GearItem['slot'], number>>();
 	const { off } = handsOf(loadout);
 	for (const entry of loadout) {
 		const { item, level, mastery = config.mastery.startLevel } = entry;
@@ -273,20 +282,9 @@ export function gearBonuses(
 			flat[stat] += scale * base + share * (item.special.flat?.[stat] ?? 0);
 			percent[stat] += share * (item.special.percent?.[stat] ?? 0);
 		}
-		let worn = setLevels.get(item.zone);
-		if (!worn) setLevels.set(item.zone, (worn = new Map()));
-		worn.set(item.slot, level);
 	}
-	const sets = { [config.zone]: config.armorSetPercentPerStat, ...config.zoneSets };
-	for (const [zone, armorSetPercentPerStat] of Object.entries(sets)) {
-		const worn = setLevels.get(zone);
-		if (!worn || !ARMOR_SLOTS.every((slot) => worn.has(slot))) continue;
-		const bonus = armorSetBonus(
-			ARMOR_SLOTS.map((slot) => worn.get(slot)!),
-			{ ...config, armorSetPercentPerStat }
-		);
-		for (const stat of combatStats) percent[stat] += bonus;
-	}
+	const set = armorSetBonus(loadout, config);
+	for (const stat of combatStats) percent[stat] += set;
 	return { flat, percent };
 }
 
@@ -346,7 +344,7 @@ export const ALL_RULES: PlayerRules = { kinds: true, range: true, offhand: true,
 export function buildPlayerCombatant(
 	stats: PhysicalStats,
 	loadout: readonly EquippedGear[],
-	gear: SetGearConfig,
+	gear: GearConfig,
 	adventure: AdventureConfig,
 	rules: PlayerRules = ALL_RULES,
 	extra?: GearBonuses

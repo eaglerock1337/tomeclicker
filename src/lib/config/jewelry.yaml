@@ -1,7 +1,6 @@
 # Jewelry and charms (0006 §7, §19; 0024 §5). Every number is provisional, from
 # gamey-boi's item kit (design/drafts/0024-item-kit.md §2.1, §4), approved as
-# starting values (operator, 2026-12-24). The balance sim reads this file and
-# adds zone 2's candidates in the same shape (tests/sim/gear-progression.yaml).
+# starting values (operator, 2026-12-24). The balance sim reads this file too.
 #
 # A piece's level is how many times it has dropped: no refining, no mastery.
 maxLevel: 1000
@@ -29,6 +28,8 @@ caps:
 #   chest   false keeps a boss's piece out of the chest
 #   base    main stats at level 1, as a share of the player's stat (0.02 is +2%)
 #   special the full value at maxLevel, in shares too
+#   set     pieces found of one set widen each other: each adds the other pieces'
+#           single-stat specials to its own, at its own level (0024 §6, the pizza set)
 # `all` is all four combat stats. Economy specials: dropChance, masteryExp, statExp.
 # Boss pieces take their names from zones.yaml. `short` is the arsenal tile's name
 # and `icon` its drawing (src/lib/data/item-icons.ts).
@@ -85,5 +86,55 @@ items:
     slot: charm
     source: any
     chancePerKill: 0.005
+    set: pizza
     base: { attack: 0.02 }
     special: { all: 0.05, attack: 0.2 }
+  # Zone 2: boss pieces x1.5 zone 1's (item kit §2.2, §4.3). Charms don't grow by
+  # zone, because every one found counts (§4.2a)
+  - id: zone-2/amulet
+    short: body cam
+    icon: body-cam
+    slot: amulet
+    source: zone-boss
+    chancePerKill: 0.15
+    firstKill: true
+    base: { all: 0.03 }
+    special: { all: 0.375 }
+  - id: zone-2/ring
+    short: tracker
+    icon: tracker-ring
+    slot: ring
+    source: roaming-boss
+    chancePerKill: 0.5
+    firstKill: true
+    base: { speed: 0.06 }
+    special: { all: 0.075, speed: 0.6 }
+  - id: zone-2/rare-ring
+    short: champ ring
+    icon: champ-ring
+    slot: ring
+    source: either-boss
+    chancePerKill: 0.05
+    chest: false
+    base: { attack: 0.12 }
+    special: { all: 0.15, attack: 1.2 }
+  - id: zone-2/charm-1
+    name: NJT ticket stub
+    short: ticket stub
+    icon: ticket
+    slot: charm
+    source: any
+    chancePerKill: 0.005
+    base: { maxHp: 0.02 }
+    special: { all: 0.05, statExp: 1 }
+  - id: zone-2/charm-2
+    name: new jersey slice
+    short: nj slice
+    icon: nj-slice
+    flavor: 'arguably better than new york pizza. fight me.'
+    slot: charm
+    source: any
+    chancePerKill: 0.005
+    set: pizza
+    base: { speed: 0.02 }
+    special: { all: 0.05, speed: 0.2 }

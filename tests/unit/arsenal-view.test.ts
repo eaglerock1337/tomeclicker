@@ -185,6 +185,44 @@ describe('jewelry (0024 §5)', () => {
 	});
 });
 
+describe('sets across zones', () => {
+	const armor = (zone: string) =>
+		gear.items.filter((i) => i.zone === zone && i.id.endsWith('/armor'));
+	const wear = (items: typeof gear.items) =>
+		mount({
+			items: Object.fromEntries(items.map((i) => [`${i.zone}/${i.id}`, copy(100)])),
+			loadout: Object.fromEntries(items.map((i) => [i.slot, `${i.zone}/${i.id}`]))
+		});
+	const totals = (page: ReturnType<typeof mount>) =>
+		page.getByRole('region', { name: 'combat totals' }).textContent;
+
+	it('counts one zone’s armor toward the set bonus, never a mix', () => {
+		const full = wear(armor('zone-2'));
+		expect(totals(full)).toContain('armor set 5/5');
+		expect(totals(full)).toContain(bonusText(gear.zones['zone-2'].armorSetPercentPerStat, true));
+		cleanup();
+		const helm = armor('zone-1').filter((i) => i.slot === 'helm');
+		const mixed = wear([...helm, ...armor('zone-2').filter((i) => i.slot !== 'helm')]);
+		expect(totals(mixed)).toContain('armor set 4/5');
+	});
+
+	it('shows a pizza slice with what the other slices add', async () => {
+		const slices = loadJewelry().items.filter((i) => i.set === 'pizza');
+		const shown = async (ids: string[]) => {
+			const page = mount({ items: Object.fromEntries(ids.map((id) => [id, copy(8)])) });
+			const charms = within(page.getByRole('region', { name: 'charms' }));
+			await fireEvent.click(charms.getByRole('button', { name: /bonuses/ }));
+			const [first] = charms.getAllByRole('button', { name: /level 8/ });
+			const text = first.textContent;
+			cleanup();
+			return text;
+		};
+		expect(slices.length).toBeGreaterThan(1);
+		expect(await shown([slices[0].id])).not.toContain('speed');
+		expect(await shown(slices.map((i) => i.id))).toContain('speed');
+	});
+});
+
 describe('item details', () => {
 	const details = (page: ReturnType<typeof mount>) =>
 		within(page.getByRole('region', { name: 'item details' }));

@@ -1,4 +1,4 @@
-import { loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
+import { gearRulesFor, loadGear, type GearItem, type GearSlot } from '#lib/config/gear.ts';
 import type { ItemArtName } from '#lib/data/item-icons.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
@@ -106,10 +106,11 @@ export function mainParts(
 	};
 }
 
-/** Mastery EXP it takes to reach a mastery level. */
-function masteryTotal(level: number): number {
+/** Mastery EXP it takes an item of a zone to reach a mastery level. */
+function masteryTotal(level: number, zoneId: string): number {
+	const rules = gearRulesFor(gearRules, zoneId);
 	let total = 0;
-	for (let at = 0; at < level; at++) total += masteryCost(at, gearRules);
+	for (let at = 0; at < level; at++) total += masteryCost(at, rules);
 	return total;
 }
 
@@ -117,15 +118,15 @@ function masteryTotal(level: number): number {
  * How far an item's specials are trained toward the most they can reach at its
  * current level (0024 §3: the eventual maximum is never shown).
  */
-export function training({ level, mastery, masteryInto }: OwnedGear): {
+export function training({ item, level, mastery, masteryInto }: OwnedGear): {
 	exp: number;
 	goal: number;
 	/** 0 to 1 */
 	share: number;
 	full: boolean;
 } {
-	const goal = masteryTotal(level);
-	const exp = masteryTotal(mastery) + masteryInto;
+	const goal = masteryTotal(level, item.zone);
+	const exp = masteryTotal(mastery, item.zone) + masteryInto;
 	const full = mastery >= level;
 	return { exp, goal, share: full ? 1 : exp / goal, full };
 }

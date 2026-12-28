@@ -202,8 +202,8 @@ zones:
         template: regular
         rewards: { statExp: 4000, charExp: 150000, ap: 10 }
         items:
-          hand: { name: transit weapon 1, kind: weapon }
-          armor: { name: transit helm, slot: helm }
+          hand: { name: piece of driftwood, kind: weapon }
+          armor: { name: lost mittens, slot: gauntlets }
       enemy-2: # draft e2, rho 15
         name: fintech dudebro
         story: 'TODO(operator): #009 Fintech Dudebro, story.'
@@ -211,8 +211,8 @@ zones:
         template: regular
         rewards: { statExp: 6000, charExp: 225000, ap: 15 }
         items:
-          hand: { name: transit shield 1, kind: shield }
-          armor: { name: transit gauntlets, slot: gauntlets }
+          hand: { name: fancy attaché, kind: shield }
+          armor: { name: slim-fit chinos, slot: legs }
       enemy-3: # draft e3, rho 22.5
         name: impatient conductor
         story: 'TODO(operator): #010 Impatient Conductor, story.'
@@ -220,8 +220,8 @@ zones:
         template: regular
         rewards: { statExp: 9000, charExp: 337500, ap: 22.5 }
         items:
-          hand: { name: transit weapon 2, kind: weapon }
-          armor: { name: transit breastplate, slot: breastplate }
+          hand: { name: ticket scanner, kind: weapon }
+          armor: { name: conductor hat, slot: helm }
       enemy-4: # draft e4, rho 33.75
         name: drunken hockey fan
         story: 'TODO(operator): #011 Drunken Hockey Fan, story.'
@@ -229,8 +229,9 @@ zones:
         template: regular
         rewards: { statExp: 13500, charExp: 506250, ap: 33.75 }
         items:
-          hand: { name: transit shield 2, kind: shield }
-          armor: { name: transit legs, slot: legs }
+          # An off-hand weapon counts with the shields here; gear.yaml says what it is
+          hand: { name: foam finger, kind: shield }
+          armor: { name: hockey jersey, slot: breastplate }
       enemy-5: # draft e5, rho 50.625
         name: doordash cyclist
         story: 'TODO(operator): #012 DoorDash Cyclist, story.'
@@ -238,23 +239,23 @@ zones:
         template: regular
         rewards: { statExp: 20250, charExp: 759375, ap: 50.625 }
         items:
-          hand: { name: transit weapon 3, kind: weapon }
-          armor: { name: transit boots, slot: boots }
+          hand: { name: e-bike battery, kind: weapon }
+          armor: { name: clip-in cycling shoes, slot: boots }
     boss: # 5 × rho(e5)
       name: the transit cop
       story: 'TODO(operator): #013 The Transit Cop, story.'
       lambda: 38
       template: boss
       rewards: { statExp: 101250, charExp: 3796875, ap: 253.125 }
-      jewelry: { name: transit amulet, slot: amulet }
+      jewelry: { name: switched-off body cam, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: crossfit power mom
       story: 'TODO(operator): #014 Crossfit Power Mom, story.'
       lambda: 34
       template: boss
       rewards: { statExp: 60750, charExp: 2278125, ap: 151.875 }
-      jewelry: { name: transit ring, slot: ring }
-    rareJewelry: { name: transit rare ring, slot: ring }
+      jewelry: { name: fitness tracker ring, slot: ring }
+    rareJewelry: { name: championship ring, slot: ring }
     areas:
       - id: area-1
         name: hoboken terminal # 0005 §3 suggests Secaucus Junction for one of these

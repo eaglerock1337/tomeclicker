@@ -41,6 +41,8 @@ export const JewelryItemSchema = z
 		firstKill: z.boolean().optional(),
 		/** False keeps a boss's piece out of the chest */
 		chest: z.boolean().optional(),
+		/** Found pieces of one set widen each other's specials (adventure/jewelry.ts) */
+		set: z.string().min(1).optional(),
 		/** Main stats at level 1, as shares of the player's stat */
 		base: z.partialRecord(z.enum(combat), positive).default({}),
 		/** Specials at maxLevel, as shares */
@@ -50,6 +52,10 @@ export const JewelryItemSchema = z
 	.refine((item) => !item.firstKill || item.source.endsWith('-boss'), {
 		message: 'only a boss gives a first-kill piece',
 		path: ['firstKill']
+	})
+	.refine((item) => !item.set || item.slot === 'charm', {
+		message: 'only charms, which always count, form a set',
+		path: ['set']
 	});
 
 const JewelryFileSchema = z

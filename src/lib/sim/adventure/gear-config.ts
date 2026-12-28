@@ -1,19 +1,11 @@
 /**
- * The gear progression sim's candidate numbers (tests/sim/gear-progression.yaml):
- * the next zone's item set and jewelry, overrides of gear.yaml and the policy
- * knobs. Gear items are validated by the game's own loader, so a candidate set
- * can move into gear.yaml unchanged.
+ * The gear progression sim's settings (tests/sim/gear-progression.yaml): overrides
+ * of gear.yaml and the policy knobs. The items are the game's own.
  */
 
 import { z } from 'zod';
-import type { SetGearConfig } from '#lib/adventure/gear.ts';
-import { loadGearFromData } from '#lib/config/gear.ts';
-import {
-	JewelryItemSchema,
-	loadJewelry,
-	namedJewelry,
-	type JewelryConfig
-} from '#lib/config/jewelry.ts';
+import { gearRulesFor, loadGearFromData, type GearConfig } from '#lib/config/gear.ts';
+import { loadJewelry, type JewelryConfig } from '#lib/config/jewelry.ts';
 import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 
 const positive = z.number().positive();
@@ -85,18 +77,7 @@ const ConfigSchema = z
 		/** Runs won in a later zone before it counts as farmed */
 		zoneWins: positiveInt,
 		gearOverrides: Overrides.optional(),
-		/** Armor sets beyond gear.yaml's zone, by zone id */
-		zones: z.record(
-			z.string(),
-			z
-				.object({
-					tierExp: positive,
-					armorSetPercentPerStat: nonNegative,
-					items: z.record(z.string(), z.unknown())
-				})
-				.strict()
-		),
-		/** The game's jewelry.yaml, plus pieces for the zones it doesn't have yet */
+		/** The items are jewelry.yaml's */
 		jewelry: z
 			.object({
 				slots: z
@@ -104,8 +85,7 @@ const ConfigSchema = z
 						amulet: z.number().int().nonnegative(),
 						ring: z.number().int().nonnegative()
 					})
-					.strict(),
-				items: z.array(JewelryItemSchema)
+					.strict()
 			})
 			.strict()
 	})
@@ -116,12 +96,12 @@ export type GearProgressionConfig = Omit<RawConfig, 'jewelry'> & {
 	jewelry: JewelryConfig & Pick<RawConfig['jewelry'], 'slots'>;
 };
 
-/** Every zone's gear: gear.yaml's (with overrides) and the sim's own sets. */
+/** Every zone's gear: gear.yaml's, with overrides. */
 export interface SimGear {
 	/** The rules, and every zone's items */
-	config: SetGearConfig;
+	config: GearConfig;
 	/** The same rules with a zone's own mastery EXP tier, by zone id */
-	byZone: ReadonlyMap<string, SetGearConfig>;
+	byZone: ReadonlyMap<string, GearConfig>;
 }
 
 export function loadGearProgression(
@@ -135,14 +115,10 @@ export function loadGearProgression(
 			{ cause: result.error }
 		);
 	}
-	const game = loadJewelry(world);
-	const { slots, items } = result.data.jewelry;
-	// Together, so a candidate can't reuse a shipped piece's id
-	const all = namedJewelry(
-		[...game.items.map(({ zone: _zone, ...item }) => item), ...items],
-		world
-	);
-	return { ...result.data, jewelry: { ...game, slots, items: all } };
+	return {
+		...result.data,
+		jewelry: { ...loadJewelry(world), slots: result.data.jewelry.slots }
+	};
 }
 
 /**
@@ -167,28 +143,7 @@ export function simGear(
 		drops: { ...raw.drops, ...over.drops },
 		items: { ...raw.items, ...over.items }
 	};
-	const first = loadGearFromData(rules, world);
-	const zones = Object.entries(sim.zones).map(([zone, set]) =>
-		loadGearFromData(
-			{
-				...rules,
-				zone,
-				armorSetPercentPerStat: set.armorSetPercentPerStat,
-				mastery: { ...rules.mastery, tierExp: set.tierExp },
-				items: set.items
-			},
-			world
-		)
-	);
-	const config: SetGearConfig = {
-		...first,
-		items: [first, ...zones].flatMap((gear) => gear.items),
-		zoneSets: Object.fromEntries(zones.map((z) => [z.zone, z.armorSetPercentPerStat]))
-	};
-	return {
-		config,
-		byZone: new Map(
-			[first, ...zones].map((gear) => [gear.zone, { ...config, mastery: gear.mastery }])
-		)
-	};
+	const config = loadGearFromData(rules, world);
+	const zones = [config.zone, ...Object.keys(config.zones)];
+	return { config, byZone: new Map(zones.map((zone) => [zone, gearRulesFor(config, zone)])) };
 }

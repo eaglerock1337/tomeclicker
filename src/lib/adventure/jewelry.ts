@@ -38,6 +38,25 @@ export function jewelryScale(level: number, rules: Curves): { main: number; spec
 	};
 }
 
+/**
+ * A piece with its set's bonus: every found piece of the set adds the one stat it favors
+ * to the others' specials, so each of 4 pizza slices boosts 4 stats (0024 §6).
+ */
+export function withSet(item: JewelryItem, found: readonly JewelryItem[]): JewelryItem {
+	const others = found.filter(
+		(other) => item.set && other.set === item.set && other.id !== item.id
+	);
+	if (others.length === 0) return item;
+	const special = { ...item.special };
+	for (const other of others) {
+		for (const stat of combatStats) {
+			const extra = other.special[stat];
+			if (extra) special[stat] = (special[stat] ?? 0) + extra;
+		}
+	}
+	return { ...item, special };
+}
+
 /** What one piece gives at a level, all of it in shares (0.02 is +2%). */
 export function jewelryBonus({ item, level, slotBonus = 0 }: WornJewelry, rules: Curves) {
 	const scale = jewelryScale(level, rules);
@@ -62,8 +81,9 @@ export function jewelryTotals(
 	const none = () => ({ maxHp: 0, attack: 0, defense: 0, speed: 0 });
 	const bonuses: GearBonuses = { flat: none(), percent: none() };
 	const economy: EconomyBonuses = { dropChance: 0, masteryExp: 0, statExp: 0 };
+	const items = worn.map(({ item }) => item);
 	for (const piece of worn) {
-		const bonus = jewelryBonus(piece, rules);
+		const bonus = jewelryBonus({ ...piece, item: withSet(piece.item, items) }, rules);
 		for (const stat of combatStats) bonuses.percent[stat] += bonus.percent[stat];
 		for (const stat of ECONOMY_STATS) economy[stat] += bonus.economy[stat];
 	}

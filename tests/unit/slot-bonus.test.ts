@@ -147,7 +147,7 @@ describe('what the slot bonus raises', () => {
 			}
 		}
 		const armor = gear.items
-			.filter((i) => i.id.endsWith('/armor'))
+			.filter((i) => i.zone === 'zone-1' && i.id.endsWith('/armor'))
 			.map((i) => plain(`${i.zone}/${i.id}`, undefined));
 		expect(gearBonuses(armor.map(raised), gear).percent).toEqual(gearBonuses(armor, gear).percent);
 	});

@@ -1,5 +1,6 @@
-# New York equipment and provisional balance for 0017. The balance sim and
-# first-kill pickups share these definitions. Names come from zones.yaml, by
+# Equipment and provisional balance for 0017. The balance sim and first-kill
+# pickups share these definitions. The rules and `items` below are New York's;
+# later zones are under `zones` at the end. Names come from zones.yaml, by
 # the enemy that drops the item. Enemy 5's off-hand weapon keeps a `shield` label
 # there so the zone's 3 weapons + 2 shields structure still validates; this file is
 # the source of truth for the item.
@@ -137,3 +138,81 @@ items:
       flavor: 'Did you know they make the soles out of pellet foam like a car bumper and it has a carbon fiber plate in the midsole?'
       base: { speed: 1 }
       special: { percent: { maxHp: 0.05 } }
+
+# Every later zone: its mastery EXP tier, its set bonus and its items. The rest of the
+# rules above are shared. Sizes: item kit §2.2 (main stats x2.5 New York's, specials and
+# set bonus 6%), provisional. Block and follow-up chance specials need combat code, so
+# the shield and the off-hand weapon give a plain stat for now.
+zones:
+  zone-2:
+    # 100 kills of the zone's mean regular-enemy base stat EXP
+    tierExp: 1055000
+    armorSetPercentPerStat: 0.06
+    items:
+      enemy-1:
+        hand:
+          short: driftwood
+          icon: driftwood
+          # Must not be heavy: this enemy carries the zone's gate (item kit §2.3)
+          slot: main-hand
+          kind: light
+          base: { speed: 2.5 }
+          special: { percent: { attack: 0.06 } }
+        armor:
+          short: mittens
+          icon: mittens
+          flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once."
+          base: { attack: 1.5 }
+          special: { percent: { attack: 0.06 } }
+      enemy-2:
+        hand:
+          short: attaché
+          icon: briefcase
+          slot: off-hand
+          base: { defense: 2.5 }
+          special: { percent: { defense: 0.06 } }
+        armor:
+          short: chinos
+          icon: chinos
+          base: { defense: 1.75 }
+          special: { percent: { speed: 0.06 } }
+      enemy-3:
+        hand:
+          short: scanner
+          icon: scanner
+          flavor: "It's bulky, built like a brick, and comes on an industrial-strength lanyard so you can flail it about like a mace at troublesome passengers."
+          slot: either-hand
+          kind: normal
+          followUpBase: 0.2
+          base: { attack: 2 }
+          special: { percent: { maxHp: 0.06 } }
+        armor:
+          short: hat
+          icon: conductor-hat
+          base: { maxHp: 12.5 }
+          special: { percent: { defense: 0.06 } }
+      enemy-4:
+        hand:
+          icon: foam-finger
+          slot: off-hand
+          followUpBase: 0.25
+          base: { attack: 1.25 }
+          special: { percent: { attack: 0.06 } }
+        armor:
+          short: jersey
+          icon: jersey
+          base: { maxHp: 15 }
+          special: { percent: { maxHp: 0.06 } }
+      enemy-5:
+        hand:
+          short: battery
+          icon: battery
+          slot: main-hand
+          kind: heavy
+          base: { attack: 2.5 }
+          special: { percent: { attack: 0.06 } }
+        armor:
+          short: bike shoes
+          icon: cycling-shoe
+          base: { speed: 2.5 }
+          special: { percent: { speed: 0.06 } }

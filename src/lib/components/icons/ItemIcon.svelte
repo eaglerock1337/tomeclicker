@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { Backpack, Pizza, Shield, Sword, Umbrella } from '@lucide/svelte';
+	import {
+		Backpack,
+		BatteryCharging,
+		Briefcase,
+		Pizza,
+		Shield,
+		Sword,
+		Ticket,
+		Umbrella
+	} from '@lucide/svelte';
 	import { ITEM_ART } from '#lib/data/item-icons.ts';
 	import type { ItemIconName } from '#lib/utils/gear-display.ts';
 
@@ -30,7 +39,10 @@
 		shield: Shield,
 		backpack: Backpack,
 		pizza: Pizza,
-		umbrella: Umbrella
+		umbrella: Umbrella,
+		briefcase: Briefcase,
+		battery: BatteryCharging,
+		ticket: Ticket
 	};
 	const Glyph = $derived(LUCIDE[name]);
 </script>

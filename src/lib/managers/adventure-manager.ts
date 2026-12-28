@@ -41,6 +41,7 @@ import {
 	type ZonesConfig
 } from '#lib/config/zones.ts';
 import {
+	gearRulesFor,
 	loadGear,
 	preThemeGear,
 	type EquipmentSlot,
@@ -1752,7 +1753,7 @@ export class AdventureManager {
 			if (!saved?.drops) continue;
 			saved.locked = true;
 			const best = Math.max(saved.bestMasteryExp ?? 0, saved.itemExp);
-			saved.itemExp = retreatMastery(saved.itemExp, this.gear);
+			saved.itemExp = retreatMastery(saved.itemExp, gearRulesFor(this.gear, item.zone));
 			if (best > saved.itemExp) saved.bestMasteryExp = best;
 		}
 		for (const { id, slot } of this.jewelry.items) {
@@ -2007,7 +2008,8 @@ export class AdventureManager {
 	 * refine. The first since a retreat unlocks it and refines it at once (0024 §2).
 	 */
 	private addCopy(key: string): void {
-		const item = addItemCopy(this.state.items[key], this.gear);
+		const rules = gearRulesFor(this.gear, this.gearByKey.get(key)!.zone);
+		const item = addItemCopy(this.state.items[key], rules);
 		if (item.locked) {
 			delete item.locked;
 			item.level = Math.min(this.gear.maxLevel, item.level + 1);
@@ -2097,7 +2099,7 @@ export class AdventureManager {
 	 */
 	private trainEquipped(baseStatExp: number): void {
 		const exp = baseStatExp * (1 + this.wornJewelry().economy.masteryExp);
-		for (const { key, level, equippedSlot } of this.getOwnedGear()) {
+		for (const { key, item, level, equippedSlot } of this.getOwnedGear()) {
 			if (!equippedSlot) continue;
 			const saved = this.state.items[key];
 			const gain = catchUpGain(
@@ -2106,7 +2108,8 @@ export class AdventureManager {
 				saved.bestMasteryExp ?? 0,
 				this.gear.mastery.catchUp
 			);
-			saved.itemExp = trainMastery(saved.itemExp, gain, level, this.gear);
+			const rules = gearRulesFor(this.gear, item.zone);
+			saved.itemExp = trainMastery(saved.itemExp, gain, level, rules);
 		}
 	}
 
@@ -2131,7 +2134,7 @@ export class AdventureManager {
 			key,
 			item,
 			drops: saved.drops,
-			...itemProgress(saved, this.gear),
+			...itemProgress(saved, gearRulesFor(this.gear, item.zone)),
 			equippedSlot: equippedSlot ?? null,
 			unseen: saved.unseen === true,
 			locked

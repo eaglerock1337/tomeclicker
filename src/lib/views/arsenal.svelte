@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { Check, Lock } from '@lucide/svelte';
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
+	import { withSet } from '#lib/adventure/jewelry.ts';
 	import type { Game } from '#lib/game.ts';
 	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import { isCharm } from '#lib/config/jewelry.ts';
@@ -30,7 +31,12 @@
 
 	const zones = $derived(game.adventure.getArsenal());
 	const gear = $derived(game.adventure.getOwnedGear());
-	const jewelry = $derived(game.adventure.getOwnedJewelry());
+	// Set pieces read as they pay, with what the rest of the set adds (0024 §6)
+	const jewelry = $derived.by(() => {
+		const found = game.adventure.getOwnedJewelry();
+		const items = found.map(({ item }) => item);
+		return found.map((piece) => ({ ...piece, item: withSet(piece.item, items) }));
+	});
 	const owned = $derived<OwnedItem[]>([...gear, ...jewelry]);
 	const charms = $derived(jewelry.filter(({ item }) => isCharm(item)));
 	const bonuses = $derived(game.adventure.getGearBonuses());
@@ -38,13 +44,10 @@
 	const wornArmor = $derived(
 		ARMOR_SLOTS.flatMap((slot) => gear.find((item) => item.equippedSlot === slot) ?? [])
 	);
-	const setBonus = $derived(
-		wornArmor.length === ARMOR_SLOTS.length
-			? armorSetBonus(
-					wornArmor.map((item) => item.level),
-					gearRules
-				)
-			: 0
+	const setBonus = $derived(armorSetBonus(wornArmor, gearRules));
+	// A set is one zone's five pieces, so count the zone worn most
+	const setWorn = $derived(
+		Math.max(...zones.map(({ id }) => wornArmor.filter(({ item }) => item.zone === id).length), 0)
 	);
 
 	// Item details sit beside the doll on desktop. On phones, and once that panel has scrolled
@@ -170,7 +173,7 @@
 							</div>
 						{/each}
 						<div>
-							<dt>armor set {wornArmor.length}/{ARMOR_SLOTS.length}</dt>
+							<dt>armor set {setWorn}/{ARMOR_SLOTS.length}</dt>
 							<dd>
 								{#if setBonus}
 									<strong>{bonusText(setBonus, true)}</strong>

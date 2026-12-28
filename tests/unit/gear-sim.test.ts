@@ -31,7 +31,7 @@ it('replays all singles and compatible pairs deterministically, with the cap in 
 		openingProfile: 'unlock',
 		zone1EnemyScale: FIRST_KILL_SCALE,
 		partialLoadout: gear.items
-			.filter((item) => item.id.endsWith('/armor'))
+			.filter((item) => item.zone === gear.zone && item.id.endsWith('/armor'))
 			.map((item) => ({ item, level: 5 }))
 	};
 	const allBuilds = gearSizing(scenario, gear, adventure, options);

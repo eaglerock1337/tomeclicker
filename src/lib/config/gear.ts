@@ -50,8 +50,12 @@ const handPiece = piece
 			issue('followUpBase', 'an either-hand weapon needs a followUpBase');
 		}
 	});
+const itemSet = z.record(z.string(), z.object({ hand: handPiece, armor: piece }).strict());
+const armorSetPercentPerStat = z.number().nonnegative();
+const tierExp = z.number().positive();
 const gearFile = z
 	.object({
+		/** The first zone: `items`, the set bonus and `mastery.tierExp` are its own */
 		zone: z.string(),
 		maxLevel: z.number().int().positive(),
 		/** Main-stat multiplier at maxLevel; level 1 is x1 (0024 §4) */
@@ -59,10 +63,10 @@ const gearFile = z
 		/** What each level found for a slot adds to the worn item's main stats (0024 §4) */
 		slotBonusPerLevel: z.number().nonnegative(),
 		/** The full five-piece bonus, scaled like a special by the lowest refine */
-		armorSetPercentPerStat: z.number().nonnegative(),
+		armorSetPercentPerStat,
 		mastery: z
 			.object({
-				tierExp: z.number().positive(),
+				tierExp,
 				costGrowth: z.number().nonnegative(),
 				/** Mastery a new item starts at, up to 1 */
 				startLevel: z.number().min(0).max(1),
@@ -84,15 +88,11 @@ const gearFile = z
 			.strict(),
 		/** Share of its attack an either-hand weapon counts in the off hand (0023) */
 		offhandShare: z.number().min(0).max(1),
-		items: z.record(
-			z.string(),
-			z
-				.object({
-					hand: handPiece,
-					armor: piece
-				})
-				.strict()
-		)
+		items: itemSet,
+		/** Every later zone, by id. All other rules are shared */
+		zones: z
+			.record(z.string(), z.object({ tierExp, armorSetPercentPerStat, items: itemSet }).strict())
+			.default({})
 	})
 	.strict();
 
@@ -110,7 +110,19 @@ export type GearItem = Omit<z.infer<typeof piece>, 'from'> & {
 	enemyId: string;
 	slot: GearSlot;
 };
-export type GearConfig = Omit<z.infer<typeof gearFile>, 'items'> & { items: GearItem[] };
+export type GearConfig = Omit<z.infer<typeof gearFile>, 'items' | 'zones'> & {
+	/** Every zone's items, in zone order */
+	items: GearItem[];
+	zones: Record<string, { tierExp: number; armorSetPercentPerStat: number }>;
+};
+
+/** The rules one zone's items train and pay by: its own EXP tier and set bonus. */
+export function gearRulesFor(gear: GearConfig, zoneId: string): GearConfig {
+	const own = gear.zones[zoneId];
+	if (!own) return gear;
+	const { tierExp, armorSetPercentPerStat } = own;
+	return { ...gear, armorSetPercentPerStat, mastery: { ...gear.mastery, tierExp } };
+}
 
 export function loadGearFromData(data: unknown, world: ZonesConfig = loadZones()): GearConfig {
 	const parsed = gearFile.safeParse(data);
@@ -120,9 +132,23 @@ export function loadGearFromData(data: unknown, world: ZonesConfig = loadZones()
 			{ cause: parsed.error }
 		);
 	}
-	const { items, ...rules } = parsed.data;
-	const zone = world.zones.find((zone) => zone.id === rules.zone);
-	if (!zone) throw new Error(`invalid gear configuration: unknown zone ${rules.zone}`);
+	const { items, zones: later, ...rules } = parsed.data;
+	// A sim's world can be smaller than the game's
+	const zones = Object.entries(later).filter(([id]) => world.zones.some((z) => z.id === id));
+	return {
+		...rules,
+		zones: Object.fromEntries(zones.map(([id, { items: _items, ...own }]) => [id, own])),
+		items: [
+			...zoneItems(rules.zone, items, world),
+			...zones.flatMap(([id, own]) => zoneItems(id, own.items, world))
+		]
+	};
+}
+
+/** One zone's items, checked against its enemies and named after who drops them. */
+function zoneItems(zoneId: string, items: z.infer<typeof itemSet>, world: ZonesConfig): GearItem[] {
+	const zone = world.zones.find((zone) => zone.id === zoneId);
+	if (!zone) throw new Error(`invalid gear configuration: unknown zone ${zoneId}`);
 
 	for (const id of Object.keys(items)) {
 		if (!Object.hasOwn(zone.enemies, id)) {
@@ -141,33 +167,30 @@ export function loadGearFromData(data: unknown, world: ZonesConfig = loadZones()
 		dropped.add(`${enemyId}/${kind}`);
 		return zone.enemies[enemyId].items;
 	};
-	return {
-		...rules,
-		items: Object.keys(zone.enemies).flatMap((id): GearItem[] => {
-			if (!Object.hasOwn(items, id)) {
-				throw new Error(`invalid gear configuration: missing items for ${id}`);
+	return Object.keys(zone.enemies).flatMap((id): GearItem[] => {
+		if (!Object.hasOwn(items, id)) {
+			throw new Error(`invalid gear configuration: missing items for ${id}`);
+		}
+		const { from: handFrom = id, ...hand } = items[id].hand;
+		const { from: armorFrom = id, ...armor } = items[id].armor;
+		const handDropper = dropper('hand', handFrom);
+		return [
+			{
+				...hand,
+				name: hand.name ?? handDropper.hand.name,
+				id: `${id}/hand`,
+				zone: zone.id,
+				enemyId: handFrom
+			},
+			{
+				...armor,
+				...dropper('armor', armorFrom).armor,
+				id: `${id}/armor`,
+				zone: zone.id,
+				enemyId: armorFrom
 			}
-			const { from: handFrom = id, ...hand } = items[id].hand;
-			const { from: armorFrom = id, ...armor } = items[id].armor;
-			const handDropper = dropper('hand', handFrom);
-			return [
-				{
-					...hand,
-					name: hand.name ?? handDropper.hand.name,
-					id: `${id}/hand`,
-					zone: zone.id,
-					enemyId: handFrom
-				},
-				{
-					...armor,
-					...dropper('armor', armorFrom).armor,
-					id: `${id}/armor`,
-					zone: zone.id,
-					enemyId: armorFrom
-				}
-			];
-		})
-	};
+		];
+	});
 }
 
 /**
