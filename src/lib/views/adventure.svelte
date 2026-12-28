@@ -133,7 +133,9 @@
 		}
 		const nextZone = zones[zone.areas[0].zoneIndex + 1];
 		if (nextZone && !game.adventure.isZoneOpen(nextZone.id)) {
-			return 'beat the boss here once to find the next zone.';
+			return game.adventure.getDefeats(`${zone.id}/boss`) > 0
+				? "you've defeated the boss, but the next zone isn't ready yet. stay tuned."
+				: 'beat the boss here once to find the next zone.';
 		}
 		return null;
 	}

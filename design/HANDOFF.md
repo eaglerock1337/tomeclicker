@@ -141,22 +141,14 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-28, v0.58.0 is released and live).** It added zone 2's gear set, the pizza set bonus
 and the hand types' names, with zone 2 still closed. He is playtesting production from scratch.
 
-**Proposed for while he plays** (huddle, 2026-12-28; he hasn't said go yet), in order:
+**While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 
-1. Fixes and docs, one PR:
-   - the retreat confirmation says half the items' expertise is lost (wording approved: "you keep
-     your items and their levels, but half of their expertise is lost, and you must find most of
-     them again before you can use them.");
-   - the boss hint after the boss is beaten (his wording, in the game's text style: "you've
-     defeated the boss, but the next zone isn't ready yet. stay tuned.");
-   - export downloads first, and says "copied" only if the copy worked;
-   - accessible names for the nav buttons and the story dialog;
-   - stale statuses in 0012, 0020 and 0024, the README's feature list, and stale code comments.
-2. Block and follow-up chance specials, its own PR. Asked, not answered: +20 points of block chance
-   and +15 points of follow-up chance at full expertise, instead of +6% defense and +6% attack.
+1. Fixes and docs (this branch): the retreat confirmation, the boss hint, export, accessible names.
+2. Block and follow-up chance specials, their own PR: +20 points of block chance and +15 points of
+   follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack.
 3. Zone 2's enemy levels, solved from the gate, so only the final numbers wait on his pace feedback.
-4. Delete the offhand sim and its tests, after using it to check the specials (needs his OK), then
-   split `adventure-manager.ts`, the bestiary first.
+4. Delete the offhand sim and its tests, after using it to compare a shield with an offhand weapon
+   under the new specials. Then split `adventure-manager.ts`, the bestiary first.
 
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 

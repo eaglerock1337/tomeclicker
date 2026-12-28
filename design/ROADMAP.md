@@ -44,7 +44,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 [levels](decisions/0006-combat-ap-equipment.md) by area (§8c).
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
-- [ ] Finish sizing [Gear v1](decisions/0017-gear-v1.md) in the simulator. Choose specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
+- [ ] Finish sizing gear in the simulator ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
 - [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2 has its names and needs 12 descriptions. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
 - [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
 - [ ] **Other charm abilities** (0024 §6). Charms are always active (0.57.0) and the pizza set bonus is built. gamey-boi owes the other charm's abilities in zones 3 and 4.

@@ -14,7 +14,7 @@
 # stat favour, §4.4 spawn weights), checked by the sim, NOT approved (0006
 # Status). Reward numbers are base values: character EXP before the
 # powerMultiplier^(level−1) and M_char factors (0006 §8b), AP before the boss
-# bonus. Items have names and slots only: gear numbers are open (0006 §5).
+# bonus. Items have names and slots only: their numbers are in gear.yaml.
 # Zone 1's stat EXP is ×1.5 the round 2 numbers: the power the AP grid gave
 # up moved here (design/drafts/ap-rebalance-playtest-1.md §3, 0018 round 4).
 # Gear playtest (0017): zone 1 λ ×1.15, including bosses. Rewards unchanged.

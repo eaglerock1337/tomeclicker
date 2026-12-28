@@ -121,7 +121,8 @@
 					<div class="confirm" role="group" aria-labelledby="confirm-text">
 						<p id="confirm-text">
 							retreat now? your level, stats, upgrades and AP start over. you keep your items and
-							their levels, but you must find most of them again before you can use them.
+							their levels, but half of their expertise is lost, and you must find most of them
+							again before you can use them.
 						</p>
 						<div class="choices">
 							<button type="button" bind:this={keepButton} onclick={keepGoing}>keep going</button>
