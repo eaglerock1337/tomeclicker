@@ -138,8 +138,8 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-27, v0.55.0 is released).** The item themes, the zone 1 feedback round, the code
-cleanup and the first round of his fresh-start playtest (#155) are merged. Open:
+**Now (2026-12-28, v0.56.0 is released).** The first retreat is out: knowledge points, save 2.13,
+its two pages and the KP upgrades page (#139, #156). Open:
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,
   which helps answer the pace question below.
@@ -148,11 +148,9 @@ cleanup and the first round of his fresh-start playtest (#155) are merged. Open:
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
-- **Draft [#139](https://github.com/eaglerock1337/tomeclicker/pull/139)** `claude/0012-knowledge`:
-  knowledge points and save 2.13, slice 2 of the retreat. **Hold it until the next item is
-  ready too**: alone, it pays bonuses with no page.
-- **The retreat and its pages**, slices 3 and 4, on `claude/eloquent-euler-0n03sf`, on top of
-  #139. Built and reviewed, not played by him yet.
+- **[#157](https://github.com/eaglerock1337/tomeclicker/pull/157)**
+  `claude/0024-always-active-charms`: charms always active (0024 §6), and a run as three bars in
+  the header and on the adventure page (0020 §2, `RunBars.svelte`). Ready for him to merge.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
@@ -167,10 +165,10 @@ No save format change.
 2. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
    some to fit, such as "yanks cap".
 
-**Next, in order** (operator, 2026-12-27: the retreat may ship before zone 2)
+**Next, in order** (operator, 2026-12-27: the retreat shipped before zone 2)
 
-1. **Release the first retreat** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)):
-   his playtest, then slices 2 to 4 merge together. Waiting on him:
+1. **Tune the first retreat from play** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)).
+   Waiting on him:
    - whether the KP nodes feel too strong: he will try set D, and pictured more, smaller levels
      (0012 §32, numbers draft §11);
    - later, from play ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): whether the
@@ -180,10 +178,8 @@ No save format change.
 
    Auto-farm should become permanent through retreats later.
 
-2. **Always-active charms** (0024 §6), built on `claude/0024-always-active-charms`, on top of
-   #156. He approved the page and leaving the pizza set bonus for zone 2 (2026-12-27). gamey-boi still owes the other charm's abilities in zones 2 to 4.
-   The same branch (PR #157) turns a run into three bars in the header and on the adventure
-   page (0020 §2, `RunBars.svelte`).
+2. **Charms** (0024 §6): the pizza set bonus waits for zone 2 (operator, 2026-12-27). gamey-boi
+   still owes the other charm's abilities in zones 2 to 4.
 3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
