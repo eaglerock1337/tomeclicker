@@ -1,3 +1,11 @@
+# [0.57.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.56.0...v0.57.0) (2026-12-28)
+
+### Features
+
+- **adventure:** show a run as three bars ([9e4d22b](https://github.com/eaglerock1337/tomeclicker/commit/9e4d22bbe8034812119db5c7986e49862b7a3aea))
+- **arsenal:** make charms always active and give them their own section ([fb6585b](https://github.com/eaglerock1337/tomeclicker/commit/fb6585b9a9e509feb5edb90fa5cc09c483c6b245))
+- **arsenal:** show charms as tiles like every other item ([6a3d713](https://github.com/eaglerock1337/tomeclicker/commit/6a3d713ee43c300223e21ac33c2e153fa2d42ab0))
+
 # [0.56.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.55.0...v0.56.0) (2026-12-28)
 
 ### Bug Fixes
