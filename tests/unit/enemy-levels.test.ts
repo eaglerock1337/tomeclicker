@@ -1,9 +1,9 @@
+import { enemyKey } from '#lib/adventure/areas.ts';
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	enemyKey,
 	type AdventureState,
 	type SavedRun
 } from '#lib/managers/adventure-manager.ts';

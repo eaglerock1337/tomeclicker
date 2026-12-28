@@ -418,7 +418,7 @@ export function v24ToV25Adventure(adventure: RawSave): RawSave {
 	if (out.defeats === undefined) out.defeats = Object.fromEntries(met.map((key) => [key, 1]));
 	if (out.bestiary === undefined) {
 		const metSet = new Set(met);
-		// Keys are `zone/enemy` (adventure-manager's enemyKey); string-matched
+		// Keys are `zone/enemy` (areas.ts's enemyKey); string-matched
 		// here because a migration step takes no game config.
 		const recorded = met.filter((key) => {
 			if (!key.endsWith('/roaming-boss')) return true;

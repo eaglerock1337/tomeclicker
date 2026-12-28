@@ -20,6 +20,11 @@ import type { Rng } from '#lib/utils/rng.ts';
 /** The roaming boss's structural id: a bestiary key, like `boss` (zones.yaml). */
 export const ROAMING_BOSS_ID = 'roaming-boss';
 
+/** The key an enemy is saved under: enemy ids repeat between zones. */
+export function enemyKey(zoneId: string, enemyId: string): string {
+	return `${zoneId}/${enemyId}`;
+}
+
 /** An enemy in a run: its zone id (`enemy-2`, `boss`, `roaming-boss`) and name, a stat block and its rewards. */
 export interface AreaEnemy extends Enemy {
 	id: string;
