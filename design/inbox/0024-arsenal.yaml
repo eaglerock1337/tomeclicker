@@ -62,13 +62,22 @@ zone_1: # New York
       flavor: "arguably the best pizza there is. fight me."
 
 zone_2: # NJ Transit
+  # LEFT TO DO (operator, 2026-12-28). Take a line out when it is done.
+  # Names he has not confirmed since he said he was unsure of a couple:
+  #   e-bike battery, switched-off body cam, championship ring, and the enemy Hudson Seagull
+  # Locked on 2026-12-28: salmon shorts (was slim-fit chinos), fitness tracker ring
+  # Descriptions (10): conductor hat, hockey jersey, clip-in cycling shoes, piece of driftwood,
+  #   e-bike battery, foam finger, fancy attaché, switched-off body cam, championship ring,
+  #   NJT ticket stub
+  # Enemy stories (7, in zones.yaml): Hudson Seagull, Fintech Dudebro, Impatient Conductor,
+  #   Drunken Hockey Fan, DoorDash Cyclist, The Transit Cop, Crossfit Power Mom
   # New enemy names: Hudson Seagull (was Aggressive Pigeon, "good for now") and
   # Drunken Hockey Fan (was Drunken Passenger).
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special: }
     gauntlets: { name: lost mittens, drops_from: Hudson Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }
     breastplate: { name: hockey jersey, drops_from: Drunken Hockey Fan, special: }
-    legs: { name: slim-fit chinos, short: chinos, drops_from: Fintech Dudebro, special: }
+    legs: { name: salmon shorts, short: shorts, drops_from: Fintech Dudebro, special:, flavor: 'The perfect shorts for bar-hopping on a breezy July evening up and down Sinatra Drive. The color says "I can party, but I also have a day job."' }
     boots: { name: clip-in cycling shoes, short: bike shoes, drops_from: DoorDash Cyclist, special: }
   hands:
     - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Hudson Seagull, special: }
@@ -78,7 +87,7 @@ zone_2: # NJ Transit
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
     amulet: { name: switched-off body cam, short: body cam, drops_from: The Transit Cop, special: }
-    ring_1: { name: fitness tracker ring, short: tracker, drops_from: Crossfit Power Mom, special: }
+    ring_1: { name: fitness tracker ring, short: tracker, drops_from: Crossfit Power Mom, special:, flavor: 'One of those fancy fitness tracker rings. Some rings say "I do," but this one says, "I do consent to giving your company all of my health data!"' }
     ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:

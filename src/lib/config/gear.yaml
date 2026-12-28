@@ -172,8 +172,9 @@ zones:
           base: { defense: 2.5 }
           special: { blockChance: 0.2 }
         armor:
-          short: chinos
-          icon: chinos
+          short: shorts
+          icon: shorts
+          flavor: 'The perfect shorts for bar-hopping on a breezy July evening up and down Sinatra Drive. The color says "I can party, but I also have a day job."'
           base: { defense: 1.75 }
           special: { percent: { speed: 0.06 } }
       enemy-3:
