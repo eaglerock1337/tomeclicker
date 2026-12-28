@@ -1,3 +1,14 @@
+# [0.58.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.57.0...v0.58.0) (2026-12-28)
+
+### Features
+
+- **arsenal:** add zone 2's items and the pizza set bonus ([76067a9](https://github.com/eaglerock1337/tomeclicker/commit/76067a9a17f451b4d2caa3fb83b47b5d8207e356))
+- **arsenal:** caption the doll's hands and put the main hand on the right ([8a4e9f7](https://github.com/eaglerock1337/tomeclicker/commit/8a4e9f7f96a226a27f4cfb9dd28b786a32906369))
+- **arsenal:** name the five hand types slow main, fast main, offhand, shield and switch ([e8b017b](https://github.com/eaglerock1337/tomeclicker/commit/e8b017b73011581d83c85650ac7fe04a0d38fea2))
+- **arsenal:** redraw the championship ring, tracker ring and scanner ([8172d33](https://github.com/eaglerock1337/tomeclicker/commit/8172d33ca246e14d752780e8dcdc7f377dd12eef))
+- **arsenal:** redraw the driftwood, tracker ring and conductor hat ([174b324](https://github.com/eaglerock1337/tomeclicker/commit/174b324076979ef6e32c4377499988b3b8b0b810))
+- **arsenal:** refine five of zone 2's drawings ([72a68ae](https://github.com/eaglerock1337/tomeclicker/commit/72a68aed9d19d3b090b1421f99be965dd7a6c42c))
+
 # [0.57.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.56.0...v0.57.0) (2026-12-28)
 
 ### Features
