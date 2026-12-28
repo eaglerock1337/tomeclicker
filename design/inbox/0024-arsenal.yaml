@@ -85,7 +85,7 @@ zone_2: # NJ Transit
     - { name: foam finger, kind: offhand, drops_from: Drunken Hockey Fan, special: }
     - { name: fancy attaché, short: attaché, kind: shield, drops_from: Fintech Dudebro, special: }
   jewelry:
-    amulet: { name: transit police badge, short: police badge, drops_from: The Transit Cop, special:, flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into a traffic cop, especially the one you stole this from." }
+    amulet: { name: transit police badge, short: police badge, drops_from: The Transit Cop, special:, flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into a transit cop, especially the one you stole this from." }
     ring_1: { name: fitness tracker ring, short: tracker, drops_from: Crossfit Power Mom, special:, flavor: 'One of those fancy fitness tracker rings. Some rings say "I do," but this one says, "I do consent to giving your company all of my health data!"' }
     ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special: }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
