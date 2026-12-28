@@ -501,7 +501,8 @@ Basic workflow first, refined later.
   idle at full rate (§17: auto-retry is off by default); only offline is
   reduced.
 - **Offline adventure starts at nothing and is bought with upgrades**
-  (operator, 2026-12-14). At first, closing the game pauses adventure.
+  (operator, 2026-12-14; the sizes and currencies are now in
+  [0025](0025-offline-progress.md)). At first, closing the game pauses adventure.
   Upgrades then pay **a share of the online rewards** (for example 15% or
   25%) **for a capped time**, and later upgrades raise the share and the
   time, **up to about 24 hours by the late game**. Quests follow the same
