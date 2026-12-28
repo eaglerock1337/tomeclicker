@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { Check, Lock } from '@lucide/svelte';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
@@ -8,7 +9,7 @@
 		gearRules,
 		itemIcon,
 		jewelryRules,
-		slotLabel,
+		bonusTypeLabel,
 		training
 	} from '#lib/utils/gear-display.ts';
 
@@ -32,7 +33,7 @@
 		owned
 			? [
 					wornIn ? `${wornIn}: ${owned.item.name}` : owned.item.name,
-					wornIn ? '' : slotLabel(owned.item.slot),
+					wornIn ? '' : bonusTypeLabel(bonusType(owned.item)),
 					owned.unseen ? 'new' : '',
 					owned.locked ? 'locked' : '',
 					`level ${owned.level}`,
@@ -73,7 +74,7 @@
 		{#if held > 0}<span class="held">+{held}</span>{/if}
 		<!-- Where it goes, since the drawing is of the item (operator, 2026-12-27). The doll's
 		     tiles already say it by their place -->
-		{#if !wornIn}<span class="slot">{slotLabel(owned.item.slot)}</span>{/if}
+		{#if !wornIn}<span class="slot">{bonusTypeLabel(bonusType(owned.item))}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} size={wornIn ? '1.4rem' : '1.7rem'} />
 		<span class="name">{name}</span>
 		<span class="level">level {owned.level}</span>

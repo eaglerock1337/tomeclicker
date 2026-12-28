@@ -69,8 +69,8 @@ describe('arsenal grid', () => {
 	it('names the slot on each grid tile, but not on the paper doll', () => {
 		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
 		const tile = within(page.getByRole('region', { name: 'zone 1' })).getByRole('button');
-		expect(tile.querySelector('.slot')!.textContent).toBe('either hand');
-		expect(tile.getAttribute('aria-label')).toContain('either hand');
+		expect(tile.querySelector('.slot')!.textContent).toBe(bonusTypeLabel('either-hand'));
+		expect(tile.getAttribute('aria-label')).toContain(bonusTypeLabel('either-hand'));
 		const worn = within(page.getByRole('region', { name: 'loadout' })).getByRole('button', {
 			name: /^main hand: /
 		});
@@ -258,9 +258,9 @@ describe('item details', () => {
 
 	it('lets a worn either-hand item change hands or come off', async () => {
 		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
-		await fireEvent.click(details(page).getByRole('button', { name: 'equip in off hand' }));
+		await fireEvent.click(details(page).getByRole('button', { name: 'equip in offhand' }));
 		expect(page.game.adventure.getOwnedGear()[0].equippedSlot).toBe('off-hand');
-		await fireEvent.click(details(page).getByRole('button', { name: 'unequip off hand' }));
+		await fireEvent.click(details(page).getByRole('button', { name: 'unequip offhand' }));
 		expect(page.game.adventure.getOwnedGear()[0].equippedSlot).toBeNull();
 	});
 
@@ -479,7 +479,7 @@ describe('slot bonus (0024 §4)', () => {
 	it.each([
 		['a hand item', HAND, 'equip', 'main-hand-heavy'],
 		['an either-hand weapon', EITHER, 'equip in main hand', 'either-hand'],
-		['an either-hand weapon, off hand,', EITHER, 'equip in off hand', 'either-hand'],
+		['an either-hand weapon, off hand,', EITHER, 'equip in offhand', 'either-hand'],
 		['armor', HELM, 'equip', 'helm'],
 		['jewelry', AMULET, 'equip', 'amulet']
 	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, type) => {

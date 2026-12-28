@@ -68,11 +68,11 @@ it('moves an either-hand item, updates the totals and removes it from the loadou
 		within(page.getByRole('region', { name: 'combat totals' })).getByText('25.012')
 	).toBeTruthy();
 
-	await fireEvent.click(page.getByRole('button', { name: 'equip in off hand' }));
+	await fireEvent.click(page.getByRole('button', { name: 'equip in offhand' }));
 	expect(game.adventure.getOwnedGear()[0].equippedSlot).toBe('off-hand');
 	expect(page.queryByRole('button', { name: 'unequip main hand' })).toBeNull();
 
-	await fireEvent.click(page.getByRole('button', { name: 'unequip off hand' }));
+	await fireEvent.click(page.getByRole('button', { name: 'unequip offhand' }));
 	expect(game.adventure.getPlayerCombatant().attack).toBe(baseAttack);
 	expect(
 		within(page.getByRole('region', { name: 'combat totals' })).queryByText(/gear \+/)

@@ -19,8 +19,9 @@ export const combatStats = [
 	['speed', 'speed']
 ] as const satisfies readonly [keyof Combatant, string][];
 
+/** Where an item is worn. An item's own type is named by bonusTypeLabel. */
 export function slotLabel(slot: GearSlot | JewelrySlot): string {
-	return slot.replace('-', ' ');
+	return slot === 'off-hand' ? 'offhand' : slot.replace('-', ' ');
 }
 
 /** Where an item can be equipped: a charm nowhere, since it needs no slot (0024 §6). */
@@ -31,13 +32,14 @@ export function equipSlots({ slot }: GearItem | JewelryItem): LoadoutSlot[] {
 
 /**
  * An item type's name. Each hand type trains its own mastery, so its name has to
- * tell them apart: two speeds of main hand, off hand, either hand and shield.
+ * tell them apart (operator, 2026-12-28). A switch weapon goes in either hand.
  */
 const BONUS_TYPE_NAMES: Partial<Record<BonusType, string>> = {
-	'main-hand-heavy': 'slow main hand',
-	'main-hand-normal': 'main hand',
-	'main-hand-light': 'fast main hand',
-	'off-hand-weapon': 'off hand'
+	'main-hand-heavy': 'slow main',
+	'main-hand-normal': 'main',
+	'main-hand-light': 'fast main',
+	'either-hand': 'switch',
+	'off-hand-weapon': 'offhand'
 };
 
 export function bonusTypeLabel(type: BonusType): string {

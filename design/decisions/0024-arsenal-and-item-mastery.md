@@ -267,6 +267,9 @@ gamey-boi. Settled so far:
   zone 1: the first retreat stays at 6.1 / 7.1 h (active / passive, 8 seeds), later
   ones move by up to 0.1 h. The "a hand reaches about +3%" figures above
   were for the shared version.
+- **The hand types' names** (operator, 2026-12-28): slow main, fast main, offhand, shield and
+  switch (the either-hand weapon). Tiles and item details show the type. The two places on the
+  paper doll are still main hand and offhand.
 - **Charms get no slot bonus once they are always active** (operator, 2026-12-25): "they
   should only have their stats", what the charm itself has built up. Rings and
   amulets keep it.
