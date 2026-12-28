@@ -114,6 +114,7 @@ items:
   - id: zone-2/rare-ring
     short: champ ring
     icon: champ-ring
+    flavor: "Of course this is really Lawrence Taylor's 1990 championship ring. Didn't you hear about how he gave it to his son who then put it up for auction?"
     slot: ring
     source: either-boss
     chancePerKill: 0.05

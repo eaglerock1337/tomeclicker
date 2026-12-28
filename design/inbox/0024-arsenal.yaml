@@ -64,10 +64,8 @@ zone_1: # New York
 zone_2: # NJ Transit
   # LEFT TO DO (operator, 2026-12-28). Take a line out when it is done.
   # Names: all final (2026-12-28).
-  # Descriptions (8): conductor hat, hockey jersey, clip-in cycling shoes, piece of driftwood,
-  #   foam finger, fancy attaché, championship ring, NJT ticket stub
-  # Championship ring: Lawrence Taylor's Super Bowl XXV ring. His joke: of course it's really
-  #   LT's, didn't you hear he had to... (LT gave it to his son, who sold it in 2012 for $230,401)
+  # Descriptions (7): conductor hat, hockey jersey, clip-in cycling shoes, piece of driftwood,
+  #   foam finger, fancy attaché, NJT ticket stub
   # Enemy stories (7, in zones.yaml): Hudson Seagull, Fintech Dudebro, Impatient Conductor,
   #   Drunken Hockey Fan, DoorDash Cyclist, The Transit Cop, Crossfit Power Mom
   # New enemy names: Hudson Seagull (was Aggressive Pigeon, "good for now") and
@@ -87,7 +85,7 @@ zone_2: # NJ Transit
   jewelry:
     amulet: { name: transit police badge, short: police badge, drops_from: The Transit Cop, special:, flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into a transit cop, especially the one you stole this from." }
     ring_1: { name: fitness tracker ring, short: tracker, drops_from: Crossfit Power Mom, special:, flavor: 'One of those fancy fitness tracker rings. Some rings say "I do," but this one says, "I do consent to giving your company all of my health data!"' }
-    ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special: }
+    ring_2: { name: championship ring, short: champ ring, drops_from: either boss, special:, flavor: "Of course this is really Lawrence Taylor's 1990 championship ring. Didn't you hear about how he gave it to his son who then put it up for auction?" }
     charm_1: { name: NJT ticket stub, short: ticket stub, drops_from: any enemy, special: }
     charm_2:
       name: new jersey slice
