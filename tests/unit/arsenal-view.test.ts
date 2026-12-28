@@ -66,7 +66,7 @@ describe('arsenal grid', () => {
 		expect(second.getAllByRole('img', { name: 'not found yet' })).toHaveLength(15);
 	});
 
-	it('names the slot on each grid tile, but not on the paper doll', () => {
+	it('names the slot on each grid tile, but not inside the paper doll’s tiles', () => {
 		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
 		const tile = within(page.getByRole('region', { name: 'zone 1' })).getByRole('button');
 		expect(tile.querySelector('.slot')!.textContent).toBe(bonusTypeLabel('either-hand'));
@@ -118,6 +118,12 @@ describe('new items', () => {
 });
 
 describe('paper doll', () => {
+	it('captions the two hands, worn or empty', () => {
+		const page = mount({ items: { [EITHER]: copy() }, loadout: { 'main-hand': EITHER } });
+		const captions = [...page.container.querySelectorAll('.caption')].map((el) => el.textContent);
+		expect(captions.sort()).toEqual(['main hand', 'offhand']);
+	});
+
 	it('shows the nine open slots, and nothing about slots still to come', () => {
 		const page = mount({ items: { [HAND]: copy() }, loadout: { 'main-hand': HAND } });
 		const loadout = within(page.getByRole('region', { name: 'loadout' }));

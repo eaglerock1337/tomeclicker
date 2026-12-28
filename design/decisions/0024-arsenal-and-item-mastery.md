@@ -157,7 +157,8 @@ earn nothing".
   - **15 items per zone**: 5 armor, 5 hand items (weapons and a shield)
     and 5 jewelry (1 amulet, 2 rings, 2 charms). The operator owes the
     item list; zone 1 has 13 in `zones.yaml` today, with no charms.
-  - Doll placement: weapon on the left and shield on the right; the
+  - Doll placement: main hand on the right and offhand on the left under the
+    gauntlets, both captioned (operator, 2026-12-28; before, the other way round); the
     amulet beside the neck, off to the side, with room for more later;
     **rings and charms along the bottom**; gauntlets off to the side,
     following common game layouts (fronty-boi's call).
@@ -207,7 +208,7 @@ earn nothing".
     The wrench is a pipe wrench, and the coffee is the classic Greek key cup.
     Empty slots keep the slot glyphs, and an item without a drawing falls back to them.
   - **Grid tiles name their slot in small text along the top**, so there is no guessing.
-    The paper doll doesn't, because the place already says it (staffy-boi's call).
+    The paper doll only captions the two hands; elsewhere the place already says it.
   - To fit the label, the equipped check and the badges hang over the tile's top corners,
     and rows of 15 split into three rows of 5 below 1200px instead of 850px.
 

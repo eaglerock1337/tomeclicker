@@ -72,8 +72,8 @@
 			<span class="lock"><Lock size="0.75rem" aria-hidden="true" /></span>
 		{/if}
 		{#if held > 0}<span class="held">+{held}</span>{/if}
-		<!-- Where it goes, since the drawing is of the item (operator, 2026-12-27). The doll's
-		     tiles already say it by their place -->
+		<!-- Where it goes, since the drawing is of the item (operator, 2026-12-27). The doll
+		     says it by place, and captions the hands -->
 		{#if !wornIn}<span class="slot">{bonusTypeLabel(bonusType(owned.item))}</span>{/if}
 		<ItemIcon name={itemIcon(owned.item)} size={wornIn ? '1.4rem' : '1.7rem'} />
 		<span class="name">{name}</span>

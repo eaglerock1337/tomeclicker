@@ -12,8 +12,8 @@
 	let { owned, selectedKey, onselect }: Props = $props();
 	const worn = $derived(new Map(owned.map((item) => [item.equippedSlot, item])));
 
-	// Slot centres in the silhouette's own units (0024 §3: weapon on the left, shield on the
-	// right, gauntlets off to the side, the amulet beside the neck). Rings go
+	// Slot centres in the silhouette's own units (0024 §3: main hand on the right, offhand on
+	// the left under the gauntlets, the amulet beside the neck). Rings go
 	// in a row under the feet.
 	const WIDTH = 220;
 	const HEIGHT = 298;
@@ -23,11 +23,13 @@
 		{ slot: 'amulet', icon: 'amulet', x: 172, y: 58 },
 		{ slot: 'breastplate', icon: 'breastplate', x: 110, y: 112 },
 		{ slot: 'gauntlets', icon: 'gauntlets', x: 27, y: 139 },
-		{ slot: 'main-hand', icon: 'weapon', x: 27, y: 193 },
-		{ slot: 'off-hand', icon: 'shield', x: 193, y: 193 },
+		{ slot: 'off-hand', icon: 'shield', x: 27, y: 193 },
+		{ slot: 'main-hand', icon: 'weapon', x: 193, y: 193 },
 		{ slot: 'legs', icon: 'legs', x: 110, y: 188 },
 		{ slot: 'boots', icon: 'boots', x: 110, y: 262 }
 	];
+	// Their place on the body doesn't say which hand is which, so these are captioned
+	const isHand = (slot: LoadoutSlot) => slot === 'main-hand' || slot === 'off-hand';
 	// Drawn only while an amulet is worn, so it reads as hanging from the neck
 	const CHAIN = 'M98 66L110 80L122 66M110 80L147 66';
 	const BODY =
@@ -46,7 +48,7 @@
 	{:else}
 		<div class="empty" role="img" aria-label="{slotLabel(slot)}: empty">
 			<ItemIcon name={icon} size="1.1rem" />
-			<span>{slotLabel(slot)}</span>
+			{#if !isHand(slot)}<span>{slotLabel(slot)}</span>{/if}
 			<span>empty</span>
 		</div>
 	{/if}
@@ -61,6 +63,7 @@
 	{#each PLACES as { slot, icon, x, y } (slot)}
 		<div class="slot" style:left="{(x / WIDTH) * 100}%" style:top="{((y - TOP) / HEIGHT) * 100}%">
 			{@render place(slot, icon)}
+			{#if isHand(slot)}<span class="caption" aria-hidden="true">{slotLabel(slot)}</span>{/if}
 		</div>
 	{/each}
 </div>
@@ -98,6 +101,15 @@
 		width: 22.73%;
 		height: 14.09%;
 		transform: translate(-50%, -50%);
+	}
+	.caption {
+		position: absolute;
+		top: calc(100% + 3px);
+		left: 50%;
+		transform: translateX(-50%);
+		font-size: 0.68rem;
+		line-height: 1.1;
+		white-space: nowrap;
 	}
 	.bottom {
 		display: flex;
