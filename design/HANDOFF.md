@@ -183,6 +183,7 @@ No save format change.
 3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
+   He isn't sure about a couple of zone 2's items and will say which later (2026-12-28).
 4. **Block and follow-up chance specials** (item kit §3) need combat code. Zone 2's shield and
    off-hand weapon give a plain stat until then.
 
