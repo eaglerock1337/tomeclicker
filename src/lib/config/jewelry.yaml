@@ -94,7 +94,7 @@ items:
   - id: zone-2/amulet
     short: police badge
     icon: police-badge
-    flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into a traffic cop, especially the one you stole this from."
+    flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into a transit cop, especially the one you stole this from."
     slot: amulet
     source: zone-boss
     chancePerKill: 0.15
