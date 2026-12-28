@@ -143,13 +143,15 @@ and the hand types' names, with zone 2 still closed. He is playtesting productio
 
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 
-1. Fixes and docs (this branch): the retreat confirmation, the boss hint, export, accessible names.
+1. Fixes and docs (merged, #159): the retreat confirmation, the boss hint, export, accessible names.
 2. Block and follow-up chance specials, their own PR: +20 points of block chance and +15 points of
    follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack. Built
    (0024 §6), and compared in the offhand sim.
-3. Zone 2's enemy levels, solved from the gate, so only the final numbers wait on his pace feedback.
+3. Zone 2's enemy levels: drafted ([numbers](drafts/0024-zone-2-levels.md)), solved from the gate.
+   The final numbers wait on his pace feedback.
 4. The offhand sim is deleted, after that last comparison (its rules are settled, and git keeps it).
-   Next, split `adventure-manager.ts`, the bestiary first.
+   The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`. Gear and the
+   arsenal are the next part.
 
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 

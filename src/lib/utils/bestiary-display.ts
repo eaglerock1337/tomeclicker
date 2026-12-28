@@ -1,6 +1,6 @@
 // Pure helpers for the bestiary page, so the wording is testable without a DOM.
 
-import type { BestiaryEntry } from '#lib/managers/adventure-manager.ts';
+import type { BestiaryEntry } from '#lib/adventure/bestiary.ts';
 
 /** `#003`: bestiary numbers are zero-padded to three digits */
 export function entryNumber(n: number): string {

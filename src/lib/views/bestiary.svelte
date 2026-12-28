@@ -2,11 +2,8 @@
 	import { onMount, untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Game } from '#lib/game.ts';
-	import {
-		isStoryUnread as canMark,
-		type BestiaryEntry,
-		type OwnedItem
-	} from '#lib/managers/adventure-manager.ts';
+	import { isStoryUnread as canMark, type BestiaryEntry } from '#lib/adventure/bestiary.ts';
+	import type { OwnedItem } from '#lib/managers/adventure-manager.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import DetailsPanel from '#lib/components/DetailsPanel.svelte';
 	import CountBadge from '#lib/components/CountBadge.svelte';

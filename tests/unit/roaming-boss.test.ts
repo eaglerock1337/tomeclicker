@@ -1,3 +1,4 @@
+import { enemyKey } from '#lib/adventure/areas.ts';
 import { describe, expect, it } from 'vitest';
 import { ROAMING_BOSS_ID, areaLineup, worldAreas } from '#lib/adventure/areas.ts';
 import { placeRoamingBoss, roamingRunChance } from '#lib/adventure/spawns.ts';
@@ -6,7 +7,6 @@ import { loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	enemyKey,
 	type AdventureState
 } from '#lib/managers/adventure-manager.ts';
 import { GameStateSchema } from '#lib/managers/save-schema.ts';

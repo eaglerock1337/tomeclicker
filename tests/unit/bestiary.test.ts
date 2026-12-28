@@ -1,8 +1,8 @@
+import { enemyKey } from '#lib/adventure/areas.ts';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	enemyKey,
 	type AdventureDeps,
 	type AdventureState,
 	type AdventureStopReason

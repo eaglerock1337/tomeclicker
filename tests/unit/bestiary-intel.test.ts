@@ -1,8 +1,8 @@
+import { enemyKey } from '#lib/adventure/areas.ts';
 import { describe, it, expect } from 'vitest';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	enemyKey,
 	type AdventureDeps
 } from '#lib/managers/adventure-manager.ts';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';

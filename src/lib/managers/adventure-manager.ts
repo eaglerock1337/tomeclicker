@@ -33,13 +33,7 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import {
-	ARMOR_SLOTS,
-	preLevelWorld,
-	worldAtRetreat,
-	type StatBlock,
-	type ZonesConfig
-} from '#lib/config/zones.ts';
+import { ARMOR_SLOTS, preLevelWorld, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
 import {
 	gearRulesFor,
 	loadGear,
@@ -71,6 +65,16 @@ import {
 	type EquippedGear,
 	type GearBonuses
 } from '#lib/adventure/gear.ts';
+import {
+	bestiaryEntries,
+	bestiaryMultiplier,
+	bestiaryRecords,
+	damageSpan,
+	isStoryUnread,
+	type BestiaryEntry,
+	type BestiaryRecord,
+	type DamageSpan
+} from '#lib/adventure/bestiary.ts';
 import { jewelryLevel, jewelryTotals } from '#lib/adventure/jewelry.ts';
 import {
 	bonusType,
@@ -80,12 +84,10 @@ import {
 	type SlotTotals
 } from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
-import { enemyCombatant } from '#lib/adventure/traits.ts';
 import {
 	COMBAT_RULES,
 	ENEMY_LEVEL_RULES,
 	ITEM_THEME_RULES,
-	damageRange,
 	expectedRun,
 	resolveRun,
 	type Combatant,
@@ -96,9 +98,7 @@ import {
 import {
 	ROAMING_BOSS_ID,
 	areaLineup,
-	enemyAtLevel,
-	handDrop,
-	lowestLevel,
+	enemyKey,
 	splitStatExp,
 	worldAreas,
 	type Area,
@@ -228,11 +228,6 @@ export function isItemReady(item: OwnedItem): boolean {
 	return item.unseen || canLevelUpItem(item);
 }
 
-/** A story that can be read and hasn't been: the blue cue (0003) */
-export function isStoryUnread(entry: Pick<BestiaryEntry, 'storyAvailable' | 'read'>): boolean {
-	return entry.storyAvailable && !entry.read;
-}
-
 /** Every slot of the loadout. */
 export type LoadoutSlot = EquipmentSlot | WornJewelrySlot;
 
@@ -331,11 +326,6 @@ export function emptyAdventureState(): AdventureState {
 	};
 }
 
-/** The key a met enemy is saved under: enemy ids repeat between zones. */
-export function enemyKey(zoneId: string, enemyId: string): string {
-	return `${zoneId}/${enemyId}`;
-}
-
 /** What a view shows for an enemy not met yet. */
 export const UNMET_ENEMY_NAME = '???';
 
@@ -430,82 +420,6 @@ export interface ApScalerView {
 	nextCost: number;
 	open: boolean;
 	affordable: boolean;
-}
-
-/** The lowest and highest damage of one hit (0023). Equal for a fight with no damage range. */
-export interface DamageSpan {
-	low: number;
-	high: number;
-}
-
-/** The 10-kill intel: resolved combat stats and expected damage against the current player. */
-export interface BestiaryStats {
-	maxHp: number;
-	attack: number;
-	defense: number;
-	speed: number;
-	/** Lowest and highest hit the player deals to it, from the combat resolver (0023) */
-	damageDealt: DamageSpan;
-	/** Lowest and highest hit it deals to the player; follows the player's current stats */
-	damageTaken: DamageSpan;
-}
-
-/** What one kill of the enemy pays, the 100-kill sheet (stat EXP before the area's split). */
-export interface BestiarySheet {
-	statExp: number;
-	charExp: number;
-	ap: number;
-}
-
-/** A bestiary record's rank, which sets its tier thresholds (0007 §3). */
-export type BestiaryRank = 'regular' | 'elite' | 'boss' | 'roamingBoss';
-
-/** One bestiary record, in bestiary number order (0007 §1). */
-export interface BestiaryEntry {
-	/** `zone-1/enemy-2`, `zone-1/boss`, `zone-1/roaming-boss` */
-	key: string;
-	/** #001, #002… across zones: five regulars, the zone boss, then the roaming boss */
-	number: number;
-	zoneId: string;
-	zoneName: string;
-	/** `enemy-2`, `boss`, `roaming-boss` */
-	id: string;
-	/** The real name; empty until the enemy has a kill (0021 §4: undiscovered entries are hidden) */
-	name: string;
-	rank: BestiaryRank;
-	/** The lowest level it is met at, which `stats` and `sheet` are read at (0006 §8c); null without levels */
-	level: number | null;
-	met: boolean;
-	/** At least `bestiaryIntel.discover` lifetime kills: only then may a view list it at all */
-	discovered: boolean;
-	/** Intel reached by lifetime kills: 0 hidden, 1 name, 2 stats, 3 full sheet (0021 §4) */
-	intel: 0 | 1 | 2 | 3;
-	/** Combat stats and expected damage per hit, from `intel` 2; null before */
-	stats: BestiaryStats | null;
-	/** The reward half of the data sheet, from `intel` 3; null before */
-	sheet: BestiarySheet | null;
-	/** Its story may be read: it has a kill and the story order is met (0021 §4) */
-	storyAvailable: boolean;
-	/** This enemy has an unclaimed first-kill gear pickup. */
-	gearPickupAvailable: boolean;
-	/**
-	 * For a discovered entry whose story is blocked: the number of the earliest
-	 * main-sequence enemy still unkilled ("defeat enemy #001 to continue"), never its name.
-	 */
-	storyBlockedBy: number | null;
-	/** Its first defeat has been brought home safe: the story and bonus count */
-	unlocked: boolean;
-	read: boolean;
-	defeats: number;
-	/** Tiers reached (0 to thresholds.length); 0 until unlocked */
-	tier: number;
-	thresholds: readonly number[];
-	/** Defeats for the next tier, or null once every tier is reached */
-	nextThreshold: number | null;
-	/** The prose while the story is available, else null: blocked prose never leaves the manager */
-	story: string | null;
-	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
-	bonus: number;
 }
 
 /** What the owned AP upgrades and scalers add up to (0018, draft §2 "Stacking"). */
@@ -719,21 +633,7 @@ export class AdventureManager {
 	private effectsCache: { base: ApEffects; echoShare: number } | null = null;
 
 	/** Every bestiary record in number order, with its rank and prose */
-	private records: {
-		key: string;
-		zoneId: string;
-		zoneName: string;
-		id: string;
-		name: string;
-		rank: BestiaryRank;
-		story: string;
-		combat: StatBlock;
-		/** The level `combat`, `fighter` and `rewards` are read at */
-		level: number | undefined;
-		/** The enemy as it fights now, kind and offhand traits applied (0023) */
-		fighter: Combatant;
-		rewards: BestiarySheet;
-	}[] = [];
+	private records: BestiaryRecord[] = [];
 
 	constructor(
 		private readonly world: ZonesConfig,
@@ -774,62 +674,7 @@ export class AdventureManager {
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
 		this.winChances.clear();
-		this.records = world.zones.flatMap((zone) =>
-			[
-				...Object.entries(zone.enemies).map(([id, e]) => ({
-					id,
-					name: e.name,
-					story: e.story,
-					rank: 'regular' as BestiaryRank,
-					source: e,
-					drop: handDrop(this.gear, zone.id, id)
-				})),
-				{
-					id: 'boss',
-					name: zone.boss.name,
-					story: zone.boss.story,
-					rank: 'boss' as BestiaryRank,
-					source: zone.boss,
-					drop: undefined
-				},
-				{
-					id: ROAMING_BOSS_ID,
-					name: zone.roamingBoss.name,
-					story: zone.roamingBoss.story,
-					rank: 'roamingBoss' as BestiaryRank,
-					source: zone.roamingBoss,
-					drop: undefined
-				}
-			].map(({ source: levelOne, drop, ...r }) => {
-				const level = lowestLevel(zone, r.id);
-				const source = enemyAtLevel(levelOne, level, world.rules.enemyLevels);
-				return {
-					...r,
-					level,
-					key: enemyKey(zone.id, r.id),
-					zoneId: zone.id,
-					zoneName: zone.name,
-					combat: {
-						maxHp: source.maxHp,
-						attack: source.attack,
-						defense: source.defense,
-						speed: source.speed
-					},
-					fighter: enemyCombatant(
-						source,
-						drop,
-						levelOne.traits,
-						adventure,
-						'items' in levelOne ? levelOne.items.hand.kind : undefined
-					),
-					rewards: {
-						statExp: source.rewards.statExp,
-						charExp: source.rewards.charExp,
-						ap: source.rewards.ap
-					}
-				};
-			})
-		);
+		this.records = bestiaryRecords(world, this.gear, adventure);
 	}
 
 	getAreas(): readonly Area[] {
@@ -1162,7 +1007,7 @@ export class AdventureManager {
 			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
 			enemy,
 			damageRange: enemy
-				? this.spanOf(
+				? damageSpan(
 						run.saved.player,
 						enemy,
 						run.saved.rules ? this.adventure : this.legacyAdventure
@@ -1176,20 +1021,6 @@ export class AdventureManager {
 			kills: [...kills.values()],
 			potentialAp: [...kills.values()].reduce((sum, k) => sum + k.ap, 0) * this.getApMultiplier()
 		};
-	}
-
-	/**
-	 * Damage range of one ordinary hit of `attacker` on `defender` under the given
-	 * rules: before the defender's offhand (block, parry, deflect) and round buffs,
-	 * so a shielded target takes less than this on the hits it defends.
-	 */
-	private spanOf(
-		attacker: Combatant,
-		defender: Combatant,
-		adventure: AdventureConfig = this.adventure
-	): DamageSpan {
-		const { min, max } = damageRange(attacker, defender, adventure.combat);
-		return { low: min, high: max };
 	}
 
 	/**
@@ -2357,52 +2188,10 @@ export class AdventureManager {
 	 * defeat map alone, so old saves need no migration.
 	 */
 	getBestiary(): BestiaryEntry[] {
-		const { perRecordBonus, tierShares, thresholds } = this.adventure.bestiary;
-		const at = this.adventure.bestiaryIntel;
-		const story = this.storyOrder();
-		const player = this.getPlayerCombatant();
-		return this.records.map((record, i) => {
-			const defeats = this.state.defeats[record.key] ?? 0;
-			const saved = this.state.bestiary[record.key];
-			const unlocked = saved !== undefined;
-			const list = thresholds[record.rank];
-			const tier = unlocked ? list.filter((n) => defeats >= n).length : 0;
-			const intel =
-				defeats >= at.sheet ? 3 : defeats >= at.stats ? 2 : defeats >= at.discover ? 1 : 0;
-			const { available, blockedBy } = story[i];
-			return {
-				key: record.key,
-				level: record.level ?? null,
-				number: i + 1,
-				zoneId: record.zoneId,
-				zoneName: record.zoneName,
-				id: record.id,
-				name: intel > 0 ? record.name : '',
-				rank: record.rank,
-				met: this.met.has(record.key),
-				discovered: intel > 0,
-				intel,
-				stats:
-					intel >= 2
-						? {
-								...record.combat,
-								damageDealt: this.spanOf(player, record.fighter),
-								damageTaken: this.spanOf(record.fighter, player)
-							}
-						: null,
-				sheet: intel >= 3 ? { ...record.rewards } : null,
-				storyAvailable: available,
-				gearPickupAvailable: this.canClaimBestiaryGear(record.key),
-				storyBlockedBy: intel > 0 && !available ? blockedBy : null,
-				unlocked,
-				read: (saved?.read ?? false) || this.state.readStories.includes(record.key),
-				defeats,
-				tier,
-				thresholds: list,
-				nextThreshold: tier < list.length ? list[tier] : null,
-				story: available ? record.story : null,
-				bonus: perRecordBonus * tierShares.slice(0, tier).reduce((a, b) => a + b, 0)
-			};
+		return bestiaryEntries(this.records, this.adventure, this.getPlayerCombatant(), {
+			...this.state,
+			met: this.met,
+			canClaimGear: (key) => this.canClaimBestiaryGear(key)
 		});
 	}
 
@@ -2414,27 +2203,6 @@ export class AdventureManager {
 	/** The entries a view may list: those with the discovery kills, in number order */
 	getDiscoveredBestiary(): BestiaryEntry[] {
 		return this.getBestiary().filter((e) => e.discovered);
-	}
-
-	/**
-	 * Story availability by catalog position (0021 §4). A main story opens with
-	 * its own kill and a kill of every earlier main enemy; reading is never
-	 * required. A roaming boss is a side story: it opens with its own kill and
-	 * the story unlock of the entry just before it, and no main story waits on
-	 * it. `blockedBy` is the earliest main number before this one with no kill.
-	 */
-	private storyOrder(): { available: boolean; blockedBy: number | null }[] {
-		const out: { available: boolean; blockedBy: number | null }[] = [];
-		let firstMissingMain: number | null = null;
-		this.records.forEach((record, i) => {
-			const killed = (this.state.defeats[record.key] ?? 0) >= this.adventure.bestiaryIntel.discover;
-			const roaming = record.rank === 'roamingBoss';
-			const available =
-				killed && firstMissingMain === null && (!roaming || (out[i - 1]?.available ?? false));
-			out.push({ available, blockedBy: firstMissingMain });
-			if (!roaming && !killed && firstMissingMain === null) firstMissingMain = i + 1;
-		});
-		return out;
 	}
 
 	/** A first lifetime kill opens the tab; record bonuses still need a safe return. */
@@ -2480,12 +2248,7 @@ export class AdventureManager {
 	 * zoneCompleteFactor^(zones with every record at its last tier).
 	 */
 	getBestiaryMultiplier(): number {
-		const entries = this.getBestiary();
-		const sum = entries.reduce((total, e) => total + e.bonus, 0);
-		const complete = this.world.zones.filter((zone) =>
-			entries.filter((e) => e.zoneId === zone.id).every((e) => e.tier === e.thresholds.length)
-		).length;
-		return (1 + sum) * this.adventure.bestiary.zoneCompleteFactor ** complete;
+		return bestiaryMultiplier(this.getBestiary(), this.adventure.bestiary);
 	}
 
 	/**
