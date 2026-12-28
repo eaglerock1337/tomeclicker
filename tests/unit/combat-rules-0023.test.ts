@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	ALL_RULES,
 	buildPlayerCombatant,
 	gearBonuses,
 	handsOf,
@@ -91,8 +90,6 @@ describe('the player under the 0023 rules', () => {
 			(item('enemy-4/hand').special.percent!.defense! * gear.mastery.startLevel) / gear.maxLevel,
 			9
 		);
-		// ...and the pre-0023 reading is available to the sim's ablations
-		expect(gearBonuses(loadout, gear, { legacyOffhandAttack: true }).flat.attack).toBeCloseTo(0.5);
 	});
 
 	it('builds follow-ups from half of Strength attack plus the item, scaled by level, percent and kind', () => {
@@ -162,23 +159,6 @@ describe('the player under the 0023 rules', () => {
 			main: { item: { id: 'enemy-1/hand' } },
 			off: { item: { id: 'enemy-3/hand' } }
 		});
-	});
-
-	it('grants nothing from a weapon offhand with the effects switched off', () => {
-		const loadout = [worn('enemy-5/hand', 'main-hand'), worn('enemy-4/hand', 'off-hand')];
-		const off = buildPlayerCombatant(stats, loadout, gear, adventure, {
-			...ALL_RULES,
-			offhand: false,
-			kinds: false,
-			range: false
-		});
-		expect(off.offhand).toBeUndefined();
-		expect(off.damageRange).toBeUndefined();
-		const noFollowUps = buildPlayerCombatant(stats, loadout, gear, adventure, {
-			...ALL_RULES,
-			followUps: false
-		});
-		expect(noFollowUps.offhand).toMatchObject({ type: 'weapon', followUps: false });
 	});
 });
 

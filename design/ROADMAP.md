@@ -68,7 +68,6 @@ numbers. The stack shipped together as one release.
 - **[Weapon kinds and enemy traits](decisions/0023-damage-and-offhands.md)** — kinds in gear data, traits from drops, and the saved-run `rules` field.
 - **[Fight pane](decisions/0023-damage-and-offhands.md)** — damage range and defenses in the defender's column, with a fixed-height log.
 - **[Zone 2 gate](decisions/0023-damage-and-offhands.md)** — enemy curves rebalanced and a stronger Aggressive Pigeon restore the gate (superseded gate: [0024](decisions/0024-arsenal-and-item-mastery.md) §4).
-- **[0023 sim](decisions/0023-damage-and-offhands.md)** — `npm run sim -- offhand` on the real code.
 
 ### Deferred UI work from the Gear playtest
 

@@ -12,7 +12,6 @@ import {
 	type PhysicalStats
 } from '#lib/adventure/combat.ts';
 import {
-	ALL_RULES,
 	addItemCopy,
 	buildPlayerCombatant,
 	catchUpGain,
@@ -320,7 +319,6 @@ export class Arsenal {
 			this.worn(loadout),
 			this.gear.config,
 			this.adventure,
-			ALL_RULES,
 			this.jewelryTotals(loadout).bonuses
 		);
 	}
