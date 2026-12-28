@@ -83,6 +83,10 @@ as is. The in-game text is written fresh, and the operator owns it.
 and the interstate rest stop moves to zone 4, a road trip toward the Mountains.
 The state park has no zone for now.
 
+**Enemy idea for a later zone** (operator, 2026-12-28): a deranged park ranger with a
+flamethrower, who talks about fighting fire with fire. The flamethrower does fire damage
+([0008](0008-quests.md), Open questions). No zone picked.
+
 **Zone layout: pairs and special zones** (operator, 2026-12-13):
 
 - Zones 1–4 are two pairs, zone 5 is a special zone (the turning point),

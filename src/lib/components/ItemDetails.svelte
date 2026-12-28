@@ -28,7 +28,7 @@
 	} from '#lib/utils/gear-display.ts';
 	import { isCharm } from '#lib/config/jewelry.ts';
 	import { bonusType } from '#lib/adventure/slot-bonus.ts';
-	import { formatValue } from '#lib/utils/format.ts';
+	import { formatPercent, formatValue } from '#lib/utils/format.ts';
 
 	interface Props {
 		owned: OwnedItem;
@@ -100,6 +100,11 @@
 		const [exp, goal] = [trained.exp, trained.goal].map((n) => formatValue(n, { narrow: true }));
 		return `${exp} / ${goal} EXP`;
 	});
+	// The chance alone doesn't say what it does
+	const elementalNote = $derived.by(() => {
+		const extra = isOwnedJewelry(owned) ? undefined : owned.item.special.elemental;
+		return extra && `a ${extra.element} adds ${formatPercent(extra.share)} damage to the hit.`;
+	});
 	const slots = $derived(owned.locked ? [] : equipSlots(item));
 </script>
 
@@ -167,6 +172,7 @@
 					{/if}
 				</p>
 			{/each}
+			{#if elementalNote}<p>{elementalNote}</p>{/if}
 			{#if trained}
 				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
 				<p>{trainingNote}</p>

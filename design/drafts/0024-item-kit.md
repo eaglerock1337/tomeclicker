@@ -84,7 +84,7 @@ the first drop.
 | breastplate | breastplate | enemy 3      |        | 15 HP                                   | +6% HP                            |
 | off-hand    | off hand    | enemy 4      | weapon | 1.25 attack, 25% follow-up              | +15 points follow-up chance       |
 | legs        | legs        | enemy 4      |        | 1.75 defense                            | +6% speed                         |
-| weapon 3    | main hand   | enemy 5      | heavy  | 2.5 attack                              | +6% attack                        |
+| weapon 3    | main hand   | enemy 5      | heavy  | 2.5 attack                              | 12% chance to add half the hit    |
 | boots       | boots       | enemy 5      |        | 2.5 speed                               | +6% speed                         |
 | amulet      | amulet      | zone boss    |        | 1.25 attack, defense and speed; 6.25 HP | +37.5% all stats                  |
 | ring        | ring        | roaming boss |        | 2.5 speed                               | +7.5% all stats, +60% speed       |

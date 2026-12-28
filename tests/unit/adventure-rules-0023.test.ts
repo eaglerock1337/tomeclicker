@@ -97,6 +97,35 @@ describe('saved runs and the rules field (0023)', () => {
 		expect(saved.gameState.adventure.run.player.offhand.type).toBe('shield');
 	});
 
+	it('keeps a shocking weapon with the run, and a run without one replays as before', () => {
+		const battery = 'zone-2/enemy-5/hand';
+		const stats = uniform(12);
+		const manager = harness(stats);
+		manager.load({
+			...emptyAdventureState(),
+			items: { [battery]: { drops: 100, level: 100, itemExp: 1e12 } },
+			loadout: { 'main-hand': battery }
+		});
+		expect(manager.start(A1)).toBe(true);
+		const game = new Game();
+		game.adventure.load(manager.serialize());
+		const saved = SaveEnvelopeSchema.parse(JSON.parse(game.exportSave()));
+		const run = JSON.parse(JSON.stringify(saved)).gameState.adventure.run;
+		expect(run.player.elemental.element).toBe('shock');
+		const reloaded = harness(stats, 99);
+		reloaded.load({ ...manager.serialize(), run });
+		const fights = flat(fightsOf(reloaded));
+		expect(fights).toEqual(flat(fightsOf(manager)));
+		expect(fights.some((f) => f.log.some((entry) => entry.elemental))).toBe(true);
+
+		// A save from before the field: the run loads, and nothing shocks
+		const { elemental: _elemental, ...player } = run.player;
+		const older = harness(stats, 99);
+		older.load({ ...manager.serialize(), run: { ...run, player } });
+		expect(older.serialize().run!.player).toEqual(player);
+		expect(fightsOf(older).some((f) => f.log.some((entry) => entry.elemental))).toBe(false);
+	});
+
 	it('round-trips through save and load to an identical replay', () => {
 		const stats = uniform(9);
 		const original = harness(stats);

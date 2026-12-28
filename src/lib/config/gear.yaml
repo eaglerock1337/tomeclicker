@@ -211,7 +211,8 @@ zones:
           slot: main-hand
           kind: heavy
           base: { attack: 2.5 }
-          special: { percent: { attack: 0.06 } }
+          # 12% x half a hit is 6% more damage, the size of the other specials (0024 §6)
+          special: { elemental: { element: shock, chance: 0.12, share: 0.5 } }
         armor:
           short: bike shoes
           icon: cycling-shoe

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ITEM_ART_NAMES } from '#lib/data/item-icons.ts';
-import { WEAPON_KINDS, type WeaponKindId } from '#lib/config/config-loader.ts';
+import { ELEMENTS, WEAPON_KINDS, type WeaponKindId } from '#lib/config/config-loader.ts';
 import { ARMOR_SLOTS, loadZones, type ZonesConfig } from '#lib/config/zones.ts';
 import gearYaml from './gear.yaml';
 
@@ -14,14 +14,24 @@ const special = z
 		/** Points added to a worn shield's block chance, 0.2 for +20 points (0024 §4) */
 		blockChance: z.number().positive().max(1).optional(),
 		/** Points added to a worn off-hand weapon's base follow-up chance */
-		followUpChance: z.number().positive().max(1).optional()
+		followUpChance: z.number().positive().max(1).optional(),
+		/** A main-hand weapon's chance to add `share` of a hit as elemental damage. Only the chance is trained */
+		elemental: z
+			.object({
+				element: z.enum(ELEMENTS),
+				chance: z.number().positive().max(1),
+				share: z.number().positive()
+			})
+			.strict()
+			.optional()
 	})
 	.strict()
 	.refine(
-		({ flat = {}, percent = {}, blockChance, followUpChance }) =>
+		({ flat = {}, percent = {}, blockChance, followUpChance, elemental }) =>
 			Object.keys(flat).length + Object.keys(percent).length > 0 ||
 			blockChance !== undefined ||
-			followUpChance !== undefined,
+			followUpChance !== undefined ||
+			elemental !== undefined,
 		'expected at least one magical bonus'
 	);
 const piece = z
@@ -53,6 +63,8 @@ const handPiece = piece
 		if (hand.slot === 'off-hand' && hand.kind) issue('kind', 'an off-hand item has no kind');
 		if (hand.slot !== 'off-hand' && !hand.kind)
 			issue('kind', 'a main-hand or either-hand item needs a kind');
+		if (hand.slot !== 'main-hand' && hand.special.elemental)
+			issue('special', 'only a main-hand weapon adds elemental damage');
 		if (hand.slot === 'main-hand' && hand.followUpBase !== undefined) {
 			issue('followUpBase', 'only an off-hand or either-hand weapon follows up');
 		}
@@ -60,7 +72,11 @@ const handPiece = piece
 			issue('followUpBase', 'an either-hand weapon needs a followUpBase');
 		}
 	});
-const itemSet = z.record(z.string(), z.object({ hand: handPiece, armor: piece }).strict());
+const armorPiece = piece.refine(
+	({ special }) => !special.elemental,
+	'only a main-hand weapon adds elemental damage'
+);
+const itemSet = z.record(z.string(), z.object({ hand: handPiece, armor: armorPiece }).strict());
 const armorSetPercentPerStat = z.number().nonnegative();
 const tierExp = z.number().positive();
 const gearFile = z

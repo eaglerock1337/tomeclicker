@@ -375,6 +375,13 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   - **Where this goes** (operator, 2026-12-28): more specials that add up together, so there are more
     ways to help in combat. Later gates and bosses can then ask for a certain block chance or
     evasion, or for themed armor, such as magic armor at the quest levels.
+- **The e-bike battery can shock** (operator, 2026-12-28): a chance for a main hit to do extra
+  damage, in place of +6% attack. It is called shock damage and is ordinary damage for now. Once
+  elements have rules (0008) it becomes the real thing, so players meet an element before the
+  Tomes. He sees it as a kind of enchantment later, for example fire on a flamethrower. Sizes are
+  staffy-boi's, provisional: 12% chance at mastery 100 to add half the hit, 6% more damage on
+  average. Follow-ups don't shock, a block cuts it, and the DoorDash Cyclist doesn't have it,
+  because enemies fight with an item's kind and not its special (`elemental` in `gear.yaml`).
 - **Zone 2's drawings** (operator, 2026-12-28): good, with six redrawn. The championship ring is big
   and bulky like a Super Bowl ring, with no football on it. The tracker ring is thin, with
   its chip on the inside of the band and a plain outside. The driftwood is a worn, jagged plank with no twigs. The foam finger has a #1 on it.

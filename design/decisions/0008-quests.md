@@ -72,6 +72,11 @@ Direction (operator, 2026-12-14; details to shape):
   matter with quests, so their rules (weakness cycle, how the player gets
   elemental attacks or resistances) are designed here. Adventure only
   glimpses them in the Yeti and Hydra (0006 §9a).
+  - **Ordinary items can deal elemental damage too** (operator's idea, 2026-12-28): the e-bike
+    battery does shock damage because it makes electricity, magic or not, and a flamethrower
+    would do fire damage. The battery's is built as ordinary damage with the name (0024 §6);
+    give it the real element here. Open: 0006 §9a gives elements
+    to magic enemies only, so say then whether an enemy that drops such an item uses it too.
 - Resolved (operator, 2026-12-14): quests reuse adventure's engine and AP
   (§1a); **quests follow adventure's retreat rules** (0012 §2), so zone
   progress within the run resets while item mastery and bestiary records are

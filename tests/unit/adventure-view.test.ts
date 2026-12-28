@@ -737,6 +737,25 @@ describe('Adventure logs (0021 §2)', () => {
 		expect(plain.querySelector('[data-defense]')).toBeNull();
 	});
 
+	it('names the elemental part of a hit', () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		const real = game.adventure.getRunStatus()!;
+		const shock = {
+			...hit('player', 6),
+			elemental: { element: 'shock' as const, damage: 2 }
+		};
+		vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue({
+			...real,
+			hits: [hit('player', 4), shock]
+		});
+		const { container } = render(AdventureHarness, { props: { game } });
+		const [shocked, plain] = container.querySelectorAll('.log .hits li');
+		expect(shocked.querySelector('[data-element="shock"]')!.textContent).toContain(formatFine(2));
+		expect(shocked.getAttribute('aria-label')).toContain('shock');
+		expect(plain.querySelector('[data-element]')).toBeNull();
+	});
+
 	it("puts the enemy's block of your hit in its column, and keeps the box during a fight", () => {
 		const game = readyGame();
 		game.adventure.start('zone-1/area-1');
