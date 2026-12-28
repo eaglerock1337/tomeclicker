@@ -165,7 +165,7 @@ describe('Header currencies (0022)', () => {
 });
 
 describe('Header fight line', () => {
-	it('labels the enemy on phones as enemy', () => {
+	const bars = (enemy: { name: string; current: number; max: number } | null) => {
 		const game = createTestGame();
 		game.menu = 'library' as typeof game.menu;
 		game.adventureRevealed = () => true;
@@ -173,15 +173,29 @@ describe('Header fight line', () => {
 			kind: 'adventure',
 			label: 'Somewhere',
 			detail: 'fight 1 of 3',
-			shortDetail: '1/3',
+			shortDetail: '1 of 3',
 			progress: 0.5,
-			hp: { current: 10, max: 10 },
-			enemy: { name: 'Rat', current: 3, max: 4 }
+			hp: { current: 9, max: 10 },
+			enemy
 		});
 		const { container } = render(Header, { props: { game } });
-		expect(container.querySelector('.narrow-only.enemy, .enemy .narrow-only')?.textContent).toBe(
-			'enemy'
-		);
+		return {
+			names: [...container.querySelectorAll('.running .name')].map((n) => n.textContent!.trim()),
+			values: [...container.querySelectorAll('.running [role="progressbar"]')].map((b) =>
+				b.getAttribute('aria-valuenow')
+			)
+		};
+	};
+
+	it('shows the run, your HP and the enemy by name as three bars', () => {
+		const { names, values } = bars({ name: 'Rat', current: 3, max: 4 });
+		expect(names[0]).toContain('1 of 3');
+		expect(names.slice(1)).toEqual(['HP', 'Rat']);
+		expect(values).toEqual(['50', '90', '75']);
+	});
+
+	it('keeps the enemy bar, empty, between fights', () => {
+		expect(bars(null).values).toEqual(['50', '90', '0']);
 	});
 });
 

@@ -182,6 +182,8 @@ No save format change.
 
 2. **Always-active charms** (0024 §6), built on `claude/0024-always-active-charms`, on top of
    #156. He approved the page and leaving the pizza set bonus for zone 2 (2026-12-27). gamey-boi still owes the other charm's abilities in zones 2 to 4.
+   The same branch (PR #157) turns a run into three bars in the header and on the adventure
+   page (0020 §2, `RunBars.svelte`).
 3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.

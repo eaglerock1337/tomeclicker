@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
 	import { DEFAULT_STATUS_LINE_SWITCHES, type StatusLineSwitches } from '#lib/config.ts';
+	import RunBars from '#lib/components/RunBars.svelte';
 	import { statusLineMode } from '#lib/utils/status-line.ts';
 	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 	import {
-		formatFine,
 		formatPercent,
 		formatValue,
 		HEADER_CONDENSE_FROM,
@@ -70,14 +70,6 @@
 
 	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
 	const running = $derived(fromGame(game, (g) => g.runningActionSummary()));
-	// Fight progress spans the whole run; travel and Library bars fill per phase (game.ts)
-	const progressLabel = $derived(
-		running?.kind === 'study'
-			? 'cycle'
-			: running?.kind === 'adventure' && running.detail?.startsWith('fight')
-				? 'run progress'
-				: 'progress'
-	);
 	// Which page is up decides too: the Library and the fight pane already show their own action
 	const lineMode = $derived(
 		fromGame(game, (g) =>
@@ -88,8 +80,6 @@
 			})
 		)
 	);
-	const hpText = (v: { current: number; max: number }) =>
-		`${formatFine(v.current, { narrow: true })}/${formatFine(v.max, { narrow: true })}`;
 
 	// Edge-triggered: pulse when "can afford" turns on during play, never at page load
 	// (design 0003 rule 2). The bar then stays solid via .full.
@@ -145,34 +135,13 @@
 			></div>
 		</div>
 	{/if}
-	{#if running && lineMode === 'action'}
-		<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
+	<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
+	{#if running?.kind === 'adventure' && lineMode === 'action'}
+		<div class="running run-line"><RunBars run={running} /></div>
+	{:else if running && lineMode === 'action'}
 		<div class="running">
-			<!-- Phones get the fight at a glance (both HPs); wider screens add the area,
-			     and the enemy's name (operator, 2026-12-19); no fights-won count,
-			     since "fight n of m" already implies it -->
 			<span class="running-text">
-				{#if running.kind === 'adventure'}
-					<!-- Separators are CSS, owned by the segment that is hidden with them, so a
-					     hidden segment never leaves a stray or doubled dot -->
-					<span class="wide sep-after">{running.label}</span>
-					{#if running.shortDetail}
-						<!-- Phones: "5/12" keeps the line on one row at 375px (operator, 2026-12-19) -->
-						<span class="medium">{running.detail}</span><span class="narrow-only">
-							{running.shortDetail}
-						</span>
-					{:else}
-						<span>{running.detail}</span>
-					{/if}
-					{#if running.hp}<span class="sep-before">HP {hpText(running.hp)}</span>{/if}
-					{#if running.enemy}
-						<span class="sep-before enemy">
-							<span class="medium">{running.enemy.name}</span>
-							<span class="narrow-only">enemy</span>
-							<span>{hpText(running.enemy)}</span>
-						</span>
-					{/if}
-				{:else if running.training}
+				{#if running.training}
 					{@const t = running.training}
 					<span class="wide sep-after">{running.label}</span>
 					<span>{t.stat} <span class="medium">level&nbsp;</span>{t.level}/{t.cap}</span>
@@ -193,7 +162,7 @@
 				{/if}
 				<!-- One more centred segment; phones show the number alone, wider screens say what it is -->
 				<span class="sep-before running-percent">
-					<span class="medium">{progressLabel}&nbsp;</span>{formatPercent(running.progress)}
+					<span class="medium">cycle&nbsp;</span>{formatPercent(running.progress)}
 				</span>
 			</span>
 			<div class="running-track" aria-hidden="true">
@@ -315,6 +284,11 @@
 		box-sizing: border-box;
 	}
 
+	/* A run brings its own bars */
+	.run-line {
+		padding: 2px 5px 3px;
+	}
+
 	/* A flex row: the gap spaces the segments, so source whitespace never matters and a
 	   display:none segment takes its own separator with it. Wraps (centred) rather than overflowing. */
 	.running-text {
@@ -336,16 +310,12 @@
 		margin-right: 1ch;
 	}
 
-	.running-text .enemy.sep-before::before {
-		margin-right: 0;
-	}
-
 	.running-text .sep-after::after {
 		content: '·';
 		margin-left: 1ch;
 	}
 
-	/* Phones: tighter separators so both HPs and the percent stay on one row at 375px */
+	/* Phones: tighter separators so the line stays on one row at 375px */
 	@media (max-width: 767px) {
 		.running-text {
 			column-gap: 0.6ch;
@@ -356,13 +326,7 @@
 		}
 	}
 
-	/* Name (or "enemy") and its HP are one segment; the gap supplies the space between them */
-	.running-text .enemy {
-		display: flex;
-		gap: 1ch;
-	}
-
-	/* Wider screens show more of the run; phones keep both HPs in view */
+	/* Wider screens spell more of it out */
 	.running-text .medium,
 	.running-text .wide {
 		display: none;
@@ -371,10 +335,6 @@
 	@media (min-width: 768px) {
 		.running-text .medium {
 			display: inline;
-		}
-
-		.running-text .narrow-only {
-			display: none;
 		}
 	}
 

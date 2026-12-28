@@ -135,7 +135,7 @@ export interface RunningActionSummary {
 	label: string;
 	/** A run's step: "fight n of m", "heading out", "returning" or "recovering"; null for study */
 	detail: string | null;
-	/** While fighting: the same step as "n/m", for narrow screens */
+	/** While fighting: the same step as "n of m", for narrow screens */
 	shortDetail?: string;
 	training?: { stat: string; level: number; cap: number; exp: number; required: number };
 	researchPayout?: number;
@@ -143,8 +143,8 @@ export interface RunningActionSummary {
 	progress: number;
 	/** A run only: the player's HP */
 	hp?: { current: number; max: number };
-	/** A run only, while fighting: the enemy's name (??? until met) and HP */
-	enemy?: { name: string; current: number; max: number } | null;
+	/** A run only, while fighting: the enemy's name (??? until met), level and HP */
+	enemy?: { name: string; level?: number; current: number; max: number } | null;
 }
 
 export class Game {
@@ -1580,13 +1580,14 @@ export class Game {
 				if (status.enemy) {
 					enemy = {
 						name: this.adventureManager.getEnemyName(status.area.zoneId, status.enemy),
+						level: status.enemy.level,
 						current: status.enemyHp,
 						max: status.enemyMaxHp
 					};
 				}
 				const step = Math.min(status.fightIndex + 1, status.fights);
 				detail = `fight ${step} of ${status.fights}`;
-				shortDetail = `${step}/${status.fights}`;
+				shortDetail = `${step} of ${status.fights}`;
 				const foe = status.enemyMaxHp > 0 ? 1 - status.enemyHp / status.enemyMaxHp : 0;
 				progress = (status.fightIndex + Math.min(1, Math.max(0, foe))) / fights;
 			} else {
