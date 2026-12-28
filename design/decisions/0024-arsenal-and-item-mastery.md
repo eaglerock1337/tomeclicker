@@ -389,7 +389,7 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   conductor hat is the official railroad cap, seen at an angle.
 - **Two more redrawn** (operator, 2026-12-28): the championship ring follows Lawrence Taylor's
   Super Bowl XXV ring, from its auction photos, so its two stones are football-shaped. It is
-  bulged and seen at an angle, with a round finger hole like a Jostens ring's side profile. The
+  bulged and seen at an angle, with an oval finger hole set off by a bevel, like a Jostens ring's side profile. The
   e-bike battery is a long brick on its mounting rail.
 - **The gate holds** (`npm run sim -- gear`, 2,000 runs): a partly levelled zone 1 set clears the
   first area 13.3% of the time and a fresh one 0.8%.
