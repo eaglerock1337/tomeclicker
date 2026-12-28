@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	applyGear,
+	armorSetBonus,
 	fitGear,
 	gearBonuses,
 	levelScale,
@@ -10,12 +11,13 @@ import {
 	itemProgress,
 	specialShare
 } from '#lib/adventure/gear.ts';
-import { loadGear, loadGearFromData } from '#lib/config/gear.ts';
+import { gearRulesFor, loadGear, loadGearFromData } from '#lib/config/gear.ts';
 import rawGear from '#lib/config/gear.yaml';
 import { loadJewelry } from '#lib/config/jewelry.ts';
 import { loadZones } from '#lib/config/zones.ts';
 
 const gear = loadGear();
+const zone1 = gear.items.filter((item) => item.zone === 'zone-1');
 const byId = (id: string) => gear.items.find((item) => item.id === id)!;
 const mutableGearFile = () =>
 	structuredClone(rawGear) as {
@@ -24,12 +26,16 @@ const mutableGearFile = () =>
 
 describe('candidate gear configuration', () => {
 	it('has two pieces for each regular enemy with names and distinct armor slots', () => {
-		expect(gear.items).toHaveLength(10);
-		for (const id of new Set(gear.items.map((item) => item.enemyId))) {
-			expect(gear.items.filter((item) => item.enemyId === id)).toHaveLength(2);
+		expect(new Set(gear.items.map((item) => item.zone))).toEqual(new Set(['zone-1', 'zone-2']));
+		for (const zone of ['zone-1', 'zone-2']) {
+			const items = gear.items.filter((item) => item.zone === zone);
+			expect(items).toHaveLength(10);
+			for (const id of new Set(items.map((item) => item.enemyId))) {
+				expect(items.filter((item) => item.enemyId === id)).toHaveLength(2);
+			}
+			const armor = items.filter((item) => item.id.endsWith('/armor'));
+			expect(new Set(armor.map((item) => item.slot)).size).toBe(5);
 		}
-		const armor = gear.items.filter((item) => item.id.endsWith('/armor'));
-		expect(new Set(armor.map((item) => item.slot)).size).toBe(5);
 		expect(gear.items.every((item) => item.name.length > 0)).toBe(true);
 	});
 
@@ -48,7 +54,7 @@ describe('candidate gear configuration', () => {
 		expect(umbrella.name).toBe(loadZones().zones[0].enemies['enemy-5'].items.hand.name);
 		expect(umbrella).not.toHaveProperty('from');
 		// What a save calls the breastplate is still a breastplate, and so on
-		const slots = Object.fromEntries(gear.items.map((item) => [item.id, item.slot]));
+		const slots = Object.fromEntries(zone1.map((item) => [item.id, item.slot]));
 		expect(slots).toEqual({
 			'enemy-1/hand': 'main-hand',
 			'enemy-1/armor': 'helm',
@@ -64,7 +70,8 @@ describe('candidate gear configuration', () => {
 	});
 
 	it('gives every zone 1 item a description', () => {
-		for (const item of [...gear.items, ...loadJewelry().items]) expect(item.flavor).toBeTruthy();
+		const jewelry = loadJewelry().items.filter((item) => item.zone === 'zone-1');
+		for (const item of [...zone1, ...jewelry]) expect(item.flavor).toBeTruthy();
 	});
 
 	it('rejects an enemy that drops two of a kind, or that isn’t there', () => {
@@ -74,6 +81,28 @@ describe('candidate gear configuration', () => {
 		const nobody = mutableGearFile();
 		nobody.items['enemy-1'].hand.from = 'enemy-9';
 		expect(() => loadGearFromData(nobody)).toThrow('unknown regular enemy enemy-9');
+	});
+});
+
+describe('later zones', () => {
+	it('train and pay a set bonus by their own numbers, and share every other rule', () => {
+		const rules = gearRulesFor(gear, 'zone-2');
+		expect(rules.mastery.tierExp).toBeGreaterThan(gear.mastery.tierExp);
+		expect(masteryCost(5, rules) / masteryCost(5, gear)).toBeCloseTo(
+			rules.mastery.tierExp / gear.mastery.tierExp
+		);
+		expect(rules.maxLevel).toBe(gear.maxLevel);
+		expect(gearRulesFor(gear, 'zone-1')).toBe(gear);
+
+		const set = gear.items
+			.filter((item) => item.zone === 'zone-2' && item.id.endsWith('/armor'))
+			.map((item) => ({ item, level: gear.maxLevel }));
+		expect(armorSetBonus(set, gear)).toBeCloseTo(gear.zones['zone-2'].armorSetPercentPerStat);
+	});
+
+	it('keep the opening enemy off the heavy weapon, which would close the zone (item kit §2.3)', () => {
+		const opener = gear.items.find((i) => i.zone === 'zone-2' && i.id === 'enemy-1/hand')!;
+		expect(opener.kind).not.toBe('heavy');
 	});
 });
 
@@ -112,7 +141,7 @@ describe('gear loadouts', () => {
 	});
 
 	it('scales the armor set bonus using its lowest level and requires all five of the same set', () => {
-		const armor = gear.items
+		const armor = zone1
 			.filter((item) => item.id.endsWith('/armor'))
 			.map((item, i) => ({ item, level: 3 + i }));
 		const full = gearBonuses(armor, gear);

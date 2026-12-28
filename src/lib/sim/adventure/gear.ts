@@ -158,7 +158,8 @@ export function gearSizing(
 	if (!opening || !zone2) throw new Error('gear sizing requires opening and zone 2 entry areas');
 
 	const baseline = { id: 'none', loadout: [] };
-	const singles = gear.items.map((item) => ({ item, level: 1 }));
+	const items = gear.items.filter((item) => item.zone === gear.zone);
+	const singles = items.map((item) => ({ item, level: 1 }));
 	const pairs = singles.flatMap((first, i) =>
 		singles
 			.slice(i + 1)
@@ -176,7 +177,7 @@ export function gearSizing(
 		options.runs
 	);
 	const firstKillSources = new Set(Object.keys(openingComparison.builds[0].firstKillsByEnemy));
-	const sourceByItem = new Map(gear.items.map((item) => [item.id, item.enemyId]));
+	const sourceByItem = new Map(items.map((item) => [item.id, item.enemyId]));
 	return {
 		seed: scenario.seed,
 		runs: options.runs,

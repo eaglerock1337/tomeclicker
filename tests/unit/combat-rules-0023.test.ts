@@ -246,8 +246,9 @@ describe('enemies from their drops', () => {
 		).toThrow(/followUpBase/);
 	});
 
-	it('falls back to the zones.yaml hand label where gear.yaml has no entry (zone 2)', () => {
-		const zone2 = worldAreas(world, { gear, adventure })
+	it('falls back to the zones.yaml hand label where gear.yaml has no entry', () => {
+		const noZone2 = loadGearFromData({ ...(rawGear as object), zones: {} });
+		const zone2 = worldAreas(world, { gear: noZone2, adventure })
 			.filter((area) => area.zoneId === 'zone-2')
 			.flatMap((area) => area.spawns.map(({ value }) => value));
 		const shields = new Set(

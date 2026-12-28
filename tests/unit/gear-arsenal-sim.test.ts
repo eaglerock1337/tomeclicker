@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRun, type PhysicalStats } from '#lib/adventure/combat.ts';
-import {
-	addItemCopy,
-	gearBonuses,
-	itemProgress,
-	masteryCost,
-	type ItemRecord
-} from '#lib/adventure/gear.ts';
+import { addItemCopy, itemProgress, masteryCost, type ItemRecord } from '#lib/adventure/gear.ts';
 import { rollLoot } from '#lib/adventure/loot.ts';
 import { slotBonus } from '#lib/adventure/slot-bonus.ts';
 import { areaLineup, worldAreas } from '#lib/adventure/areas.ts';
@@ -224,7 +218,7 @@ describe('gear progression sim: item rules', () => {
 		expect(jewelryLevel(5000, rules)).toBe(1000);
 	});
 
-	it('wears pieces of both zones, each with its own set bonus and mastery tier', () => {
+	it('wears pieces of both zones, each with its own mastery tier', () => {
 		const arsenal = arsenalOf();
 		const { gear } = arsenal;
 		expect(gear.byZone.get('zone-2')!.mastery.tierExp).toBeGreaterThan(
@@ -232,11 +226,6 @@ describe('gear progression sim: item rules', () => {
 		);
 		const armor = (zone: string) =>
 			gear.config.items.filter((i) => i.zone === zone && i.id.endsWith('/armor'));
-		const set = armor('zone-2').map((item) => ({ item, level: gear.config.maxLevel }));
-		expect(gearBonuses(set, gear.config).percent.speed).toBeGreaterThan(
-			gearBonuses(set, { ...gear.config, zoneSets: {} }).percent.speed
-		);
-
 		arsenal.addCopy(arsenal.item('zone-2/enemy-1/armor'));
 		for (const item of armor('zone-1')) arsenal.addCopy(item);
 		arsenal.equip(stats(20), foe);
@@ -343,9 +332,6 @@ describe('gear progression sim: item rules', () => {
 
 	it('rejects a bad candidate file, naming the path', () => {
 		expect(() => loadGearProgression({ ...(configYaml as object), seeds: 0 })).toThrow(/seeds/);
-		const twice = structuredClone(configYaml) as { jewelry: { items: { id: string }[] } };
-		twice.jewelry.items[0].id = 'zone-1/amulet';
-		expect(() => loadGearProgression(twice)).toThrow(/duplicate jewelry id/);
 	});
 });
 

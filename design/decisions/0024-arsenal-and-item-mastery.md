@@ -345,8 +345,23 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 - **Pace** (_sim_, 8 seeds, active / passive): runs 1 to 3 take 6.7 / 9.0, 4.4 / 5.4 and
   5.0 / 5.9 h, against 7.0 / 9.4, 4.5 / 5.6 and 5.2 / 6.3 before.
 
-The set bonus isn't built. It comes with zone 2, when a second slice can drop (operator,
-2026-12-27).
+**The set bonus is built** with zone 2's items (2026-12-28): it starts to matter when a second
+slice can drop. Each found slice adds the stat it favors to the others, at the other slice's own
+level, and a slice's details show its bonuses with that included (`set` in `jewelry.yaml`).
+
+**Zone 2's items are built and the zone is still closed** (2026-12-28). Names are in the
+table below. Sizes follow the item kit §2.2 and are provisional.
+
+- `gear.yaml` holds each later zone's items, mastery EXP tier and set bonus under `zones`. The
+  other rules are shared, and the balance sim reads the same data.
+- An armor set has to be one zone's five pieces. The arsenal counts the zone worn most.
+- **The NJT ticket stub gives stat EXP**: +5% all stats and +100% stat EXP at full level.
+  staffy-boi's reading of the kit: a mastery EXP charm here would reach
+  the +500% cap together with zone 1's coffee, and charms don't grow by zone (kit §4.2a).
+- The shield and the off-hand weapon give +6% defense and +6% attack. The kit's block and
+  follow-up chance need combat code.
+- **The gate holds** (`npm run sim -- gear`, 2,000 runs): a partly levelled zone 1 set clears the
+  first area 13.3% of the time and a fresh one 0.8%.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
 own things and animals drop what they took. Hudson Seagull is

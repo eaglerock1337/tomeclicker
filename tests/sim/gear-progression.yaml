@@ -1,10 +1,7 @@
-# Candidate numbers for the gear progression sim (0024 slice 4):
+# Settings for the gear progression sim (0024 slice 4):
 # `npm run sim -- gear-progression`. Validated by
-# src/lib/sim/adventure/gear-config.ts. Nothing here ships: gear.yaml stays the
-# game's data, and zone 1's items and rules come from it.
-#
-# The items are gamey-boi's proposal (design/drafts/0024-item-kit.md), provisional.
-# Where the sim can't model a piece yet, a comment below says what stands in for it.
+# src/lib/sim/adventure/gear-config.ts. Nothing here ships: the items and their
+# rules are the game's own gear.yaml and jewelry.yaml.
 
 seeds: 12
 startProfile: unlock
@@ -37,92 +34,7 @@ zoneWins: 5
 #   drops: { chancePerKill: 0.05 }
 #   mastery: { tierExp: 120000 }
 
-zones:
-  # Main stats x2.5 zone 1's, specials and set bonus 6% (kit §2.2)
-  zone-2:
-    tierExp: 1055000
-    armorSetPercentPerStat: 0.06
-    items:
-      enemy-1:
-        hand:
-          {
-            slot: main-hand,
-            kind: light,
-            base: { speed: 2.5 },
-            special: { percent: { attack: 0.06 } }
-          }
-        armor: { base: { maxHp: 12.5 }, special: { percent: { defense: 0.06 } } }
-      enemy-2:
-        # Stand-in: the kit's special is +20 points block chance
-        hand: { slot: off-hand, base: { defense: 2.5 }, special: { percent: { defense: 0.06 } } }
-        armor: { base: { attack: 1.5 }, special: { percent: { attack: 0.06 } } }
-      enemy-3:
-        hand:
-          slot: either-hand
-          kind: normal
-          followUpBase: 0.2
-          base: { attack: 2 }
-          special: { percent: { maxHp: 0.06 } }
-        armor: { base: { maxHp: 15 }, special: { percent: { maxHp: 0.06 } } }
-      enemy-4:
-        # Stand-in: the kit's special is +15 points follow-up chance
-        hand:
-          {
-            slot: off-hand,
-            followUpBase: 0.25,
-            base: { attack: 1.25 },
-            special: { percent: { attack: 0.06 } }
-          }
-        armor: { base: { defense: 1.75 }, special: { percent: { speed: 0.06 } } }
-      enemy-5:
-        hand:
-          {
-            slot: main-hand,
-            kind: heavy,
-            base: { attack: 2.5 },
-            special: { percent: { attack: 0.06 } }
-          }
-        armor: { base: { speed: 2.5 }, special: { percent: { speed: 0.06 } } }
-
-# Zone 1's jewelry and every jewelry rule come from src/lib/config/jewelry.yaml;
-# these are the next zone's candidates, in its shape
+# Charms need no slot (0024 §6). Not modelled: the second ring slot, which comes with
+# the zone 2 boss (kit §4.2)
 jewelry:
-  # Charms need no slot (0024 §6). Not modelled: the second ring slot, which comes
-  # with the zone 2 boss (kit §4.2)
   slots: { amulet: 1, ring: 1 }
-  items:
-    - id: zone-2/amulet
-      slot: amulet
-      source: zone-boss
-      chancePerKill: 0.15
-      firstKill: true
-      base: { all: 0.03 }
-      special: { all: 0.375 }
-    - id: zone-2/ring
-      slot: ring
-      source: roaming-boss
-      chancePerKill: 0.5
-      firstKill: true
-      base: { speed: 0.06 }
-      special: { all: 0.075, speed: 0.6 }
-    - id: zone-2/rare-ring
-      slot: ring
-      source: either-boss
-      chancePerKill: 0.05
-      chest: false
-      base: { attack: 0.12 }
-      special: { all: 0.15, attack: 1.2 }
-    - id: zone-2/charm-1
-      name: transit charm 1
-      slot: charm
-      source: any
-      chancePerKill: 0.005
-      base: { maxHp: 0.03 }
-      special: { all: 0.15, statExp: 1 }
-    - id: zone-2/charm-2
-      name: transit charm 2
-      slot: charm
-      source: any
-      chancePerKill: 0.005
-      base: { defense: 0.03 }
-      special: { all: 0.15, masteryExp: 3 }

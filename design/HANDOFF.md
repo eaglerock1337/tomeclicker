@@ -138,8 +138,9 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-28, v0.56.0 is released).** The first retreat is out: knowledge points, save 2.13,
-its two pages and the KP upgrades page (#139, #156). Open:
+**Now (2026-12-28, v0.57.0 is released).** The first retreat (0.56.0) and always-active charms
+with the three-bar run display (0.57.0) are out. On `claude/eloquent-euler-0n03sf`: zone 2's gear
+set and the pizza set bonus, with zone 2 still closed. No PR yet. Open:
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,
   which helps answer the pace question below.
@@ -148,9 +149,6 @@ its two pages and the KP upgrades page (#139, #156). Open:
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
-- **[#157](https://github.com/eaglerock1337/tomeclicker/pull/157)**
-  `claude/0024-always-active-charms`: charms always active (0024 §6), and a run as three bars in
-  the header and on the adventure page (0020 §2, `RunBars.svelte`). Ready for him to merge.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
@@ -178,16 +176,18 @@ No save format change.
 
    Auto-farm should become permanent through retreats later.
 
-2. **Charms** (0024 §6): the pizza set bonus waits for zone 2 (operator, 2026-12-27). gamey-boi
-   still owes the other charm's abilities in zones 2 to 4.
+2. **Open zone 2** (0024 slice 4). Its 15 items are in the game's data; `openZones: 1` in
+   `zones.yaml` keeps the zone shut. Left to do: scale its enemies to follow New York's levels
+   once zone 1's pace is settled, then open it. In the sim a first run stops at its first area
+   (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
 3. **Item themes, with him**, whenever he writes them: zone 2's 12 descriptions (names are done, in
    the [inbox](inbox/0024-arsenal.yaml)), then zone 3's enemies and items (Montclair State
    University; the North Face vest is saved for it). He gives names first and descriptions later.
-4. **Zone 2's gear set** and opening zone 2 (0024 slice 4). It needs a gear loader for more than
-   one zone, and its enemy 1 must not drop the heavy weapon (item kit §2.3). Zone 2's enemies
-   keep their numbers until zone 1 is settled, then scale up.
+4. **Block and follow-up chance specials** (item kit §3) need combat code. Zone 2's shield and
+   off-hand weapon give a plain stat until then.
 
-**Small things left open**: the boss card still says to beat the boss once it is beaten; export
+**Small things left open**: the retreat confirmation doesn't say that expertise is halved; the
+boss card still says to beat the boss once it is beaten; export
 says it copied to the clipboard without checking; unknown story triggers only warn; nginx has no
 gzip or cache rules; pinch zoom is off. Reopening the game pays nothing for the time away until
 offline progress is designed.
