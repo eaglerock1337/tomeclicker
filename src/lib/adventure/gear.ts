@@ -288,6 +288,19 @@ export function gearBonuses(
 	return { flat, percent };
 }
 
+/** The points worn specials add to a chance. Any piece can carry one, not only the off hand. */
+function chanceBonus(
+	loadout: readonly EquippedGear[],
+	stat: 'blockChance' | 'followUpChance',
+	config: GearConfig
+): number {
+	return loadout.reduce(
+		(sum, { item, level, mastery = config.mastery.startLevel }) =>
+			sum + specialShare(level, mastery, config) * (item.special[stat] ?? 0),
+		0
+	);
+}
+
 export function applyGear(player: Combatant, bonuses: GearBonuses): Combatant {
 	const result = { ...player };
 	for (const stat of combatStats) {
@@ -368,7 +381,12 @@ export function buildPlayerCombatant(
 	if (rules.range) player.damageRange = kind.range;
 	if (!rules.offhand || !off) return player;
 	if (off.item.followUpBase === undefined) {
-		player.offhand = { type: 'shield', ...combat.offhand.shield };
+		const { shield } = combat.offhand;
+		player.offhand = {
+			type: 'shield',
+			...shield,
+			blockChance: shield.blockChance + chanceBonus(loadout, 'blockChance', gear)
+		};
 		return player;
 	}
 	const { parryChance, parryShare, followUpStrengthShare } = combat.offhand.weapon;
@@ -379,7 +397,7 @@ export function buildPlayerCombatant(
 		(off.item.slot === 'either-hand' ? gear.offhandShare : 1);
 	player.offhand = {
 		type: 'weapon',
-		followUpBase: off.item.followUpBase,
+		followUpBase: off.item.followUpBase + chanceBonus(loadout, 'followUpChance', gear),
 		followUpAttack:
 			(followUpStrengthShare * unarmed.attack + itemAttack) *
 			(1 + bonuses.percent.attack) *

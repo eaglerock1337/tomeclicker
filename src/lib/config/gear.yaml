@@ -141,8 +141,8 @@ items:
 
 # Every later zone: its mastery EXP tier, its set bonus and its items. The rest of the
 # rules above are shared. Sizes: item kit §2.2 (main stats x2.5 New York's, specials and
-# set bonus 6%), provisional. Block and follow-up chance specials need combat code, so
-# the shield and the off-hand weapon give a plain stat for now.
+# set bonus 6%), provisional. The shield and the off-hand weapon add points of block and
+# follow-up chance instead (operator, 2026-12-28).
 zones:
   zone-2:
     # 100 kills of the zone's mean regular-enemy base stat EXP
@@ -170,7 +170,7 @@ zones:
           icon: briefcase
           slot: off-hand
           base: { defense: 2.5 }
-          special: { percent: { defense: 0.06 } }
+          special: { blockChance: 0.2 }
         armor:
           short: chinos
           icon: chinos
@@ -197,7 +197,7 @@ zones:
           slot: off-hand
           followUpBase: 0.25
           base: { attack: 1.25 }
-          special: { percent: { attack: 0.06 } }
+          special: { followUpChance: 0.15 }
         armor:
           short: jersey
           icon: jersey
