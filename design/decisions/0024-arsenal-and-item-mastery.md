@@ -413,7 +413,7 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
 | 2    | Impatient Conductor  | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | Drunken Hockey Fan   | foam finger (off-hand)         | hockey jersey (breastplate)    |
 | 2    | DoorDash Cyclist     | e-bike battery (slow)          | clip-in cycling shoes (boots)  |
-| 2    | The Transit Cop      |                                | switched-off body cam (amulet) |
+| 2    | The Transit Cop      |                                | transit police badge (amulet)  |
 | 2    | Crossfit Power Mom   |                                | fitness tracker ring (ring)    |
 | 2    | either boss          |                                | championship ring (rare ring)  |
 | 2    | any enemy            |                                | NJT ticket stub (second charm) |
@@ -422,7 +422,8 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
   2026-12-26; "Megarat" at first): the old name wraps in the fight view on a phone,
   and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull, because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
-- **Salmon shorts replace the slim-fit chinos** (operator, 2026-12-28), with a new drawing.
+- **Salmon shorts replace the slim-fit chinos**, and the **transit police badge** the switched-off
+  body cam (operator, 2026-12-28), with new drawings.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
   breastplate.
 - In the game these names are lowercase ([0016](0016-capitalization.md) rule 5); the

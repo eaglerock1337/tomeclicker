@@ -179,7 +179,14 @@
 			{/if}
 		</div>
 		{#if !trained && trainingNote}<p class="note">{trainingNote}</p>{/if}
-		{#if item.flavor}<p class="flavor">{item.flavor}</p>{/if}
+		{#if item.flavor}
+			<!-- *word* is stressed: every other piece between the asterisks -->
+			<p class="flavor">
+				{#each item.flavor.split('*') as part, n (n)}{#if n % 2}<em>
+							{part}
+						</em>{:else}{part}{/if}{/each}
+			</p>
+		{/if}
 	</div>
 
 	<div class="actions">

@@ -92,8 +92,9 @@ items:
   # Zone 2: boss pieces x1.5 zone 1's (item kit §2.2, §4.3). Charms don't grow by
   # zone, because every one found counts (§4.2a)
   - id: zone-2/amulet
-    short: body cam
-    icon: body-cam
+    short: police badge
+    icon: police-badge
+    flavor: "This definitely helps you get through the crowds a lot quicker, as long as you don't run into the actual NJ Transit Police, in which case...have fun."
     slot: amulet
     source: zone-boss
     chancePerKill: 0.15
