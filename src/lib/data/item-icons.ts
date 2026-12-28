@@ -147,6 +147,15 @@ export const ITEM_ART = {
 		'm11.7 14 1.8-2.2',
 		'M12 17v3h4.5v-3'
 	],
+	// A down-tube e-bike pack: a long brick with a sloped nose, on its mounting rail
+	battery: [
+		'M1.5 18.2L1.6 16.3L14.6 3.3L20.3 3.7L22.9 6.2L6.9 22.2L5.5 22.2z',
+		'M8.2 20.9L9.7 22.5L22.1 10.1L20.6 8.5',
+		'M10 10.2L10.2 13.6L12.4 11.5L12.4 14.8',
+		'M17.6 7.3L17.6 7.3',
+		'M6 17.6L6 17.6',
+		'M7.7 15.9L7.7 15.9'
+	],
 	'body-cam': [
 		'M7 5h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
 		'M10 5V2.5h4V5',
@@ -161,13 +170,20 @@ export const ITEM_ART = {
 		'M4.9 9.5v.01',
 		'M4.8 12v2.5'
 	],
+	// Lawrence Taylor's Super Bowl XXV ring in a class ring's side profile: two pointed stones
+	// on a bulged face, rows of small diamonds above and below, and a round finger hole
 	'champ-ring': [
-		'M12 1.5c5 0 8 1.7 8 4.5s-3 4.5-8 4.5S4 8.8 4 6s3-4.5 8-4.5z',
-		'M8.5 6h.01',
-		'M12 6h.01',
-		'M15.5 6h.01',
-		'M4 6 2.5 13c0 6 4 9.5 9.5 9.5s9.5-3.5 9.5-9.5L20 6',
-		'M7 10.2c-.8 5 1 8.3 5 8.3s5.8-3.3 5-8.3'
+		'M2.5 9.7C1.4 6.6 3.3 4.6 9.3 2.4S18.1 0.5 19.3 3.7 18.5 8.8 12.5 11 3.7 12.9 2.5 9.7z',
+		'M7 8.1L8.1 7.1 9.6 7.2 8.5 8.2z',
+		'M12.2 6.2L13.3 5.2 14.8 5.3 13.7 6.3z',
+		'M6.8 5.5h.01',
+		'M10 4.2h.01',
+		'M13.5 3.2h.01',
+		'M8.3 10.2h.01',
+		'M11.8 9.2h.01',
+		'M15 7.9h.01',
+		'M2.4 9.9C2.7 17 7.5 22.9 13.9 22.9c5.2 0 8.5-3.9 8.5-9 0-4-1.4-7.9-3.3-10.9',
+		'M9.5 15.2a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z'
 	],
 	'nj-slice': [
 		'M3.5 6.5C8.5 3 15.5 3 20.5 6.5L12 21.5z',
@@ -179,14 +195,7 @@ export const ITEM_ART = {
 } as const satisfies Record<string, readonly string[]>;
 
 /** Art Lucide already has: drawn by its own components (icons/ItemIcon.svelte) */
-export const LUCIDE_ART = [
-	'umbrella',
-	'backpack',
-	'pizza',
-	'briefcase',
-	'battery',
-	'ticket'
-] as const;
+export const LUCIDE_ART = ['umbrella', 'backpack', 'pizza', 'briefcase', 'ticket'] as const;
 
 export type ItemArtName = keyof typeof ITEM_ART | (typeof LUCIDE_ART)[number];
 export const ITEM_ART_NAMES = [...Object.keys(ITEM_ART), ...LUCIDE_ART] as ItemArtName[];
