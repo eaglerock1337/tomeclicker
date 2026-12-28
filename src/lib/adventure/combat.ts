@@ -11,7 +11,7 @@
  * opponent adds a chance of a 2nd and then a 3rd action. Constants come from adventure.yaml (all placeholders).
  */
 
-import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import type { AdventureConfig, ElementId } from '#lib/config/config-loader.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 export type CombatConstants = AdventureConfig['combat'];
@@ -48,6 +48,18 @@ export interface Combatant {
 	 * entry. Without one, no effect rolls and no new rng stream is drawn.
 	 */
 	offhand?: Offhand;
+	/** Its main hits can add elemental damage (0024 §6). Without one, nothing rolls */
+	elemental?: ElementalHit;
+}
+
+/**
+ * A chance for a main hit to add `share` of its own damage. The element only names it:
+ * it is ordinary damage until elements have rules (0008), so a defense cuts it too.
+ */
+export interface ElementalHit {
+	element: ElementId;
+	chance: number;
+	share: number;
 }
 
 /**
@@ -137,6 +149,8 @@ export interface LogEntry {
 	targetHp: number;
 	/** Set only on a follow-up hit (0023) */
 	followUp?: true;
+	/** Set only when the hit added elemental damage: the part of `damage` that is its own */
+	elemental?: { element: ElementId; damage: number };
 	/** Set only when the target's offhand triggered on this hit */
 	defense?: Defense;
 	/** Damage the defense took off this hit; set with `defense` */
@@ -386,9 +400,16 @@ export function resolveFight(
 				rng,
 				actor === 'player' ? 'damage-player' : 'damage-enemy'
 			);
+			// Main hits only: a follow-up is the other hand's
+			const extra = followUp ? undefined : attacker.elemental;
+			const added =
+				extra &&
+				rng.next(actor === 'player' ? 'elemental-player' : 'elemental-enemy') < extra.chance
+					? extra
+					: undefined;
 			const hit = defend(
 				defender.offhand,
-				rolled,
+				added ? rolled * (1 + added.share) : rolled,
 				rng,
 				target === 'player' ? 'defense-player' : 'defense-enemy'
 			);
@@ -396,6 +417,10 @@ export function resolveFight(
 			if (keepLog) {
 				const entry: LogEntry = { round, actor, damage: hit.damage, targetHp: hp[target] };
 				if (followUp) entry.followUp = true;
+				if (added && hit.damage > 0) {
+					const { element, share } = added;
+					entry.elemental = { element, damage: (hit.damage * share) / (1 + share) };
+				}
 				if (hit.defense) {
 					entry.defense = hit.defense;
 					entry.absorbed = hit.absorbed;

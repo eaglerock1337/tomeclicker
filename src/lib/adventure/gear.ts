@@ -347,6 +347,12 @@ export function buildPlayerCombatant(
 	player.speed *= kind.speed;
 	player.attack *= kind.damage;
 	player.damageRange = kind.range;
+	const elemental = main?.item.special.elemental;
+	if (main && elemental) {
+		// Trained like any special: a new weapon's chance is 0, and then nothing rolls
+		const share = specialShare(main.level, main.mastery ?? gear.mastery.startLevel, gear);
+		if (share > 0) player.elemental = { ...elemental, chance: share * elemental.chance };
+	}
 	if (!off) return player;
 	if (off.item.followUpBase === undefined) {
 		const { shield } = combat.offhand;

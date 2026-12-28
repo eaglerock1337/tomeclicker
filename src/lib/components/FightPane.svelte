@@ -170,12 +170,16 @@
 							<li
 								class:foe-hit={!mine}
 								class:follow-up={hit.followUp}
-								aria-label={`${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${defended ? `, ${defender} ${defended}` : ''}`}
+								aria-label={`${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${hit.elemental ? `, ${fine(hit.elemental.damage)} of it ${hit.elemental.element}` : ''}${defended ? `, ${defender} ${defended}` : ''}`}
 							>
 								{#snippet blow()}
 									<span class="blow">
 										{#if hit.followUp}<span class="tag">follow-up</span>{/if}
 										<span class="amount">{fine(hit.damage)} dmg</span>
+										{#if hit.elemental}<span class="tag" data-element={hit.elemental.element}>
+												{fine(hit.elemental.damage)}
+												{hit.elemental.element}
+											</span>{/if}
 									</span>
 								{/snippet}
 								{#snippet defense()}

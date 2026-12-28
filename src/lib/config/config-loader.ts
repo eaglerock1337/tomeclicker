@@ -173,6 +173,12 @@ export function loadBalance(): BalanceConfig {
 /** Weapon kinds (0023): what a hand weapon is, beyond its stats. */
 export const WEAPON_KINDS = ['heavy', 'normal', 'light'] as const;
 export type WeaponKindId = (typeof WEAPON_KINDS)[number];
+/**
+ * Damage elements an item can add to a hit (0024 §6). A label only for now: the damage is
+ * ordinary until elements get rules of their own (0008).
+ */
+export const ELEMENTS = ['shock'] as const;
+export type ElementId = (typeof ELEMENTS)[number];
 /** Reach tags (0023 Distance): recorded on each kind, no effect yet. */
 export const REACH_TAGS = ['melee', 'short-range', 'long-range', 'area'] as const;
 

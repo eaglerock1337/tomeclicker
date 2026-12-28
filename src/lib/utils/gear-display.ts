@@ -163,6 +163,12 @@ export function specialValues({ special }: GearItem) {
 			label: 'follow-up chance',
 			full: special.followUpChance ?? 0,
 			isPercent: true
+		},
+		{
+			stat: 'elemental',
+			label: `${special.elemental?.element} chance`,
+			full: special.elemental?.chance ?? 0,
+			isPercent: true
 		}
 	];
 	return [...stats, ...chances].filter(({ full }) => full);

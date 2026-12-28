@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { ELEMENTS } from '#lib/config/config-loader.ts';
 
 /**
  * `MAJOR.MINOR` of the format this build writes. Separate from the app's
@@ -141,7 +142,11 @@ const CombatantSchema = z.object({
 	speed: z.number().min(0),
 	/** Half-width of the per-hit damage roll, snapshotted at entry (0023). Absent: legacy fixed damage */
 	damageRange: z.number().min(0).lt(1).optional(),
-	offhand: OffhandSchema.optional()
+	offhand: OffhandSchema.optional(),
+	/** The main hand's chance of elemental damage at entry (0024 §6). Absent: none */
+	elemental: z
+		.object({ element: z.enum(ELEMENTS), chance, share: z.number().positive() })
+		.optional()
 });
 
 /** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */

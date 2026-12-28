@@ -425,6 +425,15 @@ policy above.)
   without one, so the field becomes required and the legacy branch can be
   removed once no pre-0023 runs remain. The branch itself can't go until then.
 
+### 12. Elemental damage on the saved run (2026-12-28)
+
+- **Where**: the optional `elemental` on `SavedRun.player` (`save-schema.ts`).
+- **Workaround**: the main hand's shock chance at entry ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)),
+  saved like #8's `offhand`: a run without it rolls nothing, so older runs replay unchanged. No
+  version bump. Tested in `tests/unit/adventure-rules-0023.test.ts`. Accepted gap, as in #8: an
+  older build drops the field, so its replay of that run differs (rollback only).
+- **Migration fix**: none needed.
+
 ### 9. Enemy levels on the saved run (2026-12-25)
 
 - **Where**: `SavedRun.rules`, read in `AdventureManager.replay`;
