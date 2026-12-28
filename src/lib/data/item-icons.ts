@@ -170,7 +170,7 @@ export const ITEM_ART = {
 		'M4.8 12v2.5'
 	],
 	// Lawrence Taylor's Super Bowl XXV ring in a class ring's side profile: two pointed stones
-	// on a bulged face, rows of small diamonds above and below, and a round finger hole
+	// on a bulged face, rows of small diamonds above and below, and an oval finger hole set off by a bevel
 	'champ-ring': [
 		'M2.5 9.7C1.4 6.6 3.3 4.6 9.3 2.4S18.1 0.5 19.3 3.7 18.5 8.8 12.5 11 3.7 12.9 2.5 9.7z',
 		'M7 8.1L8.1 7.1 9.6 7.2 8.5 8.2z',
@@ -182,7 +182,7 @@ export const ITEM_ART = {
 		'M11.8 9.2h.01',
 		'M15 7.9h.01',
 		'M2.4 9.9C2.7 17 7.5 22.9 13.9 22.9c5.2 0 8.5-3.9 8.5-9 0-4-1.4-7.9-3.3-10.9',
-		'M9.5 15.2a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z'
+		'M10.1 18.1a4.3 3.3 -20 1 0 8.1 -2.9 4.3 3.3 -20 1 0 -8.1 2.9z'
 	],
 	'nj-slice': [
 		'M3.5 6.5C8.5 3 15.5 3 20.5 6.5L12 21.5z',
