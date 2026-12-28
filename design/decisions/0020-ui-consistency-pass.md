@@ -70,6 +70,13 @@ Settled with the operator (2026-12-19).
   a fight, "progress" otherwise); the bar is `--blue` and as tall as the EXP
   bar, flush on top of it. Phones show the fight step as "5/12" so the line
   stays on one row at 375px.
+- **A run is three bars** (operator, 2026-12-28; replaces the fight and travel text above): how
+  far along the run is ("6 of 12"), your HP, and the enemy's HP under its name. On phones each
+  name sits over its bar and the fill is the amount; from tablets up it is name, bar, amount in
+  a row, and very wide screens add the area. Between fights the enemy's bar stays, empty, so
+  nothing moves. The adventure page shows the same bars, bigger and with amounts
+  (`RunBars.svelte`), in place of its travel bar, fight count and duel. Library actions keep
+  their text line.
 - **Visibility** uses `Config.statusLineSwitches` after Adventure unlock.
   Settings and Adventure share the same three controls. Ignore the old
   `statusLine` preference. Idle display is optional.

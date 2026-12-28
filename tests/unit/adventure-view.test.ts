@@ -267,13 +267,12 @@ describe('Adventure view', () => {
 		await fireEvent.click(container.querySelector<HTMLButtonElement>('.start-button')!);
 		expect(game.adventure.isRunning()).toBe(true);
 		const run = container.querySelector('.run')!;
-		expect(run.textContent).toContain('preparing');
+		expect(run.textContent).toContain('heading out');
 		// A travel bar, not a countdown: starts empty going out
 		expect(run.textContent).not.toContain('left');
-		const travel = run.querySelector('.bar.travel')!;
+		const travel = run.querySelector('.bar.progress')!;
 		expect(travel.getAttribute('role')).toBe('progressbar');
 		expect(travel.getAttribute('aria-valuenow')).toBe('0');
-		expect(run.textContent).toContain('fight 1 of 12');
 		expect(run.querySelector('[aria-label="your hp"]')).not.toBeNull();
 		expect(run.querySelector('[aria-label="enemy hp"]')).not.toBeNull();
 		// Stop is offered only mid-fight (operator, 2026-12-15)
@@ -315,7 +314,7 @@ describe('Adventure view', () => {
 		expect(playerHit()).toBe(true);
 		const { container } = render(AdventureHarness, { props: { game } });
 		await fireEvent.click(container.querySelector('.log-toggle')!);
-		expect(labels(container, '.stage .side-name')).toContain('Wanderer');
+		expect(labels(container, '.stage .hit-range')[0]).toContain('Wanderer');
 		const blows = labels(container, '.log .hits li');
 		expect(labels(container, '.log .hit-heads span')[0]).toBe('Wanderer');
 		expect(container.querySelector('.log li:not(.foe-hit)')?.getAttribute('aria-label')).toMatch(
@@ -462,8 +461,8 @@ describe('Adventure view', () => {
 		await fireEvent.click(document.querySelector<HTMLButtonElement>('.confirm-yes')!);
 		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
 		const run = container.querySelector('.run')!;
-		expect(run.querySelector('.run-line.phase')!.textContent).toBe('returning');
-		expect(run.querySelector('.bar.travel')!.getAttribute('aria-valuenow')).toBe('100');
+		expect(run.querySelector('.meter .name')!.textContent!.trim()).toBe('returning');
+		expect(run.querySelector('.bar.progress')!.getAttribute('aria-valuenow')).toBe('100');
 		expect(run.querySelector('.stop-button')).toBeNull();
 		expect(run.textContent).not.toContain('chest');
 	});
@@ -477,7 +476,7 @@ describe('Adventure view', () => {
 		}
 		const { container } = render(AdventureHarness, { props: { game } });
 		const run = container.querySelector('.run')!;
-		expect(run.querySelector('.run-line.phase')!.textContent).toBe('recovering');
+		expect(run.querySelector('.meter .name')!.textContent!.trim()).toBe('recovering');
 		expect(run.querySelector('.stop-button')).toBeNull();
 		expect(container.querySelector('.stop-note')).toBeNull();
 	});

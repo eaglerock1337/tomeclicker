@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
+	import { fromGame } from '#lib/game-tick.svelte.ts';
+	import RunBars from '#lib/components/RunBars.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import { formatValue, formatFine, formatFineRange } from '#lib/utils/format.ts';
 	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
@@ -10,6 +12,7 @@
 	const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches;
 	let combatOpen = $state(!!wide);
 	const status = $derived(game.adventure.getRunStatus());
+	const run = $derived(fromGame(game, (g) => g.runningActionSummary()));
 	const stop = $derived(game.adventureStop);
 	const researching = $derived(game.researchTookOver);
 
@@ -70,10 +73,6 @@
 		if (confirmOpen && status?.phase !== 'fight') confirmOpen = false;
 	});
 
-	function percent(value: number): number {
-		return value > 0 ? Math.min(100, Math.max(0, value * 100)) : 0;
-	}
-
 	// One decimal under 10: damage and HP can be fractional (formatFine)
 	const fine = (value: number) => formatFine(value);
 
@@ -84,20 +83,6 @@
 		const verb = hit.defense === 'parry' ? 'parried' : 'blocked';
 		return `${verb} ${fine(hit.absorbed ?? 0)}`;
 	}
-
-	// Travel bar fill, 0..1: 0 -> 1 while preparing, 1 -> 0 while recovering; null while fighting
-	const travel = $derived.by(() => {
-		if (!status || status.phaseSecondsLeft === null || !status.phaseSecondsTotal) return null;
-		const left = Math.min(1, Math.max(0, status.phaseSecondsLeft / status.phaseSecondsTotal));
-		return status.phase === 'prepare' ? 1 - left : left;
-	});
-
-	// The whole trip home reads "returning", won or stopped; the longer post-defeat wait reads
-	// "recovering" (0021 §2). A stopped run's trip banks nothing (0006 §15)
-	const phaseLabel = { prepare: 'preparing', fight: 'fighting', recover: 'returning' } as const;
-	const phaseText = $derived(
-		status ? (status.defeated ? 'recovering' : phaseLabel[status.phase]) : ''
-	);
 </script>
 
 <section class="fight-pane" aria-label="live combat">
@@ -126,87 +111,19 @@
 			<div class="run" aria-label="run in progress">
 				<h2>{status.area.name}</h2>
 				<p class="run-line zone-line">{runZoneName}</p>
-				<p class="run-line phase">{phaseText}</p>
-				{#if travel !== null}
-					<!-- Going out fills left to right; coming home drains back the way it came -->
-					<div
-						class="bar travel"
-						role="progressbar"
-						aria-label={phaseText}
-						aria-valuemin="0"
-						aria-valuemax="100"
-						aria-valuenow={Math.round(travel * 100)}
-					>
-						<div class="fill" style:width="{travel * 100}%"></div>
-					</div>
-				{/if}
+				{#if run}<RunBars {run} large />{/if}
 				<p class="run-line potential">
 					this run: {formatValue(status.potentialAp, { narrow: narrowScreen.value })} AP so far
 				</p>
-				<p class="run-line">
-					fight {Math.min(status.fightIndex + 1, status.fights)} of {status.fights}
-					· {status.fightsBeaten} beaten
-				</p>
-
-				<div class="duel">
-					<div class="duel-side">
-						<span class="side-name">{game.name}</span>
-						<div
-							class="bar hp"
-							role="progressbar"
-							aria-label="your hp"
-							aria-valuemin="0"
-							aria-valuemax={status.maxHp}
-							aria-valuenow={status.hp}
-						>
-							<div class="fill" style:width="{percent(status.hp / status.maxHp)}%"></div>
-						</div>
-						<span class="bar-value">
-							{fine(status.hp)} / {formatFine(status.maxHp, { narrow: narrowScreen.value })}
-						</span>
-						{#if status.damageRange}
-							<span
-								class="bar-value hit-range"
-								data-low={status.damageRange.low}
-								data-high={status.damageRange.high}
-							>
-								hits {formatFineRange(status.damageRange.low, status.damageRange.high)}
-							</span>
-						{/if}
-					</div>
-					<div class="duel-side">
-						<span class="side-name">
-							{enemyName ?? '...'}
-							{#if status.enemy?.level}
-								<span class="level" title="level {status.enemy.level}">L.{status.enemy.level}</span>
-							{/if}
-						</span>
-						<div
-							class="bar foe"
-							role="progressbar"
-							aria-label="enemy hp"
-							aria-valuemin="0"
-							aria-valuemax={status.enemyMaxHp}
-							aria-valuenow={status.enemyHp}
-						>
-							<div
-								class="fill"
-								style:width="{percent(
-									status.enemyMaxHp > 0 ? status.enemyHp / status.enemyMaxHp : 0
-								)}%"
-							></div>
-						</div>
-						<span class="bar-value">
-							{#if status.enemy}
-								{fine(status.enemyHp)} / {formatFine(status.enemyMaxHp, {
-									narrow: narrowScreen.value
-								})}
-							{:else}
-								&nbsp;
-							{/if}
-						</span>
-					</div>
-				</div>
+				{#if status.damageRange}
+					<p
+						class="run-line hit-range"
+						data-low={status.damageRange.low}
+						data-high={status.damageRange.high}
+					>
+						{game.name} hits for {formatFineRange(status.damageRange.low, status.damageRange.high)}
+					</p>
+				{/if}
 
 				{#if status.phase === 'recover'}
 					<p class="hint">
@@ -380,11 +297,6 @@
 		font-size: 0.9rem;
 	}
 
-	.run-line.phase {
-		font-weight: 700;
-		color: var(--accent);
-	}
-
 	.hint {
 		margin: 0.25rem 0 0;
 		font-size: 0.8rem;
@@ -402,81 +314,6 @@
 
 	.stop-note.death {
 		border-color: var(--red);
-	}
-
-	.duel {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		margin: 0.5rem 0;
-	}
-
-	.duel-side {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-width: 0;
-	}
-
-	/* Wraps the enemy's level under a long name, with no indent there */
-	.side-name {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		column-gap: 0.6rem;
-		font-weight: 700;
-		font-size: 0.85rem;
-		overflow-wrap: anywhere;
-	}
-
-	/* Beside the name, on its own line where the column is narrow; never split */
-	.side-name .level {
-		font-family: var(--font-data);
-		font-weight: 400;
-		font-size: 0.65rem;
-		white-space: nowrap;
-	}
-
-	.bar-value {
-		font-family: var(--font-data);
-		font-size: 0.75rem;
-	}
-
-	.bar {
-		height: 0.9rem;
-		background: var(--bg);
-		border: 1px solid var(--text);
-		border-radius: 4px;
-		overflow: hidden;
-	}
-
-	.bar.travel {
-		margin-bottom: 0.5rem;
-	}
-
-	.fill {
-		height: 100%;
-		background: var(--blue);
-		transition: width 0.25s ease;
-	}
-
-	/* Linear so the bar tracks the clock instead of easing between ticks */
-	.bar.travel .fill {
-		transition-timing-function: linear;
-	}
-
-	.bar.hp .fill {
-		background: var(--green);
-	}
-
-	.bar.foe .fill {
-		background: var(--red);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.fill {
-			transition: none;
-		}
 	}
 
 	.hit-rows {
