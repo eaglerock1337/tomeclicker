@@ -675,8 +675,11 @@ Homecoming, Keepsake and tree loadouts.
 250 KP tier 2 during runs 7 to 9. With tier 1 full, a 100 KP upgrade is in reach as run 8 starts.
 Today's nodes cost 16 KP in all, so tier 1 has room for about 34 KP more.
 
-**Open:** what makes it a loadout. If every tier gets finished, everyone ends up with the same upgrades.
-Which level gates a tier: the character level reached, or the level cap a retreat raises.
+**The tree** (operator, 2026-12-29, answering what makes it a loadout). It is a hierarchy, readable and
+scrollable. Much of tier 1 is optional, with perhaps one major upgrade required for tier 2. The player can
+fill in cheap upgrades, or forego them and stretch for a bigger one further along, taking optional branches out
+and adding them back when there is KP to spare, as in AD's tech tree. Drafted in
+[the KP tree](../drafts/0012-kp-tree.md), which gates tiers by the level cap (staffy-boi's pick, for his review).
 
 ## Alternatives considered
 
