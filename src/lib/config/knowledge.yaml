@@ -10,7 +10,6 @@ awards:
   perRetreat: [1, 1, 1, 3, 10, 32, 100]
   # For a boss's first defeat, once ever (0012 §29). Every open zone needs an
   # entry, so opening a zone without one fails at load instead of paying nothing.
-  # Zone 2 is closed in the game for now
   bosses:
     zone-1: { zoneBoss: 1, roamingBoss: 1 }
     zone-2: { zoneBoss: 2, roamingBoss: 1 }

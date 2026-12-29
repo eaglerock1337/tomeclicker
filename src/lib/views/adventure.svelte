@@ -152,12 +152,11 @@
 			return `win ${need.wins} runs here to unlock the next area (${game.adventure.getCompletions(area.key)} / ${need.wins}).`;
 		}
 		const nextZone = zones[zone.areas[0].zoneIndex + 1];
-		if (nextZone && !game.adventure.isZoneOpen(nextZone.id)) {
-			return game.adventure.getDefeats(`${zone.id}/boss`) > 0
-				? "you've defeated the boss, but the next zone isn't ready yet. stay tuned."
-				: 'beat the boss here once to find the next zone.';
-		}
-		return null;
+		if (nextZone && game.adventure.isZoneOpen(nextZone.id)) return null;
+		// Wins, not lifetime kills: after a retreat the boss has to fall again
+		return game.adventure.getCompletions(area.key) > 0
+			? "you've defeated the boss, but the next zone isn't ready yet. stay tuned."
+			: 'beat the boss here once to find the next zone.';
 	}
 
 	function start(key: string) {

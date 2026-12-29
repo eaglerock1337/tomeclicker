@@ -1,23 +1,37 @@
 import { describe, it, expect } from 'vitest';
 import { Game } from '#lib/game.ts';
+import { loadAdventure } from '#lib/config/config-loader.ts';
+import {
+	AdventureManager,
+	emptyAdventureState,
+	type AdventureDeps
+} from '#lib/managers/adventure-manager.ts';
 import { loadZones, loadZonesFromData } from '#lib/config/zones.ts';
 import zonesYaml from '#lib/config/zones.yaml';
 
-// zones.yaml's openZones (operator, 2026-12-17): zone 2 stays shut until gear
-// v1 ships, whatever the player has beaten
+// zones.yaml's openZones: a zone past it stays shut, whatever the player has beaten
 describe('zones.yaml openZones lock', () => {
-	it('ships with only zone 1 open', () => {
-		expect(loadZones().rules.openZones).toBe(1);
-	});
+	const allWon = Object.fromEntries([1, 2, 3, 4, 5].map((a) => [`zone-1/area-${a}`, 100]));
 
-	it('keeps zone 2 locked even with every zone-1 area beaten many times', () => {
+	it('ships with zone 2 open once the zone 1 boss is beaten', () => {
 		const game = new Game();
 		const state = game.adventure.serialize();
-		const completions: Record<string, number> = {};
-		for (let a = 1; a <= 5; a++) completions[`zone-1/area-${a}`] = 100;
-		game.adventure.load({ ...state, areaCompletions: completions });
-		expect(game.adventure.isUnlocked('zone-1/area-5')).toBe(true);
-		expect(game.adventure.isUnlocked('zone-2/area-1')).toBe(false);
+		game.adventure.load({ ...state, areaCompletions: { ...allWon, 'zone-1/area-5': 0 } });
+		expect(game.adventure.isZoneOpen('zone-2')).toBe(false);
+		game.adventure.load({ ...state, areaCompletions: { ...allWon, 'zone-1/area-5': 1 } });
+		expect(game.adventure.isZoneOpen('zone-2')).toBe(true);
+	});
+
+	it('keeps a zone past the lock shut even with every area before it beaten many times', () => {
+		const world = loadZones();
+		const manager = new AdventureManager(
+			{ ...world, rules: { ...world.rules, openZones: 1 } },
+			loadAdventure(),
+			{} as AdventureDeps
+		);
+		manager.load({ ...emptyAdventureState(), areaCompletions: allWon });
+		expect(manager.isUnlocked('zone-1/area-5')).toBe(true);
+		expect(manager.isUnlocked('zone-2/area-1')).toBe(false);
 	});
 
 	it('is optional, and rejects a zero or fractional value', () => {

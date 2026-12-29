@@ -104,7 +104,8 @@ nodes:
       - { ap: 3.3, unlockWins: 5 }
       - { ap: 4, unlockWins: 6 }
 
-# openZones: the live game has zone 1 only. Zone 2 needs its gear built first
+# openZones: the live game has zones 1 and 2, as set D does. Sets A to C are older, from
+# when only zone 1 was open
 variants:
   - { id: none, headline: true, buys: [], openZones: 1 }
   - { id: A, headline: true, buys: [stat, exp, combat, ap], lifetime: level, openZones: 1 }
@@ -168,29 +169,29 @@ variants:
           walker-d
         ],
       lifetime: small,
-      openZones: 1
+      openZones: 2
     }
-  - { id: D-1-student, buys: [student-d], lifetime: small, openZones: 1, kpAtRetreat: [1], runs: 2 }
-  - { id: D-1-combat, buys: [combat-d], lifetime: small, openZones: 1, kpAtRetreat: [1], runs: 2 }
-  - { id: D-1-walker, buys: [walker-d], lifetime: small, openZones: 1, kpAtRetreat: [1], runs: 2 }
+  - { id: D-1-student, buys: [student-d], lifetime: small, openZones: 2, kpAtRetreat: [1], runs: 2 }
+  - { id: D-1-combat, buys: [combat-d], lifetime: small, openZones: 2, kpAtRetreat: [1], runs: 2 }
+  - { id: D-1-walker, buys: [walker-d], lifetime: small, openZones: 2, kpAtRetreat: [1], runs: 2 }
   - {
       id: D-all-student,
       buys: [student-d, student-d, student-d, student-d],
       lifetime: small,
-      openZones: 1
+      openZones: 2
     }
   - {
       id: D-all-combat,
       buys: [combat-d, combat-d, combat-d, combat-d],
       lifetime: small,
-      openZones: 1
+      openZones: 2
     }
   - {
       id: D-all-walker,
       buys: [walker-d, walker-d, walker-d, walker-d],
       lifetime: small,
-      openZones: 1
+      openZones: 2
     }
-  - { id: D-no-boss, buys: *D, lifetime: small, openZones: 1, skipBossRuns: [1] }
-  - { id: D-no-wind, buys: *D, lifetime: small, openZones: 1, secondWind: false }
-  - { id: D-idle-ap, buys: *D, lifetime: small, openZones: 1, spendsLateAp: false }
+  - { id: D-no-boss, buys: *D, lifetime: small, openZones: 2, skipBossRuns: [1] }
+  - { id: D-no-wind, buys: *D, lifetime: small, openZones: 2, secondWind: false }
+  - { id: D-idle-ap, buys: *D, lifetime: small, openZones: 2, spendsLateAp: false }

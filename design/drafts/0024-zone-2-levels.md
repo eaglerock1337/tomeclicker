@@ -1,7 +1,8 @@
 # Zone 2 enemy levels (staffy-boi draft)
 
-- **Status**: Proposal, not in the game. The final numbers wait on the operator's feedback on
-  zone 1's pace, since the gate moves with the stats and gear a player leaves New York with.
+- **Status**: In the game since zone 2 opened (2026-12-29), with more stat EXP than first drafted
+  ([below](#opening-the-zone-2026-12-29)). Provisional: zone 1's pace isn't settled, and the gate
+  moves with the stats and gear a player leaves New York with.
 - **Date**: 2026-12-28
 - **For**: [0006 §8c](../decisions/0006-combat-ap-equipment.md) and
   [0024](../decisions/0024-arsenal-and-item-mastery.md) slice 4 (open zone 2)
@@ -50,7 +51,44 @@ which 10% and then 75% of runs clear:
 
 So the climb keeps its shape, and the last two areas get slightly harder.
 
+## Opening the zone (2026-12-29)
+
+**The drafted stat EXP was too low.** It kept today's amounts, set before New York had levels. New York's
+last area has since grown ×2.86 (1.3⁴), so a kill in Hoboken paid about 4,850 stat EXP against Penn
+Station's 7,800, and going to zone 2 made runs 1 to 3 longer. Zone 2's stat EXP now gets the same
+×2.86, which restores the old ratio between the zones. The strengths are as drafted.
+
+| Enemy        | Level 1 λ | Level 1 stat EXP |
+| ------------ | --------: | ---------------: |
+| seagull      |      15.6 |            3,077 |
+| dudebro      |      16.5 |            4,615 |
+| conductor    |      18.3 |            5,325 |
+| hockey fan   |     20.25 |            6,145 |
+| cyclist      |      22.3 |            7,090 |
+| transit cop  |      24.5 |           27,270 |
+| crossfit mom |      24.2 |           27,650 |
+
+Zone 2 items' expertise costs more to match: `tierExp` goes from 1,055,000 to 1,950,000, which is still
+100 average kills at the zone's first level, as in New York.
+
+Hours to each retreat (4 seeds, 30 h limit, the game's KP numbers), active / passive:
+
+| Run | Zone 2 shut | Open, drafted stat EXP | Open, as built | Zone 2 areas open, as built |
+| --- | ----------- | ---------------------- | -------------- | --------------------------: |
+| 1   | 7.5 / 9.9   | 8.2 / 10.9             | 7.8 / 10.4     |                           1 |
+| 2   | 4.5 / 5.3   | 6.2 / 6.4              | 4.8 / 5.3      |                           3 |
+| 3   | 5.2 / 6.2   | 8.4 / 9.5              | 5.3 / 6.4      |                           4 |
+| 4   | 10.7 / 13.3 | 11.8 / 12.8            | 7.7 / 9.6      |                           5 |
+| 5   | 29.4 / none | 10.4 / 15.2            | 9.7 / 11.7     |            5, boss at 7.8 h |
+| 6   | none / none | 14.3 / 19.7            | 10.9 / 14.7    |            5, boss at 3.6 h |
+
+- **Run 5 is no longer a wall**, and the transit cop first falls there (7.8 h active, 9.4 h passive).
+- **The gate holds**: 8.8% for a partly levelled zone 1 set, 0.45% for a fresh one (2,000 runs).
+- Not simulated: time away, the newer KP nodes, auto-farm through KP, and anything past run 6.
+
 ## Runs 1 to 4 (2026-12-29)
+
+Run before the zone opened, with the drafted stat EXP.
 
 **The draft levels hold the player at the third area.** Its last two areas and its boss never open up,
 because each retreat makes the enemies stronger about as fast as the player.

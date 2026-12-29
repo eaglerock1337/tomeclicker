@@ -4,7 +4,7 @@
 ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
 The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) shipped in 0.56.0, and
 always-active charms in 0.57.0. Zone 2's gear set is in 0.58.0, offline progress in 0.61.0, and fight
-rates and a fifth AP scaler in 0.62.0; opening the zone is next. The
+rates and a fifth AP scaler in 0.62.0, and the KP tree in 0.63.0. Opening zone 2 is up for review. The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
@@ -37,7 +37,7 @@ leads into [combat](decisions/0006-combat-ap-equipment.md),
 [AP upgrades](decisions/0018-ap-upgrades.md) and the [Bestiary](decisions/0007-bestiary-and-mastery.md).
 [Recovery and intel](decisions/0021-adventure-playtest.md) shipped, followed by
 [Agility-based timing](decisions/0022-ui-and-fight-speed.md). The simulator
-models AP purchases and recovery. Zone 2 has data but remains closed. Zone 1
+models AP purchases and recovery. Zone 2 is open. Zone 1
 pickups, equipment and the Gear page shipped in 0.40.0, and fixed-stat
 opening retries and zone 2 entry are modelled. The [arsenal](decisions/0024-arsenal-and-item-mastery.md)
 replaced that page: drops, item levels and mastery, then the roaming boss, jewelry and charms
@@ -49,7 +49,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2's items are finished (#163). Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
 - [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
 - [ ] **Other charm abilities** (0024 §6). Charms are always active (0.57.0) and the pizza set bonus is built. gamey-boi owes the other charm's abilities in zones 3 and 4.
-- [ ] **Open zone 2** (0024 slice 4). Its gear set is built. Scale its enemies to follow New York's levels once zone 1's pace is settled, then open the zone.
+- [x] **Open zone 2** (0024 slice 4). Its enemies follow New York's levels, at 6 to 10 ([numbers](drafts/0024-zone-2-levels.md)). Retune it if zone 1's pace changes.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). They finish under the old rules (operator, 2026-12-25). Proposed, not ruled on: retire that code at 1.0.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).

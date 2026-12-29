@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0, the slot bonus in v0.49.0, zone 1's item themes in v0.54.0, always-active charms in v0.57.0, and zone 2's items and the pizza set in v0.58.0. Zone 2 is still closed; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0, the slot bonus in v0.49.0, zone 1's item themes in v0.54.0, always-active charms in v0.57.0, and zone 2's items and the pizza set in v0.58.0. Zone 2 opened on 2026-12-29; see Rollout
 - **Names on screen** (operator, 2026-12-25): what this doc, the code and saves call item
   **mastery** is shown to players as **expertise**, and the **slot bonus** (§4) as **mastery**
 - **Date**: 2026-12-21
@@ -353,7 +353,7 @@ slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-it
 slice can drop. Each found slice adds the stat it favors to the others, at the other slice's own
 level, and a slice's details show its bonuses with that included (`set` in `jewelry.yaml`).
 
-**Zone 2's items are built and the zone is still closed** (2026-12-28). Names are in the
+**Zone 2's items are built** (2026-12-28), and the zone opened the day after. Names are in the
 table below. Sizes follow the item kit §2.2 and are provisional.
 
 - `gear.yaml` holds each later zone's items, mastery EXP tier and set bonus under `zones`. The
@@ -476,7 +476,8 @@ Zone 1's items have their real names (§6). Names are data only. Item ids don't 
    (2026-12-24). Released in v0.44.0.
 4. **Balance pass**: drops, refine and mastery over time in the progression
    sim, the slot bonus (§4, built), then zone 2's
-   own set and opening zone 2.
+   own set and opening zone 2 (opened 2026-12-29:
+   [numbers](../drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)).
 5. **With the retreat build** (0012): locked items, half the mastery kept and
    the ×3 catch-up (§2), Homecoming, Keepsake, auto-refine, training slots.
 

@@ -62,9 +62,9 @@ describe('zones.yaml (design 0005 §3, 0006 §8a)', () => {
 		expect(e1.speed).toBeCloseTo(3.312, 10);
 		expect(e1).not.toHaveProperty('lambda');
 		expect(e1).not.toHaveProperty('template');
-		// λ 38 boss: 28 λ HP = 1,064 and 0.85 λ attack = 32.3
-		expect(world.zones[1].boss.maxHp).toBeCloseTo(1064, 10);
-		expect(world.zones[1].boss.attack).toBeCloseTo(32.3, 10);
+		// λ 24.5 boss: 28 λ HP = 686 and 0.85 λ attack = 20.825
+		expect(world.zones[1].boss.maxHp).toBeCloseTo(686, 10);
+		expect(world.zones[1].boss.attack).toBeCloseTo(20.825, 10);
 		// The roaming boss uses the boss template too
 		const { lambda } = raw().zones[0].roamingBoss as unknown as { lambda: number };
 		expect(world.zones[0].roamingBoss.maxHp).toBeCloseTo(28 * lambda, 10);

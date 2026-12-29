@@ -355,9 +355,8 @@ recommendation ("let's go for it"). Built the same day.
   too (item level still caps it).
 - **Level 1 strengths (λ) changed with it:** Overzealous Jogger 10.35 → 12.3,
   Angry Commuter 13.8 → 14, zone boss 14.95 → 14.2, roaming boss 13.8 → 13.2.
-- **Zone 2 keeps its numbers** and shows no level. The operator wants it scaled
-  later: give its areas a `level` in `zones.yaml` (all five or none), and lower
-  its level 1 strengths to match.
+- **Zone 2 is levels 6 to 10** since it opened (2026-12-29,
+  [numbers](../drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)).
   **Its first area is level 6** (operator, 2026-12-25). Still open: challenges with
   much higher levels.
 - **The player sees** a small "L.2" beside the enemy's name in the fight (operator,
@@ -418,7 +417,7 @@ and 5–9 in run 3. **2 is gamey-boi's starting value for the operator to review
   Areas 2 and 3 stay fairly easy. Run 2 takes 66% / 58% of run 1, so passive is just under the
   60–75% target. Tables, and a smaller "combat" node that would fix it:
   [numbers](../drafts/0012-first-retreat-numbers.md) §10.
-- **Zone 2 has no levels yet, so it doesn't rise.** Give it levels before it opens.
+- **Zone 2 rises too**, now that it has levels.
 
 ### 8b. Adventure pays back character EXP (operator, 2026-12-13)
 
