@@ -5,12 +5,12 @@
 
 	/**
 	 * A run as three bars: how far along, your HP, the enemy's HP (operator, 2026-12-28, 0020 §2).
-	 * One component, so the header line and the adventure page read the same. The third bar stays,
+	 * One component for the header line and the adventure page. The enemy's bar stays,
 	 * empty, while there is no enemy, so nothing moves between fights.
 	 */
 	interface Props {
 		run: RunningActionSummary;
-		/** The adventure page: bigger bars, with the amounts under them at every width */
+		/** The adventure page: you against the enemy, then the run's progress, with the amounts */
 		large?: boolean;
 	}
 	let { run, large = false }: Props = $props();
@@ -39,7 +39,7 @@
 
 <div class="run-bars" class:large>
 	<div class="meters">
-		<div class="meter">
+		<div class="meter run">
 			<span class="name">
 				{#if !large}<span class="area">{run.label}</span>{/if}
 				{#if run.shortDetail}
@@ -177,13 +177,27 @@
 		margin: 0.5rem 0;
 	}
 
-	/* The page: names wrap rather than cut off, and their bars still line up */
-	.large .meter {
-		gap: 0.25rem;
-		justify-content: flex-end;
+	/* The page, on a phone: one bar a row, with its name and amount above it */
+	.large .meters {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
 	}
 
+	.large .meter {
+		display: grid;
+		grid-template: 'name amount' 'bar bar' / minmax(0, 1fr) auto;
+		align-items: end;
+		gap: 0.25rem 0.75rem;
+	}
+
+	/* Fighters first, the run's progress last */
+	.large .run {
+		order: 1;
+	}
+
+	/* Names wrap rather than cut off, and their bars still line up */
 	.large .name {
+		grid-area: name;
 		font-size: 0.85rem;
 		font-weight: 700;
 		white-space: normal;
@@ -197,6 +211,7 @@
 	}
 
 	.large .bar {
+		grid-area: bar;
 		box-sizing: border-box;
 		height: 0.9rem;
 		border: 1px solid var(--text);
@@ -204,9 +219,28 @@
 	}
 
 	.large .amount {
+		grid-area: amount;
 		display: block;
 		min-height: 1.2em;
 		font-size: 0.75rem;
+	}
+
+	/* A wider window: you on the left, the enemy on the right, the run below. By window, not by
+	   pane: on a desktop the pane is a column hardly wider than a phone */
+	@media (min-width: 640px) {
+		.large .meters {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.5rem 1rem;
+		}
+
+		.large .meter {
+			grid-template: 'name' 1fr 'bar' auto 'amount' auto / minmax(0, 1fr);
+		}
+
+		.large .run {
+			grid-column: 1 / -1;
+			grid-template: 'name amount' 'bar bar' / minmax(0, 1fr) auto;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
