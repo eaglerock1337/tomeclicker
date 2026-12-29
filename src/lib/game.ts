@@ -44,9 +44,9 @@ import {
 	AdventureManager,
 	emptyAdventureState,
 	type AdventureState,
-	type LoadoutSlot,
 	type AdventureStopReason
 } from './managers/adventure-manager';
+import { type LoadoutSlot } from '#lib/adventure/arsenal.ts';
 import { loadAdventure } from './config/config-loader';
 import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
 import { loadKnowledge } from './config/knowledge';

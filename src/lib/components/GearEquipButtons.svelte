@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LoadoutSlot, OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import type { LoadoutSlot, OwnedItem } from '#lib/adventure/arsenal.ts';
 	import { equipSlots, slotLabel } from '#lib/utils/gear-display.ts';
 
 	interface Props {

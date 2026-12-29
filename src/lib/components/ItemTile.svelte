@@ -2,7 +2,7 @@
 	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { Check, Lock } from '@lucide/svelte';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
-	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import { isOwnedJewelry, type OwnedItem } from '#lib/adventure/arsenal.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
 	import {
 		ITEM_BONUS_NAME,

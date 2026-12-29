@@ -7,7 +7,7 @@
 		isOwnedJewelry,
 		type LoadoutSlot,
 		type OwnedItem
-	} from '#lib/managers/adventure-manager.ts';
+	} from '#lib/adventure/arsenal.ts';
 	import {
 		bonusLabel,
 		bonusText,

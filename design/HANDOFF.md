@@ -141,13 +141,15 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-28, v0.58.0 is released and live).** It added zone 2's gear set, the pizza set bonus
 and the hand types' names, with zone 2 still closed. He is playtesting production from scratch.
 
-**Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is on
-`claude/gracious-planck-pdcip9`, ready for him to merge. A fourth KP node pays the Library for
-15 minutes away a level, at 50%. He hasn't started his playtest properly, so it can merge now. He left
+**Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
+(#164). A fourth KP node pays the Library for
+15 minutes away a level, at 50%. He hasn't started his playtest properly yet. He left
 the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
 
-**Next** (huddle, 2026-12-29; he said to go on autopilot): split gear and the arsenal out of
-`adventure-manager.ts`. Candidates after it: live fight rates (0006 §19), and a sim of zone 2 with
+**Gear and the arsenal are split out** of `adventure-manager.ts` into `adventure/arsenal.ts`
+(2026-12-29), with no change for the player. The manager keeps the same public methods.
+
+**Next** (huddle, 2026-12-29; he said to go on autopilot): live fight rates (0006 §19), and a sim of zone 2 with
 levels over retreats 1 to 3, since its last areas may outgrow the player.
 
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
@@ -159,8 +161,7 @@ levels over retreats 1 to 3, since its last areas may outgrow the player.
 3. Zone 2's enemy levels: drafted ([numbers](drafts/0024-zone-2-levels.md)), solved from the gate.
    The final numbers wait on his pace feedback.
 4. The offhand sim is deleted, after that last comparison (its rules are settled, and git keeps it).
-   The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`. Gear and the
-   arsenal are the next part.
+   The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`.
 
 **Zone 2's items are finished in #163** (2026-12-28), on `claude/hopeful-mayer-hyx4fl`: names,
 drawings, his descriptions, and the e-bike battery's shock chance. It is the top of the stack

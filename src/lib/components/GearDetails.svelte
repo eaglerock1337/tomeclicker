@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { specialShare } from '#lib/adventure/gear.ts';
-	import { isOwnedJewelry, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import { isOwnedJewelry, type OwnedItem } from '#lib/adventure/arsenal.ts';
 	import {
 		bonusLabel,
 		bonusText,
