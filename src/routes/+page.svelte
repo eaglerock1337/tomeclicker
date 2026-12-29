@@ -44,6 +44,12 @@
 	// Story modal queue
 	let storyQueue: StoryEntry[] = [];
 	let currentStory: StoryEntry | null = null;
+	// Dev server only: `/?skip-story` keeps story modals from covering screenshots and scripted
+	// runs. Entries still unlock and wait unread in the journal.
+	const skipStory =
+		import.meta.env.DEV &&
+		typeof location !== 'undefined' &&
+		new URLSearchParams(location.search).has('skip-story');
 
 	/**
 	 * Check for newly unlocked story entries and add to queue
@@ -53,6 +59,10 @@
 		if (!game) return;
 
 		const result = game.checkStoryUnlocks();
+		if (skipStory) {
+			for (const entry of result.newlyUnlocked) game.dismissStoryModal(entry.id);
+			return;
+		}
 
 		if (result.newlyUnlocked.length > 0) {
 			// Replace our queue with the manager's queue (don't append, to avoid duplicates)
@@ -153,7 +163,7 @@
 			window.checkStoryUnlocks = checkStoryUnlocks;
 			window.showStory = (entryId: string) => {
 				const entry = game.getStoryEntry(entryId);
-				if (entry) {
+				if (entry && !skipStory) {
 					currentStory = entry;
 				}
 			};

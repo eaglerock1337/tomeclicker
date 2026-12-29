@@ -127,6 +127,10 @@ them as skills, read the file when the operator names one and follow it.
   `tomeclicker_save_v2`. The fixtures predate the `act2-interlude` story, so add it to
   `story.entryStates` as unlocked and acknowledged, or the adventure page stays on its unlock
   screen. Acknowledge the other stories too: each unread one opens a modal over the page.
+- **Screenshots: open the dev server at `/?skip-story`** (operator, 2026-12-29). Story modals cover
+  the page and each holds its button back for 3 seconds. The flag drops them as they unlock, and they stay
+  unread in the journal. It works in `npm run dev` only: against a build (`vite preview`, the live
+  site), click "add to journal" on each until none is left. Look at every shot before reporting it.
 - happy-dom's `matchMedia` reports a match for every query: tests of
   width-dependent defaults must stub it (see `stubWidth` in
   `adventure-view.test.ts`).
