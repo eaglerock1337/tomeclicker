@@ -16,7 +16,7 @@ A blank name or line means he keeps the current text.
 | File                                   | For                                     | Status       |
 | -------------------------------------- | --------------------------------------- | ------------ |
 | [0004-notes.yaml](0004-notes.yaml)     | Help pages to write, with fact lists    | Waiting      |
-| [0007-zone-2-stories.md](0007-zone-2-stories.md) | Zone 2's 7 enemy stories, with Zone 1's for length | Waiting |
+| [0007-zone-2-stories.md](0007-zone-2-stories.md) | Zone 2's 7 enemy stories, with Zone 1's for length | Done, in `zones.yaml` |
 | [0024-arsenal.yaml](0024-arsenal.yaml) | Items per zone and the open 0024 values | Waiting      |
 
 Leave a field blank or write `?` if you are unsure. A comment (`# ...`) is

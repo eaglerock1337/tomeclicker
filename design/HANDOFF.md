@@ -143,10 +143,9 @@ them as skills, read the file when the operator names one and follow it.
 ## Where we are
 
 **Now (2026-12-29).** Everything below is merged, KP tree included, and **zone 2 is open** (#168,
-[numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). In flight on
-`claude/gracious-planck-pdcip9`: the second ring slot
-([kit §4.2](drafts/0024-item-kit.md)). **Rebalancing waits until most features are in** (operator,
-2026-12-29); until then, keep building what can be built. He is writing zone 2's stories in another session.
+[numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). The second ring slot
+([kit §4.2](drafts/0024-item-kit.md)) is in too (#169). **Rebalancing waits until most features are in** (operator,
+2026-12-29); until then, keep building what can be built.
 
 **Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29):
 an early version note (on the about page), a feedback link (he likes a Google Form that emails him, still thinking
@@ -165,11 +164,15 @@ along is a proposal; the page must say so before anything goes.
 This session ships features while the
 operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart
 his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
-(`npm run sim -- gear`). Its 7 enemy stories can come later: unwritten ones say "no story yet."
+(`npm run sim -- gear`). Its 7 enemy stories are written (operator, 2026-12-29).
 
 **Story inbox** (operator, 2026-12-29): he writes the missing text on a [private page](inbox/README.md) instead of the
-inbox files: zone 2's stories, the retreat scene (0026), help pages, zone 3 and names. When he says a
-part is ready, copy the finished fields into the data files.
+inbox files. When he says a part is ready, copy the finished fields into the data files.
+
+- **Zone 2 is done**: 7 stories, a Pigeon King rewritten to lead to the PATH, and two areas renamed to
+  the real stops, newark broad street and bloomfield, on the line to Montclair State.
+- **Written, waiting on [0026](decisions/0026-story-repeats.md)**: the retreat scene and the chapter 3 entry.
+- **Still to write**: help pages, zone 3, names.
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
@@ -182,7 +185,7 @@ second mockup. Tier 2 waits for his answer on its major upgrade (farm one area w
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for
 15 minutes away a level, at 50%. He left
-the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
+the node's name to us ("keep your place").
 
 **Gear and the arsenal are split out** of `adventure-manager.ts` into `adventure/arsenal.ts`
 (2026-12-29), with no change for the player. The manager keeps the same public methods.
@@ -256,11 +259,9 @@ No save format change.
 
 2. **Zone 2 is open** (0024 slice 4). In the sim a first run stops at its first area
    (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
-3. **Item themes, with him**, whenever he writes them: zone 2's 7 enemy
-   stories (he fills in the
-   [template](inbox/0007-zone-2-stories.md)), then zone 3's enemies and items (Montclair State
-   University; the North Face vest is saved for it). He gives names first and descriptions later.
-   Zone 2's item names and descriptions are done (2026-12-28).
+3. **Item themes, with him**, whenever he writes them: zone 3's enemies
+   and items (Montclair State University; the North Face vest is saved for it). He gives names first
+   and descriptions later. Zone 2's items and stories are done.
 
 **Small things left open**: pinch zoom is off.
 

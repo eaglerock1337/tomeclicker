@@ -134,7 +134,7 @@ zones:
       jewelry: { name: metrocard pendant, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: the pigeon king
-      story: "As I make my way through the city before I eventually depart, I am amazed by the amount of pigeons swarming the streets. One pigeon won't get out of my way, so I kick it aside. The pigeon squawks and flies away, but I think nothing of it, at least until I see a flock of pigeons descending upon me. As they start circling and harassing me, the sun is temporarily blotted out by a huge bird above me. I see a glint of golden light reflecting off a jeweled crown on the bird's head, and I realize I'm facing the Pigeon King. Even though I'm getting used to random fights wherever I go, this one feels different. The Pigeon King lands heavily on the ground in front of me with a loud thud, and I prepare for the worst."
+      story: "After defeating the giant rat, my train was delayed, but that was happening regardless. I can tell I'm used to this because I instinctively started walking towards the 33rd Street PATH station to get to New Jersey. I am amazed by the amount of pigeons swarming the streets, and kick aside one that won't get out of my way. The pigeon squawks and flies away, but I think nothing of it, at least until I see a flock of pigeons descending upon me. As they start circling and harassing me, the sun is temporarily blotted out by a huge bird hovering above me. I see a glint of golden light reflecting off a jeweled crown on the bird's head, and I realize I'm facing the Pigeon King. Even though I'm getting used to random fights wherever I go, this one feels different. The Pigeon King lands heavily on the ground in front of me with a loud thud, and I prepare for the worst."
       lambda: 13.2
       template: boss
       rewards: { statExp: 9115, charExp: 227812.5, ap: 15.1875 }
@@ -194,7 +194,7 @@ zones:
       enemy-1: # draft e1, rho 10
         name: hudson river seagull
         short: hudson seagull
-        story: 'TODO(operator): #008 Hudson River Seagull, story.'
+        story: "I make it to the PATH Train, which is jam-packed as usual heading to Hoboken, but it gets me there in one piece. As I exit the jam-packed station, I see the row of tracks leading west. Taking a minute to get away from the crowds, I head out by the waterfront and get a good look at lower Manhattan. As I'm standing there taking in the view, a seagull starts diving at me in anger. I duck out of the way, only for it to swing back around, this time wielding a pair of mittens it found on the ground. I can't catch a break, can I? Time to dispatch this sky rodent."
         # Carries the gate into the zone, as 60% of Hoboken's spawns: about 10% for a
         # partly levelled zone 1 set, about 1% for a fresh one (0023)
         lambda: 15.6
@@ -205,7 +205,7 @@ zones:
           armor: { name: lost mittens, slot: gauntlets }
       enemy-2: # draft e2, rho 15
         name: fintech dudebro
-        story: 'TODO(operator): #009 Fintech Dudebro, story.'
+        story: 'Looking for one brief moment of silence, I enter the quiet car at the end of my train. As the train pulls out of Hoboken Terminal towards Secaucus Junction, someone answers a phone call and starts talking loudly. I look over to see your standard-issue 20-something fintech dudebro, with standard-issue Rolex Submariner and a phone large enough to be a tablet. I stare him down as he talks like he''s straight out of /r/wallstreetbets, actually saying "HODL" out loud unironically. Eventually he notices my staring and starts shaking his attache case at me like he''s saber-rattling. I''m officially out of patience at this point, so I''m very happy for a good excuse to knock some sense into this guy.'
         lambda: 16.5
         template: regular
         rewards: { statExp: 4615, charExp: 225000, ap: 15 }
@@ -214,7 +214,7 @@ zones:
           armor: { name: salmon shorts, slot: legs }
       enemy-3: # draft e3, rho 22.5
         name: impatient conductor
-        story: 'TODO(operator): #010 Impatient Conductor, story.'
+        story: 'Once I dealt with the dudebro, we had already made it to Secaucus Junction, so I dart out of the train, up the escalator, and through the concourse. Then I scan my badge, run down to the lower level, and grab the same train on the Montclair-Boonton line I would''ve been on if I waited at Penn. Sighing as I realize this, I sit back down in a chair as the train pulls out, only to have someone yell "TICKETS OUT!" at me and wave a brick-sized scanner in my face. I look up to see an impatient train conductor looking for my ticket. I open the app on my phone to be prompted with a login despite it working literally two minutes ago. Used to this but reaching a boiling point, the conductor yells out, "AGAIN???" and starts swinging, taking it out on me. In hindsight I should''ve seen that coming.'
         lambda: 18.3
         template: regular
         rewards: { statExp: 5325, charExp: 337500, ap: 22.5 }
@@ -223,7 +223,7 @@ zones:
           armor: { name: conductor hat, slot: helm }
       enemy-4: # draft e4, rho 33.75
         name: drunken hockey fan
-        story: 'TODO(operator): #011 Drunken Hockey Fan, story.'
+        story: 'After dealing with the conductor, I change cars to get away from the nonsense. I plop down in an empty seat in a quieter car. My peace doesn''t last long, though, as we stop at Newark Broad Street and on comes a visibly drunk hockey fan complete with an oversized jersey. He slurs his speech as he walks into the car and sits in the chair across from me. He stares back at me, slurring something at me very loudly, then he points his left hand at me complete with a huge foam hand with a giant "#1" on it. I guess I''m getting caught up in this guy''s overnight bender, too.'
         lambda: 20.25
         template: regular
         rewards: { statExp: 6145, charExp: 506250, ap: 33.75 }
@@ -233,7 +233,7 @@ zones:
           armor: { name: hockey jersey, slot: breastplate }
       enemy-5: # draft e5, rho 50.625
         name: doordash cyclist
-        story: 'TODO(operator): #012 DoorDash Cyclist, story.'
+        story: "After dealing with the third brouhaha in a row, I've had enough with this train and get off at the next stop, which was Bloomfield. This took me into a quaint downtown business district with a park nearby. That sounds like a much better deal to me than the train full of miscreants, so I head towards the intersection across Lackawanna Place and patiently wait for the light to turn. The light turns green, the traffic stops, and I start, only to have a DoorDash cyclist start madly ringing their bell as they careen at me on their e-bike at 28mph. I dodge out of the way as they spin out in the middle of the intersection. Irate and in a rush, the cyclist grabs a spare e-bike battery out of their bag and starts charging at me. Well then, I guess it's go time."
         lambda: 22.3
         template: regular
         rewards: { statExp: 7090, charExp: 759375, ap: 50.625 }
@@ -242,14 +242,14 @@ zones:
           armor: { name: clip-in cycling shoes, slot: boots }
     boss: # 5 × rho(e5)
       name: the transit cop
-      story: 'TODO(operator): #013 The Transit Cop, story.'
+      story: 'Frustrated that I can''t get one second alone, I give up on the park idea and run back to the station. I see another train about to pull away so I sprint to get on it before the doors close. I sit down and another conductor checks my ticket. It scans as recently used for the conductor to go "huh," not realizing I was on an earlier train. This sparked the interest of a transit cop that was standing on the train who immediately started interrogating me, asking me if I paid for a ticket. I show the active ticket to the cop who immediately yells out "DO NOT ATTACK ME!" and grabs for a nightstick. The last train ride gave me the proper NJ Transit treatment, why not this ride, too?'
       lambda: 24.5
       template: boss
       rewards: { statExp: 27270, charExp: 3796875, ap: 253.125 }
       jewelry: { name: transit police badge, slot: amulet }
     roamingBoss: # 3 × rho(e5)
       name: crossfit power mom
-      story: 'TODO(operator): #014 Crossfit Power Mom, story.'
+      story: 'After defeating the transit cop, I rip his badge off his uniform and storm out of the train car and onto the platform at Montclair Heights. This was the fancy-schmancy section of Montclair with the college in front of me just across Normal Ave. Not interested in coming across another cyclist I patiently wait for the light to change again only to have someone yelling "HEADS UP!" at me. I turn to see a crossfit power mom in full upper class workout garb sprinting at me. She slows down but still hits me, knocking me back slightly. She then squares off, yelling, "That was a personal best run I was on! YOU RUINED MY PR!" I''m no longer surprised at this point as I brace for impact.'
       lambda: 24.2
       template: boss
       rewards: { statExp: 27650, charExp: 2278125, ap: 151.875 }
@@ -282,14 +282,14 @@ zones:
         entryCharExp: 1546875 # 0.5 × 15000 × 206.2 (expected run rho)
         spawns: { enemy-1: 20, enemy-2: 45, enemy-3: 30, enemy-4: 5 }
       - id: area-3
-        name: newark airport
+        name: newark broad street
         level: 8
-        description: The best airport in the Tri-State Area, if you can believe that.
+        description: "On the edge of Newark's downtown, it's close to everywhere I'm not interested in going."
         favouredStats: [strength, agility]
         entryCharExp: 2320312 # 0.5 × 15000 × 309.4 (expected run rho)
         spawns: { enemy-2: 20, enemy-3: 45, enemy-4: 30, enemy-5: 5 }
       - id: area-4
-        name: downtown bloomfield
+        name: bloomfield
         level: 9
         description: A downtown area you can enjoy while the trains are running late, which is often.
         favouredStats: [willpower, endurance]
