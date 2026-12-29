@@ -1,6 +1,6 @@
 # 0026: Repeating the story after a retreat
 
-- **Status**: Draft. Direction agreed with the operator (2026-12-29), questions below open, nothing built.
+- **Status**: Accepted (operator, 2026-12-29). Not built. The retreat scene's text is his to write.
 - **Date**: 2026-12-29
 - **Scope**: `story-manager.ts`, `StoryModal.svelte`, `+page.svelte`, Settings, `balance.yaml`, the save (additive)
 
@@ -14,10 +14,20 @@ coming round again to stress the loop.
 
 - Goal: repeat the story as its moments happen again, and make each round easier to get past.
 - Goal: a player can turn repeats, or all story modals, off.
-- Non-goal: new or changed story text. Repeats use the same words for now.
+- Non-goal: changed text for repeats. They use the same words for now. The one new text is the retreat scene.
 - Non-goal: the big reset's own story restart ([0012](0012-retreat-and-knowledge.md) §28).
 
 ## Decision
+
+### The retreat scene (operator, 2026-12-29)
+
+A new scene plays when the player retreats: he gets home, crashes into bed and falls into a deep
+sleep. It fades out, and the story starts over from the awakening. The sleep is what makes waking up with no
+memory fit. The words are the operator's (`TODO(operator):` until then).
+
+It uses the interlude's modal and lines ([0019](0019-act-interludes.md)), with a fade to the new
+journey at the end. It follows the pace and the setting below like any other story. The journey is reset and
+saved before the scene plays, so closing the tab during it loses nothing.
 
 ### Pace
 
@@ -50,14 +60,15 @@ too, since the adventure page waits for that ([0021](0021-adventure-playtest.md)
 already work, since a retreat resets those. The rest read values a retreat keeps, so without a change
 they would all fire at once at the start:
 
-| Story                                | Repeats when                                        |
-| ------------------------------------ | --------------------------------------------------- |
-| `ch1-awakening`                      | Question 1                                          |
-| `ch1-stats-unlocked`, `ch1-name-set` | Question 2                                          |
-| `act2-interlude`                     | Adventure is unlocked again (already resets)        |
-| `ch2-first-death`                    | The journey's first defeat                          |
-| `ch2-journal-bestiary`               | The journey's first safe return with a kill         |
-| `ch2-journal-ap-bestiary`            | The journey's first AP (`journeyAp` already resets) |
+| Story                     | Repeats when                                                      |
+| ------------------------- | ----------------------------------------------------------------- |
+| `ch1-awakening`           | The journey's first 50 EXP (`journeyExp`, not `lifetimeExp`)      |
+| `ch1-stats-unlocked`      | "unlock adventure" is pressed again                               |
+| `ch1-name-set`            | Straight after it, with the name already set (operator)           |
+| `act2-interlude`          | Adventure is unlocked again (already resets), after the two above |
+| `ch2-first-death`         | The journey's first defeat                                        |
+| `ch2-journal-bestiary`    | The journey's first safe return with a kill                       |
+| `ch2-journal-ap-bestiary` | The journey's first AP (`journeyAp` already resets)               |
 
 ### Journal and save
 
@@ -77,7 +88,7 @@ they would all fire at once at the start:
 
 ## Rollout & verification
 
-1. Journey-scoped triggers, repeats and the save fields. Tests: each story repeats once per journey at
+1. Journey-scoped triggers, repeats, the retreat scene and the save fields. Tests: each story repeats once per journey at
    its moment, none fire at the start of one, the journal is untouched, an old save loads.
 2. The button delays, then the setting. Tests: the delay for new and repeated stories by retreat count,
    each choice, and that "none" still opens adventure.
@@ -85,11 +96,5 @@ they would all fire at once at the start:
 
 ## Open questions
 
-1. **Does the awakening repeat on a retreat?** 0012 §28 says a retreat is "the same life", and saves the
-   story restarting for the big reset, which is dream-like. Waking with no memory after every retreat would
-   spend that early, and the retreat page says the character is heading home to rest. Proposed: keep the
-   awakening for the big reset, and repeat from level 2 on.
-2. **Do the two naming stories repeat?** A retreat keeps the name, so "Today is the day I reinvent myself"
-   has no moment of its own, and with the interlude would make three modals in a row. Proposed: skip both.
-3. **Does the big reset start the pace over?** Proposed: no, the setting stays once earned. Can wait until
-   that reset is designed.
+- None for the retreat. When the big reset is designed ([0012](0012-retreat-and-knowledge.md) §28), it needs its own
+  way to stand apart, since a retreat now restarts the story too.
