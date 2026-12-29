@@ -1,3 +1,9 @@
+# [0.67.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.66.0...v0.67.0) (2026-12-29)
+
+### Features
+
+- **adventure:** add zone 2's stories and its real train stops ([7a83a5e](https://github.com/eaglerock1337/tomeclicker/commit/7a83a5e1c7819c8aed6f2ed3e05bdc6aaa7b6595))
+
 # [0.66.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.65.0...v0.66.0) (2026-12-29)
 
 ### Features
