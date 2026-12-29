@@ -658,6 +658,11 @@ NGU Idle's item system is the main inspiration for the feel
 - **The Adventure page** keeps the player's stat sheet (not the gear page),
   and the fight pane shows ticking numbers: damage per second, kills per
   minute, AP per hour and stat EXP per hour.
+  - **Built** as expected averages for the area at the player's current stats
+    and bonuses (`getRunRates`), from the same estimate as the win chance.
+    Measured rates would jump with every run. Damage counts fighting time only;
+    the rest count whole trips, with travel, returns and defeats. Quick march
+    clicks and entry costs aren't counted.
 - **Open**:
   - what the armor set bonus boosts (a stat %, drop chance, item EXP, or set
     per tier), and its curve against the lowest level;

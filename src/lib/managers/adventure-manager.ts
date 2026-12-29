@@ -63,7 +63,6 @@ import {
 	COMBAT_RULES,
 	ENEMY_LEVEL_RULES,
 	ITEM_THEME_RULES,
-	expectedRun,
 	resolveRun,
 	type Combatant,
 	type LogEntry,
@@ -81,7 +80,13 @@ import {
 } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
 import { roamingRunChance } from '#lib/adventure/spawns.ts';
-import { prepareSeconds, recoverSeconds, roundSeconds } from '#lib/adventure/time.ts';
+import { estimateAdventure, type AdventureEstimate } from '#lib/adventure/estimate.ts';
+import {
+	defeatRecoverSeconds,
+	prepareSeconds,
+	recoverSeconds,
+	roundSeconds
+} from '#lib/adventure/time.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 
 /** The run in progress as the save keeps it. */
@@ -410,6 +415,14 @@ export interface RunStatus {
 	potentialAp: number;
 }
 
+/** An area's average pace (0006 §19). */
+export interface RunRates {
+	damagePerSecond: number;
+	killsPerMinute: number;
+	apPerHour: number;
+	statExpPerHour: number;
+}
+
 /** How a finished run ended, for the past-runs list (0006 §18). */
 export type PastRunResult = 'won' | 'died' | 'stopped';
 
@@ -465,8 +478,11 @@ export class AdventureManager {
 	private unknownRun: SavedRun | null = null;
 	/** The fights of the last run, kept after it ended in a death so the view can show why */
 	private deathLog: RunLogFight[] = [];
-	/** Win chance per area, kept while the player's combat block is unchanged */
-	private readonly winChances = new Map<string, { player: string; chance: number }>();
+	/** What runs of an area come to, kept while the player's combat block is unchanged */
+	private readonly estimates = new Map<
+		string,
+		{ player: string; speed: number; estimate: AdventureEstimate }
+	>();
 	/** The last few finished runs, newest first. Not saved: a reload forgets them */
 	private pastRuns: PastRun[] = [];
 	// Bounded counters survive view changes without keeping hours of events.
@@ -529,7 +545,7 @@ export class AdventureManager {
 		const world = worldAtRetreat(this.world, retreatCount);
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
 		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
-		this.winChances.clear();
+		this.estimates.clear();
 		this.records = bestiaryRecords(world, this.gear, adventure);
 	}
 
@@ -981,25 +997,65 @@ export class AdventureManager {
 	 * recomputes after a stat changes. 0 for an unknown area.
 	 */
 	getWinChance(key: string): number {
+		return this.estimateOf(key)?.estimate.winRate ?? 0;
+	}
+
+	/**
+	 * The average pace of running this area again and again as the player is now
+	 * (0006 §19): damage over the time spent fighting, the rest over whole trips,
+	 * travel, returns and defeats included. A guide: a stat at its cap still counts
+	 * its EXP. Null for an unknown area.
+	 */
+	getRunRates(key: string): RunRates | null {
+		const found = this.estimateOf(key);
+		if (!found) return null;
+		const { estimate, speed } = found;
+		const { time } = this.adventure;
+		const { phase, recoverCutAdd, defeatDecay } = this.effects();
+		const speeds = { player: speed, enemyMean: this.byKey.get(key)!.meanEnemySpeed };
+		const travel = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
+		// Long haul only shortens the return of a run that repeats
+		const cut = (this.deps.shouldRepeat?.(key) ?? true) ? recoverCutAdd : 0;
+		const fighting = estimate.meanRounds * roundSeconds(speed, time);
+		const seconds =
+			prepareSeconds(speeds, time, travel) +
+			fighting +
+			estimate.winRate * recoverSeconds(speeds, time, travel) * (1 - cut) +
+			(1 - estimate.winRate) * defeatRecoverSeconds(speeds, time, travel, defeatDecay);
+		const statExp = PHYSICAL_STATS.reduce((sum, s) => sum + estimate.perRun.statExp[s], 0);
+		return {
+			damagePerSecond: estimate.meanDamage / fighting,
+			killsPerMinute: (estimate.meanFightsWon / seconds) * 60,
+			apPerHour: ((estimate.perRun.ap * this.getApMultiplier()) / seconds) * 3600,
+			statExpPerHour: ((statExp * this.killStatExpMultiplier()) / seconds) * 3600
+		};
+	}
+
+	private estimateOf(key: string) {
 		const area = this.byKey.get(key);
-		if (!area) return 0;
+		if (!area) return;
 		const player = this.getPlayerCombatant();
 		const roaming = this.roamingChanceIn(area);
 		// The whole block (kind, range, offhand), the rules and the roaming boss: any change recomputes
 		const id = JSON.stringify([COMBAT_RULES, roaming, player]);
-		const cached = this.winChances.get(key);
-		if (cached?.player === id) return cached.chance;
+		const cached = this.estimates.get(key);
+		if (cached?.player === id) return cached;
 		// A fixed seed per area keeps the readout steady between recomputes
 		const seed = this.areas.indexOf(area) + 1;
-		const { winRate } = expectedRun(
-			player,
+		const estimate = estimateAdventure(
+			this.deps.getStats(),
 			areaLineup(area, this.adventure.run.fights, roaming),
 			seed,
 			this.adventure,
-			this.adventure.estimate.winChanceRuns
+			{
+				runs: this.adventure.estimate.winChanceRuns,
+				meanEnemySpeed: area.meanEnemySpeed,
+				player
+			}
 		);
-		this.winChances.set(key, { player: id, chance: winRate });
-		return winRate;
+		const found = { player: id, speed: player.speed, estimate };
+		this.estimates.set(key, found);
+		return found;
 	}
 
 	/**
@@ -1039,11 +1095,7 @@ export class AdventureManager {
 	private payKill(area: Area, enemy: AreaEnemy): void {
 		const key = enemyKey(area.zoneId, enemy.id);
 		this.state.defeats[key] = (this.state.defeats[key] ?? 0) + 1;
-		const multiplier =
-			this.deps.getStatExpMultiplier() *
-			this.effects().statExp *
-			this.getBestiaryMultiplier() *
-			(1 + this.arsenal.wornJewelry().economy.statExp);
+		const multiplier = this.killStatExpMultiplier();
 		const total = PHYSICAL_STATS.reduce((sum, s) => sum + (enemy.rewards.statExp[s] ?? 0), 0);
 		const split = splitStatExp(total, area.favouredStats, this.getFavouredShare());
 		for (const stat of PHYSICAL_STATS) {
@@ -1051,6 +1103,15 @@ export class AdventureManager {
 			if (amount > 0) this.deps.addStatExp(stat, amount * multiplier);
 		}
 		this.arsenal.trainEquipped(total);
+	}
+
+	private killStatExpMultiplier(): number {
+		return (
+			this.deps.getStatExpMultiplier() *
+			this.effects().statExp *
+			this.getBestiaryMultiplier() *
+			(1 + this.arsenal.wornJewelry().economy.statExp)
+		);
 	}
 
 	/**

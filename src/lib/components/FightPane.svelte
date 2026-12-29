@@ -4,7 +4,7 @@
 	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import RunBars from '#lib/components/RunBars.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
-	import { formatValue, formatFine, formatFineRange } from '#lib/utils/format.ts';
+	import { formatValue, formatFine, formatFineRange, type RateUnit } from '#lib/utils/format.ts';
 	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -12,6 +12,7 @@
 	const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches;
 	let combatOpen = $state(!!wide);
 	const status = $derived(game.adventure.getRunStatus());
+	const rates = $derived(status && game.adventure.getRunRates(status.area.key));
 	const run = $derived(fromGame(game, (g) => g.runningActionSummary()));
 	const stop = $derived(game.adventureStop);
 	const researching = $derived(game.researchTookOver);
@@ -85,6 +86,13 @@
 	}
 </script>
 
+{#snippet rate(label: string, value: number, unit: RateUnit)}
+	<div>
+		<dt>{label}</dt>
+		<dd>{formatFine(value, { narrow: true, compact: true })}/{unit}</dd>
+	</div>
+{/snippet}
+
 <section class="fight-pane" aria-label="live combat">
 	<section class="stage" aria-label="fight stage">
 		{#if stop}
@@ -123,6 +131,16 @@
 					>
 						{game.name} hits for {formatFineRange(status.damageRange.low, status.damageRange.high)}
 					</p>
+				{/if}
+
+				{#if rates}
+					<!-- 0006 §19. Averages, so they hold still from fight to fight -->
+					<dl class="rates" aria-label="average pace here">
+						{@render rate('damage', rates.damagePerSecond, 's')}
+						{@render rate('kills', rates.killsPerMinute, 'min')}
+						{@render rate('AP', rates.apPerHour, 'hr')}
+						{@render rate('stat EXP', rates.statExpPerHour, 'hr')}
+					</dl>
 				{/if}
 
 				{#if status.phase === 'recover'}
@@ -299,6 +317,28 @@
 	.run-line {
 		margin: 0.25rem 0;
 		font-size: 0.9rem;
+	}
+
+	.rates {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.15rem 1.25rem;
+		margin: 0.5rem 0;
+		font: 0.8rem var(--font-data);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rates div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		column-gap: 0.5rem;
+	}
+
+	.rates dd {
+		margin: 0 0 0 auto;
+		font-weight: 700;
+		white-space: nowrap;
 	}
 
 	.hint {
