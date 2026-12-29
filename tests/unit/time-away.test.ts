@@ -68,7 +68,7 @@ describe('time away', () => {
 		const paid = cycles(game, minutes(level) * MINUTE * rate) * game.getRuminateReward();
 		expect(paid).toBeGreaterThan(0);
 		expect(after.exp - game.exp).toBeCloseTo(paid, 5);
-		expect(after.awayReport).toMatchObject({ awayMs: DAY, paidMs: minutes(level) * MINUTE, rate });
+		expect(after.awayReport).toMatchObject({ awayMs: DAY, paidMs: minutes(level) * MINUTE });
 		expect(after.awayReport!.exp).toBeCloseTo(paid, 5);
 	});
 
@@ -178,10 +178,19 @@ describe('time away', () => {
 });
 
 describe('the away notice', () => {
-	it('says what was paid and goes when tapped', async () => {
+	it('fills the bar by how much of the allowance was used', () => {
+		const game = reopen(researching(1), (minutes(1) / 3) * MINUTE);
+		const { getByRole, getByText } = render(AwayNotice, { props: { game } });
+		expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBe('33');
+		expect(getByText(`${minutes(1) / 3}m/${minutes(1)}m`)).toBeTruthy();
+	});
+
+	it('says what was paid and goes when okayed', async () => {
 		const game = reopen(researching(1), DAY);
 		const { queryByRole, getByRole } = render(AwayNotice, { props: { game } });
-		expect(getByRole('button').textContent).toContain(`${minutes(1)}m of 24h`);
+		expect(getByRole('status').textContent).toMatch(/\+.* EXP/);
+		expect(getByRole('status').textContent).toContain('away 24h');
+		expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
 		await fireEvent.click(getByRole('button'));
 		flushSync();
 		expect(queryByRole('button')).toBeNull();
