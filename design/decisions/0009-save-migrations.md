@@ -247,19 +247,3 @@ A breaking step can't be undone by reverting, so the pre-migration copy is the r
 - **Where the format changelog lives**: SAVE-MIGRATIONS.md has a "Save format reference"
   documenting 1.0 field by field and sketching 2.0. Should a player-facing page come later (for
   example in Notes, 0004)?
-
-## Fresh start at 0.100.0 (operator, 2026-12-29)
-
-Not designed or built. The operator wants to tell every player of an earlier version to reset, with a notice after the update that
-either strongly recommends it or forces it. In return they get a **one-time credit** for how far they had got, perhaps in KP, as
-a reward for playing the very early version. A large credit is paid out over time, so nobody opens KP with 500 in hand.
-
-Proposed (staffy-boi):
-
-- **Force it.** Then no old save needs supporting past zone 2's early opening. The notice offers the old save as an export first.
-- **Base the credit on retreats made and bosses beaten**, which the save records.
-- **Pay it as bonus KP at each of the new save's first retreats** until it runs out, so KP opens when it normally does.
-- The envelope's `firstVersion` tells a new save from an old one. An imported old save takes the same path, and must not be
-  a way to claim the credit twice.
-
-Dropping saved data needs his approval of the final design ([policy](../SAVE-MIGRATIONS.md)), and a test that loads an old save.

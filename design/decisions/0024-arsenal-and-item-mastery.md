@@ -1,6 +1,6 @@
 # 0024: Arsenal, item level and item mastery
 
-- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0, the slot bonus in v0.49.0, zone 1's item themes in v0.54.0, always-active charms in v0.57.0, and zone 2's items and the pizza set in v0.58.0. Zone 2 opened on 2026-12-29; see Rollout
+- **Status**: Accepted (operator, 2026-12-23). Slices 1–3 (drops, refining, item mastery, the arsenal page, jewelry) are released as of v0.44.0, the slot bonus in v0.49.0, zone 1's item themes in v0.54.0, always-active charms in v0.57.0, and zone 2's items and the pizza set in v0.58.0. Zone 2 opened in v0.65.0, and the second ring slot came in v0.66.0. Not built: training slots and items for zones 3 and up
 - **Names on screen** (operator, 2026-12-25): what this doc, the code and saves call item
   **mastery** is shown to players as **expertise**, and the **slot bonus** (§4) as **mastery**
 - **Date**: 2026-12-21
