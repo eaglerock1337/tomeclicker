@@ -21,8 +21,8 @@
  * from there; once it ends the player is home, with the stat EXP already paid
  * and no chest, character EXP or AP. The save keeps only the seed, the
  * player's block and the elapsed seconds, so a reload replays the same run and resumes where it was
- * (operator, 2026-12-14). Closing the game pauses it: v1 has no offline
- * (0006 §9a), so the tick gap is capped.
+ * (operator, 2026-12-14). Closing the game pauses it: time away pays
+ * only the Library so far (0025), so the tick gap is capped.
  */
 
 import {

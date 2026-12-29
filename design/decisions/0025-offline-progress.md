@@ -1,12 +1,12 @@
 # 0025: Offline progress
 
-- **Status**: Draft (operator direction, 2026-12-28; not sized or built)
+- **Status**: Accepted for v1 (operator, 2026-12-29), the Library only. Adventure is not designed
 - **Date**: 2026-12-28
-- **Scope**: save manager (last-seen time), idle actions, adventure, KP and AP upgrades
+- **Scope**: `Game.payTimeAway`, `knowledge.yaml`, `AwayNotice.svelte`
 
 ## Context
 
-Closing the game pauses everything. [0006 §9a](0006-combat-ap-equipment.md) set a rule for
+Closing the game paused everything. [0006 §9a](0006-combat-ap-equipment.md) set a rule for
 adventure only, up to about 24 hours. Practice, research and training were never covered.
 
 ## Operator direction (2026-12-28)
@@ -23,9 +23,51 @@ adventure only, up to about 24 hours. Practice, research and training were never
 This replaces 0006 §9a's 24-hour top and its split of AP for the share and KP for the time.
 Its mechanism stands: on load, adventure pays an expected value and replays no fights.
 
+## v1: the Library
+
+**Linear, 15 minutes a level** (operator, 2026-12-29), replacing the draft's doubling. Bigger steps
+come later as higher-order upgrades, quality of life ones above all.
+
+| Level | KP  | Time away paid | Worth online |
+| ----- | --- | -------------- | ------------ |
+| 1     | 1   | 15 min         | 7.5 min      |
+| 2     | 1   | 30 min         | 15 min       |
+| 3     | 1   | 45 min         | 22.5 min     |
+| 4     | 1   | 1 h            | 30 min       |
+
+The rest are the huddle's recommendations, used as defaults. He said to go ahead without ruling on
+each, so they are his to change:
+
+- **It is a KP node** at 1 KP a level, beside the other three. "Keep your place" is a placeholder
+  name.
+- **It pays research and stat training**, through the normal cycles: training still costs EXP and
+  hands over to research when EXP runs out. Settled Mind applies. Meditation gets nothing.
+- **Adventure stays paused.** No fights, AP or drops. A run in progress pays research instead, so
+  closing the game mid-run isn't worth nothing.
+- **An empty idle slot pays nothing.**
+- **A frozen page counts as away.** A phone freezes a background tab and a computer sleeps, so any
+  gap longer than one tick plays (90 s) is paid the same way.
+- **Auto-farm waits** until the player is back. It could otherwise set out while time is being paid.
+- **An import never pays**, or one old save could be imported again and again.
+- **A notice** says what was paid, until tapped. Nothing shows for under a minute away.
+
+**No save change**: the time comes from the envelope's `timestamp`, and node levels are already an
+open map. An older build keeps the node and ignores it.
+
+**Accepted**: moving the clock forward pays at most one full allowance each time.
+
+## Alternatives considered
+
+| Option                            | Why not now                                                           |
+| --------------------------------- | --------------------------------------------------------------------- |
+| Doubling (15 min, 30 min, 1, 2 h) | He prefers linear, with bigger steps later                            |
+| Adventure in v1                   | Needs rules for deaths, entry costs, drops, first-boss KP and stories |
+| A rate upgrade in v1              | One number to tune first                                              |
+
 ## Open questions
 
-- Does it cover every idle action, or adventure separately?
-- Which upgrades cost AP and which KP, with step sizes and prices (gamey-boi, with a pacing table).
+- The higher-order upgrades: which cost AP and which KP, with step sizes (gamey-boi, with a pacing
+  table). The retreat sim assumes the player is always there, so v1's effect on run length isn't
+  measured.
+- Adventure: its expected value, and whether drops and story triggers happen while away.
 - What Disassociate, the offline meditation ([0013 §7](0013-meditation.md)), adds: time or rate.
-- Whether refining, drops and story triggers happen while away, or wait for the player.

@@ -11,7 +11,7 @@ import { researchRewardBeforeCrit, statExpBeforeCrit } from '../utils/calculatio
 import { loadAdventure } from '#lib/config/config-loader.ts';
 
 /** The longest gap one tick plays through, shared with adventure (adventure.yaml) */
-const MAX_TICK_MS = loadAdventure().time.maxTickSeconds * 1000;
+export const MAX_TICK_MS = loadAdventure().time.maxTickSeconds * 1000;
 
 export type TrainableStat = keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>;
 
@@ -450,9 +450,20 @@ export class IdleActionManager {
 	}
 
 	/**
+	 * Hands the running study `ms` (at most MAX_TICK_MS) to play on the next
+	 * update, for time away (0025). Meditation gets none.
+	 */
+	creditStudying(ms: number): void {
+		const now = Date.now();
+		this.restoredAt = 0;
+		for (const a of Object.values(this.studyingActions)) if (a.isActive) a.lastUpdate = now - ms;
+		for (const a of Object.values(this.meditationActions)) if (a.isActive) a.lastUpdate = now;
+	}
+
+	/**
 	 * Adds the time since the action's last update. Never negative (the clock can
-	 * move back), at most MAX_TICK_MS, and nothing from before a load: there is no
-	 * offline progress yet (0006 §9a, 0013).
+	 * move back), at most MAX_TICK_MS, and nothing from before a load: time away is
+	 * paid apart, by Game.payTimeAway (0025).
 	 */
 	private addElapsed(action: IdleAction, now: number): void {
 		const since = Math.max(action.lastUpdate, this.restoredAt);

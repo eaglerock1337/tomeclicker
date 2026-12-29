@@ -578,6 +578,7 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
     player now has about 3,700, 14,700 and 34,500 AP by then, and the gates ask for
     27–43% of that instead of a fifth.
 
+- **A fourth node pays for time away** (2026-12-29): [0025](0025-offline-progress.md).
 - **The knowledge page appears with the first KP** (operator, 2026-12-25), which a boss
   can pay before the first retreat, with a green cue: there is something to do.
 - **Knowledge is its own upgrade page, right after AP upgrades in the nav** (operator,

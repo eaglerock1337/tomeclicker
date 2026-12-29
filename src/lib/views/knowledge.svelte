@@ -338,7 +338,7 @@
 
 	@media (min-width: 640px) {
 		.nodes {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

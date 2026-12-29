@@ -14,7 +14,8 @@ const EffectSchema = z
 		statExp: positive,
 		ap: positive,
 		combat: positive,
-		unlockWins: count
+		unlockWins: count,
+		awayMinutes: positive
 	})
 	.partial()
 	.strict();
@@ -47,6 +48,7 @@ const KnowledgeSchema = z
 			.object({ charExp: z.number().min(0), statExp: z.number().min(0), ap: z.number().min(0) })
 			.strict(),
 		nodes: z.record(z.string(), NodeSchema),
+		away: z.object({ rate: positive.max(1) }).strict(),
 		gates: z
 			.object({
 				list: z.array(GateSchema).min(1),

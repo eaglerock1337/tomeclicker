@@ -7,6 +7,7 @@
 	import { tick } from '#lib/game-tick.svelte.ts';
 
 	import Header from '#lib/header.svelte';
+	import AwayNotice from '#lib/components/AwayNotice.svelte';
 	import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 	import Navbar from '#lib/navbar.svelte';
 	import View from '#lib/view.svelte';
@@ -298,6 +299,7 @@
 			{#if game.showHeader()}
 				<Header {game} switches={config.statusLineSwitches} />
 			{/if}
+			<AwayNotice {game} />
 			<FirstKillNotice {game} onopen={openBestiaryPickup} />
 			<main class="main-content">
 				<View bind:game bind:config {bestiaryEntryKey} />

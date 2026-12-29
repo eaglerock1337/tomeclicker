@@ -92,7 +92,8 @@ describe('knowledge maths', () => {
 			statExp: 1,
 			ap: 1,
 			combat: 1,
-			unlockWins: 0
+			unlockWins: 0,
+			awayMinutes: 0
 		});
 	});
 

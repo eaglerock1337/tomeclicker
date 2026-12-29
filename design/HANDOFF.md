@@ -141,6 +141,16 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-28, v0.58.0 is released and live).** It added zone 2's gear set, the pizza set bonus
 and the hand types' names, with zone 2 still closed. He is playtesting production from scratch.
 
+**In flight (2026-12-29): offline progress v1** ([0025](decisions/0025-offline-progress.md)), on
+`claude/gracious-planck-pdcip9`, no PR yet. Built and tested: a fourth KP node pays the Library for
+15 minutes away a level, at 50%. Waiting on him: the node's name, the defaults listed in 0025, and
+when to merge, since it would reach the playtest he is in. Zone 2's enemy stories are deferred
+(2026-12-29).
+
+**Next candidates** (huddle, 2026-12-29), not ruled on yet: split gear and the arsenal out of
+`adventure-manager.ts`; live fight rates (0006 §19); a sim of zone 2 with levels over retreats 1 to 3,
+since its last areas may outgrow the player.
+
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 
 1. Fixes and docs (merged, #159): the retreat confirmation, the boss hint, export, accessible names.
@@ -207,8 +217,7 @@ No save format change.
    Zone 2's item names and descriptions are done (2026-12-28).
 
 **Small things left open**: unknown story triggers only warn; nginx has no
-gzip or cache rules; pinch zoom is off. Reopening the game pays nothing for the time away until
-offline progress is designed.
+gzip or cache rules; pinch zoom is off.
 
 **Combat rulings still in force** ([0023](decisions/0023-damage-and-offhands.md), operator,
 2026-12-21): the Influencer stays a gear check (about 1% gearless at level 5 is fine). The
