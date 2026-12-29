@@ -144,8 +144,9 @@ trigger, and unwritten enemy stories hidden from the bestiary (0021 §4), so zon
 its 7 stories are written. Also gzip and cache rules for production (`docker/static-files.conf`).
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
-heavenly chips and Time Theorems, filling the gap by about retreat 6. The amounts are proposed
-([numbers](drafts/0012-run-6-level-wait.md)) and wait for his OK.
+heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
+proposed [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in tiers, about 50 then 250 KP
+([0012 §33](decisions/0012-retreat-and-knowledge.md)). Next: draft the tiers once he says how choices work in them.
 
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for

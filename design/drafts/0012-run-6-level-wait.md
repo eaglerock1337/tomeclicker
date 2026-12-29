@@ -1,7 +1,7 @@
 # KP income and the level wait from run 6 (staffy-boi draft)
 
-- **Status**: Proposal, not in the game. The direction is the operator's (2026-12-29), the numbers aren't
-  approved.
+- **Status**: Proposal, not in the game. The direction is the operator's, and he is fine with ×3
+  and the run lengths for now (2026-12-29).
 - **Date**: 2026-12-29
 - **For**: [0012](../decisions/0012-retreat-and-knowledge.md) §3, §12 and §22
 
@@ -49,8 +49,7 @@ cut runs 6 and 7 to 8 or 9 hours, so new nodes should mostly give other things t
 
 **Open questions**
 
-- Is 10 to 16 hours the right length for runs 5 to 7?
-- What do players buy with 20 to 100 KP?
+- What do players buy with 20 to 100 KP? Tiers of upgrades (0012 §33), still to be drafted.
 - How this fits §22's overflow, which pays up to about ×5 for long runs. Both at once may be too much.
 
 **Correction.** The first version said run 6 never finished. That sim bought only 6 of the 12 node levels
