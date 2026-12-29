@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Info, Globe, ExternalLink } from '@lucide/svelte';
+	import { Info, Globe, ExternalLink, TriangleAlert } from '@lucide/svelte';
 	import GithubIcon from '#lib/components/icons/GithubIcon.svelte';
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
@@ -44,6 +44,21 @@
 					</a>
 				</span>
 			</div>
+		</div>
+	</section>
+
+	<!-- Early version note (operator, 2026-12-29), until 1.0 -->
+	<section class="about-section">
+		<div class="section-header">
+			<TriangleAlert size={24} />
+			<h2>early version</h2>
+		</div>
+		<div class="section-body">
+			<p class="credits-text">
+				this game is still being built. numbers, features and saves can change between updates, and
+				you may need to start over from time to time.
+			</p>
+			<p class="credits-text">export your save in settings now and then to keep a copy.</p>
 		</div>
 	</section>
 
