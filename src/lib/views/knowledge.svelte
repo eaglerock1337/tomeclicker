@@ -138,86 +138,88 @@
 	</button>
 {/snippet}
 
-<ViewLayout title="KP upgrades">
+<ViewLayout title="KP upgrades" width="dashboard">
 	<div class="knowledge">
-		<section class="spend" aria-label="knowledge points" data-kp-summary tabindex="-1">
-			<span>
-				<b class="big" class:some={free > 0}>{free} KP</b>
-				{draft ? 'left in the new plan' : 'to spend'}
-			</span>
-			<span>earned: <b class="earned">{kp.earned}</b></span>
-		</section>
-
-		{#each KNOWLEDGE_TIERS as { tier, nodes, cost, line } (tier)}
-			<section class="tier" aria-labelledby="tier-{tier}">
-				<div class="tier-head">
-					<h2 id="tier-{tier}">tier {tier}</h2>
-					<span>
-						{spendOn(Object.fromEntries(nodes.map((n) => [n.id, levels[n.id] ?? 0])))}/{cost} KP
-					</span>
-				</div>
-				<p class="small">only the middle line leads on. the rest is optional.</p>
-				{#each line as step, i (step.node.id)}
-					{#if i > 0}
-						<!-- The main line, with the branches of the node above on both sides of it -->
-						<div class="between" class:lit={levels[step.node.id] > 0}>
-							{#each line[i - 1].branches as branch, b (branch[0].id)}
-								<div
-									class="branch"
-									style:grid-column={b < 2 ? b + 1 : b + 2}
-									style:--reach={b === 0 || b === 3 ? 1 : 0}
-									class:left={b < 2}
-								>
-									{#each branch as n (n.id)}
-										<div class="link" class:lit={levels[n.id] > 0}>{@render box(n)}</div>
-									{/each}
-								</div>
-							{/each}
-						</div>
-					{/if}
-					{@render box(step.node)}
-				{/each}
+		<div class="main-column">
+			<section class="spend" aria-label="knowledge points" data-kp-summary tabindex="-1">
+				<span>
+					<b class="big" class:some={free > 0}>{free} KP</b>
+					{draft ? 'left in the new plan' : 'to spend'}
+				</span>
+				<span>earned: <b class="earned">{kp.earned}</b></span>
 			</section>
-		{/each}
-		<p class="small next">tier 2 comes in a later version.</p>
 
-		<section class="box">
-			<h2>respec</h2>
-			{#if draft}
-				<p class="small">
-					tap an upgrade above to take it out or add it. it changes when you next retreat, and costs
-					nothing.
-				</p>
-				<div class="choices">
-					<button type="button" bind:this={cancelButton} onclick={closePlan}> cancel </button>
-					<button type="button" onclick={() => setPlan(draft)}>save for the next run</button>
-				</div>
-			{:else}
-				<p class="small" role="status">
-					{kp.planned
-						? 'a new plan is saved. it replaces your upgrades when you next retreat.'
-						: 'move your KP around for free. it takes effect when you next retreat.'}
-				</p>
-				<div class:choices={kp.planned}>
-					{#if kp.planned}
-						<button type="button" onclick={() => setPlan(null)}>drop the plan</button>
-					{/if}
-					<button type="button" bind:this={planButton} onclick={startPlan}>
-						{kp.planned ? 'change the plan' : 'plan the next run'}
-					</button>
-				</div>
-			{/if}
-		</section>
+			{#each KNOWLEDGE_TIERS as { tier, nodes, cost, line } (tier)}
+				<section class="tier" aria-labelledby="tier-{tier}">
+					<div class="tier-head">
+						<h2 id="tier-{tier}">tier {tier}</h2>
+						<span>
+							{spendOn(Object.fromEntries(nodes.map((n) => [n.id, levels[n.id] ?? 0])))}/{cost} KP
+						</span>
+					</div>
+					<p class="small">only the middle line leads on. the rest is optional.</p>
+					{#each line as step, i (step.node.id)}
+						{#if i > 0}
+							<!-- The main line, with the branches of the node above on both sides of it -->
+							<div class="between" class:lit={levels[step.node.id] > 0}>
+								{#each line[i - 1].branches as branch, b (branch[0].id)}
+									<div
+										class="branch"
+										style:grid-column={b < 2 ? b + 1 : b + 2}
+										style:--reach={b === 0 || b === 3 ? 1 : 0}
+										class:left={b < 2}
+									>
+										{#each branch as n (n.id)}
+											<div class="link" class:lit={levels[n.id] > 0}>{@render box(n)}</div>
+										{/each}
+									</div>
+								{/each}
+							</div>
+						{/if}
+						{@render box(step.node)}
+					{/each}
+				</section>
+			{/each}
+			<p class="small next">tier 2 comes in a later version.</p>
 
-		<section class="box" aria-labelledby="lifetime-title">
-			<h2 id="lifetime-title">from all KP ever earned</h2>
-			<ul>
-				<li><span>character EXP</span><b class="value">{bonuses.charExp}</b></li>
-				<li><span>stat EXP</span><b class="value">{bonuses.statExp}</b></li>
-				<li><span>AP</span><b class="value">{bonuses.ap}</b></li>
-			</ul>
-			<p class="small">spending KP never lowers this.</p>
-		</section>
+			<section class="box">
+				<h2>respec</h2>
+				{#if draft}
+					<p class="small">
+						tap an upgrade above to take it out or add it. it changes when you next retreat, and
+						costs nothing.
+					</p>
+					<div class="choices">
+						<button type="button" bind:this={cancelButton} onclick={closePlan}> cancel </button>
+						<button type="button" onclick={() => setPlan(draft)}>save for the next run</button>
+					</div>
+				{:else}
+					<p class="small" role="status">
+						{kp.planned
+							? 'a new plan is saved. it replaces your upgrades when you next retreat.'
+							: 'move your KP around for free. it takes effect when you next retreat.'}
+					</p>
+					<div class:choices={kp.planned}>
+						{#if kp.planned}
+							<button type="button" onclick={() => setPlan(null)}>drop the plan</button>
+						{/if}
+						<button type="button" bind:this={planButton} onclick={startPlan}>
+							{kp.planned ? 'change the plan' : 'plan the next run'}
+						</button>
+					</div>
+				{/if}
+			</section>
+
+			<section class="box" aria-labelledby="lifetime-title">
+				<h2 id="lifetime-title">from all KP ever earned</h2>
+				<ul>
+					<li><span>character EXP</span><b class="value">{bonuses.charExp}</b></li>
+					<li><span>stat EXP</span><b class="value">{bonuses.statExp}</b></li>
+					<li><span>AP</span><b class="value">{bonuses.ap}</b></li>
+				</ul>
+				<p class="small">spending KP never lowers this.</p>
+			</section>
+		</div>
 
 		<section class="details" aria-label="details">
 			<h2>{node.name}</h2>
@@ -263,10 +265,15 @@
 </ViewLayout>
 
 <style>
-	.knowledge {
+	.main-column {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
+	}
+
+	.knowledge {
+		max-width: var(--width-text);
+		margin: 0 auto;
 		color: var(--text);
 		font-family: var(--font-data);
 		font-weight: 400;
@@ -441,6 +448,7 @@
 		position: sticky;
 		bottom: calc(-1 * var(--pad-y));
 		z-index: 2;
+		margin-top: 0.75rem;
 		padding: 0.6rem 0.75rem;
 		background: var(--alt-bg);
 		border: 2px solid var(--blue);
@@ -454,6 +462,29 @@
 
 	.details ul {
 		margin-bottom: 0.5rem;
+	}
+
+	/* On the right when there is room, like Upgrades (operator, 2026-12-29) */
+	@media (min-width: 1024px) {
+		.knowledge {
+			display: flex;
+			align-items: flex-start;
+			gap: 2rem;
+			max-width: none;
+		}
+
+		.main-column {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.details {
+			flex: 0 0 18.33rem;
+			top: 0;
+			bottom: auto;
+			margin-top: 0;
+			padding: 1rem;
+		}
 	}
 
 	.pips {
