@@ -209,7 +209,9 @@
 					</div>
 				{/if}
 			</section>
+		</div>
 
+		<div class="side-column">
 			<section class="box" aria-labelledby="lifetime-title">
 				<h2 id="lifetime-title">from all KP ever earned</h2>
 				<ul>
@@ -219,48 +221,50 @@
 				</ul>
 				<p class="small">spending KP never lowers this.</p>
 			</section>
-		</div>
 
-		<section class="details" aria-label="details">
-			<h2>{node.name}</h2>
-			<ul>
-				{#each nodeEffectRows(node, levels[picked] ?? 0) as row (row.label)}
-					<li>
-						<span>{row.label}</span>
-						<span class="value">
-							{row.now}
-							{#if row.next}
-								<em>
-									<span aria-hidden="true">→</span><span class="visually-hidden"> next level </span>
-									{row.next}
-								</em>
-							{/if}
-						</span>
-					</li>
-				{/each}
-			</ul>
-			<div class:choices={draft}>
-				{#if draft}
+			<section class="details" aria-label="details">
+				<h2>{node.name}</h2>
+				<ul>
+					{#each nodeEffectRows(node, levels[picked] ?? 0) as row (row.label)}
+						<li>
+							<span>{row.label}</span>
+							<span class="value">
+								{row.now}
+								{#if row.next}
+									<em>
+										<span aria-hidden="true">→</span><span class="visually-hidden">
+											next level
+										</span>
+										{row.next}
+									</em>
+								{/if}
+							</span>
+						</li>
+					{/each}
+				</ul>
+				<div class:choices={draft}>
+					{#if draft}
+						<button
+							type="button"
+							class="take-out"
+							disabled={!levels[picked] || !!holder}
+							onclick={takeOut}
+						>
+							{holder ? `${holder.name} needs it` : 'take out'}
+						</button>
+					{/if}
 					<button
 						type="button"
-						class="take-out"
-						disabled={!levels[picked] || !!holder}
-						onclick={takeOut}
+						class="buy"
+						class:go={status.is === 'open'}
+						disabled={status.is !== 'open'}
+						onclick={buy}
 					>
-						{holder ? `${holder.name} needs it` : 'take out'}
+						{hint(picked)}
 					</button>
-				{/if}
-				<button
-					type="button"
-					class="buy"
-					class:go={status.is === 'open'}
-					disabled={status.is !== 'open'}
-					onclick={buy}
-				>
-					{hint(picked)}
-				</button>
-			</div>
-		</section>
+				</div>
+			</section>
+		</div>
 	</div>
 </ViewLayout>
 
@@ -444,6 +448,15 @@
 	}
 
 	/* Stays in reach while the tree scrolls; the offset cancels the page's padding */
+	/* On phones its boxes join the page, so the details can stick to the bottom of all of it */
+	.side-column {
+		display: contents;
+	}
+
+	.side-column .box {
+		margin-top: 0.75rem;
+	}
+
 	.details {
 		position: sticky;
 		bottom: calc(-1 * var(--pad-y));
@@ -478,10 +491,22 @@
 			min-width: 0;
 		}
 
-		.details {
+		.side-column {
+			display: flex;
 			flex: 0 0 18.33rem;
+			flex-direction: column;
+			gap: 0.75rem;
+			position: sticky;
 			top: 0;
-			bottom: auto;
+		}
+
+		.side-column .box {
+			margin-top: 0;
+		}
+
+		.details {
+			order: -1;
+			position: static;
 			margin-top: 0;
 			padding: 1rem;
 		}
