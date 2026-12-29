@@ -1,3 +1,10 @@
+# [0.65.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.64.0...v0.65.0) (2026-12-29)
+
+### Features
+
+- **adventure:** give the fight bars more room ([f2c6d33](https://github.com/eaglerock1337/tomeclicker/commit/f2c6d33c874651ffec66f952a3806c1d9cf1698f))
+- **adventure:** open zone 2, NJ transit ([a22d358](https://github.com/eaglerock1337/tomeclicker/commit/a22d358be0f3e229c5ad32be11aa8dad5909f6f1))
+
 # [0.64.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.63.0...v0.64.0) (2026-12-29)
 
 ### Features
