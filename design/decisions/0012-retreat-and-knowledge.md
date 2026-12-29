@@ -654,6 +654,30 @@ Homecoming, Keepsake and tree loadouts.
   differs from the mockup, where cancel also dropped it (staffy-boi, for his review).
 - **The retreat may ship before zone 2**, with zone 2 next.
 
+### 33. KP tiers and growing income (operator, 2026-12-29)
+
+**Decided in direction:**
+
+- **There will be a lot of KP upgrades.** They are the game's loadout, as Time Studies are bought with Time
+  Theorems.
+- **They come in tiers, with a clear jump in cost between them.** A player pretty much finishes one tier before
+  starting the next. His example: 50 KP for all of tier 1, then about 250 for tier 2.
+- **What can be bought may be gated by level**, and locked upgrades still show, as on the other upgrade pages.
+  The player can see what to look forward to: "next time I retreat, I get this". The quality of life bonuses
+  (§5) show the same way.
+- **KP upgrades bridge the gaps where progress stalls.** For example, one upgrade at 100 KP with a
+  ridiculous boost to EXP, a shot in the arm for the next run or two.
+- **KP income grows and the bonus per KP stays small.** He is fine with the proposed amounts and with runs 5 to 7
+  taking 10 to 16 hours "for now" ([numbers](../drafts/0012-run-6-level-wait.md)).
+
+**How his sizes fit that income** (staffy-boi): KP ever earned is about 8 to 11 when run 5 starts, 21 for run 6,
+53 for run 7, 153 for run 8 and 469 for run 9. So a 50 KP tier 1 fills as run 7 starts, and a
+250 KP tier 2 during runs 7 to 9. With tier 1 full, a 100 KP upgrade is in reach as run 8 starts.
+Today's nodes cost 16 KP in all, so tier 1 has room for about 34 KP more.
+
+**Open:** what makes it a loadout. If every tier gets finished, everyone ends up with the same upgrades.
+Which level gates a tier: the character level reached, or the level cap a retreat raises.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |
