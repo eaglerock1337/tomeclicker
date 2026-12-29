@@ -169,6 +169,10 @@ scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](de
 **He is restarting his playtest from scratch** on production, on his phone (2026-12-29). Feedback comes
 as he plays. Until then, keep building what doesn't need him.
 
+**First training goal** (operator, 2026-12-29), on `claude/first-goal-page`: a "?" page from level 3
+that becomes adventure at level 4 with one level in each stat ([0003](decisions/0003-ui-cue-vocabulary.md)).
+Its three lines of text in `adventure.svelte` are placeholders for him to reword.
+
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 
 1. Fixes and docs (merged, #159): the retreat confirmation, the boss hint, export, accessible names.

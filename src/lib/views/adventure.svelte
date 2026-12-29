@@ -12,7 +12,7 @@
 	import { formatValue } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
 	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
-	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
+	import { ADVENTURE_GOAL_LEVEL, ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
 	interface Props {
 		game: Game;
@@ -39,6 +39,26 @@
 		}))
 	);
 	const meetsStatRequirements = $derived(requirements.every((req) => req.met));
+
+	// The "?" page before it: what opens adventure, without naming it (0003)
+	const isTeaser = $derived(game.showAdventureTeaser());
+	const teaserRequirements = $derived([
+		{
+			label: 'one level in each stat',
+			current: game.getUnlockedStatCount(),
+			required: 4,
+			met: game.areAllStatsUnlocked()
+		},
+		{
+			label: 'character level',
+			current: game.level,
+			required: ADVENTURE_GOAL_LEVEL,
+			met: game.level >= ADVENTURE_GOAL_LEVEL
+		}
+	]);
+	const canTrainFirst = $derived(
+		Object.keys(game.studyingActions).some((id) => game.isFirstTrainingReady(id))
+	);
 
 	// Show identity requirement after first click, until adventure is unlocked
 	let showIdentityRequirement = $derived(
@@ -165,6 +185,11 @@
 		game = game;
 	}
 
+	function openLibrary() {
+		game.menu = 'library';
+		game = game;
+	}
+
 	function unlockAdventure() {
 		if (!meetsStatRequirements) return;
 
@@ -201,8 +226,26 @@
 	}
 </script>
 
-<ViewLayout title="adventure" width="dashboard">
-	{#if !isUnlocked}
+<ViewLayout title={isTeaser ? '???' : 'adventure'} width="dashboard">
+	{#if isTeaser}
+		<!-- TODO(operator): the intro and both notes are placeholders, his to reword -->
+		<div class="locked-content">
+			<GatePage
+				intro="I can feel something out there, but I'm not ready for it."
+				requirements={teaserRequirements}
+				note={game.areAllStatsUnlocked()
+					? "I've tried a little of everything. Now I need to level up."
+					: 'I should try a little of everything first.'}
+				actionable={canTrainFirst}
+			>
+				{#if !game.areAllStatsUnlocked()}
+					<button class="unlock-button" class:quiet={!canTrainFirst} onclick={openLibrary}>
+						go to the library
+					</button>
+				{/if}
+			</GatePage>
+		</div>
+	{:else if !isUnlocked}
 		<!-- Locked State -->
 		<div class="locked-content">
 			<GatePage
@@ -399,8 +442,15 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
+	/* A way there, not something to act on yet */
+	.unlock-button.quiet {
+		color: var(--text);
+		background: var(--alt-bg);
+		border: 1px solid var(--text);
+	}
+
 	@media (hover: hover) {
-		.unlock-button:hover {
+		.unlock-button:not(.quiet):hover {
 			background: var(--text);
 		}
 	}

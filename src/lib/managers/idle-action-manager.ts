@@ -125,6 +125,8 @@ export interface IdleActionDependencies {
 	getStudyingCritDamage: () => number;
 	/** Whether Adventure mode is already unlocked */
 	isAdventureUnlocked: () => boolean;
+	/** The stat level the player is asked to reach next (0003) */
+	getStatGoal: () => number;
 	/** Get max level for a specific stat */
 	getMaxStatLevel: (
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -609,12 +611,22 @@ export class IdleActionManager {
 			// Add the stat EXP and check for level up
 			// Read before addStatExp: the final crossing can itself unlock adventure
 			const adventureLockedBefore = !this.deps.isAdventureUnlocked();
+			const goal = this.deps.getStatGoal();
 			const levelBefore = this.deps.getCurrentStatLevel(stat);
 			const statResult = this.deps.addStatExp(stat, statExpGained);
 			const levelAfter = this.deps.getCurrentStatLevel(stat);
 			const statGained = statResult.leveledUp ? { stat, amount: 1 } : undefined;
 
-			const goalReached = this.crossedGoal(levelBefore, levelAfter, adventureLockedBefore);
+			// Goal notice: only the crossing triggers it, so it fires once per goal. Past adventure's
+			// own requirement training keeps going (operator, 2026-12-11) and only the nav is flagged.
+			const goalReached = adventureLockedBefore && levelBefore < goal && levelAfter >= goal;
+
+			// The first level of a stat ends its study while the "?" page still waits (0003): more
+			// is dearer before the study upgrades, and Research earns the level up. The player can
+			// start it again, and then it repeats as usual.
+			if (goalReached && this.deps.getStatGoal() < ADVENTURE_STAT_REQUIREMENT) {
+				return this.fallBackToResearch(action, stat, 'goal', statGained);
+			}
 
 			// Check if player can afford AND stat not at cap to RESTART training
 			const cost = this.deps.getStatStudyingCost(stat);
@@ -641,24 +653,6 @@ export class IdleActionManager {
 		}
 
 		return null;
-	}
-
-	/**
-	 * Goal notice rule: crossing the adventure stat requirement while adventure
-	 * was locked. Training keeps going (operator, 2026-12-11: players may train
-	 * past 5 before adventure); the notice only flags the Library in the nav.
-	 * Stateless: only the crossing triggers it, so it fires once per stat.
-	 */
-	private crossedGoal(
-		levelBefore: number,
-		levelAfter: number,
-		adventureLockedBefore: boolean
-	): boolean {
-		return (
-			adventureLockedBefore &&
-			levelBefore < ADVENTURE_STAT_REQUIREMENT &&
-			levelAfter >= ADVENTURE_STAT_REQUIREMENT
-		);
 	}
 
 	/**

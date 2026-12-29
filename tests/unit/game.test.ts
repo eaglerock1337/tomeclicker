@@ -836,9 +836,23 @@ describe('Game', () => {
 				expect(game.showAdventure()).toBe(true);
 			});
 
-			it('should return true when level >= 4 regardless of stat status', () => {
-				const game = new GameBuilder().withLevel(4).build();
+			it('waits at level 4 while a stat is untrained, on the first journey only', () => {
+				const game = new GameBuilder()
+					.withLevel(4)
+					.withStats({ strength: 9, agility: 1, willpower: 1 })
+					.build();
+				expect(game.showAdventure()).toBe(false);
+				expect(game.showAdventureTeaser()).toBe(true);
+				game.retreatCount = 1;
 				expect(game.showAdventure()).toBe(true);
+				expect(game.showAdventureTeaser()).toBe(false);
+			});
+
+			it('stays open once adventure is unlocked, whatever the stats (old saves)', () => {
+				const game = new GameBuilder().withLevel(4).build();
+				game.adventureModeUnlocked = true;
+				expect(game.showAdventure()).toBe(true);
+				expect(game.showAdventureTeaser()).toBe(false);
 			});
 
 			it('should return true for higher levels with all stats unlocked', () => {
@@ -1320,8 +1334,20 @@ describe('getUnlockedStatCount (Studying upgrades teaser)', () => {
 describe('Game.nextGoal', () => {
 	const stats5 = { strength: 5, agility: 5, willpower: 5, endurance: 5 };
 
-	it('is null before Adventure appears', () => {
-		expect(new GameBuilder().withLevel(3).build().nextGoal()).toBeNull();
+	it('is null before stat training opens', () => {
+		expect(new GameBuilder().withLevel(2).build().nextGoal()).toBeNull();
+	});
+
+	it("points at the '?' page from level 3, even with every stat already high", () => {
+		expect(new GameBuilder().withLevel(3).build().nextGoal()).toBe('adventure');
+		const game = new GameBuilder().withLevel(3).withStats(stats5).build();
+		expect(game.nextGoal()).toBe('adventure');
+		// Level 4 is a requirement of its own
+		expect(game.adventureUnlockCue()).toBeNull();
+		expect(game.unlockAdventureMode()).toBe(false);
+		game.level = 4;
+		expect(game.adventureUnlockCue()).toBe('green');
+		expect(game.unlockAdventureMode()).toBe(true);
 	});
 
 	it("is 'adventure' once Adventure appears and the stats are short", () => {

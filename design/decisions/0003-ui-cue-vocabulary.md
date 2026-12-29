@@ -203,6 +203,20 @@ save migration.
     weapon or upgrade, since duplicates drop constantly while farming) and green
     on the arsenal page, where pressing is a benefit. So nav green means
     something new or a real step forward, and nav blue something less pressing.
+- **One current goal, and its page says what to do** (operator, 2026-12-29): at level 3 stat
+  training opened with nothing pointing at it. Every stretch of the game
+  should have one goal in the nav, whose page lists what's needed. Built for level 3:
+  - Adventure's slot is a "?" from level 3, glowing green, then blue once opened. Its page, `???`,
+    asks for one level in each stat and character level 4, with a button to the library. It never
+    says "adventure" (as with the retreat teaser, 0021 §1), and the Notes topic waits for the name too.
+  - With both done it becomes adventure and its checklist (each stat at 5), green again until opened.
+    Level 4 is therefore a requirement for adventure: stats at 5 no longer matter before it.
+  - Each untrained stat's Library card has a green box while it can start and no stat is studied.
+  - **A stat's study ends at its first level** while the page is "?", and Research takes over, so
+    players don't sink time into stats before level 4's upgrades. Not a cap: starting the stat again
+    trains on as usual. The "goal reached" badge shows on it until the goal moves to 5.
+  - First journey only. After a retreat the name is known, and adventure appears at level 4 as before.
+  - Nothing new in the save; `Config.hints.adventureTeaserSeen` remembers the first visit.
 - **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is scrolled out of view, a
   chevron in that cue's colour appears on the edge it is hidden past; tapping scrolls it into
   view. With several, the highest priority wins (yellow, green, blue; ties to the nearest).

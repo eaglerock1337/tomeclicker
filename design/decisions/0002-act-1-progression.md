@@ -183,6 +183,20 @@ Reading, Let It Simmer, Fresh Eyes, Studious Solitude, Patient Study.
   ([0006](0006-combat-ap-equipment.md) §1). L4 → L5 is mostly training up to adventure and
   then its first levels; L5 adds a few upgrades that carry the player to the first retreat.
 
+### First training goal (2026-12-29)
+
+The "?" page ([0003](0003-ui-cue-vocabulary.md)) asks for one level in each stat at level 3. The sim's
+personas used to train nothing before level 4 and now follow it. Minutes, seeds 1001 to 1006:
+
+| Persona                  | L4 before | L4 after | Adventure before | Adventure after |
+| ------------------------ | --------- | -------- | ---------------- | --------------- |
+| Fast clicker             | 11.8      | 12.7     | 26.2             | 25.6            |
+| Holder                   | 18.0      | 19.4     | 33.4             | 32.9            |
+| Casual, watching         | 40.4      | 45.5     | 67.8             | 69.8            |
+| Idle, watching           | 85.5      | 94.6     | 112.7            | 119.5           |
+| Casual, 10-min check-ins | 100.0     | 110.0    | 140.0            | 150.0           |
+| Idle, 30-min check-ins   | 210.0     | 210.0    | 330.0            | 330.0           |
+
 ## Appendix: where Act I started (0.3.0), for reference
 
 What the 0.3.0 code did (OUTLINE, the archived 0.1.5 session and MVP.md disagreed with it and
@@ -193,7 +207,7 @@ each other; this doc is the canon). Unless noted, still true:
 - Discipline 2^level (0.1.5 had 5× all EXP).
 - Stats trainable in Act I: STR/AGI/WIL/END; INT/WIS locked (OUTLINE said all 6).
 - Stat cap by level: 0 until L3, then 5 × level (`calculations.ts`; OUTLINE said 5 × level from L1).
-- Adventure gate: L4 to see the page, STR/AGI/WIL/END ≥ 5, and a name set; no meditation step
+- Adventure gate: L4 and one level in each stat to see the page (since 2026-12-29, [0003](0003-ui-cue-vocabulary.md)), STR/AGI/WIL/END ≥ 5, and a name set; no meditation step
   (MVP.md had L3 + all stats ≥ 5 → meditation; OUTLINE had every stat at 1).
 - First-run level cap: none at 0.3.0; now L5 (`levels.cap`), since 2026-12-13.
 - Upgrades page unlock: 50 EXP (OUTLINE also said "Level 2").

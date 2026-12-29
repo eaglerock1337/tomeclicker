@@ -47,6 +47,13 @@
 		knowledge: 'KP upgrades'
 	};
 
+	// The unnamed "?" pages: their names stay hidden until each reveals (0021 §1)
+	const adventureTeaser = $derived(game.showAdventureTeaser());
+	const isUnnamed = $derived(
+		(game.menu === 'adventure' && adventureTeaser) ||
+			(game.menu === 'retreat' && !game.showRetreatStats())
+	);
+
 	function goTo(view: string) {
 		game.menu = view;
 		game = game;
@@ -136,21 +143,24 @@
 
 	// Green until the page's first visit, then blue for as long as it stays the goal. The
 	// config isn't reactive: nextGoal() reads the game, which re-runs this every tick
-	const goalSeen = $derived(game.nextGoal() !== null && config.hints.adventureSeen === true);
+	const seenHint = $derived(adventureTeaser ? 'adventureTeaserSeen' : 'adventureSeen');
+	const goalSeen = $derived(game.nextGoal() !== null && config.hints[seenHint] === true);
 	$effect(() => {
-		if (currentMenu !== 'adventure' || config.hints.adventureSeen) return;
-		config.hints = { ...config.hints, adventureSeen: true };
+		if (currentMenu !== 'adventure' || config.hints[seenHint]) return;
+		config.hints = { ...config.hints, [seenHint]: true };
 		config.saveToLocalStorage();
 	});
 
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
 	// a steady glow. Visiting the target ends the pulse for that goal.
-	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads it
+	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads them
+	let lastTeaser = false;
 	let pulsingGoal = $state<MenuView | null>(null);
-	// Depends on two primitives, so it runs on a goal or page change, not every tick
+	// Depends on primitives, so it runs on a goal, reveal or page change, not every tick
 	$effect.pre(() => {
-		if (nextGoal !== lastGoal) {
+		if (nextGoal !== lastGoal || adventureTeaser !== lastTeaser) {
 			lastGoal = nextGoal;
+			lastTeaser = adventureTeaser;
 			pulsingGoal = nextGoal;
 		}
 		if (currentMenu === untrack(() => pulsingGoal)) pulsingGoal = null;
@@ -312,7 +322,7 @@
 
 <div class="navbar">
 	<div class="page-name">
-		<span class="label">{MENU_LABELS[game.menu] ?? game.menu}</span>
+		<span class="label">{isUnnamed ? '???' : (MENU_LABELS[game.menu] ?? game.menu)}</span>
 		{#if balance}
 			<!-- Not a live region: runs award AP while this page is open, and each would be read -->
 			<span class="label" aria-hidden="true">&nbsp;·&nbsp;</span>
@@ -407,7 +417,7 @@
 						<p><Brain size={24} /></p>
 					</button>
 				{/if}
-				{#if game.showAdventure()}
+				{#if game.showAdventure() || adventureTeaser}
 					<button
 						use:navButton={'adventure'}
 						class:current={game.menu === 'adventure'}
@@ -417,7 +427,7 @@
 						class:pulse={pulsingGoal === 'adventure'}
 						onclick={() => goTo('adventure')}
 					>
-						<span class="visually-hidden">adventure</span>
+						<span class="visually-hidden">{adventureTeaser ? '???' : 'adventure'}</span>
 						<p
 							class:green={isAdventureReadyToProgress &&
 								!isAdventureWaitingOnName &&
@@ -425,7 +435,11 @@
 							class:red={adventureIdle && !isAdventureWaitingOnName}
 							class:yellow={isAdventureWaitingOnName}
 						>
-							<Compass size={24} />
+							{#if adventureTeaser}
+								<CircleQuestionMark size={24} />
+							{:else}
+								<Compass size={24} />
+							{/if}
 							{#if adventureNav === 'running'}
 								<span class="run-dot" aria-label="adventure run in progress"></span>
 							{:else if adventureIdle && !isAdventureWaitingOnName}

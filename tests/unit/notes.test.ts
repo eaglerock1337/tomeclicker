@@ -60,9 +60,15 @@ describe('notes loader', () => {
 	});
 });
 
+const trainedGame = (level: number, stat: number) =>
+	new GameBuilder()
+		.withLevel(level)
+		.withStats({ strength: stat, agility: stat, willpower: stat, endurance: stat })
+		.build();
+
 describe('notes unlocks', () => {
-	const titles = (level: number) =>
-		createGameAtLevel(level)
+	const titles = (level: number, stat = 0) =>
+		trainedGame(level, stat)
 			.getNotesActs()
 			.flatMap((a) => a.topics.map((t) => t.title));
 
@@ -86,8 +92,10 @@ describe('notes unlocks', () => {
 
 	it('level 4 adds Adventure', () => {
 		expect(titles(3)).not.toContain('adventure');
-		expect(titles(4)).toContain('adventure');
-		expect(titles(5)).toHaveLength(7);
+		// Not while the page is still "?", which waits for one level in each stat
+		expect(titles(4)).not.toContain('adventure');
+		expect(titles(4, 1)).toContain('adventure');
+		expect(titles(5, 1)).toHaveLength(8);
 	});
 
 	it('hides Stats, which names every stat, until all four are trained', () => {
@@ -107,11 +115,11 @@ describe('notes unlocks', () => {
 			.flatMap((a) => a.topics)
 			.find((t) => t.id === 'max-level')!;
 		expect(titles(5)).not.toContain(maxLevel.title);
-		const game = createGameAtLevel(5);
+		const game = trainedGame(5, 1);
 		game.showRetreatStats = () => true;
 		const shown = game.getNotesActs().flatMap((a) => a.topics.map((t) => t.id));
 		expect(shown).toContain('max-level');
-		expect(shown).toHaveLength(8);
+		expect(shown).toHaveLength(9);
 	});
 });
 
@@ -160,7 +168,7 @@ describe('notes unread badge (0004)', () => {
 	});
 
 	it('counts a newly unlocked topic as unread', () => {
-		const game = createGameAtLevel(3);
+		const game = trainedGame(3, 1);
 		for (const id of visibleIds(game)) game.markNoteSeen(id);
 		expect(game.getUnreadNotesCount()).toBe(0);
 

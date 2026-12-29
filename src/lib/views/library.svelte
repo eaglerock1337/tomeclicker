@@ -3,7 +3,6 @@
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import { formatValue, EXACT_COUNT, formatDuration, statExpLabel } from '#lib/utils/format.ts';
 	import { onDestroy } from 'svelte';
-	import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
 	// Cost and reward share a row in halves: always the short suffix there
 	const HALF_ROW = { narrow: true };
@@ -104,9 +103,7 @@
 					? game.trainingPause.reason
 					: null}
 			{@const goalReached =
-				!!action.trainsStat &&
-				!game.adventureModeUnlocked &&
-				statLevel >= ADVENTURE_STAT_REQUIREMENT}
+				!!action.trainsStat && !game.adventureModeUnlocked && statLevel >= game.getStatGoal()}
 			<!-- Read unconditionally: the derived must evaluate every tick to see the blocked edge -->
 			{@const pulse = pulseCard[action.id]}
 
@@ -117,6 +114,7 @@
 				class:blocked-active={isBlocked}
 				class:pulse={isBlocked && pulse}
 				class:blocked={(unstartable || adventuring) && !isActive}
+				data-cue-box={game.isFirstTrainingReady(action.id) ? 'green' : undefined}
 				onclick={() => startAction(action.id)}
 				disabled={isActive || unstartable || adventuring}
 			>
@@ -155,7 +153,7 @@
 						{#if goalReached}
 							<span
 								class="focused-badge goal-badge"
-								title="this stat meets the adventure requirement ({ADVENTURE_STAT_REQUIREMENT}). studying past it still helps."
+								title="this stat is where it needs to be for now. studying past it still helps."
 							>
 								<span class="goal-dot" aria-hidden="true"></span>goal reached
 							</span>

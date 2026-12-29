@@ -110,6 +110,34 @@ describe('Adventure unlock page', () => {
 	});
 });
 
+describe('the "?" page before adventure (0003)', () => {
+	const mount = (stats: Record<string, number>, exp = 1e9) => {
+		const game = new GameBuilder().withLevel(3).withExp(exp).withStats(stats).build();
+		return { game, ...render(AdventureHarness, { props: { game } }) };
+	};
+	const one = { strength: 1, agility: 1, willpower: 1, endurance: 1 };
+
+	it('asks for one level in each stat and level 4, unnamed, and leads to the library', async () => {
+		const { game, container } = mount({ strength: 1 });
+		expect(container.querySelector('h1')?.textContent).toBe('???');
+		expect(container.innerHTML.toLowerCase()).not.toContain('adventure');
+		expect(labels(container, '.requirement-value')).toEqual(['1 / 4', '3 / 4']);
+		const box = container.querySelector('[data-cue-box="green"]')!;
+		await fireEvent.click(box.querySelector('button')!);
+		expect(game.menu).toBe('library');
+	});
+
+	it('is not green when no stat can start, and drops the button once all are trained', () => {
+		const poor = mount({}, 0).container;
+		expect(poor.querySelector('[data-cue-box]')).toBeNull();
+		expect(poor.querySelector('.unlock-button.quiet')).not.toBeNull();
+		cleanup();
+		const { container } = mount(one);
+		expect(container.querySelector('.unlock-button')).toBeNull();
+		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(1);
+	});
+});
+
 describe('Adventure view reveal (0021 §1)', () => {
 	it('stays on the locked view, with no zone or enemy names, while the interlude is pending', async () => {
 		const game = readyGame();
