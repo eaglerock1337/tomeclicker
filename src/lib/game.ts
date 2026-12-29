@@ -1955,9 +1955,10 @@ export class Game {
 	 */
 	getClickValue(): number {
 		// Elbow grease and in the zone (0018): Practice pays more while a run is going
-		return this.adventureManager.isRunning()
-			? this.clickMultiplier * this.adventureManager.getPracticeInRunMultiplier()
-			: this.clickMultiplier;
+		const inRun = this.adventureManager.isRunning()
+			? this.adventureManager.getPracticeInRunMultiplier()
+			: 1;
+		return this.clickMultiplier * this.adventureManager.getPracticeMultiplier() * inRun;
 	}
 
 	/**

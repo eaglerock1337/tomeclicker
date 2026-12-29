@@ -150,11 +150,14 @@ the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
 (2026-12-29), with no change for the player. The manager keeps the same public methods.
 
 **Live fight rates** (0006 §19) are built: damage, kills, AP and stat EXP as expected averages in the
-fight pane, on their own branch.
+fight pane (#165).
 
-**Zone 2's levels outgrow the player** (2026-12-29): with the draft levels and +2 a retreat, its last two
-areas and boss stay out of reach through run 4 ([results](drafts/0024-zone-2-levels.md)). The proposal is +1
-a retreat, his to decide with zone 1's pace.
+**Enemies rise 1 level a retreat, not 2** (operator, 2026-12-29), because zone 2's draft levels outgrew the
+player ([results](drafts/0024-zone-2-levels.md)). The draft levels wait for zone 2 to open. A fifth AP
+scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](decisions/0018-ap-upgrades.md)).
+
+**He is restarting his playtest from scratch** on production, on his phone (2026-12-29). Feedback comes
+as he plays. Until then, keep building what doesn't need him.
 
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 

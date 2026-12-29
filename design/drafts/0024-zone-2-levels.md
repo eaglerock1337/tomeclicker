@@ -73,8 +73,9 @@ reach a 75% win rate in that run, for most seeds.
 - **+1 a retreat** (`perRetreat`) gives roughly one new area a run. It also makes New York easier in
   later runs: its boss falls in run 4 after 1.8 h (active) and 2.3 h (passive).
 
-**Recommendation:** try +1 a retreat with the draft levels, once zone 1's pace feedback is in. Not
-applied: the operator chose +2 to try, and it affects New York too.
+**Decided** (operator, 2026-12-29): +1 a retreat, live in `zones.yaml`. The draft levels go in when zone 2
+opens, after his pace feedback. The stall in run 5 is answered by an AP upgrade
+([0018](../decisions/0018-ap-upgrades.md), "The level wait").
 
 **Limits.** Players also stall for another reason, in run 5 with the draft and run 6 with today's
 numbers: the character level cap takes too long to reach. So only runs 1 to 4 count here. The sim doesn't

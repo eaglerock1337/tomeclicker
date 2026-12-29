@@ -458,6 +458,8 @@ const ApScalerSchema = z
 				shareDecay: positive.lt(1).optional(),
 				/** AP × (1 + value × level) */
 				apAdd: positive.optional(),
+				/** Research and practice EXP × value^level */
+				ownExpFactor: z.number().gt(1).optional(),
 				/** Defeat recovery's extra time × value^level (0021 §6) */
 				defeatExtraDecay: positive.lt(1).optional()
 			})

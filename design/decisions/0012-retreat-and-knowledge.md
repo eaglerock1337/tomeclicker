@@ -647,7 +647,8 @@ Homecoming, Keepsake and tree loadouts.
   repeatable one with weaker steps. Set D is already shaped that way (3 fewer wins, then 1 each),
   but stops at 4 levels. Not decided. Sizes tried in the sim are in the
   [numbers draft](../drafts/0012-first-retreat-numbers.md) §11.
-- **Enemy levels +2 per retreat** is accepted to try, and can be tweaked later.
+- **Enemy levels +2 per retreat** is accepted to try, and can be tweaked later. Now +1 (operator,
+  2026-12-29, 0006 §8c).
 - **A saved respec replaces everything bought**, including nodes bought after saving it; the
   page says so. "cancel" only leaves planning, and a separate button drops a saved plan. This
   differs from the mockup, where cancel also dropped it (staffy-boi, for his review).

@@ -290,7 +290,7 @@
 		margin-bottom: 0.5rem;
 	}
 
-	/* One card across on a phone, two from 600px, four from 1100px */
+	/* One card across on a phone, two from 600px (an odd last one fills its row), five from 1100px */
 	.scalers {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -303,9 +303,15 @@
 		}
 	}
 
+	@media (min-width: 600px) and (max-width: 1099px) {
+		.scalers > :global(:last-child:nth-child(odd)) {
+			grid-column: 1 / -1;
+		}
+	}
+
 	@media (min-width: 1100px) {
 		.scalers {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 

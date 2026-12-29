@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { COST_PILL, formatValue } from '#lib/utils/format.ts';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import ApUpgrades from '#lib/views/ap-upgrades.svelte';
 import PageHarness from '../components/PageHarness.svelte';
@@ -176,7 +177,7 @@ describe('AP upgrades view', () => {
 		const cards = container.querySelectorAll('button.scaler');
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
 			expect(s.open).toBe(false);
-			expect(cards[i].textContent).toContain(`${s.nextCost} AP`);
+			expect(cards[i].textContent).toContain(`${formatValue(s.nextCost, COST_PILL)} AP`);
 			expect(cards[i].textContent).toContain(scalerOpenNote(s.opens));
 			expect(cards[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
 		}
@@ -254,6 +255,7 @@ describe('AP display helpers', () => {
 		expect(scalerNextEffect('supply-lines', 1)).toContain('÷1.2');
 		expect(scalerNextEffect('bounty', 0)).toContain('+10% AP');
 		expect(scalerNextEffect('disciplines-echo', 0)).toContain('share of discipline');
+		expect(scalerNextEffect('fresh-perspective', 1)).toContain('×2.25');
 		expect(scalerNextEffect('nope', 0)).toBeNull();
 	});
 

@@ -272,11 +272,13 @@ function playRun(
 	const charMultiplier = () =>
 		calculateLevelPowerMultiplier(game.level) * game.getDisciplineMultiplier();
 	const holdClicks = () => (clicks > 0 ? clicks + ap.getHoldRateBonus() : 0);
-	const homeRate = () => estimateIncome(game, holdClicks(), ap.getResearchMultiplier());
+	const homeRate = () =>
+		estimateIncome(game, holdClicks() * ap.getPracticeMultiplier(), ap.getResearchMultiplier());
 	const clickRate = () =>
 		holdClicks() *
 		game.getClickValue() *
 		(1 + game.critChance * game.critDamage) *
+		ap.getPracticeMultiplier() *
 		ap.getPracticeInRunMultiplier();
 
 	/** Buys with everything above `held`, which stays out of the policy's sight. */

@@ -25,7 +25,7 @@ gates:
   - { ap: 15000, exp: 1.0e+19 }
 
 # After the path's AP list: the cheapest open one of these each time
-thenCheapest: [packed-lunch, light-pack, disciplines-echo, supply-lines, bounty]
+thenCheapest: [packed-lunch, light-pack, disciplines-echo, supply-lines, bounty, fresh-perspective]
 farmRefineTarget: 20
 reserveEntries: 3
 savingSpendShare: 0.1

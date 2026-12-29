@@ -101,6 +101,31 @@ As built (buildy-boi's choices where the ruling was silent, open to change):
 - The sim's AP buyers purchase only the cells their lists name, so none buys
   auto-farm and no pacing figure includes it.
 
+### The level wait: fresh perspective (operator, 2026-12-29)
+
+He asked for upgrades to carry the stretches where progress stalls, in whichever currency fits.
+Each character level costs ×1,000, so from run 5 players sat waiting for a level.
+
+- **A fifth scaler, "fresh perspective"** (placeholder name): research and practice EXP ×1.5 a level,
+  in a run or not. First level 2,500 AP, each ×1.5. It opens like bounty.
+- **Why AP and not KP:** KP only comes from retreats and first boss kills, so a player who is stuck
+  can't earn it. AP keeps coming in during the wait. It resets at retreat like all AP.
+- **It leaves entry costs alone**, unlike Discipline and KP's character EXP, which raise them.
+- **In the retreat sim** (zone 2 open with its [draft levels](../drafts/0024-zone-2-levels.md), +1 enemy
+  level a retreat, 4 seeds, 48 h limit), median hours to retreat, active / passive:
+
+| Run | Without     | With        |
+| --- | ----------- | ----------- |
+| 1   | 8.4 / 11.1  | 8.4 / 11.1  |
+| 2   | 5.9 / 6.9   | 5.9 / 6.9   |
+| 3   | 7.6 / 9.6   | 7.9 / 9.7   |
+| 4   | 10.8 / 12.4 | 11.0 / 12.9 |
+| 5   | not in 48 h | 17.0 / 20.3 |
+
+Runs 3 and 4 get a little longer because the sim buys the cheapest scaler first, so this one takes AP
+from the others. Run 6 still stalls with every size tried: AP grows about ×3 a run and level costs ×1,000.
+With zone 2 closed, run 5 still doesn't finish in 24 h (tried at 5,000 AP and ×1.4), which opening zone 2 answers.
+
 ## Alternatives considered
 
 | Option                         | Why not                                                  |

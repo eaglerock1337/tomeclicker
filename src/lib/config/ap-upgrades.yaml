@@ -201,3 +201,14 @@ scalers:
     baseCost: 25
     costGrowth: 1.5
     effect: { defeatExtraDecay: 0.85 }
+  # Research and practice EXP × ownExpFactor^n. Each character level costs ×1,000
+  # and KP only comes from retreats and bosses, so this is what a player waiting on
+  # a level can earn mid-run (0018 "The level wait"). Priced so runs 1 to 4
+  # barely change
+  fresh-perspective:
+    name: fresh perspective
+    description: research and practice EXP ×1.5 per level.
+    opens: { anyColumn: [active, passive] }
+    baseCost: 2500
+    costGrowth: 1.5
+    effect: { ownExpFactor: 1.5 }
