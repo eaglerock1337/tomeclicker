@@ -1,3 +1,10 @@
+# [0.62.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.61.0...v0.62.0) (2026-12-29)
+
+### Features
+
+- **adventure:** add fresh perspective, and raise enemies 1 level a retreat ([02d6137](https://github.com/eaglerock1337/tomeclicker/commit/02d6137b91e82cf8fc6575060097529ddb8ab684))
+- **adventure:** show damage, kills, AP and stat EXP rates in the fight pane ([594fee3](https://github.com/eaglerock1337/tomeclicker/commit/594fee3baa532e723783fb1aa2c6e6b84c0ca870))
+
 # [0.61.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.60.0...v0.61.0) (2026-12-29)
 
 ### Features
