@@ -143,6 +143,8 @@ zone 2 still closed. In flight on `claude/gracious-planck-pdcip9`: a test that f
 trigger, and unwritten enemy stories hidden from the bestiary (0021 §4), so zone 2 can open before
 its 7 stories are written. Also gzip and cache rules for production (`docker/static-files.conf`).
 
+**His to pick, no rush:** how to carry the level wait from run 6 ([options](drafts/0012-run-6-level-wait.md)).
+
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for
 15 minutes away a level, at 50%. He left

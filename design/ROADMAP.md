@@ -93,7 +93,7 @@ The level 5 mystery tab reveals the stat checklist after five wins and
 retreat and its pages are released (0.56.0).
 
 - [ ] Playtest the first [retreat and knowledge](decisions/0012-retreat-and-knowledge.md) (§31), released in 0.56.0. Later parts: overflow, Renown, milestones and the full trees.
-- [ ] **Enemy levels rise with each retreat** (operator, 2026-12-26; [0006 §8c](decisions/0006-combat-ap-equipment.md)). Built at +2 levels per retreat, accepted to try ([numbers](drafts/0012-first-retreat-numbers.md) §10).
+- [ ] **Enemy levels rise with each retreat** (operator, 2026-12-26; [0006 §8c](decisions/0006-combat-ap-equipment.md)). Now +1 level per retreat (operator, 2026-12-29; first tried at +2, [numbers](drafts/0012-first-retreat-numbers.md) §10).
 - [ ] Revisit [Meditation](decisions/0013-meditation.md) at the first or second retreat.
 - [ ] After retreats, build the map and [Quest 1](decisions/0008-quests.md) through the Light Golem, then the Act III interlude and Tomes.
 
