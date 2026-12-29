@@ -167,6 +167,10 @@ operator handles playtest feedback in another session with its own PRs (2026-12-
 his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
 (`npm run sim -- gear`). Its 7 enemy stories can come later: unwritten ones say "no story yet."
 
+**Story inbox** (operator, 2026-12-29): he writes the missing text on a [private page](inbox/README.md) instead of the
+inbox files: zone 2's stories, the retreat scene (0026), help pages, zone 3 and names. When he says a
+part is ready, copy the finished fields into the data files.
+
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
 proposed [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in tiers, about 50 then 250 KP
