@@ -161,7 +161,8 @@ settle the rest (2026-12-29).
      are safe."
 3. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
    settled, and regen on the metrocard replaces the full heals. Ask whether Penn Station stays open while the
-   marathon waits, so the metrocard can be levelled. It needs a save test, as zone 2 is already open on some saves.
+   marathon waits, so the metrocard can be levelled. Later zones may each get
+   their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
 4. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
 5. **Per-enemy ladder**: ask whether it counts runs or kills, and design the special reward with him, as a
