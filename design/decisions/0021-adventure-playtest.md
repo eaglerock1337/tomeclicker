@@ -171,6 +171,11 @@ journey. The Pigeon King is a detour.
   counts when #006 opens. A missing roaming story never appears as the
   next required enemy for the main sequence.
 
+**Roaming bosses bridge the zones** (operator, 2026-12-29). He wants each roaming boss's story to lead
+from its zone to the next, as its number already does. The Pigeon King (#007) gets the run
+from Penn Station to the PATH, and he is rewriting it. The unlock rules above still hold, so a player can
+read #008 without #007. Open: whether the game should make sure that players meet the roaming boss.
+
 Preserve previously read stories and stable numbers on upgrade. No
 grandfathering for unread entries: an old save may see some of them lock
 until the gap fills. The operator expects players to reset before release
