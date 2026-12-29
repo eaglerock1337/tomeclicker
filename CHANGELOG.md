@@ -1,3 +1,10 @@
+# [0.61.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.60.0...v0.61.0) (2026-12-29)
+
+### Features
+
+- **knowledge:** pay the Library for time away ([04a1fbe](https://github.com/eaglerock1337/tomeclicker/commit/04a1fbe85c3cf81127cf3a321bfe5e83af1704d9))
+- **knowledge:** show time away as gains, a bar and an okay button ([4534802](https://github.com/eaglerock1337/tomeclicker/commit/453480248ad7e3ade0c4d7efd1951add8223ec67))
+
 # [0.60.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.59.0...v0.60.0) (2026-12-29)
 
 ### Bug Fixes
