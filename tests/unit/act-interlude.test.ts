@@ -42,7 +42,7 @@ describe('interludes in story-content.yaml (0019)', () => {
 
 	it('ships the act II interlude before chapter 2, on adventureUnlocked', () => {
 		expect(interlude).toBeDefined();
-		expect(interlude.title).toBe('act II interlude');
+		expect(interlude.title).toBe('act ii');
 		expect(interlude.interlude).toEqual({ id: 'act-2', before: 2 });
 		expect(interlude.trigger).toEqual({ type: 'adventureUnlocked' });
 		// Several lines, so the popup has a sequence to play
@@ -68,7 +68,7 @@ describe('interludes in story-content.yaml (0019)', () => {
 describe('parseInterludes (zod)', () => {
 	const valid = {
 		id: 'act-3',
-		title: 'act III interlude',
+		title: 'act iii',
 		before: 5,
 		entry: { id: 'act3-interlude', lines: ['one.', 'two.'], trigger: { type: 'tomesUnlocked' } }
 	};
@@ -78,7 +78,7 @@ describe('parseInterludes (zod)', () => {
 		expect(entry).toMatchObject({
 			id: 'act3-interlude',
 			chapter: 5,
-			title: 'act III interlude',
+			title: 'act iii',
 			lines: ['one.', 'two.'],
 			text: 'one.\n\ntwo.',
 			interlude: { id: 'act-3', before: 5 },
@@ -129,7 +129,7 @@ describe('the interlude in the story manager', () => {
 		expect(manager.getUnlockedChapters()).toEqual([1]);
 		const pages = manager.getJournalPages();
 		expect(pages.map((p) => p.kind)).toEqual(['chapter', 'interlude']);
-		expect(pages[1]).toMatchObject({ id: 'act-2', title: 'act II interlude', before: 2 });
+		expect(pages[1]).toMatchObject({ id: 'act-2', title: 'act ii', before: 2 });
 		expect(pages[1].entries.map((e) => e.id)).toEqual([ID]);
 	});
 
@@ -241,8 +241,9 @@ describe('journal carousel with an interlude', () => {
 		expect(counter(container)).toBe('chapter 1/2');
 
 		await fireEvent.click(next);
-		expect(title(container)).toBe('act II interlude');
-		expect(counter(container)).toBeUndefined();
+		expect(title(container)).toBe('act ii');
+		// The small line names the page instead of counting chapters (operator, 2026-12-29)
+		expect(counter(container)).toBe('interlude');
 		// One monologue: a single card holding every line as a paragraph
 		const cards = container.querySelectorAll('.entry-card');
 		expect(cards).toHaveLength(1);

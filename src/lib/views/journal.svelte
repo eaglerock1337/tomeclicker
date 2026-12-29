@@ -132,6 +132,7 @@
 					<div class="chapter-title">
 						{#if currentPage?.kind === 'interlude'}
 							<h2 class="chapter-name">{currentPage.title}</h2>
+							<span class="chapter-number">interlude</span>
 						{:else}
 							{#if firstEntry?.title}
 								<h2 class="chapter-name">{firstEntry.title}</h2>
