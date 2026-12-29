@@ -174,7 +174,12 @@ journey. The Pigeon King is a detour.
 **Roaming bosses bridge the zones** (operator, 2026-12-29). He wants each roaming boss's story to lead
 from its zone to the next, as its number already does. The Pigeon King (#007) gets the run
 from Penn Station to the PATH, and he is rewriting it. The unlock rules above still hold, so a player can
-read #008 without #007. Open: whether the game should make sure that players meet the roaming boss.
+read #008 without #007.
+
+**A transition area between zones** (operator's idea, 2026-12-29, not settled). Beating the zone boss opens a one-time area
+that ends with the roaming boss. Winning it opens the next zone's first area and the first focus run
+([0006 §8a](0006-combat-ap-equipment.md)). It would replace two rules there: the zone boss opening the next
+zone, and 50 wins opening focus. #007 would then become a main story. Open: whether it returns each journey.
 
 Preserve previously read stories and stable numbers on upgrade. No
 grandfathering for unread entries: an old save may see some of them lock

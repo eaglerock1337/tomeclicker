@@ -31,6 +31,18 @@ It uses the interlude's modal and lines ([0019](0019-act-interludes.md)), with a
 journey at the end. It follows the pace and the setting below like any other story. The journey is reset and
 saved before the scene plays, so closing the tab during it loses nothing.
 
+### He really forgets, and his notes bring him back (operator, 2026-12-29)
+
+The character does forget each time, and his own notes and journal are how he moves forward quickly.
+
+- **Faded entries** (his idea): entries from earlier journeys stay in the journal but look faded until their
+  moment happens again, as if he is retracing his notes. The ids shown this journey, below, already say
+  which. Proposed: they stay readable, and one still brightens when its pop-up is turned off.
+- **A new entry after the first retreat** mentions the KP page. Proposed: the scene is an interlude after
+  chapter 2, and this entry opens a new chapter 3, once the awakening has repeated. Questing becomes chapter 4.
+- **The menu should come back at the journey's first 50 EXP**, as he expects. Today it goes by `lifetimeExp`, so it never
+  leaves. The KP page also opens with the first KP, from a boss, before any retreat. Open: whether it waits for the retreat.
+
 ### Pace
 
 | Journey                  | A repeated story                    |
