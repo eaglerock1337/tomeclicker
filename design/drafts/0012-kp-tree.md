@@ -16,58 +16,79 @@
 
 ## Tier 1: 50 KP, 11 of it to pass
 
-| Upgrade                  | Needs             | Cost       | Effect in full                |
-| ------------------------ | ----------------- | ---------- | ----------------------------- |
-| cover your basics (main) |                   | 1, 1, 1, 1 | as today: char EXP ×20        |
-| hold your ground         | cover your basics | 1, 1, 1, 1 | as today: combat ×1.2         |
-| stand firm               | hold your ground  | 3, 4       | combat ×1.1 more              |
-| learn your way           | cover your basics | 1, 1, 1, 1 | as today: AP ×3, 6 fewer wins |
-| trail mix                | learn your way    | 3, 4       | AP ×1.5 more                  |
-| keep your place          | cover your basics | 1, 1, 1, 1 | as today: 1 h away            |
-| bookmark                 | keep your place   | 2, 3       | 1 h more away                 |
-| good habits              | cover your basics | 2, 3       | stat EXP ×1.3 more            |
-| **a wider world** (main) | cover your basics | 10         | char EXP ×3, opens tier 2     |
+| Upgrade                  | Needs             | Cost       | Effect in full            |
+| ------------------------ | ----------------- | ---------- | ------------------------- |
+| cover your basics (main) |                   | 1, 1, 1, 1 | char EXP ×60, stat EXP ×2 |
+| hold your ground         | cover your basics | 1, 1, 1, 1 | as today: combat ×1.2     |
+| stand firm               | hold your ground  | 3, 4       | combat ×1.1 more          |
+| learn your way           | cover your basics | 1, 1, 1, 1 | AP ×4, 6 fewer wins       |
+| trail mix                | learn your way    | 3, 4       | AP ×1.5 more              |
+| keep your place          | cover your basics | 1, 1, 1, 1 | as today: 1 h away        |
+| bookmark                 | keep your place   | 2, 3       | 1 h more away             |
+| good habits              | cover your basics | 2, 3       | stat EXP ×1.3 more        |
+| **a wider world** (main) | cover your basics | 10         | char EXP ×3, opens tier 2 |
 
 ## Tier 2: 250 KP, 140 of it to pass
 
-| Upgrade                  | Needs          | Cost   | Effect in full              |
-| ------------------------ | -------------- | ------ | --------------------------- |
-| second reading (main)    | a wider world  | 10     | char EXP ×2, stat EXP ×1.25 |
-| steady hands             | second reading | 15, 25 | combat ×1.2 more            |
-| packed bags              | second reading | 15, 20 | AP ×2 more                  |
-| night light              | second reading | 15, 20 | 2 h more away               |
-| long memory (main)       | second reading | 30     | AP ×1.5                     |
-| **it all clicks** (main) | long memory    | 100    | char EXP ×500, opens tier 3 |
+| Upgrade                  | Needs          | Cost   | Effect in full                                 |
+| ------------------------ | -------------- | ------ | ---------------------------------------------- |
+| second reading (main)    | a wider world  | 10     | char EXP ×2, stat EXP ×1.25                    |
+| steady hands             | second reading | 15, 25 | combat ×1.2 more                               |
+| packed bags              | second reading | 15, 20 | AP ×2 more                                     |
+| night light              | second reading | 15, 20 | 2 h more away                                  |
+| long memory (main)       | second reading | 30     | AP ×1.5                                        |
+| **it all clicks** (main) | long memory    | 100    | stat EXP and AP ×5, char EXP ×20, opens tier 3 |
 
 **The stretch.** With ×3 [income](0012-run-6-level-wait.md) a player has about 153 KP when run 8 starts.
 "It all clicks" needs 151 by the shortest route, so it is just in reach by dropping nearly
 everything else. Waiting until run 9 (469 KP) affords it along with everything in both tiers.
 
+**Why it works in Antimatter Dimensions** ([reference](../reference/antimatter-dimensions.md)): one parent is
+enough, early side studies are weak filler, and guides tell players to drop them for the next major study and
+then buy them back. The major ones also change how the game plays, which a plain multiplier doesn't.
+
+## The lifetime bonus gets smaller
+
+The tree on top of today's bonus made runs far too short (run 8 in 4 to 7 hours), because KP earned already gave
+too much. So the automatic bonus shrinks and two starting upgrades grow to make up for it in the early runs:
+
+|                                | Today               | Proposed          |
+| ------------------------------ | ------------------- | ----------------- |
+| each lifetime KP: char EXP     | +100%               | +25%              |
+| each lifetime KP: stat EXP, AP | +10%                | +2%               |
+| cover your basics, char EXP    | ×5, 10, 15, 20      | ×12, 25, 45, 60   |
+| cover your basics, stat EXP    | ×1.1, 1.2, 1.3, 1.4 | ×1.4, 1.6, 1.8, 2 |
+| learn your way, AP             | ×1.5, 2, 2.5, 3     | ×2, 2.6, 3.3, 4   |
+
 ## Simulated
 
-Median hours to retreat, active / passive, 4 seeds, set up as in the income draft. "Fill" buys the cheap upgrades
-first and never "it all clicks". "Stretch" goes down the main line and buys it for run 8.
+Median hours to retreat, active / passive, 4 seeds, set up as in the income draft, ×3 income. "Fill" buys the
+cheap upgrades first and never "it all clicks". "Stretch" goes down the main line and has it for run 8.
 
-| Run | No tree     | Fill       | Stretch    |
-| --- | ----------- | ---------- | ---------- |
-| 5   | 10.0 / 11.2 | same       | same       |
-| 6   | 13.1 / 12.6 | 8.9 / 10.5 | 9.0 / 10.8 |
-| 7   | 13.5 / 16.3 | 5.5 / 9.1  | 8.5 / 7.9  |
-| 8   | not run     | 4.1 / 6.6  | 8.4 / 11.1 |
+| Run | Today's bonus, no tree | Proposed, fill | Proposed, stretch |
+| --- | ---------------------- | -------------- | ----------------- |
+| 1   | 8.4 / 11.1             | 8.2 / 10.9     | same              |
+| 2   | 5.9 / 6.9              | 6.2 / 6.4      | same              |
+| 3   | 7.9 / 9.7              | 8.4 / 9.5      | same              |
+| 4   | 10.9 / 12.9            | 11.8 / 12.8    | same              |
+| 5   | 10.0 / 11.2            | 10.4 / 15.2    | same              |
+| 6   | 13.1 / 12.6            | 14.5 / 15.3    | 12.4 / 17.1       |
+| 7   | 13.5 / 16.3            | 12.5 / 20.2    | 14.3 / 16.7       |
+| 8   | not run                | 8.1 / 14.1     | 7.1 / 10.3        |
 
-- **Runs get too short.** He is fine with 10 to 16 hours for runs 5 to 7. The tree lands on top of an income
-  that already closes most of the gap.
-- **The stretch doesn't pay off yet.** Players no longer wait for a level by run 8, so ×500 character EXP
-  has nothing to fix, and the dropped combat and AP upgrades cost more than it gives.
+- **Runs 1 to 4 stay within an hour of today's.** Runs 5 to 7 take 10 to 15 hours active and 15 to 20 passive.
+- **The stretch wins run 8**, by 1 hour active and 4 passive.
+- **The big upgrade has to boost what is slow.** With character EXP ×500 instead, the stretch lost run 8 badly
+  (19.1 / 29.5), because by then players train stats and aren't waiting for a level. With stat EXP and AP at ×3 it
+  roughly ties or loses (10.3 / 16.5).
 
-**Proposed fix, not simulated:** a smaller lifetime bonus per KP (now +100% character EXP each), so the
-upgrades close the gap instead of the total earned. That is also what the operator first asked for: a
-bonus that is "a lot smaller". The wait for a level comes back, and the big EXP upgrade is what ends it.
-
-**Limits.** Runs 7 and 8 are past what zone 2 offers, so they need zone 3 to be judged properly. Time away
-isn't in the sim, so its branch wasn't tested; the sim's players skip it or lose nothing by it.
+**Limits.** Runs 7 and 8 are past what zone 2 offers, so they need zone 3 to be judged properly. Time away isn't
+in the sim, so its branch wasn't tested. Each loadout was written by hand for each run, not chosen by a player.
 
 ## Open questions
 
-- What the lifetime bonus becomes. It is live, so runs 2 to 5 slow down unless their nodes make up for it.
+- Passive runs 5 to 7 are longer than the 10 to 16 hours he is fine with. Is that all right, or should passive
+  play get more here?
+- The lifetime bonus and the two upgrades are live, so changing them mid-playtest would shift his runs 2 to 5.
+- Should a big upgrade change how the game plays, as study 181 does, and not only multiply?
 - Tier 3 and later sizes: the mockup guesses 1,250.
