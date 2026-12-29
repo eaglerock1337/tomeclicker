@@ -1,3 +1,9 @@
+# [0.64.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.63.0...v0.64.0) (2026-12-29)
+
+### Features
+
+- **adventure:** point new players at their first stats with a "?" page ([aaa2c60](https://github.com/eaglerock1337/tomeclicker/commit/aaa2c60e1c30703d100fdd4b44d24ba8424dc9df))
+
 # [0.63.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.62.0...v0.63.0) (2026-12-29)
 
 ### Bug Fixes
