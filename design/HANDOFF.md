@@ -131,6 +131,10 @@ them as skills, read the file when the operator names one and follow it.
   the page and each holds its button back for 3 seconds. The flag drops them as they unlock, and they stay
   unread in the journal. It works in `npm run dev` only: against a build (`vite preview`, the live
   site), click "add to journal" on each until none is left. Look at every shot before reporting it.
+- **Cutting a chosen version**: semantic-release takes it from the commits and the last tag. In `.releaserc.json` the custom
+  rules win over the defaults, so `feat!:` or a `BREAKING CHANGE` on a `feat` gives a **minor** release, not 1.0. For 1.0, add
+  `{ "breaking": true, "release": "major" }` to `releaseRules`. For 0.100.0, a `v0.99.0` tag on main should make the next `feat`
+  release 0.100.0 (not tried).
 - happy-dom's `matchMedia` reports a match for every query: tests of
   width-dependent defaults must stub it (see `stubWidth` in
   `adventure-view.test.ts`).
@@ -142,17 +146,29 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29).** Everything below is merged, KP tree included, and **zone 2 is open** (#168,
-[numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). The second ring slot
-([kit §4.2](drafts/0024-item-kit.md)) is in too (#169). **Rebalancing waits until most features are in** (operator,
-2026-12-29); until then, keep building what can be built.
+**Now (2026-12-29, 0.67.0).** Everything is merged and nothing is in flight. Zone 2 is open with its items and stories, and
+the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
+(operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
 ### Next session starts here
 
-The operator wants the features below built, plus some minor UI tweaks he will name, so that he can playtest and
-settle the rest (2026-12-29).
+**A huddle on getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share)). The operator wants a version he can share
+more seriously, with zones 1 and 2 solid. To settle with him, recommendations first:
 
-1. **UI tweaks**: ask him for the list.
+1. **What the release promises.** Recommended: "about 8 to 10 hours to the first retreat, and 30 to 40 to the end of zone 2",
+   once he has played the first part himself. The end of zone 2 takes five journeys in the sim, so few players will see it soon.
+2. **The number.** He said "something like 100.0", which could be 0.100.0 or 1.0. Recommended: 0.100.0.
+3. **When the end of content notice shows.** Recommended: when the transit cop first falls. If zone 2 gets its own
+   marathon, "reached zone 3" could mean winning that instead.
+4. **The feedback form**: its address, the field ids from its pre-filled link, and whether to send version and progress along.
+   The page must say so before anything goes.
+5. **Fresh start for everyone**: whether it goes with this release, and whether an old save is kept as an export.
+6. **What waits until after**: the per-enemy ladder, achievements, KP tier 2. Recommended: all three.
+7. **His list of UI tweaks.**
+
+Then build, in this order:
+
+1. **UI tweaks.**
 2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
@@ -160,45 +176,34 @@ settle the rest (2026-12-29).
    - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
      save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
    - A new player starts on a screen with only "click me" and no menu. Proposed: show the banner once the menu appears.
-3. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
+3. **End of content notice and feedback link** (operator, 2026-12-29). A player who gets as far as zone 3 is told that more is coming
+   soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
+   choice, already picked when opened from one of these:
+   - the last open zone's boss area, after the boss falls (`nextHint` in `adventure.svelte`)
+   - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
+4. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
    open while the marathon waits; areas 1 to 4 grey out. Later zones may each get
    their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
-4. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
+5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
-5. **Per-enemy ladder**: it counts full runs, 25 up to 250, and is kept through retreats. Design the special reward with him, as a
-   completionist's mastery buff.
-6. **Achievements**: talk them through with him soon, since their bonuses matter
-   ([OUTLINE](OUTLINE.md), achievements page).
+
+After those, or as the huddle decides:
+
+- **Per-enemy ladder**: it counts full runs, 25 up to 250, and is kept through retreats. Design the special reward with him, as a
+  completionist's mastery buff.
+- **Achievements**: talk them through with him soon, since their bonuses matter ([OUTLINE](OUTLINE.md), achievements page).
+- [Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29), the second journey's own chapter.
 
 ### Background
 
-**Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29):
-an early version note (on the about page), a feedback link (he likes a Google Form that emails him, still thinking
-about it), the help pages he is writing, and his own fresh run on a tablet from main. Next to design with him:
-[remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29), the second journey's own chapter.
+**Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29).
 
-**The feedback link also goes where content runs out** (operator, 2026-12-29), so he hears when somebody
-gets there. The form has an "I ran out of content" choice, already picked when opened from one of these:
-
-- the last open zone's boss area, after the boss falls (`nextHint` in `adventure.svelte`)
-- "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
-
-It waits for the form's address and the field ids from its pre-filled link. Sending version and progress
-along is a proposal; the page must say so before anything goes.
-
-This session ships features while the
-operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart
-his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
-(`npm run sim -- gear`). Its 7 enemy stories are written (operator, 2026-12-29).
+**If zone 1's pace changes, check zone 2's gate again** (`npm run sim -- gear`).
 
 **Story inbox** (operator, 2026-12-29): he writes the missing text on a [private page](inbox/README.md) instead of the
-inbox files. When he says a part is ready, copy the finished fields into the data files.
-
-- **Zone 2 is done**: 7 stories, a Pigeon King rewritten to lead to the PATH, and two areas renamed to
-  the real stops, newark broad street and bloomfield, on the line to Montclair State.
-- **Written, waiting on [0026](decisions/0026-story-repeats.md)**: the retreat scene and the chapter 3 entry.
-- **Still to write**: help pages, zone 3, names.
+inbox files. When he says a part is ready, copy the finished fields into the data files. Zone 2 is in the game. The retreat scene
+and the chapter 3 entry wait for [0026](decisions/0026-story-repeats.md). Still to write: help pages, zone 3, names.
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
@@ -208,43 +213,17 @@ with a mockup ([numbers](drafts/0012-kp-tree.md)); the smaller lifetime bonus
 and the growing KP per retreat are live (operator, 2026-12-29). Tier 1 of the tree is built on the
 second mockup. Tier 2 waits for his answer on its major upgrade (farm one area while pushing another).
 
-**Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
-(#164). A fourth KP node pays the Library for
-15 minutes away a level, at 50%. He left
-the node's name to us ("keep your place").
-
-**Gear and the arsenal are split out** of `adventure-manager.ts` into `adventure/arsenal.ts`
-(2026-12-29), with no change for the player. The manager keeps the same public methods.
-
-**Live fight rates** (0006 §19) are built: damage, kills, AP and stat EXP as expected averages in the
-fight pane (#165, merged).
-
 **Enemies rise 1 level a retreat, not 2** (operator, 2026-12-29), because zone 2's draft levels outgrew the
 player ([results](drafts/0024-zone-2-levels.md)). A fifth AP
 scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](decisions/0018-ap-upgrades.md)).
 
-**He is restarting his playtest from scratch** on production, on his phone (2026-12-29). Feedback comes
-as he plays. Until then, keep building what doesn't need him.
-
-**First training goal** (operator, 2026-12-29), on `claude/first-goal-page`: a "?" page from level 3
+**First training goal** (operator, 2026-12-29, #167): a "?" page from level 3
 that becomes adventure at level 4 with one level in each stat ([0003](decisions/0003-ui-cue-vocabulary.md)).
 Its three lines of text in `adventure.svelte` are placeholders for him to reword.
 
-**While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
+**Small things open from zone 2's items**
 
-1. Fixes and docs (merged, #159): the retreat confirmation, the boss hint, export, accessible names.
-2. Block and follow-up chance specials, their own PR: +20 points of block chance and +15 points of
-   follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack. Built
-   (0024 §6), and compared in the offhand sim.
-3. Zone 2's enemy levels: built with the opening ([numbers](drafts/0024-zone-2-levels.md)).
-4. The offhand sim is deleted, after that last comparison (its rules are settled, and git keeps it).
-   The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`.
-
-**Zone 2's items are finished in #163** (2026-12-28), on `claude/hopeful-mayer-hyx4fl`: names,
-drawings, his descriptions, and the e-bike battery's shock chance. It is the top of the stack
-#160, #161, #163: he merges them in that order. Still open from it:
-
-- The battery's shock numbers (12% chance, half the hit) haven't been through the sim.
+- The e-bike battery's shock numbers (12% chance, half the hit) haven't been through the sim.
 - "police badge" is cut off on its tile on screens 375px wide or less. It is his wording.
 
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
@@ -270,21 +249,20 @@ No save format change.
 2. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
    some to fit, such as "yanks cap".
 
-**Next, in order** (operator, 2026-12-27: the retreat shipped before zone 2)
+**Tuning and content still open**
 
 1. **Tune the first retreat from play** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)).
    Waiting on him:
    - whether the KP nodes feel too strong: he will try set D, and pictured more, smaller levels
      (0012 §32, numbers draft §11);
    - later, from play ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): whether the
-     combat node shrinks and whether the third retreat's AP gate drops. He accepted +2 enemy
-     levels per retreat to try;
+     combat node shrinks and whether the third retreat's AP gate drops. Enemies now rise
+     1 level per retreat;
    - how finding items again should work. He agrees with "at least once" for now.
 
    Auto-farm should become permanent through retreats later.
 
-2. **Zone 2 is open** (0024 slice 4). In the sim a first run stops at its first area
-   (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
+2. gamey-boi still owes the other charm's abilities in zones 3 and 4.
 3. **Item themes, with him**, whenever he writes them: zone 3's enemies
    and items (Montclair State University; the North Face vest is saved for it). He gives names first
    and descriptions later. Zone 2's items and stories are done.

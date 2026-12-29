@@ -86,6 +86,22 @@ Hours to each retreat (4 seeds, 30 h limit, the game's KP numbers), active / pas
 - **The gate holds**: 8.8% for a partly levelled zone 1 set, 0.45% for a fresh one (2,000 runs).
 - Not simulated: time away, the newer KP nodes, auto-farm through KP, and anything past run 6.
 
+## Hours to the end of zone 2 (2026-12-29)
+
+Total hours since a new game, on 0.67.0: median of 6 seeds, active / passive. Each journey ends as soon as its retreat opens.
+
+| Journey | Zone 1 boss | Zone 2 boss | Retreat     |
+| ------- | ----------- | ----------- | ----------- |
+| 1       | 6.2 / 8.7   | —           | 7.6 / 10.5  |
+| 2       | 10.0 / 13.6 | —           | 12.3 / 16.1 |
+| 3       | 14.4 / 18.7 | —           | 17.8 / 22.4 |
+| 4       | 19.6 / 24.8 | —           | 26.0 / 32.1 |
+| 5       | 27.4 / 33.9 | 33.7 / 41.2 | 35.5 / 43.3 |
+
+- **The transit cop falls on the fifth journey for every seed**, after 32 to 36 h active and 38 to 45 h passive.
+- The sim plays steadily with the game open, so a person will probably take longer. It has no time away, no transition run, and only
+  set D's 12 node levels. A throwaway script on `playRuns`, variant D with 5 runs.
+
 ## Runs 1 to 4 (2026-12-29)
 
 Run before the zone opened, with the drafted stat EXP.
