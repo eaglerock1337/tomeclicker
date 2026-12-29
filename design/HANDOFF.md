@@ -149,8 +149,11 @@ the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
 **Gear and the arsenal are split out** of `adventure-manager.ts` into `adventure/arsenal.ts`
 (2026-12-29), with no change for the player. The manager keeps the same public methods.
 
-**Next** (huddle, 2026-12-29; he said to go on autopilot): live fight rates (0006 §19), and a sim of zone 2 with
-levels over retreats 1 to 3, since its last areas may outgrow the player.
+**Live fight rates** (0006 §19) are built: damage, kills, AP and stat EXP as expected averages in the
+fight pane, on their own branch.
+
+**Next** (huddle, 2026-12-29; he said to go on autopilot): a sim of zone 2 with levels over retreats 1 to 3,
+since its last areas may outgrow the player.
 
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 

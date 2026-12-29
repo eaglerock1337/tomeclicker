@@ -27,6 +27,8 @@ import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 export type EnemyLineup = readonly Enemy[] | ((rng: Rng) => readonly Enemy[]);
 
 export interface AdventureEstimate extends RunEstimate, RunTime {
+	/** Damage the player's blows took off enemies, per run */
+	meanDamage: number;
 	/** Mean payout per run started, deaths included */
 	perRun: RunRewards;
 	/**
@@ -48,9 +50,8 @@ export interface EstimateOptions {
 	 */
 	meanEnemySpeed?: number;
 	/**
-	 * Replaces the stat-derived player block (unarmed, under the 0023 rules). A
-	 * sim hook (the Concentration multiplier, draft §8; a geared player): the game
-	 * never passes it.
+	 * Replaces the stat-derived player block (unarmed, under the 0023 rules): the
+	 * game's geared player, or a sim's variation on one.
 	 */
 	player?: Combatant;
 }
@@ -81,12 +82,14 @@ export function estimateAdventure(
 	let fightsWon = 0;
 	let rounds = 0;
 	let hpOnWin = 0;
+	let damage = 0;
 	for (let i = 0; i < runs; i++) {
 		const enemies = typeof lineup === 'function' ? lineup(rng) : lineup;
 		const run = resolveRun(player, enemies, rng, adventure, { log: false });
 		addRewards(total, runRewards(enemies, run, options.entryCharExp));
 		fightsWon += run.fightsWon;
 		rounds += run.rounds;
+		run.fights.forEach((fight, f) => (damage += enemies[f].maxHp - Math.max(0, fight.enemyHp)));
 		if (run.won) {
 			wins++;
 			hpOnWin += run.hpLeft;
@@ -104,6 +107,7 @@ export function estimateAdventure(
 	return {
 		...estimate,
 		...time,
+		meanDamage: damage / runs,
 		perRun,
 		perHour: addRewards(emptyRewards(), perRun, time.runsPerHour)
 	};
