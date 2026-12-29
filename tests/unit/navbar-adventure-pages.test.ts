@@ -24,6 +24,8 @@ beforeAll(() => {
 
 afterEach(() => cleanup());
 
+const oneEach = { strength: 1, agility: 1, willpower: 1, endurance: 1 };
+
 function mount(adventure: Partial<ReturnType<typeof emptyAdventureState>> = {}) {
 	const game = new GameBuilder().withLevel(5).build();
 	game.adventure.load({ ...emptyAdventureState(), ...adventure });
@@ -94,7 +96,7 @@ describe('navbar: AP upgrades and bestiary', () => {
 
 	it('marks the adventure goal as seen from its first visit on', async () => {
 		const config = new Config();
-		const game = new GameBuilder().withLevel(4).build();
+		const game = new GameBuilder().withLevel(4).withStats(oneEach).build();
 		const { container } = render(PageHarness, { props: { page: Navbar, game, config } });
 		const goal = () => container.querySelector<HTMLButtonElement>('button.goal');
 		expect(goal()!.classList.contains('seen')).toBe(false);
@@ -105,6 +107,31 @@ describe('navbar: AP upgrades and bestiary', () => {
 		await fireEvent.click(container.querySelector('.track button')!);
 		await tick();
 		expect(goal()!.classList.contains('seen')).toBe(true);
+	});
+
+	it('shows an unnamed "?" from level 3, and glows green again at the reveal', async () => {
+		const config = new Config();
+		const game = new GameBuilder().withLevel(3).withStats(oneEach).build();
+		const { container } = render(PageHarness, { props: { page: Navbar, game, config } });
+		const goal = () => container.querySelector<HTMLButtonElement>('button.goal')!;
+		const practice = container.querySelector('.track button')!;
+		expect(goal().textContent).toContain('???');
+		expect(goal().classList.contains('seen')).toBe(false);
+		await fireEvent.click(goal());
+		await tick();
+		expect(container.querySelector('.page-name')!.textContent).toContain('???');
+		expect(container.innerHTML).not.toContain('adventure');
+		await fireEvent.click(practice);
+		await tick();
+		expect(goal().classList.contains('seen')).toBe(true);
+		expect(config.hints.adventureSeen).toBeUndefined();
+
+		game.level = 4;
+		await fireEvent.click(practice); // re-renders
+		await tick();
+		expect(goal().textContent).toContain('adventure');
+		expect(goal().classList.contains('seen')).toBe(false);
+		expect(goal().classList.contains('pulse')).toBe(true);
 	});
 
 	it('turns the AP icon green when something is affordable', () => {

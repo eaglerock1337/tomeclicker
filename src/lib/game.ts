@@ -1566,12 +1566,37 @@ export class Game {
 	}
 
 	/**
-	 * Determines if Adventure page should be accessible
-	 * Requires: Level 4+
-	 * @returns True if player meets requirements to see the adventure page
+	 * Whether the Adventure page shows under its own name: level 4 and one level in
+	 * each stat (0003). After a retreat its name is no secret, so level 4 is enough.
 	 */
 	showAdventure(): boolean {
-		return this.level >= ADVENTURE_GOAL_LEVEL;
+		if (this.adventureModeUnlocked) return true;
+		if (this.level < ADVENTURE_GOAL_LEVEL) return false;
+		return this.retreatCount > 0 || this.areAllStatsUnlocked();
+	}
+
+	/**
+	 * Whether Adventure's nav slot is the unnamed "?" page: from when stat training
+	 * opens until showAdventure(), on the first journey only (0003)
+	 */
+	showAdventureTeaser(): boolean {
+		return this.retreatCount === 0 && this.showStatTraining() && !this.showAdventure();
+	}
+
+	/** The stat level the player is asked to reach next: one on the "?" page, then adventure's */
+	getStatGoal(): number {
+		return this.showAdventureTeaser() ? 1 : ADVENTURE_STAT_REQUIREMENT;
+	}
+
+	/**
+	 * Whether the "?" page's next step is this Library action: an untrained stat that can
+	 * start now. Not while another stat is being studied, since switching loses that session.
+	 */
+	isFirstTrainingReady(actionId: string): boolean {
+		const stat = this.studyingActions[actionId]?.trainsStat;
+		if (!stat || !this.showAdventureTeaser() || !this.isStatLocked(stat)) return false;
+		if (Object.values(this.studyingActions).some((a) => a.isActive && a.trainsStat)) return false;
+		return this.canStartStudying(actionId);
 	}
 
 	/**
@@ -1593,7 +1618,7 @@ export class Game {
 	adventureUnlockCue(): 'green' | 'yellow' | null {
 		if (this.adventureModeUnlocked) return null;
 		if (this.adventureUnlockAttempted && !this.nameChanged) return 'yellow';
-		return this.adventureStatsMet() ? 'green' : null;
+		return this.showAdventure() && this.adventureStatsMet() ? 'green' : null;
 	}
 
 	/**
@@ -1714,11 +1739,12 @@ export class Game {
 	/**
 	 * The one page the UI should nudge toward ("next goal" cue, design 0003).
 	 * Derived purely from game state, so nothing extra is saved.
-	 * Adventure is the goal from when it appears until the stat requirement is
+	 * Adventure is the goal from its "?" page on, until the stat requirement is
 	 * met (then it is actionable/green) or Adventure Mode is unlocked.
 	 * @returns A menu id, or null when there is no goal
 	 */
 	nextGoal(): MenuView | null {
+		if (this.showAdventureTeaser()) return 'adventure';
 		if (this.showAdventure() && !this.adventureModeUnlocked && !this.adventureStatsMet()) {
 			return 'adventure';
 		}
@@ -1727,18 +1753,12 @@ export class Game {
 
 	/**
 	 * Unlocks Adventure Mode when stat requirements are met
-	 * Requires all four stats (Strength, Agility, Willpower, Endurance) at level 5+
+	 * Requires the page itself to be open (character level 4) and all four stats
+	 * (Strength, Agility, Willpower, Endurance) at level 5+
 	 * @returns True if unlock succeeded, false if requirements not met
 	 */
 	unlockAdventureMode(): boolean {
-		// Check if all stats are level 5 or higher
-		const meetsRequirements =
-			this.stats.strength >= ADVENTURE_STAT_REQUIREMENT &&
-			this.stats.agility >= ADVENTURE_STAT_REQUIREMENT &&
-			this.stats.willpower >= ADVENTURE_STAT_REQUIREMENT &&
-			this.stats.endurance >= ADVENTURE_STAT_REQUIREMENT;
-
-		if (!meetsRequirements) return false;
+		if (!this.showAdventure() || !this.adventureStatsMet()) return false;
 
 		// Actually unlock adventure mode
 		this.adventureModeUnlocked = true;
@@ -2311,7 +2331,8 @@ export class Game {
 			getStudyingCritDamage: () => this.getStudyingCritDamage(),
 			getMaxStatLevel: (stat) => this.getMaxStatLevel(stat),
 			getCurrentStatLevel: (stat) => this.stats[stat],
-			isAdventureUnlocked: () => this.adventureModeUnlocked
+			isAdventureUnlocked: () => this.adventureModeUnlocked,
+			getStatGoal: () => this.getStatGoal()
 		});
 	}
 

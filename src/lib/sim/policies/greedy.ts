@@ -163,7 +163,7 @@ function cheapestStatBelowGoal(game: Game): PhysicalStat | null {
 	let best: PhysicalStat | null = null;
 	let bestCost = Infinity;
 	for (const stat of PHYSICAL_STATS) {
-		if (game.stats[stat] >= ADVENTURE_STAT_REQUIREMENT) continue;
+		if (game.stats[stat] >= game.getStatGoal()) continue;
 		if (game.stats[stat] >= game.getMaxStatLevel(stat)) continue;
 		const cost = game.getStatStudyingCost(stat);
 		if (cost < bestCost) {
@@ -175,14 +175,13 @@ function cheapestStatBelowGoal(game: Game): PhysicalStat | null {
 }
 
 /**
- * Stat training starts when the Adventure goal appears (level 4, the game's
- * own "next goal" cue), not when the Library opens at level 3. While training,
- * the idle slot earns no EXP, and EXP is what pays for the level-ups, so an
- * idle player who trains early starves. This matches 0002 round 2's "stat
- * segment" running from L4 to adventure.
+ * Stat training follows the game's own goal (0003): one level in each stat from
+ * level 3, then the adventure requirement from level 4. No more than that at
+ * level 3: while training, the idle slot earns no EXP, and EXP is what pays for
+ * the level-ups, so an idle player who trains further early starves.
  */
 function trainingWanted(game: Game): boolean {
-	return game.showStatTraining() && game.showAdventure() && !game.adventureModeUnlocked;
+	return game.showStatTraining() && !game.adventureModeUnlocked;
 }
 
 function manageIdleAction(game: Game): void {
@@ -194,13 +193,13 @@ function manageIdleAction(game: Game): void {
 	const target = trainingWanted(game) ? cheapestStatBelowGoal(game) : null;
 
 	if (target) {
-		if (activeStat && game.stats[activeStat] < ADVENTURE_STAT_REQUIREMENT) return;
+		if (activeStat && game.stats[activeStat] < game.getStatGoal()) return;
 		const id = statActionId(game, target);
 		if (game.canStartStudying(id) && game.startIdleAction('studying', id)) return;
 	}
 	if (!active || (activeStat && !target)) {
 		game.startIdleAction('studying', 'study-research');
-	} else if (activeStat && game.stats[activeStat] >= ADVENTURE_STAT_REQUIREMENT) {
+	} else if (activeStat && game.stats[activeStat] >= game.getStatGoal()) {
 		// Past the goal and the next stat isn't affordable yet: earn EXP instead
 		game.startIdleAction('studying', 'study-research');
 	}

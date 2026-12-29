@@ -1,3 +1,4 @@
+import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
 	IdleActionManager,
@@ -32,7 +33,8 @@ class IdleActionManagerBuilder {
 		getStudyingCritDamage: () => 0.5,
 		getMaxStatLevel: () => 10,
 		getCurrentStatLevel: () => 1,
-		isAdventureUnlocked: () => false
+		isAdventureUnlocked: () => false,
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
 	};
 
 	withStudyingSpeed(multiplier: number): this {

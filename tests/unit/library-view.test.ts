@@ -67,3 +67,24 @@ describe('locked stats stay hidden on the Library and Stats pages', () => {
 		expect(bars.some((t) => t.includes('??? EXP'))).toBe(true);
 	});
 });
+
+describe('the first training goal in the Library (0003)', () => {
+	const boxed = (c: Element) => c.querySelectorAll('.action-card[data-cue-box="green"]').length;
+
+	it('boxes each untrained stat, and marks a trained one as done for now', () => {
+		const game = new GameBuilder().withLevel(3).withExp(1e9).withStats({ strength: 1 }).build();
+		const { container } = render(Library, { props: { game } });
+		expect(boxed(container)).toBe(3);
+		expect(container.querySelectorAll('.goal-badge')).toHaveLength(1);
+	});
+
+	it('boxes none while a stat is being studied, nor past the "?" page', () => {
+		const game = new GameBuilder().withLevel(3).withExp(1e9).build();
+		game.startIdleAction('studying', 'study-athletics');
+		expect(boxed(render(Library, { props: { game } }).container)).toBe(0);
+		cleanup();
+		const retreated = new GameBuilder().withLevel(3).withExp(1e9).build();
+		retreated.retreatCount = 1;
+		expect(boxed(render(Library, { props: { game: retreated } }).container)).toBe(0);
+	});
+});

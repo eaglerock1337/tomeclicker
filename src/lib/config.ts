@@ -46,6 +46,8 @@ export interface HintsState {
 	holdLearned: boolean;
 	/** The adventure page has been opened, so its nav glow goes from green to blue. Absent: not yet */
 	adventureSeen?: boolean;
+	/** The same for the "?" page that stands in for it first, so the reveal glows green again */
+	adventureTeaserSeen?: boolean;
 }
 
 export const DEFAULT_HINTS: HintsState = { holdTipShows: 0, holdLearned: false };
@@ -62,6 +64,7 @@ function parseHints(raw: unknown): HintsState {
 			hints.holdLearned = r.holdLearned;
 		}
 		if (r.adventureSeen === true) hints.adventureSeen = true;
+		if (r.adventureTeaserSeen === true) hints.adventureTeaserSeen = true;
 	}
 	return hints;
 }

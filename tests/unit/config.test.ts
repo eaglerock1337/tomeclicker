@@ -965,16 +965,27 @@ describe('Config hints', () => {
 
 	it('round-trips hints through localStorage', () => {
 		const config = new Config();
-		config.hints = { holdTipShows: 2, holdLearned: true, adventureSeen: true };
+		config.hints = {
+			holdTipShows: 2,
+			holdLearned: true,
+			adventureSeen: true,
+			adventureTeaserSeen: true
+		};
 		config.saveToLocalStorage();
 		expect(JSON.parse(store['tomeclicker_config']).hints).toEqual({
 			holdTipShows: 2,
 			holdLearned: true,
-			adventureSeen: true
+			adventureSeen: true,
+			adventureTeaserSeen: true
 		});
 		const loaded = new Config();
 		loaded.loadFromLocalStorage();
-		expect(loaded.hints).toEqual({ holdTipShows: 2, holdLearned: true, adventureSeen: true });
+		expect(loaded.hints).toEqual({
+			holdTipShows: 2,
+			holdLearned: true,
+			adventureSeen: true,
+			adventureTeaserSeen: true
+		});
 	});
 
 	it('falls back per field for partial hints', () => {

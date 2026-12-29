@@ -76,7 +76,12 @@ acts:
 
       - id: adventure
         title: 'adventure'
-        trigger: { type: level, threshold: 4 }
+        # Unlocks with the page's name, so it doesn't give the "?" page away (0003)
+        trigger:
+          type: all
+          conditions:
+            - { type: level, threshold: 4 }
+            - { type: allStatsLevel, level: 1 }
         text: >-
           I'm itching to get out there, but know I need to be ready before I set out for my adventure.
           If I'm going to be ready, I need to train my stats well enough to at least have a shot at

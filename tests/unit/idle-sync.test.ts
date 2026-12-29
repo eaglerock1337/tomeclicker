@@ -19,6 +19,16 @@ function trainingGame(stats: Parameters<GameBuilder['withStats']>[0] = { strengt
 	return new GameBuilder().withLevel(3).withExp(1e12).withStats(stats).build();
 }
 
+/** Past the "?" page (0003): the goal is adventure's own stat requirement */
+function adventureGoalGame(stats: Parameters<GameBuilder['withStats']>[0]): Game {
+	const one = { agility: 1, willpower: 1, endurance: 1 };
+	return new GameBuilder()
+		.withLevel(4)
+		.withExp(1e12)
+		.withStats({ ...one, ...stats })
+		.build();
+}
+
 describe('Idle action durations follow speed upgrades', () => {
 	beforeEach(() => vi.useFakeTimers());
 	afterEach(() => vi.useRealTimers());
@@ -147,8 +157,36 @@ describe('Stat training hands over to Research', () => {
 		expect(game.trainingPause).toEqual({ stat: 'strength', reason: 'cap' });
 	});
 
+	it('stops at the first level of a stat on the "?" page, and repeats if started again', () => {
+		const game = trainingGame({ strength: 0, strengthExp: calculateStatExpRequired(0) - 1 });
+		game.startIdleAction('studying', 'study-athletics');
+		completeCycle(game, 'study-athletics');
+
+		expect(game.stats.strength).toBe(1);
+		expect(game.studyingActions['study-athletics'].isActive).toBe(false);
+		expect(game.studyingActions['study-research'].isActive).toBe(true);
+		expect(game.trainingPause).toEqual({ stat: 'strength', reason: 'goal' });
+
+		game.startIdleAction('studying', 'study-athletics');
+		completeCycle(game, 'study-athletics');
+		expect(game.studyingActions['study-athletics'].isActive).toBe(true);
+	});
+
+	it('goes on past the first level when it opens adventure, or after a retreat', () => {
+		const almost = { strength: 0, strengthExp: calculateStatExpRequired(0) - 1 };
+		const opening = adventureGoalGame(almost);
+		const retreated = trainingGame(almost);
+		retreated.retreatCount = 1;
+		for (const game of [opening, retreated]) {
+			game.startIdleAction('studying', 'study-athletics');
+			completeCycle(game, 'study-athletics');
+			expect(game.stats.strength).toBe(1);
+			expect(game.studyingActions['study-athletics'].isActive).toBe(true);
+		}
+	});
+
 	it('keeps training at the adventure goal and flags it, with adventure locked', () => {
-		const game = trainingGame({
+		const game = adventureGoalGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: ONE_SHORT
 		});
@@ -164,7 +202,7 @@ describe('Stat training hands over to Research', () => {
 	});
 
 	it('keeps training past the goal when adventure is unlocked', () => {
-		const game = trainingGame({
+		const game = adventureGoalGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: ONE_SHORT
 		});
@@ -179,7 +217,7 @@ describe('Stat training hands over to Research', () => {
 	});
 
 	it('flags the goal only on the crossing', () => {
-		const game = trainingGame({
+		const game = adventureGoalGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: ONE_SHORT
 		});
@@ -198,7 +236,7 @@ describe('Stat training hands over to Research', () => {
 	});
 
 	it('reports the stop, not the goal, when the crossing cycle cannot restart', () => {
-		const game = trainingGame({
+		const game = adventureGoalGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: ONE_SHORT
 		});
@@ -214,7 +252,7 @@ describe('Stat training hands over to Research', () => {
 	});
 
 	it('does not let a goal notice overwrite an unacknowledged stop', () => {
-		const game = trainingGame({
+		const game = adventureGoalGame({
 			strength: ADVENTURE_STAT_REQUIREMENT - 1,
 			strengthExp: ONE_SHORT
 		});
@@ -355,7 +393,8 @@ describe('Goal notice on the final crossing', () => {
 			getStudyingCritDamage: () => 0.5,
 			getMaxStatLevel: () => 100,
 			getCurrentStatLevel: () => level,
-			isAdventureUnlocked: () => adventureUnlocked
+			isAdventureUnlocked: () => adventureUnlocked,
+			getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
 		});
 		manager.startIdleAction('studying', 'study-athletics');
 		vi.advanceTimersByTime(manager.getStudyingAction('study-athletics')!.duration + 100);

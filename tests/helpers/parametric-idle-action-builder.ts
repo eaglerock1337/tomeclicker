@@ -11,6 +11,7 @@
  * - Flexible training costs based on stat levels
  */
 
+import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 import {
 	IdleActionManager,
 	type IdleActionDependencies
@@ -55,7 +56,8 @@ export class ParametricIdleActionBuilder {
 			return Math.max(10, currentLevel + 10);
 		},
 		getCurrentStatLevel: (stat) => (this.statLevels[stat as keyof Stats] as number) || 1,
-		isAdventureUnlocked: () => false
+		isAdventureUnlocked: () => false,
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
 	};
 
 	// Training rewards (base stat EXP per training completion)
@@ -352,7 +354,8 @@ export class IdleActionManagerBuilder {
 		getStudyingCritDamage: () => 0.5,
 		getMaxStatLevel: () => 10,
 		getCurrentStatLevel: () => 1,
-		isAdventureUnlocked: () => false
+		isAdventureUnlocked: () => false,
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
 	};
 
 	withStudyingSpeed(multiplier: number): this {
