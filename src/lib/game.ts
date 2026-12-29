@@ -24,6 +24,7 @@ import {
 } from './utils/calculations';
 import {
 	IdleActionManager,
+	MAX_TICK_MS,
 	type ActionCompletionResult,
 	type IdleAction,
 	type SavedAction,
@@ -147,6 +148,17 @@ export interface RunningActionSummary {
 	enemy?: { name: string; short?: string; level?: number; current: number; max: number } | null;
 }
 
+/** What one stretch away paid (0025) */
+export interface AwayReport {
+	awayMs: number;
+	/** The part of it that counted, before `rate` */
+	paidMs: number;
+	rate: number;
+	/** From research */
+	exp: number;
+	statExp: number;
+}
+
 export class Game {
 	public name: string;
 	public exp = 0;
@@ -251,6 +263,11 @@ export class Game {
 
 	/** When the last tick ran, for play time. Transient: a load never counts the gap before it. */
 	private lastTickAt: number | null = null;
+
+	/** What the last time away paid, until the player dismisses it. Memory only (0025) */
+	public awayReport: AwayReport | null = null;
+	/** Time away is being paid: auto-farm waits, and stat EXP is counted */
+	private payingAway: { statExp: number } | null = null;
 
 	private clickExpSinceResearch = 0;
 	private lastResearchCycleClean = false;
@@ -388,7 +405,7 @@ export class Game {
 	 */
 	private maybeFarm(): void {
 		const area = this.farmArea;
-		if (area === null || !this.isFarming(area) || this.isAdventuring()) return;
+		if (this.payingAway || area === null || !this.isFarming(area) || this.isAdventuring()) return;
 		const { entries } = this.adventureManager.getAutoFarm();
 		if (this.exp < entries * this.adventureManager.getEntryCost(area)) return;
 		// Unattended, so start the clock now: a hidden tab's next tick can be a while off
@@ -1241,9 +1258,47 @@ export class Game {
 	 * Should be called regularly (e.g., from game loop)
 	 */
 	updateIdleActions(): void {
+		// A phone freezes a page in the background instead of closing it, and a
+		// computer sleeps: past what one tick plays, that is time away too
+		const gap = this.lastTickAt === null ? 0 : Date.now() - this.lastTickAt;
 		this.accumulatePlayTime();
 		this.updateAdventure();
+		this.updateLibrary();
+		this.payTimeAway(gap - MAX_TICK_MS);
+	}
 
+	/**
+	 * Pays the Library for time away: up to the minutes bought with KP, at
+	 * `away.rate` (0025). Adventure stays paused; a run in progress pays Research
+	 * instead, so closing the game mid-run isn't worth nothing.
+	 */
+	private payTimeAway(awayMs: number): void {
+		const paidMs = Math.min(awayMs, this.knowledgeManager.effects().awayMinutes * 60_000);
+		if (paidMs <= 0) return;
+		const standIn = this.isAdventuring();
+		if (standIn) this.idleActionManager.startIdleAction('studying', 'study-research');
+		else if (!Object.values(this.studyingActions).some((a) => a.isActive)) return;
+
+		const researchBefore = this.records.researchExp;
+		const paying = (this.payingAway = { statExp: 0 });
+		// In ticks of the usual size, so cycles, costs and handovers work as they do in play
+		const { rate } = this.knowledgeConfig.away;
+		let left = paidMs * rate;
+		for (; left > 0; left -= MAX_TICK_MS) {
+			this.idleActionManager.creditStudying(Math.min(left, MAX_TICK_MS));
+			this.updateLibrary();
+		}
+		this.payingAway = null;
+		if (standIn) this.idleActionManager.stopIdleAction('studying', 'study-research');
+
+		// A blink away isn't news
+		if (awayMs < 60_000) return;
+		const exp = this.records.researchExp - researchBefore;
+		this.awayReport = { awayMs, paidMs, rate, exp, statExp: paying.statExp };
+	}
+
+	/** Plays Library actions for the time since their last update */
+	private updateLibrary(): void {
 		let anyStatLeveledUp = false;
 		// A slow tick (hidden tab) can hold several cycles. Each is applied before
 		// the next, so a restart is only paid for with EXP the player still has.
@@ -2025,6 +2080,7 @@ export class Game {
 		this.nameChangeUnlocked = state.nameChangeUnlocked;
 		this.nameChanged = state.nameChanged;
 		this.trainingPause = null;
+		this.awayReport = null;
 		this.playTimeMs = state.playTimeMs;
 		this.records = structuredClone(state.records);
 		this.seenNotes = [...state.seenNotes];
@@ -2162,7 +2218,12 @@ export class Game {
 		if (result.warning) {
 			console.warn(result.warning);
 		}
-		if (result.savedAt !== undefined) this.lastSavedAt = result.savedAt;
+		if (result.savedAt !== undefined) {
+			this.lastSavedAt = result.savedAt;
+			// Only here, never on an import, which would pay for one old save again and
+			// again. A blocked tab only shows the save: the tab that plays it pays
+			if (!this.saveManager.paused) this.payTimeAway(Date.now() - result.savedAt);
+		}
 		return true;
 	}
 
@@ -2232,7 +2293,10 @@ export class Game {
 			getGlobalIdleSpeedMultiplier: () => this.getGlobalIdleSpeedMultiplier(),
 			getRuminateSpeedMultiplier: () => this.getRuminateSpeedMultiplier(),
 			getStatStudyingCost: (stat) => this.getStatStudyingCost(stat), // includes cost-reduction upgrades, same as the UI
-			addStatExp: (stat, amount) => this.statsManager.addStatExp(stat, amount),
+			addStatExp: (stat, amount) => {
+				if (this.payingAway) this.payingAway.statExp += amount;
+				return this.statsManager.addStatExp(stat, amount);
+			},
 			getCritChance: () => this.critChance,
 			getCurrentExp: () => this.exp,
 			getRuminateMultiplierPercent: () => this.getRuminateMultiplierPercent(),
@@ -2307,6 +2371,7 @@ export class Game {
 		this.sessionLevels = 0;
 		this.sessionPurchases = 0;
 		this.lastTickAt = null;
+		this.awayReport = null;
 		this.lastSaveError = null;
 		this.unknownSaved = emptyUnknownSaved();
 		this.adventureManager.setRetreatCount(0);

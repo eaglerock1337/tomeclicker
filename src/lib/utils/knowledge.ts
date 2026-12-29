@@ -19,6 +19,8 @@ export interface KnowledgeEffects {
 	combat: number;
 	/** Fewer wins to open an area */
 	unlockWins: number;
+	/** Minutes of time away that are paid (0025) */
+	awayMinutes: number;
 }
 
 /** A node's level as this build can read it: 0 to its last level, 0 for an unknown id. */
@@ -55,7 +57,8 @@ export function knowledgeEffects(
 		statExp: 1 + lifetime.statExp * earned,
 		ap: 1 + lifetime.ap * earned,
 		combat: 1,
-		unlockWins: 0
+		unlockWins: 0,
+		awayMinutes: 0
 	};
 	for (const id of Object.keys(config.nodes)) {
 		const level = nodeLevel(config, nodes, id);
@@ -66,6 +69,7 @@ export function knowledgeEffects(
 		total.ap *= effect.ap ?? 1;
 		total.combat *= effect.combat ?? 1;
 		total.unlockWins += effect.unlockWins ?? 0;
+		total.awayMinutes += effect.awayMinutes ?? 0;
 	}
 	return total;
 }

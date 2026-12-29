@@ -5,6 +5,7 @@
 
 import { loadKnowledge } from '#lib/config/knowledge.ts';
 import type { KnowledgeManager } from '#lib/managers/knowledge-manager.ts';
+import { formatPercent } from '#lib/utils/format.ts';
 import { knowledgeEffects, nodeSpend, type KnowledgeEffects } from '#lib/utils/knowledge.ts';
 
 const config = loadKnowledge();
@@ -29,7 +30,12 @@ const EFFECTS: Record<
 	statExp: { label: 'stat EXP', none: 1, show: times },
 	combat: { label: 'all combat stats', none: 1, show: plus },
 	ap: { label: 'AP', none: 1, show: times },
-	unlockWins: { label: 'wins per area', none: 0, show: (n) => (n ? `−${n}` : '0') }
+	unlockWins: { label: 'wins per area', none: 0, show: (n) => (n ? `−${n}` : '0') },
+	awayMinutes: {
+		label: `time away, paid at ${formatPercent(config.away.rate)}`,
+		none: 0,
+		show: (n) => `${n}m`
+	}
 };
 
 /** A node's effects at `level`, and at the level after it (null once maxed). */

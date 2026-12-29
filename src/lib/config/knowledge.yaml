@@ -18,7 +18,8 @@ lifetime: { charExp: 1, statExp: 0.1, ap: 0.1 }
 
 # The first nodes, set D (0012 §30). Each level lists the node's whole effect at
 # that level. charExp, statExp, ap and combat are multipliers; unlockWins is
-# fewer wins to open an area. Ids are saved: never rename one
+# fewer wins to open an area; awayMinutes is how much time away is paid, at
+# `away.rate`. Ids are saved: never rename one
 nodes:
   levels:
     name: cover your basics
@@ -40,6 +41,15 @@ nodes:
       - { ap: 2, unlockWins: 4 }
       - { ap: 2.5, unlockWins: 5 }
       - { ap: 3, unlockWins: 6 }
+  # Offline progress (0025): 15 minutes a level, linear for now (operator, 2026-12-29).
+  # The name is a placeholder for him to choose
+  away:
+    name: keep your place
+    costs: [1, 1, 1, 1]
+    levels: [{ awayMinutes: 15 }, { awayMinutes: 30 }, { awayMinutes: 45 }, { awayMinutes: 60 }]
+
+# Offline progress (0025): time away pays this share of the online rate (operator, 2026-12-28)
+away: { rate: 0.5 }
 
 # Journey totals a retreat also needs, on top of the level and stat caps (0012
 # §28, §30). Listed by retreat: the first entry is the first retreat

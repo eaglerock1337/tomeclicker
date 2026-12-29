@@ -187,6 +187,11 @@ export class SaveManager {
 	/** Set while another tab holds the single-writer lock */
 	private writesPaused = false;
 
+	/** Another tab plays and saves; this one only shows the save */
+	get paused(): boolean {
+		return this.writesPaused;
+	}
+
 	constructor(
 		private deps: SaveManagerDependencies,
 		private storage: StorageBackend = new LocalStorageBackend(),
