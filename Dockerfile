@@ -20,3 +20,4 @@ RUN npm run build
 # ---------- Runtime ----------
 FROM nginxinc/nginx-unprivileged:alpine
 COPY --from=builder /app/build /usr/share/nginx/html
+COPY docker/static-files.conf /etc/nginx/conf.d/static-files.conf
