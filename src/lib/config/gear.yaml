@@ -206,7 +206,7 @@ zones:
         armor:
           short: jersey
           icon: jersey
-          flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Meadowlands, two sizes too large for someone two shots too drunk."
+          flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Prudential Center worn two sizes too large by someone two shots too drunk."
           base: { maxHp: 15 }
           special: { percent: { maxHp: 0.06 } }
       enemy-5:
