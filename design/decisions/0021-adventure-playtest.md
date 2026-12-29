@@ -181,7 +181,7 @@ roaming boss before the next zone:
 
 1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
 2. A new run appears in the zone's list, for now "leave penn station". It is a **marathon** through the zone's
-   enemies that ends with the roaming boss, [50 or even 100 fights](#marathon-numbers). Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
+   enemies that ends with the roaming boss, [50 fights](#marathon-numbers). Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
    station to run these again."
 3. Winning it opens the next zone and its first area, and the 5 areas come back. The first of the zone's runs
    against one chosen enemy takes the transition run's place in the list (the focus runs,
@@ -194,7 +194,7 @@ Before building (staffy-boi):
 - **It returns after every retreat** (operator, 2026-12-29). A later quality of life upgrade could skip it. Its
   place is open; the knowledge tree is proposed. The roaming boss's KP is paid once ever, so a skip loses none.
 - With the areas greyed out, a player who keeps losing can only train in the Library, and auto-farm has nowhere to
-  go in that zone. So the marathon has to be winnable on arrival.
+  go in that zone. So either the marathon is winnable on arrival, or the boss area stays open (below).
 - Proposed: upgrades that need fewer area wins count for its 10 wins too.
 - The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey.
@@ -244,10 +244,29 @@ A throwaway sim, 2026-12-29: 6 simulated first journeys, each with its stats and
 HP carries from fight to fight, so without rests the length alone decides it: at area 5's level the player falls at
 about fight 22.
 
-**Proposed: 50 fights, 10 in each area in order, full HP on reaching each area, and the roaming boss last.** It
-retraces the zone's story, and nobody gets stuck behind the greyed-out areas. 100 works as the same run for a later
-zone, but a loss there comes near fight 99, after 16 minutes. The sim's player farms gear steadily, so a real
-player may arrive weaker: check it in play.
+**50 fights** (operator, 2026-12-29), proposed as 10 in each area in order, with the roaming boss last.
+
+**Regen from the zone boss's drop carries the player through** (operator's idea, 2026-12-29), in place of the full
+heals. The megarat's metrocard would restore some HP every round, more as it levels, so beating the boss enough
+times to level it is how a player gets ready. The resolver already takes a heal per round (`RoundBuff.heal`), which nothing uses.
+
+The same sim, climbing with no other heals. Regen is a share of max HP per round:
+
+| Boss wins | Metrocard level | Regen | 50 fights | 100 fights | Zone 2's first area |
+| --------- | --------------- | ----- | --------- | ---------- | ------------------- |
+| 10        | 2 to 6          | none  | 63%       | 0%         | 2%                  |
+| 10        | 2 to 6          | 0.25% | 100%      | 39%        | 39%                 |
+| 10        | 2 to 6          | 0.5%  | 100%      | 100%       | 81%                 |
+| 20        | 4 to 9          | none  | 100%      | 0%         | 81%                 |
+| 20        | 4 to 9          | 0.25% | 100%      | 100%       | 99%                 |
+
+- **It has to be tiny.** A quarter of a percent a round already wins the marathon, and lifts zone 2's gate far past its
+  10% target ([0023](0023-damage-and-offhands.md)). Start lower and tune, or let it work only in marathons.
+- **It needs a boss to farm.** If all 5 areas grey out after 10 wins, a player who fails can't level the
+  metrocard. Proposed: the boss area stays open and only areas 1 to 4 grey out.
+- Open: whether regen comes on top of the metrocard's all-stats bonus or replaces part of it, and whether later zones'
+  amulets have it too.
+- The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
 
 ### The per-enemy ladder (operator, 2026-12-29; not built)
 
@@ -262,7 +281,9 @@ Open:
 - **Runs or kills?** 0006 counts runs of about 12 fights. The ladder adds up to 850: about 60 hours of runs at the
   strength above, or about 5 hours if it counts kills. Proposed: kills made in these runs, since the
   ladder also starts over at each retreat (0006 §8a).
-- What the special reward is.
+- What the special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
+  persistent player, isn't overpowered, and is never needed to beat the game. It should fit with
+  achievements (operator, 2026-12-29).
 - Whether the ladder keeps restarting at a retreat with these counts.
 
 ### 5. AP upgrade grid and permanent scalers (0018)
