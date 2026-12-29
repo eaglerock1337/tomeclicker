@@ -696,7 +696,8 @@ major upgrade, "a wider world", owns auto-farm from the start of every run, with
 (staffy-boi's pick, for his review). An upgrade needs one level of the one before it. Those owned before the
 tree stay owned without it. A respec starts from what is owned, and upgrades are taken out or added. Tier 2 is
 only named on the page until it's built. The page uses the player's own theme, not the mockup's Gruvbox:
-yellow for owned and green for buyable, as on the AP page.
+yellow for owned and green for buyable, as on the AP page. On wide screens the details sit on the right, like the
+other pages (operator, 2026-12-29); on phones they stay at the bottom.
 
 ## Alternatives considered
 
