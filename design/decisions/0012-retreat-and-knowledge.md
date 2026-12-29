@@ -489,7 +489,8 @@ small things, neither needing a save change:
   is expected to be dream-like, where even the story restarts (Act III's
   end); all-time survives it. So the passive multiplier runs on **lifetime
   KP**, and the retreat gate uses **journey EXP** and **journey AP**. Unspent
-  KP is just "KP". A journey runs from setting out to retreating home. Add a
+  KP is just "KP". A journey runs from setting out to retreating home. Since 2026-12-29 a
+  retreat replays the story too, after a scene where he falls asleep ([0026](0026-story-repeats.md)); the journal is kept. Add a
   counter only when something uses it. The game's `lifetimeExp` already fits:
   it doesn't reset on retreat.
 
