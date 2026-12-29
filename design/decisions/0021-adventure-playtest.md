@@ -181,9 +181,9 @@ roaming boss before the next zone:
 
 1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
 2. A new run appears in the zone's list, for now "leave penn station". It is a **marathon** through the zone's
-   enemies that ends with the roaming boss, [50 fights](#marathon-numbers). Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
-   station to run these again."
-3. Winning it opens the next zone and its first area, and the 5 areas come back. The first of the zone's runs
+   enemies that ends with the roaming boss, [50 fights](#marathon-numbers). Until it is won, areas 1 to 4 are greyed out, with a line such as "leave penn
+   station to run these again." Penn Station itself stays open, so the player is stuck there until the marathon is won.
+3. Winning it opens the next zone and its first area, and areas 1 to 4 come back. The first of the zone's runs
    against one chosen enemy takes the transition run's place in the list (the focus runs,
    [0006 §8a](0006-combat-ap-equipment.md), not built). Those open in place of the 50 wins there.
 4. The other enemies follow, the 5 regular ones and then the 2 bosses. A finished zone lists 12 runs: 5 areas
@@ -193,8 +193,6 @@ Before building (staffy-boi):
 
 - **It returns after every retreat** (operator, 2026-12-29). A later quality of life upgrade could skip it. Its
   place is open; the knowledge tree is proposed. The roaming boss's KP is paid once ever, so a skip loses none.
-- With the areas greyed out, a player who keeps losing can only train in the Library, and auto-farm has nowhere to
-  go in that zone. So either the marathon is winnable on arrival, or the boss area stays open (below).
 - Proposed: upgrades that need fewer area wins count for its 10 wins too.
 - The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey.
@@ -250,20 +248,25 @@ about fight 22.
 heals. The megarat's metrocard would restore some HP every round, more as it levels, so beating the boss enough
 times to level it is how a player gets ready. The resolver already takes a heal per round (`RoundBuff.heal`), which nothing uses.
 
-The same sim, climbing with no other heals. Regen is a share of max HP per round:
+**Settled** (operator, 2026-12-29): the regen is **a small chance to fire each round**, and it works in every run. A
+longer run has more rounds for it to fire in, so it could become marathon gear once loadouts matter. Zone 2 keeps its
+strength.
 
-| Boss wins | Metrocard level | Regen | 50 fights | 100 fights | Zone 2's first area |
-| --------- | --------------- | ----- | --------- | ---------- | ------------------- |
-| 10        | 2 to 6          | none  | 63%       | 0%         | 2%                  |
-| 10        | 2 to 6          | 0.25% | 100%      | 39%        | 39%                 |
-| 10        | 2 to 6          | 0.5%  | 100%      | 100%       | 81%                 |
-| 20        | 4 to 9          | none  | 100%      | 0%         | 81%                 |
-| 20        | 4 to 9          | 0.25% | 100%      | 100%       | 99%                 |
+The same sim, climbing with no other heals. A heal is a share of max HP:
 
-- **It has to be tiny.** A quarter of a percent a round already wins the marathon, and lifts zone 2's gate far past its
-  10% target ([0023](0023-damage-and-offhands.md)). Start lower and tune, or let it work only in marathons.
-- **It needs a boss to farm.** If all 5 areas grey out after 10 wins, a player who fails can't level the
-  metrocard. Proposed: the boss area stays open and only areas 1 to 4 grey out.
+| Boss wins | Regen each round          | 50 fights | Zone 2's first area | The same, enemies 3% stronger |
+| --------- | ------------------------- | --------- | ------------------- | ----------------------------- |
+| 10        | none                      | 65%       | 3%                  | 0%                            |
+| 10        | **10% chance to heal 1%** | 99%       | 13%                 | 2%                            |
+| 10        | 0.1%, always              | 100%      | 13%                 | 2%                            |
+| 10        | 10% chance to heal 2.5%   | 100%      | 42%                 | 10%                           |
+| 15        | none                      | 100%      | 38%                 | 18%                           |
+| 15        | **10% chance to heal 1%** | 100%      | 61%                 | 27%                           |
+
+- **Start at a 10% chance to heal 1%**, at the metrocard's usual level by the 10th win, 2 to 6. Lower at level 1 and
+  growing slowly. The zone 2 gate targets about 10% ([0023](0023-damage-and-offhands.md)).
+- **A chance heals the same on average as a smaller steady heal**, so chance alone doesn't favour marathons. If it
+  should, let it fire only after fight 12: that wins the marathon and changes nothing in a normal run.
 - Open: whether regen comes on top of the metrocard's all-stats bonus or replaces part of it, and whether later zones'
   amulets have it too.
 - The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
@@ -294,15 +297,16 @@ It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each en
 | ----- | --- | --- | --- | --- | --- | --------- | --------------------- |
 | Count | 25  | 50  | 75  | 100 | 150 | 200       | 250, a special reward |
 
+- **It counts full runs** (operator): the boss runs should be earned over time. That is 850 runs of about 12 fights,
+  about 60 hours for a zone at the strength players have when it opens, and faster as they grow.
+- **What is earned is kept for good** (operator). Counts add up across retreats. On a later journey the earned runs
+  open again once the boss area has its 10 wins (fewer with an upgrade) and the marathon is won.
+
 Open:
 
-- **Runs or kills?** 0006 counts runs of about 12 fights. The ladder adds up to 850: about 60 hours of runs at the
-  strength above, or about 5 hours if it counts kills. Proposed: kills made in these runs, since the
-  ladder also starts over at each retreat (0006 §8a).
 - What the special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
   persistent player, isn't overpowered, and is never needed to beat the game. It should fit with
   achievements (operator, 2026-12-29).
-- Whether the ladder keeps restarting at a retreat with these counts.
 
 ### 5. AP upgrade grid and permanent scalers (0018)
 

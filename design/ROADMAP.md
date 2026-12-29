@@ -59,7 +59,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
-- [ ] **Early version notice.** Tell players once, without getting in the way, that this is an early version, that progress may be lost before 1.0, and that saves are safe from 1.0 on (operator, 2026-12-29). Only the about page says any of it today.
+- [ ] **Early version notice.** A banner that stays until the player opens the about page, which explains that this is an early version, that progress may be lost before 1.0, and that saves are safe from 1.0 on (operator, 2026-12-29). Only the about page says any of it today.
 - [ ] **Transition run**: a marathon that ends with the roaming boss and opens the next zone. Then the **per-enemy ladder** ([0021](decisions/0021-adventure-playtest.md)).
 - [ ] **Achievements** (operator, 2026-12-29): design them sooner rather than later, because their bonuses matter. Start from the [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
 - [x] Zone 2 Bestiary prose: 7 enemy stories (operator, 2026-12-29).
