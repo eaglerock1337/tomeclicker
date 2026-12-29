@@ -1,3 +1,24 @@
+# [0.60.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.59.0...v0.60.0) (2026-12-29)
+
+### Bug Fixes
+
+- **arsenal:** add a comma to the hockey jersey's description ([a82161c](https://github.com/eaglerock1337/tomeclicker/commit/a82161ce7bdaada987ffbeb80a3222c691110e74))
+- **arsenal:** say transit cop in the police badge's description ([c952d54](https://github.com/eaglerock1337/tomeclicker/commit/c952d5407a6058ec894047e2ff84096402db6420))
+- **arsenal:** send the hockey jersey's crowd home from the Prudential Center ([c8c69c8](https://github.com/eaglerock1337/tomeclicker/commit/c8c69c8f8c4c136b4af43fdff5d1a92649ed2c6e))
+
+### Features
+
+- **adventure:** give the e-bike battery a chance to do shock damage ([78fe7e2](https://github.com/eaglerock1337/tomeclicker/commit/78fe7e280cf832b005008a7e618cd821d153f7f7))
+- **adventure:** name the seagull the hudson river seagull, with a short form ([bdf59d8](https://github.com/eaglerock1337/tomeclicker/commit/bdf59d88ee03dbb53f4badb7299b512784b80fd6))
+- **arsenal:** add the transit police badge and two item descriptions ([b946562](https://github.com/eaglerock1337/tomeclicker/commit/b946562f484c8830776a1d6a809ab03e95e57aaa))
+- **arsenal:** describe the championship ring ([48d22ad](https://github.com/eaglerock1337/tomeclicker/commit/48d22ad2cbfb38c2a2fc2784102351eada6f10c8))
+- **arsenal:** describe the last seven zone 2 items ([cd4607e](https://github.com/eaglerock1337/tomeclicker/commit/cd4607e12ca8ade62a1a834d051c48b0f3884677))
+- **arsenal:** redraw the championship ring and e-bike battery from real ones ([6288809](https://github.com/eaglerock1337/tomeclicker/commit/6288809618bd5a7ebfb3fd19fdc278be5e002f19))
+- **arsenal:** redraw the police badge with the classic shield silhouette ([f2d3f8b](https://github.com/eaglerock1337/tomeclicker/commit/f2d3f8bc75c7c0840f5d6c067840b4b56d817125))
+- **arsenal:** rename the chinos to salmon shorts and describe two zone 2 items ([02e2a59](https://github.com/eaglerock1337/tomeclicker/commit/02e2a596fbbcb03fe6e1a042ec1142bd5b90355a))
+- **arsenal:** reword the transit police badge's description ([b905f9e](https://github.com/eaglerock1337/tomeclicker/commit/b905f9e7ad9a2e2cddc3289b2c319c10693a6177))
+- **arsenal:** set the championship ring's finger hole off with a bevel ([4d2b558](https://github.com/eaglerock1337/tomeclicker/commit/4d2b558c0b098c48e070c9d5aa3e828d7887f4db))
+
 # [0.59.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.58.1...v0.59.0) (2026-12-29)
 
 ### Features
