@@ -119,11 +119,12 @@ Each character level costs ×1,000, so from run 5 players sat waiting for a leve
 | 1   | 8.4 / 11.1  | 8.4 / 11.1  |
 | 2   | 5.9 / 6.9   | 5.9 / 6.9   |
 | 3   | 7.6 / 9.6   | 7.9 / 9.7   |
-| 4   | 10.8 / 12.4 | 11.0 / 12.9 |
-| 5   | not in 48 h | 17.0 / 20.3 |
+| 4   | 10.8 / 12.3 | 10.9 / 12.9 |
+| 5   | — / 47.8    | 15.8 / 17.3 |
 
 Runs 3 and 4 get a little longer because the sim buys the cheapest scaler first, so this one takes AP
-from the others. Run 6 still stalls with every size tried: AP grows about ×3 a run and level costs ×1,000.
+from the others. Run 6 takes about 28 h and run 7 doesn't finish in 36: AP grows about ×3 a run and level
+costs ×1,000. KP income is the proposed answer ([draft](../drafts/0012-run-6-level-wait.md)).
 With zone 2 closed, run 5 still doesn't finish in 24 h (tried at 5,000 AP and ×1.4), which opening zone 2 answers.
 
 ## Alternatives considered
