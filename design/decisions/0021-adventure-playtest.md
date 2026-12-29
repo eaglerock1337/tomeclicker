@@ -289,6 +289,17 @@ To work out (staffy-boi):
   marathon comes before that.
 - The marathon's page should name its challenge up front, so that a loss tells the player what to work on.
 
+**All 10 zones get a marathon**, to a scheme still to be worked out with him, and questing may get something like it later
+(operator, 2026-12-29). Zone 2's comes first: the [end of content notice](../ROADMAP.md#3-ready-to-share) follows it.
+
+#### Challenge mode (operator's idea, 2026-12-29, not designed)
+
+Marathons should perhaps be rare, yet players may want more of them. A challenge mode could offer longer runs for bonuses:
+more enemies with a number of bosses among them, or bosses only.
+
+Open: whether a zone's marathon still returns after every retreat, as ruled above, or is won once and lives on in
+challenge mode.
+
 ### The per-enemy ladder (operator, 2026-12-29; not built)
 
 It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each enemy. Reaching a count opens the next.

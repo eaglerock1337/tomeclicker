@@ -38,12 +38,12 @@ active / passive: the zone 1 boss at about 6 / 9 h, the first retreat at 8 / 10.
 
 To build:
 
-- [ ] **Minor UI tweaks**, from the operator's list.
+- [ ] **Minor UI tweaks.** The journal's act heading is done (operator, 2026-12-29). The rest comes from an `/ideate` with him.
 - [ ] **Early version notice**: the banner, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
-- [ ] **End of content notice** (operator, 2026-12-29). A player who gets as far as zone 3 is told that more is coming soon, with a link to let
-      the operator know they got there. Today the boss area only says "stay tuned."
-- [ ] **Feedback link**, for that notice and the about page. It waits for the form's address.
-- [ ] **[Transition run](decisions/0021-adventure-playtest.md)**: a marathon that ends with the roaming boss and opens the next zone.
+- [ ] **End of content notice** (operator, 2026-12-29). It stands where zone 3 would be, so it appears once zone 2's marathon is won: more is
+      coming soon, with a link to let the operator know they got there. Today the boss area only says "stay tuned."
+- [ ] **Feedback link**, for that notice and the about page. One Google Form or two (general feedback, and "I ran out of content"). Not made yet: he makes it, or connects the tools so an agent can.
+- [ ] **[Transition run](decisions/0021-adventure-playtest.md)**: a marathon that ends with the roaming boss and opens the next zone. **Zone 2 needs its own too**, before the end of content notice.
 - [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**. The scene and the first chapter 3 entry are written.
 - [ ] **Help pages** for act II. The operator writes them in the [inbox](inbox/0004-notes.yaml).
 
@@ -51,16 +51,14 @@ Then, in this order (proposed):
 
 - [ ] **Rebalance**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
-- [ ] **Fresh start for everyone** (operator, 2026-12-27). Every player restarts, because the game plays so differently. Not designed:
-      what happens to old saves. Proposed: do it with this release, so that nobody he invites loses progress to it.
-- [ ] **The release number.** Not settled: 0.100.0 or 1.0. Proposed: 0.100.0, because 1.0 promises that
-      [no save is ever lost](SAVE-MIGRATIONS.md) and the notice says "before 1.0". Either needs a deliberate step
-      ([how](HANDOFF.md#tooling-gotchas)).
+- [ ] **[Fresh start for everyone](decisions/0009-save-migrations.md#fresh-start-at-01000-operator-2026-12-29)** (operator, 2026-12-29). It goes with this
+      release: players of older versions reset, and get a one-time credit for what they had done. Needs a design.
+- [ ] **Release it as 0.100.0** (operator, 2026-12-29). It needs a deliberate step ([how](HANDOFF.md#tooling-gotchas)).
 
-To place before or after sharing, at the huddle:
+After sharing (operator, 2026-12-29):
 
 - [ ] **[Per-enemy ladder](decisions/0021-adventure-playtest.md#the-per-enemy-ladder-operator-2026-12-29-not-built)**, with its special reward.
-- [ ] **Achievements** (operator, 2026-12-29): design them sooner rather than later, because their bonuses matter. Start from the
+- [ ] **Achievements** (operator, 2026-12-29): keep them in mind while building, because their bonuses matter. Start from the
       [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
 - [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)). The operator put outside testers before it.
 
@@ -143,12 +141,18 @@ A direction, not a design yet.
   curves, reaching level 20 (1e57 EXP) affords about 54 levels, so the last few need the other
   multipliers. An idea for stretching it further: an upgrade that raises Discipline's cap.
 
+## What 1.0 means (operator, 2026-12-29)
+
+Part of the Tomes game is in. At the least, the player unlocks the Tomes and finds a splash screen in place of their page: coming
+soon, with another form to hurry him along. From then on [no save is ever lost](SAVE-MIGRATIONS.md). It is a long way off.
+
 ## Later
 
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
+- **[Challenge mode](decisions/0021-adventure-playtest.md#challenge-mode-operators-idea-2026-12-29-not-designed)** (operator, 2026-12-29) — an idea: longer runs, or runs of bosses only, for bonuses.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.
