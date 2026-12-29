@@ -1,3 +1,10 @@
+# [0.66.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.65.0...v0.66.0) (2026-12-29)
+
+### Features
+
+- **about:** say this is an early version ([4497294](https://github.com/eaglerock1337/tomeclicker/commit/4497294ef79ae9e8b65ffd7244ff7cf4687f63eb))
+- **arsenal:** open a second ring slot at the zone 2 boss ([4b2b4c7](https://github.com/eaglerock1337/tomeclicker/commit/4b2b4c79bf44c94ddd108ad054e19a61af7058e3))
+
 # [0.65.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.64.0...v0.65.0) (2026-12-29)
 
 ### Features
