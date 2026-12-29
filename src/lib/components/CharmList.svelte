@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
-	import type { OwnedJewelry } from '#lib/managers/adventure-manager.ts';
+	import type { OwnedJewelry } from '#lib/adventure/arsenal.ts';
 	import { charmLines, itemIcon } from '#lib/utils/gear-display.ts';
 
 	interface Props {

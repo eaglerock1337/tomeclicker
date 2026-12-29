@@ -4,7 +4,7 @@
 	import { armorSetBonus } from '#lib/adventure/gear.ts';
 	import { withSet } from '#lib/adventure/jewelry.ts';
 	import type { Game } from '#lib/game.ts';
-	import { isItemReady, type OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import { isItemReady, type OwnedItem } from '#lib/adventure/arsenal.ts';
 	import { isCharm } from '#lib/config/jewelry.ts';
 	import { ARMOR_SLOTS } from '#lib/config/zones.ts';
 	import CharmList from '#lib/components/CharmList.svelte';

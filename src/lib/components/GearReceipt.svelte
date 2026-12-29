@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Game } from '#lib/game.ts';
-	import type { OwnedItem } from '#lib/managers/adventure-manager.ts';
+	import type { OwnedItem } from '#lib/adventure/arsenal.ts';
 	import GearDetails from '#lib/components/GearDetails.svelte';
 	import GearEquipButtons from '#lib/components/GearEquipButtons.svelte';
 

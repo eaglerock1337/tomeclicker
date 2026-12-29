@@ -5,7 +5,7 @@ import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib
 import { jewelryScale } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
 import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
-import type { LoadoutSlot, OwnedGear, OwnedItem } from '#lib/managers/adventure-manager.ts';
+import type { LoadoutSlot, OwnedGear, OwnedItem } from '#lib/adventure/arsenal.ts';
 import type { Combatant } from '#lib/adventure/combat.ts';
 import { ALWAYS_EXACT_BELOW, formatPercent, formatValue } from '#lib/utils/format.ts';
 

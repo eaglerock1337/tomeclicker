@@ -33,38 +33,20 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import { ARMOR_SLOTS, preLevelWorld, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
+import { preLevelWorld, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
+import { loadGear, preThemeGear, type GearConfig, type GearItem } from '#lib/config/gear.ts';
+import { isJewelry, type JewelryItem } from '#lib/config/jewelry.ts';
+import { buildPlayerCombatant, scaleCombatant, type GearBonuses } from '#lib/adventure/gear.ts';
 import {
-	gearRulesFor,
-	loadGear,
-	preThemeGear,
-	type EquipmentSlot,
-	type GearConfig,
-	type GearItem
-} from '#lib/config/gear.ts';
-import {
-	JEWELRY_SLOTS,
-	WORN_JEWELRY_SLOTS,
-	isCharm,
-	isJewelry,
-	loadJewelry,
-	type JewelryConfig,
-	type JewelryItem,
-	type WornJewelrySlot
-} from '#lib/config/jewelry.ts';
-import {
-	addItemCopy,
-	buildPlayerCombatant,
-	catchUpGain,
-	retreatMastery,
-	scaleCombatant,
-	gearBonuses,
-	itemProgress,
-	masteryGain,
-	trainMastery,
-	type EquippedGear,
-	type GearBonuses
-} from '#lib/adventure/gear.ts';
+	Arsenal,
+	gearPools,
+	type ArsenalZone,
+	type LoadoutSlot,
+	type OwnedGear,
+	type OwnedItem,
+	type OwnedJewelry,
+	type SavedItem
+} from '#lib/adventure/arsenal.ts';
 import {
 	bestiaryEntries,
 	bestiaryMultiplier,
@@ -75,14 +57,7 @@ import {
 	type BestiaryRecord,
 	type DamageSpan
 } from '#lib/adventure/bestiary.ts';
-import { jewelryLevel, jewelryTotals } from '#lib/adventure/jewelry.ts';
-import {
-	bonusType,
-	slotBonus,
-	slotTotals,
-	type BonusType,
-	type SlotTotals
-} from '#lib/adventure/slot-bonus.ts';
+import type { BonusType } from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
 import {
 	COMBAT_RULES,
@@ -152,122 +127,12 @@ export interface SavedRun {
 	dropBonus?: number;
 }
 
-/** One item the player has found (2.4, 0017). */
-export interface SavedItem {
-	/** Copies found, ever. Those past `level` are held duplicates, up to maxLevel (0024 §1) */
-	drops: number;
-	/** Item level: the refine, +1 to maxLevel */
-	level: number;
-	/** Mastery EXP. Before 2.11 it could pass what the refine lets it pay */
-	itemExp: number;
-	/** Found on a run and not looked at yet (2.11). Absent: seen */
-	unseen?: boolean;
-	/** Owned, but not found again this run (2.13, 0024 §2). Absent: not locked */
-	locked?: boolean;
-	/** Best-ever mastery EXP (2.13, 0024 §2). Absent: itemExp is the best */
-	bestMasteryExp?: number;
-	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
-	[field: string]: unknown;
-}
-
 /** A bestiary record the player has unlocked (2.5, 0007). */
 export interface BestiaryRecordState {
 	/** Opened in the bestiary since it unlocked: the unread badge */
 	read: boolean;
 	/** Fields a newer build wrote: kept and written back (unknown-value policy) */
 	[field: string]: unknown;
-}
-
-const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = ['main-hand', 'off-hand', ...ARMOR_SLOTS];
-
-export interface OwnedGear {
-	key: string;
-	item: GearItem;
-	/** Item level: the refine, shown as +N */
-	level: number;
-	drops: number;
-	/** Duplicates waiting to be refined */
-	held: number;
-	/** Item mastery as it counts now: what the EXP is worth, capped by the refine */
-	mastery: number;
-	/** Mastery EXP past `mastery`: progress to the next level, or left from before 2.11 at the cap */
-	masteryInto: number;
-	equippedSlot: EquipmentSlot | null;
-	/** Found on a run and not looked at yet: the green "new" cue */
-	unseen: boolean;
-	/** Not found again since the retreat: it can't be worn (0024 §2) */
-	locked: boolean;
-}
-
-export interface OwnedJewelry {
-	key: string;
-	item: JewelryItem;
-	/** Its drop count, up to maxLevel (0024 §5) */
-	level: number;
-	drops: number;
-	/** Always null for a charm, which needs no slot */
-	equippedSlot: WornJewelrySlot | null;
-	unseen: boolean;
-	locked: boolean;
-}
-
-/** Anything the arsenal holds. `isJewelry(owned.item)` tells the two apart. */
-export type OwnedItem = OwnedGear | OwnedJewelry;
-
-export function isOwnedJewelry(owned: OwnedItem): owned is OwnedJewelry {
-	return isJewelry(owned.item);
-}
-
-/** Copies are waiting to be spent on a level. Jewelry levels up by dropping, so never */
-export function canLevelUpItem(item: OwnedItem): boolean {
-	return !isOwnedJewelry(item) && item.held > 0;
-}
-
-/** Something to do with this item now: the green cue on its zone in the arsenal (0003) */
-export function isItemReady(item: OwnedItem): boolean {
-	return item.unseen || canLevelUpItem(item);
-}
-
-/** Every slot of the loadout. */
-export type LoadoutSlot = EquipmentSlot | WornJewelrySlot;
-
-const isJewelrySlot = (slot: LoadoutSlot): slot is WornJewelrySlot =>
-	(WORN_JEWELRY_SLOTS as readonly string[]).includes(slot);
-
-/** Pieces a zone has: 1 amulet, 2 rings, 2 charms (0024 §3) */
-const JEWELRY_PER_ZONE = 5;
-
-/** One zone's row in the arsenal (0024 §3). */
-export interface ArsenalZone {
-	id: string;
-	number: number;
-	/** "???" until the zone opens */
-	name: string;
-	/** Each item that exists in the zone, in catalog order; null until it is found */
-	armor: (OwnedGear | null)[];
-	hands: (OwnedGear | null)[];
-	jewelry: (OwnedJewelry | null)[];
-}
-
-function gearKey(item: GearItem): string {
-	return `${item.zone}/${item.id}`;
-}
-
-/** Enemy key → the items it can drop. */
-function gearPools(gear: GearConfig): Map<string, GearItem[]> {
-	const pools = new Map<string, GearItem[]>();
-	for (const item of gear.items) {
-		const key = enemyKey(item.zone, item.enemyId);
-		pools.set(key, [...(pools.get(key) ?? []), item]);
-	}
-	return pools;
-}
-
-function fitsSlot(item: GearItem, slot: LoadoutSlot): boolean {
-	return (
-		item.slot === slot ||
-		(item.slot === 'either-hand' && (slot === 'main-hand' || slot === 'off-hand'))
-	);
 }
 
 /** The adventure section of the save. */
@@ -590,14 +455,9 @@ export class AdventureManager {
 	private readonly legacyByKey: Map<string, Area>;
 	/** The adventure config with no damage range: the rules a legacy run replays under */
 	private readonly legacyAdventure: AdventureConfig;
-	private readonly gearByKey: ReadonlyMap<string, GearItem>;
-	private readonly gearByEnemy: ReadonlyMap<string, GearItem[]>;
+	private readonly arsenal: Arsenal;
 	/** Who dropped what before rules 3, for the loot of runs saved then */
 	private readonly preThemeGearByEnemy: ReadonlyMap<string, GearItem[]>;
-	private readonly jewelry: JewelryConfig;
-	private readonly jewelryByKey: Map<string, JewelryItem>;
-	/** Boss key → the piece its first kill gives */
-	private readonly jewelryPickups = new Map<string, JewelryItem>();
 	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
 	private met = new Set<string>();
 	private active: ActiveRun | null = null;
@@ -642,16 +502,12 @@ export class AdventureManager {
 		private readonly apConfig: ApUpgradesConfig = loadApUpgrades(),
 		private readonly gear: GearConfig = loadGear()
 	) {
-		this.gearByKey = new Map(gear.items.map((item) => [gearKey(item), item]));
-		this.gearByEnemy = gearPools(gear);
+		this.arsenal = new Arsenal(world, gear, {
+			getState: () => this.state,
+			getRng: () => deps.rng
+		});
 		const formerGear = preThemeGear(gear);
 		this.preThemeGearByEnemy = gearPools(formerGear);
-		this.jewelry = loadJewelry(world);
-		this.jewelryByKey = new Map(this.jewelry.items.map((item) => [item.id, item]));
-		for (const item of this.jewelry.items.filter((item) => item.firstKill)) {
-			const boss = item.source === 'roaming-boss' ? ROAMING_BOSS_ID : 'boss';
-			this.jewelryPickups.set(enemyKey(item.zone, boss), item);
-		}
 		const formerRules = { gear: formerGear, adventure };
 		this.preThemeByKey = new Map(worldAreas(world, formerRules).map((a) => [a.key, a]));
 		const preLevel = preLevelWorld(world);
@@ -826,7 +682,7 @@ export class AdventureManager {
 		if (phase !== 1) saved.phaseMultiplier = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
 		const roaming = this.roamingChanceIn(area);
 		if (roaming > 0) saved.roamingBossChance = roaming;
-		const { dropChance } = this.wornJewelry().economy;
+		const { dropChance } = this.arsenal.wornJewelry().economy;
 		if (dropChance > 0) saved.dropBonus = dropChance;
 		this.active = this.replay(area, saved);
 		this.noteMet(this.active);
@@ -1187,14 +1043,14 @@ export class AdventureManager {
 			this.deps.getStatExpMultiplier() *
 			this.effects().statExp *
 			this.getBestiaryMultiplier() *
-			(1 + this.wornJewelry().economy.statExp);
+			(1 + this.arsenal.wornJewelry().economy.statExp);
 		const total = PHYSICAL_STATS.reduce((sum, s) => sum + (enemy.rewards.statExp[s] ?? 0), 0);
 		const split = splitStatExp(total, area.favouredStats, this.getFavouredShare());
 		for (const stat of PHYSICAL_STATS) {
 			const amount = split[stat] ?? 0;
 			if (amount > 0) this.deps.addStatExp(stat, amount * multiplier);
 		}
-		this.trainEquipped(total);
+		this.arsenal.trainEquipped(total);
 	}
 
 	/**
@@ -1570,29 +1426,7 @@ export class AdventureManager {
 		this.invalidateEffects();
 		this.state.areaCompletions = {};
 		this.state.selectedArea = null;
-		this.lockItems();
-	}
-
-	/**
-	 * Every owned item but a charm locks until it drops again, and is taken off;
-	 * gear also loses part of its mastery (0024 §2, §6). Unknown items stay as they are.
-	 */
-	private lockItems(): void {
-		for (const item of this.gear.items) {
-			const saved = this.state.items[gearKey(item)];
-			if (!saved?.drops) continue;
-			saved.locked = true;
-			const best = Math.max(saved.bestMasteryExp ?? 0, saved.itemExp);
-			saved.itemExp = retreatMastery(saved.itemExp, gearRulesFor(this.gear, item.zone));
-			if (best > saved.itemExp) saved.bestMasteryExp = best;
-		}
-		for (const { id, slot } of this.jewelry.items) {
-			const saved = this.state.items[id];
-			if (!isCharm({ slot }) && saved?.drops) saved.locked = true;
-		}
-		for (const slot of [...EQUIPMENT_SLOTS, ...WORN_JEWELRY_SLOTS]) {
-			delete this.state.loadout[slot];
-		}
+		this.arsenal.lockItems();
 	}
 
 	private cellStatus(id: string, cell: ApCellConfig): ApCellStatus {
@@ -1792,76 +1626,72 @@ export class AdventureManager {
 	}
 
 	// -------------------------------------------------------------------------
-	// Gear (design 0017)
+	// Gear and the arsenal (design 0024): the item rules are in adventure/arsenal.ts
 	// -------------------------------------------------------------------------
-
-	private canClaimBestiaryGear(key: string): boolean {
-		return (
-			(this.gearByEnemy.has(key) || this.jewelryPickups.has(key)) &&
-			this.getDefeats(key) > 0 &&
-			!this.state.gearPickupClaims[key]
-		);
-	}
 
 	/** The header only needs pickup sources, not the full combat and story catalog. */
 	getAvailableGearPickups(): { key: string; name: string }[] {
 		return this.records
-			.filter(({ key }) => this.canClaimBestiaryGear(key))
+			.filter(({ key }) => this.arsenal.canClaimBestiaryGear(key))
 			.map(({ key, name }) => ({ key, name }));
 	}
 
+	// The pages' way to the arsenal
 	getAvailableGearPickupCount(): number {
-		let count = 0;
-		for (const key of [...this.gearByEnemy.keys(), ...this.jewelryPickups.keys()]) {
-			if (this.canClaimBestiaryGear(key)) count++;
-		}
-		return count;
+		return this.arsenal.getAvailableGearPickupCount();
 	}
 
 	claimBestiaryGear(enemy: string): OwnedItem | undefined {
-		if (!this.canClaimBestiaryGear(enemy)) return;
-		this.state.gearPickupClaims[enemy] = true;
-		const piece = this.jewelryPickups.get(enemy);
-		if (piece) {
-			this.addJewelry(piece);
-			return this.ownedJewelry(piece);
-		}
-		const pool = this.gearByEnemy.get(enemy)!;
-		const item = pool[Math.floor(this.deps.rng.next('drops') * pool.length)];
-		const key = gearKey(item);
-		this.addCopy(key);
-		return this.ownedGear(key);
+		return this.arsenal.claimBestiaryGear(enemy);
 	}
 
-	/**
-	 * One more copy of an item: the first is the item at +1, later ones are held to
-	 * refine. The first since a retreat unlocks it and refines it at once (0024 §2).
-	 */
-	private addCopy(key: string): void {
-		const rules = gearRulesFor(this.gear, this.gearByKey.get(key)!.zone);
-		const item = addItemCopy(this.state.items[key], rules);
-		if (item.locked) {
-			delete item.locked;
-			item.level = Math.min(this.gear.maxLevel, item.level + 1);
-		}
-		this.state.items[key] = item;
+	refineGear(key: string): boolean {
+		return this.arsenal.refineGear(key);
 	}
 
-	/** One more drop of a piece: its level is the count. */
-	private addJewelry({ id }: JewelryItem): void {
-		const drops = (this.state.items[id]?.drops ?? 0) + 1;
-		const level = jewelryLevel(drops, this.jewelry);
-		const itemExp = this.state.items[id]?.itemExp ?? 0;
-		// The spread keeps a newer build's fields
-		this.state.items[id] = { ...this.state.items[id], drops, level, itemExp };
-		delete this.state.items[id].locked;
+	getOwnedGear(): OwnedGear[] {
+		return this.arsenal.getOwnedGear();
+	}
+
+	getOwnedJewelry(): OwnedJewelry[] {
+		return this.arsenal.getOwnedJewelry();
+	}
+
+	getSlotBonus(type: BonusType, added = 0): { total: number; bonus: number } {
+		return this.arsenal.getSlotBonus(type, added);
+	}
+
+	markItemSeen(key: string): boolean {
+		return this.arsenal.markItemSeen(key);
+	}
+
+	getArsenalCues(): { unseen: number; levelUps: number } {
+		return this.arsenal.getArsenalCues();
+	}
+
+	getArsenal(): ArsenalZone[] {
+		return this.arsenal.getArsenal((zoneId) => this.isZoneOpen(zoneId));
+	}
+
+	equipGear(key: string, slot?: LoadoutSlot): boolean {
+		return this.arsenal.equipGear(key, slot);
+	}
+
+	unequipGear(slot: LoadoutSlot): boolean {
+		return this.arsenal.unequipGear(slot);
+	}
+
+	getGearBonuses(): GearBonuses {
+		return this.arsenal.getGearBonuses();
 	}
 
 	/** What the run's first `fights` fights dropped, with the chest if `chest`. */
 	private lootOf(run: ActiveRun, fights: number, chest: boolean): (GearItem | JewelryItem)[] {
 		const { zoneId } = run.area;
 		const pools =
-			(run.saved.rules ?? 0) < ITEM_THEME_RULES ? this.preThemeGearByEnemy : this.gearByEnemy;
+			(run.saved.rules ?? 0) < ITEM_THEME_RULES
+				? this.preThemeGearByEnemy
+				: this.arsenal.gearByEnemy;
 		const kills = run.enemies
 			.slice(0, fights)
 			.map(({ id }) => ({ id, gear: pools.get(enemyKey(zoneId, id)) ?? [] }));
@@ -1872,7 +1702,7 @@ export class AdventureManager {
 			run.saved.dropBonus ?? 0,
 			zoneId,
 			this.gear,
-			this.jewelry
+			this.arsenal.jewelry
 		);
 	}
 
@@ -1910,255 +1740,7 @@ export class AdventureManager {
 	/** Takes home what a won or stopped run dropped; the names, for the journey log. */
 	private collectLoot(run: ActiveRun): string[] {
 		const loot = this.lootOf(run, run.settled, run.result.won && !this.isStopped(run));
-		for (const item of loot) {
-			const key = isJewelry(item) ? item.id : gearKey(item);
-			const isNew = !this.state.items[key]?.drops;
-			if (isJewelry(item)) this.addJewelry(item);
-			else this.addCopy(key);
-			// A bestiary pickup shows its item on the spot; one found on a run needs a cue
-			if (isNew) this.state.items[key].unseen = true;
-		}
-		return loot.map((item) => item.name);
-	}
-
-	/**
-	 * Every equipped item earns the kill's full base stat EXP as mastery EXP
-	 * (0024 §1, §4), before the stat EXP multipliers, so those never double it.
-	 * Only the mastery EXP special raises it. An item at the cap its level sets
-	 * earns nothing until it levels up.
-	 */
-	private trainEquipped(baseStatExp: number): void {
-		const exp = baseStatExp * (1 + this.wornJewelry().economy.masteryExp);
-		for (const { key, item, level, equippedSlot } of this.getOwnedGear()) {
-			if (!equippedSlot) continue;
-			const saved = this.state.items[key];
-			const gain = catchUpGain(
-				saved.itemExp,
-				masteryGain(exp, level, this.gear),
-				saved.bestMasteryExp ?? 0,
-				this.gear.mastery.catchUp
-			);
-			const rules = gearRulesFor(this.gear, item.zone);
-			saved.itemExp = trainMastery(saved.itemExp, gain, level, rules);
-		}
-	}
-
-	/** Refines an item with every duplicate held (0024 §1). False if there are none. */
-	refineGear(key: string): boolean {
-		const owned = this.ownedGear(key);
-		if (!owned?.held) return false;
-		this.state.items[key].level = owned.level + owned.held;
-		return true;
-	}
-
-	private ownedGear(key: string): OwnedGear | undefined {
-		const item = this.gearByKey.get(key);
-		const saved = this.state.items[key];
-		if (!item || !saved?.drops) return;
-		// An older build can wear a locked item: it doesn't count here
-		const locked = saved.locked === true;
-		const equippedSlot = EQUIPMENT_SLOTS.find(
-			(slot) => !locked && this.state.loadout[slot] === key && fitsSlot(item, slot)
-		);
-		return {
-			key,
-			item,
-			drops: saved.drops,
-			...itemProgress(saved, gearRulesFor(this.gear, item.zone)),
-			equippedSlot: equippedSlot ?? null,
-			unseen: saved.unseen === true,
-			locked
-		};
-	}
-
-	getOwnedGear(): OwnedGear[] {
-		return this.gear.items.flatMap((item) => {
-			const owned = this.ownedGear(gearKey(item));
-			return owned ? [owned] : [];
-		});
-	}
-
-	private ownedJewelry(item: JewelryItem): OwnedJewelry | undefined {
-		const drops = this.state.items[item.id]?.drops;
-		if (!drops) return;
-		const locked = this.state.items[item.id].locked === true;
-		return {
-			key: item.id,
-			item,
-			drops,
-			level: jewelryLevel(drops, this.jewelry),
-			equippedSlot:
-				WORN_JEWELRY_SLOTS.find(
-					(slot) => !locked && slot === item.slot && this.state.loadout[slot] === item.id
-				) ?? null,
-			unseen: this.state.items[item.id].unseen === true,
-			locked
-		};
-	}
-
-	getOwnedJewelry(): OwnedJewelry[] {
-		return this.jewelry.items.flatMap((item) => this.ownedJewelry(item) ?? []);
-	}
-
-	/** What the worn jewelry and every charm add up to, economy specials included. */
-	private wornJewelry() {
-		const totals = this.slotTotals();
-		return jewelryTotals(
-			this.getOwnedJewelry()
-				.filter((owned) => owned.equippedSlot || isCharm(owned.item))
-				.map(({ item, level }) => ({
-					item,
-					level,
-					slotBonus: slotBonus(totals[bonusType(item)] ?? 0, this.jewelry)
-				})),
-			this.jewelry
-		);
-	}
-
-	/** The item levels found of each type, read straight from the saved items. */
-	private slotTotals(): SlotTotals {
-		const { items } = this.state;
-		return slotTotals([
-			...this.gear.items.flatMap((item) => {
-				const saved = items[gearKey(item)];
-				return saved?.drops ? [{ item, level: itemProgress(saved, this.gear).level }] : [];
-			}),
-			...this.jewelry.items.flatMap((item) => {
-				const drops = items[item.id]?.drops;
-				return drops ? [{ item, level: jewelryLevel(drops, this.jewelry) }] : [];
-			})
-		]);
-	}
-
-	/**
-	 * An item type's total and the bonus it gives the one worn (0024 §4).
-	 * @param added - levels not yet there, for a preview
-	 */
-	getSlotBonus(type: BonusType, added = 0): { total: number; bonus: number } {
-		const total = (this.slotTotals()[type] ?? 0) + added;
-		const rules = (JEWELRY_SLOTS as readonly string[]).includes(type) ? this.jewelry : this.gear;
-		return { total, bonus: slotBonus(total, rules) };
-	}
-
-	/** The player opened or equipped an item: its "new" cue goes. False if it had none. */
-	markItemSeen(key: string): boolean {
-		const saved = this.state.items[key];
-		if (!saved?.unseen) return false;
-		// Absent is the seen state, so seen items save exactly as before 2.11
-		delete saved.unseen;
-		return true;
-	}
-
-	/** Items for the arsenal's badge: found and not looked at, and with copies to level up with */
-	getArsenalCues(): { unseen: number; levelUps: number } {
-		const items = [...this.getOwnedGear(), ...this.getOwnedJewelry()];
-		return {
-			unseen: items.filter((item) => item.unseen).length,
-			levelUps: items.filter(canLevelUpItem).length
-		};
-	}
-
-	/**
-	 * Every item by zone, unfound ones as null so nothing leaks (0024 §3). A zone is left out
-	 * until it opens, so nothing says more are coming (operator, 2026-12-27); one with
-	 * something found stays, whatever is open.
-	 */
-	getArsenal(): ArsenalZone[] {
-		const all = this.world.zones.map((zone, index) => {
-			const cells = (kind: 'armor' | 'hand') =>
-				Object.keys(zone.enemies).map(
-					(enemyId) => this.ownedGear(`${zone.id}/${enemyId}/${kind}`) ?? null
-				);
-			return {
-				id: zone.id,
-				number: index + 1,
-				name: zone.name,
-				armor: cells('armor'),
-				hands: cells('hand'),
-				jewelry: this.jewelryRow(zone.id)
-			};
-		});
-		return all.filter(
-			(zone) =>
-				this.isZoneOpen(zone.id) || [...zone.armor, ...zone.hands, ...zone.jewelry].some(Boolean)
-		);
-	}
-
-	/** A zone's five pieces. One this build has no numbers for yet is an unfound one. */
-	private jewelryRow(zoneId: string): (OwnedJewelry | null)[] {
-		const known = this.jewelry.items.filter((item) => item.zone === zoneId);
-		return Array.from({ length: JEWELRY_PER_ZONE }, (_, i) =>
-			known[i] ? (this.ownedJewelry(known[i]) ?? null) : null
-		);
-	}
-
-	equipGear(key: string, slot?: LoadoutSlot): boolean {
-		const piece = this.jewelryByKey.get(key);
-		if (piece) {
-			const worn = this.ownedJewelry(piece);
-			if (!worn || worn.locked || isCharm(piece) || (slot && slot !== piece.slot)) return false;
-			this.state.loadout[piece.slot] = key;
-			this.markItemSeen(key);
-			return true;
-		}
-		const owned = this.ownedGear(key);
-		if (!owned || owned.locked) return false;
-		const preferred =
-			owned.item.slot === 'either-hand'
-				? (owned.equippedSlot ??
-					(this.state.loadout['main-hand'] && !this.state.loadout['off-hand']
-						? 'off-hand'
-						: 'main-hand'))
-				: owned.item.slot;
-		const target = slot ?? preferred;
-		if (!fitsSlot(owned.item, target)) return false;
-		for (const other of EQUIPMENT_SLOTS) {
-			if (other !== target && this.state.loadout[other] === key) delete this.state.loadout[other];
-		}
-		this.state.loadout[target] = key;
-		this.markItemSeen(key);
-		return true;
-	}
-
-	unequipGear(slot: LoadoutSlot): boolean {
-		const key = this.state.loadout[slot];
-		if (isJewelrySlot(slot)) {
-			if (!this.jewelryByKey.has(key)) return false;
-			delete this.state.loadout[slot];
-			return true;
-		}
-		if (!this.ownedGear(key) || !EQUIPMENT_SLOTS.includes(slot)) return false;
-		delete this.state.loadout[slot];
-		return true;
-	}
-
-	/** The worn pieces with the slots the loadout puts them in (0023: not fitGear's order) */
-	private getEquipped(): EquippedGear[] {
-		const totals = this.slotTotals();
-		return this.getOwnedGear().flatMap(({ item, level, mastery, equippedSlot }) =>
-			equippedSlot
-				? [
-						{
-							item,
-							level,
-							mastery,
-							slot: equippedSlot,
-							slotBonus: slotBonus(totals[bonusType(item)] ?? 0, this.gear)
-						}
-					]
-				: []
-		);
-	}
-
-	/** What everything worn adds, jewelry included. */
-	getGearBonuses(): GearBonuses {
-		const { flat, percent } = gearBonuses(this.getEquipped(), this.gear);
-		const { bonuses } = this.wornJewelry();
-		for (const stat of ['maxHp', 'attack', 'defense', 'speed'] as const) {
-			flat[stat] += bonuses.flat[stat];
-			percent[stat] += bonuses.percent[stat];
-		}
-		return { flat, percent };
+		return this.arsenal.takeHome(loot);
 	}
 
 	/**
@@ -2169,10 +1751,10 @@ export class AdventureManager {
 	getPlayerCombatant(): Combatant {
 		const player = buildPlayerCombatant(
 			this.deps.getStats(),
-			this.getEquipped(),
+			this.arsenal.getEquipped(),
 			this.gear,
 			this.adventure,
-			this.wornJewelry().bonuses
+			this.arsenal.wornJewelry().bonuses
 		);
 		return scaleCombatant(player, this.deps.getKnowledgeEffects?.().combat ?? 1);
 	}
@@ -2191,7 +1773,7 @@ export class AdventureManager {
 		return bestiaryEntries(this.records, this.adventure, this.getPlayerCombatant(), {
 			...this.state,
 			met: this.met,
-			canClaimGear: (key) => this.canClaimBestiaryGear(key)
+			canClaimGear: (key) => this.arsenal.canClaimBestiaryGear(key)
 		});
 	}
 
