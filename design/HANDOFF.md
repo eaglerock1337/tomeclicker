@@ -152,8 +152,9 @@ the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
 **Live fight rates** (0006 §19) are built: damage, kills, AP and stat EXP as expected averages in the
 fight pane, on their own branch.
 
-**Next** (huddle, 2026-12-29; he said to go on autopilot): a sim of zone 2 with levels over retreats 1 to 3,
-since its last areas may outgrow the player.
+**Zone 2's levels outgrow the player** (2026-12-29): with the draft levels and +2 a retreat, its last two
+areas and boss stay out of reach through run 4 ([results](drafts/0024-zone-2-levels.md)). The proposal is +1
+a retreat, his to decide with zone 1's pace.
 
 **While he plays** (huddle, 2026-12-28; he said go to all of it), in order:
 
