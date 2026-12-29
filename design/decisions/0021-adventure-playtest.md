@@ -173,7 +173,7 @@ journey. The Pigeon King is a detour.
 
 **Roaming bosses bridge the zones** (operator, 2026-12-29). He wants each roaming boss's story to lead
 from its zone to the next, as its number already does. The Pigeon King (#007) gets the run
-from Penn Station to the PATH, and he is rewriting it. The unlock rules above still hold, so a player can
+from Penn Station to the PATH. The unlock rules above still hold, so a player can
 read #008 without #007.
 
 **A transition area between zones** (operator's idea, 2026-12-29, not settled). Beating the zone boss opens a one-time area

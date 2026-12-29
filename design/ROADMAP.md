@@ -57,7 +57,8 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
-- [ ] Complete zone 2 Bestiary prose with the operator: 7 enemy stories, in his [template](inbox/0007-zone-2-stories.md). Add later zones, names and magic glimpses from zone 3 or 4.
+- [x] Zone 2 Bestiary prose: 7 enemy stories (operator, 2026-12-29).
+- [ ] Add later zones, names and magic glimpses from zone 3 or 4.
 
 ### Damage and offhands ✅ Done (v0.41.0)
 
