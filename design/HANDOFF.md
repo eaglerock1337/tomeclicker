@@ -147,8 +147,8 @@ its 7 stories are written. Also gzip and cache rules for production (`docker/sta
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
 proposed [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in tiers, about 50 then 250 KP
 ([0012 §33](decisions/0012-retreat-and-knowledge.md)). The tree is drafted
-with a mockup ([numbers](drafts/0012-kp-tree.md)); next, shrink the lifetime bonus in the sim until runs 5 to 7
-take 10 to 16 h again and the stretch pays off. Build nothing until he has seen it.
+with a mockup ([numbers](drafts/0012-kp-tree.md)); it needs a smaller lifetime bonus
+per KP, simulated there. Build nothing until he has seen it.
 
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for

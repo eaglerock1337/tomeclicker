@@ -35,6 +35,25 @@ Findings:
 - Takeaway: modest fixed node prices, with growth carried by the currency
   that buys them.
 
+## How players use the study tree (from the wiki and Steam, 2026-12-29)
+
+Pages read: [Time Studies](https://antimatter-dimensions.fandom.com/wiki/Time_Studies),
+[Guide](https://antimatter-dimensions.fandom.com/wiki/Guide),
+[BubbaCow's Guide](https://antimatter-dimensions.fandom.com/wiki/BubbaCow's_Antimatter_Dimensions_Guide) and a
+[Steam thread](https://steamcommunity.com/app/1399720/discussions/0/4514380459604306718/).
+
+- **One parent is enough.** Study 51 needs "41/42". The wiki lists each study's own cost beside its "min total
+  cost", the cheapest path to it: 111 costs 12 (45 in all), 171 costs 15 (93), 181 costs 200 (293).
+- **Weak side studies are filler.** BubbaCow on 21, 31 and 41: "very weak... Only purchase if nothing
+  else is available."
+- **Stretching by respec is standard advice.** "Buy enough TTs by buying TSs 21-41, and then when you have two
+  more TTs, respec your Time Studies, and purchase TS 111." On 213: "You will often want to turn this off to
+  afford the next major Time Study worth 900, 500, or 730 TTs."
+- **After a stretch, players refill**: "Get back to being able to afford all the cheaper ones again."
+- **Big studies change how the game plays.** 181 gives "1% of your IP gained on crunch each second", so
+  the player no longer has to crunch.
+- **There are exclusive splits too**: "You can only have one path from each split at a time" (Steam).
+
 ## Infinity upgrades grid (read from source, 2026-12-16)
 
 Prior art for the AP upgrades page ([0018](../decisions/0018-ap-upgrades.md)).
