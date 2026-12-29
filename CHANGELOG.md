@@ -1,3 +1,21 @@
+# [0.63.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.62.0...v0.63.0) (2026-12-29)
+
+### Bug Fixes
+
+- **bestiary:** hide enemy stories that aren't written yet ([d527722](https://github.com/eaglerock1337/tomeclicker/commit/d527722b2ff3ade583c69a39240f6b18572af2dd))
+
+### Features
+
+- **knowledge:** move the all-KP bonuses to the side on wide screens ([99388d2](https://github.com/eaglerock1337/tomeclicker/commit/99388d2e01ec81241ccf722304e6d30d8d6a6f62))
+- **knowledge:** move the respec beside the KP tree ([823e597](https://github.com/eaglerock1337/tomeclicker/commit/823e597d68cb7e0cb0ab47fd5477945fbb82e5f8))
+- **knowledge:** put the KP details on the right on wide screens ([526f891](https://github.com/eaglerock1337/tomeclicker/commit/526f891c5bd3e582c252e6283d4828f9003d5d00))
+- **knowledge:** show KP upgrades as a tree, and build tier 1 ([7390d96](https://github.com/eaglerock1337/tomeclicker/commit/7390d96eb160c4e45adab2159005c14f6262c4b9))
+- **knowledge:** smaller bonus per KP, stronger first nodes, growing KP ([0e6812c](https://github.com/eaglerock1337/tomeclicker/commit/0e6812c7bf074eab5e3153ef38b3bb33648c87e6))
+
+### Performance Improvements
+
+- compress the site and tell browsers what to cache ([755a4d5](https://github.com/eaglerock1337/tomeclicker/commit/755a4d52d5e8d6369ec7870d3b7784c0b5bb05f2))
+
 # [0.62.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.61.0...v0.62.0) (2026-12-29)
 
 ### Features
