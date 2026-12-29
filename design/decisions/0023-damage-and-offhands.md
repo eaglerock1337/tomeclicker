@@ -1,6 +1,6 @@
 # 0023: Damage ranges and offhand defense
 
-- **Status**: Accepted (numbers provisional), 2026-12-20
+- **Status**: Accepted (numbers provisional), 2026-12-20. Shipped in 0.41.0
 - **Date**: 2026-12-20
 - **Scope**: Adventure hits, equipment, combat log, estimates and run replay
 

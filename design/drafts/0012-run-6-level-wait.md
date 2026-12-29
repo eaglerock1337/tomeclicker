@@ -1,7 +1,7 @@
 # KP income and the level wait from run 6 (staffy-boi draft)
 
-- **Status**: Proposal, not in the game. The direction is the operator's, and he is fine with ×3
-  and the run lengths for now (2026-12-29).
+- **Status**: The recommended KP income is in the game since 0.63.0 (`perRetreat` in `knowledge.yaml`). The operator is fine with
+  it and the run lengths for now (2026-12-29).
 - **Date**: 2026-12-29
 - **For**: [0012](../decisions/0012-retreat-and-knowledge.md) §3, §12 and §22
 

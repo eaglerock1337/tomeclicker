@@ -1,7 +1,7 @@
 # 0012: Retreat and knowledge
 
-- **Status**: Draft. The first retreat, its pages and the KP upgrades (§30–§32) shipped in 0.56.0
-  and are in playtest. Overflow, Renown, milestones and the full trees are not built.
+- **Status**: Draft. The first retreat, its pages and the first KP upgrades (§30–§32) shipped in 0.56.0, and the KP tree's
+  tier 1 with growing KP income (§33) in 0.63.0. In playtest. Tier 2, overflow, Renown and milestones are not built.
 - **Date**: 2026-12-12
 - **Scope**: the retreat (prestige) reset, knowledge points (KP), the
   knowledge tree, retreat-count milestones, a Retreat view and a Knowledge

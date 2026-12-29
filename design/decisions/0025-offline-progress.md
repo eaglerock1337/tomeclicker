@@ -1,6 +1,6 @@
 # 0025: Offline progress
 
-- **Status**: Accepted for v1 (operator, 2026-12-29), the Library only. Adventure is not designed
+- **Status**: Accepted for v1 (operator, 2026-12-29), the Library only, shipped in 0.61.0. Adventure is not designed
 - **Date**: 2026-12-28
 - **Scope**: `Game.payTimeAway`, `knowledge.yaml`, `AwayNotice.svelte`
 

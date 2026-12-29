@@ -176,28 +176,7 @@ from its zone to the next, as its number already does. The Pigeon King (#007) ge
 from Penn Station to the PATH. The unlock rules above still hold, so a player can
 read #008 without #007.
 
-**The transition run between zones** (operator, 2026-12-29; not built). It makes sure that players meet the
-roaming boss before the next zone:
-
-1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
-2. A new run appears in the zone's list, for now "leave penn station". It is a **marathon** through the zone's
-   enemies that ends with the roaming boss, [50 fights](#marathon-numbers). Until it is won, areas 1 to 4 are greyed out, with a line such as "leave penn
-   station to run these again." Penn Station itself stays open, so the player is stuck there until the marathon is won.
-3. Winning it opens the next zone and its first area, and areas 1 to 4 come back. The first of the zone's runs
-   against one chosen enemy takes the transition run's place in the list (the focus runs,
-   [0006 §8a](0006-combat-ap-equipment.md), not built). Those open in place of the 50 wins there.
-4. The other enemies follow, the 5 regular ones and then the 2 bosses. A finished zone lists 12 runs: 5 areas
-   and 7 enemies.
-
-Before building (staffy-boi):
-
-- **It returns after every retreat** (operator, 2026-12-29). A later quality of life upgrade could skip it. Its
-  place is open; the knowledge tree is proposed. The roaming boss's KP is paid once ever, so a skip loses none.
-- Proposed: upgrades that need fewer area wins count for its 10 wins too.
-- The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
-- Zone 2 is already open to players with one boss win. They should keep it on that journey.
-- A run's fight count is one global value (`run.fights`), and the resolver rejects any other length. The marathon
-  needs its own.
+**A marathon will stand between zones**, ending with the roaming boss: see [0027](0027-zone-marathons-and-ladder.md).
 
 Preserve previously read stories and stable numbers on upgrade. No
 grandfathering for unread entries: an old save may see some of them lock
@@ -225,99 +204,6 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
   10,000 across Practice, click feedback, header, costs and rates. Preserve
   fractional damage and the chosen notation above the threshold where
   condensation applies. Use commas, e.g. `1,500`.
-
-### Marathon numbers
-
-A throwaway sim, 2026-12-29: 6 simulated first journeys, each with its stats and gear at the 10th Penn Station win,
-60 marathons each. "Climbing" spends a fifth of the run in each area, in order. Minutes are fighting time only.
-
-| Fights | All at area 5's level | Climbing | Climbing, full HP at each new area | Minutes |
-| ------ | --------------------- | -------- | ---------------------------------- | ------- |
-| 12     | 100%                  | 100%     | 100%                               | 2       |
-| 25     | 0%                    | 100%     | 100%                               | 4       |
-| 50     | 0%                    | 63%      | 100%                               | 8       |
-| 75     | 0%                    | 0%       | 100%                               | 12      |
-| 100    | 0%                    | 0%       | 88%                                | 16      |
-
-HP carries from fight to fight, so without rests the length alone decides it: at area 5's level the player falls at
-about fight 22.
-
-**50 fights** (operator, 2026-12-29), proposed as 10 in each area in order, with the roaming boss last.
-
-**Regen from the zone boss's drop carries the player through** (operator's idea, 2026-12-29), in place of the full
-heals. The megarat's metrocard would restore some HP every round, more as it levels, so beating the boss enough
-times to level it is how a player gets ready. The resolver already takes a heal per round (`RoundBuff.heal`), which nothing uses.
-
-**Settled** (operator, 2026-12-29): the regen is **a small chance to fire each round**, and it works in every run. A
-longer run has more rounds for it to fire in, so it could become marathon gear once loadouts matter. Zone 2 keeps its
-strength.
-
-The same sim, climbing with no other heals. A heal is a share of max HP:
-
-| Boss wins | Regen each round          | 50 fights | Zone 2's first area | The same, enemies 3% stronger |
-| --------- | ------------------------- | --------- | ------------------- | ----------------------------- |
-| 10        | none                      | 65%       | 3%                  | 0%                            |
-| 10        | **10% chance to heal 1%** | 99%       | 13%                 | 2%                            |
-| 10        | 0.1%, always              | 100%      | 13%                 | 2%                            |
-| 10        | 10% chance to heal 2.5%   | 100%      | 42%                 | 10%                           |
-| 15        | none                      | 100%      | 38%                 | 18%                           |
-| 15        | **10% chance to heal 1%** | 100%      | 61%                 | 27%                           |
-
-- **Start at a 10% chance to heal 1%**, at the metrocard's usual level by the 10th win, 2 to 6. Lower at level 1 and
-  growing slowly. The zone 2 gate targets about 10% ([0023](0023-damage-and-offhands.md)).
-- **A chance heals the same on average as a smaller steady heal**, so chance alone doesn't favour marathons. If it
-  should, let it fire only after fight 12: that wins the marathon and changes nothing in a normal run.
-- Open: whether regen comes on top of the metrocard's all-stats bonus or replaces part of it, and whether later zones'
-  amulets have it too.
-- The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
-
-#### Each marathon is its own challenge (operator's idea, 2026-12-29, not settled)
-
-Every zone's marathon tests something different, and that zone's boss jewelry helps with it. It is a way to gate
-progress and to make players specialize in a stat or not.
-
-| Marathon           | The challenge                         | What helps                     |
-| ------------------ | ------------------------------------- | ------------------------------ |
-| Zone 1             | Lasting 50 fights                     | The metrocard's regen          |
-| Zone 2, an example | Enemies get faster as the run goes on | High Agility, the police badge |
-
-To work out (staffy-boi):
-
-- The help has to come from the zone boss's drop, the amulet. The roaming boss's ring only drops at the marathon's end. Zone 2's
-  speed bonus is on that ring today, and the police badge gives all stats.
-- Stats have a cap at each level. Once all four reach it nobody is specialized, so the test falls on gear unless the
-  marathon comes before that.
-- The marathon's page should name its challenge up front, so that a loss tells the player what to work on.
-
-**All 10 zones get a marathon**, to a scheme still to be worked out with him, and questing may get something like it later
-(operator, 2026-12-29). Zone 2's comes first: the [end of content notice](../ROADMAP.md#3-ready-to-share) follows it.
-
-#### Challenge mode (operator's idea, 2026-12-29, not designed)
-
-Marathons should perhaps be rare, yet players may want more of them. A challenge mode could offer longer runs for bonuses:
-more enemies with a number of bosses among them, or bosses only.
-
-Open: whether a zone's marathon still returns after every retreat, as ruled above, or is won once and lives on in
-challenge mode.
-
-### The per-enemy ladder (operator, 2026-12-29; not built)
-
-It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each enemy. Reaching a count opens the next.
-
-| Enemy | 1   | 2   | 3   | 4   | 5   | Zone boss | Roaming boss          |
-| ----- | --- | --- | --- | --- | --- | --------- | --------------------- |
-| Count | 25  | 50  | 75  | 100 | 150 | 200       | 250, a special reward |
-
-- **It counts full runs** (operator): the boss runs should be earned over time. That is 850 runs of about 12 fights,
-  about 60 hours for a zone at the strength players have when it opens, and faster as they grow.
-- **What is earned is kept for good** (operator). Counts add up across retreats. On a later journey the earned runs
-  open again once the boss area has its 10 wins (fewer with an upgrade) and the marathon is won.
-
-Open:
-
-- What the special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
-  persistent player, isn't overpowered, and is never needed to beat the game. It should fit with
-  achievements (operator, 2026-12-29).
 
 ### 5. AP upgrade grid and permanent scalers (0018)
 

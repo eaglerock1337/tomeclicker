@@ -146,18 +146,20 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29, 0.67.0).** Everything is merged and nothing is in flight. Zone 2 is open with its items and stories, and
+**Now (2026-12-29, 0.67.0).** In flight: a PR from `claude/blissful-ramanujan-vfqi35` with the
+roadmap for sharing, the design doc cleanup and the journal's act heading. The UI `/ideate` and the bigger huddle go in a second PR **stacked on it**
+(operator, 2026-12-29). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
 ### Next session starts here
 
-**Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share)), released as 0.100.0. The operator answered the huddle's
+**Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share-01000)), released as 0.100.0. The operator answered the huddle's
 questions on 2026-12-29, and the answers are in the roadmap. Still open with him:
 
 - **The marathon scheme** for the 10 zones, zone 2's first, and [whether marathons return after every
-  retreat](decisions/0021-adventure-playtest.md#challenge-mode-operators-idea-2026-12-29-not-designed).
-- **The [fresh start](decisions/0009-save-migrations.md#fresh-start-at-01000-operator-2026-12-29)**: forced or recommended, and the
+  retreat](decisions/0027-zone-marathons-and-ladder.md#open-questions).
+- **The [fresh start](decisions/0028-fresh-start.md)**: forced or recommended, and the
   size of the credit (gamey-boi).
 - **The feedback form**: he makes it, or connects the tools for an agent to. Then its address, the field ids from its pre-filled
   link, and whether to send version and progress along. The page must say so before anything goes.
@@ -180,7 +182,7 @@ Then build, in this order:
    choice, already picked when opened from one of these:
    - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
    - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
-4. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
+4. **Transition run**: [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
    open while the marathon waits; areas 1 to 4 grey out. Later zones may each get
    their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
@@ -229,8 +231,7 @@ Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. 
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,
   which helps answer the pace question below.
-- **Rulings to bring to the next huddle**: the
-  [long-term shape and the fresh start for everyone](ROADMAP.md), and "ruminate" as the passive
+- **Rulings to bring to the next huddle**: the [long-term shape](ROADMAP.md), and "ruminate" as the passive
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
   `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.

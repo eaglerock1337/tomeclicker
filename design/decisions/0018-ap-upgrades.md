@@ -1,6 +1,6 @@
 # 0018: AP upgrades, the adventure grid
 
-- **Status**: Draft. Grid shipped in 0.22.0. Auto-farm (training row 4) shipped in 0.50.0. Prices and gates remain in playtest.
+- **Status**: Draft. Grid shipped in 0.22.0, auto-farm (training row 4) in 0.50.0 and the fresh perspective scaler in 0.62.0. Prices and gates remain in playtest.
 - **Date**: 2026-12-16
 
 ## Decision
