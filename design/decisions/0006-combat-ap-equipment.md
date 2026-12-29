@@ -258,7 +258,8 @@ _Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §5 (operator, 2
     zone-wide gate first, then a chain per enemy.
   - The unlock counts are their own completion counts, **not bestiary
     kills**. All thresholds are data, tuned with the sim.
-- **Focus unlocks reset at retreat.** A retreat-count QoL milestone later
+- **Focus unlocks reset at retreat.** Superseded: they are kept for good (operator, 2026-12-29;
+  [0021](0021-adventure-playtest.md)). A retreat-count QoL milestone later
   unlocks the first focus run in each zone, then eventually all of them.
 - **Area unlocks reset at retreat.** Each area normally requires ten wins
   in the previous area. Shortcuts reduces the requirement.

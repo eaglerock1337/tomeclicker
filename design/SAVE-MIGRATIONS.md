@@ -17,6 +17,9 @@ still applies: any change to persisted state ships with a migration and a test.
   defaults, and older builds keep the new fields. It still needs its changelog line, field
   reference and a test that loads an old save. Anything that converts, renames or drops
   data still needs his approval, as does a new major.
+- **From game version 1.0 on, no save is ever lost** (operator, 2026-12-29). A new major game version may bring a new
+  major save version, under a new storage key if needed, but any save from 1.0 or later can always be converted.
+  Before 1.0, progress may be reset, and the game tells players so.
 - **The first migration built the machinery.** 2.0 shipped it together with
   the versioned envelope, so it is tested on real player saves before 1.0.
 

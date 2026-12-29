@@ -153,19 +153,20 @@ The operator wants the features below built, plus some minor UI tweaks he will n
 settle the rest (2026-12-29).
 
 1. **UI tweaks**: ask him for the list.
-2. **Early version notice.** Only the about page says it today, and a new player starts on a screen with nothing but
-   "click me" and no menu. Proposed, not confirmed:
-   - a quiet line at the bottom of that first screen, gone once the menu appears;
-   - for saves already past it, one notice that closes for good (like `AwayNotice.svelte`);
-   - the about page gains his promise. Draft: "progress may be reset before version 1.0. from 1.0 on, your saves
-     are safe."
+2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
+   - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
+     clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
+     His draft: "this game is a pre-release version and there will be changes. learn more here."
+   - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
+     save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
+   - A new player starts on a screen with only "click me" and no menu. Proposed: show the banner once the menu appears.
 3. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
-   settled, and regen on the metrocard replaces the full heals. Ask whether Penn Station stays open while the
-   marathon waits, so the metrocard can be levelled. Later zones may each get
+   settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
+   open while the marathon waits; areas 1 to 4 grey out. Later zones may each get
    their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
 4. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
-5. **Per-enemy ladder**: ask whether it counts runs or kills, and design the special reward with him, as a
+5. **Per-enemy ladder**: it counts full runs, 25 up to 250, and is kept through retreats. Design the special reward with him, as a
    completionist's mastery buff.
 6. **Achievements**: talk them through with him soon, since their bonuses matter
    ([OUTLINE](OUTLINE.md), achievements page).
