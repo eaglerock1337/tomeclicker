@@ -13,6 +13,7 @@ import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
 import { Game } from '#lib/game.ts';
+import { adventureGame } from '../helpers/adventure-fixtures';
 import { GameBuilder } from '../helpers/gameFactory';
 
 // AP upgrades: the adventure grid (design 0018, draft ap-upgrades-and-bestiary §1-§5)
@@ -305,7 +306,8 @@ describe('permanent scalers (draft §3)', () => {
 			'supply-lines': 2,
 			bounty: 1,
 			'disciplines-echo': 1,
-			'defeat-recovery': 1
+			'defeat-recovery': 1,
+			'fresh-perspective': 1
 		});
 		for (const s of manager.getApScalers()) expect(s.open).toBe(true);
 	});
@@ -334,7 +336,9 @@ describe('permanent scalers (draft §3)', () => {
 			'supply-lines': [100, 1.5],
 			'disciplines-echo': [125, 1.6],
 			bounty: [100, 1.6],
-			'defeat-recovery': [25, 1.5]
+			'defeat-recovery': [25, 1.5],
+			// 0018 "The level wait"
+			'fresh-perspective': [2500, 1.5]
 		};
 		for (const [id, [base, growth]] of Object.entries(table)) {
 			expect([config.scalers[id].baseCost, config.scalers[id].costGrowth]).toEqual([base, growth]);
@@ -367,6 +371,24 @@ describe('permanent scalers (draft §3)', () => {
 		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 1));
 		manager.buyApUpgrade('bounty');
 		expect(manager.getApMultiplier()).toBeCloseTo(1 + 2 * scalerEffect('bounty', 'apAdd'), 9);
+	});
+
+	it('fresh perspective multiplies research and practice, in a run or not', () => {
+		const factor = scalerEffect('fresh-perspective', 'ownExpFactor');
+		const { manager } = withAp(0, { 'fresh-perspective': 3 });
+		expect(manager.getResearchMultiplier()).toBeCloseTo(factor ** 3, 9);
+		expect(manager.getPracticeMultiplier()).toBeCloseTo(factor ** 3, 9);
+		// The cells' in-run bonus stays its own source
+		expect(manager.getPracticeInRunMultiplier()).toBe(1);
+
+		const game = adventureGame(1);
+		const [click, research] = [game.getClickValue(), game.getRuminateReward()];
+		game.adventure.load({
+			...game.adventure.serialize(),
+			apUpgrades: { 'fresh-perspective': 1 }
+		});
+		expect(game.getClickValue() / click).toBeCloseTo(factor, 9);
+		expect(game.getRuminateReward() / research).toBeCloseTo(factor, 9);
 	});
 
 	it('Discipline’s echo: stat EXP × Discipline^(shareCap × (1 − shareDecay^n))', () => {

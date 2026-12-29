@@ -34,7 +34,8 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 			'supply-lines',
 			'disciplines-echo',
 			'bounty',
-			'defeat-recovery'
+			'defeat-recovery',
+			'fresh-perspective'
 		]);
 		expect(config.grid.exclusive).toEqual({ rows: [3, 4], columns: ['active', 'passive'] });
 	});

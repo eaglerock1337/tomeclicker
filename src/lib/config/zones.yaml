@@ -45,9 +45,9 @@ rules:
   # past 1, compounding (0006 §8c): all four combat stats by statGrowth, stat
   # EXP by statExpGrowth. AP and character EXP don't scale. Zone 2 has no
   # levels yet: give its areas `level` (all or none) once it is rescaled.
-  # Each retreat adds `perRetreat` levels to every area that has one. A starting
-  # value for the operator to review (design/drafts/0012-first-retreat-numbers.md §10).
-  enemyLevels: { statGrowth: 1.05, statExpGrowth: 1.3, perRetreat: 2 }
+  # Each retreat adds `perRetreat` levels to every area that has one: 1, was 2
+  # (operator, 2026-12-29; design/drafts/0024-zone-2-levels.md, runs 1 to 4).
+  enemyLevels: { statGrowth: 1.05, statExpGrowth: 1.3, perRetreat: 1 }
 
 # An enemy is an explicit stat block (maxHp, attack, defense, speed) or λ times
 # a template (draft §3: λ is roughly the stat level it is matched against).

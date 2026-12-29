@@ -61,6 +61,9 @@ export function scalerNextEffect(id: string, level: number): string | null {
 		return `next level: ${tidy(e.defeatExtraDecay ** next * 100, 1)}% of the extra recovery time is left.`;
 	}
 	if (e.apAdd !== undefined) return `next level: +${tidy(e.apAdd * next * 100, 0)}% AP in total.`;
+	if (e.ownExpFactor !== undefined) {
+		return `next level: research and practice EXP ×${tidy(e.ownExpFactor ** next)} in total.`;
+	}
 	return null;
 }
 

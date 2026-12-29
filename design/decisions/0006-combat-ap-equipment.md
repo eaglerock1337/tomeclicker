@@ -410,6 +410,10 @@ and 5–9 in run 3. **2 is gamey-boi's starting value for the operator to review
   to stat EXP. AP, character EXP and entry costs stay.
 - **Run 1 is exactly as it was.** A run in progress keeps its enemies, since a retreat ends it
   first, so there are no new combat rules and no save field: the rise comes from `retreatCount`.
+- **Now 1 level a retreat** (operator, 2026-12-29), so New York is levels 2–6 in run 2 and 3–7 in
+  run 3. With 2, zone 2 outgrew the player ([runs 1 to 4](../drafts/0024-zone-2-levels.md)). The figures
+  below are for 2. A run in progress after a retreat, saved before this change, replays against the
+  weaker enemies once (accepted: only its remaining fights change, and nothing earned is lost).
 - **In the sim**, area 4 opens at 27–35% in run 2 and area 5 at 15–19%, instead of 69–73% and 97%.
   Areas 2 and 3 stay fairly easy. Run 2 takes 66% / 58% of run 1, so passive is just under the
   60–75% target. Tables, and a smaller "combat" node that would fix it:

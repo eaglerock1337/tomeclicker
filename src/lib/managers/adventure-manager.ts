@@ -306,6 +306,8 @@ interface ApEffects {
 	statExp: number;
 	unlockCompletionsAdd: number;
 	favouredShareAdd: number;
+	/** On practice at any time, in a run or not */
+	practice: number;
 	practiceInRun: number;
 	holdRateAdd: number;
 	clickedPhaseSeconds: number;
@@ -1402,7 +1404,12 @@ export class AdventureManager {
 		return this.effects().practiceInRun;
 	}
 
-	/** Research EXP multiplier (quiet study, deep study) */
+	/** Practice EXP multiplier at any time (fresh perspective) */
+	getPracticeMultiplier(): number {
+		return this.effects().practice;
+	}
+
+	/** Research EXP multiplier (quiet study, deep study, fresh perspective) */
 	getResearchMultiplier(): number {
 		return this.effects().research;
 	}
@@ -1573,6 +1580,7 @@ export class AdventureManager {
 		let refundShare = 0;
 		let entryDivisor = 1;
 		let apFactor = 1;
+		let ownExp = 1;
 		let echoShare = 0;
 		let defeatDecay = 1;
 		for (const [id, cell] of Object.entries(this.apConfig.cells)) {
@@ -1594,6 +1602,7 @@ export class AdventureManager {
 			const e = scaler.effect;
 			if (e.entryDivisorAdd !== undefined) entryDivisor *= 1 + e.entryDivisorAdd * n;
 			if (e.apAdd !== undefined) apFactor *= 1 + e.apAdd * n;
+			if (e.ownExpFactor !== undefined) ownExp *= e.ownExpFactor ** n;
 			if (e.defeatExtraDecay !== undefined) defeatDecay *= e.defeatExtraDecay ** n;
 			if (e.shareCap !== undefined && e.shareDecay !== undefined) {
 				echoShare += e.shareCap * (1 - e.shareDecay ** n);
@@ -1611,10 +1620,11 @@ export class AdventureManager {
 			statExp: (1 + add('statExpAdd')) * factor('statExpFactor'),
 			unlockCompletionsAdd: add('unlockCompletionsAdd'),
 			favouredShareAdd: add('favouredShareAdd'),
+			practice: ownExp,
 			practiceInRun: (1 + add('practiceInRunAdd')) * factor('practiceInRunFactor'),
 			holdRateAdd: add('holdRateAdd'),
 			clickedPhaseSeconds: add('clickedPhaseSeconds'),
-			research: (1 + add('researchAdd')) * factor('researchFactor'),
+			research: (1 + add('researchAdd')) * factor('researchFactor') * ownExp,
 			recoverCutAdd: add('recoverCutAdd'),
 			ap: apFactor,
 			defeatDecay
