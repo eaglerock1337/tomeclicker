@@ -152,23 +152,22 @@ the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Reb
 
 ### Next session starts here
 
-**A huddle on getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share)). The operator wants a version he can share
-more seriously, with zones 1 and 2 solid. To settle with him, recommendations first:
+**Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share)), released as 0.100.0. The operator answered the huddle's
+questions on 2026-12-29, and the answers are in the roadmap. Still open with him:
 
-1. **What the release promises.** Recommended: "about 8 to 10 hours to the first retreat, and 30 to 40 to the end of zone 2",
-   once he has played the first part himself. The end of zone 2 takes five journeys in the sim, so few players will see it soon.
-2. **The number.** He said "something like 100.0", which could be 0.100.0 or 1.0. Recommended: 0.100.0.
-3. **When the end of content notice shows.** Recommended: when the transit cop first falls. If zone 2 gets its own
-   marathon, "reached zone 3" could mean winning that instead.
-4. **The feedback form**: its address, the field ids from its pre-filled link, and whether to send version and progress along.
-   The page must say so before anything goes.
-5. **Fresh start for everyone**: whether it goes with this release, and whether an old save is kept as an export.
-6. **What waits until after**: the per-enemy ladder, achievements, KP tier 2. Recommended: all three.
-7. **His list of UI tweaks.**
+- **The marathon scheme** for the 10 zones, zone 2's first, and [whether marathons return after every
+  retreat](decisions/0021-adventure-playtest.md#challenge-mode-operators-idea-2026-12-29-not-designed).
+- **The [fresh start](decisions/0009-save-migrations.md#fresh-start-at-01000-operator-2026-12-29)**: forced or recommended, and the
+  size of the credit (gamey-boi).
+- **The feedback form**: he makes it, or connects the tools for an agent to. Then its address, the field ids from its pre-filled
+  link, and whether to send version and progress along. The page must say so before anything goes.
+- **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
+  journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
 Then build, in this order:
 
-1. **UI tweaks.**
+1. **UI tweaks**: an `/ideate` with him. The journal's act heading is done. Ask there whether the notes page's
+   `act I` becomes lowercase too.
 2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
@@ -176,10 +175,10 @@ Then build, in this order:
    - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
      save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
    - A new player starts on a screen with only "click me" and no menu. Proposed: show the banner once the menu appears.
-3. **End of content notice and feedback link** (operator, 2026-12-29). A player who gets as far as zone 3 is told that more is coming
-   soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
+3. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is
+   won, so it comes after step 4. It says that more is coming soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
    choice, already picked when opened from one of these:
-   - the last open zone's boss area, after the boss falls (`nextHint` in `adventure.svelte`)
+   - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
    - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
 4. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
@@ -188,11 +187,11 @@ Then build, in this order:
 5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
 
-After those, or as the huddle decides:
+After sharing (operator, 2026-12-29):
 
 - **Per-enemy ladder**: it counts full runs, 25 up to 250, and is kept through retreats. Design the special reward with him, as a
   completionist's mastery buff.
-- **Achievements**: talk them through with him soon, since their bonuses matter ([OUTLINE](OUTLINE.md), achievements page).
+- **Achievements**: keep them in mind while building, since their bonuses matter ([OUTLINE](OUTLINE.md), achievements page).
 - [Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29), the second journey's own chapter.
 
 ### Background
