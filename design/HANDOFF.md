@@ -142,7 +142,7 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29, v0.63.0 is released).** It has everything below, KP tree included, with zone 2 still
+**Now (2026-12-29, v0.64.0 is released).** It has everything below, KP tree included, with zone 2 still
 closed. In flight on `claude/gracious-planck-pdcip9`: **zone 2 opens**
 ([numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). This session ships features while the
 operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart

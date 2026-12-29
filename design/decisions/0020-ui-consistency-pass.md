@@ -77,6 +77,10 @@ Settled with the operator (2026-12-19).
   nothing moves. The adventure page shows the same bars, bigger and with amounts
   (`RunBars.svelte`), in place of its travel bar, fight count and duel. Library actions keep
   their text line.
+- **On the adventure page the bars get room** (operator, 2026-12-29: three side by side were
+  too scrunched on a phone). Phones stack them at full width: you, the enemy, then the run's
+  progress. Wider windows put you on the left and the enemy on the right, like an RPG, with the
+  run's progress below. That page is for the detail; the header line stays small.
 - **Visibility** uses `Config.statusLineSwitches` after Adventure unlock.
   Settings and Adventure share the same three controls. Ignore the old
   `statusLine` preference. Idle display is optional.
