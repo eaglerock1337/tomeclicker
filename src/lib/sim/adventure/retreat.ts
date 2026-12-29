@@ -417,7 +417,7 @@ function playRun(
 	const done = hours.retreat !== null;
 	carried.kp = variant.kpAtRetreat
 		? (variant.kpAtRetreat[run - 1] ?? variant.kpAtRetreat.at(-1)!)
-		: carried.kp + config.kp.perRetreat;
+		: carried.kp + config.kp.perRetreat[Math.min(run, config.kp.perRetreat.length) - 1];
 	if (done) {
 		const next = kpEffects(config, variant, carried.kp);
 		carried.arsenal.retreat(next.firstKillsReturn);

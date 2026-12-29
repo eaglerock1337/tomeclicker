@@ -77,7 +77,7 @@ describe('retreat page', () => {
 		const [id, node] = Object.entries(config.nodes)[0];
 		expect(game.knowledge.buy(id)).toBe(true);
 		const rows = gains(mount(game));
-		const after = earned + config.awards.perRetreat;
+		const after = earned + config.awards.perRetreat[0];
 		const now = lifetimeBonuses(earned);
 		const next = lifetimeBonuses(after);
 		expect(rows['max level']).toEqual([`${LEVEL_CAP}`, `${LEVEL_CAP + RETREAT_CAP_GAIN}`]);
@@ -91,7 +91,7 @@ describe('retreat page', () => {
 		game.knowledge.ensureEarned(2);
 		expect(game.knowledge.buy(Object.keys(config.nodes)[0])).toBe(true);
 		expect(game.knowledge.plan({})).toBe(true);
-		const after = 2 + config.awards.perRetreat;
+		const after = 2 + config.awards.perRetreat[0];
 		expect(gains(mount(game))['KP to spend'][1]).toBe(`${after}`);
 	});
 

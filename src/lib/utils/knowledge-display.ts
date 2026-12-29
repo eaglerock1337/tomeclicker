@@ -6,7 +6,12 @@
 import { loadKnowledge } from '#lib/config/knowledge.ts';
 import type { KnowledgeManager } from '#lib/managers/knowledge-manager.ts';
 import { formatPercent } from '#lib/utils/format.ts';
-import { knowledgeEffects, nodeSpend, type KnowledgeEffects } from '#lib/utils/knowledge.ts';
+import {
+	knowledgeEffects,
+	nodeSpend,
+	retreatAward,
+	type KnowledgeEffects
+} from '#lib/utils/knowledge.ts';
 
 const config = loadKnowledge();
 
@@ -69,8 +74,11 @@ export function countBuyable(knowledge: KnowledgeManager): number {
  * KP ever earned and left to spend right after the next retreat. A saved respec
  * applies then; one that no longer fits is dropped (KnowledgeManager.applyPlanned).
  */
-export function afterRetreat(knowledge: KnowledgeManager): { earned: number; unspent: number } {
-	const earned = knowledge.getEarned() + config.awards.perRetreat;
+export function afterRetreat(
+	knowledge: KnowledgeManager,
+	retreatCount: number
+): { earned: number; unspent: number } {
+	const earned = knowledge.getEarned() + retreatAward(config, retreatCount);
 	const current = Object.fromEntries(KNOWLEDGE_NODES.map((n) => [n.id, knowledge.getLevel(n.id)]));
 	const planned = knowledge.getPlanned();
 	const nodes = planned && spendOn(planned) <= earned ? planned : current;

@@ -83,6 +83,12 @@ export function bossAward(config: KnowledgeConfig, key: string): number {
 	return enemy === ROAMING_BOSS_ID ? bosses[zone].roamingBoss : 0;
 }
 
+/** KP the next retreat pays, after `retreatCount` retreats; past the list, its last amount (0012 §33). */
+export function retreatAward(config: KnowledgeConfig, retreatCount: number): number {
+	const { perRetreat } = config.awards;
+	return perRetreat[Math.min(retreatCount, perRetreat.length - 1)];
+}
+
 /**
  * The least KP a save with this history has earned: its retreats' base awards
  * and every boss with an unlocked record (the banked first defeat, 0007).
@@ -92,10 +98,10 @@ export function owedKnowledge(
 	retreatCount: number,
 	bestiary: Readonly<Record<string, unknown>>
 ): number {
-	return Object.keys(bestiary).reduce(
-		(sum, key) => sum + bossAward(config, key),
-		retreatCount * config.awards.perRetreat
-	);
+	const { perRetreat } = config.awards;
+	const listed = perRetreat.slice(0, retreatCount).reduce((sum, kp) => sum + kp, 0);
+	const past = Math.max(0, retreatCount - perRetreat.length) * perRetreat[perRetreat.length - 1];
+	return Object.keys(bestiary).reduce((sum, key) => sum + bossAward(config, key), listed + past);
 }
 
 /** The journey totals the next retreat needs, after `retreatCount` retreats. */

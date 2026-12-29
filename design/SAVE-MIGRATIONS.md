@@ -234,7 +234,7 @@ The two item fields are only written once something sets them, so an untouched
 item saves as it did in 2.12.
 
 **KP floor.** On every load, `knowledge.earned` is raised (never lowered) to
-`retreatCount × awards.perRetreat` plus the award of every boss with an unlocked
+what its retreats pay (`awards.perRetreat`, a list since 2026-12-29) plus the award of every boss with an unlocked
 bestiary record (`knowledge.yaml`). This pays a pre-2.13 save for the zone 1
 bosses it has beaten. It isn't gated on the save's version, because an older 2.x build
 that plays a 2.13 save writes it back as 2.13, and a boss first beaten there
