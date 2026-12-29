@@ -153,7 +153,8 @@ export interface AwayReport {
 	awayMs: number;
 	/** The part of it that counted, before `rate` */
 	paidMs: number;
-	rate: number;
+	/** The most that could have counted */
+	allowedMs: number;
 	/** From research */
 	exp: number;
 	statExp: number;
@@ -1273,7 +1274,8 @@ export class Game {
 	 * instead, so closing the game mid-run isn't worth nothing.
 	 */
 	private payTimeAway(awayMs: number): void {
-		const paidMs = Math.min(awayMs, this.knowledgeManager.effects().awayMinutes * 60_000);
+		const allowedMs = this.knowledgeManager.effects().awayMinutes * 60_000;
+		const paidMs = Math.min(awayMs, allowedMs);
 		if (paidMs <= 0) return;
 		const standIn = this.isAdventuring();
 		if (standIn) this.idleActionManager.startIdleAction('studying', 'study-research');
@@ -1294,7 +1296,7 @@ export class Game {
 		// A blink away isn't news
 		if (awayMs < 60_000) return;
 		const exp = this.records.researchExp - researchBefore;
-		this.awayReport = { awayMs, paidMs, rate, exp, statExp: paying.statExp };
+		this.awayReport = { awayMs, paidMs, allowedMs, exp, statExp: paying.statExp };
 	}
 
 	/** Plays Library actions for the time since their last update */

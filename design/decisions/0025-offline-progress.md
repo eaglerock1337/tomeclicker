@@ -49,7 +49,9 @@ each, so they are his to change:
   gap longer than one tick plays (90 s) is paid the same way.
 - **Auto-farm waits** until the player is back. It could otherwise set out while time is being paid.
 - **An import never pays**, or one old save could be imported again and again.
-- **A notice** says what was paid, until tapped. Nothing shows for under a minute away.
+- **A notice** says what was paid, until okayed. Nothing shows for under a minute away. **Its look**
+  (operator, 2026-12-29): what was gained on the left, a bar like the header's HP bars for how much of
+  the allowed time was used, and an okay button on the right.
 
 **No save change**: the time comes from the envelope's `timestamp`, and node levels are already an
 open map. An older build keeps the node and ignores it.
