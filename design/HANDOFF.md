@@ -147,6 +147,26 @@ them as skills, read the file when the operator names one and follow it.
 ([kit §4.2](drafts/0024-item-kit.md)) is in too (#169). **Rebalancing waits until most features are in** (operator,
 2026-12-29); until then, keep building what can be built.
 
+### Next session starts here
+
+The operator wants the features below built, plus some minor UI tweaks he will name, so that he can playtest and
+settle the rest (2026-12-29).
+
+1. **UI tweaks**: ask him for the list.
+2. **Early version notice.** Only the about page says it today, and a new player starts on a screen with nothing but
+   "click me" and no menu. Proposed, not confirmed:
+   - a quiet line at the bottom of that first screen, gone once the menu appears;
+   - for saves already past it, one notice that closes for good (like `AwayNotice.svelte`);
+   - the about page gains his promise. Draft: "progress may be reset before version 1.0. from 1.0 on, your saves
+     are safe."
+3. **Transition run**: [design and numbers](decisions/0021-adventure-playtest.md#marathon-numbers). Confirm the 50 fights
+   and the full HP at each area with him. It needs a save test, as zone 2 is already open on some saves.
+4. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
+   entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
+5. **Per-enemy ladder**: ask whether it counts runs or kills, and what the special reward is.
+
+### Background
+
 **Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29):
 an early version note (on the about page), a feedback link (he likes a Google Form that emails him, still thinking
 about it), the help pages he is writing, and his own fresh run on a tablet from main. Next to design with him:
@@ -173,8 +193,6 @@ inbox files. When he says a part is ready, copy the finished fields into the dat
   the real stops, newark broad street and bloomfield, on the line to Montclair State.
 - **Written, waiting on [0026](decisions/0026-story-repeats.md)**: the retreat scene and the chapter 3 entry.
 - **Still to write**: help pages, zone 3, names.
-- **To design with him**: the [transition run](decisions/0021-adventure-playtest.md) between zones, which ends with the
-  roaming boss.
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the

@@ -1,11 +1,13 @@
 # Roadmap
 
-**Now — playtesting the first retreat, then zone 2.** New York's items have their real names, descriptions and droppers
-([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
-The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) shipped in 0.56.0, and
-always-active charms in 0.57.0. Zone 2's gear set is in 0.58.0, offline progress in 0.61.0, and fight
-rates and a fifth AP scaler in 0.62.0, and the KP tree in 0.63.0. Opening zone 2 is up for review. The
-[handoff](HANDOFF.md#where-we-are) has the order and the open questions.
+**Now — zone 2 is open and its stories are written.** The operator is about to playtest from a fresh start. Next,
+in order, with details in the [handoff](HANDOFF.md#next-session-starts-here):
+
+1. Minor UI tweaks, with him.
+2. The early version notice.
+3. The [transition run](decisions/0021-adventure-playtest.md) from zone 1 to zone 2.
+4. The [retreat scene and story repeats](decisions/0026-story-repeats.md).
+5. The [per-enemy ladder](decisions/0021-adventure-playtest.md#the-per-enemy-ladder-operator-2026-12-29-not-built).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -57,6 +59,8 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
+- [ ] **Early version notice.** Tell players once, without getting in the way, that this is an early version, that progress may be lost before 1.0, and that saves are safe from 1.0 on (operator, 2026-12-29). Only the about page says any of it today.
+- [ ] **Transition run**: a marathon that ends with the roaming boss and opens the next zone. Then the **per-enemy ladder** ([0021](decisions/0021-adventure-playtest.md)).
 - [x] Zone 2 Bestiary prose: 7 enemy stories (operator, 2026-12-29).
 - [ ] Add later zones, names and magic glimpses from zone 3 or 4.
 
