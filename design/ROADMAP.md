@@ -1,13 +1,8 @@
 # Roadmap
 
-**Now — zone 2 is open and its stories are written.** The operator is about to playtest from a fresh start. Next,
-in order, with details in the [handoff](HANDOFF.md#next-session-starts-here):
-
-1. Minor UI tweaks, with him.
-2. The early version notice.
-3. The [transition run](decisions/0021-adventure-playtest.md) from zone 1 to zone 2.
-4. The [retreat scene and story repeats](decisions/0026-story-repeats.md).
-5. The [per-enemy ladder](decisions/0021-adventure-playtest.md#the-per-enemy-ladder-operator-2026-12-29-not-built).
+**Now — getting ready to share.** Zone 2 is open and its stories are written. The next milestone is a version the
+operator can share more seriously ([section 3](#3-ready-to-share)). A huddle settles its open questions first: the
+agenda is in the [handoff](HANDOFF.md#next-session-starts-here).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -32,37 +27,69 @@ in order, with details in the [handoff](HANDOFF.md#next-session-starts-here):
 - **[UI copy](decisions/0016-capitalization.md)** — lowercase convention.
 - **[Meditation](decisions/0013-meditation.md)** — removed the development unlock.
 
-## 3. Adventure and Gear
+## 3. Ready to share
+
+The goal (operator, 2026-12-29): zones 1 and 2 play well from start to end, players know it is an early version,
+and whoever reaches the end can tell him so. One release number marks it.
+
+**How much there is to play** (sim, 2026-12-29, [table](drafts/0024-zone-2-levels.md#hours-to-the-end-of-zone-2-2026-12-29)),
+active / passive: the zone 1 boss at about 6 / 9 h, the first retreat at 8 / 10.5 h, and the end of zone 2 at about
+34 / 41 h, on the fifth journey. No person has played it through yet, and the transition run isn't in these numbers.
+
+To build:
+
+- [ ] **Minor UI tweaks**, from the operator's list.
+- [ ] **Early version notice**: the banner, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
+- [ ] **End of content notice** (operator, 2026-12-29). A player who gets as far as zone 3 is told that more is coming soon, with a link to let
+      the operator know they got there. Today the boss area only says "stay tuned."
+- [ ] **Feedback link**, for that notice and the about page. It waits for the form's address.
+- [ ] **[Transition run](decisions/0021-adventure-playtest.md)**: a marathon that ends with the roaming boss and opens the next zone.
+- [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**. The scene and the first chapter 3 entry are written.
+- [ ] **Help pages** for act II. The operator writes them in the [inbox](inbox/0004-notes.yaml).
+
+Then, in this order (proposed):
+
+- [ ] **Rebalance**, once the features are in, and measure the hours again.
+- [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
+- [ ] **Fresh start for everyone** (operator, 2026-12-27). Every player restarts, because the game plays so differently. Not designed:
+      what happens to old saves. Proposed: do it with this release, so that nobody he invites loses progress to it.
+- [ ] **The release number.** Not settled: 0.100.0 or 1.0. Proposed: 0.100.0, because 1.0 promises that
+      [no save is ever lost](SAVE-MIGRATIONS.md) and the notice says "before 1.0". Either needs a deliberate step
+      ([how](HANDOFF.md#tooling-gotchas)).
+
+To place before or after sharing, at the huddle:
+
+- [ ] **[Per-enemy ladder](decisions/0021-adventure-playtest.md#the-per-enemy-ladder-operator-2026-12-29-not-built)**, with its special reward.
+- [ ] **Achievements** (operator, 2026-12-29): design them sooner rather than later, because their bonuses matter. Start from the
+      [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
+- [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)). The operator put outside testers before it.
+
+## 4. Adventure and Gear
 
 [Zone 1](decisions/0005-adventure-mode.md) is playable. The [Act II interlude](decisions/0019-act-interludes.md)
 leads into [combat](decisions/0006-combat-ap-equipment.md),
 [AP upgrades](decisions/0018-ap-upgrades.md) and the [Bestiary](decisions/0007-bestiary-and-mastery.md).
 [Recovery and intel](decisions/0021-adventure-playtest.md) shipped, followed by
 [Agility-based timing](decisions/0022-ui-and-fight-speed.md). The simulator
-models AP purchases and recovery. Zone 2 is open. Zone 1
+models AP purchases and recovery. Zone 1
 pickups, equipment and the Gear page shipped in 0.40.0, and fixed-stat
 opening retries and zone 2 entry are modelled. The [arsenal](decisions/0024-arsenal-and-item-mastery.md)
 replaced that page: drops, item levels and mastery, then the roaming boss, jewelry and charms
 (0.44.0), the slot bonus and auto-farm. New York's enemies gain
-[levels](decisions/0006-combat-ap-equipment.md) by area (§8c).
+[levels](decisions/0006-combat-ap-equipment.md) by area (§8c). [Zone 2](drafts/0024-zone-2-levels.md) opened in 0.65.0
+at levels 6 to 10, with its items, and its 7 enemy stories followed in 0.67.0.
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
 - [ ] Finish sizing gear in the simulator ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials (the e-bike battery's shock too), armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2's items are finished (#163). Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
-- [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
+- [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zones 1 and 2 are built. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
+- [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27). If it changes, retune zone 2 too.
 - [ ] **Other charm abilities** (0024 §6). Charms are always active (0.57.0) and the pizza set bonus is built. gamey-boi owes the other charm's abilities in zones 3 and 4.
-- [x] **Open zone 2** (0024 slice 4). Its enemies follow New York's levels, at 6 to 10 ([numbers](drafts/0024-zone-2-levels.md)). Retune it if zone 1's pace changes.
 - [ ] **Legacy runs.** A run in progress before [0023](decisions/0023-damage-and-offhands.md) still replays under the old rules (no `run.rules`). They finish under the old rules (operator, 2026-12-25). Proposed, not ruled on: retire that code at 1.0.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built. It changes nothing in zone 1, so it can wait for zone 2 gear.
 - [ ] **Weapon kind names and reach tags.** Owed by the operator ([0023](decisions/0023-damage-and-offhands.md)).
 - [ ] **0024 operator inputs.** Training slot sources, levelling bonus size, and placeholder names (Homecoming, Keepsake, Drills). Fill in the [inbox](inbox/README.md).
-- [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
-- [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
+- [ ] Add the Adventure stat sheet and further Statistics breakdowns.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
-- [ ] **Early version notice.** A banner that stays until the player opens the about page, which explains that this is an early version, that progress may be lost before 1.0, and that saves are safe from 1.0 on (operator, 2026-12-29). Only the about page says any of it today.
-- [ ] **Transition run**: a marathon that ends with the roaming boss and opens the next zone. Then the **per-enemy ladder** ([0021](decisions/0021-adventure-playtest.md)).
-- [ ] **Achievements** (operator, 2026-12-29): design them sooner rather than later, because their bonuses matter. Start from the [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
-- [x] Zone 2 Bestiary prose: 7 enemy stories (operator, 2026-12-29).
 - [ ] Add later zones, names and magic glimpses from zone 3 or 4.
 
 ### Damage and offhands ✅ Done (v0.41.0)
@@ -92,7 +119,7 @@ the arsenal replaced the gear page. Still open:
 Check these screens at 375px and desktop widths in light and dark themes
 with the operator before closing the visual review.
 
-## 4. Retreat and beyond
+## 5. Retreat and beyond
 
 The level 5 mystery tab reveals the stat checklist after five wins and
 75 lifetime kills. Journey EXP and AP are tracked. The
@@ -100,7 +127,7 @@ retreat and its pages are released (0.56.0).
 
 - [ ] Playtest the first [retreat and knowledge](decisions/0012-retreat-and-knowledge.md) (§31), released in 0.56.0. Later parts: overflow, Renown, milestones and the full trees.
 - [ ] **Enemy levels rise with each retreat** (operator, 2026-12-26; [0006 §8c](decisions/0006-combat-ap-equipment.md)). Now +1 level per retreat (operator, 2026-12-29; first tried at +2, [numbers](drafts/0012-first-retreat-numbers.md) §10).
-- [ ] **[Story repeats](decisions/0026-story-repeats.md)** (operator, 2026-12-29). After a retreat the story comes round again, quicker each time, with a setting to skip it from the third. Accepted, not built. The operator writes the scene that plays on a retreat, and the new chapter 3 entries that come in between the repeats.
+- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** (operator, 2026-12-29). The rest of chapter 3, between the repeats, and how the journal marks a repeat. A direction with open questions.
 - [ ] Revisit [Meditation](decisions/0013-meditation.md) at the first or second retreat.
 - [ ] After retreats, build the map and [Quest 1](decisions/0008-quests.md) through the Light Golem, then the Act III interlude and Tomes.
 

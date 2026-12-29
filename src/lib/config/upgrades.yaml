@@ -225,7 +225,7 @@ discipline:
   baseCost: 10000
   costMultiplier: 10
   # About what a level 20 character can afford, plus a little stretch from other
-  # multipliers (ROADMAP §4 long-term shape). A first guess, to tune in play
+  # multipliers (ROADMAP, "Long-term shape"). A first guess, to tune in play
   maxLevel: 60
   category: special
   effectType: discipline
