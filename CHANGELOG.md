@@ -1,3 +1,9 @@
+# [0.59.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.58.1...v0.59.0) (2026-12-29)
+
+### Features
+
+- **gear:** give zone 2's shield and offhand weapon chance specials ([a55dba3](https://github.com/eaglerock1337/tomeclicker/commit/a55dba3e25b2b09158968df52269dae425de6f15))
+
 ## [0.58.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.58.0...v0.58.1) (2026-12-28)
 
 ### Bug Fixes
