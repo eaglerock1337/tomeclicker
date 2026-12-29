@@ -1,0 +1,95 @@
+# 0026: Repeating the story after a retreat
+
+- **Status**: Draft. Direction agreed with the operator (2026-12-29), questions below open, nothing built.
+- **Date**: 2026-12-29
+- **Scope**: `story-manager.ts`, `StoryModal.svelte`, `+page.svelte`, Settings, `balance.yaml`, the save (additive)
+
+## Context
+
+Each story modal shows once per save. A retreat keeps the journal, so later journeys play without
+any story. The operator wants a retreat to feel like starting over, only quicker, with the story
+coming round again to stress the loop.
+
+## Goals / Non-goals
+
+- Goal: repeat the story as its moments happen again, and make each round easier to get past.
+- Goal: a player can turn repeats, or all story modals, off.
+- Non-goal: new or changed story text. Repeats use the same words for now.
+- Non-goal: the big reset's own story restart ([0012](0012-retreat-and-knowledge.md) §28).
+
+## Decision
+
+### Pace
+
+| Journey                  | A repeated story                    |
+| ------------------------ | ----------------------------------- |
+| After the first retreat  | Button after 1 s (a third of 3 s)   |
+| After the second retreat | Button at once                      |
+| After the third retreat  | As the setting says, button at once |
+
+- Only for stories already seen. A new one always gets its full delay (operator).
+- A repeated interlude shows all its lines at once, as reduced motion does.
+- The delays and the retreat that opens the setting go in `balance.yaml`.
+
+### The setting: "story pop-ups"
+
+It appears in Settings after the third retreat, and stays.
+
+| Choice             | New stories                | Repeats   |
+| ------------------ | -------------------------- | --------- |
+| show all           | Shown                      | Shown     |
+| new only (default) | Shown                      | Not shown |
+| none               | Wait unread in the journal | Not shown |
+
+It is a preference, so it lives in the config, not the save. "None" must dismiss the act II interlude
+too, since the adventure page waits for that ([0021](0021-adventure-playtest.md) §1).
+
+### When a story repeats
+
+**When its moment happens again on that journey** (operator). Triggers on level, stats and upgrades
+already work, since a retreat resets those. The rest read values a retreat keeps, so without a change
+they would all fire at once at the start:
+
+| Story                                | Repeats when                                        |
+| ------------------------------------ | --------------------------------------------------- |
+| `ch1-awakening`                      | Question 1                                          |
+| `ch1-stats-unlocked`, `ch1-name-set` | Question 2                                          |
+| `act2-interlude`                     | Adventure is unlocked again (already resets)        |
+| `ch2-first-death`                    | The journey's first defeat                          |
+| `ch2-journal-bestiary`               | The journey's first safe return with a kill         |
+| `ch2-journal-ap-bestiary`            | The journey's first AP (`journeyAp` already resets) |
+
+### Journal and save
+
+- A repeat never marks a journal entry unread, or changes its first date.
+- The save gains the ids shown this journey, and the defeats and kills counted at its start. These are
+  additive fields, approved in advance before 1.0 ([policy](../SAVE-MIGRATIONS.md)). They need a test
+  that loads an old save.
+- A save already past a retreat starts repeating from its next retreat, not mid-journey.
+
+## Alternatives considered
+
+| Option                                  | Why not                                                     |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Leave out first defeat, bestiary and AP | Simpler, but the operator wants them when they happen again |
+| Reset the journal on a retreat          | Loses what the player has read, and marks it all unread     |
+| Offer the setting from the start        | New players could turn off a story they haven't met         |
+
+## Rollout & verification
+
+1. Journey-scoped triggers, repeats and the save fields. Tests: each story repeats once per journey at
+   its moment, none fire at the start of one, the journal is untouched, an old save loads.
+2. The button delays, then the setting. Tests: the delay for new and repeated stories by retreat count,
+   each choice, and that "none" still opens adventure.
+3. The operator plays a retreat on the preview. Reverting is safe: older builds keep unknown fields.
+
+## Open questions
+
+1. **Does the awakening repeat on a retreat?** 0012 §28 says a retreat is "the same life", and saves the
+   story restarting for the big reset, which is dream-like. Waking with no memory after every retreat would
+   spend that early, and the retreat page says the character is heading home to rest. Proposed: keep the
+   awakening for the big reset, and repeat from level 2 on.
+2. **Do the two naming stories repeat?** A retreat keeps the name, so "Today is the day I reinvent myself"
+   has no moment of its own, and with the interlude would make three modals in a row. Proposed: skip both.
+3. **Does the big reset start the pace over?** Proposed: no, the setting stays once earned. Can wait until
+   that reset is designed.
