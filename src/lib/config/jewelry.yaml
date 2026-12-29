@@ -13,6 +13,8 @@ slotBonusPerLevel: 0.0005
 specialExponent: 0.5
 # Whether a won run's chest can hold a boss's jewelry, the boss counting as one kill
 bossInChest: true
+# A slot that opens the first time a zone's boss falls, for good (item kit §4.2)
+slotAfterBoss: { ring-2: zone-2 }
 # What the economy specials can add up to
 caps:
   dropChancePerKill: 0.15 # a regular enemy's chance to drop gear, bonus included

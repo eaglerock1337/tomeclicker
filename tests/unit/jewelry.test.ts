@@ -295,6 +295,64 @@ describe('charms (0024 §6)', () => {
 	});
 });
 
+describe('the second ring slot (item kit §4.2)', () => {
+	const items = owned([RING, 3], [RARE, 2]);
+	const OPENER = `${jewelry.slotAfterBoss['ring-2']}/boss`;
+	const open = { items, defeats: { [OPENER]: 1 } };
+
+	it('is shut until its boss falls, and says nothing before', () => {
+		const { manager } = harness({ items, defeats: { [BOSS]: 9 } });
+		expect(manager.isSlotOpen('ring-2')).toBe(false);
+		expect(manager.getNewSlots()).toEqual([]);
+		expect(manager.getOwnedJewelry()[0].slots).toEqual(['ring']);
+		expect(manager.equipGear(RING, 'ring-2')).toBe(false);
+	});
+
+	it('takes a second ring, and both count', () => {
+		const { manager } = harness(open);
+		expect(manager.getNewSlots()).toEqual(['ring-2']);
+		expect(manager.equipGear(RING)).toBe(true);
+		const one = manager.getGearBonuses().percent;
+		// With no slot named, the next ring fills the empty one
+		expect(manager.equipGear(RARE)).toBe(true);
+		expect(manager.serialize().loadout).toEqual({ ring: RING, 'ring-2': RARE });
+		const both = manager.getGearBonuses().percent;
+		expect(both.attack).toBeGreaterThan(one.attack);
+		expect(both.defense).toBeGreaterThan(one.defense);
+		// Wearing something in the slot is looking at it
+		expect(manager.getNewSlots()).toEqual([]);
+		expect(manager.unequipGear('ring-2')).toBe(true);
+		expect(manager.getGearBonuses().percent).toEqual(one);
+	});
+
+	it('never wears one ring twice, and takes only rings', () => {
+		const { manager } = harness({ ...open, items: { ...items, ...owned([AMULET, 1]) } });
+		manager.equipGear(RING);
+		expect(manager.equipGear(RING, 'ring-2')).toBe(true);
+		expect(manager.serialize().loadout).toEqual({ 'ring-2': RING });
+		expect(manager.equipGear(AMULET, 'ring-2')).toBe(false);
+		const twice = harness({ ...open, loadout: { ring: RING, 'ring-2': RING } }).manager;
+		expect(twice.getGearBonuses()).toEqual(manager.getGearBonuses());
+	});
+
+	it('survives a save, and stays open through a retreat, which takes the rings off', () => {
+		const { manager } = harness(open);
+		manager.equipGear(RING);
+		manager.equipGear(RARE);
+		const loaded = harness(throughSave(manager.serialize())).manager;
+		expect(loaded.getOwnedJewelry().map((o) => o.equippedSlot)).toEqual(['ring', 'ring-2']);
+		expect(loaded.getNewSlots()).toEqual([]);
+		loaded.resetJourney();
+		expect(loaded.isSlotOpen('ring-2')).toBe(true);
+		expect(loaded.serialize().loadout).toEqual({});
+	});
+
+	it('rejects a slot that waits for a zone nobody can reach', () => {
+		const data = { ...structuredClone(jewelryYaml as object), slotAfterBoss: { ring: 'zone-99' } };
+		expect(() => loadJewelryFromData(data)).toThrow(/unknown zone zone-99/);
+	});
+});
+
 describe('arsenal rows', () => {
 	it('lists five pieces a zone, unfound ones as nothing, and leaves out closed zones', () => {
 		const { manager } = harness({ items: owned([RING, 3]) });

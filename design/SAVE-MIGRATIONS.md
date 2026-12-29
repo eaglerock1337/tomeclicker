@@ -301,7 +301,7 @@ Additive: everything in 2.8, plus two fields. Jewelry reuses the 2.4 maps: an
 
 | Field                     | Shape                                                                              | Migration                             |
 | ------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------- |
-| `adventure.seenSlots`     | Slots opened during play that the player has looked at (the blue "new" ring)       | Empty. Unused since charms have none  |
+| `adventure.seenSlots`     | Slots opened during play that the player has looked at (the blue "new" ring)       | Empty. Used by the second ring slot   |
 | `adventure.run.dropBonus` | The drop chance special worn at entry, so a charm found before the end doesn't pay | Absent: none, as when the run started |
 
 A save whose bosses are already beaten gets their first-kill pickups to claim.
@@ -450,11 +450,12 @@ policy above.)
 
 ### 11. The retired charm slot (2026-12-27)
 
-- **Where**: `loadout.charm` and `seenSlots`, ignored by `AdventureManager`.
+- **Where**: `loadout.charm`, ignored by `AdventureManager`, and a `charm` entry in `seenSlots`.
 - **Workaround**: charms are always active ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)),
-  so nothing reads the slot. Both fields load and save untouched, and an older build still
+  so nothing reads the slot. Both load and save untouched, and an older build still
   finds its worn charm. Tested in `tests/unit/jewelry.test.ts`.
-- **Migration fix**: drop `loadout.charm` and `seenSlots`.
+- **Migration fix**: drop `loadout.charm` and the `charm` entry. `seenSlots` itself is in use again: the
+  second ring slot (`ring-2`, 2026-12-29) also lives in the existing `loadout` map, so no version bump.
 
 ### 10. Zone 1's droppers on the saved run (2026-12-26)
 

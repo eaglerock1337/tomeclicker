@@ -2,14 +2,20 @@
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import ItemTile from '#lib/components/ItemTile.svelte';
 	import type { LoadoutSlot, OwnedItem } from '#lib/adventure/arsenal.ts';
+	import type { WornJewelrySlot } from '#lib/config/jewelry.ts';
 	import { slotLabel, type ItemIconName } from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		owned: OwnedItem[];
 		selectedKey: string | null;
 		onselect: (key: string) => void;
+		/** The ring slots open so far, under the feet */
+		rings: WornJewelrySlot[];
+		/** Opened and not looked at yet */
+		newSlots: WornJewelrySlot[];
+		onslotseen: (slot: LoadoutSlot) => void;
 	}
-	let { owned, selectedKey, onselect }: Props = $props();
+	let { owned, selectedKey, onselect, rings, newSlots, onslotseen }: Props = $props();
 	const worn = $derived(new Map(owned.map((item) => [item.equippedSlot, item])));
 
 	// Slot centres in the silhouette's own units (0024 §3: main hand on the right, offhand on
@@ -45,6 +51,16 @@
 			selected={item.key === selectedKey}
 			{onselect}
 		/>
+	{:else if newSlots.some((open) => open === slot)}
+		<button
+			class="empty new"
+			aria-label="{slotLabel(slot)}: new, empty"
+			onclick={() => onslotseen(slot)}
+		>
+			<ItemIcon name={icon} size="1.1rem" />
+			<span>{slotLabel(slot)}</span>
+			<span>new</span>
+		</button>
 	{:else}
 		<div class="empty" role="img" aria-label="{slotLabel(slot)}: empty">
 			<ItemIcon name={icon} size="1.1rem" />
@@ -68,7 +84,9 @@
 	{/each}
 </div>
 <div class="bottom">
-	<div>{@render place('ring', 'ring')}</div>
+	{#each rings as slot (slot)}
+		<div>{@render place(slot, 'ring')}</div>
+	{/each}
 </div>
 
 <style>
@@ -142,8 +160,18 @@
 			sans-serif;
 		text-align: center;
 	}
-	.empty > :global(*) {
+	.empty:not(.new) > :global(*) {
 		opacity: 0.65;
+	}
+	/* Blue: something new to look at (0003) */
+	.new {
+		width: 100%;
+		color: var(--text);
+		border: 2px solid var(--blue);
+		background: color-mix(in srgb, var(--blue) 18%, var(--bg));
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
 	}
 	@media (max-width: 700px) {
 		.doll,

@@ -580,6 +580,13 @@ export class Game {
 		return marked;
 	}
 
+	/** The player tapped a newly opened slot in the arsenal: its "new" cue goes */
+	markSlotSeen(slot: LoadoutSlot): boolean {
+		const marked = this.adventureManager.markSlotSeen(slot);
+		if (marked) this.saveToLocalStorage();
+		return marked;
+	}
+
 	unequipGear(slot: LoadoutSlot): boolean {
 		const unequipped = this.adventureManager.unequipGear(slot);
 		if (unequipped) this.saveToLocalStorage();

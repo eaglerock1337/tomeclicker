@@ -142,9 +142,11 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29, v0.64.0 is released).** It has everything below, KP tree included, with zone 2 still
-closed. In flight on `claude/gracious-planck-pdcip9`: **zone 2 opens**
-([numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). This session ships features while the
+**Now (2026-12-29).** Everything below is merged, KP tree included, and **zone 2 is open** (#168,
+[numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). In flight on
+`claude/gracious-planck-pdcip9`: the second ring slot
+([kit §4.2](drafts/0024-item-kit.md)). **Rebalancing waits until most features are in** (operator,
+2026-12-29); until then, keep building what can be built. He is writing zone 2's stories in another session. This session ships features while the
 operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart
 his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
 (`npm run sim -- gear`). Its 7 enemy stories can come later: unwritten ones say "no story yet."
@@ -233,8 +235,7 @@ No save format change.
    Auto-farm should become permanent through retreats later.
 
 2. **Zone 2 is open** (0024 slice 4). In the sim a first run stops at its first area
-   (all stats capped at 25). Its second ring slot, for the first zone 2 boss kill
-   ([kit §4.2](drafts/0024-item-kit.md)), isn't built. gamey-boi still owes the other charm's abilities in zones 3 and 4.
+   (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
 3. **Item themes, with him**, whenever he writes them: zone 2's 7 enemy
    stories (he fills in the
    [template](inbox/0007-zone-2-stories.md)), then zone 3's enemies and items (Montclair State

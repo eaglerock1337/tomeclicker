@@ -34,7 +34,7 @@ zoneWins: 5
 #   drops: { chancePerKill: 0.05 }
 #   mastery: { tierExp: 120000 }
 
-# Charms need no slot (0024 §6). Not modelled: the second ring slot, which comes with
-# the zone 2 boss (kit §4.2)
+# Charms need no slot (0024 §6). The ring slot the zone 2 boss opens comes on top
+# (slotAfterBoss in jewelry.yaml)
 jewelry:
   slots: { amulet: 1, ring: 1 }

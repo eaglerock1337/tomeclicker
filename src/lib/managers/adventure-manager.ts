@@ -35,7 +35,7 @@ import {
 } from '#lib/config/config-loader.ts';
 import { preLevelWorld, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
 import { loadGear, preThemeGear, type GearConfig, type GearItem } from '#lib/config/gear.ts';
-import { isJewelry, type JewelryItem } from '#lib/config/jewelry.ts';
+import { isJewelry, type JewelryItem, type WornJewelrySlot } from '#lib/config/jewelry.ts';
 import { buildPlayerCombatant, scaleCombatant, type GearBonuses } from '#lib/adventure/gear.ts';
 import {
 	Arsenal,
@@ -1731,12 +1731,24 @@ export class AdventureManager {
 		return this.arsenal.markItemSeen(key);
 	}
 
-	getArsenalCues(): { unseen: number; levelUps: number } {
+	getArsenalCues(): { unseen: number; levelUps: number; newSlots: number } {
 		return this.arsenal.getArsenalCues();
 	}
 
 	getArsenal(): ArsenalZone[] {
 		return this.arsenal.getArsenal((zoneId) => this.isZoneOpen(zoneId));
+	}
+
+	isSlotOpen(slot: WornJewelrySlot): boolean {
+		return this.arsenal.isSlotOpen(slot);
+	}
+
+	getNewSlots(): WornJewelrySlot[] {
+		return this.arsenal.getNewSlots();
+	}
+
+	markSlotSeen(slot: LoadoutSlot): boolean {
+		return this.arsenal.markSlotSeen(slot);
 	}
 
 	equipGear(key: string, slot?: LoadoutSlot): boolean {

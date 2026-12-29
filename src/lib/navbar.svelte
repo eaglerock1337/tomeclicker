@@ -100,7 +100,9 @@
 	const arsenalBadge = $derived(
 		pickBadge(
 			{ count: arsenalCues.unseen, label: 'new' },
-			{ count: arsenalCues.levelUps, label: 'ready to level up' }
+			arsenalCues.newSlots > 0
+				? { count: arsenalCues.newSlots, label: 'new slot' }
+				: { count: arsenalCues.levelUps, label: 'ready to level up' }
 		)
 	);
 	const upgradesBadge = $derived(pickBadge({ count: availableUpgrades, label: 'available' }));
