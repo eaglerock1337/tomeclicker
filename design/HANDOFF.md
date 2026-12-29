@@ -148,8 +148,8 @@ heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine
 proposed [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in tiers, about 50 then 250 KP
 ([0012 §33](decisions/0012-retreat-and-knowledge.md)). The tree is drafted
 with a mockup ([numbers](drafts/0012-kp-tree.md)); the smaller lifetime bonus
-and the growing KP per retreat are live (operator, 2026-12-29). The tree waits for his review of the second mockup
-and of the major upgrades.
+and the growing KP per retreat are live (operator, 2026-12-29). Tier 1 of the tree is built on the
+second mockup. Tier 2 waits for his answer on its major upgrade (farm one area while pushing another).
 
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for

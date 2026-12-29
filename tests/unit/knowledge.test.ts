@@ -58,10 +58,14 @@ function finishRun(game: Game): void {
 	expect(game.adventure.isRunning()).toBe(false);
 }
 
-/** Gives KP and buys each id once. */
+/** Gives a level of each id and the KP it costs, whatever the node needs. */
 function learn(game: Game, ...ids: string[]): Game {
-	game.knowledge.ensureEarned(game.knowledge.getEarned() + ids.length);
-	for (const id of ids) expect(game.knowledge.buy(id)).toBe(true);
+	const state = game.knowledge.serialize();
+	const nodes = { ...state.nodes };
+	for (const id of ids) nodes[id] = (nodes[id] ?? 0) + 1;
+	game.knowledge.load({ ...state, nodes });
+	const cost = nodeSpend(config, nodes) - nodeSpend(config, state.nodes);
+	game.knowledge.ensureEarned(state.earned + cost);
 	return game;
 }
 
@@ -83,6 +87,18 @@ describe('knowledge config', () => {
 		expect(() => loadKnowledgeFromData(data())).not.toThrow();
 	});
 
+	it('names a tree the page could not draw', () => {
+		const node = (needs?: string, main = false) => ({
+			...structuredClone(config.nodes.stats),
+			needs,
+			main
+		});
+		expect(broken((c) => (c.nodes.x = node()))).toThrow(/branch x needs no node/);
+		expect(broken((c) => (c.nodes.x = node('nope')))).toThrow(/needs nope/);
+		expect(broken((c) => (c.nodes.x = node('fights', true)))).toThrow(/needs a branch/);
+		expect(broken((c) => (c.nodes.x = node('fights')))).toThrow(/branch fights forks/);
+	});
+
 	it('names what is wrong', () => {
 		expect(broken((c) => delete c.awards.bosses['zone-1'])).toThrow(/zone-1 has no boss award/);
 		expect(broken((c) => (c.awards.bosses['zone-99'] = c.awards.bosses['zone-1']))).toThrow(
@@ -100,7 +116,8 @@ describe('knowledge maths', () => {
 			ap: 1,
 			combat: 1,
 			unlockWins: 0,
-			awayMinutes: 0
+			awayMinutes: 0,
+			autoFarm: 0
 		});
 	});
 
@@ -172,7 +189,19 @@ describe('knowledge manager', () => {
 		expect(knowledge.buy('levels')).toBe(false);
 		expect(knowledge.buy('newer-node')).toBe(false);
 		expect(knowledge.buy('toString')).toBe(false);
-		expect(manager(0).knowledge.buy('fights')).toBe(false);
+		expect(manager(0).knowledge.buy('levels')).toBe(false);
+	});
+
+	it('refuses a node until the one it needs has a level, and keeps one owned without it', () => {
+		const { knowledge } = manager(100);
+		expect(knowledge.buy('fights')).toBe(false);
+		expect(knowledge.buy('levels')).toBe(true);
+		expect(knowledge.buy('fights')).toBe(true);
+
+		const old = manager(100, { fights: 1 }).knowledge;
+		expect(old.effects().combat).toBe(config.nodes.fights.levels[0].combat);
+		expect(old.buy('fights')).toBe(false);
+		expect(old.plan({ fights: 1, away: 1 })).toBe(true);
 	});
 
 	it('never goes negative when more is owned than was earned', () => {

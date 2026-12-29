@@ -9,6 +9,7 @@ import { formatPercent } from '#lib/utils/format.ts';
 import {
 	knowledgeEffects,
 	nodeSpend,
+	nodeStatus,
 	retreatAward,
 	type KnowledgeEffects
 } from '#lib/utils/knowledge.ts';
@@ -19,10 +20,45 @@ export const KNOWLEDGE_NODES = Object.entries(config.nodes).map(([id, node]) => 
 	id,
 	name: node.name,
 	costs: node.costs,
-	levels: node.levels
+	levels: node.levels,
+	tier: node.tier,
+	main: node.main,
+	needs: node.needs
 }));
 
 export type KnowledgeNode = (typeof KNOWLEDGE_NODES)[number];
+
+/** A branch as one column: its first node, then whatever hangs below it */
+function column(node: KnowledgeNode): KnowledgeNode[] {
+	const next = KNOWLEDGE_NODES.find((n) => n.needs === node.id);
+	return next ? [node, ...column(next)] : [node];
+}
+
+/** The tree as the page draws it: each tier's main line, with the branches off each node */
+export const KNOWLEDGE_TIERS = [...new Set(KNOWLEDGE_NODES.map((n) => n.tier))].map((tier) => {
+	const nodes = KNOWLEDGE_NODES.filter((n) => n.tier === tier);
+	return {
+		tier,
+		nodes,
+		cost: nodes.flatMap((n) => n.costs).reduce((sum, kp) => sum + kp, 0),
+		line: nodes
+			.filter((n) => n.main)
+			.map((node) => ({
+				node,
+				branches: nodes.filter((n) => !n.main && n.needs === node.id).map(column)
+			}))
+	};
+});
+
+/** The owned node that keeps this one's last level from being taken out, if any */
+export function neededBy(levels: Readonly<Record<string, number>>, id: string) {
+	if ((levels[id] ?? 0) !== 1) return undefined;
+	return KNOWLEDGE_NODES.find((n) => n.needs === id && (levels[n.id] ?? 0) > 0);
+}
+
+export function statusOf(levels: Readonly<Record<string, number>>, id: string, free: number) {
+	return nodeStatus(config, levels, id, free);
+}
 
 const times = (x: number) => `×${Number(x.toFixed(2))}`;
 const plus = (x: number) => `+${Math.round((x - 1) * 100)}%`;
@@ -40,6 +76,11 @@ const EFFECTS: Record<
 		label: `time away, paid at ${formatPercent(config.away.rate)}`,
 		none: 0,
 		show: (n) => `${n}m`
+	},
+	autoFarm: {
+		label: 'auto-farm in every run',
+		none: 0,
+		show: (n) => (n ? 'yes' : 'no')
 	}
 };
 
@@ -65,9 +106,9 @@ export function spendOn(levels: Readonly<Record<string, number>>): number {
 
 /** How many nodes can take their next level with this much KP. */
 export function countBuyable(knowledge: KnowledgeManager): number {
-	const unspent = knowledge.getUnspent();
-	// A maxed node has no next cost, and undefined <= n is false
-	return KNOWLEDGE_NODES.filter((n) => n.costs[knowledge.getLevel(n.id)] <= unspent).length;
+	const free = knowledge.getUnspent();
+	const { nodes } = knowledge.serialize();
+	return KNOWLEDGE_NODES.filter((n) => statusOf(nodes, n.id, free).is === 'open').length;
 }
 
 /**

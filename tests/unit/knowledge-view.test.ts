@@ -37,13 +37,15 @@ function mount(game = gameWithKp(1)) {
 	return { game, c };
 }
 
-const nodeEl = (c: Element, i = 0) => c.querySelectorAll('.node')[i];
-const buyButton = (c: Element, i = 0) => nodeEl(c, i).querySelector('button')!;
-const pips = (c: Element, i = 0) => nodeEl(c, i).querySelectorAll('.pips .on').length;
+const nodeEl = (c: Element, id = first.id) =>
+	c.querySelector<HTMLButtonElement>(`[data-node="${id}"]`)!;
+const pips = (c: Element, id = first.id) => nodeEl(c, id).querySelectorAll('.pips .on').length;
+const buyButton = (c: Element) => c.querySelector<HTMLButtonElement>('.details .buy')!;
+const takeOut = (c: Element) => c.querySelector<HTMLButtonElement>('.details .take-out')!;
 const unspent = (c: Element) => c.querySelector('.big')!.textContent;
-const respecButtons = (c: Element) => [
-	...c.querySelectorAll<HTMLButtonElement>('.box:not(.node) button')
-];
+const respecButtons = (c: Element) => [...c.querySelectorAll<HTMLButtonElement>('.box button')];
+const branch = KNOWLEDGE_NODES.find((n) => !n.main && n.needs === first.id)!;
+const leaf = KNOWLEDGE_NODES.find((n) => n.needs === branch.id)!;
 const press = async (button: HTMLElement) => {
 	await fireEvent.click(button);
 	await tick();
@@ -65,38 +67,72 @@ describe('knowledge page', () => {
 		expect(save).toHaveBeenCalled();
 		expect(pips(c)).toBe(1);
 		expect(unspent(c)).toBe('0 KP');
-		for (let i = 0; i < KNOWLEDGE_NODES.length; i++) expect(buyButton(c, i).disabled).toBe(true);
 		expect(c.querySelector('[data-cue-box]')).toBeNull();
+		expect(buyButton(c).disabled).toBe(true);
 		expect(document.activeElement).toBe(nodeEl(c));
 	});
 
-	it('marks a maxed node and offers no next level', () => {
+	it('shows what a tapped node does and needs, and opens it once that is owned', async () => {
+		const { game, c } = mount(gameWithKp(5));
+		expect(nodeEl(c, branch.id).classList.contains('locked')).toBe(true);
+		await press(nodeEl(c, branch.id));
+		expect(c.querySelector('.details h2')!.textContent).toBe(branch.name);
+		expect(buyButton(c).textContent).toContain(first.name);
+		expect(buyButton(c).disabled).toBe(true);
+
+		await press(nodeEl(c));
+		await press(buyButton(c));
+		expect(nodeEl(c, branch.id).classList.contains('locked')).toBe(false);
+		expect(nodeEl(c, leaf.id).classList.contains('locked')).toBe(true);
+		await press(nodeEl(c, branch.id));
+		await press(buyButton(c));
+		expect(game.knowledge.getLevel(branch.id)).toBe(1);
+	});
+
+	it('says how much KP is missing', async () => {
+		const goal = KNOWLEDGE_NODES.findLast((n) => n.main)!;
+		const game = gameWithKp(first.costs[0]);
+		game.knowledge.buy(first.id);
+		const { c } = mount(game);
+		await press(nodeEl(c, goal.id));
+		expect(buyButton(c).textContent).toContain(`${goal.costs[0]} KP short`);
+	});
+
+	it('marks a maxed node and offers no next level', async () => {
 		const game = gameWithKp(fullCost + 5);
 		while (game.knowledge.buy(first.id));
 		const { c } = mount(game);
+		await press(nodeEl(c));
 		expect(nodeEl(c).classList.contains('maxed')).toBe(true);
 		expect(buyButton(c).disabled).toBe(true);
-		expect(nodeEl(c).querySelector('em')).toBeNull();
-		expect(nodeEl(c).querySelector('.pips')!.getAttribute('aria-label')).toBe(
+		expect(c.querySelector('.details em')).toBeNull();
+		expect(nodeEl(c).getAttribute('aria-label')).toContain(
 			`level ${first.costs.length} of ${first.costs.length}`
 		);
 	});
 
 	it('plans a respec without touching the nodes, and saves it for the retreat', async () => {
-		const game = gameWithKp(2);
+		const game = gameWithKp(first.costs[0] + branch.costs[0]);
 		game.knowledge.buy(first.id);
+		game.knowledge.buy(branch.id);
 		const { c } = mount(game);
+		expect(takeOut(c)).toBeNull();
 		await press(respecButtons(c)[0]);
-		expect(unspent(c)).toBe('2 KP');
-		expect(pips(c)).toBe(0);
-		await press(buyButton(c, 1));
-		expect(pips(c, 1)).toBe(1);
-		expect(game.knowledge.getLevel(KNOWLEDGE_NODES[1].id)).toBe(0);
+		// Starts from what is owned; a node something else needs can't go first
+		expect(unspent(c)).toBe('0 KP');
+		await press(nodeEl(c));
+		expect(takeOut(c).disabled).toBe(true);
+		expect(takeOut(c).textContent).toContain(branch.name);
+		await press(nodeEl(c, branch.id));
+		await press(takeOut(c));
+		expect(pips(c, branch.id)).toBe(0);
+		expect(unspent(c)).toBe(`${branch.costs[0]} KP`);
+		expect(game.knowledge.getLevel(branch.id)).toBe(1);
 		expect(game.knowledge.getPlanned()).toBeNull();
 		await press(respecButtons(c)[1]);
-		expect(game.knowledge.getPlanned()).toEqual({ [KNOWLEDGE_NODES[1].id]: 1 });
+		expect(game.knowledge.getPlanned()).toMatchObject({ [first.id]: 1, [branch.id]: 0 });
 		// Back to what is owned now; the plan waits
-		expect(pips(c)).toBe(1);
+		expect(pips(c, branch.id)).toBe(1);
 		expect(document.activeElement).toBe(respecButtons(c)[1]);
 	});
 

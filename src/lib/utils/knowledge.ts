@@ -21,6 +21,8 @@ export interface KnowledgeEffects {
 	unlockWins: number;
 	/** Minutes of time away that are paid (0025) */
 	awayMinutes: number;
+	/** 1: the auto-farm AP upgrade is owned from the start of every run (0012 §33) */
+	autoFarm: number;
 }
 
 /** A node's level as this build can read it: 0 to its last level, 0 for an unknown id. */
@@ -42,6 +44,25 @@ export function nodeSpend(config: KnowledgeConfig, nodes: NodeLevels): number {
 	return spent;
 }
 
+/** What stands between a player with `free` KP and a node's next level (0012 §33). */
+export type NodeStatus =
+	{ is: 'open' } | { is: 'maxed' } | { is: 'locked'; needs: string } | { is: 'short'; kp: number };
+
+/** The status of a known node's next level. */
+export function nodeStatus(
+	config: KnowledgeConfig,
+	nodes: NodeLevels,
+	id: string,
+	free: number
+): NodeStatus {
+	const { costs, needs } = config.nodes[id];
+	const level = nodeLevel(config, nodes, id);
+	if (level >= costs.length) return { is: 'maxed' };
+	if (needs !== undefined && nodeLevel(config, nodes, needs) === 0) return { is: 'locked', needs };
+	const kp = costs[level] - free;
+	return kp > 0 ? { is: 'short', kp } : { is: 'open' };
+}
+
 /**
  * The lifetime bonus on all KP ever earned, times every node's effect: sources
  * multiply (0006 Open questions). All 1s and 0 with no KP and no nodes.
@@ -58,7 +79,8 @@ export function knowledgeEffects(
 		ap: 1 + lifetime.ap * earned,
 		combat: 1,
 		unlockWins: 0,
-		awayMinutes: 0
+		awayMinutes: 0,
+		autoFarm: 0
 	};
 	for (const id of Object.keys(config.nodes)) {
 		const level = nodeLevel(config, nodes, id);
@@ -70,6 +92,7 @@ export function knowledgeEffects(
 		total.combat *= effect.combat ?? 1;
 		total.unlockWins += effect.unlockWins ?? 0;
 		total.awayMinutes += effect.awayMinutes ?? 0;
+		total.autoFarm = Math.max(total.autoFarm, effect.autoFarm ?? 0);
 	}
 	return total;
 }

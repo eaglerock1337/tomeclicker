@@ -15,7 +15,8 @@ const EffectSchema = z
 		ap: positive,
 		combat: positive,
 		unlockWins: count,
-		awayMinutes: positive
+		awayMinutes: positive,
+		autoFarm: z.literal(1)
 	})
 	.partial()
 	.strict();
@@ -23,6 +24,11 @@ const EffectSchema = z
 const NodeSchema = z
 	.object({
 		name: z.string().min(1),
+		tier: positiveInt,
+		/** On the tier's main line; the rest are optional branches */
+		main: z.boolean().default(false),
+		/** The node this one needs a level of */
+		needs: z.string().optional(),
 		/** KP for each level */
 		costs: z.array(positiveInt).min(1),
 		/** The node's whole effect at each level, not what the level adds */
@@ -81,6 +87,22 @@ export function loadKnowledgeFromData(
 	for (const { id } of world.zones.slice(0, world.rules.openZones)) {
 		if (!Object.hasOwn(bosses, id)) throw fail(`open zone ${id} has no boss award`);
 	}
+	const nodes = Object.entries(parsed.data.nodes);
+	nodes.forEach(([id, { needs, main }], i) => {
+		if (needs === undefined) {
+			if (!main) throw fail(`branch ${id} needs no node, so the page can't place it`);
+			return;
+		}
+		// Listed earlier, so a node can't need itself in a circle
+		const before = nodes.slice(0, i);
+		const parent = before.find(([other]) => other === needs)?.[1];
+		if (!parent) throw fail(`${id} needs ${needs}, which isn't listed before it`);
+		if (main && !parent.main) throw fail(`${id} is on the main line but needs a branch`);
+		// The page draws a branch as one column, so it can't fork
+		if (!parent.main && before.some(([, other]) => other.needs === needs)) {
+			throw fail(`branch ${needs} forks at ${id}`);
+		}
+	});
 	return parsed.data;
 }
 
