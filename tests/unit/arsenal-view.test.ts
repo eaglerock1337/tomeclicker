@@ -113,11 +113,11 @@ describe('new items', () => {
 		const helm = () => zone.getByRole('button', { name: new RegExp(`^${nameOf(HELM)}`) });
 		expect(helm().classList.contains('unseen')).toBe(true);
 		expect(within(helm()).getByText('new')).toBeTruthy();
-		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 1, levelUps: 1 });
+		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 1, levelUps: 1, newSlots: 0 });
 
 		await fireEvent.click(helm());
 		expect(helm().classList.contains('unseen')).toBe(false);
-		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 0, levelUps: 1 });
+		expect(page.game.adventure.getArsenalCues()).toEqual({ unseen: 0, levelUps: 1, newSlots: 0 });
 		// Seen items save exactly as they did before the mark existed
 		expect(page.game.adventure.serialize().items[HELM]).toEqual(copy(1, 3));
 	});
@@ -581,5 +581,27 @@ describe('arsenal after a retreat (0024 §2)', () => {
 		await fireEvent.click(details(page).getByRole('button', { name: /^level up/ }));
 		const [item] = page.game.adventure.getOwnedGear();
 		expect([item.level, item.held, item.locked]).toEqual([3, 0, true]);
+	});
+});
+
+describe('the second ring slot', () => {
+	const RING = 'zone-1/ring';
+
+	it('shows on the doll only once it opens, blue until tapped', async () => {
+		const shut = mount({ items: { [RING]: copy() } });
+		expect(shut.queryByLabelText(/ring 2/)).toBeNull();
+		cleanup();
+
+		const page = mount({ items: { [RING]: copy() }, defeats: { 'zone-2/boss': 1 } });
+		expect(page.game.adventure.getArsenalCues().newSlots).toBe(1);
+		await fireEvent.click(page.getByRole('button', { name: 'ring 2: new, empty' }));
+		expect(page.getByRole('img', { name: 'ring 2: empty' })).toBeTruthy();
+		expect(page.game.adventure.getArsenalCues().newSlots).toBe(0);
+	});
+
+	it('lets the player pick which slot a ring goes in', async () => {
+		const page = mount({ items: { [RING]: copy() }, defeats: { 'zone-2/boss': 1 } });
+		await fireEvent.click(page.getByRole('button', { name: 'equip in ring 2' }));
+		expect(page.game.adventure.serialize().loadout).toEqual({ 'ring-2': RING });
 	});
 });

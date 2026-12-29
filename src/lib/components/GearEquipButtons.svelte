@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { LoadoutSlot, OwnedItem } from '#lib/adventure/arsenal.ts';
-	import { equipSlots, slotLabel } from '#lib/utils/gear-display.ts';
+	import { slotLabel } from '#lib/utils/gear-display.ts';
 
 	interface Props {
 		owned: OwnedItem;
 		onequip: (slot: LoadoutSlot) => void;
 	}
 	let { owned, onequip }: Props = $props();
-	const slots = $derived(equipSlots(owned.item));
+	const slots = $derived(owned.slots);
 </script>
 
 <div class="actions">

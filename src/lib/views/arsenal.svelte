@@ -126,6 +126,7 @@
 	function apply(changed: boolean) {
 		if (changed) game = game;
 	}
+	const RINGS = ['ring', 'ring-2'] as const;
 	const zoneName = (id: string) => zones.find((zone) => zone.id === id)?.name ?? '';
 </script>
 
@@ -137,7 +138,14 @@
 					<h2 id="loadout-heading">loadout</h2>
 					<span class="muted">changes apply on your next run.</span>
 				</div>
-				<PaperDoll {owned} selectedKey={shown?.key ?? null} onselect={select} />
+				<PaperDoll
+					{owned}
+					selectedKey={shown?.key ?? null}
+					onselect={select}
+					rings={RINGS.filter((slot) => game.adventure.isSlotOpen(slot))}
+					newSlots={game.adventure.getNewSlots()}
+					onslotseen={(slot) => apply(game.markSlotSeen(slot))}
+				/>
 			</section>
 
 			<div class="side">

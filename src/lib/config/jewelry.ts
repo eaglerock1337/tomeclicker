@@ -8,7 +8,7 @@ import jewelryYaml from './jewelry.yaml';
 export const JEWELRY_SLOTS = ['amulet', 'ring', 'charm'] as const;
 export type JewelrySlot = (typeof JEWELRY_SLOTS)[number];
 /** The slots you wear. A charm has none: every one found always counts (0024 §6) */
-export const WORN_JEWELRY_SLOTS = ['amulet', 'ring'] as const;
+export const WORN_JEWELRY_SLOTS = ['amulet', 'ring', 'ring-2'] as const;
 export type WornJewelrySlot = (typeof WORN_JEWELRY_SLOTS)[number];
 
 /** Specials that change what a run pays, not the fight. A new one is added here and where it applies. */
@@ -66,6 +66,8 @@ const JewelryFileSchema = z
 		slotBonusPerLevel: z.number().nonnegative(),
 		specialExponent: positive,
 		bossInChest: z.boolean(),
+		/** The zone whose boss opens a slot. The other slots are always open */
+		slotAfterBoss: z.partialRecord(z.enum(WORN_JEWELRY_SLOTS), z.string()),
 		caps: z.object({ dropChancePerKill: chance, masteryExp: positive, statExp: positive }).strict(),
 		items: z.array(JewelryItemSchema)
 	})
@@ -82,6 +84,11 @@ export type JewelryConfig = Omit<z.infer<typeof JewelryFileSchema>, 'items'> & {
 /** Tells jewelry from gear: gear drops name an enemy, jewelry a source. */
 export function isJewelry(item: object): item is JewelryItem {
 	return 'source' in item;
+}
+
+/** Whether a piece goes in a slot: either ring slot takes any ring. */
+export function fitsJewelrySlot({ slot }: { slot: JewelrySlot }, worn: WornJewelrySlot): boolean {
+	return slot === worn || (slot === 'ring' && worn === 'ring-2');
 }
 
 /** Always active: it is never worn, never locked and gets no slot bonus (0024 §6). */
@@ -132,6 +139,11 @@ export function loadJewelryFromData(
 			`invalid jewelry configuration: ${parsed.error.issues.map((e) => `${e.path.join('.') || '(root)'}: ${e.message}`).join(', ')}`,
 			{ cause: parsed.error }
 		);
+	}
+	for (const [slot, zone] of Object.entries(parsed.data.slotAfterBoss)) {
+		if (!world.zones.some((z) => z.id === zone)) {
+			throw new Error(`invalid jewelry configuration: ${slot} waits for unknown zone ${zone}`);
+		}
 	}
 	return { ...parsed.data, items: namedJewelry(parsed.data.items, world) };
 }

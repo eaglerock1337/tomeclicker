@@ -12,7 +12,6 @@
 		bonusLabel,
 		bonusText,
 		combatStats,
-		equipSlots,
 		gearRules,
 		itemIcon,
 		jewelryLines,
@@ -105,7 +104,7 @@
 		const extra = isOwnedJewelry(owned) ? undefined : owned.item.special.elemental;
 		return extra && `a ${extra.element} adds ${formatPercent(extra.share)} damage to the hit.`;
 	});
-	const slots = $derived(owned.locked ? [] : equipSlots(item));
+	const slots = $derived(owned.locked ? [] : owned.slots);
 </script>
 
 <svelte:window

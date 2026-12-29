@@ -14,6 +14,7 @@ import {
 import {
 	JEWELRY_SLOTS,
 	WORN_JEWELRY_SLOTS,
+	fitsJewelrySlot,
 	isCharm,
 	isJewelry,
 	loadJewelry,
@@ -75,6 +76,8 @@ export interface OwnedGear {
 	/** Mastery EXP past `mastery`: progress to the next level, or left from before 2.11 at the cap */
 	masteryInto: number;
 	equippedSlot: EquipmentSlot | null;
+	/** Where it can be worn */
+	slots: EquipmentSlot[];
 	/** Found on a run and not looked at yet: the green "new" cue */
 	unseen: boolean;
 	/** Not found again since the retreat: it can't be worn (0024 §2) */
@@ -89,6 +92,8 @@ export interface OwnedJewelry {
 	drops: number;
 	/** Always null for a charm, which needs no slot */
 	equippedSlot: WornJewelrySlot | null;
+	/** Where it can be worn, of the slots open so far. None for a charm (0024 §6) */
+	slots: WornJewelrySlot[];
 	unseen: boolean;
 	locked: boolean;
 }
@@ -158,6 +163,7 @@ export interface ArsenalState {
 	loadout: Record<string, string>;
 	gearPickupClaims: Record<string, boolean>;
 	defeats: Record<string, number>;
+	seenSlots: string[];
 }
 
 export class Arsenal {
@@ -327,6 +333,7 @@ export class Arsenal {
 			drops: saved.drops,
 			...itemProgress(saved, gearRulesFor(this.gear, item.zone)),
 			equippedSlot: equippedSlot ?? null,
+			slots: EQUIPMENT_SLOTS.filter((slot) => fitsSlot(item, slot)),
 			unseen: saved.unseen === true,
 			locked
 		};
@@ -343,18 +350,42 @@ export class Arsenal {
 		const drops = this.state.items[item.id]?.drops;
 		if (!drops) return;
 		const locked = this.state.items[item.id].locked === true;
+		const slots = WORN_JEWELRY_SLOTS.filter(
+			(slot) => fitsJewelrySlot(item, slot) && this.isSlotOpen(slot)
+		);
 		return {
 			key: item.id,
 			item,
 			drops,
 			level: jewelryLevel(drops, this.jewelry),
-			equippedSlot:
-				WORN_JEWELRY_SLOTS.find(
-					(slot) => !locked && slot === item.slot && this.state.loadout[slot] === item.id
-				) ?? null,
+			equippedSlot: slots.find((slot) => !locked && this.state.loadout[slot] === item.id) ?? null,
+			slots,
 			unseen: this.state.items[item.id].unseen === true,
 			locked
 		};
+	}
+
+	/** A slot some boss opens stays open from its first defeat on, through retreats */
+	isSlotOpen(slot: WornJewelrySlot): boolean {
+		const zone = this.jewelry.slotAfterBoss[slot];
+		return !zone || (this.state.defeats[enemyKey(zone, 'boss')] ?? 0) > 0;
+	}
+
+	/** Slots opened during play and not looked at yet: the blue "new" cue (0024 §3) */
+	getNewSlots(): WornJewelrySlot[] {
+		return WORN_JEWELRY_SLOTS.filter(
+			(slot) =>
+				this.jewelry.slotAfterBoss[slot] &&
+				this.isSlotOpen(slot) &&
+				!this.state.seenSlots.includes(slot)
+		);
+	}
+
+	/** The player tapped a new slot or wore something in it. False if it wasn't new. */
+	markSlotSeen(slot: LoadoutSlot): boolean {
+		if (!isJewelrySlot(slot) || !this.getNewSlots().includes(slot)) return false;
+		this.state.seenSlots.push(slot);
+		return true;
 	}
 
 	getOwnedJewelry(): OwnedJewelry[] {
@@ -411,11 +442,12 @@ export class Arsenal {
 	}
 
 	/** Items for the arsenal's badge: found and not looked at, and with copies to level up with */
-	getArsenalCues(): { unseen: number; levelUps: number } {
+	getArsenalCues(): { unseen: number; levelUps: number; newSlots: number } {
 		const items = [...this.getOwnedGear(), ...this.getOwnedJewelry()];
 		return {
 			unseen: items.filter((item) => item.unseen).length,
-			levelUps: items.filter(canLevelUpItem).length
+			levelUps: items.filter(canLevelUpItem).length,
+			newSlots: this.getNewSlots().length
 		};
 	}
 
@@ -456,9 +488,15 @@ export class Arsenal {
 		const piece = this.jewelryByKey.get(key);
 		if (piece) {
 			const worn = this.ownedJewelry(piece);
-			if (!worn || worn.locked || isCharm(piece) || (slot && slot !== piece.slot)) return false;
-			this.state.loadout[piece.slot] = key;
+			if (!worn || worn.locked) return false;
+			const { slots, equippedSlot } = worn;
+			const target = slot ?? equippedSlot ?? slots.find((s) => !this.state.loadout[s]) ?? slots[0];
+			if (!slots.some((s) => s === target)) return false;
+			// One of each: moving a ring empties the slot it was in
+			if (equippedSlot) delete this.state.loadout[equippedSlot];
+			this.state.loadout[target] = key;
 			this.markItemSeen(key);
+			this.markSlotSeen(target);
 			return true;
 		}
 		const owned = this.ownedGear(key);

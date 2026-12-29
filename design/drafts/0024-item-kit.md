@@ -197,7 +197,9 @@ All (P). Lost on a defeat, like other loot.
 - **Charm slot 1** opens when the first charm drops, about 0.7 h in (S). Nothing
   is announced before the player owns one.
 - **Charm slot 2** opens at the first retreat.
-- **Ring slot 2** opens at the first zone 2 boss kill.
+- **Ring slot 2** opens at the first zone 2 boss kill. Built (2026-12-29): it stays open through
+  retreats, and the arsenal marks it blue until it is tapped or worn. In the sim (4 seeds, active /
+  passive) it opens in run 5, and run 6 gets 0.7 / 0.6 h shorter.
 - One charm slot makes the first charm a real choice: more drops or faster
   mastery. Later slots wait for the sim. Each one multiplies jewelry's total.
 

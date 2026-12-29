@@ -30,18 +30,12 @@ import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { EquipmentSlot, GearItem } from '#lib/config/gear.ts';
 import { ARMOR_SLOTS } from '#lib/config/zones.ts';
-import {
-	ECONOMY_STATS,
-	WORN_JEWELRY_SLOTS,
-	isCharm,
-	isJewelry,
-	type JewelryItem,
-	type WornJewelrySlot
-} from '#lib/config/jewelry.ts';
+import { ECONOMY_STATS, isCharm, isJewelry, type JewelryItem } from '#lib/config/jewelry.ts';
 import type { GearProgressionConfig, SimGear } from '#lib/sim/adventure/gear-config.ts';
 import type { Rng } from '#lib/utils/rng.ts';
 
 const HAND_SLOTS = ['main-hand', 'off-hand'] as const;
+const JEWELRY_TYPES = ['amulet', 'ring'] as const;
 
 export const itemKey = (item: GearItem): string => `${item.zone}/${item.id}`;
 const enemyOf = (item: GearItem): string => `${item.zone}/${item.enemyId}`;
@@ -80,7 +74,7 @@ export function combatPower(player: Combatant, enemy: Combatant, adventure: Adve
 interface Loadout {
 	hands: Partial<Record<(typeof HAND_SLOTS)[number], GearItem>>;
 	armor: Partial<Record<(typeof ARMOR_SLOTS)[number], GearItem>>;
-	jewelry: Record<WornJewelrySlot, (JewelryItem | undefined)[]>;
+	jewelry: Record<(typeof JEWELRY_TYPES)[number], (JewelryItem | undefined)[]>;
 }
 
 const copyLoadout = (l: Loadout): Loadout => ({
@@ -105,6 +99,8 @@ export class Arsenal {
 	/** Enemies whose first kill of the run has already brought an item back */
 	private readonly returned = new Set<string>();
 	private firstKillsReturn = false;
+	/** The second ring slot, open from the first time its boss falls (jewelry.yaml) */
+	private secondRing = false;
 	private readonly byKey: Map<string, GearItem>;
 	private loadout: Loadout;
 	/** Moves whenever anything a combat block or the loadout depends on does */
@@ -133,12 +129,15 @@ export class Arsenal {
 	}
 
 	private emptyLoadout(): Loadout {
-		const empty = (slot: WornJewelrySlot) =>
-			Array.from<JewelryItem | undefined>({ length: this.rules.jewelry.slots[slot] });
+		const { slots } = this.rules.jewelry;
+		const empty = (length: number) => Array.from<JewelryItem | undefined>({ length });
 		return {
 			hands: {},
 			armor: {},
-			jewelry: { amulet: empty('amulet'), ring: empty('ring') }
+			jewelry: {
+				amulet: empty(slots.amulet),
+				ring: empty(slots.ring + (this.secondRing ? 1 : 0))
+			}
 		};
 	}
 
@@ -228,6 +227,10 @@ export class Arsenal {
 		}
 		for (const { id } of kills) {
 			const key = `${zoneId}/${id}`;
+			if (!this.secondRing && key === `${this.rules.jewelry.slotAfterBoss['ring-2']}/boss`) {
+				this.secondRing = true;
+				this.loadout.jewelry.ring.push(undefined);
+			}
 			const piece = this.pickups.get(key);
 			if (piece && !this.claimed.has(key)) {
 				this.claimed.add(key);
@@ -295,7 +298,7 @@ export class Arsenal {
 	/** The worn pieces, and every charm found (0024 §6). */
 	wornJewelry(loadout: Loadout = this.loadout) {
 		const totals = this.slotTotals();
-		const worn = WORN_JEWELRY_SLOTS.flatMap((slot) => loadout.jewelry[slot]);
+		const worn = JEWELRY_TYPES.flatMap((slot) => loadout.jewelry[slot]);
 		return this.rules.jewelry.items
 			.filter((item) => (isCharm(item) ? this.jewelry.has(item.id) : worn.includes(item)))
 			.map((item) => ({
@@ -388,7 +391,7 @@ export class Arsenal {
 					}) || changed;
 			}
 			for (const item of jewelry) {
-				const slot = WORN_JEWELRY_SLOTS.find((s) => s === item.slot);
+				const slot = JEWELRY_TYPES.find((s) => s === item.slot);
 				if (!slot) continue;
 				for (let i = 0; i < best.jewelry[slot].length; i++) {
 					// One of each item: never the same piece in two slots

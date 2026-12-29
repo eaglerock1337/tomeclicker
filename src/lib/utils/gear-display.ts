@@ -20,14 +20,8 @@ export const combatStats = [
 ] as const satisfies readonly [keyof Combatant, string][];
 
 /** Where an item is worn. An item's own type is named by bonusTypeLabel. */
-export function slotLabel(slot: GearSlot | JewelrySlot): string {
+export function slotLabel(slot: GearSlot | LoadoutSlot): string {
 	return slot === 'off-hand' ? 'offhand' : slot.replace('-', ' ');
-}
-
-/** Where an item can be equipped: a charm nowhere, since it needs no slot (0024 §6). */
-export function equipSlots({ slot }: GearItem | JewelryItem): LoadoutSlot[] {
-	if (slot === 'charm') return [];
-	return slot === 'either-hand' ? ['main-hand', 'off-hand'] : [slot];
 }
 
 /**
