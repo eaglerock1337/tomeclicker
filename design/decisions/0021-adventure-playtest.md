@@ -268,6 +268,24 @@ The same sim, climbing with no other heals. Regen is a share of max HP per round
   amulets have it too.
 - The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
 
+#### Each marathon is its own challenge (operator's idea, 2026-12-29, not settled)
+
+Every zone's marathon tests something different, and that zone's boss jewelry helps with it. It is a way to gate
+progress and to make players specialize in a stat or not.
+
+| Marathon           | The challenge                         | What helps                     |
+| ------------------ | ------------------------------------- | ------------------------------ |
+| Zone 1             | Lasting 50 fights                     | The metrocard's regen          |
+| Zone 2, an example | Enemies get faster as the run goes on | High Agility, the police badge |
+
+To work out (staffy-boi):
+
+- The help has to come from the zone boss's drop, the amulet. The roaming boss's ring only drops at the marathon's end. Zone 2's
+  speed bonus is on that ring today, and the police badge gives all stats.
+- Stats have a cap at each level. Once all four reach it nobody is specialized, so the test falls on gear unless the
+  marathon comes before that.
+- The marathon's page should name its challenge up front, so that a loss tells the player what to work on.
+
 ### The per-enemy ladder (operator, 2026-12-29; not built)
 
 It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each enemy. Reaching a count opens the next.
