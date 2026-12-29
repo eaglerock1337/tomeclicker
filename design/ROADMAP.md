@@ -44,8 +44,8 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 [levels](decisions/0006-combat-ap-equipment.md) by area (§8c).
 
 - [ ] Compare purchase order, restart delays and first boss times in both playstyles. Track stat growth, defeats and HP remaining by area.
-- [ ] Finish sizing gear in the simulator ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials, armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
-- [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2 has its names and needs 12 descriptions. Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
+- [ ] Finish sizing gear in the simulator ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials (the e-bike battery's shock too), armor bonus and item curves. Test the zone 2 boundary with and without a partly levelled set.
+- [ ] **Item themes** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Zone 1 is built and in playtest. Zone 2's items are finished (#163). Zones 3 and up need enemies and items. The operator's answers go in the [inbox](inbox/README.md).
 - [ ] **Zone 1 pace.** The new droppers slow the first run: the first retreat takes 0.7 h longer active and 1.1 h longer passive. Keep it for now: the operator will playtest from a fresh start first (2026-12-27).
 - [ ] **Other charm abilities** (0024 §6). Charms are always active (0.57.0) and the pizza set bonus is built. gamey-boi owes the other charm's abilities in zones 3 and 4.
 - [ ] **Open zone 2** (0024 slice 4). Its gear set is built. Scale its enemies to follow New York's levels once zone 1's pace is settled, then open the zone.
@@ -56,7 +56,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Add the Adventure stat sheet, live fight rates and further Statistics breakdowns.
 - [ ] **Fresh start for everyone** (operator, 2026-12-27). Once the new gameplay is in order, make every player restart, because it plays so differently. Not designed: when, and what happens to old saves. Until then saves still migrate.
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
-- [ ] Complete zone 2 Bestiary prose with the operator. Add later zones, names and magic glimpses from zone 3 or 4.
+- [ ] Complete zone 2 Bestiary prose with the operator: 7 enemy stories, in his [template](inbox/0007-zone-2-stories.md). Add later zones, names and magic glimpses from zone 3 or 4.
 
 ### Damage and offhands ✅ Done (v0.41.0)
 

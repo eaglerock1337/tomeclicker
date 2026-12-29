@@ -153,6 +153,13 @@ and the hand types' names, with zone 2 still closed. He is playtesting productio
    The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`. Gear and the
    arsenal are the next part.
 
+**Zone 2's items are finished in #163** (2026-12-28), on `claude/hopeful-mayer-hyx4fl`: names,
+drawings, his descriptions, and the e-bike battery's shock chance. It is the top of the stack
+#160, #161, #163: he merges them in that order. Still open from it:
+
+- The battery's shock numbers (12% chance, half the hit) haven't been through the sim.
+- "police badge" is cut off on its tile on screens 375px wide or less. It is his wording.
+
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 
 - **His playtest continues** from a fresh start. Statistics now records play time at each level,

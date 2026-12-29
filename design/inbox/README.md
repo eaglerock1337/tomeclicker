@@ -14,4 +14,4 @@ rule 4).
 | [0024-arsenal.yaml](0024-arsenal.yaml) | Items per zone and the open 0024 values | Waiting      |
 
 Leave a field blank or write `?` if you are unsure. A comment (`# ...`) is
-fine anywhere. Free text is fine too; it does not have to be valid YAML.
+fine anywhere. In an item's description, `*word*` shows in italics. Free text is fine too; it does not have to be valid YAML.
