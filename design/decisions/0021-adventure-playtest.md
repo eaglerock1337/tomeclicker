@@ -180,15 +180,19 @@ read #008 without #007.
 roaming boss before the next zone:
 
 1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
-2. A single run then takes the place of the zone's area list, named something like "proceed to zone 2". It is
-   11 enemies from the zone's whole pool, then the roaming boss.
-3. Winning it opens the next zone. The zone's 5 areas can be played again, and its runs against one chosen enemy
-   open (the focus runs, [0006 §8a](0006-combat-ap-equipment.md), not built), in place of the 50 wins there.
+2. A new run appears in the zone's list, for now "leave penn station". It is 11 enemies from the zone's whole
+   pool, then the roaming boss. Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
+   station to run these again."
+3. Winning it opens the next zone and its first area, and the 5 areas come back. The first of the zone's runs
+   against one chosen enemy takes the transition run's place in the list (the focus runs,
+   [0006 §8a](0006-combat-ap-equipment.md), not built). Those open in place of the 50 wins there.
+4. The other enemies follow, the 5 regular ones and then the 2 bosses. A finished zone lists 12 runs: 5 areas
+   and 7 enemies.
 
 Before building (staffy-boi):
 
-- Taking "all 10" to mean the zone's 5 areas. Proposed: they stay playable beside the run, so a player who
-  loses it can still farm for gear and stats.
+- With the areas greyed out, a player who keeps losing can only train in the Library, and auto-farm has nowhere to
+  go in that zone. The roaming boss has slightly lower base stats than the zone boss, so after 10 wins this should be rare. The sim checks it.
 - Proposed: it returns each journey, since zones close at a retreat, and upgrades that need fewer wins
   count here too.
 - The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
