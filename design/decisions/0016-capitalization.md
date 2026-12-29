@@ -46,7 +46,8 @@ Exceptions that keep their capitalization:
    titles are headings, so they are lowercase.
 3. Abbreviations stay uppercase (so does an enemy's level, `L.2`): EXP, STR, AGI, WIL, END, AP, KP, HP, RPG,
    and the number suffixes (K, M, B, ...) from the number formatter.
-   Roman numerals count too (`act I`).
+   Roman numerals count too (`act I`), except in the journal's act headings, where capitals look odd in the
+   handwriting font: `act ii` (operator, 2026-12-29).
 4. The player's own name is data, shown exactly as typed.
 5. **Names in the game world are lowercase as labels** (operator, 2026-12-26,
    replacing 2026-12-14's rule for them): zones, areas, enemies, bosses and items,

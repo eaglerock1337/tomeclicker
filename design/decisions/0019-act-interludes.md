@@ -19,6 +19,8 @@ Ordinary entries keep their existing presentation.
 - [0021](0021-adventure-playtest.md) keeps Adventure hidden until dismissal.
   Check the header as well as the page for spoilers. A reload after
   acknowledgement should preserve access.
+- The journal heads the page like a chapter: `act ii` large, with `interlude` under it in the small
+  fixed-width font (operator, 2026-12-29).
 - The operator supplies all lines. Placeholders are allowed during development.
 
 ## Alternatives considered

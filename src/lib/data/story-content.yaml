@@ -119,7 +119,7 @@ chapters:
 # what the save tracks, like any other entry.
 interludes:
   - id: act-2
-    title: 'act II interlude'
+    title: 'act ii' # the journal adds "interlude" under it
     before: 2
     entry:
       id: act2-interlude
