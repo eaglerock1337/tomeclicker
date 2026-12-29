@@ -74,10 +74,20 @@ function harness(stats: PhysicalStats, seed = 7) {
 const rawZones = () => structuredClone(zonesYaml) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 describe('levels in zones.yaml', () => {
-	it('gives each New York area its number as its level, and zone 2 none', () => {
-		for (const a of areas) {
-			expect(a.level).toBe(a.zoneId === 'zone-1' ? a.areaIndex + 1 : undefined);
-		}
+	it('counts levels up through the zones: 1 to 5, then 6 to 10', () => {
+		expect(areas.map((a) => a.level)).toEqual(areas.map((_, i) => i + 1));
+	});
+
+	// Before zone 2 was rescaled, its first area paid less than New York's last (0024, slice 4)
+	it('pays more stat EXP a kill in each area than in the one before', () => {
+		const paid = areas.map(({ spawns }) => {
+			const weight = spawns.reduce((sum, s) => sum + s.weight, 0);
+			return spawns.reduce((sum, s) => {
+				const exp = Object.values(s.value.rewards.statExp).reduce((a, b) => a + b, 0);
+				return sum + (exp * s.weight) / weight;
+			}, 0);
+		});
+		for (let i = 1; i < paid.length; i++) expect(paid[i]).toBeGreaterThan(paid[i - 1]);
 	});
 
 	it('puts every enemy of a run at the area’s level, both bosses included', () => {
@@ -123,12 +133,6 @@ describe('levels in zones.yaml', () => {
 		expect(regulars).toEqual(plain.spawns);
 	});
 
-	it('keeps zone 2 exactly as it was', () => {
-		const before = worldAreas(preLevelWorld(world), rules);
-		for (const a of areas.filter((a) => a.zoneId === 'zone-2'))
-			expect(a).toEqual(area(a.key, before));
-	});
-
 	it('keeps the retired strengths for replay: these never change', () => {
 		const old = preLevelWorld(world).zones[0];
 		expect(old.enemies['enemy-4'].maxHp).toBeCloseTo(14 * 10.35, 8);
@@ -136,6 +140,11 @@ describe('levels in zones.yaml', () => {
 		expect(old.boss.maxHp).toBeCloseTo(28 * 14.95, 8);
 		expect(old.roamingBoss.maxHp).toBeCloseTo(28 * 13.8, 8);
 		expect(old.areas.every((a) => a.level === undefined)).toBe(true);
+		const jersey = preLevelWorld(world).zones[1];
+		const hp = [...Object.values(jersey.enemies), jersey.boss, jersey.roamingBoss];
+		[19.6, 21, 24.5, 28.5, 33, 38, 34].forEach((lambda, i) =>
+			expect(hp[i].maxHp).toBeCloseTo((i < 5 ? 14 : 28) * lambda, 8)
+		);
 	});
 
 	it('rejects a half-levelled zone and a retired strength for nobody', () => {
@@ -148,12 +157,8 @@ describe('levels in zones.yaml', () => {
 		expect(() => loadZonesFromData(unknown)).toThrow(/unknown enemy enemy-9/);
 	});
 
-	it('takes levels on zone 2 from data alone', () => {
-		const data = rawZones();
-		data.zones[1].areas.forEach((a: { level?: number }, i: number) => (a.level = 6 + i));
-		const got = worldAreas(loadZonesFromData(data));
-		expect(got[5].level).toBe(6);
-		expect(got[5].spawns[0].value.maxHp).toBeCloseTo(
+	it('scales a later zone from level 1, so its first area is 5 levels up', () => {
+		expect(area('zone-2/area-1').spawns[0].value.maxHp).toBeCloseTo(
 			world.zones[1].enemies['enemy-1'].maxHp * growth.statGrowth ** 5,
 			8
 		);
@@ -170,7 +175,7 @@ describe('levels rise with each retreat', () => {
 		expect(worldAtRetreat(world, 0)).toBe(world);
 	});
 
-	it('raises every levelled area, its bosses and their stat EXP, and leaves zone 2', () => {
+	it('raises every area, its bosses and their stat EXP', () => {
 		const before = structuredClone(world);
 		for (const count of [1, 3]) {
 			const added = growth.perRetreat * count;
@@ -178,10 +183,6 @@ describe('levels rise with each retreat', () => {
 			const later = worldAreas(worldAtRetreat(world, count), rules);
 			for (const a of later) {
 				const first = area(a.key);
-				if (a.zoneId === 'zone-2') {
-					expect(a).toEqual(first);
-					continue;
-				}
 				expect(a.level).toBe(first.level! + added);
 				expect(a.entryCharExp).toBe(first.entryCharExp);
 				const pairs = [
@@ -434,7 +435,7 @@ describe('the bestiary', () => {
 	it('shows each enemy at the lowest level it is met at', () => {
 		const got = entries();
 		expect(got.slice(0, 7).map((e) => e.level)).toEqual([1, 1, 1, 2, 3, 5, 1]);
-		expect(got[7].level).toBeNull();
+		expect(got[7].level).toBe(6);
 	});
 
 	it('reads stats, stat EXP and damage at that level', () => {
@@ -460,7 +461,7 @@ describe('the bestiary', () => {
 
 	it.each([
 		['zone-1', 'enemy-4', 2],
-		['zone-2', 'enemy-1', null]
+		['zone-2', 'enemy-1', 6]
 	] as const)('puts the note on the page for %s %s', (zone, id, level) => {
 		const key = enemyKey(zone, id);
 		const game = new GameBuilder().withLevel(5).build();
@@ -471,8 +472,7 @@ describe('the bestiary', () => {
 		});
 		const { container } = render(PageHarness, { props: { page: Bestiary, game } });
 		const note = container.querySelector('.level-note');
-		if (level === null) expect(note).toBeNull();
-		else expect(note!.textContent).toBe(levelNote(level, growth, false));
+		expect(note!.textContent).toBe(levelNote(level, growth, false));
 	});
 });
 

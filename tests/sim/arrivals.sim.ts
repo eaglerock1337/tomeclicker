@@ -11,7 +11,7 @@ import arrivalsYaml from './arrivals.yaml';
 import gearSimYaml from './gear-progression.yaml';
 import configYaml from './retreat.yaml';
 
-// `npm run sim -- arrivals`: each zone 1 area's win rate as it opens and the
+// `npm run sim -- arrivals`: each open zone's areas, their win rate as it opens and the
 // climb from there, then boss and retreat hours from the adventure unlock, per
 // path and run. Not part of a plain `npm run sim`. Reports only (0014 §5).
 const median = (values: (number | null | undefined)[]) => {
@@ -56,7 +56,7 @@ describe('balance sim: area arrivals', () => {
 		);
 		const world = { gear, config, adventure, openings: new Map() };
 		const variant = config.variants.find((v) => v.id === id)!;
-		const keys = gear.areas.filter((a) => a.zoneIndex === 0).map((a) => a.key);
+		const keys = gear.areas.filter((a) => a.zoneIndex < variant.openZones).map((a) => a.key);
 		for (const policy of config.policies) {
 			const seeds = Array.from({ length: config.seeds }, (_, i) => scenario.seed + i);
 			const results = seeds.map((seed) => playRuns(world, variant, policy, seed));

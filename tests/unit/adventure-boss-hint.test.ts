@@ -9,8 +9,8 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-// With the real openZones lock: the last area's hint can't open zone 2 yet
-function pageText(bossKills: number) {
+/** The page with every area up to a zone's last one open, and that one won `wins` times */
+function pageText(zone: 1 | 2, wins: number) {
 	vi.stubGlobal('matchMedia', () => ({
 		matches: false,
 		addEventListener() {},
@@ -21,22 +21,36 @@ function pageText(bossKills: number) {
 	game.adventureModeUnlocked = true;
 	game.checkStoryUnlocks();
 	game.dismissStoryModal('act2-interlude');
-	const areaCompletions = Object.fromEntries([1, 2, 3, 4, 5].map((a) => [`zone-1/area-${a}`, 100]));
+	const last = `zone-${zone}/area-5`;
+	const areaCompletions: Record<string, number> = {};
+	for (let z = 1; z <= zone; z++) {
+		for (let a = 1; a <= 5; a++) areaCompletions[`zone-${z}/area-${a}`] = 100;
+	}
+	areaCompletions[last] = wins;
 	game.adventure.load({
 		...emptyAdventureState(),
 		areaCompletions,
-		selectedArea: 'zone-1/area-5',
-		defeats: { 'zone-1/boss': bossKills }
+		selectedArea: last,
+		// Kills last for good, so a boss beaten before a retreat still has one
+		defeats: { [`zone-${zone}/boss`]: 1 }
 	});
 	return render(AdventureHarness, { props: { game } }).container.textContent!;
 }
 
 describe('the last area’s hint', () => {
-	it('asks for the boss only until it is beaten', () => {
-		const ask = 'beat the boss here once';
-		expect(pageText(0)).toContain(ask);
+	const ASK = 'beat the boss here once';
+
+	it('asks for the boss until it is beaten in this run, even if an earlier one did', () => {
+		expect(pageText(1, 0)).toContain(ASK);
 		cleanup();
-		expect(pageText(1)).not.toContain(ask);
-		expect(pageText(1)).toMatch(/defeated the boss/);
+		const open = pageText(1, 1);
+		expect(open).not.toContain(ASK);
+		expect(open).not.toMatch(/defeated the boss/);
+	});
+
+	it('says the next zone isn’t ready after the last zone’s boss', () => {
+		expect(pageText(2, 0)).toContain(ASK);
+		cleanup();
+		expect(pageText(2, 1)).toMatch(/defeated the boss/);
 	});
 });

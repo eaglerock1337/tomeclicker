@@ -142,10 +142,12 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29, v0.62.0 is released).** It has everything below up to "fresh perspective", with
-zone 2 still closed. In flight on `claude/gracious-planck-pdcip9`: a test that fails on an unknown story
-trigger, and unwritten enemy stories hidden from the bestiary (0021 §4), so zone 2 can open before
-its 7 stories are written. Also gzip and cache rules for production (`docker/static-files.conf`).
+**Now (2026-12-29, v0.63.0 is released).** It has everything below, KP tree included, with zone 2 still
+closed. In flight on `claude/gracious-planck-pdcip9`: **zone 2 opens**
+([numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). This session ships features while the
+operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart
+his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
+(`npm run sim -- gear`). Its 7 enemy stories can come later: unwritten ones say "no story yet."
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
@@ -167,7 +169,7 @@ the node's name to us ("keep your place"). Zone 2's enemy stories are deferred.
 fight pane (#165, merged).
 
 **Enemies rise 1 level a retreat, not 2** (operator, 2026-12-29), because zone 2's draft levels outgrew the
-player ([results](drafts/0024-zone-2-levels.md)). The draft levels wait for zone 2 to open. A fifth AP
+player ([results](drafts/0024-zone-2-levels.md)). A fifth AP
 scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](decisions/0018-ap-upgrades.md)).
 
 **He is restarting his playtest from scratch** on production, on his phone (2026-12-29). Feedback comes
@@ -183,8 +185,7 @@ Its three lines of text in `adventure.svelte` are placeholders for him to reword
 2. Block and follow-up chance specials, their own PR: +20 points of block chance and +15 points of
    follow-up chance at full expertise, instead of zone 2's +6% defense and +6% attack. Built
    (0024 §6), and compared in the offhand sim.
-3. Zone 2's enemy levels: drafted ([numbers](drafts/0024-zone-2-levels.md)), solved from the gate.
-   The final numbers wait on his pace feedback.
+3. Zone 2's enemy levels: built with the opening ([numbers](drafts/0024-zone-2-levels.md)).
 4. The offhand sim is deleted, after that last comparison (its rules are settled, and git keeps it).
    The bestiary is split out of `adventure-manager.ts` into `adventure/bestiary.ts`.
 
@@ -231,10 +232,9 @@ No save format change.
 
    Auto-farm should become permanent through retreats later.
 
-2. **Open zone 2** (0024 slice 4). Its 15 items are in the game's data; `openZones: 1` in
-   `zones.yaml` keeps the zone shut. Left to do: scale its enemies to follow New York's levels
-   once zone 1's pace is settled, then open it. In the sim a first run stops at its first area
-   (all stats capped at 25). gamey-boi still owes the other charm's abilities in zones 3 and 4.
+2. **Zone 2 is open** (0024 slice 4). In the sim a first run stops at its first area
+   (all stats capped at 25). Its second ring slot, for the first zone 2 boss kill
+   ([kit §4.2](drafts/0024-item-kit.md)), isn't built. gamey-boi still owes the other charm's abilities in zones 3 and 4.
 3. **Item themes, with him**, whenever he writes them: zone 2's 7 enemy
    stories (he fills in the
    [template](inbox/0007-zone-2-stories.md)), then zone 3's enemies and items (Montclair State
@@ -270,12 +270,10 @@ Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
   the old droppers for older runs, as `preThemeGear` does ([save note 10](SAVE-MIGRATIONS.md)).
 - **"Mastery" means two things.** Code, saves and docs call item training `mastery`, which players
   read as "expertise". What players read as "mastery" is the slot bonus in code (0024).
-- Keep zone 2 progress on old saves. A pre-existing run can finish while the
-  zone is closed, then auto-retry can report “unaffordable” for a locked area.
 - **Enemy levels follow the retreat count**: `AdventureManager.setRetreatCount` rebuilds the areas
   and bestiary records. Call it before `load`, which replays a saved run. The older replay maps
   stay at the base levels; they only serve runs from before retreats.
-- **Zone 2 needs area levels before it opens**, or its enemies won't rise with retreats.
+- **A new zone needs area levels before it opens**, or its enemies won't rise with retreats.
 - Bestiary review follow-ups include catalog rebuilds on ticks, the shared
   1024px breakpoint and phone coverage for the safe-return read hint.
 - Leave the stray remote `status-setting` branch alone without operator approval.

@@ -145,8 +145,8 @@ items:
 # follow-up chance instead (operator, 2026-12-28).
 zones:
   zone-2:
-    # 100 kills of the zone's mean regular-enemy base stat EXP
-    tierExp: 1055000
+    # 100 kills of the zone's mean regular-enemy stat EXP at its first level, 6 (19,500 a kill)
+    tierExp: 1950000
     armorSetPercentPerStat: 0.06
     items:
       enemy-1:
