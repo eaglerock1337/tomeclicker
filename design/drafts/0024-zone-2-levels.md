@@ -50,5 +50,35 @@ which 10% and then 75% of runs clear:
 
 So the climb keeps its shape, and the last two areas get slightly harder.
 
-**Not checked:** how long each area takes to reach, and runs 2 and 3, where each retreat adds 2
-levels. Both need a first run that gets past Hoboken, which today's cap of 25 on stats prevents.
+## Runs 1 to 4 (2026-12-29)
+
+**The draft levels hold the player at the third area.** Its last two areas and its boss never open up,
+because each retreat makes the enemies stronger about as fast as the player.
+
+The retreat sim, with zone 2 open and the knowledge nodes the game has: 6 seeds, active and
+passive, each player retreating as soon as the gate allows. A cell is how many of zone 2's five areas
+reach a 75% win rate in that run, for most seeds.
+
+| Run | Today's numbers | Draft, +2 a retreat | Draft, +1 a retreat |
+| --- | --------------: | ------------------: | ------------------: |
+| 1   |               1 |                   1 |                   1 |
+| 2   |               2 |                   2 |                   2 |
+| 3   |        3 (to 4) |                   2 |                   3 |
+| 4   | 5, boss at ~6 h |                   3 |            4 (to 5) |
+
+- **Staying longer doesn't help much.** Kept in a run for 24 hours, players in runs 2 and 3 still
+  finish on two areas. Two of the six passive players reach the third in run 3. In run 1 most reach
+  the second, after 15 hours or more.
+- **Areas open at about 0%** with the draft in every run, so each one starts as a wall.
+- **+1 a retreat** (`perRetreat`) gives roughly one new area a run. It also makes New York easier in
+  later runs: its boss falls in run 4 after 1.8 h (active) and 2.3 h (passive).
+
+**Recommendation:** try +1 a retreat with the draft levels, once zone 1's pace feedback is in. Not
+applied: the operator chose +2 to try, and it affects New York too.
+
+**Limits.** Players also stall for another reason, in run 5 with the draft and run 6 with today's
+numbers: the character level cap takes too long to reach. So only runs 1 to 4 count here. The sim doesn't
+model time away, and it plays a fixed node order.
+
+This was a throwaway script on `playRuns` (`src/lib/sim/adventure/retreat.ts`): variant D with
+`openZones: 2`, `pushAt: 0.1`, and the table above put into `zones.yaml`'s data before loading it.
