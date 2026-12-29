@@ -543,7 +543,6 @@ draft's §4 are still derived, not simulated (slice 4).
 
 ## Open questions
 
-- **Descriptions** (§6): zone 1's are done, and zone 2 needs 12 (the operator's to write).
 - **Zone 1's pace** (§6): keep the slower first run, or retune the enemies? After the
   playtest (operator).
 - Names: "item level" / "refine +N" and "item mastery" are the working
@@ -557,5 +556,5 @@ draft's §4 are still derived, not simulated (slice 4).
   and 4 (operator).
 - Placeholder names (Homecoming, Keepsake, Drills) are the operator's to
   choose.
-- Which abilities the other charm carries in zones 2 to 4, now that zone 1's has
+- Which abilities the other charm carries in zones 3 and 4, now that zone 1's has
   both drop chance and mastery EXP (gamey-boi).

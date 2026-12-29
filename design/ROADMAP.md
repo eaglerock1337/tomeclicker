@@ -3,7 +3,8 @@
 **Now — playtesting the first retreat, then zone 2.** New York's items have their real names, descriptions and droppers
 ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), shipped in 0.54.0.
 The [first retreat](decisions/0012-retreat-and-knowledge.md) (§30 to §32) shipped in 0.56.0, and
-always-active charms in 0.57.0. Zone 2's gear set is in 0.58.0; opening the zone is next. The
+always-active charms in 0.57.0. Zone 2's gear set is in 0.58.0, offline progress in 0.61.0, and fight
+rates and a fifth AP scaler in 0.62.0; opening the zone is next. The
 [handoff](HANDOFF.md#where-we-are) has the order and the open questions.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·

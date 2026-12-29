@@ -117,6 +117,18 @@ describe('Bestiary view', () => {
 		expect(badge('previous entry')!.classList.contains('green')).toBe(false);
 	});
 
+	it.each([false, true])('says a story is not written yet, wide: %s', (wide) => {
+		stubWidth(wide);
+		const game = bestiaryGame();
+		const entries = game.adventure
+			.getBestiary()
+			.map((e) => ({ ...e, story: null, storyAvailable: false, storyBlockedBy: null }));
+		vi.spyOn(game.adventure, 'getBestiary').mockReturnValue(entries);
+		const { container } = render(PageHarness, { props: { page: Bestiary, game } });
+		expect(container.querySelector('.no-story')).not.toBeNull();
+		expect(container.querySelector('.story-btn, .story, .unread')).toBeNull();
+	});
+
 	it('shows a blocked story only as a disabled button, without naming the missing enemy', async () => {
 		const game = bestiaryGame();
 		const { container, getByLabelText } = render(PageHarness, { props: { page: Bestiary, game } });

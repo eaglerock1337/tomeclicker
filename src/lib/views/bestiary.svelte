@@ -131,15 +131,18 @@
      until the earlier entries are filled in (operator, 2026-12-19). The title names the
      first missing number, never its name. -->
 {#snippet lockedStory(e: BestiaryEntry)}
-	<button
-		class="story-btn locked"
-		disabled
-		title={e.storyBlockedBy !== null
-			? `defeat enemy ${entryNumber(e.storyBlockedBy)} first.`
-			: undefined}
-	>
-		unlock previous enemies
-	</button>
+	{#if e.storyBlockedBy !== null}
+		<button
+			class="story-btn locked"
+			disabled
+			title={`defeat enemy ${entryNumber(e.storyBlockedBy)} first.`}
+		>
+			unlock previous enemies
+		</button>
+	{:else}
+		<!-- Nothing blocks it: the operator hasn't written it yet -->
+		<p class="no-story">no story yet.</p>
+	{/if}
 {/snippet}
 
 {#snippet storyBody(e: BestiaryEntry)}
@@ -489,6 +492,11 @@
 	.level-note {
 		font-size: 0.85rem;
 		margin: 0 0 0.4rem;
+	}
+
+	.no-story {
+		margin: 0;
+		font-size: 0.9rem;
 	}
 
 	.unread-line {

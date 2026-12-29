@@ -154,6 +154,10 @@ multiple stories at once. The 10- and 100-kill intel still appears if the
 story is blocked. Count every available, unread story in the badge, safe return or not (operator, 2026-12-25). Do not
 show blocked prose in the desktop pane, mobile sheet or accessibility tree.
 
+**Unwritten stories** (2026-12-29). A story still holding its `TODO(operator):` placeholder is
+never shown or counted as unread. The entry says "no story yet." and later stories don't wait
+for it. Once written, it arrives unread.
+
 **Roaming bosses are side stories** (operator and story-boi, 2026-12-19).
 Carry the main sequence across zones. Skip every roaming boss when checking
 main story prerequisites, even after roaming encounters start spawning.

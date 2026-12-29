@@ -69,7 +69,7 @@ export interface BestiaryEntry {
 	stats: BestiaryStats | null;
 	/** The reward half of the data sheet, from `intel` 3; null before */
 	sheet: BestiarySheet | null;
-	/** Its story may be read: it has a kill and the story order is met (0021 §4) */
+	/** Its story may be read: it is written, it has a kill and the story order is met (0021 §4) */
 	storyAvailable: boolean;
 	/** This enemy has an unclaimed first-kill gear pickup. */
 	gearPickupAvailable: boolean;
@@ -87,7 +87,7 @@ export interface BestiaryEntry {
 	thresholds: readonly number[];
 	/** Defeats for the next tier, or null once every tier is reached */
 	nextThreshold: number | null;
-	/** The prose while the story is available, else null: blocked prose is never handed out */
+	/** The prose while the story is available, else null: blocked or unwritten prose is never handed out */
 	story: string | null;
 	/** What it adds to the bestiary multiplier now (0.005 = +0.5%) */
 	bonus: number;
@@ -106,7 +106,8 @@ export interface BestiaryRecord {
 	id: string;
 	name: string;
 	rank: BestiaryRank;
-	story: string;
+	/** Null until the operator has written it */
+	story: string | null;
 	combat: StatBlock;
 	/** The level `combat`, `fighter` and `rewards` are read at */
 	level: number | undefined;
@@ -139,6 +140,11 @@ export function damageSpan(
 	return { low: min, high: max };
 }
 
+/** A placeholder is a note to the operator, so it counts as no story: never shown, never unread */
+function writtenStory(text: string): string | null {
+	return text.startsWith('TODO(operator)') ? null : text;
+}
+
 /** Every record in number order, at the enemy levels `world` has now (0006 §8c). */
 export function bestiaryRecords(
 	world: ZonesConfig,
@@ -150,7 +156,7 @@ export function bestiaryRecords(
 			...Object.entries(zone.enemies).map(([id, e]) => ({
 				id,
 				name: e.name,
-				story: e.story,
+				story: writtenStory(e.story),
 				rank: 'regular' as const,
 				source: e,
 				drop: handDrop(gear, zone.id, id)
@@ -158,7 +164,7 @@ export function bestiaryRecords(
 			{
 				id: 'boss',
 				name: zone.boss.name,
-				story: zone.boss.story,
+				story: writtenStory(zone.boss.story),
 				rank: 'boss' as const,
 				source: zone.boss,
 				drop: undefined
@@ -166,7 +172,7 @@ export function bestiaryRecords(
 			{
 				id: ROAMING_BOSS_ID,
 				name: zone.roamingBoss.name,
-				story: zone.roamingBoss.story,
+				story: writtenStory(zone.roamingBoss.story),
 				rank: 'roamingBoss' as const,
 				source: zone.roamingBoss,
 				drop: undefined
@@ -237,7 +243,7 @@ export function bestiaryEntries(
 ): BestiaryEntry[] {
 	const { perRecordBonus, tierShares, thresholds } = adventure.bestiary;
 	const at = adventure.bestiaryIntel;
-	const story = storyOrder(records, progress.defeats, at.discover);
+	const order = storyOrder(records, progress.defeats, at.discover);
 	return records.map((record, i) => {
 		const defeats = progress.defeats[record.key] ?? 0;
 		const saved = progress.bestiary[record.key];
@@ -246,7 +252,7 @@ export function bestiaryEntries(
 		const tier = unlocked ? list.filter((n) => defeats >= n).length : 0;
 		const intel =
 			defeats >= at.sheet ? 3 : defeats >= at.stats ? 2 : defeats >= at.discover ? 1 : 0;
-		const { available, blockedBy } = story[i];
+		const { available, blockedBy } = order[i];
 		return {
 			key: record.key,
 			level: record.level ?? null,
@@ -268,7 +274,7 @@ export function bestiaryEntries(
 						}
 					: null,
 			sheet: intel >= 3 ? { ...record.rewards } : null,
-			storyAvailable: available,
+			storyAvailable: available && record.story !== null,
 			gearPickupAvailable: progress.canClaimGear(record.key),
 			storyBlockedBy: intel > 0 && !available ? blockedBy : null,
 			unlocked,

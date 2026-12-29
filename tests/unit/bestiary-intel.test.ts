@@ -13,7 +13,11 @@ import { createSeededRng } from '#lib/utils/rng.ts';
 
 // Bestiary discovery, intel and story order (0021 §4), all derived from the defeat map
 const adventure = loadAdventure();
-const world = loadZones();
+const world = structuredClone(loadZones());
+// The order tests need every story written, whichever ones the operator still owes
+for (const zone of world.zones)
+	for (const enemy of [...Object.values(zone.enemies), zone.boss, zone.roamingBoss])
+		if (enemy.story.startsWith('TODO(operator)')) enemy.story = `written: ${enemy.name}`;
 
 const uniform = (n: number): PhysicalStats => ({
 	strength: n,
@@ -35,7 +39,7 @@ const KEY: Record<number, string> = {
 	8: enemyKey('zone-2', 'enemy-1')
 };
 
-function harness(defeats: Record<string, number>, stats = { current: uniform(10) }) {
+function harness(defeats: Record<string, number>, stats = { current: uniform(10) }, zones = world) {
 	const deps: AdventureDeps = {
 		getStats: () => stats.current,
 		getCharacterExp: () => 1e12,
@@ -48,7 +52,7 @@ function harness(defeats: Record<string, number>, stats = { current: uniform(10)
 		shouldRepeat: () => false,
 		rng: createSeededRng(3)
 	};
-	const manager = new AdventureManager(world, adventure, deps);
+	const manager = new AdventureManager(zones, adventure, deps);
 	manager.load({ ...emptyAdventureState(), defeats });
 	return { manager, stats };
 }
@@ -272,5 +276,41 @@ describe('story order', () => {
 		// #006 itself unkilled: #007 stays blocked, pointing at the main number
 		const noBoss = harness(kills(1, 2, 3, 4, 5, 7)).manager;
 		expect(at(noBoss, 7)).toMatchObject({ storyAvailable: false, storyBlockedBy: 6 });
+	});
+});
+
+describe('a story the operator has not written yet', () => {
+	/** #006 and #007 still hold their placeholders */
+	const unwritten = structuredClone(world);
+	unwritten.zones[0].boss.story = 'TODO(operator): #006, story.';
+	unwritten.zones[0].roamingBoss.story = 'TODO(operator): #007, story.';
+	const { manager } = harness(kills(1, 2, 3, 4, 5, 6, 7, 8), undefined, unwritten);
+
+	it('hands out no text and blames no enemy', () => {
+		for (const n of [6, 7]) {
+			expect(at(manager, n)).toMatchObject({
+				discovered: true,
+				storyAvailable: false,
+				story: null,
+				storyBlockedBy: null
+			});
+		}
+	});
+
+	it('is never unread, and cannot be marked read', () => {
+		// #001 to #005 and #008
+		expect(manager.getUnreadBestiaryCount()).toBe(6);
+		manager.markBestiaryRead(KEY[6]);
+		expect(manager.serialize().readStories).toEqual([]);
+	});
+
+	it('does not hold up the stories after it', () => {
+		expect(at(manager, 8).storyAvailable).toBe(true);
+	});
+
+	it('arrives unread once it is written', () => {
+		const later = harness({}).manager;
+		later.load(manager.serialize());
+		expect(at(later, 6)).toMatchObject({ storyAvailable: true, read: false });
 	});
 });
