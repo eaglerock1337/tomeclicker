@@ -141,7 +141,7 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-29, v0.62.0 is released).** It has everything below up to "fresh perspective", with
 zone 2 still closed. In flight on `claude/gracious-planck-pdcip9`: a test that fails on an unknown story
 trigger, and unwritten enemy stories hidden from the bestiary (0021 §4), so zone 2 can open before
-its 7 stories are written.
+its 7 stories are written. Also gzip and cache rules for production (`docker/static-files.conf`).
 
 **Offline progress v1** ([0025](decisions/0025-offline-progress.md), 2026-12-29) is merged
 (#164). A fourth KP node pays the Library for
@@ -225,8 +225,7 @@ No save format change.
    University; the North Face vest is saved for it). He gives names first and descriptions later.
    Zone 2's item names and descriptions are done (2026-12-28).
 
-**Small things left open**: nginx has no
-gzip or cache rules; pinch zoom is off.
+**Small things left open**: pinch zoom is off.
 
 **Combat rulings still in force** ([0023](decisions/0023-damage-and-offhands.md), operator,
 2026-12-21): the Influencer stays a gear check (about 1% gearless at level 5 is fine). The
