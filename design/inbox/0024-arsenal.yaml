@@ -72,7 +72,7 @@ zone_2: # NJ Transit
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special:, flavor: "The fancy-ish hats the train conductors wear. It screams, \"I want to look like a milkman straight out of a 1950's Looney Tunes cartoon.\"" }
     gauntlets: { name: lost mittens, drops_from: Hudson Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }
-    breastplate: { name: hockey jersey, drops_from: Drunken Hockey Fan, special:, flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Meadowlands, two sizes too large for someone two shots too drunk." }
+    breastplate: { name: hockey jersey, drops_from: Drunken Hockey Fan, special:, flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Prudential Center worn two sizes too large by someone two shots too drunk." }
     legs: { name: salmon shorts, short: shorts, drops_from: Fintech Dudebro, special:, flavor: 'The perfect shorts for bar-hopping on a breezy July evening up and down Sinatra Drive. The color says "I can party, but I also have a day job."' }
     boots: { name: clip-in cycling shoes, short: bike shoes, drops_from: DoorDash Cyclist, special:, flavor: "You can tell the cyclist doesn't know what he's doing. These use Look Delta clips, so you have to walk in them waddling around like a duck holding in a crap." }
   hands:
