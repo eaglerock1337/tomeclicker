@@ -41,8 +41,7 @@ nodes:
       - { ap: 2, unlockWins: 4 }
       - { ap: 2.5, unlockWins: 5 }
       - { ap: 3, unlockWins: 6 }
-  # Offline progress (0025): 15 minutes a level, linear for now (operator, 2026-12-29).
-  # The name is a placeholder for him to choose
+  # Offline progress (0025): 15 minutes a level, linear for now (operator, 2026-12-29)
   away:
     name: keep your place
     costs: [1, 1, 1, 1]

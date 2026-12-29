@@ -38,8 +38,8 @@ come later as higher-order upgrades, quality of life ones above all.
 The rest are the huddle's recommendations, used as defaults. He said to go ahead without ruling on
 each, so they are his to change:
 
-- **It is a KP node** at 1 KP a level, beside the other three. "Keep your place" is a placeholder
-  name.
+- **It is a KP node** at 1 KP a level, beside the other three. He left the name
+  to us: "keep your place" (2026-12-29).
 - **It pays research and stat training**, through the normal cycles: training still costs EXP and
   hands over to research when EXP runs out. Settled Mind applies. Meditation gets nothing.
 - **Adventure stays paused.** No fights, AP or drops. A run in progress pays research instead, so
