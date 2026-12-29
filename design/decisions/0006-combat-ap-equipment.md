@@ -322,6 +322,8 @@ _Superseded in part by [0024](0024-arsenal-and-item-mastery.md) §5 (operator, 2
   boss, and follow the same set and boss rules.
 - **The Light Golem stays in Quest 1** (operator, 2026-12-13), as 0005 §5
   and 0008 §1 have it. Adventure's final boss is the Hydra (0005 §5).
+- **Superseded in part** (operator, 2026-12-29): the transition run opens focus, in the zone's own list, and the
+  counts now rise per enemy ([0021](0021-adventure-playtest.md#the-per-enemy-ladder-operator-2026-12-29-not-built)).
 - **Focus page, per zone** (operator, 2026-12-13): **10 successful runs in
   each of the zone's 5 areas, 50 in all, unlock focus on the zone's first
   enemy**, on **its own focus training page**, an alternative to the area

@@ -180,8 +180,8 @@ read #008 without #007.
 roaming boss before the next zone:
 
 1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
-2. A new run appears in the zone's list, for now "leave penn station". It is 11 enemies from the zone's whole
-   pool, then the roaming boss. Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
+2. A new run appears in the zone's list, for now "leave penn station". It is a **marathon** through the zone's
+   enemies that ends with the roaming boss, [50 or even 100 fights](#marathon-numbers). Until it is won, the zone's 5 areas are greyed out, with a line such as "leave penn
    station to run these again."
 3. Winning it opens the next zone and its first area, and the 5 areas come back. The first of the zone's runs
    against one chosen enemy takes the transition run's place in the list (the focus runs,
@@ -191,13 +191,15 @@ roaming boss before the next zone:
 
 Before building (staffy-boi):
 
+- **It returns after every retreat** (operator, 2026-12-29). A later quality of life upgrade could skip it. Its
+  place is open; the knowledge tree is proposed. The roaming boss's KP is paid once ever, so a skip loses none.
 - With the areas greyed out, a player who keeps losing can only train in the Library, and auto-farm has nowhere to
-  go in that zone. The roaming boss has slightly lower base stats than the zone boss, so after 10 wins this should be rare. The sim checks it.
-- Proposed: it returns each journey, since zones close at a retreat, and upgrades that need fewer wins
-  count here too.
+  go in that zone. So the marathon has to be winnable on arrival.
+- Proposed: upgrades that need fewer area wins count for its 10 wins too.
 - The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey.
-- The sim checks the 10 wins, the run's difficulty and the roaming boss's KP before the numbers are set.
+- A run's fight count is one global value (`run.fights`), and the resolver rejects any other length. The marathon
+  needs its own.
 
 Preserve previously read stories and stable numbers on upgrade. No
 grandfathering for unread entries: an old save may see some of them lock
@@ -225,6 +227,43 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
   10,000 across Practice, click feedback, header, costs and rates. Preserve
   fractional damage and the chosen notation above the threshold where
   condensation applies. Use commas, e.g. `1,500`.
+
+### Marathon numbers
+
+A throwaway sim, 2026-12-29: 6 simulated first journeys, each with its stats and gear at the 10th Penn Station win,
+60 marathons each. "Climbing" spends a fifth of the run in each area, in order. Minutes are fighting time only.
+
+| Fights | All at area 5's level | Climbing | Climbing, full HP at each new area | Minutes |
+| ------ | --------------------- | -------- | ---------------------------------- | ------- |
+| 12     | 100%                  | 100%     | 100%                               | 2       |
+| 25     | 0%                    | 100%     | 100%                               | 4       |
+| 50     | 0%                    | 63%      | 100%                               | 8       |
+| 75     | 0%                    | 0%       | 100%                               | 12      |
+| 100    | 0%                    | 0%       | 88%                                | 16      |
+
+HP carries from fight to fight, so without rests the length alone decides it: at area 5's level the player falls at
+about fight 22.
+
+**Proposed: 50 fights, 10 in each area in order, full HP on reaching each area, and the roaming boss last.** It
+retraces the zone's story, and nobody gets stuck behind the greyed-out areas. 100 works as the same run for a later
+zone, but a loss there comes near fight 99, after 16 minutes. The sim's player farms gear steadily, so a real
+player may arrive weaker: check it in play.
+
+### The per-enemy ladder (operator, 2026-12-29; not built)
+
+It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each enemy. Reaching a count opens the next.
+
+| Enemy | 1   | 2   | 3   | 4   | 5   | Zone boss | Roaming boss          |
+| ----- | --- | --- | --- | --- | --- | --------- | --------------------- |
+| Count | 25  | 50  | 75  | 100 | 150 | 200       | 250, a special reward |
+
+Open:
+
+- **Runs or kills?** 0006 counts runs of about 12 fights. The ladder adds up to 850: about 60 hours of runs at the
+  strength above, or about 5 hours if it counts kills. Proposed: kills made in these runs, since the
+  ladder also starts over at each retreat (0006 §8a).
+- What the special reward is.
+- Whether the ladder keeps restarting at a retreat with these counts.
 
 ### 5. AP upgrade grid and permanent scalers (0018)
 
