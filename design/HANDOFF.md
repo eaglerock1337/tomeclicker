@@ -173,6 +173,8 @@ inbox files. When he says a part is ready, copy the finished fields into the dat
   the real stops, newark broad street and bloomfield, on the line to Montclair State.
 - **Written, waiting on [0026](decisions/0026-story-repeats.md)**: the retreat scene and the chapter 3 entry.
 - **Still to write**: help pages, zone 3, names.
+- **To design with him**: the [transition run](decisions/0021-adventure-playtest.md) between zones, which ends with the
+  roaming boss.
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the

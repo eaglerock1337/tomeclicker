@@ -1,6 +1,6 @@
 # 0026: Repeating the story after a retreat
 
-- **Status**: Accepted (operator, 2026-12-29). Not built. The retreat scene's text is his to write.
+- **Status**: Accepted (operator, 2026-12-29). Not built. The retreat scene and the first chapter 3 entry are written, on his [story page](../inbox/README.md).
   His later idea the same day, [remembering](#remembering-operator-2026-12-29), is a direction with open questions.
 - **Date**: 2026-12-29
 - **Scope**: `story-manager.ts`, `StoryModal.svelte`, `+page.svelte`, Settings, `balance.yaml`, the save (additive)
@@ -25,7 +25,7 @@ coming round again to stress the loop.
 
 A new scene plays when the player retreats: he gets home, crashes into bed and falls into a deep
 sleep. It fades out, and the story starts over from the awakening. The sleep is what makes waking up with no
-memory fit. The words are the operator's (`TODO(operator):` until then).
+memory fit. The words are the operator's.
 
 It uses the interlude's modal and lines ([0019](0019-act-interludes.md)), with a fade to the new
 journey at the end. It follows the pace and the setting below like any other story. The journey is reset and
@@ -38,8 +38,9 @@ The character does forget each time, and his own notes and journal are how he mo
 - **Faded entries** (his idea): entries from earlier journeys stay in the journal but look faded until their
   moment happens again, as if he is retracing his notes. The ids shown this journey, below, already say
   which. Proposed: they stay readable, and one still brightens when its pop-up is turned off.
-- **A new entry after the first retreat** mentions the KP page. Proposed: the scene is an interlude after
-  chapter 2, and this entry opens a new chapter 3, once the awakening has repeated. Questing becomes chapter 4.
+- **A new entry after the first retreat** mentions the KP page. It opens
+  [chapter 3](#remembering-operator-2026-12-29), once the awakening has repeated, and the scene is an interlude before
+  that chapter. Questing becomes chapter 4.
 - **The menu should come back at the journey's first 50 EXP**, as he expects. Today it goes by `lifetimeExp`, so it never
   leaves. The KP page also opens with the first KP, from a boss, before any retreat. Open: whether it waits for the retreat.
 
