@@ -5,6 +5,7 @@ import type { Game } from '#lib/game.ts';
 import { Config } from '#lib/config.ts';
 import { loadApUpgrades, loadApUpgradesFromData } from '#lib/config/config-loader.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
+import { loadKnowledge } from '#lib/config/knowledge.ts';
 import { GameBuilder } from '../helpers/gameFactory';
 
 // Auto-farm (0018 "Training row 4"): level 1 makes research the default idle
@@ -503,5 +504,53 @@ describe('the adventure page', () => {
 			expect(note.includes('research took over')).toBe(level === 1);
 			cleanup();
 		}
+	});
+});
+
+// 0012 §33: the first tier's major KP upgrade
+describe('auto-farm owned through KP', () => {
+	const [id] = Object.entries(loadKnowledge().nodes).find(([, n]) => n.levels[0].autoFarm)!;
+	const learned = () => {
+		const game = ready(0);
+		expect(game.adventure.getAutoFarm().level).toBe(0);
+		game.knowledge.ensureEarned(100);
+		expect(game.knowledge.buy('levels')).toBe(true);
+		expect(game.knowledge.buy(id)).toBe(true);
+		return game;
+	};
+
+	it('is owned in full at once, with nothing left to buy with AP', () => {
+		const game = learned();
+		expect(game.adventure.getAutoFarm()).toEqual({
+			level: cell.costs.length,
+			entries: ENTRIES,
+			defeatLimit: DEFEAT_LIMIT
+		});
+		expect(game.adventure.getApUpgradeCost('auto-farm')).toBeNull();
+		expect(game.adventure.getApGrid().find((c) => c.id === 'auto-farm')!.status).toBe('maxed');
+		// Never written as an AP purchase, so a respec takes it away again
+		expect(game.adventure.serialize().apUpgrades).toEqual({});
+	});
+
+	it('repeats the picked area, and hands research the slot from any other', () => {
+		const farm = learned();
+		farm.setFarmArea(A1);
+		expect(farm.startAdventure(A1)).toBe(true);
+		tickUntil(farm, () => farm.adventure.getCompletions(A1) >= 2);
+		expect(farm.adventure.isRunning()).toBe(true);
+
+		const game = learned();
+		expect(game.startAdventure(A1)).toBe(true);
+		runOver(game);
+		expect(researching(game)).toBe(true);
+	});
+
+	it('stays through a new journey, and goes with a respec', () => {
+		const game = learned();
+		game.adventure.resetJourney();
+		expect(game.adventure.getAutoFarm().level).toBe(cell.costs.length);
+		expect(game.knowledge.plan({ levels: 1 })).toBe(true);
+		game.knowledge.applyPlanned();
+		expect(game.adventure.getAutoFarm().level).toBe(0);
 	});
 });

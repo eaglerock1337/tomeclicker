@@ -245,7 +245,7 @@ export interface AdventureDeps {
 	 */
 	refundCharacterExp?(amount: number): void;
 	/** Knowledge's AP, combat and unlock effects (0012 §30). Absent: none, as in the sim */
-	getKnowledgeEffects?(): { ap: number; combat: number; unlockWins: number };
+	getKnowledgeEffects?(): { ap: number; combat: number; unlockWins: number; autoFarm: number };
 	/** A bestiary record unlocked: a first defeat is banked, once ever (0007 §1) */
 	onRecordUnlocked?(key: string): void;
 	/** Draws run seeds ('spawns'); a run's own rolls derive from its seed */
@@ -295,10 +295,6 @@ export interface ApScalerView {
 /** What the owned AP upgrades and scalers add up to (0018, draft §2 "Stacking"). */
 interface ApEffects {
 	autoRetry: boolean;
-	/** Level of auto-farm, and its two numbers (both 0 while unowned) */
-	autoFarmLevel: number;
-	farmEntries: number;
-	farmDefeatLimit: number;
 	entry: number;
 	refundChance: number;
 	refundShare: number;
@@ -1277,8 +1273,12 @@ export class AdventureManager {
 		return this.state.apUnlocked;
 	}
 
-	/** Level of an AP cell or scaler this journey (0 if unknown) */
+	/** Level of an AP cell or scaler this journey (0 if unknown). KP can own auto-farm (0012 §33) */
 	getApUpgradeLevel(id: string): number {
+		const cell = this.apConfig.cells[id];
+		if (cell?.effect.unlock === 'autoFarm' && this.deps.getKnowledgeEffects?.().autoFarm) {
+			return cell.costs.length;
+		}
 		return this.state.apUpgrades[id] ?? 0;
 	}
 
@@ -1289,8 +1289,14 @@ export class AdventureManager {
 
 	/** Auto-farm this journey: its level, and the numbers its cell carries (0018) */
 	getAutoFarm(): { level: number; entries: number; defeatLimit: number } {
-		const { autoFarmLevel, farmEntries, farmDefeatLimit } = this.effects();
-		return { level: autoFarmLevel, entries: farmEntries, defeatLimit: farmDefeatLimit };
+		// Not in the cached effects, which don't follow a KP purchase
+		for (const [id, { effect }] of Object.entries(this.apConfig.cells)) {
+			const level = effect.unlock === 'autoFarm' ? this.getApUpgradeLevel(id) : 0;
+			if (level > 0) {
+				return { level, entries: effect.farmEntries!, defeatLimit: effect.farmDefeatLimit! };
+			}
+		}
+		return { level: 0, entries: 0, defeatLimit: 0 };
 	}
 
 	/**
@@ -1574,9 +1580,6 @@ export class AdventureManager {
 			);
 		// Which feature a cell unlocks matters: any `unlock` must not turn on all of them
 		let autoRetry = false;
-		let autoFarmLevel = 0;
-		let farmEntries = 0;
-		let farmDefeatLimit = 0;
 		let refundShare = 0;
 		let entryDivisor = 1;
 		let apFactor = 1;
@@ -1590,11 +1593,6 @@ export class AdventureManager {
 			const level = Math.min(this.getApUpgradeLevel(id), cell.costs.length);
 			if (level === 0) continue;
 			if (cell.effect.unlock === 'autoRetry') autoRetry = true;
-			if (cell.effect.unlock === 'autoFarm') {
-				autoFarmLevel = level;
-				farmEntries = cell.effect.farmEntries!;
-				farmDefeatLimit = cell.effect.farmDefeatLimit!;
-			}
 		}
 		for (const [id, scaler] of Object.entries(this.apConfig.scalers)) {
 			const n = this.getApUpgradeLevel(id);
@@ -1610,9 +1608,6 @@ export class AdventureManager {
 		}
 		const base: ApEffects = {
 			autoRetry,
-			autoFarmLevel,
-			farmEntries,
-			farmDefeatLimit,
 			entry: factor('entryFactor') / entryDivisor,
 			refundChance: add('refundChanceAdd'),
 			refundShare,

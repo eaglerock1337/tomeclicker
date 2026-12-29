@@ -10,6 +10,7 @@ import {
 	knowledgeEffects,
 	nodeLevel,
 	nodeSpend,
+	nodeStatus,
 	retreatAward,
 	type KnowledgeEffects,
 	type NodeLevels
@@ -87,21 +88,21 @@ export class KnowledgeManager {
 
 	/**
 	 * Buys a node's next level with unspent KP, effective at once (0012 §29).
-	 * @returns false for an unknown or maxed node, or too little KP
+	 * @returns false for an unknown, maxed or locked node, or too little KP
 	 */
 	buy(id: string): boolean {
 		if (!Object.hasOwn(this.config.nodes, id)) return false;
-		const level = this.getLevel(id);
-		const { costs } = this.config.nodes[id];
-		if (level >= costs.length || costs[level] > this.getUnspent()) return false;
-		this.state.nodes[id] = level + 1;
+		if (nodeStatus(this.config, this.state.nodes, id, this.getUnspent()).is !== 'open')
+			return false;
+		this.state.nodes[id] = this.getLevel(id) + 1;
 		this.changed();
 		return true;
 	}
 
 	/**
 	 * Sets the allocation the next retreat applies (0012 §4: respec is free), or
-	 * cancels it with null.
+	 * cancels it with null. Doesn't check `needs`: nodes bought before the tree stay
+	 * owned without theirs, and a plan may keep them.
 	 * @returns false if it names an unknown node or level, or costs more than was earned
 	 */
 	plan(nodes: NodeLevels | null): boolean {

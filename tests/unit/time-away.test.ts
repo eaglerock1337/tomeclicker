@@ -19,8 +19,9 @@ const { rate } = config.away;
 const minutes = (level: number) => config.nodes.away.levels[level - 1].awayMinutes!;
 
 function own(game: Game, level: number): Game {
+	// Loaded, not bought: the node it needs would raise EXP too
+	game.knowledge.load({ ...game.knowledge.serialize(), nodes: { away: level } });
 	game.knowledge.ensureEarned(level);
-	for (let i = 0; i < level; i++) expect(game.knowledge.buy('away')).toBe(true);
 	return game;
 }
 

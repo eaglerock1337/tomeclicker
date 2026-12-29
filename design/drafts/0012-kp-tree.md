@@ -1,7 +1,8 @@
 # The KP tree: tiers 1 and 2 (staffy-boi draft)
 
-- **Status**: The smaller lifetime bonus and the KP income are live (operator, 2026-12-29). The tree is a
-  proposal: its shape is the operator's; names, effects and costs are placeholders.
+- **Status**: The smaller lifetime bonus and the KP income are live (operator, 2026-12-29). Tier 1 of the
+  tree is built in `knowledge.yaml`, which wins over this draft. Tier 2 is a proposal. The tree's shape is the
+  operator's; names, effects and costs are placeholders.
 - **For**: [0012 §33](../decisions/0012-retreat-and-knowledge.md). Mockup:
   [kp-tree](../mockups/kp-tree/kp-tree-mockup.html)
 
@@ -99,7 +100,7 @@ in the sim, so its branch wasn't tested. Each loadout was written by hand for ea
 
 One at the end of each tier's main line. Ideas for the operator, not simulated:
 
-- **Tier 1:** auto-farm stays through retreats.
+- **Tier 1:** auto-farm in every run. Built (0012 §33), and not in the sim's numbers above.
 - **Tier 2:** farm one area while pushing another. A big build, since the game runs one fight at a time.
 
 ## Open questions
