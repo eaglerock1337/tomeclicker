@@ -45,7 +45,7 @@
 	/** "what the next retreat gives": [label, now, after] */
 	const gains = $derived.by(() => {
 		const cap = game.getLevelCap();
-		const next = afterRetreat(game.knowledge);
+		const next = afterRetreat(game.knowledge, game.retreatCount);
 		const now = lifetimeBonuses(game.knowledge.getEarned());
 		const then = lifetimeBonuses(next.earned);
 		return [

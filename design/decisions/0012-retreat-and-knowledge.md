@@ -681,6 +681,16 @@ fill in cheap upgrades, or forego them and stretch for a bigger one further alon
 and adding them back when there is KP to spare, as in AD's tech tree. Drafted in
 [the KP tree](../drafts/0012-kp-tree.md), which gates tiers by the level cap (staffy-boi's pick, for his review).
 
+**The page** (operator, 2026-12-29): simpler than the first mockup, in the style of Antimatter Dimensions, with
+lines and clear tiers of what comes after what. It has to be nailed, because the Tomes of Magic will need the same.
+
+**Major upgrades change how the game plays** (operator, 2026-12-29), as AD's study 181 does: "exactly what I'm
+looking for".
+
+**Live since 2026-12-29** (operator: go ahead now, his playtest is only at level 3): the smaller lifetime
+bonus, the stronger starting upgrades and the growing KP per retreat, in `knowledge.yaml`. A save's KP floor
+follows the new awards, so a save with 4 or more retreats is paid the difference. The tree itself isn't built.
+
 ## Alternatives considered
 
 | Option                                            | Pros                    | Cons                                                       | Why not                                                   |

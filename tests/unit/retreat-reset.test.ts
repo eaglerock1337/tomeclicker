@@ -125,7 +125,7 @@ describe('Game.retreat', () => {
 		});
 		expect(Object.keys(a.items)).toEqual(Object.keys(b.items));
 
-		expect(game.knowledge.getEarned()).toBe(earned + config.awards.perRetreat);
+		expect(game.knowledge.getEarned()).toBe(earned + config.awards.perRetreat[0]);
 		expect(game.getLevelCap()).toBeGreaterThan(fresh.getLevelCap());
 		// Rates are the fresh ones, with knowledge on top
 		fresh.knowledge.ensureEarned(game.knowledge.getEarned());
@@ -178,7 +178,7 @@ describe('Game.retreat', () => {
 		expect(next.retreat()).toBe(false);
 		expect(earn(next).retreat()).toBe(true);
 		expect(next.retreatCount).toBe(2);
-		expect(next.knowledge.getEarned()).toBe(earned + config.awards.perRetreat);
+		expect(next.knowledge.getEarned()).toBe(earned + config.awards.perRetreat[1]);
 	});
 
 	it('shows the retreat page, its numbers and the notes for good', () => {

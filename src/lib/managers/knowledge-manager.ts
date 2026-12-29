@@ -10,6 +10,7 @@ import {
 	knowledgeEffects,
 	nodeLevel,
 	nodeSpend,
+	retreatAward,
 	type KnowledgeEffects,
 	type NodeLevels
 } from '#lib/utils/knowledge.ts';
@@ -71,9 +72,9 @@ export class KnowledgeManager {
 		this.changed();
 	}
 
-	/** The base KP of one retreat (0012 §29). */
-	awardRetreat(): void {
-		this.state.earned += this.config.awards.perRetreat;
+	/** The base KP of one retreat, `retreatsBefore` retreats having come before it (0012 §33). */
+	awardRetreat(retreatsBefore: number): void {
+		this.state.earned += retreatAward(this.config, retreatsBefore);
 		this.changed();
 	}
 

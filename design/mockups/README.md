@@ -20,5 +20,6 @@ build may differ. Open the HTML file in a browser; it is self-contained.
   The operator approved both layouts on 2026-12-27. The buttons at the top switch
   between the first KP, ready to retreat and after it. Wording is a placeholder.
 - [kp-tree/kp-tree-mockup.html](kp-tree/kp-tree-mockup.html): the KP upgrades as a tree in tiers, for
-  [0012](../decisions/0012-retreat-and-knowledge.md) §33. Not reviewed yet. Names, effects and costs are
-  placeholders.
+  [0012](../decisions/0012-retreat-and-knowledge.md) §33. The second version: the operator found the first, a
+  column of cards, confusing (2026-12-29). Not reviewed yet. Tap a box to buy it or take it out. Names, effects
+  and costs are placeholders.

@@ -1557,7 +1557,7 @@ export class Game {
 		this.adventureManager.resetJourney();
 		this.retreatCount++;
 		this.adventureManager.setRetreatCount(this.retreatCount);
-		this.knowledgeManager.awardRetreat();
+		this.knowledgeManager.awardRetreat(this.retreatCount - 1);
 		this.knowledgeManager.applyPlanned();
 		this.startJourney();
 		// At once, so closing the tab can't undo it

@@ -1,7 +1,7 @@
 # The KP tree: tiers 1 and 2 (staffy-boi draft)
 
-- **Status**: Proposal, not in the game. The shape is the operator's (2026-12-29); names, effects and
-  costs are placeholders.
+- **Status**: The smaller lifetime bonus and the KP income are live (operator, 2026-12-29). The tree is a
+  proposal: its shape is the operator's; names, effects and costs are placeholders.
 - **For**: [0012 §33](../decisions/0012-retreat-and-knowledge.md). Mockup:
   [kp-tree](../mockups/kp-tree/kp-tree-mockup.html)
 
@@ -49,10 +49,10 @@ then buy them back. The major ones also change how the game plays, which a plain
 
 ## The lifetime bonus gets smaller
 
-The tree on top of today's bonus made runs far too short (run 8 in 4 to 7 hours), because KP earned already gave
+The tree on top of the old bonus made runs far too short (run 8 in 4 to 7 hours), because KP earned already gave
 too much. So the automatic bonus shrinks and two starting upgrades grow to make up for it in the early runs:
 
-|                                | Today               | Proposed          |
+|                                | Before              | Now (live)        |
 | ------------------------------ | ------------------- | ----------------- |
 | each lifetime KP: char EXP     | +100%               | +25%              |
 | each lifetime KP: stat EXP, AP | +10%                | +2%               |
@@ -85,10 +85,25 @@ cheap upgrades first and never "it all clicks". "Stretch" goes down the main lin
 **Limits.** Runs 7 and 8 are past what zone 2 offers, so they need zone 3 to be judged properly. Time away isn't
 in the sim, so its branch wasn't tested. Each loadout was written by hand for each run, not chosen by a player.
 
+**In the live game** (zone 2 closed, 4 seeds, 30 h limit), before and after, active / passive:
+
+| Run | Before     | After       |
+| --- | ---------- | ----------- |
+| 1   | 7.6 / 10.0 | 7.5 / 9.9   |
+| 2   | 4.6 / 5.6  | 4.5 / 5.3   |
+| 3   | 5.3 / 6.3  | 5.2 / 6.2   |
+| 4   | 9.6 / 12.5 | 10.7 / 13.3 |
+| 5   | — / —      | 29.4 / —    |
+
+## Major upgrades that change the game
+
+One at the end of each tier's main line. Ideas for the operator, not simulated:
+
+- **Tier 1:** auto-farm stays through retreats.
+- **Tier 2:** farm one area while pushing another. A big build, since the game runs one fight at a time.
+
 ## Open questions
 
 - Passive runs 5 to 7 are longer than the 10 to 16 hours he is fine with. Is that all right, or should passive
   play get more here?
-- The lifetime bonus and the two upgrades are live, so changing them mid-playtest would shift his runs 2 to 5.
-- Should a big upgrade change how the game plays, as study 181 does, and not only multiply?
 - Tier 3 and later sizes: the mockup guesses 1,250.

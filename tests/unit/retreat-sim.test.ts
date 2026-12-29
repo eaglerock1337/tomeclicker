@@ -215,7 +215,8 @@ describe('retreat sim: runs', { timeout: 30_000 }, () => {
 		const runs = play({});
 		expect(runs.map((r) => r.done)).toEqual([true, true]);
 		const [first, second] = runs;
-		const { perRetreat, zoneBoss, roamingBoss } = config().kp;
+		const { zoneBoss, roamingBoss } = config().kp;
+		const [perRetreat] = config().kp.perRetreat;
 		expect(first.kpAtStart).toBe(0);
 		expect(first.kpAtEnd).toBeGreaterThanOrEqual(perRetreat + zoneBoss['zone-1']);
 		expect(first.kpAtEnd).toBeLessThanOrEqual(

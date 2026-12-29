@@ -96,7 +96,7 @@ const ConfigSchema = z
 		savingSpendShare: share,
 		kp: z
 			.object({
-				perRetreat: positiveInt,
+				perRetreat: z.array(positiveInt).min(1),
 				zoneBoss: z.record(z.string(), positiveInt),
 				roamingBoss: z.record(z.string(), positiveInt),
 				/** Candidate bonuses per KP ever earned, added up, by name */

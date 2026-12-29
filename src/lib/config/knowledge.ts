@@ -37,7 +37,7 @@ const KnowledgeSchema = z
 	.object({
 		awards: z
 			.object({
-				perRetreat: positiveInt,
+				perRetreat: z.array(positiveInt).min(1),
 				bosses: z.record(
 					z.string(),
 					z.object({ zoneBoss: positiveInt, roamingBoss: positiveInt }).strict()

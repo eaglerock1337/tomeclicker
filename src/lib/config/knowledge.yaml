@@ -1,11 +1,13 @@
 # Knowledge (design 0012 §30, §31): KP awards, the first tree and the retreat's
 # effort gates. Validated by knowledge.ts. All sizes are starting values
 # (operator, 2026-12-25); the numbers behind them are in
-# design/drafts/0012-first-retreat-numbers.md.
+# design/drafts/0012-first-retreat-numbers.md, and the sizes since 2026-12-29 in
+# design/drafts/0012-kp-tree.md.
 
 awards:
-  # For every retreat (0012 §29)
-  perRetreat: 1
+  # For each retreat in turn (0012 §33): about x3 more from the fourth, since the bonus per
+  # KP is small. Retreats past the list pay the last amount, until play shows what they need
+  perRetreat: [1, 1, 1, 3, 10, 32, 100]
   # For a boss's first defeat, once ever (0012 §29). Every open zone needs an
   # entry, so opening a zone without one fails at load instead of paying nothing.
   # Zone 2 is closed in the game for now
@@ -13,10 +15,11 @@ awards:
     zone-1: { zoneBoss: 1, roamingBoss: 1 }
     zone-2: { zoneBoss: 2, roamingBoss: 1 }
 
-# What each KP ever earned adds, spent or not (0012 §3, §30). 1 = +100%
-lifetime: { charExp: 1, statExp: 0.1, ap: 0.1 }
+# What each KP ever earned adds, spent or not (0012 §3, §33). 1 = +100%. Small, so that
+# what players buy matters more than what they have earned
+lifetime: { charExp: 0.25, statExp: 0.02, ap: 0.02 }
 
-# The first nodes, set D (0012 §30). Each level lists the node's whole effect at
+# The first nodes, set D (0012 §30), resized for the smaller bonus per KP (§33). Each level lists the node's whole effect at
 # that level. charExp, statExp, ap and combat are multipliers; unlockWins is
 # fewer wins to open an area; awayMinutes is how much time away is paid, at
 # `away.rate`. Ids are saved: never rename one
@@ -25,10 +28,10 @@ nodes:
     name: cover your basics
     costs: [1, 1, 1, 1]
     levels:
-      - { charExp: 5, statExp: 1.1 }
-      - { charExp: 10, statExp: 1.2 }
-      - { charExp: 15, statExp: 1.3 }
-      - { charExp: 20, statExp: 1.4 }
+      - { charExp: 12, statExp: 1.4 }
+      - { charExp: 25, statExp: 1.6 }
+      - { charExp: 45, statExp: 1.8 }
+      - { charExp: 60, statExp: 2 }
   fights:
     name: hold your ground
     costs: [1, 1, 1, 1]
@@ -37,10 +40,10 @@ nodes:
     name: learn your way
     costs: [1, 1, 1, 1]
     levels:
-      - { ap: 1.5, unlockWins: 3 }
-      - { ap: 2, unlockWins: 4 }
-      - { ap: 2.5, unlockWins: 5 }
-      - { ap: 3, unlockWins: 6 }
+      - { ap: 2, unlockWins: 3 }
+      - { ap: 2.6, unlockWins: 4 }
+      - { ap: 3.3, unlockWins: 5 }
+      - { ap: 4, unlockWins: 6 }
   # Offline progress (0025): 15 minutes a level, linear for now (operator, 2026-12-29)
   away:
     name: keep your place

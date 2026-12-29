@@ -13,7 +13,14 @@ import { buildPlayerCombatant } from '#lib/adventure/gear.ts';
 import { KnowledgeManager } from '#lib/managers/knowledge-manager.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
-import { bossAward, knowledgeEffects, nodeSpend, retreatGate } from '#lib/utils/knowledge.ts';
+import {
+	bossAward,
+	knowledgeEffects,
+	nodeSpend,
+	retreatGate,
+	owedKnowledge,
+	retreatAward
+} from '#lib/utils/knowledge.ts';
 import { calculateStatGainBoost } from '#lib/utils/calculations.ts';
 import Retreat from '#lib/views/retreat.svelte';
 import PageHarness from '../components/PageHarness.svelte';
@@ -119,6 +126,16 @@ describe('knowledge maths', () => {
 		expect(bossAward(config, ROAMING)).toBe(config.awards.bosses['zone-1'].roamingBoss);
 		expect(bossAward(config, 'zone-1/enemy-1')).toBe(0);
 		expect(bossAward(config, 'zone-99/boss')).toBe(0);
+	});
+
+	it('pays each retreat its listed KP, then repeats the last, and saves owe the same', () => {
+		const list = config.awards.perRetreat;
+		let paid = 0;
+		for (let before = 0; before < list.length + 3; before++) {
+			expect(owedKnowledge(config, before, {})).toBe(paid);
+			expect(retreatAward(config, before)).toBe(list[before] ?? list.at(-1));
+			paid += retreatAward(config, before);
+		}
 	});
 
 	it('reads the listed gates, then grows the last one', () => {
@@ -473,8 +490,21 @@ describe('saves (2.13)', () => {
 		const save = JSON.parse(fixture('save-v29-zone1-bosses-beaten'));
 		save.saveVersion = '2.13';
 		save.gameState.retreatCount = 1;
-		save.gameState.knowledge = { earned: config.awards.perRetreat, nodes: {}, planned: null };
-		expect(load(JSON.stringify(save)).knowledge.getEarned()).toBe(config.awards.perRetreat + owed);
+		save.gameState.knowledge = { earned: config.awards.perRetreat[0], nodes: {}, planned: null };
+		expect(load(JSON.stringify(save)).knowledge.getEarned()).toBe(
+			config.awards.perRetreat[0] + owed
+		);
+	});
+
+	it('pays a save from when every retreat paid 1 KP the difference', () => {
+		const save = JSON.parse(fixture('save-v29-zone1-bosses-beaten'));
+		save.saveVersion = '2.13';
+		save.gameState.retreatCount = 5;
+		save.gameState.knowledge = { earned: 5 + owed, nodes: { levels: 2 }, planned: null };
+		const game = load(JSON.stringify(save));
+		const listed = config.awards.perRetreat.slice(0, 5).reduce((a, b) => a + b, 0);
+		expect(game.knowledge.getEarned()).toBe(listed + owed);
+		expect(game.knowledge.getLevel('levels')).toBe(2);
 	});
 
 	it('never lowers the KP a save holds', () => {
