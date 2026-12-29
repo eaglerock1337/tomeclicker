@@ -181,47 +181,9 @@
 				</section>
 			{/each}
 			<p class="small next">tier 2 comes in a later version.</p>
-
-			<section class="box">
-				<h2>respec</h2>
-				{#if draft}
-					<p class="small">
-						tap an upgrade above to take it out or add it. it changes when you next retreat, and
-						costs nothing.
-					</p>
-					<div class="choices">
-						<button type="button" bind:this={cancelButton} onclick={closePlan}> cancel </button>
-						<button type="button" onclick={() => setPlan(draft)}>save for the next run</button>
-					</div>
-				{:else}
-					<p class="small" role="status">
-						{kp.planned
-							? 'a new plan is saved. it replaces your upgrades when you next retreat.'
-							: 'move your KP around for free. it takes effect when you next retreat.'}
-					</p>
-					<div class:choices={kp.planned}>
-						{#if kp.planned}
-							<button type="button" onclick={() => setPlan(null)}>drop the plan</button>
-						{/if}
-						<button type="button" bind:this={planButton} onclick={startPlan}>
-							{kp.planned ? 'change the plan' : 'plan the next run'}
-						</button>
-					</div>
-				{/if}
-			</section>
 		</div>
 
 		<div class="side-column">
-			<section class="box" aria-labelledby="lifetime-title">
-				<h2 id="lifetime-title">from all KP ever earned</h2>
-				<ul>
-					<li><span>character EXP</span><b class="value">{bonuses.charExp}</b></li>
-					<li><span>stat EXP</span><b class="value">{bonuses.statExp}</b></li>
-					<li><span>AP</span><b class="value">{bonuses.ap}</b></li>
-				</ul>
-				<p class="small">spending KP never lowers this.</p>
-			</section>
-
 			<section class="details" aria-label="details">
 				<h2>{node.name}</h2>
 				<ul>
@@ -263,6 +225,44 @@
 						{hint(picked)}
 					</button>
 				</div>
+			</section>
+
+			<section class="box" aria-labelledby="lifetime-title">
+				<h2 id="lifetime-title">from all KP ever earned</h2>
+				<ul>
+					<li><span>character EXP</span><b class="value">{bonuses.charExp}</b></li>
+					<li><span>stat EXP</span><b class="value">{bonuses.statExp}</b></li>
+					<li><span>AP</span><b class="value">{bonuses.ap}</b></li>
+				</ul>
+				<p class="small">spending KP never lowers this.</p>
+			</section>
+
+			<section class="box">
+				<h2>respec</h2>
+				{#if draft}
+					<p class="small">
+						tap an upgrade to take it out or add it. it changes when you next retreat, and costs
+						nothing.
+					</p>
+					<div class="choices">
+						<button type="button" bind:this={cancelButton} onclick={closePlan}> cancel </button>
+						<button type="button" onclick={() => setPlan(draft)}>save for the next run</button>
+					</div>
+				{:else}
+					<p class="small" role="status">
+						{kp.planned
+							? 'a new plan is saved. it replaces your upgrades when you next retreat.'
+							: 'move your KP around for free. it takes effect when you next retreat.'}
+					</p>
+					<div class:choices={kp.planned}>
+						{#if kp.planned}
+							<button type="button" onclick={() => setPlan(null)}>drop the plan</button>
+						{/if}
+						<button type="button" bind:this={planButton} onclick={startPlan}>
+							{kp.planned ? 'change the plan' : 'plan the next run'}
+						</button>
+					</div>
+				{/if}
 			</section>
 		</div>
 	</div>
@@ -448,7 +448,8 @@
 	}
 
 	/* Stays in reach while the tree scrolls; the offset cancels the page's padding */
-	/* On phones its boxes join the page, so the details can stick to the bottom of all of it */
+	/* On phones its boxes join the page: the details stick to the bottom of the screen while the
+	   tree is on it, then settle above the other two */
 	.side-column {
 		display: contents;
 	}
@@ -505,7 +506,6 @@
 		}
 
 		.details {
-			order: -1;
 			position: static;
 			margin-top: 0;
 			padding: 1rem;
