@@ -16,7 +16,7 @@ What the game does with them:
 
 The areas in order: hoboken terminal, secaucus junction, newark airport, downtown bloomfield, montclair heights.
 
-### hudson seagull
+### hudson river seagull
 
 - Found in: hoboken terminal (60%), secaucus junction (20%)
 - Drops: piece of driftwood, lost mittens

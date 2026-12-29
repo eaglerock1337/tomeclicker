@@ -101,6 +101,8 @@ export type EnemyTraits = z.infer<typeof TraitsSchema>;
 function enemySchema<T extends z.ZodRawShape>(extra: T) {
 	const base = {
 		name,
+		/** The name in the narrow header strip, when the full one is too long for it */
+		short: name.optional(),
 		/** The bestiary entry's prose, the operator's to write (0007 "A second story") */
 		story: z.string().min(1),
 		rewards: RewardsSchema,

@@ -395,7 +395,7 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   first area 13.3% of the time and a fresh one 0.8%.
 
 **Settled gear names** (operator, 2026-12-26). In zones 1 and 2, people drop their
-own things and animals drop what they took. Hudson Seagull
+own things and animals drop what they took. Hudson River Seagull
 is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the penciled ideas.
 
 | Zone | Enemy                | Hand item                      | Armor or jewelry               |
@@ -408,7 +408,7 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
 | 1    | Penn Station Megarat |                                | MetroCard pendant (amulet)     |
 | 1    | The Pigeon King      |                                | avian signet ring (ring)       |
 | 1    | either boss          |                                | token ring (rare ring)         |
-| 2    | Hudson Seagull       | piece of driftwood (fast)      | lost mittens (gauntlets)       |
+| 2    | Hudson River Seagull | piece of driftwood (fast)      | lost mittens (gauntlets)       |
 | 2    | Fintech Dudebro      | fancy attaché (shield)         | salmon shorts (legs)           |
 | 2    | Impatient Conductor  | ticket scanner (either hand)   | conductor hat (helm)           |
 | 2    | Drunken Hockey Fan   | foam finger (off-hand)         | hockey jersey (breastplate)    |
@@ -420,7 +420,7 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
 
 - **Giant Penn Station Sewer Rat is renamed Penn Station Megarat** (operator,
   2026-12-26; "Megarat" at first): the old name wraps in the fight view on a phone,
-  and this one fits. Zone 2's Aggressive Pigeon becomes Hudson Seagull, because it
+  and this one fits. Zone 2's Aggressive Pigeon becomes Hudson River Seagull ("hudson seagull" in the narrow header strip), because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
 - **Salmon shorts replace the slim-fit chinos**, and the **transit police badge** the switched-off
   body cam (operator, 2026-12-28), with new drawings.

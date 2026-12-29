@@ -144,7 +144,7 @@ export interface RunningActionSummary {
 	/** A run only: the player's HP */
 	hp?: { current: number; max: number };
 	/** A run only, while fighting: the enemy's name (??? until met), level and HP */
-	enemy?: { name: string; level?: number; current: number; max: number } | null;
+	enemy?: { name: string; short?: string; level?: number; current: number; max: number } | null;
 }
 
 export class Game {
@@ -1580,6 +1580,9 @@ export class Game {
 				if (status.enemy) {
 					enemy = {
 						name: this.adventureManager.getEnemyName(status.area.zoneId, status.enemy),
+						short: this.adventureManager.isEnemyMet(status.area.zoneId, status.enemy.id)
+							? status.enemy.short
+							: undefined,
 						level: status.enemy.level,
 						current: status.enemyHp,
 						max: status.enemyMaxHp
