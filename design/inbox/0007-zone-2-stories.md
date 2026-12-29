@@ -12,6 +12,10 @@ What the game does with them:
 - "Found in" lists the areas where each enemy appears, most often first. The
   percentage is its share of the fights there.
 
+- Getting to Hoboken (your idea, 2026-12-28): the PATH, from 33rd Street, a short walk
+  from Penn Station. Still open: what makes you leave platform 13 West after the
+  megarat. One suggestion is that your train gets canceled.
+
 ## Zone 2: NJ transit
 
 The areas in order: hoboken terminal, secaucus junction, newark airport, downtown bloomfield, montclair heights.

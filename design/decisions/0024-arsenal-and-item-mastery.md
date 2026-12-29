@@ -423,7 +423,8 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
   and this one fits. Zone 2's Aggressive Pigeon becomes Hudson River Seagull ("hudson seagull" in the narrow header strip), because it
   was too close to The Pigeon King, and Drunken Passenger becomes Drunken Hockey Fan.
 - **Salmon shorts replace the slim-fit chinos**, and the **transit police badge** the switched-off
-  body cam (operator, 2026-12-28), with new drawings.
+  body cam (operator, 2026-12-28), with new drawings. The badge is the classic shield shape.
+  Its owner stays The Transit Cop. All 15 of zone 2's descriptions are his.
 - The North Face vest is saved for zone 3, because the hockey jersey is zone 2's
   breastplate.
 - In the game these names are lowercase ([0016](0016-capitalization.md) rule 5); the
