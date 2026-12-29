@@ -192,8 +192,9 @@ zones:
     description: I was expecting an adventure, but not one quite so grueling as taking NJ Transit.
     enemies:
       enemy-1: # draft e1, rho 10
-        name: hudson seagull
-        story: 'TODO(operator): #008 Hudson Seagull, story.'
+        name: hudson river seagull
+        short: hudson seagull
+        story: 'TODO(operator): #008 Hudson River Seagull, story.'
         # 0023 balance pass (design/drafts/0023-numbers.md, 2026-12-21): 18 -> 19.6
         # puts the Hoboken gate back at ~10% for a partly levelled zone 1 set
         # and ~1% for a fresh one. The Pigeon is 60% of Hoboken's spawns, so

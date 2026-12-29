@@ -27,6 +27,8 @@ export function enemyKey(zoneId: string, enemyId: string): string {
 
 /** An enemy in a run: its zone id (`enemy-2`, `boss`, `roaming-boss`) and name, a stat block and its rewards. */
 export interface AreaEnemy extends Enemy {
+	/** A shorter name for tight spots (zones.yaml) */
+	short?: string;
 	id: string;
 	name: string;
 	/** Absent where the area has no level: nothing to show */
@@ -78,6 +80,7 @@ export function lowestLevel(zone: Zone, id: string): number | undefined {
 /** What toEnemy needs from a zone enemy or boss. */
 export interface EnemySource extends StatBlock {
 	name: string;
+	short?: string;
 	/** zones.yaml override of the traits the drop implies (0023) */
 	traits?: EnemyTraits;
 	/** The hand drop zones.yaml labels it with: what it implies when gear.yaml has no entry */
@@ -132,6 +135,7 @@ export function toEnemy(
 	return {
 		id,
 		name: enemy.name,
+		...(enemy.short && { short: enemy.short }),
 		maxHp: enemy.maxHp,
 		attack: enemy.attack,
 		defense: enemy.defense,

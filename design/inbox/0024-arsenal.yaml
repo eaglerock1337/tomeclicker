@@ -65,18 +65,18 @@ zone_2: # NJ Transit
   # LEFT TO DO (operator, 2026-12-28). Take a line out when it is done.
   # Names: all final (2026-12-28).
   # Descriptions: all written (2026-12-28).
-  # Enemy stories (7, in zones.yaml): Hudson Seagull, Fintech Dudebro, Impatient Conductor,
+  # Enemy stories (7, in zones.yaml): Hudson River Seagull, Fintech Dudebro, Impatient Conductor,
   #   Drunken Hockey Fan, DoorDash Cyclist, The Transit Cop, Crossfit Power Mom
-  # New enemy names: Hudson Seagull (was Aggressive Pigeon, "good for now") and
+  # New enemy names: Hudson River Seagull (was Aggressive Pigeon, "good for now") and
   # Drunken Hockey Fan (was Drunken Passenger).
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special:, flavor: "The fancy-ish hats the train conductors wear. It screams, \"I want to look like a milkman straight out of a 1950's Looney Tunes cartoon.\"" }
-    gauntlets: { name: lost mittens, drops_from: Hudson Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }
+    gauntlets: { name: lost mittens, drops_from: Hudson River Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }
     breastplate: { name: hockey jersey, drops_from: Drunken Hockey Fan, special:, flavor: "You'll see these in Secaucus Junction after 11 once the game wraps up at the Prudential Center, worn two sizes too large by someone two shots too drunk." }
     legs: { name: salmon shorts, short: shorts, drops_from: Fintech Dudebro, special:, flavor: 'The perfect shorts for bar-hopping on a breezy July evening up and down Sinatra Drive. The color says "I can party, but I also have a day job."' }
     boots: { name: clip-in cycling shoes, short: bike shoes, drops_from: DoorDash Cyclist, special:, flavor: "You can tell the cyclist doesn't know what he's doing. These use Look Delta clips, so you have to walk in them waddling around like a duck holding in a crap." }
   hands:
-    - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Hudson Seagull, special:, flavor: "A piece of driftwood straight out of the Hudson River. It's very light but very dense, so it's good for whacking people around at high speed." }
+    - { name: piece of driftwood, short: driftwood, kind: fast, drops_from: Hudson River Seagull, special:, flavor: "A piece of driftwood straight out of the Hudson River. It's very light but very dense, so it's good for whacking people around at high speed." }
     - { name: ticket scanner, short: scanner, kind: switch, drops_from: Impatient Conductor, special:, flavor: "It's bulky, built like a brick, and comes on an industrial-strength lanyard so you can flail it about like a mace at troublesome passengers." }
     - { name: e-bike battery, short: battery, kind: slow, drops_from: DoorDash Cyclist, special: shock damage, flavor: "Screw your Anker, this 12-pounder is a *real* power brick. It has a handle on it which is good for wielding it against people that get in your way, too!" }
     - { name: foam finger, kind: offhand, drops_from: Drunken Hockey Fan, special:, flavor: "It looks like your average, oversized foam arm the annoying fans love to wear. It is. It's also surprisingly good for whacking people in the face." }

@@ -165,7 +165,7 @@ describe('Header currencies (0022)', () => {
 });
 
 describe('Header fight line', () => {
-	const bars = (enemy: { name: string; current: number; max: number } | null) => {
+	const bars = (enemy: { name: string; short?: string; current: number; max: number } | null) => {
 		const game = createTestGame();
 		game.menu = 'library' as typeof game.menu;
 		game.adventureRevealed = () => true;
@@ -180,12 +180,27 @@ describe('Header fight line', () => {
 		});
 		const { container } = render(Header, { props: { game } });
 		return {
+			container,
 			names: [...container.querySelectorAll('.running .name')].map((n) => n.textContent!.trim()),
 			values: [...container.querySelectorAll('.running [role="progressbar"]')].map((b) =>
 				b.getAttribute('aria-valuenow')
 			)
 		};
 	};
+
+	it('has a short name ready for the narrow strip, and only when the enemy has one', () => {
+		const texts = (short?: string) =>
+			['.roomy', '.tight'].map((c) =>
+				[
+					...bars({ name: 'a long name', short, current: 1, max: 2 }).container.querySelectorAll(c)
+				].map((e) => e.textContent)
+			);
+		expect(texts('a name')).toEqual([
+			['fight 1 of 3', 'a long name'],
+			['1 of 3', 'a name']
+		]);
+		expect(texts()).toEqual([['fight 1 of 3'], ['1 of 3']]);
+	});
 
 	it('shows the run, your HP and the enemy by name as three bars', () => {
 		const { names, values } = bars({ name: 'Rat', current: 3, max: 4 });

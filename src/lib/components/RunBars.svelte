@@ -58,7 +58,11 @@
 		</div>
 		<div class="meter">
 			<span class="name">
-				{run.enemy?.name ?? '...'}
+				{#if !large && run.enemy?.short}
+					<span class="roomy">{run.enemy.name}</span><span class="tight">{run.enemy.short}</span>
+				{:else}
+					{run.enemy?.name ?? '...'}
+				{/if}
 				{#if large && run.enemy?.level}
 					<span class="level" title="level {run.enemy.level}">L.{run.enemy.level}</span>
 				{/if}
