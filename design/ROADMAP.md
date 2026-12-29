@@ -61,6 +61,7 @@ replaced that page: drops, item levels and mastery, then the roaming boss, jewel
 - [ ] Extend persona runs through the first retreat. Check focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] **Early version notice.** Tell players once, without getting in the way, that this is an early version, that progress may be lost before 1.0, and that saves are safe from 1.0 on (operator, 2026-12-29). Only the about page says any of it today.
 - [ ] **Transition run**: a marathon that ends with the roaming boss and opens the next zone. Then the **per-enemy ladder** ([0021](decisions/0021-adventure-playtest.md)).
+- [ ] **Achievements** (operator, 2026-12-29): design them sooner rather than later, because their bonuses matter. Start from the [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
 - [x] Zone 2 Bestiary prose: 7 enemy stories (operator, 2026-12-29).
 - [ ] Add later zones, names and magic glimpses from zone 3 or 4.
 
@@ -120,7 +121,7 @@ A direction, not a design yet.
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
-- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, achievements, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
+- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.
