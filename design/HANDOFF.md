@@ -146,7 +146,23 @@ them as skills, read the file when the operator names one and follow it.
 [numbers](drafts/0024-zone-2-levels.md#opening-the-zone-2026-12-29)). In flight on
 `claude/gracious-planck-pdcip9`: the second ring slot
 ([kit §4.2](drafts/0024-item-kit.md)). **Rebalancing waits until most features are in** (operator,
-2026-12-29); until then, keep building what can be built. He is writing zone 2's stories in another session. This session ships features while the
+2026-12-29); until then, keep building what can be built. He is writing zone 2's stories in another session.
+
+**Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29):
+an early version note (on the about page), a feedback link (he likes a Google Form that emails him, still thinking
+about it), the help pages he is writing, and his own fresh run on a tablet from main. Next to design with him:
+[remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29), the second journey's own chapter.
+
+**The feedback link also goes where content runs out** (operator, 2026-12-29), so he hears when somebody
+gets there. The form has an "I ran out of content" choice, already picked when opened from one of these:
+
+- the last open zone's boss area, after the boss falls (`nextHint` in `adventure.svelte`)
+- "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
+
+It waits for the form's address and the field ids from its pre-filled link. Sending version and progress
+along is a proposal; the page must say so before anything goes.
+
+This session ships features while the
 operator handles playtest feedback in another session with its own PRs (2026-12-29), and he will restart
 his playtest. He had wanted zone 1's pace settled first, so if it changes, check zone 2's gate again
 (`npm run sim -- gear`). Its 7 enemy stories can come later: unwritten ones say "no story yet."

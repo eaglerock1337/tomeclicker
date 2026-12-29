@@ -1,6 +1,7 @@
 # 0026: Repeating the story after a retreat
 
 - **Status**: Accepted (operator, 2026-12-29). Not built. The retreat scene's text is his to write.
+  His later idea the same day, [remembering](#remembering-operator-2026-12-29), is a direction with open questions.
 - **Date**: 2026-12-29
 - **Scope**: `story-manager.ts`, `StoryModal.svelte`, `+page.svelte`, Settings, `balance.yaml`, the save (additive)
 
@@ -14,7 +15,8 @@ coming round again to stress the loop.
 
 - Goal: repeat the story as its moments happen again, and make each round easier to get past.
 - Goal: a player can turn repeats, or all story modals, off.
-- Non-goal: changed text for repeats. They use the same words for now. The one new text is the retreat scene.
+- Non-goal: changed text for repeats. They use the same words for now. New text is the retreat scene and the
+  chapter 3 entries below.
 - Non-goal: the big reset's own story restart ([0012](0012-retreat-and-knowledge.md) §28).
 
 ## Decision
@@ -78,6 +80,27 @@ they would all fire at once at the start:
   that loads an old save.
 - A save already past a retreat starts repeating from its next retreat, not mid-journey.
 
+### Remembering (operator, 2026-12-29)
+
+The second journey isn't only a replay: the character starts to notice that he has done this before.
+
+- **The journal marks repeats.** An entry shows that it has happened before, and maybe how many times: circled,
+  a tally, or something like it.
+- **Chapter 3 opens after the first retreat's scene.** Its entries are new, and come in between the repeats of
+  chapters 1 and 2 as he remembers things.
+- **Knowledge points are introduced there.**
+- **The first item found again** gets a second message after its usual one: it is just as strong as when he had
+  it before.
+- More entries can follow as other things unlock again. The words are the operator's.
+
+What this means for the build (staffy-boi's reading, not yet confirmed):
+
+- Chapter 3 entries are new stories, so they keep the full delay and show under "new only".
+- The save also gains how often each entry has happened, another additive field. Entries on old saves count as once.
+- An old save already past a retreat gets chapter 3 as its moments next happen, not all at once.
+- An item keeps its level through a retreat but only part of its mastery ([0024](0024-arsenal-and-item-mastery.md) §2),
+  so "just as strong" is true of the level.
+
 ## Alternatives considered
 
 | Option                                  | Why not                                                     |
@@ -96,5 +119,7 @@ they would all fire at once at the start:
 
 ## Open questions
 
-- None for the retreat. When the big reset is designed ([0012](0012-retreat-and-knowledge.md) §28), it needs its own
+- How does the journal mark a repeat? Recommended: tally marks beside the entry, since they also give the count.
+- Which moments get a chapter 3 entry besides knowledge points and the first item found again?
+- When the big reset is designed ([0012](0012-retreat-and-knowledge.md) §28), it needs its own
   way to stand apart, since a retreat now restarts the story too.
