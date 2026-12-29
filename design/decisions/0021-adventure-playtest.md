@@ -176,10 +176,24 @@ from its zone to the next, as its number already does. The Pigeon King (#007) ge
 from Penn Station to the PATH. The unlock rules above still hold, so a player can
 read #008 without #007.
 
-**A transition area between zones** (operator's idea, 2026-12-29, not settled). Beating the zone boss opens a one-time area
-that ends with the roaming boss. Winning it opens the next zone's first area and the first focus run
-([0006 §8a](0006-combat-ap-equipment.md)). It would replace two rules there: the zone boss opening the next
-zone, and 50 wins opening focus. #007 would then become a main story. Open: whether it returns each journey.
+**The transition run between zones** (operator, 2026-12-29; not built). It makes sure that players meet the
+roaming boss before the next zone:
+
+1. Beat the zone boss, then win its area 10 times in all, like every other area. Today one win opens the next zone.
+2. A single run then takes the place of the zone's area list, named something like "proceed to zone 2". It is
+   11 enemies from the zone's whole pool, then the roaming boss.
+3. Winning it opens the next zone. The zone's 5 areas can be played again, and its runs against one chosen enemy
+   open (the focus runs, [0006 §8a](0006-combat-ap-equipment.md), not built), in place of the 50 wins there.
+
+Before building (staffy-boi):
+
+- Taking "all 10" to mean the zone's 5 areas. Proposed: they stay playable beside the run, so a player who
+  loses it can still farm for gear and stats.
+- Proposed: it returns each journey, since zones close at a retreat, and upgrades that need fewer wins
+  count here too.
+- The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
+- Zone 2 is already open to players with one boss win. They should keep it on that journey.
+- The sim checks the 10 wins, the run's difficulty and the roaming boss's KP before the numbers are set.
 
 Preserve previously read stories and stable numbers on upgrade. No
 grandfathering for unread entries: an old save may see some of them lock
