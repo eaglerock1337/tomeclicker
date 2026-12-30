@@ -435,13 +435,14 @@ policy above.)
   `adventure-manager.ts`; `SavedRun.rules`.
 - **Workaround**: [0027](decisions/0027-zone-marathons-and-ladder.md) closes zone 2 behind zone 1's
   marathon and makes story #008 wait for #007. A pre-2.14 save with a zone 1 boss area win gets
-  `keptZones: ['zone-2']`: the zone stays open and areas 1-4 are not held, until the next retreat.
+  `keptZones: ['zone-2']`: the zone stays open and areas 1-4 are not held, and the roaming boss
+  still roams once the zone boss has fallen, until the next retreat.
   Every enemy it had killed goes into `keptStories`, whose stories don't wait for a roaming boss.
   Nothing is converted or dropped. A new run writes `rules: 4` (the player's regen); it rides on the
   saved player block, so older runs replay with none and no branch is needed. Tested in
   `tests/unit/marathon-old-saves.test.ts`. Accepted gaps (rollback only): a 2.13 build keeps the new
   fields but opens zone 2 on one win, and such a journey isn't marked kept afterwards; it keeps a
-  marathon run unplayed as an unknown area; it replays a run with regen without it.
+  marathon run unplayed as an unknown area and drops its `fights` (2.14 then uses the zone's length); it replays a run with regen without it.
 - **Migration fix**: none needed. `keptZones` empties itself; `keptStories` stays.
 
 ### 12. Elemental damage on the saved run (2026-12-28)

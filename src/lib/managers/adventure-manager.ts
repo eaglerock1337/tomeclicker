@@ -782,16 +782,20 @@ export class AdventureManager {
 	/**
 	 * Per-fight chance of the zone's roaming boss. With a marathon: 0 until it is
 	 * won, then for good (0027); a marathon itself ends with him, so 0 there.
-	 * Without one: 0 until the zone boss falls this journey.
+	 * Without one, or on a journey that kept the next zone open (an older save):
+	 * 0 until the zone boss falls this journey.
 	 */
 	private roamingChanceIn(area: Area): number {
 		if (area.marathon) return 0;
-		const roams = this.world.zones[area.zoneIndex].marathon
-			? this.isMarathonWon(area.zoneId)
-			: // The boss is the last fight of its area, so a win there is a boss beaten
-				this.areas.some(
-					(a) => a.zoneId === area.zoneId && a.boss && this.getCompletions(a.key) > 0
-				);
+		const next = this.world.zones[area.zoneIndex + 1];
+		const kept = next !== undefined && this.state.keptZones.includes(next.id);
+		const roams =
+			this.world.zones[area.zoneIndex].marathon && !kept
+				? this.isMarathonWon(area.zoneId)
+				: // The boss is the last fight of its area, so a win there is a boss beaten
+					this.areas.some(
+						(a) => a.zoneId === area.zoneId && a.boss && this.getCompletions(a.key) > 0
+					);
 		return roams ? this.world.rules.roamingBossChance : 0;
 	}
 
@@ -1284,7 +1288,8 @@ export class AdventureManager {
 		const area = older?.get(current.key) ?? current;
 		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
-		const fights = saved.fights ?? adventure.run.fights;
+		// An older build that re-saved a marathon drops its length
+		const fights = saved.fights ?? runFights(area, adventure);
 		const enemies = areaLineup(area, fights, saved.roamingBossChance)(rng);
 		const result = resolveRun(saved.player, enemies, rng, adventure, { fights });
 		const time = this.adventure.time;

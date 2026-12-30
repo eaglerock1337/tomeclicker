@@ -155,7 +155,8 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
   the rule the areas' entries follow. It doesn't grow with wins.
 - **Rewards** (provisional): as any run. Each kill pays its stat EXP (all four stats evenly), a win pays every enemy's
   character EXP and AP and the chest, and a defeat loses all but the stat EXP. It never repeats.
-- **Saves** (2.14): a save with zone 2 open keeps it until its next retreat, with areas 1-4 not held
+- **Saves** (2.14): a save with zone 2 open keeps it until its next retreat, with areas 1-4 not held and
+  the roaming boss roaming as before
   ([ledger #13](../SAVE-MIGRATIONS.md)).
 - **Sim** (`npm run sim -- arrivals`, set D, 8 seeds): run 1 reaches zone 2 about 0.9 h later (6.7 h active, 7.9 h
   passive, from 5.7 and 6.9 h), and wins its first area 96% of the time on arrival, against 0% before: the 10 wins and the
