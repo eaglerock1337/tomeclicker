@@ -156,8 +156,9 @@ kubectl get certificates -n tomeclicker
 
 ## Versioning
 
-semantic-release (`.releaserc.json`) sets versions from Conventional Commits
-on `main`:
+`scripts/release.mjs` sets versions from Conventional Commits on `main`, with
+semantic-release's analyzer. Each merged PR gets its own version, also when a
+whole stack lands at once, and only the newest is deployed:
 
 - `feat` bumps the minor version.
 - `fix`, `perf`, `refactor` and `improvement` bump the patch.
@@ -166,7 +167,13 @@ on `main`:
 Before 1.0, minor versions keep counting past 0.9 (0.10, 0.11, …). 1.0
 marks the first shippable game. Don't use a `BREAKING CHANGE` footer
 before 1.0: it would likely bump straight to 1.0.0. Check with
-`npx semantic-release --dry-run` first.
+`npm run release:plan -- <branch>` first. It shows the versions a branch would get.
+
+The git tag is the version. `CHANGELOG.md` and the version in `package.json` stopped at
+0.72.1; the notes are in GitHub Releases.
+
+To deploy a version by hand, run "Build and Deploy to tomeclicker.marks.dev" from the
+Actions tab on its tag.
 
 ## Configuration
 

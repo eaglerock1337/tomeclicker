@@ -35,7 +35,8 @@ agents propose, he decides.
 - Game data in YAML (`src/lib/config/upgrades.yaml`, `src/lib/data/story-content.yaml`),
   validated with zod in `src/lib/config/config-loader.ts`.
 - Vitest + happy-dom. Husky pre-commit, commitlint (Conventional Commits),
-  semantic-release (versions and `CHANGELOG.md`, don't hand-edit them).
+  releases by `scripts/release.mjs`: a version and a GitHub release for each merged PR
+  ([0032](design/decisions/0032-one-release-per-pr.md)). `npm run release:plan -- <branch>` shows what a branch would release.
 
 ## Layout
 
@@ -86,7 +87,8 @@ docs/                      # Pages build output, gitignored. CI builds it. Never
    touching a test.
 5. **Operator data is authoritative.** If his playtest report contradicts
    your model of the code, say so and ask for a disambiguating data point.
-6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.**
+6. **Never hand-edit `docs/`, `CHANGELOG.md`, or the version in `package.json`.** The last two
+   stopped at 0.72.1 (0032): the git tag is the version.
 7. **Coverage only ratchets up.** Never lower a floor in `vitest.config.ts` or
    delete tests to get green without operator approval. CI fails a lowered floor
    unless the PR has the `coverage-drop` override label (his to apply). _Why: the operator's quality
@@ -161,8 +163,9 @@ Shared workflow skills live in `.agents/skills/` (symlinked into
 
 - **Preview**: GitHub Pages, deployed by `test-and-deploy-preview.yml` for PRs
   labelled `preview`. This is the testing target for now.
-- **Production**: `tomeclicker.marks.dev` on HLC mk2. `build-and-deploy-prod.yml`
-  pushes the Docker image and commits the new tag to `happy-little-cloud`.
+- **Production**: `tomeclicker.marks.dev` on HLC mk2. A release starts `build-and-deploy-prod.yml`
+  for its newest version, which pushes the Docker image and commits the new tag to
+  `happy-little-cloud`.
   ArgoCD then pulls both without credentials, since the image and repos are
   public. The only secrets are the push side: `DOCKER_TOKEN` and
   `HLC_GITHUB_TOKEN` (working as of 2026-12-12).

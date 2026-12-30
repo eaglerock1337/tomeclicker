@@ -4,26 +4,29 @@ on:
   push:
     branches:
       - main
-      - alpha
-      - beta
 
 permissions:
   contents: write # Needed to create tags and releases
-  issues: write # Needed to comment on issues
-  pull-requests: write # Needed to comment on PRs
+  pull-requests: read # Needed to find where each PR ends
+  actions: write # Needed to start the production deploy
+
+# Two merges close together release one after the other. A run that waits
+# covers everything since the last tag, so a newer one may replace it.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
-    name: Semantic Release
+    name: Release each merged PR
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, 'chore(release):')"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Full history for changelog generation
-          token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }} # Use PAT to bypass branch protection
+          fetch-depth: 0 # Full history and tags
+          token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -33,17 +36,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Configure Git for Autobob
-        run: |
-          git config user.name "Autobob"
-          git config user.email "bob@marks.dev"
-
-      - name: Analyze commits and determine version
+      # One version for each PR in the push, however many landed (design 0032)
+      - name: Tag and publish the releases
+        id: release
         env:
-          GITHUB_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
-        run: npx semantic-release --dry-run
+          GH_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
+        run: node scripts/release.mjs
 
-      - name: Create release
+      # Only the newest version goes to production. The tags are pushed by then, so
+      # this runs even if writing the release notes failed.
+      - name: Deploy the newest version
+        if: ${{ !cancelled() && steps.release.outputs.tag }}
         env:
-          GITHUB_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
-        run: npx semantic-release
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh workflow run build-and-deploy-prod.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
