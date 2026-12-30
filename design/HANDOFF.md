@@ -158,7 +158,8 @@ operator to approve its image. The branches ending in `-marathon`, `-words` and 
 **He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, the marathon's placeholder texts, and what
 save 3.0 drops ([0028](decisions/0028-fresh-start.md)).
 
-Next: the retreat scene and repeats, which need nothing from him, then zone 2's marathon and the end of content notice. Zone 2 is open with its items and stories, and
+Next: the retreat scene and repeats, which need nothing from him. Zone 2's marathon and dodging come right before the rebalance, or with
+it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
@@ -173,7 +174,7 @@ questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and i
 - **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
-Then build, in this order:
+Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):
 
 1. **UI pass** (done): [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
    `???` page already has them. He owes a remark for each goal, later.

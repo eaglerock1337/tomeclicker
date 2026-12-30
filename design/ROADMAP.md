@@ -61,22 +61,25 @@ operator so (operator, 2026-12-29).
 
 - [x] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
 - [x] **Early version notice** — a banner from level 2, and the about page.
-- [ ] **[Marathons](decisions/0027-zone-marathons-and-ladder.md)** — zone 1's opens zone 2 (done), then zone 2's ends the content.
-- [ ] **End of content notice** — more is coming soon, after zone 2's marathon, with the feedback links.
+- [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
 - [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)** — its text is written.
+- [ ] **End of content notice** — his line, with the link to form 2, after zone 2's boss until its marathon exists.
+- [ ] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
+- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built early, switched on with 0.100.0. Proposed: retire the pre-0023 run rules with it.
 
 **Then test and release:**
 
+- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). Agility lets a fighter evade.
 - [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Proposed: retire the pre-0023 run rules with it.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).
 
 **Waiting on the operator:**
 
-- [ ] **Two feedback forms**, from questions an agent writes.
-- [ ] **Words for the notices**: the fresh start and the end of content.
+- [ ] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
+- [ ] **Yes or no to the [link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**.
+- [ ] **What save 3.0 may drop**, from a list an agent writes.
 - [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
 - [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)**, in the [inbox](inbox/README.md).
 - [ ] **[Arsenal values](decisions/0024-arsenal-and-item-mastery.md)**: training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).

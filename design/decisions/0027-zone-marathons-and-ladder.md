@@ -150,7 +150,8 @@ more enemies with a number of bosses among them, or bosses only. These optional 
 
 1. The marathon's own fight count and rules in zone data, then zone 1's. Tests: the 10 wins, the greyed areas, the unlock, a reload
    mid-marathon, and an old save with zone 2 open.
-2. Zone 2's marathon, sized in the simulator, then the end of content notice.
+2. Zone 2's marathon with dodging, right before the rebalance or with it (operator, 2026-12-30). The end of content notice doesn't wait
+   for it.
 3. After 0.100.0: the ladder, then challenge mode.
 
 ## Built so far
