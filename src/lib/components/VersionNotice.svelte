@@ -31,6 +31,7 @@
 
 <style>
 	.version-notice {
+		position: relative;
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
@@ -45,7 +46,6 @@
 		font: 0.85rem var(--font-data);
 	}
 	button {
-		position: relative;
 		margin-left: 0.25rem;
 		border: 1px solid var(--text);
 		border-radius: 4px;
@@ -58,11 +58,11 @@
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
 	}
-	/* A full tap target without a taller bar */
+	/* A tap anywhere on the bar counts (operator, 2026-12-30) */
 	button::after {
 		content: '';
 		position: absolute;
-		inset: -0.6rem -0.5rem;
+		inset: 0;
 	}
 	button:focus-visible {
 		outline: 2px solid var(--blue);

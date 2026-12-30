@@ -111,6 +111,7 @@ the logo in a light colour on Prussian Blue, with the game's name. The operator 
 | Early version banner on wide screens   | this is a pre-release game and there will be changes. [learn more]                                      |
 
 - The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
+- **[learn more] is a button, and a tap anywhere on the banner works too** (operator, 2026-12-30).
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
 - **The goal line is plain for now**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
   "goal: leave penn station." Names come from the zone data. Until the player has met a boss, the line says
