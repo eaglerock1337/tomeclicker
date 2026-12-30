@@ -18,7 +18,8 @@
 // roll of the side being hit (deflect, block, parry; 0023). followup-player,
 // followup-enemy: the follow-up roll of the side that acted. All four are drawn
 // only when the relevant offhand exists, so fights without one never shift.
-// elemental-player, elemental-enemy: whether a main hit adds elemental damage (0024 §6),
+// dodge-player, dodge-enemy: whether the side being hit dodges (0030), drawn only by
+// one faster than its attacker. elemental-player, elemental-enemy: whether a main hit adds elemental damage (0024 §6),
 // drawn only by a fighter whose weapon can. regen: the player's chance to heal
 // each round (0027 §2), drawn only with it.
 export type RngStream =
@@ -31,6 +32,8 @@ export type RngStream =
 	| 'damage-player'
 	| 'damage-enemy'
 	| 'defense-player'
+	| 'dodge-player'
+	| 'dodge-enemy'
 	| 'defense-enemy'
 	| 'followup-player'
 	| 'followup-enemy'

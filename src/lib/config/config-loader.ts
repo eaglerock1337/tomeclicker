@@ -247,6 +247,8 @@ const AdventureSchema = z
 						softCap: z.number().gt(0).lt(1)
 					})
 					.strict(),
+				// Dodging (0030): the faster fighter's chance to avoid a hit; a slope of 0 turns it off
+				dodge: z.object({ slope: z.number().min(0), softCap: z.number().gt(0).lt(1) }).strict(),
 				// Weapon kinds (0023): speed and damage multipliers on the wielder (enemies
 				// take the damage and range only), the half-width of the damage roll and a
 				// reach tag with no effect yet

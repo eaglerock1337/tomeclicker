@@ -5,6 +5,7 @@ import {
 	combatantFromStats,
 	damage,
 	damageRange,
+	dodgeChance,
 	expectedRun,
 	resolveFight,
 	resolveRun,
@@ -41,6 +42,8 @@ describe('adventure config (0006 §9a)', () => {
 				damage: { defenseFactor: 0.5, minDamageShare: 0.1, range: 0 },
 				speed: { secondActionFullAt: 1, thirdActionFullAt: 2 },
 				followUp: { slope: 0.25, softCap: 0.6 },
+				// 0030, provisional
+				dodge: { slope: 0.25, softCap: 0.25 },
 				// 0023 provisional numbers (design/drafts/0023-numbers.md)
 				weaponKinds: {
 					heavy: {
@@ -434,12 +437,64 @@ describe('expectedRun (seeded Monte Carlo)', () => {
 });
 
 // 0023 slice 1: the per-hit damage roll
+describe('dodging (0030)', () => {
+	const even: Combatant = { maxHp: 1e6, attack: 9, defense: 3, speed: 10 };
+	const { slope, softCap } = combat.dodge;
+
+	it('is for the faster fighter only, and grows with the lead without reaching 1', () => {
+		expect(dodgeChance(10, 10, combat)).toBe(0);
+		expect(dodgeChance(9, 10, combat)).toBe(0);
+		expect(dodgeChance(15, 10, combat)).toBeCloseTo(Math.min(softCap, slope / 2));
+		expect(dodgeChance(30, 10, combat)).toBeGreaterThan(dodgeChance(20, 10, combat));
+		expect(dodgeChance(10, 0, combat)).toBeLessThan(1);
+		expect(dodgeChance(0, 0, combat)).toBe(0);
+	});
+
+	it.each(['player', 'enemy'] as const)(
+		'lets a faster %s avoid whole hits at its chance',
+		(who) => {
+			const fast = { ...even, speed: 20 };
+			const [player, enemy] = who === 'player' ? [fast, even] : [even, fast];
+			let dodged = 0;
+			let hits = 0;
+			for (let seed = 0; seed < 60; seed++) {
+				for (const hit of resolveFight(player, enemy, createSeededRng(seed), combat).log) {
+					if (hit.actor === who) {
+						expect(hit.defense).toBeUndefined();
+						continue;
+					}
+					hits++;
+					if (hit.defense !== 'dodge') continue;
+					dodged++;
+					expect(hit.damage).toBe(0);
+					expect(hit.absorbed).toBeGreaterThan(0);
+				}
+			}
+			expect(dodged / hits).toBeCloseTo(dodgeChance(20, 10, combat), 1);
+		}
+	);
+
+	it('comes before the offhand, and draws nothing at even speed', () => {
+		const streams = new Set<string>();
+		const rng: Rng = { next: (s) => (streams.add(s), 0) };
+		const shield = { type: 'shield', deflectChance: 1, blockChance: 0, blockShare: 0 } as const;
+		const guarded = { ...even, offhand: shield };
+		const first = (player: Combatant) =>
+			resolveFight(player, even, rng, combat).log.find((h) => h.actor === 'enemy')!.defense;
+		expect(first(guarded)).toBe('deflect');
+		expect([...streams].some((s) => s.startsWith('dodge'))).toBe(false);
+		expect(first({ ...guarded, speed: 20 })).toBe('dodge');
+	});
+});
+
 describe('damage range (0023)', () => {
 	const fighter: Combatant = { maxHp: 240, attack: 9, defense: 3, speed: 12 };
 	const rat: Combatant = { maxHp: 40, attack: 7, defense: 3, speed: 9 };
 	const withRange = (range: number) => {
 		const c = structuredClone(combat);
 		c.damage.range = range;
+		// These fights are about the damage roll alone
+		c.dodge.slope = 0;
 		return c;
 	};
 	const adventureWith = (range: number) => ({ ...adventure, combat: withRange(range) });
@@ -449,7 +504,7 @@ describe('damage range (0023)', () => {
 	});
 
 	it('keeps legacy results at range 0 (golden values from before the roll existed)', () => {
-		const fight = resolveFight(fighter, rat, createSeededRng(7), combat);
+		const fight = resolveFight(fighter, rat, createSeededRng(7), withRange(0));
 		expect(fight.winner).toBe('player');
 		expect(fight.rounds).toBe(4);
 		expect(fight.playerHp).toBe(223.5);
@@ -457,10 +512,12 @@ describe('damage range (0023)', () => {
 		expect(fight.log).toHaveLength(9);
 		expect(fight.log.reduce((sum, hit) => sum + hit.damage, 0)).toBe(61.5);
 
-		const run = resolveRun(fighter, lineup(rat), createSeededRng(7), adventure, { log: false });
+		const run = resolveRun(fighter, lineup(rat), createSeededRng(7), adventureWith(0), {
+			log: false
+		});
 		expect(run).toMatchObject({ won: false, fightsWon: 10, rounds: 54, hpLeft: 0 });
 
-		expect(expectedRun(fighter, lineup(rat), 3, adventure, 200)).toEqual({
+		expect(expectedRun(fighter, lineup(rat), 3, adventureWith(0), 200)).toEqual({
 			runs: 200,
 			winRate: 0.025,
 			meanFightsWon: 10.5,
@@ -477,7 +534,7 @@ describe('damage range (0023)', () => {
 				return 0.5;
 			}
 		};
-		resolveFight(fighter, rat, rng, combat);
+		resolveFight(fighter, rat, rng, withRange(0));
 		expect(streams).toEqual(new Set(['combat']));
 	});
 
@@ -582,7 +639,7 @@ describe('damage range (0023)', () => {
 			{ ...fighter, maxHp: 1e6, damageRange: 0.14 },
 			{ ...rat, maxHp: 1e6 },
 			createSeededRng(2),
-			combat
+			withRange(0)
 		);
 		const playerHits = mixed.log.filter((h) => h.actor === 'player').map((h) => h.damage);
 		const enemyHits = mixed.log.filter((h) => h.actor === 'enemy').map((h) => h.damage);

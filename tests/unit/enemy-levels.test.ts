@@ -195,7 +195,7 @@ describe('levels rise with each retreat', () => {
 describe('the estimate and the live run', () => {
 	it('quotes the win chance live runs then show', () => {
 		// Strong enough to beat area 4 sometimes, so the estimate is neither 0 nor 1
-		const stats = uniform(23);
+		const stats = uniform(21);
 		const { manager } = harness(stats);
 		const key = 'zone-1/area-4';
 		const state = {

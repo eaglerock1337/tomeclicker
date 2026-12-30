@@ -7,6 +7,7 @@
 import {
 	actionChances,
 	damage,
+	dodgeChance,
 	followUpChance,
 	type Combatant,
 	type PhysicalStats
@@ -43,7 +44,7 @@ const enemyOf = (item: GearItem): string => `${item.zone}/${item.enemyId}`;
 /**
  * A cheap analytic stand-in for how strong a combat block is against a typical
  * enemy: log of (share of its HP dealt per round / share of ours taken). Mean
- * actions, offhand and follow-ups counted; damage ranges, overkill and turn
+ * actions, dodging, offhand and follow-ups counted; damage ranges, overkill and turn
  * order not. Only ever compares loadouts, never decides a fight.
  */
 export function combatPower(player: Combatant, enemy: Combatant, adventure: AdventureConfig) {
@@ -68,6 +69,8 @@ export function combatPower(player: Combatant, enemy: Combatant, adventure: Adve
 				damage(off.followUpAttack, enemy.defense, combat);
 		}
 	}
+	dealt *= 1 - dodgeChance(enemy.speed, player.speed, combat);
+	taken *= 1 - dodgeChance(player.speed, enemy.speed, combat);
 	return Math.log(dealt / enemy.maxHp) - Math.log(taken / player.maxHp);
 }
 

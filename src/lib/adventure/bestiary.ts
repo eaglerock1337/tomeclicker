@@ -130,7 +130,7 @@ export interface BestiaryProgress {
 
 /**
  * Damage range of one ordinary hit of `attacker` on `defender` under the given
- * rules: before the defender's offhand (block, parry, deflect) and round buffs,
+ * rules: before the defender's dodge, offhand (block, parry, deflect) and round buffs,
  * so a shielded target takes less than this on the hits it defends.
  */
 export function damageSpan(

@@ -30,7 +30,8 @@ combat:
     - A run costs EXP to enter and is a series of fights. My HP carries over from one
       fight to the next and refills between runs.
     - Strength is attack, Agility is speed, Willpower is defense, Endurance is HP.
-      Being much faster than an enemy earns extra attacks in a round.
+      Being much faster than an enemy earns extra attacks in a round, and lets me dodge
+      some of its hits. A faster enemy can dodge mine.
     - Every kill trains my stats, and I keep that even when I lose.
     - Each area favors certain stats, so switching areas evens me out.
     - Losing forfeits the run's AP, the entry EXP and anything I found, and I need

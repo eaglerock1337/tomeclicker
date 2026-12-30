@@ -159,7 +159,7 @@ first, as a normal version bump (operator, 2026-12-30). The branches ending in `
 
 **He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
-Zone 2's marathon and dodging come right before the rebalance, or with
+Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fresh start. Next is zone 2's marathon. Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.

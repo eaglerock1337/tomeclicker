@@ -22,9 +22,11 @@ export const MAX_ACTIONS_PER_ROUND = 3;
 /**
  * The combat rules version a run is saved with (0023). Raise it when a change would
  * replay a saved run differently, and give the older version its replay branch. 1 to
- * 3 had theirs until the fresh start (0028), so save 3.0 begins at 4.
+ * 3 had theirs until the fresh start (0028), so save 3.0 begins at 4. 5 adds dodging (0030).
  */
-export const COMBAT_RULES = 4;
+export const COMBAT_RULES = 5;
+/** The first rules version with dodging; older runs replay without it */
+export const DODGE_RULES = 5;
 
 /** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
 export interface Combatant {
@@ -157,13 +159,13 @@ export interface LogEntry {
 	followUp?: true;
 	/** Set only when the hit added elemental damage: the part of `damage` that is its own */
 	elemental?: { element: ElementId; damage: number };
-	/** Set only when the target's offhand triggered on this hit */
+	/** Set only when the target dodged, or its offhand triggered on this hit */
 	defense?: Defense;
 	/** Damage the defense took off this hit; set with `defense` */
 	absorbed?: number;
 }
 
-export type Defense = 'deflect' | 'block' | 'parry';
+export type Defense = 'dodge' | 'deflect' | 'block' | 'parry';
 
 export interface FightResult {
 	/** 'none' when the round cap ended the fight */
@@ -250,8 +252,8 @@ export function softCap(x: number, cap: number): number {
 	return cap + room * (1 - Math.exp(-(x - cap) / room));
 }
 
-/** Excess speed ratio counted for follow-ups: far past where the soft cap flattens, but finite. */
-const MAX_FOLLOW_UP_EXCESS = 4;
+/** Excess speed ratio counted for a chance: far past where the soft cap flattens, but finite. */
+const MAX_CHANCE_EXCESS = 4;
 
 /** Own speed over the opponent's, by the same zero-speed rules as actionChances. */
 function speedRatio(speed: number, opponentSpeed: number): number {
@@ -269,12 +271,30 @@ export function followUpChance(
 	opponentSpeed: number,
 	constants: CombatConstants
 ): number {
-	const { slope, softCap: cap } = constants.followUp;
+	return speedChance(base, speed, opponentSpeed, constants.followUp);
+}
+
+/**
+ * Chance to dodge a hit (0030): only the faster fighter can, by how much faster it is.
+ * It has no base yet, which is where an item's bonus would go.
+ */
+export function dodgeChance(
+	speed: number,
+	attackerSpeed: number,
+	constants: CombatConstants
+): number {
+	return speedChance(0, speed, attackerSpeed, constants.dodge);
+}
+
+function speedChance(
+	base: number,
+	speed: number,
+	opponentSpeed: number,
+	{ slope, softCap: cap }: { slope: number; softCap: number }
+): number {
 	const excess = Math.max(0, speedRatio(speed, opponentSpeed) - 1);
-	// 0 × Infinity is NaN, so a zero slope short-circuits. A stopped opponent
-	// (infinite ratio) would saturate the soft cap to exactly 1; keep it below.
-	const raw = base + (slope === 0 ? 0 : slope * Math.min(excess, MAX_FOLLOW_UP_EXCESS));
-	return softCap(raw, cap);
+	// A stopped opponent (infinite ratio) would saturate the soft cap to exactly 1; keep it below
+	return softCap(base + slope * Math.min(excess, MAX_CHANCE_EXCESS), cap);
 }
 
 /**
@@ -375,6 +395,11 @@ export function resolveFight(
 	const order: [Side, Side] =
 		player.speed >= enemy.speed ? ['player', 'enemy'] : ['enemy', 'player'];
 
+	const dodge: Record<Side, number> = {
+		player: dodgeChance(player.speed, enemy.speed, constants),
+		enemy: dodgeChance(enemy.speed, player.speed, constants)
+	};
+
 	for (let round = 1; round <= constants.roundCap; round++) {
 		const buff =
 			onRound({
@@ -404,7 +429,7 @@ export function resolveFight(
 			enemy: actionsThisRound(enemy.speed, player.speed, rng, constants)
 		};
 
-		// One hit: damage roll, then the target's offhand. Returns what landed.
+		// One hit: damage roll, then the target's dodge, then its offhand. Returns what landed.
 		const strike = (actor: Side, attack: number, followUp: boolean) => {
 			const target: Side = actor === 'player' ? 'enemy' : 'player';
 			const attacker = actor === 'player' ? player : enemy;
@@ -422,12 +447,18 @@ export function resolveFight(
 				rng.next(actor === 'player' ? 'elemental-player' : 'elemental-enemy') < extra.chance
 					? extra
 					: undefined;
-			const hit = defend(
-				defender.offhand,
-				added ? rolled * (1 + added.share) : rolled,
-				rng,
-				target === 'player' ? 'defense-player' : 'defense-enemy'
-			);
+			const dealt = added ? rolled * (1 + added.share) : rolled;
+			const dodged =
+				dodge[target] > 0 &&
+				rng.next(target === 'player' ? 'dodge-player' : 'dodge-enemy') < dodge[target];
+			const hit: ReturnType<typeof defend> = dodged
+				? { damage: 0, defense: 'dodge', absorbed: dealt }
+				: defend(
+						defender.offhand,
+						dealt,
+						rng,
+						target === 'player' ? 'defense-player' : 'defense-enemy'
+					);
 			hp[target] = Math.max(0, hp[target] - hit.damage);
 			if (keepLog) {
 				const entry: LogEntry = { round, actor, damage: hit.damage, targetHp: hp[target] };

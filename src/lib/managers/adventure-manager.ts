@@ -60,6 +60,7 @@ import type { BonusType } from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
 import {
 	COMBAT_RULES,
+	DODGE_RULES,
 	resolveRun,
 	type Combatant,
 	type LogEntry,
@@ -1229,7 +1230,7 @@ export class AdventureManager {
 
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
 	private replay(area: Area, saved: SavedRun): ActiveRun {
-		const { adventure } = this;
+		const adventure = this.rulesOf(saved);
 		const rng = createSeededRng(saved.seed);
 		// An older build that re-saved a marathon drops its length
 		const fights = saved.fights ?? runFights(area, adventure);
@@ -1266,6 +1267,13 @@ export class AdventureManager {
 		// Fights that ended before the save (or the stop) were paid before it
 		run.settled = fightEnds.filter((end) => end <= this.clockOf(run)).length;
 		return run;
+	}
+
+	/** The combat config a saved run was paid for under: no dodging before it existed (0030) */
+	private rulesOf({ rules }: SavedRun): AdventureConfig {
+		if ((rules ?? 0) >= DODGE_RULES) return this.adventure;
+		const { combat } = this.adventure;
+		return { ...this.adventure, combat: { ...combat, dodge: { ...combat.dodge, slope: 0 } } };
 	}
 
 	/** A lost run's recovery: a return stretched by the penalty, which the scaler decays (0021 §6) */
