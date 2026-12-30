@@ -80,6 +80,7 @@ them as skills, read the file when the operator names one and follow it.
     of the PR below it;
   - when the bottom PR merges, GitHub rebases the ones above it on the server:
     fetch before touching an upper branch;
+  - merging the top PR lands the whole stack, and each PR still gets its own release ([0032](decisions/0032-one-release-per-pr.md));
   - the operator merges with rebase-merge, so never add a "Merge branch 'main'"
     commit (GitHub's Update branch button does); rebuild the branch linearly
     instead.
@@ -136,10 +137,10 @@ them as skills, read the file when the operator names one and follow it.
   the page and each holds its button back for 3 seconds. The flag drops them as they unlock, and they stay
   unread in the journal. It works in `npm run dev` only: against a build (`vite preview`, the live
   site), click "add to journal" on each until none is left. Look at every shot before reporting it.
-- **Cutting a chosen version**: semantic-release takes it from the commits and the last tag. In `.releaserc.json` the custom
-  rules win over the defaults, so `feat!:` or a `BREAKING CHANGE` on a `feat` gives a **minor** release, not 1.0. For 1.0, add
-  `{ "breaking": true, "release": "major" }` to `releaseRules`. For 0.100.0, a `v0.99.0` tag on main should make the next `feat`
-  release 0.100.0 (not tried).
+- **Cutting a chosen version**: `scripts/release.mjs` takes it from the commits and the last tag. Its `RELEASE_RULES`
+  win over the defaults, so `feat!:` or a `BREAKING CHANGE` on a `feat` gives a **minor** release, not 1.0. For 1.0, add
+  `{ "breaking": true, "release": "major" }` to `releaseRules`. For 0.100.0, a `v0.99.0` tag on main makes the next `feat`
+  release 0.100.0 (the unit test covers the number; not tried live). Pushing a tag by itself deploys nothing.
 - happy-dom's `matchMedia` reports a match for every query: tests of
   width-dependent defaults must stub it (see `stubWidth` in
   `adventure-view.test.ts`).

@@ -25,7 +25,10 @@ function git(args) {
 }
 function appVersion() {
 	if (process.env.APP_VERSION) return process.env.APP_VERSION;
-	const version = JSON.parse(readFileSync('./package.json', 'utf8')).version;
+	// The last release's tag (0032). package.json's version is only for a checkout without tags
+	const version =
+		git('describe --tags --abbrev=0 --match v[0-9]*').slice(1) ||
+		JSON.parse(readFileSync('./package.json', 'utf8')).version;
 	const sha = (process.env.APP_SHA || git('rev-parse HEAD')).slice(0, 7);
 	const branch = process.env.APP_BRANCH || git('rev-parse --abbrev-ref HEAD');
 	if (!sha) return version;

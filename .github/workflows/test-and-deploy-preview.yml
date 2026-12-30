@@ -255,6 +255,7 @@ jobs:
         with:
           # Empty means the event's default (the PR merge ref).
           ref: ${{ needs.gate.outputs.ref }}
+          fetch-depth: 0 # The version comes from the last tag
 
       - name: Setup Node.js
         if: steps.recheck.outputs.proceed == 'true'

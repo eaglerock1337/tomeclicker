@@ -9,7 +9,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 
-# Accept version as build arg (defaults to package.json version)
+# Accept version as build arg (the release's tag; without it, package.json's old one)
 ARG APP_VERSION
 ENV NODE_ENV=production
 ENV APP_VERSION=${APP_VERSION}
