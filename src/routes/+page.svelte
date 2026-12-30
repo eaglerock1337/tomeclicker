@@ -299,6 +299,9 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="TomeClicker" />
 	<meta property="og:image" content="https://tomeclicker.marks.dev/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="og:description" content="An incremental RPG clicker game that grows on you." />
 	<meta name="description" content="An incremental RPG clicker game that grows on you." />
 	<meta
