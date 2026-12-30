@@ -2,12 +2,39 @@ import { loadZones } from '#lib/config/zones.ts';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
+import EndNotice from '#lib/components/EndNotice.svelte';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
+});
+
+describe('the end notice’s link', () => {
+	const props = { version: '0.100.0', progress: 'level 12, NJ transit' };
+
+	it('opens the form with the version and progress filled in', () => {
+		const form = {
+			url: 'https://forms.example/viewform',
+			versionField: 'entry.1',
+			progressField: 'entry.2'
+		};
+		const link = render(EndNotice, { props: { ...props, form } }).container.querySelector('a')!;
+		const url = new URL(link.href);
+		expect(url.origin + url.pathname).toBe(form.url);
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			usp: 'pp_url',
+			'entry.1': props.version,
+			'entry.2': props.progress
+		});
+	});
+
+	it('is left out while there is no form', () => {
+		const { container } = render(EndNotice, { props: { ...props, form: null } });
+		expect(container.querySelector('a')).toBeNull();
+		expect(container.querySelectorAll('p')).toHaveLength(1);
+	});
 });
 
 /** The page with every area up to a zone's last one open, and that one won `wins` times */
@@ -53,12 +80,17 @@ describe('the last area’s hint', () => {
 		}
 		const open = pageText(1, need, ['zone-1']);
 		expect(open).not.toContain(`(${need} / ${need})`);
-		expect(open).not.toMatch(/defeated the boss/);
 	});
 
-	it('says the next zone isn’t ready after the last zone’s boss', () => {
+	it('ends with a notice after the last zone’s boss, and only there', () => {
+		const notice = () => document.querySelector('.end-notice');
 		expect(pageText(2, 0, ['zone-1'])).toContain(ASK);
+		expect(notice()).toBeNull();
 		cleanup();
-		expect(pageText(2, 1, ['zone-1'])).toMatch(/defeated the boss/);
+		pageText(1, need, ['zone-1']);
+		expect(notice()).toBeNull();
+		cleanup();
+		expect(pageText(2, 1, ['zone-1'])).not.toContain(ASK);
+		expect(notice()!.textContent!.trim()).not.toBe('');
 	});
 });

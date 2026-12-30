@@ -197,8 +197,11 @@ Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):
    Both open with the **game version and progress** (level, zone) filled in, which the player can see and change before sending. A line by
    the link says so.
 
-5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
-   entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
+   **Built** (2026-12-30): the notice, `EndNotice.svelte`. It has no link until `END_FORM` in `constants/feedback.ts` holds form 2's address
+   and the `entry.` names of its first two questions (from Google's "get pre-filled link"). The KP page's link isn't built.
+
+5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md), **built** (2026-12-30). The chapter 3 entry doesn't mention
+   the KP page yet, and two journal titles are placeholders.
 
 After sharing (operator, 2026-12-29):
 

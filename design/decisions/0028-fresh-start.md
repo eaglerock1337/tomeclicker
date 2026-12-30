@@ -44,6 +44,37 @@ The reset comes with 0.100.0, a notice after the update explains it, and there i
 
 **The notice's words**: the plain option in the [draft](../drafts/sharing-words.md#1-fresh-start-notice-0028) (operator, 2026-12-30).
 
+### What 3.0 drops (proposed 2026-12-30, for the operator's approval)
+
+**The player's progress**: all of it, name and journal included. Only the credit crosses over. Settings are not in the save, so they stay.
+
+**The format**: 3.0 starts from 2.15 and leaves out what exists only for older saves.
+
+| Dropped from the format or the code                                                                                   | Why it can go                                                                          | Ledger      |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------- |
+| Replaying a run under old combat rules: no `rules`, or 1 to 3, with the retired enemy strengths and old item droppers | Every 3.0 run starts under today's rules. The `rules` field stays, for the next change | #8, #9, #10 |
+| The retired story id `ch2-adventure-unlock`                                                                           | No 3.0 save has seen it                                                                | #7          |
+| `loadout.charm`, and `charm` in `seenSlots`                                                                           | Charms are always active                                                               | #11         |
+| `adventure.keptZones` and `keptStories`                                                                               | They only spare saves from before zone 1's marathon                                    | #13         |
+| Filling in 2.1 to 2.15 fields for older saves, and converting 1.x saves                                               | An older save only opens the notice                                                    |             |
+
+**Renamed**: nothing. Item ids name each item's first dropper (`enemy-4/hand` is an umbrella that enemy 5 drops). They could get
+neutral ids now for free, but players never see them. Recommended: leave them.
+
+**Added**: `earlyCredit`, the KP still owed (0 to 3). The first retreat pays it and sets it to 0.
+
+**How the credit is read** (proposed). An import replaces the whole save, credit included, so credits can't add up.
+
+| Credit | The old save has                                                  |
+| ------ | ----------------------------------------------------------------- |
+| 3 KP   | A retreat, or a megarat defeat                                    |
+| 2 KP   | Penn Station open or entered, without beating its boss            |
+| 1 KP   | Any won run                                                       |
+| 0      | Anything less, and every 1.x save: they are from before adventure |
+
+**Until 0.100.0** (proposed): it is built on its own branch and its PR stays unmerged. A switch in the released game would mean
+keeping two save formats working at once.
+
 Proposed (staffy-boi):
 
 - An imported old save takes the same path, and must not be
@@ -64,4 +95,4 @@ kind load into the notice, the export holds the old save, the credit is paid onc
 
 ## Open questions
 
-- Which saved data 3.0 drops or renames, listed for the operator's approval before it is built.
+- The [list above](#what-30-drops-proposed-2026-12-30-for-the-operators-approval) of what 3.0 drops.
