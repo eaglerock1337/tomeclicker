@@ -145,7 +145,9 @@ describe('items per enemy on the run in progress', () => {
 	const zone = world.zones[0];
 	const bossArea = `${zone.id}/${zone.areas.at(-1)!.id}`;
 	const unlocked = {
-		areaCompletions: Object.fromEntries(zone.areas.map((a) => [`${zone.id}/${a.id}`, 99]))
+		areaCompletions: Object.fromEntries(zone.areas.map((a) => [`${zone.id}/${a.id}`, 99])),
+		// A waiting marathon holds the other areas (0027)
+		marathonsWon: [zone.id]
 	};
 	const sum = (n: readonly number[]) => n.reduce((total, x) => total + x, 0);
 

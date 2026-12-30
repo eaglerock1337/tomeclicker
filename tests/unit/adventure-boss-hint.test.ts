@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 /** The page with every area up to a zone's last one open, and that one won `wins` times */
-function pageText(zone: 1 | 2, wins: number) {
+function pageText(zone: 1 | 2, wins: number, marathonsWon: string[] = []) {
 	vi.stubGlobal('matchMedia', () => ({
 		matches: false,
 		addEventListener() {},
@@ -31,6 +31,7 @@ function pageText(zone: 1 | 2, wins: number) {
 		...emptyAdventureState(),
 		areaCompletions,
 		selectedArea: last,
+		marathonsWon,
 		// Kills last for good, so a boss beaten before a retreat still has one
 		defeats: { [`zone-${zone}/boss`]: 1 }
 	});
@@ -43,14 +44,15 @@ describe('the last area’s hint', () => {
 	it('asks for the boss until it is beaten in this run, even if an earlier one did', () => {
 		expect(pageText(1, 0)).toContain(ASK);
 		cleanup();
-		const open = pageText(1, 1);
+		// Zone 1's next zone opens on 10 wins and its marathon (0027)
+		const open = pageText(1, 10, ['zone-1']);
 		expect(open).not.toContain(ASK);
 		expect(open).not.toMatch(/defeated the boss/);
 	});
 
 	it('says the next zone isn’t ready after the last zone’s boss', () => {
-		expect(pageText(2, 0)).toContain(ASK);
+		expect(pageText(2, 0, ['zone-1'])).toContain(ASK);
 		cleanup();
-		expect(pageText(2, 1)).toMatch(/defeated the boss/);
+		expect(pageText(2, 1, ['zone-1'])).toMatch(/defeated the boss/);
 	});
 });

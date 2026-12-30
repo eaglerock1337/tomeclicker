@@ -38,7 +38,7 @@ import {
 	runRewards,
 	type RunRewards
 } from '#lib/adventure/rewards.ts';
-import { splitStatExp } from '#lib/adventure/areas.ts';
+import { runFights, splitStatExp, withMarathons } from '#lib/adventure/areas.ts';
 import {
 	defeatRecoverSeconds,
 	prepareSeconds,
@@ -78,6 +78,8 @@ export interface JourneyHooks {
 	/** Wins that open the next area, from what the AP grid leaves */
 	unlockWins(wins: number): number;
 	ap: ApEconomy;
+	/** Zones whose marathon is won, carried through retreats (0027) */
+	marathonsWon: Set<string>;
 	started(spending: AdventureSpending): void;
 	/** Game seconds spent at home before the next decision */
 	rest(stats: PhysicalStats): number;
@@ -199,19 +201,27 @@ export function runProgression(
 	hooks?: ProgressionHooks
 ): ProgressionResult {
 	const policy = scenario.progression;
-	const fights = adventure.run.fights;
 	const journey = hooks?.journey;
 	const manager = new StatsManager(startingStats(profileStats(scenario, profileId)), {
 		getCharacterLevel: () => journey?.level() ?? scenario.characterLevel
 	});
 	const statCap = calculateMaxStatLevel(scenario.characterLevel);
-	const areas = hooks?.areas ?? simAreas(scenario, adventure);
-	const lineups = areas.map((a) => areaLineup(a, fights));
+	// Marathons come after the areas, so an area's index is as before
+	const areas = hooks?.areas ?? withMarathons(scenario, simAreas(scenario, adventure));
+	const lineups = areas.map((a) => areaLineup(a, runFights(a, adventure)));
 	// Runs meet the roaming boss once its zone boss has fallen (0006 §8a). Win
 	// estimates leave it out: whoever beat the zone boss beats it nearly every time
-	const roamed = areas.map((a) => areaLineup(a, fights, scenario.rules.roamingBossChance));
-	const roams = (i: number) =>
-		areas.some((a, j) => a.boss && a.zoneIndex === areas[i].zoneIndex && completions[j] > 0);
+	const roamed = areas.map((a) =>
+		areaLineup(a, runFights(a, adventure), scenario.rules.roamingBossChance)
+	);
+	const won = journey?.marathonsWon ?? new Set<string>();
+	const hasMarathon = (zoneIndex: number) => scenario.zones[zoneIndex].marathon !== undefined;
+	const roams = (i: number) => {
+		const { zoneId, zoneIndex, marathon } = areas[i];
+		if (marathon) return false;
+		if (hasMarathon(zoneIndex)) return won.has(zoneId);
+		return areas.some((a, j) => a.boss && a.zoneIndex === zoneIndex && completions[j] > 0);
+	};
 	const completions = areas.map(() => 0);
 	const milestones = [...milestoneList(areas, scenario, statCap), ...(hooks?.milestones ?? [])];
 	const hit = (id: string, t: number) => {
@@ -250,15 +260,28 @@ export function runProgression(
 	};
 	// Area i is open when it's the first area, or the previous one has enough
 	// wins; a zone's area 1 opens on the previous zone's first boss kill.
-	const isOpen = (i: number) =>
-		i === 0 ||
-		(areas[i].areaIndex === 0 ? completions[i - 1] > 0 : completions[i - 1] >= unlockAt());
+	// With a marathon (0027): it opens on the boss area's wins, holds the zone's
+	// other areas until it is won, and the next zone waits for it
+	const marathonOpen = (zoneId: string) =>
+		areas.some(
+			(a, j) => a.boss && a.zoneId === zoneId && !won.has(zoneId) && completions[j] >= unlockAt()
+		) && areas.some((a) => a.marathon && a.zoneId === zoneId);
+	const isOpen = (i: number) => {
+		const { zoneId, zoneIndex, areaIndex, marathon } = areas[i];
+		if (marathon) return marathonOpen(zoneId);
+		if (areaIndex < AREAS_PER_ZONE - 1 && marathonOpen(zoneId)) return false;
+		if (i === 0) return true;
+		if (areaIndex > 0) return completions[i - 1] >= unlockAt();
+		if (!hasMarathon(zoneIndex - 1)) return completions[i - 1] > 0;
+		return won.has(areas[i - 1].zoneId) && completions[i - 1] >= unlockAt();
+	};
 	const winRate = (i: number, stats: PhysicalStats) => {
 		const key = `${i}|${PHYSICAL_STATS.map((s) => stats[s]).join(',')}`;
 		let rate = winRates.get(key);
 		if (rate === undefined) {
 			rate = estimateAdventure(stats, lineups[i], scenario.seed, adventure, {
 				runs: policy.estimateRuns,
+				fights: runFights(areas[i], adventure),
 				meanEnemySpeed: areas[i].meanEnemySpeed
 			}).winRate;
 			winRates.set(key, rate);
@@ -299,7 +322,10 @@ export function runProgression(
 			// Gear can change between runs, so ask again for each
 			const player = hooks?.combatant(stats) ?? unarmed;
 			const enemies = (roams(choice) ? roamed : lineups)[choice](rng);
-			const run = resolveRun(player, enemies, rng, adventure, { log: false });
+			const run = resolveRun(player, enemies, rng, adventure, {
+				log: false,
+				fights: enemies.length
+			});
 			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
 			const time = adventure.time;
 			const entry = ap?.getEntryCost(area.key) ?? area.entryCharExp;
@@ -360,6 +386,7 @@ export function runProgression(
 			addRewards(totals, paid);
 			if (run.won) {
 				completions[choice]++;
+				if (area.marathon) won.add(area.zoneId);
 				hit(`clear:${area.key}`, t);
 				if (area.areaIndex === AREAS_PER_ZONE - 1) {
 					hit(`boss:${scenario.zones[area.zoneIndex].id}`, t);
@@ -370,7 +397,10 @@ export function runProgression(
 			if (statsAtCap()) hit('stats:cap', t);
 			hooks?.afterRun({ areaIndex: choice, enemies, run, seconds, t, milestones });
 			// Re-decide as soon as stats change, so the policy sees its new odds
-			if (bought || PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) break;
+			const marched = run.won && area.marathon;
+			if (marched || bought || PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) {
+				break;
+			}
 		}
 	}
 

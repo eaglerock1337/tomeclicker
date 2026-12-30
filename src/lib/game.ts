@@ -1739,7 +1739,9 @@ export class Game {
 		return (
 			actions.some((a) => this.canStartStudying(a.id)) ||
 			(this.adventureRevealed() &&
-				this.adventureManager.getAreas().some((area) => this.canStartAdventure(area.key)))
+				[...this.adventureManager.getAreas(), ...this.adventureManager.getMarathons()].some(
+					(area) => this.canStartAdventure(area.key)
+				))
 		);
 	}
 
@@ -2141,6 +2143,9 @@ export class Game {
 			gearPickupClaims,
 			seenSlots,
 			readStories,
+			marathonsWon,
+			keptZones,
+			keptStories,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -2166,7 +2171,10 @@ export class Game {
 			bestiary,
 			gearPickupClaims,
 			seenSlots,
-			readStories
+			readStories,
+			marathonsWon,
+			keptZones,
+			keptStories
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as

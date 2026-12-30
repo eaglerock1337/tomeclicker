@@ -6,7 +6,7 @@
  */
 
 import { resolveRun, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
-import { worldAreas, areaLineup } from '#lib/adventure/areas.ts';
+import { areaLineup, runFights, withMarathons, worldAreas } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS } from '#lib/adventure/rewards.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import { Arsenal } from '#lib/sim/adventure/arsenal.ts';
@@ -109,7 +109,7 @@ export function createEstimator(
 	policy: GearProgressionConfig['policy']
 ): (index: number, player: Combatant) => number {
 	const cache = new Map<string, number>();
-	const lineups = areas.map((a) => areaLineup(a, adventure.run.fights));
+	const lineups = areas.map((a) => areaLineup(a, runFights(a, adventure)));
 	return (index, player) => {
 		const block = roundBlock(player, policy.estimateStep);
 		const key = `${index}|${JSON.stringify(block)}`;
@@ -118,7 +118,9 @@ export function createEstimator(
 			const rng = createSeededRng(seed);
 			let wins = 0;
 			for (let i = 0; i < policy.estimateRuns; i++) {
-				wins += Number(resolveRun(block, lineups[index](rng), rng, adventure, { log: false }).won);
+				const enemies = lineups[index](rng);
+				const options = { log: false, fights: enemies.length };
+				wins += Number(resolveRun(block, enemies, rng, adventure, options).won);
 			}
 			rate = wins / policy.estimateRuns;
 			cache.set(key, rate);
@@ -143,7 +145,7 @@ export function gearWorld(
 	gear: SimGear
 ): GearWorld {
 	// Enemies take their shield or offhand from what they drop (0023), the sim's sets included
-	const areas = worldAreas(scenario, { gear: gear.config, adventure });
+	const areas = withMarathons(scenario, worldAreas(scenario, { gear: gear.config, adventure }));
 	const estimate = createEstimator(areas, scenario.seed, adventure, config.policy);
 	return { scenario, adventure, config, gear, areas, estimate };
 }
@@ -266,7 +268,12 @@ export function runGearProgression(
 				return got;
 			};
 			const safe = (i: number) => rate(i) >= policy.winRateThreshold;
-			const deepest = [...open].reverse();
+			// A waiting marathon is pushed like a new area; it is no place to farm
+			const marathon = open.find((i) => areas[i].marathon);
+			if (marathon !== undefined && rate(marathon) >= (policy.pushAt ?? policy.winRateThreshold)) {
+				return (target = marathon);
+			}
+			const deepest = open.filter((i) => i !== marathon).reverse();
 			// Copies the area gives toward items still under the farming target
 			const need = (i: number) => {
 				const area = areas[i];
@@ -302,7 +309,7 @@ export function runGearProgression(
 				? next
 				: (wanted.find(safe) ??
 					deepest.find(safe) ??
-					open.reduce((best, i) => (rate(i) >= rate(best) ? i : best)));
+					deepest.reduceRight((best, i) => (rate(i) >= rate(best) ? i : best)));
 			return target;
 		},
 		statExpMultiplier: () =>
