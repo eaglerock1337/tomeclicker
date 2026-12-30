@@ -81,39 +81,45 @@ describe('placing the roaming boss', () => {
 	});
 });
 
-/** The zone boss beaten this journey */
-const FELLED = { areaCompletions: { 'zone-1/area-5': 1 } };
+/** Zone 1's marathon won, ever: what lets him roam (0027) */
+const WON = { marathonsWon: ['zone-1'] };
 
 describe('the roaming boss in runs', () => {
-	it('stays away until the zone boss has been beaten this journey', () => {
+	it('stays away until the marathon is won, then roams in any area', () => {
 		const before = harness(certain());
 		before.start(A1);
 		expect(before.serialize().run).not.toHaveProperty('roamingBossChance');
 		expect(fought(before)).not.toContain(ROAMING_BOSS_ID);
 
-		// Beaten before a retreat doesn't count (0012 §31)
-		const retreated = harness(certain(), { defeats: { [BOSS]: 1 } });
-		retreated.start(A1);
-		expect(retreated.serialize().run).not.toHaveProperty('roamingBossChance');
+		// Beating the zone boss, this journey or before, is no longer enough
+		const felled = harness(certain(), {
+			areaCompletions: { 'zone-1/area-5': 1 },
+			defeats: { [BOSS]: 1 }
+		});
+		felled.start(A1);
+		expect(felled.serialize().run).not.toHaveProperty('roamingBossChance');
 
-		const after = harness(certain(), FELLED);
+		const after = harness(certain(), WON);
 		after.start(A1);
 		expect(fought(after)).toContain(ROAMING_BOSS_ID);
 	});
 
-	it('does not start roaming in another zone', () => {
-		const world = certain();
-		const manager = harness(
-			{ ...world, rules: { ...world.rules, openZones: undefined } },
-			{ defeats: { [BOSS]: 1 }, areaCompletions: { 'zone-1/area-5': 1 } }
-		);
-		expect(manager.start('zone-2/area-1')).toBe(true);
-		expect(manager.serialize().run).not.toHaveProperty('roamingBossChance');
+	it('roams a zone without a marathon once its boss falls this journey', () => {
+		const open = () => ({ ...WON, areaCompletions: { 'zone-1/area-5': 10 } });
+		const before = harness(certain(), open());
+		expect(before.start('zone-2/area-1')).toBe(true);
+		expect(before.serialize().run).not.toHaveProperty('roamingBossChance');
+		const after = harness(certain(), {
+			...WON,
+			areaCompletions: { 'zone-1/area-5': 10, 'zone-2/area-5': 1 }
+		});
+		after.start('zone-2/area-1');
+		expect(after.serialize().run!.roamingBossChance).toBe(1);
 	});
 
 	it('counts for the bestiary and is remembered as met', () => {
 		const manager = harness(certain(), {
-			...FELLED,
+			...WON,
 			defeats: { [BOSS]: 1 },
 			bestiary: { [BOSS]: { read: true } }
 		});
@@ -127,14 +133,14 @@ describe('the roaming boss in runs', () => {
 	it('shows in the win chance and the expected AP once it roams', () => {
 		const weak = (state: Partial<AdventureState> = {}) => harness(certain(), state, 12);
 		expect(weak().getWinChance(A1)).toBeGreaterThan(0.9);
-		expect(weak(FELLED).getWinChance(A1)).toBe(0);
-		expect(weak(FELLED).getExpectedRunAp(A1)).toBeGreaterThan(weak().getExpectedRunAp(A1));
+		expect(weak(WON).getWinChance(A1)).toBe(0);
+		expect(weak(WON).getExpectedRunAp(A1)).toBeGreaterThan(weak().getExpectedRunAp(A1));
 	});
 });
 
 describe('saves with a roaming boss (2.8)', () => {
 	it('replays the same lineup after a reload', () => {
-		const manager = harness(certain(), FELLED);
+		const manager = harness(certain(), WON);
 		manager.start(A1);
 		manager.advance(20);
 		const saved = throughSave(manager.serialize());

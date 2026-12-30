@@ -331,7 +331,7 @@ describe('items through a retreat', () => {
 });
 
 describe('the roaming boss after a retreat', () => {
-	it('waits for the zone boss to fall again, and leaves a run in progress alone', () => {
+	it('waits for the marathon, not for this journey’s zone boss (0027)', () => {
 		const game = ready();
 		const run = game.adventure.serialize().run!;
 		expect(run.roamingBossChance).toBeGreaterThan(0);
@@ -348,11 +348,7 @@ describe('the roaming boss after a retreat', () => {
 		expect(game.adventure.getDefeats('zone-1/boss')).toBeGreaterThan(0);
 		expect(chance()).toBeUndefined();
 
-		game.adventure.load({
-			...game.adventure.serialize(),
-			run: null,
-			areaCompletions: { 'zone-1/area-5': 1 }
-		});
+		game.adventure.load({ ...game.adventure.serialize(), run: null, marathonsWon: ['zone-1'] });
 		expect(chance()).toBe(loadZones().rules.roamingBossChance);
 	});
 });

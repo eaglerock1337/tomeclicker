@@ -62,7 +62,10 @@ class SaveManagerBuilder {
 			bestiary: {},
 			gearPickupClaims: {},
 			seenSlots: [],
-			readStories: []
+			readStories: [],
+			marathonsWon: [],
+			keptZones: [],
+			keptStories: []
 		},
 		seenUpgrades: [],
 		records: emptyRecords()

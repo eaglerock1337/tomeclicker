@@ -13,7 +13,7 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.13';
+export const SAVE_VERSION = '2.14';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -146,7 +146,9 @@ const CombatantSchema = z.object({
 	/** The main hand's chance of elemental damage at entry (0024 §6). Absent: none */
 	elemental: z
 		.object({ element: z.enum(ELEMENTS), chance, share: z.number().positive() })
-		.optional()
+		.optional(),
+	/** The amulet's chance to heal each round at entry (2.14, 0027). Absent: none */
+	regen: z.object({ chance, share: chance }).optional()
 });
 
 /** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */
@@ -215,7 +217,9 @@ const AdventureSchema = z
 				/** Per-fight chance of the roaming boss at entry (2.8). Absent: none can appear */
 				roamingBossChance: chance.optional(),
 				/** Drop chance special worn at entry (2.9). Absent: none */
-				dropBonus: z.number().min(0).optional()
+				dropBonus: z.number().min(0).optional(),
+				/** The run's own length (2.14, 0027: a marathon). Absent: adventure.run.fights */
+				fights: z.number().int().positive().optional()
 			})
 			.nullable()
 			.default(null),
@@ -251,7 +255,19 @@ const AdventureSchema = z
 		/** Jewelry slots opened during play that the player has looked at (2.9, 0024 §3) */
 		seenSlots: z.array(z.string()).default(() => []),
 		/** Stories marked read before their record unlocked (2.10, 0007) */
-		readStories: z.array(z.string()).default(() => [])
+		readStories: z.array(z.string()).default(() => []),
+		/** Zone ids whose marathon is won (2.14, 0027). Once ever: kept through retreats */
+		marathonsWon: z.array(z.string()).default(() => []),
+		/**
+		 * Zone ids this journey keeps open though the marathon before them isn't won
+		 * (2.14): set for a pre-2.14 save that had one open, cleared at retreat
+		 */
+		keptZones: z.array(z.string()).default(() => []),
+		/**
+		 * Enemy keys a pre-2.14 save had killed (2.14): their stories don't wait
+		 * for a marathon zone's roaming boss
+		 */
+		keptStories: z.array(z.string()).default(() => [])
 	})
 	.loose();
 

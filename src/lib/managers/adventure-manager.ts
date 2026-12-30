@@ -33,7 +33,12 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import { preLevelWorld, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
+import {
+	AREAS_PER_ZONE,
+	preLevelWorld,
+	worldAtRetreat,
+	type ZonesConfig
+} from '#lib/config/zones.ts';
 import { loadGear, preThemeGear, type GearConfig, type GearItem } from '#lib/config/gear.ts';
 import { isJewelry, type JewelryItem, type WornJewelrySlot } from '#lib/config/jewelry.ts';
 import { buildPlayerCombatant, scaleCombatant, type GearBonuses } from '#lib/adventure/gear.ts';
@@ -73,7 +78,9 @@ import {
 	ROAMING_BOSS_ID,
 	areaLineup,
 	enemyKey,
+	runFights,
 	splitStatExp,
+	withMarathons,
 	worldAreas,
 	type Area,
 	type AreaEnemy
@@ -130,6 +137,11 @@ export interface SavedRun {
 	 * a charm found before the run ends must not pay for it. Absent: none.
 	 */
 	dropBonus?: number;
+	/**
+	 * The run's own length (2.14, 0027: a marathon), fixed at entry so a balance
+	 * change can't redraw it. Absent: the config's run.fights.
+	 */
+	fights?: number;
 }
 
 /** A bestiary record the player has unlocked (2.5, 0007). */
@@ -173,6 +185,12 @@ export interface AdventureState {
 	seenSlots: string[];
 	/** Stories marked read before the safe return unlocked their record (2.10, 0007) */
 	readStories: string[];
+	/** Zone ids whose marathon is won (2.14, 0027): once ever, kept through retreats */
+	marathonsWon: string[];
+	/** Zone ids open this journey without that marathon (2.14): older saves only */
+	keptZones: string[];
+	/** Enemy keys whose stories don't wait for a roaming boss (2.14): older saves only */
+	keptStories: string[];
 }
 
 export function emptyAdventureState(): AdventureState {
@@ -192,7 +210,10 @@ export function emptyAdventureState(): AdventureState {
 		bestiary: {},
 		gearPickupClaims: {},
 		seenSlots: [],
-		readStories: []
+		readStories: [],
+		marathonsWon: [],
+		keptZones: [],
+		keptStories: []
 	};
 }
 
@@ -458,6 +479,8 @@ export class AdventureManager {
 	/** At this journey's enemy levels, like `byKey` and `records`: setRetreatCount builds all three */
 	private areas: Area[] = [];
 	private byKey = new Map<string, Area>();
+	/** The zones' marathons (0027): in `byKey`, but not among `areas` */
+	private marathons: Area[] = [];
 	/** The same areas with the former droppers, for replaying runs saved under rules 2 */
 	private readonly preThemeByKey: Map<string, Area>;
 	/** Those before enemy levels too, for replaying runs saved under rules 1 */
@@ -542,7 +565,9 @@ export class AdventureManager {
 		const { adventure } = this;
 		const world = worldAtRetreat(this.world, retreatCount);
 		this.areas = worldAreas(world, { gear: this.gear, adventure });
-		this.byKey = new Map(this.areas.map((a) => [a.key, a]));
+		const all = withMarathons(world, this.areas);
+		this.marathons = all.slice(this.areas.length);
+		this.byKey = new Map(all.map((a) => [a.key, a]));
 		this.estimates.clear();
 		this.records = bestiaryRecords(world, this.gear, adventure);
 	}
@@ -566,16 +591,52 @@ export class AdventureManager {
 	}
 
 	/**
-	 * What opens a locked area: wins of the area before it, or one win of the
-	 * previous zone's boss area for a zone's first. Null for the first area
-	 * of the world and for unknown keys.
+	 * What opens a locked area: wins of the area before it. A zone's first area
+	 * asks them of the previous zone's boss area: as many as any other area when
+	 * that zone has a marathon (which also has to be won, see getMarathon), else
+	 * one. Null for the first area of the world, marathons and unknown keys.
 	 */
 	getUnlockRequirement(key: string): { previous: Area; wins: number } | null {
 		const area = this.byKey.get(key);
 		const index = area ? this.areas.indexOf(area) : -1;
 		if (!area || index <= 0) return null;
-		const wins = area.areaIndex === 0 ? 1 : this.getUnlockCompletions();
+		const oneWin = area.areaIndex === 0 && !this.world.zones[area.zoneIndex - 1].marathon;
+		const wins = oneWin ? 1 : this.getUnlockCompletions();
 		return { previous: this.areas[index - 1], wins };
+	}
+
+	/** The zones' marathons, one for each zone that has one (0027). */
+	getMarathons(): readonly Area[] {
+		return this.marathons;
+	}
+
+	/**
+	 * A zone's marathon (0027), or null when it has none. `area.key` starts it
+	 * through canStart/start like any area, and `area.marathon.fights` is its
+	 * length. Available: its boss area has its wins and it was never won.
+	 */
+	getMarathon(zoneId: string): { area: Area; won: boolean; available: boolean } | null {
+		const area = this.marathons.find((a) => a.zoneId === zoneId);
+		if (!area) return null;
+		return { area, won: this.isMarathonWon(zoneId), available: this.isUnlocked(area.key) };
+	}
+
+	/** Whether the zone's marathon has ever been won: kept through retreats. */
+	isMarathonWon(zoneId: string): boolean {
+		return this.state.marathonsWon.includes(zoneId);
+	}
+
+	/**
+	 * Whether an open area can't be started because its zone's marathon is
+	 * waiting (0027 §1): every area but the boss area, until it is won. A
+	 * journey that kept the next zone open (an older save) isn't held.
+	 */
+	isHeld(key: string): boolean {
+		const area = this.byKey.get(key);
+		if (!area || area.marathon || area.areaIndex === AREAS_PER_ZONE - 1) return false;
+		const next = this.world.zones[area.zoneIndex + 1];
+		if (next && this.state.keptZones.includes(next.id)) return false;
+		return this.getMarathon(area.zoneId)?.available ?? false;
 	}
 
 	/**
@@ -628,18 +689,31 @@ export class AdventureManager {
 
 	/**
 	 * Area 1 of zone 1 is always open. Each later area opens after
-	 * areaUnlockCompletions wins of the one before it, and a zone's area 1
-	 * after its previous zone's boss falls once: a won area-5 run (0006 §8a).
+	 * areaUnlockCompletions wins of the one before it. A zone's area 1 opens
+	 * after one won run of the previous zone's boss area (0006 §8a); if that zone
+	 * has a marathon (0027), after the boss area's wins and the marathon instead.
+	 * A marathon is open while it can be run (getMarathon). See also isHeld.
 	 */
 	isUnlocked(key: string): boolean {
 		const area = this.byKey.get(key);
 		if (!area) return false;
 		const { openZones } = this.world.rules;
 		if (openZones !== undefined && area.zoneIndex >= openZones) return false;
+		if (area.marathon) {
+			const boss = area.marathon.legs.at(-1)!;
+			return (
+				!this.isMarathonWon(area.zoneId) &&
+				this.getCompletions(boss.key) >= this.getUnlockCompletions()
+			);
+		}
 		const index = this.areas.indexOf(area);
 		if (index === 0) return true;
 		const req = this.getUnlockRequirement(key)!;
-		return this.getCompletions(req.previous.key) >= req.wins;
+		const enough = this.getCompletions(req.previous.key) >= req.wins;
+		const before = area.areaIndex === 0 ? this.world.zones[area.zoneIndex - 1] : undefined;
+		if (!before?.marathon) return enough;
+		if (this.state.keptZones.includes(area.zoneId)) return true;
+		return enough && this.isMarathonWon(before.id);
 	}
 
 	/**
@@ -666,6 +740,7 @@ export class AdventureManager {
 		return (
 			!this.isRecovering() &&
 			this.isUnlocked(key) &&
+			!this.isHeld(key) &&
 			this.deps.getCharacterExp() >= this.getEntryCost(key)
 		);
 	}
@@ -673,7 +748,7 @@ export class AdventureManager {
 	/**
 	 * Pays the entry cost and starts a run, replacing any run in progress (its
 	 * entry cost is gone, like a retreat from a fight).
-	 * @returns false if the area is locked, unknown or unaffordable
+	 * @returns false if the area is locked, held, unknown or unaffordable
 	 */
 	start(key: string): boolean {
 		if (!this.canStart(key)) return false;
@@ -691,6 +766,7 @@ export class AdventureManager {
 			rules: COMBAT_RULES,
 			secondsPerRound: roundSeconds(player.speed, this.adventure.time)
 		};
+		if (area.marathon) saved.fights = area.marathon.fights;
 		// Snapshot only when an upgrade changes it, so an unchanged run saves as before
 		const phase = this.effects().phase;
 		if (phase !== 1) saved.phaseMultiplier = (this.deps.getPhaseMultiplier?.() ?? 1) * phase;
@@ -703,13 +779,20 @@ export class AdventureManager {
 		return true;
 	}
 
-	/** Per-fight chance of the zone's roaming boss: 0 until its zone boss falls this journey. */
+	/**
+	 * Per-fight chance of the zone's roaming boss. With a marathon: 0 until it is
+	 * won, then for good (0027); a marathon itself ends with him, so 0 there.
+	 * Without one: 0 until the zone boss falls this journey.
+	 */
 	private roamingChanceIn(area: Area): number {
-		// The boss is the last fight of its area, so a win there is a boss beaten
-		const beaten = this.areas.some(
-			(a) => a.zoneId === area.zoneId && a.boss && this.getCompletions(a.key) > 0
-		);
-		return beaten ? this.world.rules.roamingBossChance : 0;
+		if (area.marathon) return 0;
+		const roams = this.world.zones[area.zoneIndex].marathon
+			? this.isMarathonWon(area.zoneId)
+			: // The boss is the last fight of its area, so a win there is a boss beaten
+				this.areas.some(
+					(a) => a.zoneId === area.zoneId && a.boss && this.getCompletions(a.key) > 0
+				);
+		return roams ? this.world.rules.roamingBossChance : 0;
 	}
 
 	/**
@@ -873,7 +956,7 @@ export class AdventureManager {
 							: run.recoverSeconds
 						: null,
 			fightIndex: index,
-			fights: this.adventure.run.fights,
+			fights: run.enemies.length,
 			fightsBeaten: run.result.fights.slice(0, done).filter((f) => f.winner === 'player').length,
 			enemy,
 			damageRange: enemy
@@ -885,7 +968,13 @@ export class AdventureManager {
 				: null,
 			enemyMaxHp: enemy ? enemy.maxHp : 0,
 			enemyHp: enemy ? (lastHit('player')?.targetHp ?? enemy.maxHp) : 0,
-			hp: phase === 'prepare' ? run.saved.player.maxHp : (lastHit('enemy')?.targetHp ?? startHp),
+			hp:
+				phase === 'prepare'
+					? run.saved.player.maxHp
+					: hits.reduce(
+							(hp, e) => (e.actor === 'enemy' ? e.targetHp : (e.healedHp ?? hp)),
+							startHp
+						),
 			maxHp: run.saved.player.maxHp,
 			hits,
 			kills: [...kills.values()],
@@ -951,11 +1040,13 @@ export class AdventureManager {
 			weight > 0
 				? area.spawns.reduce((sum, s) => sum + s.value.rewards.ap * s.weight, 0) / weight
 				: 0;
-		const { fights } = this.adventure.run;
-		const ordinary = area.boss ? fights - 1 : fights;
+		const fights = runFights(area, this.adventure);
+		// The last fight: the zone boss, or a marathon's roaming boss
+		const last = area.marathon ? area.roamingBoss : area.boss;
+		const ordinary = last ? fights - 1 : fights;
 		const roaming =
 			roamingRunChance(this.roamingChanceIn(area), ordinary) * (area.roamingBoss.rewards.ap - mean);
-		return (mean * ordinary + roaming + (area.boss?.rewards.ap ?? 0)) * this.getApMultiplier();
+		return (mean * ordinary + roaming + (last?.rewards.ap ?? 0)) * this.getApMultiplier();
 	}
 
 	/**
@@ -1042,10 +1133,11 @@ export class AdventureManager {
 		const seed = this.areas.indexOf(area) + 1;
 		const estimate = estimateAdventure(
 			this.deps.getStats(),
-			areaLineup(area, this.adventure.run.fights, roaming),
+			areaLineup(area, runFights(area, this.adventure), roaming),
 			seed,
 			this.adventure,
 			{
+				fights: runFights(area, this.adventure),
 				runs: this.adventure.estimate.winChanceRuns,
 				meanEnemySpeed: area.meanEnemySpeed,
 				player
@@ -1149,6 +1241,11 @@ export class AdventureManager {
 		const earned = ap * this.getApMultiplier();
 		this.earnAp(earned);
 		this.state.areaCompletions[run.saved.area] = this.getCompletions(run.saved.area) + 1;
+		if (run.area.marathon) {
+			if (!this.isMarathonWon(run.area.zoneId)) this.state.marathonsWon.push(run.area.zoneId);
+			// It leaves the list, so the pick goes back to the boss area
+			this.state.selectedArea = run.area.marathon.legs.at(-1)!.key;
+		}
 		this.recordRun(
 			run,
 			'won',
@@ -1158,7 +1255,13 @@ export class AdventureManager {
 		this.active = null;
 		this.unlockRecords();
 		this.deps.onWon?.(run.saved.area);
-		if (this.deps.shouldRepeat && !this.deps.shouldRepeat(run.saved.area)) {
+		// A marathon is won once. A held area: an upgrade bought mid-run can open the
+		// marathon on fewer wins
+		if (
+			run.area.marathon ||
+			this.isHeld(run.saved.area) ||
+			(this.deps.shouldRepeat && !this.deps.shouldRepeat(run.saved.area))
+		) {
 			this.deps.onStopped('finished');
 			return;
 		}
@@ -1181,8 +1284,9 @@ export class AdventureManager {
 		const area = older?.get(current.key) ?? current;
 		const adventure = legacy ? this.legacyAdventure : this.adventure;
 		const rng = createSeededRng(saved.seed);
-		const enemies = areaLineup(area, adventure.run.fights, saved.roamingBossChance)(rng);
-		const result = resolveRun(saved.player, enemies, rng, adventure);
+		const fights = saved.fights ?? adventure.run.fights;
+		const enemies = areaLineup(area, fights, saved.roamingBossChance)(rng);
+		const result = resolveRun(saved.player, enemies, rng, adventure, { fights });
 		const time = this.adventure.time;
 		const speeds = { player: saved.player.speed, enemyMean: area.meanEnemySpeed };
 		const multiplier = saved.phaseMultiplier ?? this.deps.getPhaseMultiplier?.() ?? 1;
@@ -1500,6 +1604,7 @@ export class AdventureManager {
 		this.invalidateEffects();
 		this.state.areaCompletions = {};
 		this.state.selectedArea = null;
+		this.state.keptZones = [];
 		this.arsenal.lockItems();
 	}
 
@@ -1679,6 +1784,7 @@ export class AdventureManager {
 		if (!run.result.won || this.isStopped(run)) return false;
 		if (run.saved.elapsedSeconds < run.fightEnds[run.fightEnds.length - 1]) return false;
 		const key = run.saved.area;
+		if (run.area.marathon || this.isHeld(key)) return false;
 		if (this.deps.shouldRepeat && !this.deps.shouldRepeat(key)) return false;
 		const purse = this.deps.getCharacterExp() + this.wonCharExp(run) + this.refundOf(run);
 		return this.isUnlocked(key) && purse >= this.entryCostAt(key, this.getCompletions(key) + 1);
@@ -1949,7 +2055,10 @@ export class AdventureManager {
 			bestiary: structuredClone(this.state.bestiary),
 			gearPickupClaims: { ...this.state.gearPickupClaims },
 			seenSlots: [...this.state.seenSlots],
-			readStories: [...this.state.readStories]
+			readStories: [...this.state.readStories],
+			marathonsWon: [...this.state.marathonsWon],
+			keptZones: [...this.state.keptZones],
+			keptStories: [...this.state.keptStories]
 		};
 	}
 
@@ -1973,7 +2082,10 @@ export class AdventureManager {
 			bestiary: structuredClone(saved.bestiary),
 			gearPickupClaims: { ...saved.gearPickupClaims },
 			seenSlots: [...saved.seenSlots],
-			readStories: [...saved.readStories]
+			readStories: [...saved.readStories],
+			marathonsWon: [...saved.marathonsWon],
+			keptZones: [...saved.keptZones],
+			keptStories: [...saved.keptStories]
 		};
 		this.met = new Set(saved.metEnemies);
 		this.active = null;

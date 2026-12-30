@@ -87,6 +87,8 @@ class RetreatGame extends Game {
 interface Carried {
 	arsenal: Arsenal;
 	defeats: Record<string, number>;
+	/** Zones whose marathon is won */
+	marathonsWon: Set<string>;
 	/** KP ever earned */
 	kp: number;
 }
@@ -344,6 +346,7 @@ function playRun(
 		},
 		hooks: {
 			level: () => game.level,
+			marathonsWon: carried.marathonsWon,
 			isAllowed: (i) =>
 				areas[i].zoneIndex < variant.openZones &&
 				!(variant.skipBossRuns.includes(run) && areas[i].areaIndex === AREAS_PER_ZONE - 1),
@@ -455,6 +458,7 @@ export function playRuns(
 			gear.gear.config.mastery.catchUp
 		),
 		defeats: {},
+		marathonsWon: new Set(),
 		kp: 0
 	};
 	const runs: RunSummary[] = [];

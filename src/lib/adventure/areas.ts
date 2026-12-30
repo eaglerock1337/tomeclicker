@@ -19,6 +19,8 @@ import type { Rng } from '#lib/utils/rng.ts';
 
 /** The roaming boss's structural id: a bestiary key, like `boss` (zones.yaml). */
 export const ROAMING_BOSS_ID = 'roaming-boss';
+/** A zone's marathon, as an area id: `zone-1/marathon` is its save key (0027). */
+export const MARATHON_ID = 'marathon';
 
 /** The key an enemy is saved under: enemy ids repeat between zones. */
 export function enemyKey(zoneId: string, enemyId: string): string {
@@ -109,8 +111,52 @@ export interface Area {
 	/** Spawn-weighted mean enemy speed (the boss is not a spawn), what the prepare and recover phases divide by */
 	meanEnemySpeed: number;
 	boss?: AreaEnemy;
-	/** Can take one fight of a run here once the zone boss has fallen (0006 §8a) */
+	/** Can take one fight of a run here once it roams (0006 §8a, 0027) */
 	roamingBoss: AreaEnemy;
+	/** Set on a marathon only (0027): its length, and the areas it goes through in order */
+	marathon?: { fights: number; legs: readonly Area[] };
+}
+
+/** Fights in one run here: a marathon has its own length. */
+export function runFights(area: Area, adventure: AdventureConfig): number {
+	return area.marathon?.fights ?? adventure.run.fights;
+}
+
+/**
+ * The areas, then a marathon for each zone that has one (0027). A marathon
+ * reads as one more area: its spawns are its legs', each leg weighing the same,
+ * and its kills pay all four stats evenly. It has no zone boss; the roaming
+ * boss ends it.
+ */
+export function withMarathons(world: ZonesConfig, areas: readonly Area[]): Area[] {
+	const marathons = world.zones.flatMap((zone) => {
+		if (!zone.marathon) return [];
+		const legs = areas.filter((a) => a.zoneId === zone.id);
+		const last = legs.at(-1)!;
+		const { name, fights, entryCharExp } = zone.marathon;
+		const spawns = legs.flatMap((leg) => {
+			const total = leg.spawns.reduce((sum, s) => sum + s.weight, 0);
+			return leg.spawns.map(({ value, weight }) => ({ value, weight: weight / total }));
+		});
+		const marathon: Area = {
+			key: `${zone.id}/${MARATHON_ID}`,
+			zoneId: zone.id,
+			areaId: MARATHON_ID,
+			zoneIndex: last.zoneIndex,
+			areaIndex: AREAS_PER_ZONE,
+			name,
+			level: last.level,
+			favouredStats: PHYSICAL_STATS,
+			entryCharExp,
+			entryScaling: { perVictory: 0, exponent: 1 },
+			spawns,
+			meanEnemySpeed: meanEnemySpeed(spawns),
+			roamingBoss: last.roamingBoss,
+			marathon: { fights, legs }
+		};
+		return [marathon];
+	});
+	return [...areas, ...marathons];
 }
 
 /**
@@ -235,12 +281,25 @@ export function worldAreas(world: ZonesConfig, rules?: EnemyRules): Area[] {
 /**
  * The area's lineup drawer: `fights` spawn draws, the last one the boss in area 5.
  * With a `roamingChance` the roaming boss may take one of the ordinary fights.
+ * A marathon instead gives each leg an equal share of `fights`, in order, and
+ * ends with the roaming boss.
  */
 export function areaLineup(
 	area: Area,
 	fights: number,
 	roamingChance = 0
 ): (rng: Rng) => AreaEnemy[] {
+	const legs = area.marathon?.legs;
+	if (legs) {
+		return (rng) =>
+			legs.flatMap((leg, i) => {
+				// Whole fights that add up to `fights`, however it divides
+				const share =
+					Math.floor(((i + 1) * fights) / legs.length) - Math.floor((i * fights) / legs.length);
+				const last = i === legs.length - 1 ? area.roamingBoss : undefined;
+				return drawLineup(leg.spawns, share, rng, last);
+			});
+	}
 	return (rng) =>
 		placeRoamingBoss(
 			drawLineup(area.spawns, fights, rng, area.boss),

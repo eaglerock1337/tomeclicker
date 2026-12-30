@@ -41,6 +41,8 @@ export interface AdventureEstimate extends RunEstimate, RunTime {
 
 export interface EstimateOptions {
 	runs?: number;
+	/** Fights in the run, when it isn't adventure.run.fights (a marathon) */
+	fights?: number;
 	/** Character EXP paid to set out (0006 §8b); forfeited on a death */
 	entryCharExp?: number;
 	/**
@@ -85,7 +87,10 @@ export function estimateAdventure(
 	let damage = 0;
 	for (let i = 0; i < runs; i++) {
 		const enemies = typeof lineup === 'function' ? lineup(rng) : lineup;
-		const run = resolveRun(player, enemies, rng, adventure, { log: false });
+		const run = resolveRun(player, enemies, rng, adventure, {
+			log: false,
+			fights: options.fights
+		});
 		addRewards(total, runRewards(enemies, run, options.entryCharExp));
 		fightsWon += run.fightsWon;
 		rounds += run.rounds;
