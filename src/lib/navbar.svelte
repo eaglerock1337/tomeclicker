@@ -18,7 +18,8 @@
 		CircleQuestionMark,
 		NotebookTabs,
 		ChevronLeft,
-		ChevronRight
+		ChevronRight,
+		ChevronUp
 	} from '@lucide/svelte';
 
 	import { onMount, tick, untrack } from 'svelte';
@@ -57,6 +58,35 @@
 	function goTo(view: string) {
 		game.menu = view;
 		game = game;
+		if (listOpen) closeList();
+	}
+
+	// The page list, opened from the page's name (0029 §4)
+	let listOpen = $state(false);
+	let pageList = $state<HTMLDivElement>();
+	let nameButton = $state<HTMLButtonElement>();
+
+	async function toggleList() {
+		if (listOpen) return closeList();
+		listOpen = true;
+		await tick();
+		const current = pageList?.querySelector<HTMLButtonElement>('button.current');
+		(current ?? pageList?.querySelector('button'))?.focus();
+	}
+
+	function closeList() {
+		listOpen = false;
+		nameButton?.focus();
+	}
+
+	function onKeydown(event: KeyboardEvent) {
+		if (listOpen && event.key === 'Escape') closeList();
+	}
+
+	// Tabbing out closes it. A tap that focuses nothing (iOS) is left to the click
+	function onListFocusOut(event: FocusEvent) {
+		const next = event.relatedTarget as Node | null;
+		if (next && next !== nameButton && !pageList?.contains(next)) listOpen = false;
 	}
 
 	// Each badge is derived from a primitive, so a tick that changes nothing stops here and
@@ -287,7 +317,9 @@
 		hiddenSides = next;
 	}
 
-	function navButton(node: HTMLElement, id: string) {
+	// The page list's copies pass null: only the strip's buttons can scroll out of view
+	function navButton(node: HTMLElement, id: string | null) {
+		if (id === null) return;
 		tracked.push({ node, id });
 		observer?.observe(node);
 		return {
@@ -349,9 +381,288 @@
 	});
 </script>
 
+<!-- A button's name: hidden on the strip, beside the icon in the page list -->
+{#snippet pageName(inMenu: boolean, name: string)}
+	<span class={inMenu ? 'menu-name' : 'visually-hidden'}>{name}</span>
+{/snippet}
+
+<!-- The strip and the page list (0029 §4) are the same buttons, so they can't drift apart -->
+{#snippet pageButtons(inMenu: boolean)}
+	{@const prefix = inMenu ? 'menu' : 'nav'}
+	<button
+		use:navButton={inMenu ? null : 'practice'}
+		class:current={game.menu === 'practice'}
+		aria-current={game.menu === 'practice' ? 'page' : undefined}
+		onclick={() => goTo('practice')}
+	>
+		{@render pageName(inMenu, 'practice')}
+		<p><MousePointer size={24} /></p>
+	</button>
+	{#if game.showUpgrades()}
+		<button
+			use:navButton={inMenu ? null : 'upgrades'}
+			class:current={game.menu === 'upgrades'}
+			aria-current={game.menu === 'upgrades' ? 'page' : undefined}
+			aria-label="upgrades"
+			aria-describedby={upgradesBadge ? `${prefix}-upgrades-badge` : undefined}
+			class:goal={upgradesGoal}
+			class:seen={upgradesGoalSeen}
+			class:pulse={upgradesGoal && !upgradesGoalSeen}
+			onclick={() => goTo('upgrades')}
+		>
+			<p class:green={availableUpgrades > 0}>
+				<TrendingUp size={24} />
+				<CountBadge id="{prefix}-upgrades-badge" badge={upgradesBadge} />
+			</p>
+			{#if inMenu}{@render pageName(true, 'upgrades')}{/if}
+		</button>
+	{/if}
+	{#if game.showApUpgrades()}
+		<button
+			use:navButton={inMenu ? null : 'ap-upgrades'}
+			class:current={game.menu === 'ap-upgrades'}
+			aria-current={game.menu === 'ap-upgrades' ? 'page' : undefined}
+			aria-label="AP upgrades"
+			aria-describedby={apBadge ? `${prefix}-ap-badge` : undefined}
+			class:new-page={newApPage}
+			class:pulse={newApPage}
+			onclick={() => goTo('ap-upgrades')}
+		>
+			<p class:green={affordableAp > 0}>
+				<Sparkles size={24} />
+				<CountBadge id="{prefix}-ap-badge" badge={apBadge} />
+			</p>
+			{#if inMenu}{@render pageName(true, 'AP upgrades')}{/if}
+		</button>
+	{/if}
+	{#if game.showKnowledge()}
+		<button
+			use:navButton={inMenu ? null : 'knowledge'}
+			class:current={game.menu === 'knowledge'}
+			aria-current={game.menu === 'knowledge' ? 'page' : undefined}
+			aria-label={MENU_LABELS.knowledge}
+			aria-describedby={knowledgeBadge ? `${prefix}-knowledge-badge` : undefined}
+			onclick={() => goTo('knowledge')}
+		>
+			<p class:green={buyableNodes > 0}>
+				<Lightbulb size={24} />
+				<CountBadge id="{prefix}-knowledge-badge" badge={knowledgeBadge} />
+			</p>
+			{#if inMenu}{@render pageName(true, MENU_LABELS.knowledge)}{/if}
+		</button>
+	{/if}
+	{#if game.showTraining()}
+		<button
+			use:navButton={inMenu ? null : 'library'}
+			class:current={game.menu === 'library'}
+			aria-current={game.menu === 'library' ? 'page' : undefined}
+			class:goal={libraryGoal}
+			class:pulse={libraryGoal}
+			onclick={() => goTo('library')}
+		>
+			{@render pageName(inMenu, 'library')}
+			<p class:red={idleSlotEmpty && !hasBlockedStudying}>
+				<Library size={24} />
+				{#if hasBlockedStudying}
+					<span class="notification-badge">!</span>
+				{:else if idleSlotEmpty}
+					<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
+				{/if}
+			</p>
+		</button>
+	{/if}
+	{#if game.showMeditation()}
+		<button
+			use:navButton={inMenu ? null : 'meditation'}
+			class:current={game.menu === 'meditation'}
+			aria-current={game.menu === 'meditation' ? 'page' : undefined}
+			onclick={() => goTo('meditation')}
+		>
+			{@render pageName(inMenu, 'meditation')}
+			<p><Brain size={24} /></p>
+		</button>
+	{/if}
+	{#if game.showAdventure() || adventureTeaser}
+		<button
+			use:navButton={inMenu ? null : 'adventure'}
+			class:current={game.menu === 'adventure'}
+			aria-current={game.menu === 'adventure' ? 'page' : undefined}
+			class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
+			class:seen={goalSeen}
+			class:pulse={pulsingGoal === 'adventure'}
+			onclick={() => goTo('adventure')}
+		>
+			{@render pageName(inMenu, adventureTeaser ? '???' : 'adventure')}
+			<p
+				class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName && !adventureIdle}
+				class:red={adventureIdle && !isAdventureWaitingOnName}
+				class:yellow={isAdventureWaitingOnName}
+			>
+				{#if adventureTeaser}
+					<CircleQuestionMark size={24} />
+				{:else}
+					<Compass size={24} />
+				{/if}
+				{#if adventureNav === 'running'}
+					<span class="run-dot" aria-label="adventure run in progress"></span>
+				{:else if adventureIdle && !isAdventureWaitingOnName}
+					<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
+				{/if}
+			</p>
+		</button>
+	{/if}
+	{#if game.showGear()}
+		<button
+			use:navButton={inMenu ? null : 'arsenal'}
+			class:current={game.menu === 'arsenal'}
+			aria-current={game.menu === 'arsenal' ? 'page' : undefined}
+			aria-label="arsenal"
+			aria-describedby={arsenalBadge ? `${prefix}-arsenal-badge` : undefined}
+			onclick={() => goTo('arsenal')}
+		>
+			<p>
+				<Swords size={24} />
+				<CountBadge id="{prefix}-arsenal-badge" badge={arsenalBadge} />
+			</p>
+			{#if inMenu}{@render pageName(true, 'arsenal')}{/if}
+		</button>
+	{/if}
+	{#if game.showBestiary()}
+		<button
+			use:navButton={inMenu ? null : 'bestiary'}
+			class:current={game.menu === 'bestiary'}
+			aria-current={game.menu === 'bestiary' ? 'page' : undefined}
+			aria-label="bestiary"
+			aria-describedby={bestiaryBadge ? `${prefix}-bestiary-badge` : undefined}
+			class:new-page={newBestiaryPage}
+			class:pulse={newBestiaryPage}
+			onclick={() => goTo('bestiary')}
+		>
+			<p>
+				<PawPrint size={24} />
+				<CountBadge id="{prefix}-bestiary-badge" badge={bestiaryBadge} />
+			</p>
+			{#if inMenu}{@render pageName(true, 'bestiary')}{/if}
+		</button>
+	{/if}
+
+	{#if game.showRetreat()}
+		<button
+			use:navButton={inMenu ? null : 'retreat'}
+			class:locked={!game.showRetreatStats()}
+			aria-label={game.showRetreatStats() ? 'retreat' : '???'}
+			class:current={game.menu === 'retreat'}
+			aria-current={game.menu === 'retreat' ? 'page' : undefined}
+			aria-describedby={retreatReady ? `${prefix}-retreat-ready` : undefined}
+			onclick={() => goTo('retreat')}
+		>
+			<p class:green={retreatReady}>
+				{#if game.showRetreatStats()}
+					<House size={24} />
+				{:else}
+					<CircleQuestionMark size={24} />
+				{/if}
+				{#if retreatReady}
+					<!-- The dot is the shape beside the colour (0003 rule 5) -->
+					<span id="{prefix}-retreat-ready" class="ready-dot">
+						<span class="visually-hidden">ready</span>
+					</span>
+				{/if}
+			</p>
+			{#if inMenu}{@render pageName(true, game.showRetreatStats() ? 'retreat' : '???')}{/if}
+		</button>
+	{/if}
+
+	<button
+		use:navButton={inMenu ? null : 'journal'}
+		class:current={game.menu === 'journal'}
+		aria-current={game.menu === 'journal' ? 'page' : undefined}
+		onclick={() => goTo('journal')}
+	>
+		{@render pageName(inMenu, 'journal')}
+		<p>
+			<Book size={24} />
+			{#if hasUnreadJournalEntries}
+				<span class="notification-badge journal-badge">{game.getUnreadStoryCount()}</span>
+			{/if}
+		</p>
+	</button>
+	{#if game.showNotes()}
+		<button
+			use:navButton={inMenu ? null : 'notes'}
+			class:current={game.menu === 'notes'}
+			aria-current={game.menu === 'notes' ? 'page' : undefined}
+			onclick={() => goTo('notes')}
+		>
+			{@render pageName(inMenu, 'notes')}
+			<p>
+				<NotebookTabs size={24} />
+				{#if unreadNotes > 0}
+					<span class="notification-badge journal-badge">{unreadNotes}</span>
+				{/if}
+			</p>
+		</button>
+	{/if}
+	{#if game.showStats()}
+		<button
+			use:navButton={inMenu ? null : 'stats'}
+			class:current={game.menu === 'stats'}
+			aria-current={game.menu === 'stats' ? 'page' : undefined}
+			onclick={() => goTo('stats')}
+		>
+			{@render pageName(inMenu, 'stats')}
+			<p><BarChart3 size={24} /></p>
+		</button>
+	{/if}
+	<button
+		use:navButton={inMenu ? null : 'settings'}
+		class:current={game.menu === 'settings'}
+		aria-current={game.menu === 'settings' ? 'page' : undefined}
+		onclick={() => goTo('settings')}
+	>
+		{@render pageName(inMenu, 'settings')}
+		<p>
+			<Settings size={24} />
+			{#if isNameChangeBlocking}
+				<span class="notification-badge">!</span>
+			{:else if hasNameChangeOpportunity}
+				<span class="notification-badge action-badge">!</span>
+			{/if}
+		</p>
+	</button>
+	<button
+		use:navButton={inMenu ? null : 'about'}
+		class:current={game.menu === 'about'}
+		aria-current={game.menu === 'about' ? 'page' : undefined}
+		onclick={() => goTo('about')}
+	>
+		{@render pageName(inMenu, 'about')}
+		<p><Info size={24} /></p>
+	</button>
+{/snippet}
+
+<svelte:window onkeydown={onKeydown} />
+
 <div class="navbar">
-	<div class="page-name">
-		<span class="label">{isUnnamed ? '???' : (MENU_LABELS[game.menu] ?? game.menu)}</span>
+	{#if listOpen}
+		<!-- Above the bar only, so the strip stays usable -->
+		<button class="backdrop" tabindex="-1" aria-label="close the page list" onclick={closeList}
+		></button>
+		<div class="page-list" id="page-list" bind:this={pageList} onfocusout={onListFocusOut}>
+			{@render pageButtons(true)}
+		</div>
+	{/if}
+	<div class="page-name" onfocusout={onListFocusOut}>
+		<button
+			class="name-button"
+			bind:this={nameButton}
+			aria-expanded={listOpen}
+			aria-controls={listOpen ? 'page-list' : undefined}
+			onclick={toggleList}
+		>
+			<span class="label">{isUnnamed ? '???' : (MENU_LABELS[game.menu] ?? game.menu)}</span>
+			<ChevronUp size={14} aria-hidden="true" />
+		</button>
 		{#if balance}
 			<!-- Not a live region: runs award AP while this page is open, and each would be read -->
 			<span class="label" aria-hidden="true">&nbsp;·&nbsp;</span>
@@ -361,252 +672,7 @@
 	<div class="menu-wrap">
 		<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
 			<div class="track">
-				<button
-					use:navButton={'practice'}
-					class:current={game.menu === 'practice'}
-					aria-current={game.menu === 'practice' ? 'page' : undefined}
-					onclick={() => goTo('practice')}
-				>
-					<span class="visually-hidden">practice</span>
-					<p><MousePointer size={24} /></p>
-				</button>
-				{#if game.showUpgrades()}
-					<button
-						use:navButton={'upgrades'}
-						class:current={game.menu === 'upgrades'}
-						aria-current={game.menu === 'upgrades' ? 'page' : undefined}
-						aria-label="upgrades"
-						aria-describedby={upgradesBadge ? 'nav-upgrades-badge' : undefined}
-						class:goal={upgradesGoal}
-						class:seen={upgradesGoalSeen}
-						class:pulse={upgradesGoal && !upgradesGoalSeen}
-						onclick={() => goTo('upgrades')}
-					>
-						<p class:green={availableUpgrades > 0}>
-							<TrendingUp size={24} />
-							<CountBadge id="nav-upgrades-badge" badge={upgradesBadge} />
-						</p>
-					</button>
-				{/if}
-				{#if game.showApUpgrades()}
-					<button
-						use:navButton={'ap-upgrades'}
-						class:current={game.menu === 'ap-upgrades'}
-						aria-current={game.menu === 'ap-upgrades' ? 'page' : undefined}
-						aria-label="AP upgrades"
-						aria-describedby={apBadge ? 'nav-ap-badge' : undefined}
-						class:new-page={newApPage}
-						class:pulse={newApPage}
-						onclick={() => goTo('ap-upgrades')}
-					>
-						<p class:green={affordableAp > 0}>
-							<Sparkles size={24} />
-							<CountBadge id="nav-ap-badge" badge={apBadge} />
-						</p>
-					</button>
-				{/if}
-				{#if game.showKnowledge()}
-					<button
-						use:navButton={'knowledge'}
-						class:current={game.menu === 'knowledge'}
-						aria-current={game.menu === 'knowledge' ? 'page' : undefined}
-						aria-label={MENU_LABELS.knowledge}
-						aria-describedby={knowledgeBadge ? 'nav-knowledge-badge' : undefined}
-						onclick={() => goTo('knowledge')}
-					>
-						<p class:green={buyableNodes > 0}>
-							<Lightbulb size={24} />
-							<CountBadge id="nav-knowledge-badge" badge={knowledgeBadge} />
-						</p>
-					</button>
-				{/if}
-				{#if game.showTraining()}
-					<button
-						use:navButton={'library'}
-						class:current={game.menu === 'library'}
-						aria-current={game.menu === 'library' ? 'page' : undefined}
-						class:goal={libraryGoal}
-						class:pulse={libraryGoal}
-						onclick={() => goTo('library')}
-					>
-						<span class="visually-hidden">library</span>
-						<p class:red={idleSlotEmpty && !hasBlockedStudying}>
-							<Library size={24} />
-							{#if hasBlockedStudying}
-								<span class="notification-badge">!</span>
-							{:else if idleSlotEmpty}
-								<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
-							{/if}
-						</p>
-					</button>
-				{/if}
-				{#if game.showMeditation()}
-					<button
-						use:navButton={'meditation'}
-						class:current={game.menu === 'meditation'}
-						aria-current={game.menu === 'meditation' ? 'page' : undefined}
-						onclick={() => goTo('meditation')}
-					>
-						<span class="visually-hidden">meditation</span>
-						<p><Brain size={24} /></p>
-					</button>
-				{/if}
-				{#if game.showAdventure() || adventureTeaser}
-					<button
-						use:navButton={'adventure'}
-						class:current={game.menu === 'adventure'}
-						aria-current={game.menu === 'adventure' ? 'page' : undefined}
-						class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
-						class:seen={goalSeen}
-						class:pulse={pulsingGoal === 'adventure'}
-						onclick={() => goTo('adventure')}
-					>
-						<span class="visually-hidden">{adventureTeaser ? '???' : 'adventure'}</span>
-						<p
-							class:green={isAdventureReadyToProgress &&
-								!isAdventureWaitingOnName &&
-								!adventureIdle}
-							class:red={adventureIdle && !isAdventureWaitingOnName}
-							class:yellow={isAdventureWaitingOnName}
-						>
-							{#if adventureTeaser}
-								<CircleQuestionMark size={24} />
-							{:else}
-								<Compass size={24} />
-							{/if}
-							{#if adventureNav === 'running'}
-								<span class="run-dot" aria-label="adventure run in progress"></span>
-							{:else if adventureIdle && !isAdventureWaitingOnName}
-								<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
-							{/if}
-						</p>
-					</button>
-				{/if}
-				{#if game.showGear()}
-					<button
-						use:navButton={'arsenal'}
-						class:current={game.menu === 'arsenal'}
-						aria-current={game.menu === 'arsenal' ? 'page' : undefined}
-						aria-label="arsenal"
-						aria-describedby={arsenalBadge ? 'nav-arsenal-badge' : undefined}
-						onclick={() => goTo('arsenal')}
-					>
-						<p>
-							<Swords size={24} />
-							<CountBadge id="nav-arsenal-badge" badge={arsenalBadge} />
-						</p>
-					</button>
-				{/if}
-				{#if game.showBestiary()}
-					<button
-						use:navButton={'bestiary'}
-						class:current={game.menu === 'bestiary'}
-						aria-current={game.menu === 'bestiary' ? 'page' : undefined}
-						aria-label="bestiary"
-						aria-describedby={bestiaryBadge ? 'nav-bestiary-badge' : undefined}
-						class:new-page={newBestiaryPage}
-						class:pulse={newBestiaryPage}
-						onclick={() => goTo('bestiary')}
-					>
-						<p>
-							<PawPrint size={24} />
-							<CountBadge id="nav-bestiary-badge" badge={bestiaryBadge} />
-						</p>
-					</button>
-				{/if}
-
-				{#if game.showRetreat()}
-					<button
-						use:navButton={'retreat'}
-						class:locked={!game.showRetreatStats()}
-						aria-label={game.showRetreatStats() ? 'retreat' : '???'}
-						class:current={game.menu === 'retreat'}
-						aria-current={game.menu === 'retreat' ? 'page' : undefined}
-						aria-describedby={retreatReady ? 'nav-retreat-ready' : undefined}
-						onclick={() => goTo('retreat')}
-					>
-						<p class:green={retreatReady}>
-							{#if game.showRetreatStats()}
-								<House size={24} />
-							{:else}
-								<CircleQuestionMark size={24} />
-							{/if}
-							{#if retreatReady}
-								<!-- The dot is the shape beside the colour (0003 rule 5) -->
-								<span id="nav-retreat-ready" class="ready-dot">
-									<span class="visually-hidden">ready</span>
-								</span>
-							{/if}
-						</p>
-					</button>
-				{/if}
-
-				<button
-					use:navButton={'journal'}
-					class:current={game.menu === 'journal'}
-					aria-current={game.menu === 'journal' ? 'page' : undefined}
-					onclick={() => goTo('journal')}
-				>
-					<span class="visually-hidden">journal</span>
-					<p>
-						<Book size={24} />
-						{#if hasUnreadJournalEntries}
-							<span class="notification-badge journal-badge">{game.getUnreadStoryCount()}</span>
-						{/if}
-					</p>
-				</button>
-				{#if game.showNotes()}
-					<button
-						use:navButton={'notes'}
-						class:current={game.menu === 'notes'}
-						aria-current={game.menu === 'notes' ? 'page' : undefined}
-						onclick={() => goTo('notes')}
-					>
-						<span class="visually-hidden">notes</span>
-						<p>
-							<NotebookTabs size={24} />
-							{#if unreadNotes > 0}
-								<span class="notification-badge journal-badge">{unreadNotes}</span>
-							{/if}
-						</p>
-					</button>
-				{/if}
-				{#if game.showStats()}
-					<button
-						use:navButton={'stats'}
-						class:current={game.menu === 'stats'}
-						aria-current={game.menu === 'stats' ? 'page' : undefined}
-						onclick={() => goTo('stats')}
-					>
-						<span class="visually-hidden">stats</span>
-						<p><BarChart3 size={24} /></p>
-					</button>
-				{/if}
-				<button
-					use:navButton={'settings'}
-					class:current={game.menu === 'settings'}
-					aria-current={game.menu === 'settings' ? 'page' : undefined}
-					onclick={() => goTo('settings')}
-				>
-					<span class="visually-hidden">settings</span>
-					<p>
-						<Settings size={24} />
-						{#if isNameChangeBlocking}
-							<span class="notification-badge">!</span>
-						{:else if hasNameChangeOpportunity}
-							<span class="notification-badge action-badge">!</span>
-						{/if}
-					</p>
-				</button>
-				<button
-					use:navButton={'about'}
-					class:current={game.menu === 'about'}
-					aria-current={game.menu === 'about' ? 'page' : undefined}
-					onclick={() => goTo('about')}
-				>
-					<span class="visually-hidden">about</span>
-					<p><Info size={24} /></p>
-				</button>
+				{@render pageButtons(false)}
 			</div>
 		</div>
 		{#if leftId}
@@ -638,6 +704,106 @@
 		background-color: var(--bg);
 		border-top: 1px solid var(--text);
 		width: 100%;
+		position: relative;
+	}
+
+	.name-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		/* A full tap target that doesn't make the bar taller */
+		min-height: 44px;
+		margin: -10px 0;
+		padding: 0 0.75rem;
+		background: none;
+		border: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.backdrop {
+		position: absolute;
+		bottom: 100%;
+		left: 0;
+		right: 0;
+		height: 100vh;
+		padding: 0;
+		border: none;
+		background: color-mix(in srgb, var(--bg) 60%, transparent);
+		touch-action: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.page-list {
+		position: absolute;
+		bottom: 100%;
+		left: 0;
+		right: 0;
+		margin: 0 auto;
+		max-width: 20rem;
+		max-height: calc(70dvh / var(--zoom, 1));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 0.5rem;
+		box-sizing: border-box;
+		background: var(--bg);
+		border: 1px solid var(--text);
+		border-bottom: none;
+		border-radius: 10px 10px 0 0;
+		animation: slide-up 0.18s ease-out;
+	}
+
+	@keyframes slide-up {
+		from {
+			transform: translateY(1rem);
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.page-list {
+			animation: none;
+		}
+	}
+
+	.page-list button {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		min-height: 44px;
+		padding: 0 1rem;
+		color: var(--text);
+		background: var(--alt-bg);
+		border: 2px solid var(--text);
+		border-radius: 5px;
+		font: 1rem var(--font-data);
+		text-align: left;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* Icon on the left, name on the right */
+	.page-list p {
+		order: -1;
+		display: flex;
+	}
+
+	.page-list button.locked p {
+		opacity: 0.55;
+	}
+
+	.page-list button.current {
+		border-left-width: 8px;
+		/* The wider edge doesn't shift the icon */
+		padding-left: calc(1rem - 6px);
 	}
 
 	/* Positioning context for the edge indicators; they overlay the scroller, so showing
@@ -795,20 +961,25 @@
 	/* Only big moments glow, so it keeps its weight (0003): green for a page not opened yet,
 	   blue for the next goal once it has been */
 	.menu button.goal,
-	.menu button.new-page {
+	.menu button.new-page,
+	.page-list button.goal,
+	.page-list button.new-page {
 		--pulse-color: var(--green);
 		box-shadow:
 			0 0 0 2px var(--pulse-color),
 			0 0 7px 3px var(--pulse-color);
 	}
 
-	.menu button.goal.seen {
+	.menu button.goal.seen,
+	.page-list button.goal.seen {
 		--pulse-color: var(--blue);
 	}
 
 	/* Swells three times (.pulse), then stays lit */
 	.menu button.goal.pulse,
-	.menu button.new-page.pulse {
+	.menu button.new-page.pulse,
+	.page-list button.goal.pulse,
+	.page-list button.new-page.pulse {
 		animation-name: nav-glow;
 	}
 

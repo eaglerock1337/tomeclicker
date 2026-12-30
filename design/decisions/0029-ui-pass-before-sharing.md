@@ -2,7 +2,8 @@
 
 - **Status**: Draft. Each choice marked (operator) is settled. Built so far: the act headings
   ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)), the `???` page's text (§9), and
-  rollout steps 1 and 2 (§1, §2, §3, §6 and §7).
+  rollout steps 1 to 3 (§1 to §3, §4's page list,
+  and §5 to §7).
 - **Date**: 2026-12-29
 - **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
 
@@ -66,6 +67,10 @@ New players see icons without names: the strip names only the current page.
 
 The order stays, and the journey and session logs start closed on phones. With no run going, the first "start" button is about 1,100px
 down today. Measure it again afterwards.
+
+**Measured at 375px** (from the top of the page's scroll area, no run going): a new player, 978px before and
+860px after; with zone 2 open, 1,432px before and 1,236px after. "After" includes the goal line, and for the new
+player the card's line. "Phone" means 600px wide or less.
 
 ### 6. Polish (operator, 2026-12-29)
 

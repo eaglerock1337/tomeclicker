@@ -11,7 +11,7 @@
 	import { countLoot } from '#lib/utils/gear-display.ts';
 	import { formatValue } from '#lib/utils/format.ts';
 	import { isCategoryExpanded, toggleCollapsed } from '#lib/utils/upgrade-display.ts';
-	import { narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
+	import { isPhone, narrowScreen, trackNarrowScreen } from '#lib/utils/narrow.svelte.ts';
 	import { ADVENTURE_GOAL_LEVEL, ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
 
 	interface Props {
@@ -106,8 +106,10 @@
 	});
 	const pastRuns = $derived(game.adventure.getPastRuns());
 	// Which logs are open. Component-local on purpose: not saved, and a tick re-reads `game`
-	// without touching this, so the player's choice survives combat.
-	let logs = $state({ journey: true, session: true });
+	// without touching this, so the player's choice survives combat. Closed on phones, where
+	// they push the areas down (0029 §5)
+	const phone = isPhone();
+	let logs = $state({ journey: !phone, session: !phone });
 
 	// Auto-farm level 2 (0018): what to go back to once research has paid for it
 	const autoFarm = $derived(game.adventure.getAutoFarm());
