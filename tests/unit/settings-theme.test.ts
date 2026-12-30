@@ -35,10 +35,24 @@ describe('Settings theme picker', () => {
 });
 
 describe('Settings status line', () => {
+	// Playtest, 2026-12-30: the switches showed before the line they control
+	it('hides the switches until Adventure is revealed', () => {
+		const game = createTestGame();
+		expect(game.adventureRevealed()).toBe(false);
+		const { queryByRole } = render(SettingsHarness, {
+			props: { game, config: new Config(), onTheme: vi.fn() }
+		});
+		for (const name of ['status line', 'hide on active', 'show idle']) {
+			expect(queryByRole('switch', { name })).toBeNull();
+		}
+	});
+
 	it('shows three switches with the defaults, and a click reaches the parent', async () => {
 		const config = new Config();
+		const game = createTestGame();
+		game.adventureRevealed = () => true;
 		const { getByRole } = render(SettingsHarness, {
-			props: { game: createTestGame(), config, onTheme: vi.fn() }
+			props: { game, config, onTheme: vi.fn() }
 		});
 		const show = getByRole('switch', { name: 'status line' });
 		const hide = getByRole('switch', { name: 'hide on active' });

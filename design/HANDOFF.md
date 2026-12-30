@@ -164,6 +164,9 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 ([0031](decisions/0031-rebalance.md)) waits for it. The help pages wait for his text. He still has to choose the marathon placeholder
 texts, except zone 2's name.
 
+**Playtest fixes in flight** (branch `claude/serene-wright-27543d`, no PR yet): Settings hides the status line
+switches until Adventure is revealed ([0021 §3](decisions/0021-adventure-playtest.md)). More will follow as he plays.
+
 ### Next session starts here
 
 **Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share-01000)), released as 0.100.0. The operator answered the huddle's

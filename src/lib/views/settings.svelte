@@ -394,7 +394,10 @@
 						</button>
 					</div>
 
-					<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
+					<!-- Same gate as the header's line, so the switches never name it early (0021 §3) -->
+					{#if game.adventureRevealed()}
+						<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />
+					{/if}
 				</div>
 			</section>
 			<section class="settings-card">

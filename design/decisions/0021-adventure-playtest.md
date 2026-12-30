@@ -103,6 +103,8 @@ share a line, as in "+ deli salami ×2".
   idle. Store them under a new config key and ignore the old
   `statusLine` value: it is config, not the save, so no migration
   (operator, 2026-12-19).
+  Settings showed the switches from the start until his 2026-12-30 playtest; they now
+  use the header line's gate.
 - With active-page hiding enabled, training or research hides the line on
   Library and shows it on Adventure. A run hides it on Adventure and shows
   it on Library. Other pages show the active action. Show idle only if
