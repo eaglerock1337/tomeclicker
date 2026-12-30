@@ -48,6 +48,8 @@ export interface Combatant {
 	elemental?: ElementalHit;
 	/** Player only: a chance each round to heal (0027 §2). Without one, nothing rolls */
 	regen?: Regen;
+	/** Base chance to dodge, before speed's (0030): from worn jewelry. Absent: 0 */
+	dodge?: number;
 }
 
 /** A `chance` each round to restore `share` of max HP. */
@@ -275,15 +277,16 @@ export function followUpChance(
 }
 
 /**
- * Chance to dodge a hit (0030): only the faster fighter can, by how much faster it is.
- * It has no base yet, which is where an item's bonus would go.
+ * Chance to dodge a hit (0030): the fighter's base, which an item can give, plus
+ * more for being faster than the attacker. Without a base only the faster one can.
  */
 export function dodgeChance(
+	base: number | undefined,
 	speed: number,
 	attackerSpeed: number,
 	constants: CombatConstants
 ): number {
-	return speedChance(0, speed, attackerSpeed, constants.dodge);
+	return speedChance(base ?? 0, speed, attackerSpeed, constants.dodge);
 }
 
 function speedChance(
@@ -396,8 +399,8 @@ export function resolveFight(
 		player.speed >= enemy.speed ? ['player', 'enemy'] : ['enemy', 'player'];
 
 	const dodge: Record<Side, number> = {
-		player: dodgeChance(player.speed, enemy.speed, constants),
-		enemy: dodgeChance(enemy.speed, player.speed, constants)
+		player: dodgeChance(player.dodge, player.speed, enemy.speed, constants),
+		enemy: dodgeChance(enemy.dodge, enemy.speed, player.speed, constants)
 	};
 
 	for (let round = 1; round <= constants.roundCap; round++) {

@@ -53,7 +53,7 @@ describe('save schema (0009 §1)', () => {
 			    "knowledge",
 			    "earlyCredit",
 			  ],
-			  "saveVersion": "3.0",
+			  "saveVersion": "3.1",
 			}
 		`);
 	});

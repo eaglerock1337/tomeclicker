@@ -442,12 +442,19 @@ describe('dodging (0030)', () => {
 	const { slope, softCap } = combat.dodge;
 
 	it('is for the faster fighter only, and grows with the lead without reaching 1', () => {
-		expect(dodgeChance(10, 10, combat)).toBe(0);
-		expect(dodgeChance(9, 10, combat)).toBe(0);
-		expect(dodgeChance(15, 10, combat)).toBeCloseTo(Math.min(softCap, slope / 2));
-		expect(dodgeChance(30, 10, combat)).toBeGreaterThan(dodgeChance(20, 10, combat));
-		expect(dodgeChance(10, 0, combat)).toBeLessThan(1);
-		expect(dodgeChance(0, 0, combat)).toBe(0);
+		expect(dodgeChance(undefined, 10, 10, combat)).toBe(0);
+		expect(dodgeChance(undefined, 9, 10, combat)).toBe(0);
+		expect(dodgeChance(undefined, 15, 10, combat)).toBeCloseTo(Math.min(softCap, slope / 2));
+		expect(dodgeChance(undefined, 30, 10, combat)).toBeGreaterThan(
+			dodgeChance(undefined, 20, 10, combat)
+		);
+		expect(dodgeChance(undefined, 10, 0, combat)).toBeLessThan(1);
+		expect(dodgeChance(undefined, 0, 0, combat)).toBe(0);
+		// A base counts at any speed, and speed adds to it
+		expect(dodgeChance(0.1, 9, 10, combat)).toBeCloseTo(0.1);
+		expect(dodgeChance(0.1, 15, 10, combat)).toBeGreaterThan(
+			dodgeChance(undefined, 15, 10, combat)
+		);
 	});
 
 	it.each(['player', 'enemy'] as const)(
@@ -470,7 +477,7 @@ describe('dodging (0030)', () => {
 					expect(hit.absorbed).toBeGreaterThan(0);
 				}
 			}
-			expect(dodged / hits).toBeCloseTo(dodgeChance(20, 10, combat), 1);
+			expect(dodged / hits).toBeCloseTo(dodgeChance(undefined, 20, 10, combat), 1);
 		}
 	);
 

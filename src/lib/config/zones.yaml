@@ -262,13 +262,13 @@ zones:
       jewelry: { name: fitness tracker ring, slot: ring }
     rareJewelry: { name: championship ring, slot: ring }
     # Tests Agility (0027 §3, 0030). The enemies stay at the zone's first level and get
-    # faster, the last one 2.25 times. PROVISIONAL: length, climb and entry (0030's
-    # table), and the name and challenge are placeholders, the operator's to choose
+    # faster, the last one 2.5 times. PROVISIONAL: length, climb and entry (0030's
+    # table). The name is the operator's; the challenge line is a placeholder
     marathon:
       {
-        name: catch the last train,
+        name: survive the ride to montclair,
         fights: 30,
-        speedClimb: 2.25,
+        speedClimb: 2.5,
         entryCharExp: 7021406,
         challenge: 'it tests agility: the enemies get faster as you go.'
       }

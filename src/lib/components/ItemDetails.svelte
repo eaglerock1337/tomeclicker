@@ -19,6 +19,7 @@
 		refineScale,
 		mainParts,
 		regenText,
+		dodgeText,
 		SLOT_BONUS_NAME,
 		bonusTypeLabel,
 		slotLabel,
@@ -106,6 +107,7 @@
 		return extra && `a ${extra.element} adds ${formatPercent(extra.share)} damage to the hit.`;
 	});
 	const regen = $derived(isOwnedJewelry(owned) ? regenText(owned.item, owned.level) : null);
+	const dodge = $derived(isOwnedJewelry(owned) ? dodgeText(owned.item, owned.level) : null);
 	const slots = $derived(owned.locked ? [] : owned.slots);
 </script>
 
@@ -175,6 +177,7 @@
 			{/each}
 			{#if elementalNote}<p>{elementalNote}</p>{/if}
 			{#if regen}<p class="regen">{regen}</p>{/if}
+			{#if dodge}<p class="dodge">{dodge}</p>{/if}
 			{#if trained}
 				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
 				<p>{trainingNote}</p>

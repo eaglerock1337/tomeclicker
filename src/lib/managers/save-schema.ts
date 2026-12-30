@@ -13,7 +13,7 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '3.0';
+export const SAVE_VERSION = '3.1';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -165,7 +165,9 @@ const CombatantSchema = z.object({
 		.object({ element: z.enum(ELEMENTS), chance, share: z.number().positive() })
 		.optional(),
 	/** The amulet's chance to heal each round at entry (2.14, 0027). Absent: none */
-	regen: z.object({ chance, share: chance }).optional()
+	regen: z.object({ chance, share: chance }).optional(),
+	/** The jewelry's base chance to dodge at entry (3.1, 0030). Absent: none */
+	dodge: chance.optional()
 });
 
 /** One item the player has found (2.4, 0017). Loose, so a newer build's per-item fields round-trip. */

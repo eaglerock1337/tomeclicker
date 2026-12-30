@@ -60,8 +60,19 @@ export function withSet(item: JewelryItem, found: readonly JewelryItem[]): Jewel
 /** A piece's chance to heal at a level, if it has one (0027 §2). */
 export function jewelryRegen({ regen }: JewelryItem, level: number): Regen | undefined {
 	if (!regen) return undefined;
-	const { share, chance, chancePerLevel, maxChance } = regen;
-	return { share, chance: Math.min(maxChance, chance + chancePerLevel * (level - 1)) };
+	return { share: regen.share, chance: chanceAt(regen, level) };
+}
+
+/** A piece's base chance to dodge at a level: 0 if it has none (0030). */
+export function jewelryDodge({ dodge }: JewelryItem, level: number): number {
+	return dodge ? chanceAt(dodge, level) : 0;
+}
+
+function chanceAt(
+	{ chance, chancePerLevel, maxChance }: NonNullable<JewelryItem['dodge']>,
+	level: number
+): number {
+	return Math.min(maxChance, chance + chancePerLevel * (level - 1));
 }
 
 /** What one piece gives at a level, all of it in shares (0.02 is +2%). */
@@ -96,6 +107,8 @@ export function jewelryTotals(
 		// One regen: only the zone 1 amulet has it, and there is one amulet slot
 		const regen = jewelryRegen(piece.item, piece.level);
 		if (regen) bonuses.regen = regen;
+		const dodge = jewelryDodge(piece.item, piece.level);
+		if (dodge) bonuses.dodge = (bonuses.dodge ?? 0) + dodge;
 	}
 	// Drop chance is capped on the chance it makes (rollRunLoot), these on their sum
 	economy.masteryExp = Math.min(rules.caps.masteryExp, economy.masteryExp);

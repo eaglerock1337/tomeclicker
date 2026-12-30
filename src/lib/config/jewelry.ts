@@ -21,6 +21,12 @@ export type JewelrySource = (typeof SOURCES)[number];
 
 const positive = z.number().positive();
 const chance = z.number().min(0).max(1);
+/** A chance that grows with the piece: `chance` at level 1, `chancePerLevel` more a level, up to `maxChance` */
+const growingChance = {
+	chance,
+	chancePerLevel: z.number().nonnegative(),
+	maxChance: chance
+};
 const combat = ['all', 'maxHp', 'attack', 'defense', 'speed'] as const;
 
 export const JewelryItemSchema = z
@@ -43,19 +49,13 @@ export const JewelryItemSchema = z
 		chest: z.boolean().optional(),
 		/** Found pieces of one set widen each other's specials (adventure/jewelry.ts) */
 		set: z.string().min(1).optional(),
-		/**
-		 * A chance each round to heal `share` of max HP (0027 §2): `chance` at
-		 * level 1, `chancePerLevel` more a level, up to `maxChance`
-		 */
+		/** A chance each round to heal `share` of max HP (0027 §2) */
 		regen: z
-			.object({
-				share: chance,
-				chance,
-				chancePerLevel: z.number().nonnegative(),
-				maxChance: chance
-			})
+			.object({ share: chance, ...growingChance })
 			.strict()
 			.optional(),
+		/** A base chance to dodge each hit, before speed's (0030) */
+		dodge: z.object(growingChance).strict().optional(),
 		/** Main stats at level 1, as shares of the player's stat */
 		base: z.partialRecord(z.enum(combat), positive).default({}),
 		/** Specials at maxLevel, as shares */

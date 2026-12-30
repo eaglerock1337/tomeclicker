@@ -107,6 +107,9 @@ items:
     # The speed is PROVISIONAL: help for zone 2's marathon (0027 §3), two thirds of the ring's
     base: { all: 0.03, speed: 0.04 }
     special: { all: 0.375, speed: 0.4 }
+    # 0030, PROVISIONAL: 10% to dodge any hit at level 1, +0.5 points a level, at most
+    # 20%, before what speed adds
+    dodge: { chance: 0.1, chancePerLevel: 0.005, maxChance: 0.2 }
   - id: zone-2/ring
     short: tracker
     icon: tracker-ring

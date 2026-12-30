@@ -71,7 +71,7 @@ operator so (operator, 2026-12-29).
 
 **Then test and release:**
 
-- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight, and so is the marathon (30 fights to 2.25 times the speed).
+- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight, and so is the marathon (30 fights to 2.5 times the speed).
 - [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).

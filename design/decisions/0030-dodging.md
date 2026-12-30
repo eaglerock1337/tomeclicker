@@ -17,7 +17,7 @@ evasion, as in most RPGs.
 - Goal: combat feels more like an RPG, and **later mechanics can work the same way** (operator, 2026-12-30). He named parrying.
 - Goal: **items can change these chances later** (operator, 2026-12-30). He expects that to be a big part of how items open up
   the character.
-- Non-goal now: item bonuses to these chances, or changes to parrying, blocking and deflecting. Those have fixed chances since
+- Non-goal now: item bonuses to these chances beyond the police badge, or changes to parrying, blocking and deflecting. Those have fixed chances since
   [0023](0023-damage-and-offhands.md).
 
 ## Decision
@@ -34,9 +34,10 @@ evasion, as in most RPGs.
   a dodged hit doesn't open one.
 - The combat log says "dodged". Win chances, time away and the simulator include it, since they run the same code.
 
-**Items later.** Each chance is a base plus what speed adds. A follow-up already takes its base from the weapon. Dodging's base is 0
-until an item gives it one, and parrying's could move from `adventure.yaml` to the item in the same way. Nothing for this
-is built yet.
+**Items.** Each chance is a base plus what speed adds. A follow-up already takes its base from the weapon. **The police badge is the first
+item to give dodging a base** (operator, 2026-12-30, since he wants more kinds of combat effects on items later): 10% at level 1, +0.5
+points a level, at most 20%, provisional. With a base, a fighter can dodge at any speed. Parrying's chance could move from
+`adventure.yaml` to the item in the same way; that isn't built.
 
 **Saved runs.** Save 3.0 ([0028](0028-fresh-start.md)) goes out first (operator, 2026-12-30), so a run in progress may have started
 without dodging. `COMBAT_RULES` rises to 5, and an older run finishes without it. The save format doesn't change.
@@ -58,19 +59,21 @@ Simulated with the rule on and off, 4 players for each path, zone 1 journeys. Ho
 **Zone 2's marathon** under this rule, for 48 recorded players with 10 boss wins. The badge has its new speed and doesn't heal, as the
 operator ruled (2026-12-30); the metrocard does. "Behind" is one stat 4 levels lower:
 
-| Fights, last enemy's speed | Typical | Agility at the cap | Metrocard instead | Behind in Strength | Agility | Willpower | Endurance |
-| -------------------------- | ------- | ------------------ | ----------------- | ------------------ | ------- | --------- | --------- |
-| **30, 2.25 times (built)** | **94%** | **100%**           | 99%               | -23                | **-29** | 0         | -16       |
-| 32, 2.25 times             | 82%     | 97%                | 97%               | -27                | -33     | -1        | -20       |
-| 28, 2.5 times              | 78%     | 95%                | 95%               | -26                | -33     | -1        | -20       |
-| 30, 2.5 times              | 67%     | 88%                | 91%               | -23                | -30     | -1        | -19       |
-| 40, 2 times                | 73%     | 91%                | 96%               |                    |         |           |           |
-| 40, 2.25 times             | 36%     | 56%                | 72%               |                    |         |           |           |
+| Fights, last enemy's speed, badge's base dodge | Typical | Agility at the cap | Metrocard instead | Behind in Strength | Agility | Willpower | Endurance |
+| ---------------------------------------------- | ------- | ------------------ | ----------------- | ------------------ | ------- | --------- | --------- |
+| 30, 2.25 times, none                           | 94%     | 100%               | 99%               | -23                | -29     | 0         | -16       |
+| 30, 2.25 times, 5%                             | 99%     | 100%               | 99%               | -12                | -17     | 0         | -7        |
+| 30, 2.5 times, 5%                              | 82%     | 97%                | 91%               | -26                | -31     | 0         | -19       |
+| 30, 2.5 times, 8%                              | 89%     | 99%                | 91%               | -24                | -30     | 0         | -17       |
+| **30, 2.5 times, 10% (built)**                 | **93%** | **100%**           | 91%               | -22                | **-28** | 0         | -17       |
+| 33, 2.5 times, 10%                             | 74%     | 93%                | 74%               | -27                | -32     | -1        | -21       |
+| 40, 2.25 times, none                           | 36%     | 56%                | 72%               |                    |         |           |           |
 
-- **Agility counts most**, and a win takes about 8 minutes. Margins are 4 to 12 points on the typical win rate.
-- With 3 wins instead of 10 (upgrades lower the wins needed) the typical player wins 67%, with 15 wins 100%.
-- **The metrocard is still the better amulet here**, by about 5 points in the built version and more in the harder ones. A speed bonus
-  half as large again closes part of it (30 fights to 2.5 times: 76% against 91%).
+- **Agility counts most**, and a win takes about 8 minutes. Margins are 4 to 12 points on the typical win rate, so the badge and
+  the metrocard are about equal at 10 wins.
+- With 3 wins instead of 10 (upgrades lower the wins needed) the typical player wins 62% with the badge and 69% with the metrocard. With 15
+  wins it is 100% and 99%.
+- Montclair Heights after the first boss win goes from 98% without the dodge to 100%.
 
 ## Alternatives considered
 
@@ -81,7 +84,5 @@ operator ruled (2026-12-30); the metrocard does. "Behind" is one stat 4 levels l
 
 ## Open questions
 
-- **Should the police badge give dodging its first base chance?** It would make the badge the better amulet for zone 2's marathon, and be
-  the first item that changes a combat chance. Not simulated yet.
-- Which stat or item raises parrying, and whether an item gives dodging its base.
+- Which stat or item raises parrying.
 - Whether a stat page should show the chance to dodge. It depends on the enemy, so the bestiary may be the better place.
