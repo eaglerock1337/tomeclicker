@@ -22,6 +22,22 @@
 	);
 	const runZoneName = $derived(zones.find((z) => z.id === status?.area.zoneId)?.name ?? '');
 
+	// A won marathon, or a run the marathon now holds, stops with auto-retry still on
+	const stopNote = $derived.by(() => {
+		if (stop !== 'finished') return null;
+		const last = game.adventure.getPastRuns()[0];
+		const marathon = game.adventure.getMarathons().find((m) => m.key === last?.areaKey);
+		if (marathon) {
+			const next = zones[marathon.zoneIndex + 1];
+			const opened = next && game.adventure.isZoneOpen(next.id) ? ` ${next.name} is open.` : '';
+			return `you won ${marathon.name}.${opened}`;
+		}
+		if (!last || !game.adventure.isHeld(last.areaKey)) return null;
+		const zone = zones.find((z) => last.areaKey.startsWith(`${z.id}/`));
+		const name = zone && game.adventure.getMarathon(zone.id)?.area.name;
+		return `the run is done. ${name} to run that area again.`;
+	});
+
 	function stopRun() {
 		game.stopAdventure();
 		game = game;
@@ -101,6 +117,9 @@
 					{researching
 						? 'you were defeated. research took over.'
 						: 'you were defeated. nothing is running now, so pick an area to go again.'}
+				{:else if stopNote}
+					{stopNote}
+					{researching ? 'research took over.' : 'pick an area to go again.'}
 				{:else if stop === 'finished'}
 					{researching
 						? 'the run is done and auto-retry is off. research took over.'
@@ -188,10 +207,11 @@
 							<li
 								class:foe-hit={!mine}
 								class:follow-up={hit.followUp}
-								aria-label={`${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${hit.elemental ? `, ${fine(hit.elemental.damage)} of it ${hit.elemental.element}` : ''}${defended ? `, ${defender} ${defended}` : ''}`}
+								aria-label={`${hit.healed ? `${game.name} healed ${fine(hit.healed)}, ` : ''}${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${hit.elemental ? `, ${fine(hit.elemental.damage)} of it ${hit.elemental.element}` : ''}${defended ? `, ${defender} ${defended}` : ''}`}
 							>
 								{#snippet blow()}
 									<span class="blow">
+										{@render heal(mine)}
 										{#if hit.followUp}<span class="tag">follow-up</span>{/if}
 										<span class="amount">{fine(hit.damage)} dmg</span>
 										{#if hit.elemental}<span class="tag" data-element={hit.elemental.element}>
@@ -200,8 +220,15 @@
 											</span>{/if}
 									</span>
 								{/snippet}
+								<!-- Regen (0027 §2), in your column: the left one, whoever struck -->
+								{#snippet heal(here: boolean)}
+									{#if here && hit.healed}<span class="tag healed">
+											+{fine(hit.healed)} HP
+										</span>{/if}
+								{/snippet}
 								{#snippet defense()}
 									<span class="defense">
+										{@render heal(!mine)}
 										{#if defended}<span class="tag" data-defense={hit.defense}>
 												{defended}
 											</span>{/if}
@@ -423,6 +450,11 @@
 	.hits .tag {
 		font-size: 0.7rem;
 		opacity: 0.8;
+	}
+
+	.hits .healed {
+		color: var(--green);
+		white-space: nowrap;
 	}
 
 	/* A follow-up hangs under the hit it follows: smaller and indented */

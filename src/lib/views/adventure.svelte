@@ -87,6 +87,7 @@
 		if (!goal) return null;
 		if (goal.kind === 'first-run') return 'win your first run.';
 		if (goal.kind === 'open-area') return `open ${goal.name}.`;
+		if (goal.kind === 'marathon') return `${goal.name}.`;
 		return `beat ${goal.name.startsWith('the ') ? '' : 'the '}${goal.name}.`;
 	});
 	const status = $derived(game.adventure.getRunStatus());
@@ -124,10 +125,30 @@
 	const openZones = $derived(zones.filter((z) => game.adventure.isZoneOpen(z.id)));
 
 	const farmAreas = $derived(openZones.flatMap((z) => game.adventure.getOpenAreas(z.id)));
+	// A pick a waiting marathon holds (0027): auto-farm sits it out
+	const farmHeld = $derived(
+		config.farmArea !== null && game.adventure.isHeld(config.farmArea)
+			? marathonNameFor(config.farmArea)
+			: null
+	);
 	// A pick from an earlier journey can name an area that isn't open yet
 	const farmClosed = $derived(
 		config.farmArea !== null && !farmAreas.some((a) => a.key === config.farmArea)
 	);
+
+	function marathonNameFor(areaKey: string) {
+		const zone = zones.find((z) => areaKey.startsWith(`${z.id}/`));
+		return zone && game.adventure.getMarathon(zone.id)?.area.name;
+	}
+
+	// The waiting marathon's one line (0027 §3). The metrocard is named only once found
+	function marathonLine(zoneId: string, fights: number, challenge: string) {
+		const amulet = game.adventure
+			.getOwnedJewelry()
+			.find((o) => o.item.id === `${zoneId}/amulet` && o.item.regen);
+		const help = amulet ? ` wear the ${amulet.item.name} and it can heal you on the way.` : '';
+		return `one run of ${fights} fights, and HP carries over. ${challenge}${help}`;
+	}
 
 	function setFarmArea(value: string) {
 		config.farmArea = value || null;
@@ -154,17 +175,29 @@
 
 	// What opens the next area, phrased without naming it (0006 §14)
 	function nextHint(zone: (typeof zones)[number], area: { key: string; areaIndex: number }) {
+		if (game.adventure.isHeld(area.key)) {
+			return `${game.adventure.getMarathon(zone.id)?.area.name} to run these again.`;
+		}
+		const completions = game.adventure.getCompletions(area.key);
+		const count = (need: number) => `(${completions} / ${need})`;
 		const next = zone.areas[area.areaIndex + 1];
 		if (next) {
 			if (game.adventure.isUnlocked(next.key)) return null;
 			const need = game.adventure.getUnlockRequirement(next.key);
 			if (!need) return null;
-			return `win ${need.wins} runs here to unlock the next area (${game.adventure.getCompletions(area.key)} / ${need.wins}).`;
+			return `win ${need.wins} runs here to unlock the next area ${count(need.wins)}.`;
 		}
 		const nextZone = zones[zone.areas[0].zoneIndex + 1];
 		if (nextZone && game.adventure.isZoneOpen(nextZone.id)) return null;
+		// A zone with a marathon (0027): its wins, then the marathon
+		const marathon = game.adventure.getMarathon(zone.id);
+		if (marathon && nextZone) {
+			if (marathon.available) return `win "${marathon.area.name}" below to go on.`;
+			const need = game.adventure.getUnlockRequirement(nextZone.areas[0].key);
+			if (need) return `win ${need.wins} runs here to go on ${count(need.wins)}.`;
+		}
 		// Wins, not lifetime kills: after a retreat the boss has to fall again
-		return game.adventure.getCompletions(area.key) > 0
+		return completions > 0
 			? "you've defeated the boss, but the next zone isn't ready yet. stay tuned."
 			: 'beat the boss here once to find the next zone.';
 	}
@@ -339,7 +372,10 @@
 						>
 							<option value="">research</option>
 							{#each farmAreas as area (area.key)}
-								<option value={area.key}>{area.name}</option>
+								{@const held = game.adventure.isHeld(area.key)}
+								<option value={area.key} disabled={held}>
+									{area.name}{held ? ' (waiting)' : ''}
+								</option>
 							{/each}
 							{#if farmClosed}
 								<option value={config.farmArea} disabled>an area not open yet</option>
@@ -348,6 +384,11 @@
 						<p class="hint">
 							research first, then farm the area once you can pay {autoFarm.entries} entries.
 						</p>
+						{#if farmHeld}
+							<p class="farm-held" role="status">
+								waiting to farm: {farmHeld} to run that area again.
+							</p>
+						{/if}
 						{#if farmPause}
 							<div class="farm-paused" role="status">
 								<p>
@@ -389,7 +430,11 @@
 									{@const winChance = Math.round(game.adventure.getWinChance(area.key) * 100)}
 									{@const odds = winChanceLabel(winChance)}
 									{@const chanceId = `win-chance-${area.key}`}
-									<div class="area-card" class:running={isRunning}>
+									<div
+										class="area-card"
+										class:running={isRunning}
+										class:held={game.adventure.isHeld(area.key)}
+									>
 										<h3 class="area-name">
 											{area.name}
 											{#if area.boss}<span class="tag">boss</span>{/if}
@@ -430,6 +475,48 @@
 										</div>
 									</div>
 								{/each}
+								<!-- The marathon (0027): listed only while it waits to be won -->
+								{#if game.adventure.getMarathon(zone.id)?.available}
+									{@const area = game.adventure.getMarathon(zone.id)!.area}
+									{@const isRunning = status?.area.key === area.key}
+									{@const winChance = Math.round(game.adventure.getWinChance(area.key) * 100)}
+									{@const odds = winChanceLabel(winChance)}
+									{@const chanceId = `win-chance-${area.key}`}
+									<div class="area-card marathon" class:running={isRunning}>
+										<h3 class="area-name">
+											{area.name}
+											{#if isRunning}<span class="tag now">running</span>{/if}
+										</h3>
+										<p class="area-stats">
+											{marathonLine(
+												zone.id,
+												area.marathon!.fights,
+												game.adventure.getMarathonChallenge(zone.id)
+											)}
+										</p>
+										<p class="area-stats">
+											cost {formatValue(game.adventure.getEntryCost(area.key), {
+												narrow: narrowScreen.value
+											})} EXP · ~{formatValue(game.adventure.getExpectedRunAp(area.key), {
+												narrow: narrowScreen.value
+											})} AP a run
+										</p>
+										<div class="area-actions">
+											<p id={chanceId} class="win-chance" data-odds={odds}>
+												win chance <strong>{winChance}%</strong>
+												<span>{odds}</span>
+											</p>
+											<button
+												class="start-button"
+												aria-describedby={chanceId}
+												disabled={!!status || !game.canStartAdventure(area.key)}
+												onclick={() => start(area.key)}
+											>
+												{isRunning ? 'running' : 'start'}
+											</button>
+										</div>
+									</div>
+								{/if}
 							</div>
 						{/if}
 					</div>
@@ -742,6 +829,20 @@
 		background: var(--alt-bg);
 		border: 2px solid var(--text);
 		border-radius: 10px;
+	}
+
+	/* Waiting on the marathon (0027): greyed, and its own line says why */
+	.area-card.held {
+		opacity: 0.55;
+	}
+
+	.area-card.marathon {
+		grid-column: 1 / -1;
+	}
+
+	.farm-held {
+		margin: 0;
+		color: var(--yellow);
 	}
 
 	.area-card .area-name {

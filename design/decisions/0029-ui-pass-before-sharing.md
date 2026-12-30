@@ -37,8 +37,8 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
 - **One goal line** at the top of the adventure page: win the first run, open the next area, beat the boss, win the
   [marathon](0027-zone-marathons-and-ladder.md). The nav doesn't glow for it, so the glow stays for big moments.
 - The words are in §9.
-- **As built**: the marathon goal waits for the marathon's state. Until then, a beaten boss moves the goal
-  to the next open zone (zone 2's second area), and zone 2's boss leaves none. After a retreat, the first-run
+- **As built**: the marathon goal came with the marathon's screen ([0027](0027-zone-marathons-and-ladder.md#built-so-far)).
+  Zone 2 has no marathon yet, so its boss leaves no goal. After a retreat, the first-run
   goal and the card's line don't return.
 
 ### 3. The header's run bars (operator, 2026-12-29)

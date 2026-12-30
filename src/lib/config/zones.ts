@@ -132,7 +132,9 @@ const MarathonSchema = z
 		/** An equal share for each area, in order; the roaming boss is the last */
 		fights: z.number().int().min(AREAS_PER_ZONE),
 		/** Character EXP to set out, as an area's */
-		entryCharExp: nonNegative
+		entryCharExp: nonNegative,
+		/** Said on the marathon's card, so a loss tells the player what to work on (§3) */
+		challenge: z.string().min(1)
 	})
 	.strict();
 

@@ -621,6 +621,11 @@ export class AdventureManager {
 		return { area, won: this.isMarathonWon(zoneId), available: this.isUnlocked(area.key) };
 	}
 
+	/** What the zone's marathon tests, in words (zones.yaml, 0027 §3). */
+	getMarathonChallenge(zoneId: string): string {
+		return this.world.zones.find((z) => z.id === zoneId)?.marathon?.challenge ?? '';
+	}
+
 	/** Whether the zone's marathon has ever been won: kept through retreats. */
 	isMarathonWon(zoneId: string): boolean {
 		return this.state.marathonsWon.includes(zoneId);

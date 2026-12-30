@@ -132,9 +132,9 @@ describe('early version banner', () => {
 describe('adventure goal', () => {
 	const zone = (n: number, wins = 100) =>
 		Object.fromEntries([1, 2, 3, 4, 5].map((a) => [`zone-${n}/area-${a}`, wins]));
-	const gameWith = (areaCompletions: Record<string, number>) => {
+	const gameWith = (areaCompletions: Record<string, number>, marathonsWon: string[] = []) => {
 		const game = new GameBuilder().withLevel(5).build();
-		game.adventure.load({ ...emptyAdventureState(), areaCompletions });
+		game.adventure.load({ ...emptyAdventureState(), areaCompletions, marathonsWon });
 		return game;
 	};
 
@@ -159,11 +159,11 @@ describe('adventure goal', () => {
 			metEnemies: ['zone-1/boss']
 		});
 		expect(met.getAdventureGoal()).toEqual({ kind: 'boss', name: first.areas[4].boss!.name });
-		expect(gameWith(zone(1)).getAdventureGoal()).toEqual({
+		expect(gameWith(zone(1), ['zone-1']).getAdventureGoal()).toEqual({
 			kind: 'open-area',
 			name: second.areas[1].name
 		});
-		expect(gameWith({ ...zone(1), ...zone(2) }).getAdventureGoal()).toBeNull();
+		expect(gameWith({ ...zone(1), ...zone(2) }, ['zone-1']).getAdventureGoal()).toBeNull();
 	});
 
 	it('does not ask for a first run again after a retreat', () => {
@@ -174,8 +174,8 @@ describe('adventure goal', () => {
 	});
 
 	it('shows the goal and, on the first area, that losing helps until the first win', () => {
-		const page = (completions: Record<string, number>) => {
-			const game = gameWith(completions);
+		const page = (completions: Record<string, number>, won: string[] = []) => {
+			const game = gameWith(completions, won);
 			game.adventureModeUnlocked = true;
 			game.checkStoryUnlocks();
 			game.dismissStoryModal('act2-interlude');
@@ -188,6 +188,6 @@ describe('adventure goal', () => {
 		const after = page({ 'zone-1/area-1': 1 });
 		expect(after.querySelectorAll('.first-win-hint')).toHaveLength(0);
 		cleanup();
-		expect(page({ ...zone(1), ...zone(2) }).querySelector('.goal-line')).toBeNull();
+		expect(page({ ...zone(1), ...zone(2) }, ['zone-1']).querySelector('.goal-line')).toBeNull();
 	});
 });
