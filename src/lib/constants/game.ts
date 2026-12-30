@@ -23,19 +23,19 @@ export const HOLD_CLICK_INTERVAL_MS = 200;
 // ============================================================================
 
 /**
- * Lifetime EXP required to unlock the game header (level/exp display)
+ * Journey EXP required to unlock the game header (level/exp display)
  * First UI element to appear after the player makes initial clicks
  */
 export const HEADER_UNLOCK_THRESHOLD = balance.unlocks.header;
 
 /**
- * Lifetime EXP required to unlock the navigation menu and upgrades page
+ * Journey EXP required to unlock the navigation menu and upgrades page
  * Major progression gate that opens up the game's meta-progression
  */
 export const MENU_UNLOCK_THRESHOLD = balance.unlocks.menu;
 
 /**
- * Lifetime EXP required to access the upgrades page
+ * Journey EXP required to access the upgrades page
  * Currently same as menu unlock (they appear together)
  */
 export const UPGRADES_UNLOCK_THRESHOLD = balance.unlocks.upgrades;
@@ -189,6 +189,11 @@ export const INTERLUDE_LINE_MS_PER_CHAR = 45;
 
 /** After the last line, the dismiss button waits this long (ms), so a tap can't skip it */
 export const INTERLUDE_BUTTON_DELAY_MS = 1000;
+
+// Story pop-ups and their repeats after a retreat (0026)
+export const STORY_BUTTON_DELAY_MS = balance.story.buttonDelay;
+export const STORY_REPEAT_BUTTON_DELAYS_MS = balance.story.repeatButtonDelays;
+export const STORY_SETTING_RETREATS = balance.story.settingRetreats;
 
 // Crit and stat-curve numbers that calculations.ts used to hardcode
 export const CRIT_CHANCE_CAP = balance.crit.chanceCap;

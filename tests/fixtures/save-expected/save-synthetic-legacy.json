@@ -157,7 +157,17 @@
 				"acknowledged": false
 			},
 			{
+				"id": "ch3-waking-up",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
 				"id": "act2-interlude",
+				"unlocked": false,
+				"acknowledged": false
+			},
+			{
+				"id": "retreat-scene",
 				"unlocked": false,
 				"acknowledged": false
 			}

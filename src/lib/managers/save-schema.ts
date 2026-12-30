@@ -13,7 +13,7 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.14';
+export const SAVE_VERSION = '2.15';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -80,6 +80,20 @@ const StoryEntryStateSchema = z
 		timestamp: z.number().optional()
 	})
 	.loose();
+
+/**
+ * The story of a journey after a retreat (2.15, 0026). Null on the first journey, and for a
+ * save from before 2.15 until its next retreat: nothing repeats.
+ */
+const StoryJourneySchema = z.object({
+	/** Ids whose moment has come this journey, pop-up or not. Unknown ids round-trip */
+	shown: z.array(z.string()).default(() => []),
+	/** `adventure.deaths` when the journey began */
+	deathsAtStart: z.number().int().min(0).default(0),
+	/** Kills of every enemy when the journey began */
+	killsAtStart: z.number().int().min(0).default(0)
+});
+export type StoryJourney = z.infer<typeof StoryJourneySchema>;
 
 /**
  * An idle action's progress. The definition (name, duration, cost) comes from
@@ -342,8 +356,11 @@ export const GameStateSchema = z
 		nameChangeUnlocked: z.boolean().default(false),
 		nameChanged: z.boolean().default(false),
 		story: z
-			.object({ entryStates: z.array(StoryEntryStateSchema).default(() => []) })
-			.default(() => ({ entryStates: [] })),
+			.object({
+				entryStates: z.array(StoryEntryStateSchema).default(() => []),
+				journey: StoryJourneySchema.nullable().default(null)
+			})
+			.default(() => ({ entryStates: [], journey: null })),
 		/** Active play time in ms, not offline time (0010 §3) */
 		playTimeMs: z.number().default(0),
 		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */

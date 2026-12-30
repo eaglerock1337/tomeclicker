@@ -378,7 +378,9 @@ describe('a major migration clears unknown values (0009 unknown-value policy)', 
 			'ch2-first-death',
 			'ch2-journal-bestiary',
 			'ch2-journal-ap-bestiary',
-			'act2-interlude'
+			'act2-interlude',
+			'ch3-waking-up',
+			'retreat-scene'
 		],
 		upgrades: ['second-wind']
 	};
@@ -731,7 +733,15 @@ describe('loading a 1.0 save', () => {
 			const game = new Game();
 			game.importSave(fixture(name));
 			const out = game.exportSave();
-			expect(out.length, name).toBeLessThan(before / 3);
+			// Like for like: story entries added since the fixture was made don't count
+			const had = new Set(
+				JSON.parse(fixture(name)).gameState.story.entryStates.map((e: { id: string }) => e.id)
+			);
+			const same = JSON.parse(out);
+			same.gameState.story.entryStates = same.gameState.story.entryStates.filter(
+				(e: { id: string }) => had.has(e.id)
+			);
+			expect(JSON.stringify(same).length, name).toBeLessThan(before / 3);
 			// no definition text survives
 			expect(out).not.toContain('description');
 			expect(out).not.toContain('baseCost');

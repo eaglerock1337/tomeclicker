@@ -229,6 +229,7 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				upgradePreviewLevel: 2,
 				versionNoticeLevel: 2
 			},
+			story: { buttonDelay: 3000, repeatButtonDelays: [1000, 0], settingRetreats: 3 },
 			levels: {
 				baseCost: 1000,
 				costMultiplier: 1000,

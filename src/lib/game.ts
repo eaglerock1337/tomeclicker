@@ -56,6 +56,8 @@ import {
 	StoryManager,
 	type StoryEntry,
 	type StoryCheckResult,
+	type StoryManagerDependencies,
+	type StoryPopups,
 	type AcknowledgeResult,
 	type JournalPage
 } from './managers/story-manager';
@@ -86,6 +88,8 @@ import {
 	STAT_TRAINING_UNLOCK_LEVEL,
 	STATS_UNLOCK_LEVEL,
 	TRAINING_UNLOCK_LEVEL,
+	STORY_REPEAT_BUTTON_DELAYS_MS,
+	STORY_SETTING_RETREATS,
 	VERSION_NOTICE_LEVEL
 } from './constants/game';
 
@@ -238,6 +242,8 @@ export class Game {
 	 * like autoRetry; not saved, so no migration.
 	 */
 	public farmArea: string | null = null;
+	/** The "story pop-ups" setting (0026). Mirrors Config.storyPopups */
+	public storyPopups: StoryPopups = 'new';
 	/** Why auto-farm is holding off; memory only, so a reload tries again */
 	public farmPause: 'defeats' | 'returned' | null = null;
 	private farmDefeats = 0;
@@ -299,7 +305,7 @@ export class Game {
 
 		// Initialize story manager with dependencies
 		this.storyManager = new StoryManager(
-			this.triggerDeps(),
+			this.storyDeps(),
 			loadStoryEntries() // Load story entries from YAML
 		);
 
@@ -716,7 +722,7 @@ export class Game {
 	/**
 	 * The game state that unlock triggers read (story entries and Notes topics)
 	 */
-	private triggerDeps(): TriggerDependencies {
+	private triggerDeps() {
 		return {
 			getCurrentExp: () => this.exp,
 			getLifetimeExp: () => this.lifetimeExp,
@@ -731,7 +737,46 @@ export class Game {
 			isBestiaryOpen: () => this.showBestiary(),
 			isRetreatRevealed: () => this.showRetreatStats(),
 			isApUnlocked: () => this.showApUpgrades()
+		} satisfies TriggerDependencies;
+	}
+
+	/**
+	 * After a retreat the stories happen again (0026), so what a retreat keeps is counted
+	 * from its start. Before one, and on a save from before 2.15, the plain totals apply.
+	 */
+	private storyDeps(): StoryManagerDependencies {
+		const base = this.triggerDeps();
+		const journey = () => this.storyManager.getJourney();
+		return {
+			...base,
+			getPopups: () => (this.showStorySetting() ? this.storyPopups : 'all'),
+			getRetreatCount: () => (journey() ? this.retreatCount : 0),
+			getLifetimeExp: () => (journey() ? this.journeyExp : base.getLifetimeExp()),
+			getAdventureDeaths: () => base.getAdventureDeaths() - (journey()?.deathsAtStart ?? 0),
+			isBestiaryOpen: () => {
+				const start = journey()?.killsAtStart;
+				if (start === undefined) return base.isBestiaryOpen();
+				return this.adventureManager.getTotalDefeats() > start;
+			},
+			isApUnlocked: () =>
+				journey() ? this.adventureManager.getJourneyAp() > 0 : base.isApUnlocked()
 		};
+	}
+
+	/** Whether the "story pop-ups" setting shows and applies (0026) */
+	showStorySetting(): boolean {
+		return this.retreatCount >= STORY_SETTING_RETREATS;
+	}
+
+	/** How long a repeated story's button waits on this journey (0026) */
+	getStoryRepeatDelay(): number {
+		const delays = STORY_REPEAT_BUTTON_DELAYS_MS;
+		return delays[Math.min(Math.max(this.retreatCount, 1), delays.length) - 1];
+	}
+
+	/** An earlier journey's journal entry, until its moment comes again (0026) */
+	isStoryFaded(entryId: string): boolean {
+		return this.storyManager.isFaded(entryId);
 	}
 
 	/**
@@ -1180,7 +1225,7 @@ export class Game {
 		}
 
 		// Show "click me" until the header bar appears
-		if (this.lifetimeExp < HEADER_UNLOCK_THRESHOLD) {
+		if (!this.showHeader()) {
 			return 'click me';
 		}
 
@@ -1572,6 +1617,12 @@ export class Game {
 		this.knowledgeManager.awardRetreat(this.retreatCount - 1);
 		this.knowledgeManager.applyPlanned();
 		this.startJourney();
+		// Asked for again, so the stories on the way to adventure repeat (0026)
+		this.adventureUnlockAttempted = false;
+		this.storyManager.startJourney(
+			this.adventureManager.getDeaths(),
+			this.adventureManager.getTotalDefeats()
+		);
 		// At once, so closing the tab can't undo it
 		this.saveToLocalStorage();
 		return true;
@@ -2078,29 +2129,29 @@ export class Game {
 
 	/**
 	 * Determines if the header should be displayed
-	 * Unlock threshold: HEADER_UNLOCK_THRESHOLD lifetime EXP
-	 * @returns True if player has earned enough lifetime EXP
+	 * Unlock threshold: HEADER_UNLOCK_THRESHOLD journey EXP, so a retreat hides it again (0026)
+	 * @returns True if player has earned enough EXP this journey
 	 */
 	showHeader(): boolean {
-		return this.lifetimeExp >= HEADER_UNLOCK_THRESHOLD;
+		return this.journeyExp >= HEADER_UNLOCK_THRESHOLD;
 	}
 
 	/**
 	 * Determines if the navigation menu should be displayed
-	 * Unlock threshold: MENU_UNLOCK_THRESHOLD lifetime EXP
-	 * @returns True if player has earned enough lifetime EXP
+	 * Unlock threshold: MENU_UNLOCK_THRESHOLD journey EXP, so a retreat hides it again (0026)
+	 * @returns True if player has earned enough EXP this journey
 	 */
 	showMenu(): boolean {
-		return this.lifetimeExp >= MENU_UNLOCK_THRESHOLD;
+		return this.journeyExp >= MENU_UNLOCK_THRESHOLD;
 	}
 
 	/**
 	 * Determines if Upgrades page should be accessible
-	 * Unlock threshold: UPGRADES_UNLOCK_THRESHOLD lifetime EXP
-	 * @returns True if player has earned enough lifetime EXP
+	 * Unlock threshold: UPGRADES_UNLOCK_THRESHOLD journey EXP
+	 * @returns True if player has earned enough EXP this journey
 	 */
 	showUpgrades(): boolean {
-		return this.lifetimeExp >= UPGRADES_UNLOCK_THRESHOLD;
+		return this.journeyExp >= UPGRADES_UNLOCK_THRESHOLD;
 	}
 
 	/** Save/Load System */
@@ -2109,6 +2160,7 @@ export class Game {
 	 * Convert current game state to serializable GameState object
 	 */
 	private toGameState(): GameState {
+		const story = this.storyManager.serialize();
 		return {
 			name: this.name,
 			exp: this.exp,
@@ -2131,10 +2183,8 @@ export class Game {
 			nameChangeUnlocked: this.nameChangeUnlocked,
 			nameChanged: this.nameChanged,
 			story: {
-				entryStates: [
-					...this.storyManager.serialize().entryStates,
-					...this.unknownSaved.storyEntries
-				]
+				...story,
+				entryStates: [...story.entryStates, ...this.unknownSaved.storyEntries]
 			},
 			playTimeMs: this.playTimeMs,
 			seenNotes: [...this.seenNotes],
@@ -2500,7 +2550,7 @@ export class Game {
 		});
 
 		this.storyManager = new StoryManager(
-			this.triggerDeps(),
+			this.storyDeps(),
 			loadStoryEntries() // Reload fresh story entries
 		);
 

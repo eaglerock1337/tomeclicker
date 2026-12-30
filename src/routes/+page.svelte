@@ -268,6 +268,11 @@
 		game.farmArea = config.farmArea;
 	}
 
+	// The story pop-ups setting, the same way
+	$: if (game && config && game.storyPopups !== config.storyPopups) {
+		game.storyPopups = config.storyPopups;
+	}
+
 	// Color theme - reactive to config changes
 	$: theme = config ? config.getTheme() : '';
 
@@ -280,6 +285,7 @@
 		config.tapToBuy;
 		config.autoRetry;
 		config.farmArea;
+		config.storyPopups;
 		config.showOwned;
 		config.numberNotation;
 		config.statusLineSwitches;
@@ -319,8 +325,11 @@
 				<Header {game} switches={config.statusLineSwitches} />
 			{/if}
 			<AwayNotice {game} />
-			<FirstKillNotice {game} onopen={openBestiaryPickup} />
-			<VersionNotice {game} {config} onopen={openAbout} />
+			<!-- These two open pages, and only the menu leads back from one (0026: a retreat hides it) -->
+			{#if game.showMenu()}
+				<FirstKillNotice {game} onopen={openBestiaryPickup} />
+				<VersionNotice {game} {config} onopen={openAbout} />
+			{/if}
 			<main class="main-content">
 				<View bind:game bind:config {bestiaryEntryKey} />
 			</main>
@@ -342,6 +351,7 @@
 				<StoryModal
 					entry={currentStory}
 					playerName={game.name}
+					repeatDelay={game.getStoryRepeatDelay()}
 					onAcknowledge={handleStoryDismiss}
 				/>
 			{/key}

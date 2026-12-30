@@ -111,7 +111,7 @@ describe('retreat page', () => {
 		expect(retreat).not.toHaveBeenCalled();
 	});
 
-	it('retreats once on confirm and moves to the knowledge page', async () => {
+	it('retreats once on confirm and starts over on practice', async () => {
 		const game = revealed(true);
 		const retreat = vi.spyOn(game, 'retreat');
 		const c = mount(game);
@@ -119,7 +119,7 @@ describe('retreat page', () => {
 		await fireEvent.click(c.querySelector<HTMLButtonElement>('.confirm button.go')!);
 		expect(retreat).toHaveBeenCalledTimes(1);
 		expect(game.retreatCount).toBe(1);
-		expect(game.menu).toBe('knowledge');
+		expect(game.menu).toBe('practice');
 	});
 
 	it('stays put if the game refuses', async () => {

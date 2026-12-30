@@ -13,7 +13,13 @@ import {
 	type TriggerDependencies
 } from './trigger-evaluator.ts';
 
+import type { StoryJourney } from './save-schema.ts';
+
 export type { TriggerCondition };
+
+/** The "story pop-ups" setting (0026): every story, only ones never seen, or none */
+export const STORY_POPUPS = ['all', 'new', 'none'] as const;
+export type StoryPopups = (typeof STORY_POPUPS)[number];
 
 /**
  * Represents a single story entry (blurb)
@@ -31,7 +37,9 @@ export interface StoryEntry {
 	/** An interlude's cutscene lines, played one after another (0019). `text` joins them */
 	lines?: string[];
 	/** Set on an interlude's entry: its own journal page, placed before chapter `before` (0019) */
-	interlude?: { id: string; before: number };
+	interlude?: { id: string; before: number; curtain?: boolean };
+	/** Its moment came again after a retreat (0026). Set as it queues, never saved */
+	repeat?: boolean;
 }
 
 /**
@@ -62,7 +70,10 @@ export interface AcknowledgeResult {
 /**
  * Dependencies required by StoryManager (dependency injection pattern)
  */
-export type StoryManagerDependencies = TriggerDependencies;
+export interface StoryManagerDependencies extends TriggerDependencies {
+	/** Which stories pop up now. Absent: all */
+	getPopups?: () => StoryPopups;
+}
 
 /**
  * Manages story progression, unlocking, and journal state
@@ -71,6 +82,10 @@ export type StoryManagerDependencies = TriggerDependencies;
 export class StoryManager {
 	private entries: Map<string, StoryEntry>;
 	private unlockedQueue: StoryEntry[] = []; // Queue of newly unlocked entries waiting to be shown
+	/** The journey since the last retreat (0026); null while nothing repeats */
+	private journey: StoryJourney | null = null;
+	/** `journey.shown` as a set: the check runs on every EXP gain */
+	private shown = new Set<string>();
 
 	constructor(
 		private deps: StoryManagerDependencies,
@@ -93,24 +108,23 @@ export class StoryManager {
 	 * NOTE: This method adds unlocked entries to a persistent queue but does NOT clear it.
 	 * The queue persists until entries are shown to the player and acknowledged.
 	 * This allows multiple calls to checkForNewUnlocks() without losing entries.
+	 *
+	 * After a retreat an entry comes round again when its moment does (0026). A repeat
+	 * leaves the journal's read mark and first date alone.
 	 */
 	checkForNewUnlocks(): StoryCheckResult {
-		const newlyUnlocked: StoryEntry[] = [];
+		const popups = this.deps.getPopups?.() ?? 'all';
 
 		for (const entry of this.entries.values()) {
+			if (this.hasHappened(entry.id) || !this.evaluateTrigger(entry.trigger)) continue;
+			if (this.journey) this.shown.add(entry.id);
+			entry.repeat = entry.unlocked;
 			if (!entry.unlocked) {
-				const shouldUnlock = this.evaluateTrigger(entry.trigger);
-
-				if (shouldUnlock) {
-					entry.unlocked = true;
-					entry.timestamp = Date.now();
-					newlyUnlocked.push(entry);
-					// Add to queue only if not already in queue
-					if (!this.unlockedQueue.find((e) => e.id === entry.id)) {
-						this.unlockedQueue.push(entry);
-					}
-				}
+				entry.unlocked = true;
+				entry.timestamp = Date.now();
 			}
+			if (popups === 'none' || (popups === 'new' && entry.repeat)) continue;
+			if (!this.isPending(entry.id)) this.unlockedQueue.push(entry);
 		}
 
 		const totalUnread = Array.from(this.entries.values()).filter(
@@ -120,6 +134,23 @@ export class StoryManager {
 		// Return queue WITHOUT clearing it
 		// Queue will be managed by consumeQueuedEntry() when UI acknowledges entries
 		return { newlyUnlocked: [...this.unlockedQueue], totalUnread };
+	}
+
+	/** A retreat: every story waits for its moment again (0026) */
+	startJourney(deathsAtStart: number, killsAtStart: number): void {
+		this.journey = { shown: [], deathsAtStart, killsAtStart };
+		this.shown.clear();
+		this.unlockedQueue = [];
+	}
+
+	/** The journey the stories repeat on, or null while nothing repeats */
+	getJourney(): Readonly<StoryJourney> | null {
+		return this.journey;
+	}
+
+	/** An entry from an earlier journey whose moment hasn't come again yet (0026) */
+	isFaded(entryId: string): boolean {
+		return (this.entries.get(entryId)?.unlocked ?? false) && !this.hasHappened(entryId);
 	}
 
 	/**
@@ -229,6 +260,7 @@ export class StoryManager {
 			acknowledged: boolean;
 			timestamp?: number;
 		}>;
+		journey: StoryJourney | null;
 	} {
 		return {
 			entryStates: Array.from(this.entries.values()).map((e) => ({
@@ -236,7 +268,8 @@ export class StoryManager {
 				unlocked: e.unlocked,
 				acknowledged: e.acknowledged,
 				timestamp: e.timestamp
-			}))
+			})),
+			journey: this.journey && { ...this.journey, shown: [...this.shown] }
 		};
 	}
 
@@ -250,7 +283,10 @@ export class StoryManager {
 			acknowledged: boolean;
 			timestamp?: number;
 		}>;
+		journey?: StoryJourney | null;
 	}): void {
+		this.journey = data.journey ?? null;
+		this.shown = new Set(this.journey?.shown);
 		for (const state of data.entryStates) {
 			const entry = this.entries.get(state.id);
 			if (entry) {
@@ -263,7 +299,13 @@ export class StoryManager {
 
 	// Private helper methods
 
+	/** Its moment has come: on this journey after a retreat, else ever */
+	private hasHappened(entryId: string): boolean {
+		if (this.journey) return this.shown.has(entryId);
+		return this.entries.get(entryId)?.unlocked ?? false;
+	}
+
 	private evaluateTrigger(trigger: TriggerCondition): boolean {
-		return evaluateTrigger(trigger, this.deps, (id) => this.entries.get(id)?.unlocked ?? false);
+		return evaluateTrigger(trigger, this.deps, (id) => this.hasHappened(id));
 	}
 }

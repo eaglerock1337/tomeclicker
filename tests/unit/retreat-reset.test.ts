@@ -81,7 +81,6 @@ describe('Game.retreat', () => {
 			'name',
 			'nameChanged',
 			'nameChangeUnlocked',
-			'adventureUnlockAttempted',
 			'lifetimeExp',
 			'playTimeMs',
 			'seenNotes',
@@ -90,9 +89,11 @@ describe('Game.retreat', () => {
 		] as const) {
 			expect(after[key], key).toEqual(before[key]);
 		}
-		expect(after.story).toEqual(before.story);
+		// The journal is kept, and only the retreat scene plays: the rest wait for their moment (0026)
+		expect(after.adventureUnlockAttempted).toBe(false);
+		expect(after.story.entryStates).toEqual(before.story.entryStates);
 		expect(game.getStoryJournalPages()).toEqual(entries);
-		expect(game.checkStoryUnlocks().newlyUnlocked).toEqual([]);
+		expect(game.checkStoryUnlocks().newlyUnlocked.map((e) => e.id)).toEqual(['retreat-scene']);
 
 		expect(after).toMatchObject({ exp: 0, journeyExp: 0, level: 1, retreatCount: 1 });
 		expect(after.adventureModeUnlocked).toBe(false);

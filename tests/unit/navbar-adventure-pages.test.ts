@@ -216,7 +216,7 @@ describe('navbar: AP upgrades and bestiary', () => {
 		expect(count(ap(container)!)).toBeGreaterThan(1);
 		cleanup();
 
-		game.exp = game.lifetimeExp = 1e12;
+		game.exp = game.lifetimeExp = game.journeyExp = 1e12;
 		const again = render(PageHarness, { props: { page: Navbar, game } });
 		const upgrades = again.container.querySelector('svg.lucide-trending-up')!.closest('button')!;
 		expect(game.getAvailableUpgradeCount()).toBeGreaterThan(1);

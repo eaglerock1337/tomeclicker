@@ -105,6 +105,13 @@ const BalanceSchema = z
 				versionNoticeLevel: positiveInt
 			})
 			.strict(),
+		story: z
+			.object({
+				buttonDelay: z.number().min(0),
+				repeatButtonDelays: z.array(z.number().min(0)).min(1),
+				settingRetreats: positiveInt
+			})
+			.strict(),
 		levels: z
 			.object({
 				baseCost: positive,

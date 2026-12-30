@@ -164,6 +164,7 @@
 									!fadingEntries[entry.id] &&
 									!unreadAtMount.has(entry.id)}
 								class:fading={fadingEntries[entry.id]}
+								class:earlier={game.isStoryFaded(entry.id)}
 								role="button"
 								tabindex={entry.acknowledged ? -1 : 0}
 								onclick={() =>
@@ -366,6 +367,11 @@
 		cursor: pointer;
 		/* shared .pulse (app.css) rings three times when the card appears, then this steady ring remains */
 		--pulse-color: var(--blue);
+	}
+
+	/* From an earlier journey, until its moment comes again (0026): faded, still readable */
+	.entry-card.earlier .entry-text {
+		opacity: 0.65;
 	}
 
 	/* Fading Entry - smooth fade out animation */

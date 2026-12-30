@@ -113,6 +113,22 @@ chapters:
         trigger:
           type: apUnlocked
 
+  # Opens after the first retreat (0026). The title is a PLACEHOLDER for the operator
+  - id: 3
+    title: 'remembering'
+    entries:
+      # The operator's words (2026-12-29). Right after the awakening on a journey that
+      # follows a retreat: "storyUnlocked" there means this journey
+      - id: ch3-waking-up
+        text: 'I come across a journal and notebook which must have been mine. Hopefully this can help me remember who I am along the way.'
+        trigger:
+          type: all
+          conditions:
+            - type: retreatCompleted
+              count: 1
+            - type: storyUnlocked
+              entryId: ch1-awakening
+
 # Act interludes (0019): cutscenes that open a major story arc. Each is its
 # own page in the journal's carousel, placed before chapter `before`, and one
 # entry whose lines play one after another in the story popup. The entry id is
@@ -134,6 +150,27 @@ interludes:
         - 'Well, I wanted an adventure, so I got it. Now I just need to make my way out of this city if I want to get anywhere.'
       trigger:
         type: adventureUnlocked
+
+  # The retreat scene (0026), played on every retreat before the journey starts.
+  # The lines are the operator's (2026-12-29); the title is a PLACEHOLDER for him
+  - id: retreat
+    title: 'a long sleep'
+    before: 3
+    curtain: true
+    entry:
+      id: retreat-scene
+      lines:
+        - "Despite how far I've come, I can't keep going on forever."
+        - "I'm going to need to stop at some point to rest and recover."
+        - "I can head out again after that point, aided by the experience I've gotten along the way."
+        - "This might set me back in the short run, but I know it's the right move."
+        - "I head back home to Brooklyn with all the gear I've made along the way."
+        - 'I plop my journal and my notes on the nightstand and fall into my bed.'
+        - 'Time for a long, restful sleep.'
+        - 'Tomorrow is a new day.'
+      trigger:
+        type: retreatCompleted
+        count: 1
 
 # Future chapters (triggers defined but not implemented yet)
 # Uncomment and add when adventure/retreat/quest systems are implemented

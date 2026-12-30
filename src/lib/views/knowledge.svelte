@@ -141,7 +141,7 @@
 <ViewLayout title="KP upgrades" width="dashboard">
 	<div class="knowledge">
 		<div class="main-column">
-			<section class="spend" aria-label="knowledge points" data-kp-summary tabindex="-1">
+			<section class="spend" aria-label="knowledge points">
 				<span>
 					<b class="big" class:some={free > 0}>{free} KP</b>
 					{draft ? 'left in the new plan' : 'to spend'}

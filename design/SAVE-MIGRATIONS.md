@@ -56,6 +56,7 @@ without a bump, so update it, the constant and this table together.
 | 2.12    | Adds `records`: click counts, EXP by source and play time at each level, for the Statistics page ([0020 §10](decisions/0020-ui-consistency-pass.md)). Adds `firstVersion` to the envelope: the build the save started on. A save without it starts them at 0, with no backfill (operator, 2026-12-27)                                                                                                                                        | Pending     |
 | 2.13    | Adds `retreatCount`, `knowledge` and the optional `items[].locked` and `items[].bestMasteryExp` (the first retreat, [0012](decisions/0012-retreat-and-knowledge.md) §31). Every load raises `knowledge.earned` to what the save's retreats and beaten bosses pay, so an older save is paid for its bosses                                                                                                                                    | Pending     |
 | 2.14    | Adds `adventure.marathonsWon`, `keptZones`, `keptStories`, the optional `run.fights` and `run.player.regen` ([0027](decisions/0027-zone-marathons-and-ladder.md) §1-§2). Minor step `v213ToV214Adventure`: see ledger #13                                                                                                                                                                                                                    | Pending     |
+| 2.15    | Adds `story.journey`: the stories that have happened since the last retreat ([0026](decisions/0026-story-repeats.md)). Null on the first journey and in an older save, where nothing repeats until the next retreat                                                                                                                                                                                                                          | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -219,7 +220,19 @@ Additive: everything in 2.3, plus four fields inside `adventure` and one
 | `adventure.loadout`       | `{ [slot]: itemKey }`                                                                                                                                                                      | Equipped item keys. Changes apply from the next run.                                                                                                                                                                                                                                                                            |
 | `seenUpgrades`            | Ids of upgrades the player has seen unlocked, for the deferred "new" badges                                                                                                                | Persisted only: no UI reads it yet. Null in the schema means a pre-2.4 save: the Game seeds it with every upgrade whose `minLevel` the player has reached, so existing players get no wall of "new" badges. A new game starts with none. Unknown ids round-trip                                                                 |
 
-### Version 2.13 (current)
+### Version 2.15 (current)
+
+Additive: everything in 2.14, plus the story of a journey after a retreat ([0026](decisions/0026-story-repeats.md)). Nothing converts,
+renames or drops. An older 2.x build drops `story.journey`, so nothing repeats until the next retreat.
+
+| Field                         | Shape                                                                      | A save without it                            |
+| ----------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| `story.journey`               | Null, or the three fields below                                            | Null: nothing repeats until the next retreat |
+| `story.journey.shown`         | Ids of the stories whose moment has come this journey, pop-up or not       | None                                         |
+| `story.journey.deathsAtStart` | `adventure.deaths` when the journey began, so its first defeat can be told | 0                                            |
+| `story.journey.killsAtStart`  | Every enemy's kills when the journey began, so its first kill can be told  | 0                                            |
+
+### Version 2.13
 
 Additive: everything in 2.12, plus the first retreat's state
 ([0012](decisions/0012-retreat-and-knowledge.md) §31). Nothing converts, renames
