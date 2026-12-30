@@ -36,12 +36,16 @@
 		game = game;
 	}
 
+	// The banner opens the about page at its early version note
+	let showEarlyNote = false;
 	function openAbout() {
+		showEarlyNote = true;
 		game.menu = 'about';
 		game = game;
 	}
 
 	$: if (game && game.menu !== 'bestiary') bestiaryEntryKey = undefined;
+	$: if (game && game.menu !== 'about') showEarlyNote = false;
 
 	// Only one tab plays and saves (utils/tab-lock.ts). A blocked tab is read-only.
 	let tabLock: TabLock | undefined;
@@ -331,7 +335,7 @@
 				<VersionNotice {game} {config} onopen={openAbout} />
 			{/if}
 			<main class="main-content">
-				<View bind:game bind:config {bestiaryEntryKey} />
+				<View bind:game bind:config {bestiaryEntryKey} {showEarlyNote} />
 			</main>
 			{#if game.showMenu()}
 				<footer class="footer">

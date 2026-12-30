@@ -275,7 +275,7 @@ describe('Header level', () => {
 			return text.replace(/\s+/g, ' ').trim();
 		};
 		try {
-			expect([at(true, 2), at(true, 5)]).toEqual(['lv 2', 'max lv 5']);
+			expect([at(true, 2), at(true, 5)]).toEqual(['lvl: 2', 'lvl: 5 (max level)']);
 			expect([at(false, 2), at(false, 5)]).toEqual(['level: 2', 'max level: 5']);
 		} finally {
 			vi.unstubAllGlobals();

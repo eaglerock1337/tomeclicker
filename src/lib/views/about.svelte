@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Info, Globe, ExternalLink, MessageSquare, TriangleAlert } from '@lucide/svelte';
+	import { onMount } from 'svelte';
+	import {
+		Info,
+		Globe,
+		ClipboardPen,
+		ExternalLink,
+		MessageSquare,
+		TriangleAlert
+	} from '@lucide/svelte';
 	import GithubIcon from '#lib/components/icons/GithubIcon.svelte';
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
@@ -10,9 +18,16 @@
 	interface Props {
 		game: Game;
 		config: Config;
+		/** Opened from the early version banner: start at that note, with a glow */
+		showEarlyNote?: boolean;
 	}
 
-	let { game = $bindable(), config = $bindable() }: Props = $props();
+	let { game = $bindable(), config = $bindable(), showEarlyNote = false }: Props = $props();
+
+	let earlyNote: HTMLElement;
+	onMount(() => {
+		if (showEarlyNote) earlyNote.scrollIntoView?.({ block: 'center' });
+	});
 </script>
 
 <ViewLayout title="about">
@@ -49,7 +64,7 @@
 	</section>
 
 	<!-- Early version note (operator, 2026-12-29), until 1.0 -->
-	<section class="about-section">
+	<section class="about-section early" class:pulse={showEarlyNote} bind:this={earlyNote}>
 		<div class="section-header">
 			<TriangleAlert size={24} />
 			<h2>early version</h2>
@@ -84,7 +99,7 @@
 				rel="external noopener noreferrer"
 				class="link-item"
 			>
-				<MessageSquare size={20} />
+				<ClipboardPen size={20} />
 				<span>tell me what you think</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
@@ -173,6 +188,12 @@
 		border-radius: 10px;
 		padding: 1.5rem;
 		margin-bottom: 1.5rem;
+	}
+
+	/* The red of the banner that leads here */
+	.early.pulse {
+		--pulse-color: var(--red);
+		animation-name: pulse-glow;
 	}
 
 	.section-header {

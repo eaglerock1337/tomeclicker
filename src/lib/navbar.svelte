@@ -980,15 +980,7 @@
 	.menu button.new-page.pulse,
 	.page-list button.goal.pulse,
 	.page-list button.new-page.pulse {
-		animation-name: nav-glow;
-	}
-
-	@keyframes nav-glow {
-		50% {
-			box-shadow:
-				0 0 0 3px var(--pulse-color),
-				0 0 12px 7px var(--pulse-color);
-		}
+		animation-name: pulse-glow;
 	}
 
 	.green {
