@@ -149,8 +149,16 @@ describe('adventure goal', () => {
 		const beforeBoss = { ...zone(1), 'zone-1/area-5': 0 };
 		expect(gameWith(beforeBoss).getAdventureGoal()).toEqual({
 			kind: 'boss',
-			name: first.areas[4].boss!.name
+			name: 'zone 1 boss'
 		});
+		// Lost to it once: met, so named
+		const met = gameWith({});
+		met.adventure.load({
+			...emptyAdventureState(),
+			areaCompletions: beforeBoss,
+			metEnemies: ['zone-1/boss']
+		});
+		expect(met.getAdventureGoal()).toEqual({ kind: 'boss', name: first.areas[4].boss!.name });
 		expect(gameWith(zone(1)).getAdventureGoal()).toEqual({
 			kind: 'open-area',
 			name: second.areas[1].name
