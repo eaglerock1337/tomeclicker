@@ -156,7 +156,7 @@ them as skills, read the file when the operator names one and follow it.
 end of content notice are live (0.71.0). #183 adds the feedback links. He approved what save 3.0 drops (0028, 2026-12-30): it goes on its own
 branch, `-fresh-start`, and stays unmerged until 0.100.0. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
-**He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, and the marathon's placeholder texts.
+**He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
 Next: save 3.0 and its notice (0028). Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and

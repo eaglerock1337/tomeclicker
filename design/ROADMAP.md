@@ -104,6 +104,7 @@ operator so (operator, 2026-12-29).
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
 - [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
 - [ ] **Adventure screens** — area cards with less competing information, checked with the operator on phone and desktop in both themes. Then a stat sheet and more Statistics breakdowns.
+- [ ] **Words to revisit** — "lvl" in the phone header and the idle status line, if the operator still wants to ([0029 §3](decisions/0029-ui-pass-before-sharing.md)).
 - [ ] **A remark under each adventure goal**, the operator's to write ([0029 §9](decisions/0029-ui-pass-before-sharing.md)).
 
 ## 5. The rest of act II

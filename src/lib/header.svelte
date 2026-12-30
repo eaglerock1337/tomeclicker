@@ -178,7 +178,8 @@
 	{/if}
 	{#if lineMode === 'idle'}
 		<div class="running idle" data-testid="status-idle">
-			<span class="running-text">nothing running.</span>
+			<!-- The operator's words (0029 §3) -->
+			<span class="running-text">sitting idle, wasting time.</span>
 		</div>
 	{/if}
 	{#if game.lastSaveError}
