@@ -1,7 +1,8 @@
 # 0027: Zone marathons, the enemy ladder and challenge mode
 
-- **Status**: Draft. Not built. Both marathons' rules and the scheme for all 10 zones are settled (operator, 2026-12-30). Zone 2's
-  numbers still need the simulator. The ladder's special reward and challenge mode aren't designed.
+- **Status**: Draft. §1 and §2 are built as game logic (2026-12-30, [what is built](#built-so-far)); the marathon's screen
+  isn't, and **this must not release without it**. Both marathons' rules and the scheme for all 10 zones are settled
+  (operator, 2026-12-30). Zone 2's numbers still need the simulator. The ladder's special reward and challenge mode aren't designed.
 - **Date**: 2026-12-29
 - **Scope**: `zones.yaml`, the run resolver, `adventure-manager.ts`, `adventure.svelte`, the story unlocks, the save (additive)
 
@@ -144,6 +145,25 @@ more enemies with a number of bosses among them, or bosses only. These optional 
    mid-marathon, and an old save with zone 2 open.
 2. Zone 2's marathon, sized in the simulator, then the end of content notice.
 3. After 0.100.0: the ladder, then challenge mode.
+
+## Built so far
+
+Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked provisional are staffy-boi's to show the operator.
+
+- **Data**: `marathon` in `zones.yaml` (name, 50 fights, entry); `regen` on the amulet in `jewelry.yaml`.
+- **Regen** (provisional): 8% a round at level 1, +0.5 points a level, at most 20%, healing 1% of max HP.
+- **Entry** (provisional, not specified above): 1,117,078 character EXP, half of what a won marathon pays before multipliers,
+  the rule the areas' entries follow. It doesn't grow with wins.
+- **Rewards** (provisional): as any run. Each kill pays its stat EXP (all four stats evenly), a win pays every enemy's
+  character EXP and AP and the chest, and a defeat loses all but the stat EXP. It never repeats.
+- **Saves** (2.14): a save with zone 2 open keeps it until its next retreat, with areas 1-4 not held
+  ([ledger #13](../SAVE-MIGRATIONS.md)).
+- **Sim** (`npm run sim -- arrivals`, set D, 8 seeds): run 1 reaches zone 2 about 0.9 h later (6.7 h active, 7.9 h
+  passive, from 5.7 and 6.9 h), and wins its first area 96% of the time on arrival, against 0% before: the 10 wins and the
+  marathon now do the gating. The marathon is won on 98% of tries as it opens (68% with no regen). Later runs reach zone 2
+  0.1 to 0.5 h later. The retreat comes up to 0.3 h sooner.
+- **To check with the operator**: the roaming boss now roams from the first area of every later journey, where he can end an
+  early run; and 0023's target of about 10% at zone 2's first area no longer describes a first journey.
 
 ## Open questions
 

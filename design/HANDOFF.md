@@ -153,6 +153,10 @@ merges. Branches are `claude/ecstatic-goodall-epthcu-<name>`, all in flight:
 
 - `ui`: the UI pass (0029), the early version banner and the about page. The link preview image gets its own PR, for his approval.
 - `marathon`: zone 1's marathon without its screen, which follows once `ui` is done (both change `adventure.svelte`).
+  The logic is committed ([0027, built so far](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). **Don't release it
+  without the screen**: areas 1 to 4 and zone 2 would close with no way to run the marathon. The screen uses
+  `game.adventure.getMarathon(zoneId)`, `isHeld(areaKey)` and `game.startAdventure(marathon.area.key)`, and has to reword
+  `nextHint` in `adventure.svelte`, which still says one boss win opens the next zone.
 - `zone2-numbers`: zone 2's marathon numbers, a draft for him.
 - `words`: drafts for the notices and the feedback forms' questions. The about page's explanation is a draft for him to edit too.
 

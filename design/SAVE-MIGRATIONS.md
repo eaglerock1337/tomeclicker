@@ -55,6 +55,7 @@ without a bump, so update it, the constant and this table together.
 | 2.11    | Adds the optional `adventure.items[].unseen`: found on a run and not looked at yet ([0024](decisions/0024-arsenal-and-item-mastery.md))                                                                                                                                                                                                                                                                                                      | Pending     |
 | 2.12    | Adds `records`: click counts, EXP by source and play time at each level, for the Statistics page ([0020 §10](decisions/0020-ui-consistency-pass.md)). Adds `firstVersion` to the envelope: the build the save started on. A save without it starts them at 0, with no backfill (operator, 2026-12-27)                                                                                                                                        | Pending     |
 | 2.13    | Adds `retreatCount`, `knowledge` and the optional `items[].locked` and `items[].bestMasteryExp` (the first retreat, [0012](decisions/0012-retreat-and-knowledge.md) §31). Every load raises `knowledge.earned` to what the save's retreats and beaten bosses pay, so an older save is paid for its bosses                                                                                                                                    | Pending     |
+| 2.14    | Adds `adventure.marathonsWon`, `keptZones`, `keptStories`, the optional `run.fights` and `run.player.regen` ([0027](decisions/0027-zone-marathons-and-ladder.md) §1-§2). Minor step `v213ToV214Adventure`: see ledger #13                                                                                                                                                                                                                    | Pending     |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -427,6 +428,21 @@ policy above.)
 - **Migration fix**: at the next version bump, stamp `rules: 0` on any saved run
   without one, so the field becomes required and the legacy branch can be
   removed once no pre-0023 runs remain. The branch itself can't go until then.
+
+### 13. What marathons keep for older saves (2.14, 2026-12-30)
+
+- **Where**: `v213ToV214Adventure` (`save-migrations.ts`); `keptZones` and `keptStories` in
+  `adventure-manager.ts`; `SavedRun.rules`.
+- **Workaround**: [0027](decisions/0027-zone-marathons-and-ladder.md) closes zone 2 behind zone 1's
+  marathon and makes story #008 wait for #007. A pre-2.14 save with a zone 1 boss area win gets
+  `keptZones: ['zone-2']`: the zone stays open and areas 1-4 are not held, until the next retreat.
+  Every enemy it had killed goes into `keptStories`, whose stories don't wait for a roaming boss.
+  Nothing is converted or dropped. A new run writes `rules: 4` (the player's regen); it rides on the
+  saved player block, so older runs replay with none and no branch is needed. Tested in
+  `tests/unit/marathon-old-saves.test.ts`. Accepted gaps (rollback only): a 2.13 build keeps the new
+  fields but opens zone 2 on one win, and such a journey isn't marked kept afterwards; it keeps a
+  marathon run unplayed as an unknown area; it replays a run with regen without it.
+- **Migration fix**: none needed. `keptZones` empties itself; `keptStories` stays.
 
 ### 12. Elemental damage on the saved run (2026-12-28)
 
