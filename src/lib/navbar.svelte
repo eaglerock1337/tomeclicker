@@ -153,6 +153,27 @@
 		config.saveToLocalStorage();
 	});
 
+	// Levels 1 and 2 have goals too, with the same glow (0029 §1). No glow on the page itself
+	const upgradesGoalOn = $derived(game.showUpgradesGoal());
+	const upgradesGoal = $derived(upgradesGoalOn && currentMenu !== 'upgrades');
+	const upgradesGoalSeen = $derived(
+		game.showUpgradesGoal() && config.hints.upgradesGoalSeen === true
+	);
+	const libraryGoal = $derived(
+		game.showLibraryGoal() && currentMenu !== 'library' && !config.hints.librarySeen
+	);
+	$effect(() => {
+		const hint =
+			currentMenu === 'library'
+				? 'librarySeen'
+				: currentMenu === 'upgrades' && upgradesGoalOn
+					? 'upgradesGoalSeen'
+					: null;
+		if (!hint || config.hints[hint]) return;
+		config.hints = { ...config.hints, [hint]: true };
+		config.saveToLocalStorage();
+	});
+
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
 	// a steady glow. Visiting the target ends the pulse for that goal.
 	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads them
@@ -217,7 +238,13 @@
 		'ap-upgrades': apBadge || newApPage ? 'green' : undefined,
 		knowledge: knowledgeBadge?.tone,
 		retreat: retreatReady ? 'green' : undefined,
-		library: hasBlockedStudying ? 'yellow' : idleSlotEmpty ? 'red' : undefined,
+		library: hasBlockedStudying
+			? 'yellow'
+			: idleSlotEmpty
+				? 'red'
+				: libraryGoal
+					? 'green'
+					: undefined,
 		adventure: isAdventureWaitingOnName
 			? 'yellow'
 			: adventureIdle
@@ -350,6 +377,9 @@
 						aria-current={game.menu === 'upgrades' ? 'page' : undefined}
 						aria-label="upgrades"
 						aria-describedby={upgradesBadge ? 'nav-upgrades-badge' : undefined}
+						class:goal={upgradesGoal}
+						class:seen={upgradesGoalSeen}
+						class:pulse={upgradesGoal && !upgradesGoalSeen}
 						onclick={() => goTo('upgrades')}
 					>
 						<p class:green={availableUpgrades > 0}>
@@ -395,6 +425,8 @@
 						use:navButton={'library'}
 						class:current={game.menu === 'library'}
 						aria-current={game.menu === 'library' ? 'page' : undefined}
+						class:goal={libraryGoal}
+						class:pulse={libraryGoal}
 						onclick={() => goTo('library')}
 					>
 						<span class="visually-hidden">library</span>

@@ -85,7 +85,8 @@ import {
 	ADVENTURE_GOAL_LEVEL,
 	STAT_TRAINING_UNLOCK_LEVEL,
 	STATS_UNLOCK_LEVEL,
-	TRAINING_UNLOCK_LEVEL
+	TRAINING_UNLOCK_LEVEL,
+	VERSION_NOTICE_LEVEL
 } from './constants/game';
 
 /**
@@ -124,6 +125,9 @@ type UnknownSaved = {
 function emptyUnknownSaved(): UnknownSaved {
 	return { upgrades: {}, studyingActions: {}, meditationActions: {}, storyEntries: [] };
 }
+
+/** The adventure page's one goal (0029 §2); the view words it */
+export type AdventureGoal = { kind: 'first-run' } | { kind: 'open-area' | 'boss'; name: string };
 
 /**
  * Main game state and logic controller
@@ -1756,6 +1760,62 @@ export class Game {
 			return 'adventure';
 		}
 		return null;
+	}
+
+	/** Upgrades glows from the first affordable upgrade until one is bought (0029 §1) */
+	showUpgradesGoal(): boolean {
+		return (
+			this.retreatCount === 0 &&
+			this.level === 1 &&
+			this.showUpgrades() &&
+			Object.values(this.upgrades).every((u) => u.currentLevel === 0) &&
+			this.getAvailableUpgradeCount() > 0
+		);
+	}
+
+	/**
+	 * The Library glows from when it opens until the view has seen it opened (0029 §1), or
+	 * until the "???" page takes over: one goal at a time (0003)
+	 */
+	showLibraryGoal(): boolean {
+		return (
+			this.retreatCount === 0 && this.showTraining() && this.level < STAT_TRAINING_UNLOCK_LEVEL
+		);
+	}
+
+	/** The early version banner is offered from here; the view remembers who has read it (0029 §7) */
+	showVersionNotice(): boolean {
+		return this.retreatCount > 0 || this.level >= VERSION_NOTICE_LEVEL;
+	}
+
+	/**
+	 * The adventure page's one goal (0029 §2). The zone marathon (0027) has no state
+	 * yet, so after a boss the goal moves to the next open zone, or there is none.
+	 */
+	getAdventureGoal(): AdventureGoal | null {
+		const adventure = this.adventureManager;
+		const zones = adventure.getZones();
+		const won = (key: string) => adventure.getCompletions(key) > 0;
+		if (this.retreatCount === 0 && !zones.some((z) => z.areas.some((a) => won(a.key)))) {
+			return { kind: 'first-run' };
+		}
+		for (const zone of zones) {
+			if (!adventure.isZoneOpen(zone.id)) return null;
+			const locked = zone.areas.find((a) => !adventure.isUnlocked(a.key));
+			if (locked) return { kind: 'open-area', name: locked.name };
+			const area = zone.areas.find((a) => a.boss && !won(a.key));
+			if (area?.boss) return { kind: 'boss', name: area.boss.name };
+		}
+		return null;
+	}
+
+	/** Whether this area's card says losing still helps: the first area, until the first win */
+	showFirstWinHint(areaKey: string): boolean {
+		return (
+			this.retreatCount === 0 &&
+			areaKey === this.adventureManager.getZones()[0]?.areas[0]?.key &&
+			this.adventureManager.getCompletions(areaKey) === 0
+		);
 	}
 
 	/**

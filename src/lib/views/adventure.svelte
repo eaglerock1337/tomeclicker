@@ -81,6 +81,14 @@
 	// Read through `game` every tick (0011 §2): the manager returns fresh objects or
 	// memoized values, so these re-run with the tick signal
 	const zones = $derived(game.adventure.getZones());
+	const goal = $derived(game.getAdventureGoal());
+	// Plain for now; the operator's words (0029 §9). A boss named "the ..." brings its own article
+	const goalLine = $derived.by(() => {
+		if (!goal) return null;
+		if (goal.kind === 'first-run') return 'win your first run.';
+		if (goal.kind === 'open-area') return `open ${goal.name}.`;
+		return `beat ${goal.name.startsWith('the ') ? '' : 'the '}${goal.name}.`;
+	});
 	const status = $derived(game.adventure.getRunStatus());
 	const sessionRows = $derived.by(() => {
 		const totals = game.getSessionLog();
@@ -262,6 +270,9 @@
 			</GatePage>
 		</div>
 	{:else}
+		{#if goalLine}
+			<p class="goal-line">goal: {goalLine}</p>
+		{/if}
 		<div class="adventure">
 			<div class="side">
 				<FightPane bind:game />
@@ -385,6 +396,13 @@
 										{#if area.description}
 											<p class="area-description">{area.description}</p>
 										{/if}
+										{#if game.showFirstWinHint(area.key)}
+											<!-- The operator's words (0029 §9) -->
+											<p class="area-description first-win-hint">
+												I may get my butt kicked on Flatbush Avenue, but I should learn more out
+												there than practicing indoors.
+											</p>
+										{/if}
 										<p class="area-stats">
 											wins {game.adventure.getCompletions(area.key)} · cost {formatValue(
 												game.adventure.getEntryCost(area.key),
@@ -452,6 +470,16 @@
 		.unlock-button:not(.quiet):hover {
 			background: var(--text);
 		}
+	}
+
+	.goal-line {
+		margin: 0 0 1rem;
+		font: 0.9rem var(--font-data);
+		color: var(--text);
+	}
+
+	.first-win-hint {
+		font-style: italic;
 	}
 
 	/* Unlocked State Styles, the upgrades page mirrored (0006 §17). Narrow: the fight, the log
