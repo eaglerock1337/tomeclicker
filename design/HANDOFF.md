@@ -159,7 +159,7 @@ branch, `-fresh-start`, and stays unmerged until 0.100.0. The branches ending in
 
 **He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
-Save 3.0 and its notice are built there. Until it merges, a change to the save on `main` must be carried into it. Zone 2's marathon and dodging come right before the rebalance, or with
+Save 3.0 and its notice are built there, on top of `claude/ecstatic-goodall-epthcu-ui-tweaks` (small UI fixes), which sits on #183. Until it merges, a change to the save on `main` must be carried into it. Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.

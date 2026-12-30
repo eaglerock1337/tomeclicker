@@ -223,7 +223,10 @@ describe('the notice', () => {
 	it('thanks only a player whose save earned something', () => {
 		expect(lines(render(FreshStartNotice, props(0)).container)).toBe(1);
 		cleanup();
-		expect(lines(render(FreshStartNotice, props(1)).container)).toBe(2);
+		const { container } = render(FreshStartNotice, props(2));
+		expect(lines(container)).toBe(2);
+		// It says how much
+		expect(container.querySelector('.body p:last-child')!.textContent).toContain('2 KP');
 	});
 
 	it('exports the old save untouched, and starts over', async () => {

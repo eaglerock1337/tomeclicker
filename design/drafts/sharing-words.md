@@ -8,8 +8,8 @@ Recommendations are marked.
 
 **Trigger:** the first load that finds a 2.x save and no 3.0 one, or an import of a 2.x save (0028).
 
-The thank-you line shows **only when the old save earns a credit** (it has won an adventure run). It names neither KP
-nor retreats, so it spoils nothing.
+The thank-you line shows **only when the old save earns a credit** (it has won an adventure run). It names the KP
+but not what they are (operator, 2026-12-30).
 
 ### Option A, plain (chosen by the operator, 2026-12-30)
 
@@ -18,7 +18,8 @@ nor retreats, so it spoils nothing.
 > the game plays very differently now, so everyone starts over with 0.100.0. you can export your old save first, as a
 > keepsake. it can't be continued.
 >
-> _thank-you line:_ thank you for playing early. something extra is waiting for you further on.
+> _thank-you line_ (operator, 2026-12-30): thank you for playing early. when the time comes, you will get a bonus <amount> KP. what is
+> KP? you'll have to play to find out!
 
 Buttons: `export old save`, `start over`
 
