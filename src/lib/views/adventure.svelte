@@ -227,14 +227,14 @@
 
 <ViewLayout title={isTeaser ? '???' : 'adventure'} width="dashboard">
 	{#if isTeaser}
-		<!-- TODO(operator): the intro and both notes are placeholders, his to reword -->
+		<!-- The operator's words (0029 §9) -->
 		<div class="locked-content">
 			<GatePage
-				intro="I can feel something out there, but I'm not ready for it."
+				intro="I feel like I'm supposed to go somewhere, but I don't think I'm ready yet."
 				requirements={teaserRequirements}
 				note={game.areAllStatsUnlocked()
-					? "I've tried a little of everything. Now I need to level up."
-					: 'I should try a little of everything first.'}
+					? 'I feel like I am ready for adventure, but I could still use a bit of practice before I leave.'
+					: 'Can I really get in shape by reading about it? Only one way to find out.'}
 				actionable={canTrainFirst}
 			>
 				{#if !game.areAllStatsUnlocked()}

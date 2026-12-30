@@ -168,8 +168,8 @@ questions on 2026-12-29, and the answers are in the roadmap. Still open with him
 
 Then build, in this order:
 
-1. **UI pass**: [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. Still open: his wording for the first fights
-   and the goal line, and whether the notes page's `act I` becomes lowercase like the journal's.
+1. **UI pass**: [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
+   `???` page already has them. He owes a remark for each goal, later.
 2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
@@ -220,7 +220,7 @@ scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](de
 
 **First training goal** (operator, 2026-12-29, #167): a "?" page from level 3
 that becomes adventure at level 4 with one level in each stat ([0003](decisions/0003-ui-cue-vocabulary.md)).
-Its three lines of text in `adventure.svelte` are placeholders for him to reword.
+Its three lines are his (2026-12-30).
 
 **Small things open from zone 2's items**
 

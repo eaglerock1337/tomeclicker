@@ -89,6 +89,7 @@ Screens:
 
 Waiting on the operator, in the [inbox](inbox/README.md):
 
+- [ ] **A remark under each adventure goal**, in the character's voice ([0029 §9](decisions/0029-ui-pass-before-sharing.md)).
 - [ ] **Weapon kind names and reach tags** ([0023](decisions/0023-damage-and-offhands.md)).
 - [ ] **Arsenal values** ([0024](decisions/0024-arsenal-and-item-mastery.md)): training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).
 
