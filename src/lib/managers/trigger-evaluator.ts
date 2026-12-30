@@ -45,6 +45,7 @@ export type TriggerCondition =
 	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
 	| { type: 'chestOpened'; count: number } // Opened nth chest
 	| { type: 'itemDuplicate'; count: number } // Found nth duplicate
+	| { type: 'itemFoundAgain' } // An item from before the last retreat dropped again (0026)
 	| { type: 'gearMaxed' } // All gear slots maxed
 
 	// Prestige/Retreat system (future)
@@ -95,6 +96,7 @@ export interface TriggerDependencies {
 	getAdventureCount?: () => number;
 	getChestCount?: () => number;
 	getDuplicateCount?: () => number;
+	isItemFoundAgain?: () => boolean;
 	isGearMaxed?: () => boolean;
 
 	getRetreatCount?: () => number;
@@ -191,6 +193,8 @@ export function evaluateTrigger(
 			return (deps.getChestCount?.() ?? 0) >= trigger.count;
 		case 'itemDuplicate':
 			return (deps.getDuplicateCount?.() ?? 0) >= trigger.count;
+		case 'itemFoundAgain':
+			return deps.isItemFoundAgain?.() ?? false;
 		case 'gearMaxed':
 			return deps.isGearMaxed?.() ?? false;
 

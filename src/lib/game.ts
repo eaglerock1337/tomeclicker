@@ -762,7 +762,10 @@ export class Game {
 				return this.adventureManager.getTotalDefeats() > start;
 			},
 			isApUnlocked: () =>
-				journey() ? this.adventureManager.getJourneyAp() > 0 : base.isApUnlocked()
+				journey() ? this.adventureManager.getJourneyAp() > 0 : base.isApUnlocked(),
+			// Only a retreat locks items, so any fewer means one was found again
+			isItemFoundAgain: () =>
+				this.adventureManager.getLockedItems() < (journey()?.lockedAtStart ?? 0)
 		};
 	}
 
@@ -1623,10 +1626,11 @@ export class Game {
 		this.startJourney();
 		// Asked for again, so the stories on the way to adventure repeat (0026)
 		this.adventureUnlockAttempted = false;
-		this.storyManager.startJourney(
-			this.adventureManager.getDeaths(),
-			this.adventureManager.getTotalDefeats()
-		);
+		this.storyManager.startJourney({
+			deathsAtStart: this.adventureManager.getDeaths(),
+			killsAtStart: this.adventureManager.getTotalDefeats(),
+			lockedAtStart: this.adventureManager.getLockedItems()
+		});
 		// At once, so closing the tab can't undo it
 		this.saveToLocalStorage();
 		return true;

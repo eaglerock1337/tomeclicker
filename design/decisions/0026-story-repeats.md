@@ -87,7 +87,9 @@ they would all fire at once at the start:
 | `ch2-journal-bestiary`    | The journey's first kill, as the first time (0017 moved it there) |
 | `ch2-journal-ap-bestiary` | The journey's first AP (`journeyAp` already resets)               |
 | `retreat-scene`           | Every retreat, before anything else                               |
-| `ch3-waking-up`           | Straight after the awakening, on a journey after a retreat        |
+| `ch3-intuition`           | Straight after the awakening, on a journey after a retreat        |
+| `ch3-waking-up`           | Straight after that one                                           |
+| `ch3-item-again`          | The journey's first item found again (0024 §2), not a new one     |
 
 In the journal the scene's page is titled `retreat`, over "interlude", and chapter 3 is `deja vu` (operator, 2026-12-30).
 
@@ -111,8 +113,8 @@ The second journey isn't only a replay: the character starts to notice that he h
 - **The first item found again** gets a second message after its usual one: it is just as strong as when he had
   it before.
 - More entries can follow as other things unlock again. The words are the operator's.
-- **Two more entries are written** (operator, 2026-12-30, in the story inbox) and go in before sharing. One is for the first item
-  found again. The other goes first in chapter 3, right after the awakening (his note).
+- **Two more entries are built** (operator's words, 2026-12-30): one first in chapter 3, right after the awakening (his note), and one the
+  first time a journey brings back an item from before the retreat. That one counts the locked items when the journey began (save 3.2).
 
 What this means for the build (staffy-boi's reading, not yet confirmed):
 

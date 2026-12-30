@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import StoryModal from '#lib/components/StoryModal.svelte';
 import { Config } from '#lib/config.ts';
+import { loadGear } from '#lib/config/gear.ts';
 import {
 	MENU_UNLOCK_THRESHOLD,
 	STORY_BUTTON_DELAY_MS,
@@ -16,6 +17,7 @@ import {
 } from '#lib/constants/game.ts';
 import { loadStoryEntries } from '#lib/data/story-loader.ts';
 import { Game } from '#lib/game.ts';
+import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
 import type { StoryPopups } from '#lib/managers/story-manager.ts';
 import Journal from '#lib/views/journal.svelte';
 import Settings from '#lib/views/settings.svelte';
@@ -23,6 +25,8 @@ import { SNAPSHOT_NOW } from '../helpers/save-snapshot';
 
 const PLAYED_SAVE = readFileSync('tests/fixtures/saves/save-v30-zone1-bosses-beaten.json', 'utf8');
 const SCENE = 'retreat-scene';
+/** What the journey's first menu brings: chapter 3 opens right after the awakening */
+const START = ['ch1-awakening', 'ch3-intuition', 'ch3-waking-up'];
 
 // Unmounting mid-fade cancels the animation, and happy-dom then rejects its promise
 const animate = Element.prototype.animate;
@@ -89,8 +93,7 @@ describe('repeats after a retreat', () => {
 		game.addExp(MENU_UNLOCK_THRESHOLD - 1);
 		expect(pops(game)).toEqual([]);
 		game.addExp(1);
-		// Chapter 3 opens right after the awakening
-		expect(pops(game)).toEqual(['ch1-awakening', 'ch3-waking-up']);
+		expect(pops(game)).toEqual(START);
 		expect(pops(game)).toEqual([]);
 
 		game.level = 2;
@@ -124,7 +127,7 @@ describe('repeats after a retreat', () => {
 		retreat(game);
 		expect(pops(game)).toEqual([SCENE]);
 		game.addExp(MENU_UNLOCK_THRESHOLD);
-		expect(pops(game)).toEqual(['ch1-awakening', 'ch3-waking-up']);
+		expect(pops(game)).toEqual(START);
 	});
 
 	it('marks repeats, and leaves their read mark and first date alone', () => {
@@ -138,6 +141,7 @@ describe('repeats after a retreat', () => {
 		expect(Object.fromEntries(queue.map((e) => [e.id, e.repeat]))).toEqual({
 			[SCENE]: false,
 			'ch1-awakening': true,
+			'ch3-intuition': false,
 			'ch3-waking-up': false
 		});
 		expect(game.getStoryEntry('ch1-awakening')).toMatchObject({
@@ -155,6 +159,57 @@ describe('repeats after a retreat', () => {
 		]);
 		game.addExp(MENU_UNLOCK_THRESHOLD);
 		expect([game.showHeader(), game.showMenu(), game.showUpgrades()]).toEqual([true, true, true]);
+	});
+});
+
+describe('an item found again', () => {
+	/** One item drops, as a run bringing it home does */
+	const find = (game: Game, id: string) => {
+		const { items } = game.adventure.serialize();
+		const { locked: _, ...item } = items[id] ?? { level: 1, itemExp: 0, drops: 0 };
+		adventure(game, { items: { ...items, [id]: { ...item, drops: item.drops + 1 } } });
+	};
+	const journey = () => {
+		const game = retreat(played());
+		game.addExp(MENU_UNLOCK_THRESHOLD);
+		pops(game);
+		const { items } = game.adventure.serialize();
+		return { game, items, locked: Object.keys(items).filter((id) => items[id].locked) };
+	};
+
+	it('has its entry once a journey, and a new item has none', () => {
+		const { game, items, locked } = journey();
+		expect(locked.length).toBeGreaterThan(1);
+		const fresh = loadGear()
+			.items.map((item) => `${item.zone}/${item.id}`)
+			.find((id) => !items[id])!;
+		expect(fresh).toBeDefined();
+		find(game, fresh);
+		expect(pops(game)).toEqual([]);
+		find(game, locked[0]);
+		expect(pops(game)).toEqual(['ch3-item-again']);
+		find(game, locked[1]);
+		expect(pops(game)).toEqual([]);
+		retreat(game);
+		pops(game);
+		find(game, locked[0]);
+		expect(pops(game)).toEqual(['ch3-item-again']);
+	});
+
+	it('waits for the next retreat on a 3.1 save already on a journey', () => {
+		const { game, locked } = journey();
+		find(game, locked[0]);
+		const old = JSON.parse(game.exportSave());
+		old.saveVersion = '3.1';
+		delete old.gameState.story.journey.lockedAtStart;
+		const again = new Game();
+		expect(again.importSave(JSON.stringify(old))).toEqual({ success: true });
+		expect(JSON.parse(again.exportSave()).saveVersion).toBe(SAVE_VERSION);
+		expect(pops(again)).toEqual([]);
+		retreat(again);
+		pops(again);
+		find(again, locked[1]);
+		expect(pops(again)).toEqual(['ch3-item-again']);
 	});
 });
 
@@ -208,9 +263,9 @@ describe('story pop-ups setting', () => {
 	it('shows all, new only or none', () => {
 		expect(run('all')).toMatchObject({
 			scene: [SCENE],
-			start: ['ch1-awakening', 'ch3-waking-up']
+			start: START
 		});
-		expect(run('new')).toMatchObject({ scene: [], start: ['ch3-waking-up'] });
+		expect(run('new')).toMatchObject({ scene: [], start: START.slice(1) });
 		const none = run('none');
 		expect(none).toMatchObject({ scene: [], start: [] });
 		// New ones wait unread in the journal

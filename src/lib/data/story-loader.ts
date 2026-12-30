@@ -201,6 +201,8 @@ export function parseTrigger(triggerYaml: TriggerYaml): TriggerCondition {
 			return { type: 'chestOpened', count: triggerYaml.count };
 		case 'itemDuplicate':
 			return { type: 'itemDuplicate', count: triggerYaml.count };
+		case 'itemFoundAgain':
+			return { type: 'itemFoundAgain' };
 		case 'gearMaxed':
 			return { type: 'gearMaxed' };
 

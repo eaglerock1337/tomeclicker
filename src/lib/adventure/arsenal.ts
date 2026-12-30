@@ -220,6 +220,11 @@ export class Arsenal {
 		}
 	}
 
+	/** How many owned items haven't been found again since the last retreat */
+	lockedCount(): number {
+		return Object.values(this.state.items).filter((item) => item.locked).length;
+	}
+
 	canClaimBestiaryGear(key: string): boolean {
 		return (
 			(this.gearByEnemy.has(key) || this.jewelryPickups.has(key)) &&
