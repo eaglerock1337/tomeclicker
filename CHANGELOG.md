@@ -1,3 +1,11 @@
+# [0.71.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.70.0...v0.71.0) (2026-12-30)
+
+### Features
+
+- **adventure:** add the end of content notice ([4aef311](https://github.com/eaglerock1337/tomeclicker/commit/4aef31105965bebc7c3a81900e336e8a36fef67e))
+- **story:** repeat the story after a retreat ([298b48d](https://github.com/eaglerock1337/tomeclicker/commit/298b48d0184918b6ac30361cefb1a45018d7f5cb))
+- **story:** title the retreat interlude and chapter 3 ([c94f831](https://github.com/eaglerock1337/tomeclicker/commit/c94f831b8b3d2b9a4f341e8e7b7745a9abec699e))
+
 # [0.70.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.69.0...v0.70.0) (2026-12-30)
 
 ### Features
