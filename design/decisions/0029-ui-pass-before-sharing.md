@@ -1,0 +1,99 @@
+# 0029: UI pass before sharing
+
+- **Status**: Draft. Each choice marked (operator) is settled. Not built, except the journal's act heading ([0019](0019-act-interludes.md)).
+- **Date**: 2026-12-29
+- **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
+
+## Context
+
+Outside players are about to see the game ([0.100.0](../ROADMAP.md#3-ready-to-share-01000)). A walk through a new game and a layout audit
+at 375 to 1700px found three kinds of problem: nothing guides a player before level 3 or after adventure opens, the line of
+bars in the header squeezes the enemy, and there are small rough edges.
+
+## Goals / Non-goals
+
+- Goal: a new player always has something that points to the next step.
+- Goal: every enemy name and bar in the header can be read at every width.
+- Non-goal: a nav redesign. The named sidebar comes after sharing (§4).
+- Nothing here changes the save. New seen flags go in `Config.hints` ([0003](0003-ui-cue-vocabulary.md)).
+
+## Decision
+
+### 1. Levels 1 and 2 get a goal (operator, 2026-12-29)
+
+It extends 0003's rule that every stretch has one goal in the nav, with the same glow and no new text.
+
+- **Upgrades** glows from when the first upgrade is affordable (100 EXP) until one is bought.
+- **The library** glows from level 2 until it is opened.
+
+### 2. Adventure explains itself (operator, 2026-12-29)
+
+- **Losing helps.** A first area opens at a 0% win chance, and takes 36 to 69 minutes to become a good bet (sim). Until the first win,
+  the area card says that every kill trains stats, even in a loss. It goes for good after that win.
+- **One goal line** at the top of the adventure page: win the first run, open the next area, beat the boss, win the
+  [marathon](0027-zone-marathons-and-ladder.md). The nav doesn't glow for it, so the glow stays for big moments.
+- The words are the operator's. Until he writes them, use placeholders marked `TODO(operator):`.
+
+### 3. The header's run bars (operator, 2026-12-29)
+
+At 1024px with six-digit HP the enemy's name is cut to "hu…" and its bar is about 10px long. At 375px, 12 of 14 enemy names are wider
+than their column. This replaces the single row from tablets up in [0020 §2](0020-ui-consistency-pass.md).
+
+- **The name gets its own line** at every width, and the enemy gets the widest column.
+- He pictured the name **below** the bar and is fine with either. Build it below, and show him both.
+- **The amounts show only where they fit.** Pick the width by measuring the longest names with six-digit HP. The adventure page always
+  shows them.
+
+### 4. Page names (operator, 2026-12-29)
+
+New players see icons without names: the strip names only the current page.
+
+- **For now**: tapping the current page's name, above the strip, slides up a list of the pages: icon on the left, name on the right, with
+  the same badges and colours. The name gets a small arrow. The strip stays as it is.
+- **After sharing**: a named sidebar that is always open on desktop, while phones keep the strip and the menu. This reopens
+  [0020 §1](0020-ui-consistency-pass.md).
+
+### 5. The adventure page on a phone (operator, 2026-12-29)
+
+The order stays, and the journey and session logs start closed on phones. With no run going, the first "start" button is about 1,100px
+down today. Measure it again afterwards.
+
+### 6. Polish (operator, 2026-12-29)
+
+- Library typo: "kinetic reflex methodologies" (`idle-action-manager.ts`).
+- The switches on the upgrades page stay on one line on desktop.
+- Names in the bestiary's phone menu aren't clipped.
+- The gear pickup banner fits on one line on phones.
+- The about page drops the links to the test and production sites. The README already links to
+  the test site, which stays the way in (operator).
+- Library cards are wide enough on desktop for a title such as "study athletics" to stay on one line.
+
+### 7. The early version banner (operator, 2026-12-29)
+
+It appears **from level 2**, once a new player has settled in but has little to lose. A player already past that sees it at once. It
+stays until the about page is opened. The rest is in the [handoff](../HANDOFF.md#next-session-starts-here).
+
+### 8. The link preview (operator, 2026-12-29)
+
+The image a chat app shows for the game's link is a square black outline with a white page, transparent around it. Make a wide one:
+the logo in a light colour on Prussian Blue, with the game's name. The operator approves it before it ships.
+
+## Alternatives considered
+
+| Option                               | Why not                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
+| Story hints alone for levels 1 and 2 | No help for players who skip the text                       |
+| Small names under every icon         | Phones scroll sooner: seven icons already overflow at 375px |
+| The run's progress on its own row    | One more row on phones, and still tight near 1024px         |
+| A menu button on the strip           | Takes one icon's space on phones                            |
+| The banner with the menu, at 50 EXP  | It lands on top of the first story and the new glow         |
+| Areas above the logs on phones       | He chose to close the logs, which moves nothing             |
+
+## Rollout & verification
+
+1. §6 and §3. 2. §1, §2 and §7. 3. §4 and §5. 4. §8. Tests for each goal's start and end, for a config saved without the new hints, and for the menu's
+   keyboard use. Look at 375, 768, 1024, 1280 and 1700px in both themes, with zone 2's longest names.
+
+## Open questions
+
+- The wording for §2.

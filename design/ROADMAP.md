@@ -1,8 +1,8 @@
 # Roadmap
 
 **Now — getting ready to share.** Zone 2 is open and its stories are written. The next milestone is 0.100.0, the version the
-operator shares more seriously ([section 3](#3-ready-to-share-01000)). Next: an `/ideate` on the UI and a bigger huddle on what is
-[still open](HANDOFF.md#next-session-starts-here).
+operator shares more seriously ([section 3](#3-ready-to-share-01000)). The UI pass is
+[planned](decisions/0029-ui-pass-before-sharing.md). Next: a bigger huddle on what is [still open](HANDOFF.md#next-session-starts-here).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -38,8 +38,8 @@ active / passive: the zone 1 boss at about 6 / 9 h, the first retreat at 8 / 10.
 
 To build:
 
-- [ ] **Minor UI tweaks.** The journal's act heading is done (operator, 2026-12-29). The rest comes from an `/ideate` with him.
-- [ ] **Early version notice**: the banner, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
+- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** (operator, 2026-12-29): goals for levels 1 and 2, help on the first fights, header bars that fit, a page menu, a new link preview and small polish. The journal's act heading is done.
+- [ ] **Early version notice**: the banner, from level 2, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
 - [ ] **End of content notice** (operator, 2026-12-29). It stands where zone 3 would be, so it appears once zone 2's marathon is won: more is
       coming soon, with a link to let the operator know they got there. Today the boss area only says "stay tuned."
 - [ ] **Feedback link**, for that notice and the about page. One Google Form or two (general feedback, and "I ran out of content"). Not made yet: he makes it, or connects the tools so an agent can.
@@ -136,6 +136,7 @@ soon, with another form to hurry him along. From then on [no save is ever lost](
 
 ## Later
 
+- **Named sidebar** (operator, 2026-12-29) — page names always open at the left on desktop, soon after sharing ([0029 §4](decisions/0029-ui-pass-before-sharing.md)).
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.

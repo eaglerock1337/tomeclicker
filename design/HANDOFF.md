@@ -147,8 +147,8 @@ them as skills, read the file when the operator names one and follow it.
 ## Where we are
 
 **Now (2026-12-29, 0.67.0).** In flight: a PR from `claude/blissful-ramanujan-vfqi35` with the
-roadmap for sharing, the design doc cleanup and the journal's act heading. The UI `/ideate` and the bigger huddle go in a second PR **stacked on it**
-(operator, 2026-12-29). Zone 2 is open with its items and stories, and
+roadmap for sharing, the design doc cleanup and the journal's act heading. The UI `/ideate` is done, on
+`claude/blissful-ramanujan-vfqi35-ui`, stacked on it. The bigger huddle joins that branch before its PR opens (operator, 2026-12-29). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
@@ -168,15 +168,15 @@ questions on 2026-12-29, and the answers are in the roadmap. Still open with him
 
 Then build, in this order:
 
-1. **UI tweaks**: an `/ideate` with him. The journal's act heading is done. Ask there whether the notes page's
-   `act I` becomes lowercase too.
+1. **UI pass**: [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. Still open: his wording for the first fights
+   and the goal line, and whether the notes page's `act I` becomes lowercase like the journal's.
 2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
      His draft: "this game is a pre-release version and there will be changes. learn more here."
    - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
      save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
-   - A new player starts on a screen with only "click me" and no menu. Proposed: show the banner once the menu appears.
+   - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
 3. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is
    won, so it comes after step 4. It says that more is coming soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
    choice, already picked when opened from one of these:
