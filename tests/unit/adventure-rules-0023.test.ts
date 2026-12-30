@@ -6,7 +6,12 @@ import {
 	type RunLogFight
 } from '#lib/managers/adventure-manager.ts';
 import { SaveEnvelopeSchema } from '#lib/managers/save-schema.ts';
-import { COMBAT_RULES, DODGE_RULES, type PhysicalStats } from '#lib/adventure/combat.ts';
+import {
+	COMBAT_RULES,
+	DODGE_RULES,
+	REBALANCE_RULES,
+	type PhysicalStats
+} from '#lib/adventure/combat.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
@@ -133,6 +138,26 @@ describe('saved runs and the rules field (0023)', () => {
 		};
 		expect(dodges(COMBAT_RULES)).toBeGreaterThan(0);
 		expect(dodges(DODGE_RULES - 1)).toBe(0);
+	});
+
+	it('finishes a run from before the rebalance against its former enemies (0031)', () => {
+		const manager = harness(uniform(40));
+		const state = manager.serialize();
+		const entry = 'zone-2/area-1';
+		const zone = world.zones[1];
+		const seagullHp = (rules: number) => {
+			const loaded = harness(uniform(40), 99);
+			const player = { maxHp: 1e6, attack: 1e4, defense: 1e4, speed: 50 };
+			const run = { area: entry, seed: 7, elapsedSeconds: 0, player, rules, secondsPerRound: 1 };
+			loaded.load({ ...state, run } as unknown as typeof state);
+			return fightsOf(loaded).find((f) => f.enemy.id === 'enemy-1')!.enemy.maxHp;
+		};
+		const now = seagullHp(COMBAT_RULES);
+		const before = seagullHp(REBALANCE_RULES - 1);
+		expect(before / now).toBeCloseTo(
+			zone.retired!['enemy-1'].maxHp / zone.enemies['enemy-1'].maxHp
+		);
+		expect(before).toBeLessThan(now);
 	});
 
 	it('round-trips through save and load to an identical replay', () => {

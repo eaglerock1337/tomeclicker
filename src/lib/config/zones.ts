@@ -180,6 +180,8 @@ const ZoneSchema = z
 		roamingBoss: RoamingBossSchema,
 		/** Either boss can drop it, at a low chance; a ring in some zones, an amulet in others */
 		rareJewelry: jewelry(z.enum(['amulet', 'ring'])),
+		/** Former λ by regular enemy, only for replaying runs saved before the rebalance (0031) */
+		retiredStrengths: z.record(structuralId('enemy'), positive).optional(),
 		marathon: MarathonSchema.optional(),
 		areas: z.array(AreaSchema).length(AREAS_PER_ZONE)
 	})
@@ -195,6 +197,10 @@ const ZoneSchema = z
 		enemyIds.forEach((id, i) => {
 			if (id !== `enemy-${i + 1}`) issue(['enemies', id], `expected enemy-${i + 1}`);
 		});
+
+		for (const id of Object.keys(zone.retiredStrengths ?? {})) {
+			if (!(id in zone.enemies)) issue(['retiredStrengths', id], `unknown enemy ${id}`);
+		}
 
 		// One gear set per zone (0006 §8a)
 		const items = Object.values(zone.enemies).map((e) => e.items);
@@ -303,7 +309,9 @@ export type ZoneEnemy = Resolved<RawZone['enemies'][string]>;
 export type ZoneBoss = Resolved<RawZone['boss']>;
 export type RoamingBoss = Resolved<RawZone['roamingBoss']>;
 export type ZoneArea = RawZone['areas'][number];
-export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss'> & {
+export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss' | 'retiredStrengths'> & {
+	/** Former stat blocks by enemy id (zones.yaml retiredStrengths) */
+	retired?: Record<string, StatBlock>;
 	enemies: Record<string, ZoneEnemy>;
 	boss: ZoneBoss;
 	roamingBoss: RoamingBoss;
@@ -331,6 +339,19 @@ function statsFor(lambda: number, t: StatBlock): StatBlock {
 		attack: t.attack * lambda,
 		defense: t.defense * lambda,
 		speed: t.speed * lambda
+	};
+}
+
+/** The world with its former strengths, only for replaying a run saved then (0031). */
+export function preRebalanceWorld(world: ZonesConfig): ZonesConfig {
+	return {
+		...world,
+		zones: world.zones.map((zone) => ({
+			...zone,
+			enemies: Object.fromEntries(
+				Object.entries(zone.enemies).map(([id, e]) => [id, { ...e, ...zone.retired?.[id] }])
+			)
+		}))
 	};
 }
 
@@ -367,8 +388,16 @@ export function loadZonesFromData(data: unknown): ZonesConfig {
 	const raw = result.data;
 	return {
 		rules: raw.rules,
-		zones: raw.zones.map((zone) => ({
+		zones: raw.zones.map(({ retiredStrengths, ...zone }) => ({
 			...zone,
+			...(retiredStrengths && {
+				retired: Object.fromEntries(
+					Object.entries(retiredStrengths).map(([id, lambda]) => [
+						id,
+						statsFor(lambda, raw.templates.regular)
+					])
+				)
+			}),
 			enemies: Object.fromEntries(
 				Object.entries(zone.enemies).map(([id, e]) => [id, resolve(e, raw.templates)])
 			),

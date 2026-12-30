@@ -1,0 +1,75 @@
+# 0031: The rebalance before sharing
+
+- **Status**: Draft. Round 1 (what the simulator can answer) is built on `claude/ecstatic-goodall-epthcu-rebalance`, provisional.
+  Round 2 waits for the operator's playtest
+- **Date**: 2026-12-30
+- **Scope**: zones 1 and 2 with dodging, both marathons and save 3.0; the pace of journeys 1 to 5
+
+## Context
+
+The operator wanted the rebalance once most features were in (2026-12-29), and started it on 2026-12-30. Dodging
+([0030](0030-dodging.md)) made regular fights easier, and the marathons ([0027](0027-zone-marathons-and-ladder.md)) changed what opens a zone.
+
+## Goals / Non-goals
+
+- Goal: hold the pace to the targets the operator has already set, below.
+- Goal: find what is out of line in gear, and change only that.
+- Non-goal: zone 1's pace. It stays until his playtest (operator, 2026-12-27).
+- Non-goal: sizing the KP nodes, which also waits for his playtest ([0012 §32](0012-retreat-and-knowledge.md)).
+
+## Where it stands
+
+Simulated, 8 players for each path, active / passive. Hours are from the adventure unlock.
+
+| Target                                                                    | Before    | Now           |
+| ------------------------------------------------------------------------- | --------- | ------------- |
+| First retreat: about 7 h ([0012 §30](0012-retreat-and-knowledge.md))      | 6.5 / 7.2 | 6.5 / 7.4     |
+| Second journey: 60 to 75% of the first (same place)                       | 62 / 63%  | 63 / 64%      |
+| Zone 2's first area as it opens: about 10%                                | 51 / 84%  | **5 / 13%**   |
+| Zone 1 cleared, marathon included: 3 to 5 h ([0018](0018-ap-upgrades.md)) | 6.0 / 6.6 | **6.0 / 6.6** |
+
+Total hours since a new game:
+
+| Journey | Zone 1 boss | Zone 2 boss | Retreat     |
+| ------- | ----------- | ----------- | ----------- |
+| 1       | 5.5 / 7.5   |             | 7.0 / 9.4   |
+| 2       | 9.2 / 12.4  |             | 11.3 / 14.6 |
+| 3       | 13.3 / 17.3 |             | 16.6 / 20.9 |
+| 4       | 18.5 / 23.5 |             | 24.1 / 29.6 |
+| 5       | 25.5 / 31.4 | 28.4 / 35.4 | 31.7 / 40.0 |
+
+- **Every simulated player beats zone 2's boss and reaches good odds in its marathon on journey five**, up to 2.2 h after the marathon opens.
+- The sim plays steadily with the game open and retreats as soon as it can. A person will probably take longer.
+
+## Decision
+
+**Zone 2's first three enemies get stronger; the rest stay.** Seagull λ 15.6 to 16.4, dudebro 16.5 to 17.2, conductor 18.3 to 18.7.
+
+| Tried                             | First area as it opens | Zone 2 boss, total | Fifth retreat, total |
+| --------------------------------- | ---------------------- | ------------------ | -------------------- |
+| No change                         | 51 / 84%               | 29.5 / 35.7 h      | 32.0 / 39.7 h        |
+| All of zone 2, +4%                | 7 / 17%                | 32.2 / 40.2 h      | 34.4 / 43.4 h        |
+| **Fading: +5%, +4%, +2% (built)** | **5 / 13%**            | **28.4 / 35.4 h**  | **31.7 / 40.0 h**    |
+
+- Raising only the seagull made the second area easier than the first on the second journey.
+- The older gate test, a full +20 set with no jewelry at stat 25, now reads about 1%, from 29%. Players arrive with jewelry and charms, so
+  the target is measured on arrival instead.
+- **A run already in progress** finishes against the enemies it started with: `COMBAT_RULES` rises to 6, and `retiredStrengths` in
+  `zones.yaml` keeps the former numbers. The save format doesn't change.
+- **Zone 2's marathon** stays at 30 fights and 2.5 times. With these enemies a player with 10 boss wins wins 90% with the badge and 87% with
+  the metrocard. With 3 wins it is 53% and 62%.
+
+## Checked, no change
+
+- **Both weapon pairings keep a use, with dodging or without.** At equal gear a shield clears an area 1 to 3 levels earlier. An
+  off-hand weapon is about 4 to 13% faster once both can win.
+- **Item specials in zone 2**, at full level and mastery, each worth 0.6 to 1.0% more overall strength, with two outliers:
+  - **Defense** (the conductor's hat): about 3%, because defense is subtracted from each hit.
+  - **Follow-up chance** (the foam finger): 0.2%, so close to nothing.
+
+## Open questions
+
+- **The foam finger's special.** A chance to dodge would fit what the operator wants from items, and could be sized like the others.
+- **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
+- **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
+- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds.

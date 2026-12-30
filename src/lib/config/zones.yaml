@@ -201,9 +201,9 @@ zones:
         name: hudson river seagull
         short: hudson seagull
         story: "I make it to the PATH Train, which is jam-packed as usual heading to Hoboken, but it gets me there in one piece. As I exit the jam-packed station, I see the row of tracks leading west. Taking a minute to get away from the crowds, I head out by the waterfront and get a good look at lower Manhattan. As I'm standing there taking in the view, a seagull starts diving at me in anger. I duck out of the way, only for it to swing back around, this time wielding a pair of mittens it found on the ground. I can't catch a break, can I? Time to dispatch this sky rodent."
-        # Carries the gate into the zone, as 60% of Hoboken's spawns: about 10% for a
-        # partly levelled zone 1 set, about 1% for a fresh one (0023)
-        lambda: 15.6
+        # Carries the gate into the zone, as 60% of Hoboken's spawns: about 10% as the
+        # zone first opens, jewelry included (0031)
+        lambda: 16.4
         template: regular
         rewards: { statExp: 3077, charExp: 150000, ap: 10 }
         items:
@@ -212,7 +212,7 @@ zones:
       enemy-2: # draft e2, rho 15
         name: fintech dudebro
         story: 'Looking for one brief moment of silence, I enter the quiet car at the end of my train. As the train pulls out of Hoboken Terminal towards Secaucus Junction, someone answers a phone call and starts talking loudly. I look over to see your standard-issue 20-something fintech dudebro, with standard-issue Rolex Submariner and a phone large enough to be a tablet. I stare him down as he talks like he''s straight out of /r/wallstreetbets, actually saying "HODL" out loud unironically. Eventually he notices my staring and starts shaking his attache case at me like he''s saber-rattling. I''m officially out of patience at this point, so I''m very happy for a good excuse to knock some sense into this guy.'
-        lambda: 16.5
+        lambda: 17.2
         template: regular
         rewards: { statExp: 4615, charExp: 225000, ap: 15 }
         items:
@@ -221,7 +221,7 @@ zones:
       enemy-3: # draft e3, rho 22.5
         name: impatient conductor
         story: 'Once I dealt with the dudebro, we had already made it to Secaucus Junction, so I dart out of the train, up the escalator, and through the concourse. Then I scan my badge, run down to the upper level, and grab the same train on the Montclair-Boonton line I would''ve been on if I waited at Penn. Sighing as I realize this, I sit back down in a chair as the train pulls out, only to have someone yell "TICKETS OUT!" at me and wave a brick-sized scanner in my face. I look up to see an impatient train conductor looking for my ticket. I open the app on my phone to be prompted with a login despite it working literally two minutes ago. Used to this but reaching a boiling point, the conductor yells out, "AGAIN???" and starts swinging, taking it out on me. In hindsight I should''ve seen that coming.'
-        lambda: 18.3
+        lambda: 18.7
         template: regular
         rewards: { statExp: 5325, charExp: 337500, ap: 22.5 }
         items:
@@ -261,6 +261,9 @@ zones:
       rewards: { statExp: 27650, charExp: 2278125, ap: 151.875 }
       jewelry: { name: fitness tracker ring, slot: ring }
     rareJewelry: { name: championship ring, slot: ring }
+    # RETIRED, REPLAY ONLY. Do not tune. Strengths (λ) from before the rebalance (0031): a
+    # run saved under combat rules 5 or earlier finishes against these
+    retiredStrengths: { enemy-1: 15.6, enemy-2: 16.5, enemy-3: 18.3 }
     # Tests Agility (0027 §3, 0030). The enemies stay at the zone's first level and get
     # faster, the last one 2.5 times. PROVISIONAL: length, climb and entry (0030's
     # table). The name is the operator's; the challenge line is a placeholder

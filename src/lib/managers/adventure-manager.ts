@@ -33,7 +33,12 @@ import {
 	type ApScalerConfig,
 	type ApUpgradesConfig
 } from '#lib/config/config-loader.ts';
-import { AREAS_PER_ZONE, worldAtRetreat, type ZonesConfig } from '#lib/config/zones.ts';
+import {
+	AREAS_PER_ZONE,
+	preRebalanceWorld,
+	worldAtRetreat,
+	type ZonesConfig
+} from '#lib/config/zones.ts';
 import { loadGear, type GearConfig, type GearItem } from '#lib/config/gear.ts';
 import { isJewelry, type JewelryItem, type WornJewelrySlot } from '#lib/config/jewelry.ts';
 import { buildPlayerCombatant, scaleCombatant, type GearBonuses } from '#lib/adventure/gear.ts';
@@ -61,6 +66,7 @@ import { rollRunLoot } from '#lib/adventure/loot.ts';
 import {
 	COMBAT_RULES,
 	DODGE_RULES,
+	REBALANCE_RULES,
 	resolveRun,
 	type Combatant,
 	type LogEntry,
@@ -467,6 +473,8 @@ export class AdventureManager {
 	private byKey = new Map<string, Area>();
 	/** The zones' marathons (0027): in `byKey`, but not among `areas` */
 	private marathons: Area[] = [];
+	/** The same areas before the rebalance, for replaying runs saved then (0031) */
+	private formerByKey = new Map<string, Area>();
 	private readonly arsenal: Arsenal;
 	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
 	private met = new Set<string>();
@@ -532,6 +540,10 @@ export class AdventureManager {
 		const rules = { gear: this.gear, adventure };
 		this.areas = worldAreas(world, rules);
 		const all = withMarathons(world, this.areas, rules);
+		const former = preRebalanceWorld(world);
+		this.formerByKey = new Map(
+			withMarathons(former, worldAreas(former, rules), rules).map((a) => [a.key, a])
+		);
 		this.marathons = all.slice(this.areas.length);
 		this.byKey = new Map(all.map((a) => [a.key, a]));
 		this.estimates.clear();
@@ -1230,7 +1242,10 @@ export class AdventureManager {
 	}
 
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
-	private replay(area: Area, saved: SavedRun): ActiveRun {
+	private replay(current: Area, saved: SavedRun): ActiveRun {
+		// A run fights the enemies it was paid to fight
+		const area =
+			(saved.rules ?? 0) < REBALANCE_RULES ? this.formerByKey.get(current.key)! : current;
 		const adventure = this.rulesOf(saved);
 		const rng = createSeededRng(saved.seed);
 		// An older build that re-saved a marathon drops its length
