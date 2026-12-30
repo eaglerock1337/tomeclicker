@@ -52,7 +52,7 @@
 			<span class="amount">{formatPercent(run.progress)}</span>
 		</div>
 		<div class="meter">
-			<span class="name">HP</span>
+			<span class="name">{run.hp?.name}</span>
 			{@render bar('hp', 'your hp', share(run.hp))}
 			<span class="amount">{amount(run.hp)}</span>
 		</div>
@@ -82,8 +82,9 @@
 
 	.meters {
 		display: grid;
-		/* The enemy gets the widest column: its names are the longest (0029 §3) */
-		grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 2.1fr);
+		/* "12 of 12", then you and the enemy share the rest evenly, once the longest enemy
+		   name fits (0029 §3). A long player name is cut off */
+		grid-template-columns: minmax(8ch, max-content) minmax(0, 1fr) minmax(20.5ch, 1fr);
 		gap: 0.6rem;
 	}
 
@@ -143,7 +144,7 @@
 
 	/* The smallest phones: the longest enemy names still fit */
 	@container (max-width: 19rem) {
-		.run-bars:not(.large) .name {
+		.run-bars:not(.large) .meters {
 			font-size: 0.85em;
 		}
 	}
@@ -160,9 +161,9 @@
 
 	/* The amounts only where they fit beside a bar, measured with six-digit HP */
 	@container (min-width: 40rem) {
-		/* HP's amount needs room beside its bar; the enemy stays widest */
+		/* You and the enemy evenly, each with room for an amount beside the bar */
 		.run-bars:not(.large) .meters {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
 			gap: 1.5rem;
 		}
 
