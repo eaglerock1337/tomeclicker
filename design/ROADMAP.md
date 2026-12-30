@@ -71,7 +71,7 @@ operator so (operator, 2026-12-29).
 
 **Then test and release:**
 
-- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). Agility lets a fighter evade.
+- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight.
 - [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).
@@ -104,6 +104,7 @@ operator so (operator, 2026-12-29).
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
 - [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
 - [ ] **Adventure screens** — area cards with less competing information, checked with the operator on phone and desktop in both themes. Then a stat sheet and more Statistics breakdowns.
+- [ ] **Items that change combat chances** — dodging, parrying and the like ([0030](decisions/0030-dodging.md)).
 - [ ] **Words to revisit** — "lv" in the phone header and the idle status line, if the operator still wants to ([0029 §3](decisions/0029-ui-pass-before-sharing.md)).
 - [ ] **A remark under each adventure goal**, the operator's to write ([0029 §9](decisions/0029-ui-pass-before-sharing.md)).
 

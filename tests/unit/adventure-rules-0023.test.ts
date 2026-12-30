@@ -6,7 +6,7 @@ import {
 	type RunLogFight
 } from '#lib/managers/adventure-manager.ts';
 import { SaveEnvelopeSchema } from '#lib/managers/save-schema.ts';
-import { COMBAT_RULES, type PhysicalStats } from '#lib/adventure/combat.ts';
+import { COMBAT_RULES, DODGE_RULES, type PhysicalStats } from '#lib/adventure/combat.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
@@ -116,6 +116,23 @@ describe('saved runs and the rules field (0023)', () => {
 		older.load({ ...manager.serialize(), run: { ...run, player } });
 		expect(older.serialize().run!.player).toEqual(player);
 		expect(fightsOf(older).some((f) => f.log.some((entry) => entry.elemental))).toBe(false);
+	});
+
+	it('finishes a run from before dodging without it (0030)', () => {
+		const manager = harness(uniform(12));
+		expect(manager.start(A1)).toBe(true);
+		const state = manager.serialize();
+		// Four times as fast as anything here, so a run under today's rules dodges
+		const player = { ...state.run!.player, maxHp: 1e6, speed: state.run!.player.speed * 4 };
+		const dodges = (rules: number) => {
+			const loaded = harness(uniform(12), 99);
+			loaded.load({ ...state, run: { ...state.run!, player, rules } });
+			expect(loaded.serialize().run!.rules).toBe(rules);
+			return fightsOf(loaded).flatMap((f) => f.log.filter((entry) => entry.defense === 'dodge'))
+				.length;
+		};
+		expect(dodges(COMBAT_RULES)).toBeGreaterThan(0);
+		expect(dodges(DODGE_RULES - 1)).toBe(0);
 	});
 
 	it('round-trips through save and load to an identical replay', () => {

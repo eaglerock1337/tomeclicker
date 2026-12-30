@@ -96,6 +96,7 @@
 	// What a blow reads as, with the defense that cut it, if any (0023). Wording is the operator's
 	function defenseText(hit: { defense?: string; absorbed?: number }): string {
 		if (!hit.defense) return '';
+		if (hit.defense === 'dodge') return 'dodged';
 		if (hit.defense === 'deflect') return 'deflected';
 		const verb = hit.defense === 'parry' ? 'parried' : 'blocked';
 		return `${verb} ${fine(hit.absorbed ?? 0)}`;
