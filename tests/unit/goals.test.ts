@@ -175,7 +175,12 @@ describe('adventure goal', () => {
 			kind: 'open-area',
 			name: second.areas[1].name
 		});
-		expect(gameWith({ ...zone(1), ...zone(2) }, ['zone-1']).getAdventureGoal()).toBeNull();
+		const all = { ...zone(1), ...zone(2) };
+		expect(gameWith(all, ['zone-1']).getAdventureGoal()).toEqual({
+			kind: 'marathon',
+			name: gameWith({}).adventure.getMarathon('zone-2')!.area.name
+		});
+		expect(gameWith(all, ['zone-1', 'zone-2']).getAdventureGoal()).toBeNull();
 	});
 
 	it('asks for the next zone while a won marathon leaves only the boss area’s wins', () => {
@@ -208,6 +213,8 @@ describe('adventure goal', () => {
 		const after = page({ 'zone-1/area-1': 1 });
 		expect(after.querySelectorAll('.first-win-hint')).toHaveLength(0);
 		cleanup();
-		expect(page({ ...zone(1), ...zone(2) }, ['zone-1']).querySelector('.goal-line')).toBeNull();
+		expect(
+			page({ ...zone(1), ...zone(2) }, ['zone-1', 'zone-2']).querySelector('.goal-line')
+		).toBeNull();
 	});
 });

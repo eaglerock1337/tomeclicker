@@ -159,6 +159,11 @@ more enemies with a number of bosses among them, or bosses only. These optional 
 
 ## Built so far
 
+**Zone 2's marathon** (2026-12-30, unmerged until 0.100.0): 30 fights at the zone's first level, the last enemy 2.25 times as fast, entry
+7,021,406 by the same rule as zone 1's. The police badge gains 4% speed at level 1 and up to 40% from its special. The end of content
+notice now waits for this marathon. All provisional, with the numbers in [0030](0030-dodging.md#pacing). Its name and challenge line are
+placeholders for the operator to choose. As in zone 1, its roaming boss appears only at the marathon's end until it is won.
+
 Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked provisional are staffy-boi's to show the operator.
 
 - **Data**: `marathon` in `zones.yaml` (name, 50 fights, entry); `regen` on the amulet in `jewelry.yaml`.

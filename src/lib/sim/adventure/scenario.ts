@@ -10,7 +10,7 @@
 
 import { z } from 'zod';
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
-import { worldAreas, type Area } from '#lib/adventure/areas.ts';
+import { worldAreas, type Area, type EnemyRules } from '#lib/adventure/areas.ts';
 import {
 	loadAdventure,
 	loadApUpgrades,
@@ -163,9 +163,14 @@ export function simAreas(
 	scenario: Scenario,
 	adventure: AdventureConfig = loadAdventure()
 ): SimArea[] {
+	return worldAreas(scenario, simRules(scenario, adventure));
+}
+
+/** The rules simAreas builds its enemies under */
+export function simRules(scenario: Scenario, adventure: AdventureConfig): EnemyRules {
 	let gear = gearOf.get(scenario);
 	if (!gear) gearOf.set(scenario, (gear = loadGear(scenario)));
-	return worldAreas(scenario, { gear, adventure });
+	return { gear, adventure };
 }
 
 export function profileStats(scenario: Scenario, id: string): PhysicalStats {

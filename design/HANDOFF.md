@@ -152,14 +152,19 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.71.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
+**Now (2026-12-30, 0.72.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
 [0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179, the link preview image, is merged (0.70.0). The story repeats (0026) and the
-end of content notice are live (0.71.0). #183 adds the feedback links. He approved what save 3.0 drops (0028, 2026-12-30): it ships
+end of content notice are live (0.71.0). The feedback links are live (0.72.0). He approved what save 3.0 drops (0028, 2026-12-30): it ships
 first, as a normal version bump (operator, 2026-12-30). The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
 **He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
-Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fresh start. Next is zone 2's marathon. Zone 2's marathon and dodging come right before the rebalance, or with
+Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fresh start (`-fresh-start`), and zone 2's marathon on `-marathon-2`, on top of that.
+
+**Merge order**: the fresh start (#185), dodging (#186), zone 2's marathon (#187), the rebalance (#189). Each ships as its own normal
+release (operator, 2026-12-30), so a change to the save or the fights must handle the saves of the one before.
+
+Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.

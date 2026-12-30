@@ -180,10 +180,12 @@
 
 	// The last zone's boss is beaten: nothing further is built, so the end of content notice
 	// stands where the next zone would. Wins, not lifetime kills: after a retreat the boss has
-	// to fall again. Once zone 2 has its marathon, it waits for that instead (0027)
+	// to fall again. If that zone has a marathon, it has to be won too, once ever (0027)
 	const atTheEnd = $derived.by(() => {
-		const last = zones.at(-1)?.areas.at(-1);
-		return !!last && game.adventure.getCompletions(last.key) > 0;
+		const zone = zones.at(-1);
+		const last = zone?.areas.at(-1);
+		if (!zone || !last || game.adventure.getCompletions(last.key) === 0) return false;
+		return game.adventure.getMarathon(zone.id)?.won ?? true;
 	});
 
 	// What opens the next area, phrased without naming it (0006 §14)
@@ -204,10 +206,10 @@
 		if (nextZone && game.adventure.isZoneOpen(nextZone.id)) return null;
 		// A zone with a marathon (0027): its wins, then the marathon
 		const marathon = game.adventure.getMarathon(zone.id);
-		if (marathon && nextZone) {
+		if (marathon && (nextZone || !marathon.won)) {
 			if (marathon.available) return `win "${marathon.area.name}" below to go on.`;
-			const need = game.adventure.getUnlockRequirement(nextZone.areas[0].key);
-			if (need) return `win ${need.wins} runs here to go on ${count(need.wins)}.`;
+			const need = game.adventure.getUnlockCompletions();
+			return `win ${need} runs here to go on ${count(need)}.`;
 		}
 		return atTheEnd ? null : 'beat the boss here once to find the next zone.';
 	}

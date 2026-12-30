@@ -529,8 +529,9 @@ export class AdventureManager {
 	setRetreatCount(retreatCount: number): void {
 		const { adventure } = this;
 		const world = worldAtRetreat(this.world, retreatCount);
-		this.areas = worldAreas(world, { gear: this.gear, adventure });
-		const all = withMarathons(world, this.areas);
+		const rules = { gear: this.gear, adventure };
+		this.areas = worldAreas(world, rules);
+		const all = withMarathons(world, this.areas, rules);
 		this.marathons = all.slice(this.areas.length);
 		this.byKey = new Map(all.map((a) => [a.key, a]));
 		this.estimates.clear();

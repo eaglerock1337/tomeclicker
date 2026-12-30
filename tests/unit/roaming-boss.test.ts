@@ -105,11 +105,13 @@ describe('the roaming boss in runs', () => {
 	});
 
 	it('roams a zone without a marathon once its boss falls this journey', () => {
+		const world = certain();
+		delete world.zones[1].marathon;
 		const open = () => ({ ...WON, areaCompletions: { 'zone-1/area-5': 10 } });
-		const before = harness(certain(), open());
+		const before = harness(world, open());
 		expect(before.start('zone-2/area-1')).toBe(true);
 		expect(before.serialize().run).not.toHaveProperty('roamingBossChance');
-		const after = harness(certain(), {
+		const after = harness(world, {
 			...WON,
 			areaCompletions: { 'zone-1/area-5': 10, 'zone-2/area-5': 1 }
 		});
