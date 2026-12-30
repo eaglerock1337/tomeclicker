@@ -148,11 +148,12 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.67.0).** Two stacked PRs are open, for the operator to merge from the bottom:
+**Now (2026-12-30, 0.67.0).** Three stacked PRs are open, for the operator to merge together:
 
 1. #171, from `claude/blissful-ramanujan-vfqi35`: the roadmap for sharing, the design doc cleanup and the journal's act heading.
 2. #172, from `claude/blissful-ramanujan-vfqi35-ui`: the UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)), the `???` page's
    text and the huddle's rulings on marathons, the fresh start and feedback.
+3. The roadmap, regrouped by milestone, from `claude/blissful-ramanujan-vfqi35-roadmap`.
 
 Next: build the UI pass. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**

@@ -1,8 +1,15 @@
 # Roadmap
 
-**Now — getting ready to share.** Zone 2 is open and its stories are written. The next milestone is 0.100.0, the version the
-operator shares more seriously ([section 3](#3-ready-to-share-01000)). Next: build the
-[UI pass](decisions/0029-ui-pass-before-sharing.md). The [handoff](HANDOFF.md#next-session-starts-here) has the build order.
+| Milestone                                        | What it is                                           | State           |
+| ------------------------------------------------ | ---------------------------------------------------- | --------------- |
+| [1. Foundations](#1-foundations--done-0100)      | Tooling, saves, the simulator                        | ✅ Done, 0.10.0 |
+| [2. Act I](#2-act-i--done-0150)                  | Clicking, the library, the retreat preview           | ✅ Done, 0.15.0 |
+| **[3. Ready to share](#3-ready-to-share-01000)** | Zones 1 and 2 from start to end, for outside players | **Now**         |
+| [4. After sharing](#4-after-sharing)             | More to chase in what is already there               | Next            |
+| [5. The rest of act II](#5-the-rest-of-act-ii)   | Zones 3 to 10, full knowledge, quests                | Planned         |
+| [6. 1.0](#6-10)                                  | The Tomes unlock                                     | Far off         |
+
+**Next up:** the [UI pass](decisions/0029-ui-pass-before-sharing.md).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -29,96 +36,96 @@ operator shares more seriously ([section 3](#3-ready-to-share-01000)). Next: bui
 
 ## 3. Ready to share (0.100.0)
 
-The goal (operator, 2026-12-29): zones 1 and 2 play well from start to end, players know it is an early version,
-and whoever reaches the end can tell him so. One release number marks it.
+Zones 1 and 2 play well from start to end, players know it is an early version, and whoever reaches the end can tell the
+operator so (operator, 2026-12-29).
 
-**How much there is to play** (sim, 2026-12-29, [table](drafts/0024-zone-2-levels.md#hours-to-the-end-of-zone-2-2026-12-29)),
-active / passive: the zone 1 boss at about 6 / 9 h, the first retreat at 8 / 10.5 h, and the end of zone 2 at about
-34 / 41 h, on the fifth journey. No person has played it through yet, and the transition run isn't in these numbers.
+**In the game already**
 
-To build:
-
-- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** (operator, 2026-12-29): goals for levels 1 and 2, help on the first fights, header bars that fit, a page menu, a new link preview and small polish. The act headings and the `???` page's text are done.
-- [ ] **Early version notice**: the banner, from level 2, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
-- [ ] **End of content notice** (operator, 2026-12-29). It stands where zone 3 would be, so it appears once zone 2's marathon is won: more is
-      coming soon, with a link to let the operator know they got there. Today the boss area only says "stay tuned."
-- [ ] **Feedback links** (operator, 2026-12-30): two Google Forms, one for general feedback and one for players who ran out of content. He makes them
-      from questions an agent writes.
-- [ ] **[Transition run](decisions/0027-zone-marathons-and-ladder.md)**: a marathon that ends with the roaming boss and opens the next zone. **Zone 2 gets its own too**, with
-      enemies that speed up, before the end of content notice.
-- [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**. The scene and the first chapter 3 entry are written.
-- [ ] **Help pages** for act II. The operator writes them in the [inbox](inbox/0004-notes.yaml).
-
-Then, in this order (proposed):
-
-- [ ] **Rebalance**, once the features are in, and measure the hours again.
-- [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** (operator, 2026-12-29). It goes with this
-      release: players of older versions reset, and get 1 to 3 KP at their first retreat for how far they had got.
-- [ ] **Release it as 0.100.0** (operator, 2026-12-29). It needs a deliberate step ([how](HANDOFF.md#tooling-gotchas)).
-
-After sharing (operator, 2026-12-29):
-
-- [ ] **[Per-enemy ladder](decisions/0027-zone-marathons-and-ladder.md#4-the-per-enemy-ladder)**, with its special reward.
-- [ ] **Achievements** (operator, 2026-12-29): keep them in mind while building, because their bonuses matter. Start from the
-      [outline](OUTLINE.md)'s achievements page and the ladder's completionist reward.
-- [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)). The operator put outside testers before it.
-
-## 4. Adventure and Gear
-
-Zones 1 and 2 are playable. Shipped so far:
-
-- **[World](decisions/0005-adventure-mode.md)** — New York and NJ Transit, five areas each, with [enemy levels](drafts/0024-zone-2-levels.md) that rise by 1 a retreat.
-- **[Combat](decisions/0006-combat-ap-equipment.md)** — fights that play out alone, [Agility-based timing](decisions/0022-ui-and-fight-speed.md) and live fight rates.
-- **[Damage and offhands](decisions/0023-damage-and-offhands.md)** — damage ranges, weapon kinds, parries and shields.
-- **[AP upgrades](decisions/0018-ap-upgrades.md)** — the grid, five scalers and auto-farm.
-- **[Bestiary](decisions/0007-bestiary-and-mastery.md)** — stories and bonuses, with [intel and defeat recovery](decisions/0021-adventure-playtest.md).
-- **[Arsenal](decisions/0024-arsenal-and-item-mastery.md)** — drops, item levels, expertise, mastery, jewelry and charms, with both zones' items.
+- **[World](decisions/0005-adventure-mode.md)** — New York and NJ Transit, five areas each, with [enemy levels](drafts/0024-zone-2-levels.md).
+- **[Combat](decisions/0006-combat-ap-equipment.md)** — [timing](decisions/0022-ui-and-fight-speed.md), [damage and offhands](decisions/0023-damage-and-offhands.md), and [AP upgrades](decisions/0018-ap-upgrades.md) with auto-farm.
+- **[Bestiary](decisions/0007-bestiary-and-mastery.md)** — stories, bonuses and [intel](decisions/0021-adventure-playtest.md).
+- **[Arsenal](decisions/0024-arsenal-and-item-mastery.md)** — drops, item levels, mastery, jewelry and charms.
 - **[Act II interlude](decisions/0019-act-interludes.md)** — the cutscene that opens adventure.
+- **[Retreat and knowledge](decisions/0012-retreat-and-knowledge.md)** — the first retreat and the KP tree's tier 1.
+- **[Offline progress](decisions/0025-offline-progress.md)** — a KP upgrade pays the library for time away.
 
-Tuning, with the rebalance:
+**How long it lasts** ([simulated](drafts/0024-zone-2-levels.md#hours-to-the-end-of-zone-2-2026-12-29) on 0.67.0, without the marathons; nobody has played it through yet)
+
+| Reached                        | Active | Passive |
+| ------------------------------ | ------ | ------- |
+| Zone 1's boss                  | 6 h    | 9 h     |
+| First retreat                  | 8 h    | 10.5 h  |
+| Zone 2's boss, on journey five | 34 h   | 41 h    |
+
+**Build**, in this order ([details](HANDOFF.md#next-session-starts-here)):
+
+- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
+- [ ] **Early version notice** — a banner from level 2, and the about page.
+- [ ] **[Marathons](decisions/0027-zone-marathons-and-ladder.md)** — zone 1's opens zone 2, then zone 2's ends the content.
+- [ ] **End of content notice** — more is coming soon, after zone 2's marathon, with the feedback links.
+- [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)** — its text is written.
+- [ ] **Help pages** for act II.
+
+**Then test and release:**
+
+- [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
+- [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
+- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset, with 1 to 3 KP as thanks. Proposed: retire the pre-0023 run rules with it.
+- [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).
+
+**Waiting on the operator:**
+
+- [ ] **Two feedback forms**, from questions an agent writes.
+- [ ] **Words for the notices**: the fresh start and the end of content.
+- [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
+- [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)**, in the [inbox](inbox/README.md).
+- [ ] **[Arsenal values](decisions/0024-arsenal-and-item-mastery.md)**: training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).
+
+### The rebalance
 
 - [ ] **Zone 1 pace.** The new droppers make the first retreat 0.7 h later active and 1.1 h later passive. Kept until the operator's playtest (2026-12-27). If it changes, retune zone 2 too.
 - [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials, the e-bike battery's shock, armor bonus and item curves, and the zone 2 boundary with and without a partly levelled set.
+- [ ] **KP upgrades**, sized from the playtest of the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Pace by playstyle**: purchase order, restart delays and first boss times, with stat growth, defeats and HP remaining by area.
 - [ ] **Longer persona runs**, through the first retreat: focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built.
 
-Screens:
+## 4. After sharing
 
-- [ ] **Adventure area cards.** Less competing information, and one look at the area list, active fight and logs together, on phone and desktop. Check it with the operator at 375px and desktop widths in both themes.
-- [ ] **Adventure stat sheet** and further Statistics breakdowns.
-
-Waiting on the operator, in the [inbox](inbox/README.md):
-
-- [ ] **A remark under each adventure goal**, in the character's voice ([0029 §9](decisions/0029-ui-pass-before-sharing.md)).
-- [ ] **Weapon kind names and reach tags** ([0023](decisions/0023-damage-and-offhands.md)).
-- [ ] **Arsenal values** ([0024](decisions/0024-arsenal-and-item-mastery.md)): training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).
-
-Zone 3 and on:
-
-- [ ] **Enemies, items and names** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)), his to write, and magic glimpses from zone 3 or 4.
-- [ ] **The other charm's abilities** in zones 3 and 4 (gamey-boi).
-
-Cleanup:
-
-- [ ] **Legacy runs.** A run from before [0023](decisions/0023-damage-and-offhands.md) finishes under its old rules (operator, 2026-12-25). Proposed: retire that code with the [fresh start](decisions/0028-fresh-start.md).
-
-## 5. Retreat and beyond
-
-Shipped so far:
-
-- **[Retreat](decisions/0012-retreat-and-knowledge.md)** — the first retreat, its checklist and its pages.
-- **[Knowledge](decisions/0012-retreat-and-knowledge.md)** — the KP tree's tier 1, with KP income that grows from the fourth retreat.
-- **[Offline progress](decisions/0025-offline-progress.md)** — a KP upgrade pays the Library for time away.
-
-Still to do:
-
-- [ ] **Playtest the first retreat**, then size the KP upgrades from it ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
-- [ ] **Later knowledge** ([0012](decisions/0012-retreat-and-knowledge.md)): overflow, Renown, milestones and the full trees.
-- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** (operator, 2026-12-29). The rest of chapter 3, between the repeats, and how the journal marks a repeat. A direction with open questions.
+- [ ] **[Per-enemy ladder](decisions/0027-zone-marathons-and-ladder.md#4-the-per-enemy-ladder)**, with its special reward.
+- [ ] **[Challenge mode](decisions/0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed)** — optional runs that bring won marathons back. An idea, not designed.
+- [ ] **Achievements** — keep them in mind while building, because their bonuses matter. Start from the [outline](OUTLINE.md)'s page and the ladder's reward.
+- [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)).
+- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** — the rest of chapter 3, and how the journal marks a repeat.
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
-- [ ] **The map and [Quest 1](decisions/0008-quests.md)**, through the Light Golem, then the Act III interlude and Tomes.
+- [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
+- [ ] **Adventure screens** — area cards with less competing information, checked with the operator on phone and desktop in both themes. Then a stat sheet and more Statistics breakdowns.
+- [ ] **A remark under each adventure goal**, the operator's to write ([0029 §9](decisions/0029-ui-pass-before-sharing.md)).
+
+## 5. The rest of act II
+
+- [ ] **Zones 3 to 10** ([layout](decisions/0005-adventure-mode.md)) — enemies, items and names are the operator's to write ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)). Magic glimpses start in zone 3 or 4.
+- [ ] **[A marathon for each](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)**, leaning on one stat.
+- [ ] **The other charm's abilities** in zones 3 and 4 (gamey-boi).
+- [ ] **Later knowledge** ([0012](decisions/0012-retreat-and-knowledge.md)) — overflow, Renown, milestones and the full trees.
+- [ ] **The map and [Quest 1](decisions/0008-quests.md)**, through the Light Golem. The Act III interlude and the Tomes follow.
+
+## 6. 1.0
+
+Part of the Tomes game is in (operator, 2026-12-29). At the least, the player unlocks the Tomes and finds a splash screen in place
+of their page: coming soon, with another form to hurry the operator along. From then on [no save is ever lost](SAVE-MIGRATIONS.md).
+
+## Later
+
+Ideas and directions, not planned yet.
+
+- **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
+- **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
+- **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
+- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
+- **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
+- **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
+- **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.
 
 ### Long-term shape (operator, 2026-12-27)
 
@@ -131,20 +138,3 @@ A direction, not a design yet.
 - Discipline's cap (`upgrades.yaml`) is 60 as a first guess, to be tuned in play. On the current
   curves, reaching level 20 (1e57 EXP) affords about 54 levels, so the last few need the other
   multipliers. An idea for stretching it further: an upgrade that raises Discipline's cap.
-
-## What 1.0 means (operator, 2026-12-29)
-
-Part of the Tomes game is in. At the least, the player unlocks the Tomes and finds a splash screen in place of their page: coming
-soon, with another form to hurry him along. From then on [no save is ever lost](SAVE-MIGRATIONS.md). It is a long way off.
-
-## Later
-
-- **Named sidebar** (operator, 2026-12-29) — page names always open at the left on desktop, soon after sharing ([0029 §4](decisions/0029-ui-pass-before-sharing.md)).
-- **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
-- **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
-- **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
-- **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
-- **[Challenge mode](decisions/0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed)** (operator, 2026-12-29) — an idea: longer runs, or runs of bosses only, for bonuses.
-- **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
-- **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
-- **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.
