@@ -59,6 +59,19 @@ const finish = (manager: AdventureManager) => {
 	for (let i = 0; i < 100_000 && manager.isRunning(); i++) manager.advance(5);
 };
 
+describe('a marathon re-saved by an older build', () => {
+	it('keeps its length and enemies though that build dropped `fights`', () => {
+		const { manager } = harness(ready());
+		manager.start(MARATHON);
+		manager.advance(20);
+		const saved = throughSave(manager.serialize());
+		delete saved.run!.fights;
+		const reloaded = harness(saved).manager;
+		expect(reloaded.getRunStatus()).toEqual(manager.getRunStatus());
+		expect(reloaded.getRunStatus()!.fights).toBe(fights);
+	});
+});
+
 describe('when the marathon opens', () => {
 	it('needs the boss area’s wins, holding the other areas until it is won', () => {
 		const short = harness(ready(need - 1)).manager;
