@@ -54,14 +54,19 @@
 			<h2>early version</h2>
 		</div>
 		<div class="section-body">
-			<!-- DRAFT for the operator to edit (0029 §7) -->
+			<!-- The operator's words (0029 §9) -->
 			<p class="credits-text">
-				this is a pre-release version. until 1.0, major mechanics can change and saves may be reset.
+				This is a pre-release version. Before 1.0, major mechanics can change and saves may be
+				reset.
 			</p>
 			<p class="credits-text">
-				from 1.0 on, every save is kept and can always be converted to a new version.
+				From 1.0 forward, the game will be backwards-compatible and progress will never be lost with
+				backups in place.
 			</p>
-			<p class="credits-text">export your save in settings now and then to keep a copy.</p>
+			<p class="credits-text">
+				Auto-backup and cloud save options coming in the future. Until then, periodically export
+				your save under settings to keep a copy.
+			</p>
 		</div>
 	</section>
 

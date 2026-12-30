@@ -21,37 +21,52 @@
 
 {#if show}
 	<!-- The operator's words (0029 §9). Red normally means an error: this is his exception -->
-	<button onclick={onopen}>
+	<div class="version-notice">
 		<span class="icon"><TriangleAlert size={18} aria-hidden="true" /></span>
-		<span class="short">pre-release version. learn more.</span>
-		<span class="long">
-			this game is a pre-release version and there will be changes. learn more here.
-		</span>
-	</button>
+		<span class="short">pre-release game.</span>
+		<span class="long">this is a pre-release game and there will be changes.</span>
+		<button onclick={onopen}>learn more</button>
+	</div>
 {/if}
 
 <style>
-	button {
+	.version-notice {
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		width: 100%;
+		box-sizing: border-box;
 		min-height: 2.75rem;
-		border: 0;
 		border-bottom: 1px solid var(--text);
 		padding: 0.35rem 0.75rem;
 		background: var(--alt-bg);
 		color: var(--text);
 		font: 0.85rem var(--font-data);
+	}
+	button {
+		position: relative;
+		margin-left: 0.25rem;
+		border: 1px solid var(--text);
+		border-radius: 4px;
+		padding: 0.3rem 0.75rem;
+		background: var(--bg);
+		color: inherit;
+		font: inherit;
+		white-space: nowrap;
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
 	}
+	/* A full tap target without a taller bar */
+	button::after {
+		content: '';
+		position: absolute;
+		inset: -0.6rem -0.5rem;
+	}
 	button:focus-visible {
 		outline: 2px solid var(--blue);
-		outline-offset: -4px;
+		outline-offset: 2px;
 	}
 	.icon {
 		display: flex;
@@ -59,6 +74,12 @@
 	}
 	.long {
 		display: none;
+	}
+	/* The smallest phones: still one line */
+	@media (max-width: 359px) {
+		.version-notice {
+			font-size: 0.7rem;
+		}
 	}
 	@media (min-width: 800px) {
 		.short {
