@@ -54,8 +54,8 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 - **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
 - Later idea (operator, 2026-12-30): "<name> HP" where there's room.
 - **AP is blue** (`--blue`, so purple on Prussian Blue) in the header's top row, so it stands apart from EXP on a cramped phone (operator, 2026-12-30).
-- **The level is shorter on phones** (operator, 2026-12-30): "lv 5" and "max lv 5", as on the upgrade cards. Wider screens keep "level: 5"
-  and "max level: 5".
+- **The level is shorter on phones** (operator, 2026-12-30): "lvl: 5", and at the cap the same in yellow. He dropped "max lv 5". Wider screens keep
+  "level: 5" and "max level: 5".
 - **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
   `RunBars.svelte` puts the name below; drop it to put the name above. On the smallest phones the names are
   a little smaller, so they fit.
@@ -92,7 +92,7 @@ player the card's line. "Phone" means 600px wide or less.
 ### 7. The early version banner (operator, 2026-12-29)
 
 It appears **from level 2**, once a new player has settled in but has little to lose. A player already past that sees it at once. It
-stays until the about page is opened. The rest is in the [handoff](../HANDOFF.md#next-session-starts-here).
+stays until the about page is opened, and leads to that page's early version note, which glows red (operator, 2026-12-30). The rest is in the [handoff](../HANDOFF.md#next-session-starts-here).
 
 ### 8. The link preview (operator, 2026-12-29)
 

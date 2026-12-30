@@ -22,11 +22,17 @@
 		config: Config;
 		game: Game;
 		bestiaryEntryKey?: string;
+		showEarlyNote?: boolean;
 	}
 
 	// Bindable: this only forwards `bind:` to the pages and the legacy root still binds to it,
 	// so every page's `game = game` reaches the root (0011 §4).
-	let { config = $bindable(), game = $bindable(), bestiaryEntryKey }: Props = $props();
+	let {
+		config = $bindable(),
+		game = $bindable(),
+		bestiaryEntryKey,
+		showEarlyNote
+	}: Props = $props();
 
 	// A primitive: the {#key} remounts the page only when the menu changes, not every tick
 	const currentMenu = $derived(game?.menu);
@@ -63,7 +69,7 @@
 		{:else if game && game.menu === 'notes'}
 			<Notes bind:game />
 		{:else if game && game.menu === 'about'}
-			<About bind:config bind:game />
+			<About bind:config bind:game {showEarlyNote} />
 		{:else if !game}
 			<div class="placeholder">
 				<h1>loading...</h1>

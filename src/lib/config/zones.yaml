@@ -309,7 +309,7 @@ zones:
       - id: area-5
         name: montclair heights
         level: 10
-        description: A station stop stuck between a yuppie downtown area and sprawling college campus.
+        description: A station stop stuck between a yuppie residential neighborhood and sprawling college campus.
         favouredStats: [strength, agility, willpower, endurance]
         entryCharExp: 5657344 # 0.5 × 15000 × 754.3 (expected run rho)
         spawns: { enemy-4: 30, enemy-5: 70 }

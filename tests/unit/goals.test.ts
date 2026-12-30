@@ -5,6 +5,7 @@ import { tick as settle, flushSync } from 'svelte';
 import PageHarness from '../components/PageHarness.svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
 import Navbar from '#lib/navbar.svelte';
+import About from '#lib/views/about.svelte';
 import VersionNotice from '#lib/components/VersionNotice.svelte';
 import { Config } from '#lib/config.ts';
 import { tick } from '#lib/game-tick.svelte.ts';
@@ -126,6 +127,17 @@ describe('early version banner', () => {
 		const reloaded = new Config();
 		reloaded.loadFromLocalStorage();
 		expect(reloaded.hints.aboutSeen).toBe(true);
+	});
+
+	it.each([true, false])('the about page starts at its note only from the banner: %s', (from) => {
+		const scrolled: Element[] = [];
+		Element.prototype.scrollIntoView = function () {
+			scrolled.push(this);
+		};
+		const props = { game: new GameBuilder().build(), config: new Config(), showEarlyNote: from };
+		const note = render(About, { props }).container.querySelector('.early')!;
+		expect(scrolled).toEqual(from ? [note] : []);
+		expect(note.classList.contains('pulse')).toBe(from);
 	});
 });
 

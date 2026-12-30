@@ -84,6 +84,15 @@
 	}
 }
 
+/* A stronger .pulse: name it as the animation of an element that has the class */
+@keyframes pulse-glow {
+	50% {
+		box-shadow:
+			0 0 0 3px var(--pulse-color),
+			0 0 12px 7px var(--pulse-color);
+	}
+}
+
 /* Reduced motion: no animation, a static ring marks the same state instead. */
 @media (prefers-reduced-motion: reduce) {
 	.pulse {

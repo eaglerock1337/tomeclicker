@@ -119,9 +119,9 @@
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
 			{#if narrowScreen.value}
-				<!-- As on the upgrade cards; EXP and AP need the room (0029 §3) -->
-				{game.isAtLevelCap() ? 'max lv' : 'lv'}
-				{game.level}
+				<!-- EXP and AP need the room, so at the cap only the colour says so (0029 §3) -->
+				lvl: {game.level}
+				{#if game.isAtLevelCap()}<span class="visually-hidden">({MAX_LEVEL_LABEL})</span>{/if}
 			{:else}
 				{game.isAtLevelCap() ? MAX_LEVEL_LABEL : 'level'}: {game.level}
 			{/if}
@@ -405,5 +405,14 @@
 		box-shadow:
 			0 0 8px var(--bar-color),
 			0 0 16px var(--bar-color);
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 </style>
