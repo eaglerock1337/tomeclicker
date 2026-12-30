@@ -151,14 +151,14 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.69.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
+**Now (2026-12-30, 0.70.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
 [0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179, the link preview image, is merged (0.70.0). The story repeats (0026) and the
-end of content notice are built on `claude/ecstatic-goodall-epthcu`. Save 3.0 (0028) waits for his yes to the list of what it drops. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
+end of content notice are built on `claude/ecstatic-goodall-epthcu`. He approved what save 3.0 drops (0028, 2026-12-30): it goes on its own
+branch, `-fresh-start`, and stays unmerged until 0.100.0. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
-**He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, the marathon's placeholder texts, and what
-save 3.0 drops ([0028](decisions/0028-fresh-start.md)).
+**He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, and the marathon's placeholder texts.
 
-Next: the retreat scene and repeats, which need nothing from him. Zone 2's marathon and dodging come right before the rebalance, or with
+Next: save 3.0 and its notice (0028). Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
@@ -201,7 +201,7 @@ Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):
    and the `entry.` names of its first two questions (from Google's "get pre-filled link"). The KP page's link isn't built.
 
 5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md), **built** (2026-12-30). The chapter 3 entry doesn't mention
-   the KP page yet, and two journal titles are placeholders.
+   the KP page yet.
 
 After sharing (operator, 2026-12-29):
 

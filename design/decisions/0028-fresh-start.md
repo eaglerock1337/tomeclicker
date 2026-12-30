@@ -1,6 +1,6 @@
 # 0028: Fresh start at 0.100.0
 
-- **Status**: Draft. The reset and the credit are settled (operator, 2026-12-30). Not built.
+- **Status**: Accepted (operator, 2026-12-30). Not built.
 - **Date**: 2026-12-29
 - **Scope**: `save-manager.ts`, `save-migrations.ts`, a notice after the update, the knowledge manager, the save (drops old progress)
 
@@ -44,7 +44,7 @@ The reset comes with 0.100.0, a notice after the update explains it, and there i
 
 **The notice's words**: the plain option in the [draft](../drafts/sharing-words.md#1-fresh-start-notice-0028) (operator, 2026-12-30).
 
-### What 3.0 drops (proposed 2026-12-30, for the operator's approval)
+### What 3.0 drops (approved by the operator, 2026-12-30)
 
 **The player's progress**: all of it, name and journal included. Only the credit crosses over. Settings are not in the save, so they stay.
 
@@ -63,7 +63,7 @@ neutral ids now for free, but players never see them. Recommended: leave them.
 
 **Added**: `earlyCredit`, the KP still owed (0 to 3). The first retreat pays it and sets it to 0.
 
-**How the credit is read** (proposed). An import replaces the whole save, credit included, so credits can't add up.
+**How the credit is read.** An import replaces the whole save, credit included, so credits can't add up.
 
 | Credit | The old save has                                                  |
 | ------ | ----------------------------------------------------------------- |
@@ -72,7 +72,7 @@ neutral ids now for free, but players never see them. Recommended: leave them.
 | 1 KP   | Any won run                                                       |
 | 0      | Anything less, and every 1.x save: they are from before adventure |
 
-**Until 0.100.0** (proposed): it is built on its own branch and its PR stays unmerged. A switch in the released game would mean
+**Until 0.100.0**: it is built on its own branch and its PR stays unmerged. A switch in the released game would mean
 keeping two save formats working at once.
 
 Proposed (staffy-boi):
@@ -92,7 +92,3 @@ Proposed (staffy-boi):
 
 Dropping saved data needs the operator's approval of the final design ([policy](../SAVE-MIGRATIONS.md)). Tests: old saves of each
 kind load into the notice, the export holds the old save, the credit is paid once and only once.
-
-## Open questions
-
-- The [list above](#what-30-drops-proposed-2026-12-30-for-the-operators-approval) of what 3.0 drops.

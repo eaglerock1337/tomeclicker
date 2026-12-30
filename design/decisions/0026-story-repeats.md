@@ -89,6 +89,8 @@ they would all fire at once at the start:
 | `retreat-scene`           | Every retreat, before anything else                               |
 | `ch3-waking-up`           | Straight after the awakening, on a journey after a retreat        |
 
+In the journal the scene's page is titled `retreat`, over "interlude", and chapter 3 is `deja vu` (operator, 2026-12-30).
+
 ### Journal and save
 
 - A repeat never marks a journal entry unread, or changes its first date.
@@ -136,7 +138,6 @@ What this means for the build (staffy-boi's reading, not yet confirmed):
 
 ## Open questions
 
-- The scene's journal page title and chapter 3's title: placeholders `a long sleep` and `remembering`, for the operator.
 - How does the journal mark a repeat? Recommended: tally marks beside the entry, since they also give the count.
 - Which moments get a chapter 3 entry besides knowledge points and the first item found again?
 - When the big reset is designed ([0012](0012-retreat-and-knowledge.md) §28), it needs its own

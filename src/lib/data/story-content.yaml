@@ -113,9 +113,9 @@ chapters:
         trigger:
           type: apUnlocked
 
-  # Opens after the first retreat (0026). The title is a PLACEHOLDER for the operator
+  # Opens after the first retreat (0026)
   - id: 3
-    title: 'remembering'
+    title: 'deja vu'
     entries:
       # The operator's words (2026-12-29). Right after the awakening on a journey that
       # follows a retreat: "storyUnlocked" there means this journey
@@ -152,9 +152,9 @@ interludes:
         type: adventureUnlocked
 
   # The retreat scene (0026), played on every retreat before the journey starts.
-  # The lines are the operator's (2026-12-29); the title is a PLACEHOLDER for him
+  # The lines are the operator's (2026-12-29)
   - id: retreat
-    title: 'a long sleep'
+    title: 'retreat' # the journal adds "interlude" under it
     before: 3
     curtain: true
     entry:
