@@ -17,9 +17,9 @@
 		{@const entry = pending[0]}
 		<button onclick={() => onopen(entry.key)}>
 			{#if pending.length === 1}
-				{entry.name} · gear available in the bestiary
+				<span class="roomy">{entry.name} ·</span> gear available in the bestiary
 			{:else}
-				{pending.length} gear pickups available in the bestiary
+				{pending.length} gear pickups <span class="roomy">available</span> in the bestiary
 			{/if}
 		</button>
 	{/if}
@@ -42,6 +42,12 @@
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
+	}
+	/* Phones: one line, so the words that can go are left out */
+	@media (max-width: 600px) {
+		.roomy {
+			display: none;
+		}
 	}
 	button:focus-visible {
 		outline: 2px solid var(--bg);
