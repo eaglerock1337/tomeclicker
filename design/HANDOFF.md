@@ -152,8 +152,8 @@ them as skills, read the file when the operator names one and follow it.
 ## Where we are
 
 **Now (2026-12-30, 0.69.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
-[0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179 (`claude/ecstatic-goodall-epthcu-link-preview`) waits for the
-operator to approve its image. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
+[0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179, the link preview image, is merged (0.70.0). The story repeats (0026) and the
+end of content notice are built on `claude/ecstatic-goodall-epthcu`. Save 3.0 (0028) waits for his yes to the list of what it drops. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
 **He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, the marathon's placeholder texts, and what
 save 3.0 drops ([0028](decisions/0028-fresh-start.md)).
