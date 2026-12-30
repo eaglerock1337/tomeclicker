@@ -1,7 +1,7 @@
 # 0027: Zone marathons, the enemy ladder and challenge mode
 
-- **Status**: Draft. Not built. Zone 1's marathon (§1, §2) and the ladder's counts (§4) are settled (operator, 2026-12-29).
-  Zone 2's marathon and the scheme for the other zones are not.
+- **Status**: Draft. Not built. Both marathons' rules and the scheme for all 10 zones are settled (operator, 2026-12-30). Zone 2's
+  numbers still need the simulator. The ladder's special reward and challenge mode aren't designed.
 - **Date**: 2026-12-29
 - **Scope**: `zones.yaml`, the run resolver, `adventure-manager.ts`, `adventure.svelte`, the story unlocks, the save (additive)
 
@@ -36,8 +36,9 @@ roaming boss before the next zone:
 
 Before building (staffy-boi):
 
-- **It returns after every retreat** (operator, 2026-12-29; reopened the same day, see [Open questions](#open-questions)). A later quality of life upgrade could skip it. Its
-  place is open; the knowledge tree is proposed. The roaming boss's KP is paid once ever, so a skip loses none.
+- **It is won once** (operator, 2026-12-30; replaces his ruling that it returns after every retreat). On later journeys the 10 boss
+  area wins open the next zone. Once won, the marathon leaves the list, until optional challenges bring it back
+  ([§5](#5-challenge-mode-operators-idea-not-designed)).
 - Proposed: upgrades that need fewer area wins count for its 10 wins too.
 - The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey, unless
@@ -86,30 +87,30 @@ The same sim, climbing with no other heals. A heal is a share of max HP:
   growing slowly. The zone 2 gate targets about 10% ([0023](0023-damage-and-offhands.md)).
 - **A chance heals the same on average as a smaller steady heal**, so chance alone doesn't favour marathons. If it
   should, let it fire only after fight 12: that wins the marathon and changes nothing in a normal run.
-- Open: whether regen comes on top of the metrocard's all-stats bonus or replaces part of it, and whether later zones'
+- **The regen comes on top of the metrocard's all-stats bonus** (operator, 2026-12-30), as in the table. Open: whether later zones'
   amulets have it too.
 - The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
 
-### 3. Each marathon is its own challenge (operator's idea, not settled)
+### 3. One stat for each zone (operator, 2026-12-30)
 
-Every zone's marathon tests something different, and that zone's boss jewelry helps with it. It is a way to gate
-progress and to make players specialize in a stat or not.
+All 10 zones get a marathon, and each leans on one stat. The zone boss's amulet helps with it, because the roaming boss's ring only
+drops at the marathon's end.
 
-| Marathon           | The challenge                         | What helps                     |
-| ------------------ | ------------------------------------- | ------------------------------ |
-| Zone 1             | Lasting 50 fights                     | The metrocard's regen          |
-| Zone 2, an example | Enemies get faster as the run goes on | High Agility, the police badge |
+| Zone   | Leans on      | The challenge                         | What helps                       |
+| ------ | ------------- | ------------------------------------- | -------------------------------- |
+| 1      | Endurance     | Lasting 50 fights                     | The metrocard's regen            |
+| 2      | Agility       | Enemies get faster as the run goes on | The police badge's speed (added) |
+| 3      | Strength      | Enemies get tougher                   | Its amulet                       |
+| 4      | Willpower     | Enemies hit harder                    | Its amulet                       |
+| 5      | A mix         | To design with the zone               |                                  |
+| 6 to 9 | The same four | The same tests with a harder twist    |                                  |
+| 10     | All of them   | Everything combined                   |                                  |
 
-To work out (staffy-boi):
-
-- The help has to come from the zone boss's drop, the amulet. The roaming boss's ring only drops at the marathon's end. Zone 2's
-  speed bonus is on that ring today, and the police badge gives all stats.
-- Stats have a cap at each level. Once all four reach it nobody is specialized, so the test falls on gear unless the
-  marathon comes before that.
+- **The police badge gains a speed bonus.** It gives only all stats today, and zone 2's speed bonus is on the fitness ring.
+- Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi).
+- Stats have a cap at each level. Once all four reach it nobody is specialized, so the test then falls on gear.
 - The marathon's page should name its challenge up front, so that a loss tells the player what to work on.
-
-**All 10 zones get a marathon**, to a scheme still to be worked out with him, and questing may get something like it later
-(operator, 2026-12-29). Zone 2's comes first: the [end of content notice](../ROADMAP.md#3-ready-to-share-01000) follows it.
+- Questing may get something like it later (operator, 2026-12-29).
 
 ### 4. The per-enemy ladder
 
@@ -122,12 +123,13 @@ It replaces [0006 §8a](0006-combat-ap-equipment.md)'s 25 focus runs for each en
 - **It counts full runs** (operator): the boss runs should be earned over time. That is 850 runs of about 12 fights,
   about 60 hours for a zone at the strength players have when it opens, and faster as they grow.
 - **What is earned is kept for good** (operator). Counts add up across retreats. On a later journey the earned runs
-  open again once the boss area has its 10 wins (fewer with an upgrade) and the marathon is won.
+  open again once the boss area has its 10 wins (fewer with an upgrade).
 
 ### 5. Challenge mode (operator's idea, not designed)
 
 Marathons should perhaps be rare, yet players may want more of them. A challenge mode could offer longer runs for bonuses:
-more enemies with a number of bosses among them, or bosses only.
+more enemies with a number of bosses among them, or bosses only. These optional challenges take the place of a marathon already won
+(operator, 2026-12-30).
 
 ## Rollout & verification
 
@@ -138,9 +140,7 @@ more enemies with a number of bosses among them, or bosses only.
 
 ## Open questions
 
-- **Does a marathon return after every retreat?** He ruled that it does, then wondered whether marathons should be rare
-  (2026-12-29). Proposed: win each once, and repeat it in challenge mode. It would then no longer gate the zone on later journeys.
-- **What zone 2's marathon tests**, and the scheme for zones 3 to 10.
-- Whether the metrocard's regen comes on top of its all-stats bonus or replaces part of it, and whether later amulets have it too.
+- Whether later zones' amulets have regen too.
+- Zone 2's numbers (§3).
 - What the ladder's special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
   persistent player, isn't overpowered, and is never needed to beat the game. It should fit with achievements.

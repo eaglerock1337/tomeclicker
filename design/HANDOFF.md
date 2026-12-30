@@ -151,23 +151,21 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-30, 0.67.0).** Two stacked PRs are open, for the operator to merge from the bottom:
 
 1. #171, from `claude/blissful-ramanujan-vfqi35`: the roadmap for sharing, the design doc cleanup and the journal's act heading.
-2. The UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)) and the `???` page's text, from `claude/blissful-ramanujan-vfqi35-ui`.
+2. #172, from `claude/blissful-ramanujan-vfqi35-ui`: the UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)), the `???` page's
+   text and the huddle's rulings on marathons, the fresh start and feedback.
 
-Next: build the UI pass, and hold the bigger huddle on what is open below. Zone 2 is open with its items and stories, and
+Next: build the UI pass. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
 ### Next session starts here
 
 **Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share-01000)), released as 0.100.0. The operator answered the huddle's
-questions on 2026-12-29, and the answers are in the roadmap. Still open with him:
+questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and its design docs. Still open with him:
 
-- **The marathon scheme** for the 10 zones, zone 2's first, and [whether marathons return after every
-  retreat](decisions/0027-zone-marathons-and-ladder.md#open-questions).
-- **The [fresh start](decisions/0028-fresh-start.md)**: forced or recommended, and the
-  size of the credit (gamey-boi).
-- **The feedback form**: he makes it, or connects the tools for an agent to. Then its address, the field ids from its pre-filled
-  link, and whether to send version and progress along. The page must say so before anything goes.
+- **The two feedback forms**: he makes them, from questions an agent writes for him. Then their addresses and the field ids from their
+  pre-filled links.
+- **Words he owes**: the fresh start's notice, and the end of content notice.
 - **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
@@ -184,12 +182,16 @@ Then build, in this order:
    - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
 3. **Transition run**: [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
-   open while the marathon waits; areas 1 to 4 grey out. Later zones may each get
-   their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
-4. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is won. It says that more is coming soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
-   choice, already picked when opened from one of these:
+   open while the marathon waits; areas 1 to 4 grey out. Each zone tests one
+   stat ([scheme](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)), so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
+4. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is won. It says that more is coming soon, with a link to tell the operator so. **Two Google Forms** (operator,
+   2026-12-30): general feedback, and one for players who ran out of content. The first is linked from the about page. The second is linked from:
    - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
    - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
+
+   Both open with the **game version and progress** (level, zone) filled in, which the player can see and change before sending. A line by
+   the link says so.
+
 5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
 

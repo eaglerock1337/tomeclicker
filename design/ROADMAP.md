@@ -2,7 +2,7 @@
 
 **Now — getting ready to share.** Zone 2 is open and its stories are written. The next milestone is 0.100.0, the version the
 operator shares more seriously ([section 3](#3-ready-to-share-01000)). Next: build the
-[UI pass](decisions/0029-ui-pass-before-sharing.md), and a bigger huddle on what is [still open](HANDOFF.md#next-session-starts-here).
+[UI pass](decisions/0029-ui-pass-before-sharing.md). The [handoff](HANDOFF.md#next-session-starts-here) has the build order.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -42,8 +42,10 @@ To build:
 - [ ] **Early version notice**: the banner, from level 2, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
 - [ ] **End of content notice** (operator, 2026-12-29). It stands where zone 3 would be, so it appears once zone 2's marathon is won: more is
       coming soon, with a link to let the operator know they got there. Today the boss area only says "stay tuned."
-- [ ] **Feedback link**, for that notice and the about page. One Google Form or two (general feedback, and "I ran out of content"). Not made yet: he makes it, or connects the tools so an agent can.
-- [ ] **[Transition run](decisions/0027-zone-marathons-and-ladder.md)**: a marathon that ends with the roaming boss and opens the next zone. **Zone 2 needs its own too**, before the end of content notice.
+- [ ] **Feedback links** (operator, 2026-12-30): two Google Forms, one for general feedback and one for players who ran out of content. He makes them
+      from questions an agent writes.
+- [ ] **[Transition run](decisions/0027-zone-marathons-and-ladder.md)**: a marathon that ends with the roaming boss and opens the next zone. **Zone 2 gets its own too**, with
+      enemies that speed up, before the end of content notice.
 - [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**. The scene and the first chapter 3 entry are written.
 - [ ] **Help pages** for act II. The operator writes them in the [inbox](inbox/0004-notes.yaml).
 
@@ -52,7 +54,7 @@ Then, in this order (proposed):
 - [ ] **Rebalance**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
 - [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** (operator, 2026-12-29). It goes with this
-      release: players of older versions reset, and get a one-time credit for what they had done. Needs a design.
+      release: players of older versions reset, and get 1 to 3 KP at their first retreat for how far they had got.
 - [ ] **Release it as 0.100.0** (operator, 2026-12-29). It needs a deliberate step ([how](HANDOFF.md#tooling-gotchas)).
 
 After sharing (operator, 2026-12-29):

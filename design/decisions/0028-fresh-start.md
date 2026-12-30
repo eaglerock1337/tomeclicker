@@ -1,6 +1,6 @@
 # 0028: Fresh start at 0.100.0
 
-- **Status**: Draft. The reset and the credit are the operator's direction (2026-12-29). How they work is a proposal.
+- **Status**: Draft. The reset and the credit are settled (operator, 2026-12-30). Not built.
 - **Date**: 2026-12-29
 - **Scope**: `save-manager.ts`, `save-migrations.ts`, a notice after the update, the knowledge manager, the save (drops old progress)
 
@@ -13,28 +13,38 @@ the release he shares, [0.100.0](../ROADMAP.md#3-ready-to-share-01000), so that 
 
 - Goal: every player of an earlier version starts over, and is told why.
 - Goal: a **one-time credit** for how far they had got, as a reward for playing the very early version.
-- Goal: the credit helps a player catch up without opening systems early. A large one is paid out over time: nobody opens KP
-  with 500 in hand.
+- Goal: the credit thanks a player without opening systems early.
 - Non-goal: resets after 1.0. From then on [no save is ever lost](../SAVE-MIGRATIONS.md).
 
 ## Decision
 
-Settled (operator, 2026-12-29): the reset comes with 0.100.0, a notice after the update explains it, and there is a credit.
+The reset comes with 0.100.0, a notice after the update explains it, and there is a credit (operator, 2026-12-29).
+
+- **The reset is forced** (operator, 2026-12-30). The notice offers the old save as an export first. No old save needs supporting past
+  zone 2's early opening.
+- **The credit is 1 to 3 KP, by how far they got** (operator, 2026-12-30). He doesn't expect many to have retreated.
+
+| The old save has                 | Credit |
+| -------------------------------- | ------ |
+| Won any adventure run            | 1 KP   |
+| Reached Penn Station             | 2 KP   |
+| Beaten the megarat, or retreated | 3 KP   |
+
+- **It is paid at the new save's first retreat, all at once**, on top of what that retreat pays (about 3 KP). KP opens when it
+  normally does.
 
 Proposed (staffy-boi):
 
-- **Force the reset.** Then no old save needs supporting past zone 2's early opening. The notice offers the old save as an export first.
-- **Base the credit on retreats made and bosses beaten**, which the save records.
-- **Pay it as bonus KP at each of the new save's first retreats** until it runs out, so KP opens when it normally does.
 - The envelope's `firstVersion` tells a new save from an old one. An imported old save takes the same path, and must not be
   a way to claim the credit twice.
 
 ## Alternatives considered
 
-| Option                       | Trade-off                                                             |
-| ---------------------------- | --------------------------------------------------------------------- |
-| Strongly recommend a reset   | The operator's other option. Kinder, but old saves still need support |
-| Pay the whole credit at once | Simple, but a big one would open KP too early (operator)              |
+| Option                                  | Trade-off                                                       |
+| --------------------------------------- | --------------------------------------------------------------- |
+| Strongly recommend a reset              | Kinder, but old saves need support through every balance change |
+| Up to 10 or 25 KP, spread over retreats | More than players have earned, and more to track                |
+| Pay the whole credit at once            | Simple, but a big one would open KP too early (operator)        |
 
 ## Rollout & verification
 
@@ -43,6 +53,4 @@ kind load into the notice, the export holds the old save, the credit is paid onc
 
 ## Open questions
 
-- Forced or strongly recommended?
-- How large the credit is, and over how many retreats (gamey-boi).
-- What a player who never retreated gets.
+- The notice's words: the operator's to write.
