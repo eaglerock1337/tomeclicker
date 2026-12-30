@@ -59,7 +59,8 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 New players see icons without names: the strip names only the current page.
 
 - **For now**: tapping the current page's name, above the strip, slides up a list of the pages: icon on the left, name on the right, with
-  the same badges and colours. The name gets a small arrow. The strip stays as it is.
+  the same badges and colours. The name gets a small arrow, to the right of the AP or KP count on the pages that
+  show one (operator, 2026-12-30). The strip stays as it is.
 - **After sharing**: a named sidebar that is always open on desktop, while phones keep the strip and the menu. This reopens
   [0020 §1](0020-ui-consistency-pass.md).
 
