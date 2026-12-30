@@ -258,3 +258,27 @@ describe('Library details in the running line', () => {
 		}
 	});
 });
+
+describe('Header level', () => {
+	it('is short on a phone and spelled out with room, at the cap too', () => {
+		const at = (matches: boolean, level: number) => {
+			vi.stubGlobal('matchMedia', () => ({
+				matches,
+				addEventListener: () => {},
+				removeEventListener: () => {}
+			}));
+			const game = new GameBuilder().withLevel(level).build();
+			const { container, unmount } = render(Header, { props: { game } });
+			flushSync();
+			const text = [...container.querySelectorAll('.container > .item')].at(-1)!.textContent!;
+			unmount();
+			return text.replace(/\s+/g, ' ').trim();
+		};
+		try {
+			expect([at(true, 2), at(true, 5)]).toEqual(['lv 2', 'max lv 5']);
+			expect([at(false, 2), at(false, 5)]).toEqual(['level: 2', 'max level: 5']);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+});
