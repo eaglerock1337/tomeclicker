@@ -1804,7 +1804,11 @@ export class Game {
 			const locked = zone.areas.find((a) => !adventure.isUnlocked(a.key));
 			if (locked) return { kind: 'open-area', name: locked.name };
 			const area = zone.areas.find((a) => a.boss && !won(a.key));
-			if (area?.boss) return { kind: 'boss', name: area.boss.name };
+			if (area?.boss) {
+				// Not named before the player has met it (operator, 2026-12-30)
+				const met = adventure.isEnemyMet(zone.id, area.boss.id);
+				return { kind: 'boss', name: met ? area.boss.name : `zone ${area.zoneIndex + 1} boss` };
+			}
 		}
 		return null;
 	}
