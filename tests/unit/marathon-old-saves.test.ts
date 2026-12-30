@@ -40,7 +40,7 @@ describe('saves from before marathons', () => {
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(false);
 	});
 
-	it('keeps the roaming boss record, kills and stories; he waits for the marathon', () => {
+	it('keeps the roaming boss record, kills and stories', () => {
 		const { game, save } = load('save-v29-zone1-bosses-beaten.json');
 		const before = save.gameState.adventure;
 		const after = game.adventure.serialize();
