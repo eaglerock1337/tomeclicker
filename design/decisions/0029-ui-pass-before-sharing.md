@@ -54,8 +54,8 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 - **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
 - Later idea (operator, 2026-12-30): "<name> HP" where there's room.
 - **AP is blue** (`--blue`, so purple on Prussian Blue) in the header's top row, so it stands apart from EXP on a cramped phone (operator, 2026-12-30).
-- **The level is shorter on phones** (operator, 2026-12-30): "lvl: 5", and at the cap the same in yellow. He dropped "max lv 5". Wider screens keep
-  "level: 5" and "max level: 5". Shipped for now: he isn't sure about "lvl" and may revisit it.
+- **The level is shorter on phones** (operator, 2026-12-30): "lv: 5", and at the cap the same in yellow. He dropped "max lv 5". Wider screens keep
+  "level: 5" and "max level: 5". He tried "lvl" first and may still revisit it.
 - **The idle status line says "sitting idle, wasting time."** (operator, 2026-12-30). "nothing running." was too dry. He may revisit it, for
   example with several lines that take turns.
 - **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
