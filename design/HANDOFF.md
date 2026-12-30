@@ -163,6 +163,7 @@ Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fres
 
 **Merge order**: the fresh start (#185), dodging (#186), zone 2's marathon (#187), the rebalance (#189). Each ships as its own normal
 release (operator, 2026-12-30), so a change to the save or the fights must handle the saves of the one before.
+Round 1 of the rebalance ([0031](decisions/0031-rebalance.md)) is built; round 2 waits for his playtest.
 
 Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
@@ -175,7 +176,7 @@ the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Reb
 questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and its design docs. Still open with him:
 
 - The notices' words are [settled](drafts/sharing-words.md), and the two feedback forms are made and linked.
-- **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
+- **What to tell players about length.** The sim says 7 to 9.5 hours to the first retreat and 28 to 35 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
 Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):

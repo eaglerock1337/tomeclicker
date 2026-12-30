@@ -49,13 +49,13 @@ operator so (operator, 2026-12-29).
 - **[Retreat and knowledge](decisions/0012-retreat-and-knowledge.md)** — the first retreat and the KP tree's tier 1.
 - **[Offline progress](decisions/0025-offline-progress.md)** — a KP upgrade pays the library for time away.
 
-**How long it lasts** ([simulated](drafts/0024-zone-2-levels.md#hours-to-the-end-of-zone-2-2026-12-29) on 0.67.0, without the marathons; nobody has played it through yet)
+**How long it lasts** ([simulated](decisions/0031-rebalance.md#where-it-stands) with the marathons and round 1 of the rebalance; nobody has played it through yet)
 
 | Reached                        | Active | Passive |
 | ------------------------------ | ------ | ------- |
-| Zone 1's boss                  | 6 h    | 9 h     |
-| First retreat                  | 8 h    | 10.5 h  |
-| Zone 2's boss, on journey five | 34 h   | 41 h    |
+| Zone 1's boss                  | 5.5 h  | 7.5 h   |
+| First retreat                  | 7 h    | 9.5 h   |
+| Zone 2's boss, on journey five | 28.5 h | 35.5 h  |
 
 **Build**, in this order ([details](HANDOFF.md#next-session-starts-here)):
 
@@ -87,8 +87,10 @@ operator so (operator, 2026-12-29).
 
 ### The rebalance
 
+[Round 1](decisions/0031-rebalance.md) is built: zone 2's entrance is a gate again.
+
 - [ ] **Zone 1 pace.** The new droppers make the first retreat 0.7 h later active and 1.1 h later passive. Kept until the operator's playtest (2026-12-27). If it changes, retune zone 2 too.
-- [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): specials, the e-bike battery's shock, armor bonus and item curves, and the zone 2 boundary with and without a partly levelled set.
+- [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): the foam finger's special, which does almost nothing, and zone 1's item curves. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
 - [ ] **KP upgrades**, sized from the playtest of the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Pace by playstyle**: purchase order, restart delays and first boss times, with stat growth, defeats and HP remaining by area.
 - [ ] **Longer persona runs**, through the first retreat: focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
