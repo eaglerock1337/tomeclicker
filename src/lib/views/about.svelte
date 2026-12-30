@@ -79,26 +79,6 @@
 				<span>GitHub repository</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
-			<a
-				href="https://tomeclicker.marks.dev"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-item"
-			>
-				<Globe size={20} />
-				<span>production site</span>
-				<ExternalLink size={16} class="external-icon" />
-			</a>
-			<a
-				href="https://tomeclicker-dev.marks.dev"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-item"
-			>
-				<Globe size={20} />
-				<span>test site (GitHub Pages)</span>
-				<ExternalLink size={16} class="external-icon" />
-			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">
 				<Globe size={20} />
 				<span>EagleRock's website</span>

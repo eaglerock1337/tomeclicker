@@ -374,6 +374,21 @@
 		padding: 0 0.5rem;
 	}
 
+	/* Phones: the menu takes its own row, so a long name and its note aren't clipped */
+	@media (max-width: 600px) {
+		.nav-row {
+			flex-wrap: wrap;
+			justify-content: space-between;
+		}
+
+		select {
+			order: -1;
+			flex-basis: 100%;
+			min-height: 2.75rem;
+			font-family: Lato, sans-serif;
+		}
+	}
+
 	.card {
 		background-color: var(--alt-bg);
 		border: 2px solid var(--text);

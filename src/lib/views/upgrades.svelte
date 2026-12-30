@@ -527,6 +527,8 @@
 		.side-column .tap-mode-row {
 			justify-content: space-between;
 			flex-wrap: nowrap;
+			column-gap: 0.5rem;
+			white-space: nowrap;
 		}
 	}
 

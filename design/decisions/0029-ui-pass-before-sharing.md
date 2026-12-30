@@ -1,7 +1,8 @@
 # 0029: UI pass before sharing
 
 - **Status**: Draft. Each choice marked (operator) is settled. Built so far: the act headings
-  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)) and the `???` page's text (§9).
+  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)), the `???` page's text (§9), and
+  rollout step 1 (§3 and §6).
 - **Date**: 2026-12-29
 - **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
 
@@ -45,6 +46,9 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 - He pictured the name **below** the bar and is fine with either. Build it below, and show him both.
 - **The amounts show only where they fit.** Pick the width by measuring the longest names with six-digit HP. The adventure page always
   shows them.
+- **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
+  `RunBars.svelte` puts the name below; drop it to put the name above. On the smallest phones the names are
+  a little smaller, so they fit.
 
 ### 4. Page names (operator, 2026-12-29)
 
