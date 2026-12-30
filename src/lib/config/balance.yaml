@@ -19,6 +19,16 @@ unlocks:
   # From this character level, the early version banner shows (design 0029 §7)
   versionNoticeLevel: 2
 
+# Story pop-ups (design 0026)
+story:
+  # Wait before a new story's button shows, in ms
+  buttonDelay: 3000
+  # The same for a repeated story, by retreat: the first entry is the journey after the first
+  # retreat. Journeys past the list use the last one
+  repeatButtonDelays: [1000, 0]
+  # From this many retreats the "story pop-ups" setting shows and applies
+  settingRetreats: 3
+
 # Level-up cost = baseCost * costMultiplier^(level-1)
 levels:
   baseCost: 1000

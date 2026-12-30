@@ -39,7 +39,7 @@ export function snapshotGame(game: Game) {
 		),
 		studyingActions: actions(game.studyingActions),
 		meditationActions: actions(game.meditationActions),
-		story: JSON.parse(game.exportSave()).gameState.story,
+		story: { entryStates: JSON.parse(game.exportSave()).gameState.story.entryStates },
 		flags: {
 			adventureModeUnlocked: game.adventureModeUnlocked,
 			adventureUnlockAttempted: game.adventureUnlockAttempted,

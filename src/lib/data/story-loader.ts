@@ -43,6 +43,8 @@ const InterludeSchema = z.object({
 	id: z.string().min(1),
 	title: z.string().min(1),
 	before: z.number().int().positive(),
+	/** Plays over a blank screen that fades out to the game (0026) */
+	curtain: z.boolean().optional(),
 	entry: z.object({
 		id: z.string().min(1),
 		lines: z.array(z.string().min(1)).min(1),
@@ -78,7 +80,11 @@ export function interludeEntries(interludes: InterludeYaml[], firstOrder: number
 		// Kept whole for anything that reads one text; the journal reads the lines
 		text: interlude.entry.lines.join('\n\n'),
 		lines: interlude.entry.lines,
-		interlude: { id: interlude.id, before: interlude.before },
+		interlude: {
+			id: interlude.id,
+			before: interlude.before,
+			...(interlude.curtain ? { curtain: true } : {})
+		},
 		trigger: parseTrigger(interlude.entry.trigger),
 		unlocked: false,
 		acknowledged: false,

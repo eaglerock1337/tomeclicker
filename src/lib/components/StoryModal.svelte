@@ -5,7 +5,8 @@
 	import {
 		INTERLUDE_BUTTON_DELAY_MS,
 		INTERLUDE_LINE_MIN_MS,
-		INTERLUDE_LINE_MS_PER_CHAR
+		INTERLUDE_LINE_MS_PER_CHAR,
+		STORY_BUTTON_DELAY_MS
 	} from '#lib/constants/game.ts';
 
 	/**
@@ -13,29 +14,34 @@
 	 *
 	 * Displays story entry popups with:
 	 * - JetBrains Mono fixed-width font
-	 * - 3-second delay before "Add to Journal" button appears
+	 * - A delay before "Add to Journal" button appears
 	 * - Smooth fade-in animations
 	 * - No game pause (modal is non-blocking)
 	 * - Act interludes (0019): the entry's lines fade in one after another, each
 	 *   after a reading time or at once on a tap; the button follows the last line.
 	 *   Reduced motion shows every line at once
+	 * - A repeat after a retreat (0026): every line at once, and a shorter delay
+	 * - The retreat scene plays over a blank screen, which fades out to the game
 	 */
 
 	interface Props {
 		entry: StoryEntry;
 		playerName?: string;
+		/** The button's delay when the entry is a repeat (0026) */
+		repeatDelay?: number;
 		onAcknowledge: (entryId: string) => void;
 	}
 
-	let { entry, playerName = 'A Stranger', onAcknowledge }: Props = $props();
+	let { entry, playerName = 'A Stranger', repeatDelay = 0, onAcknowledge }: Props = $props();
 
-	// State
-	let showButton = $state(false);
+	// Read once, like the lines below: the modal is keyed to one entry
+	const isRepeat = untrack(() => entry.repeat) ?? false;
+	const curtain = untrack(() => entry.interlude?.curtain) ?? false;
+
+	// State. A button with no delay is there from the first frame
+	let showButton = $state(untrack(() => isRepeat && repeatDelay === 0));
 	let modalElement = $state<HTMLDivElement>();
 	let contentElement = $state<HTMLDivElement>();
-
-	// Button delay timer (3 seconds)
-	const BUTTON_DELAY_MS = 3000;
 
 	// An interlude's cutscene lines; an ordinary entry has none. Read once: the
 	// modal is keyed to one entry for its whole life
@@ -44,8 +50,14 @@
 	const reducedMotion =
 		typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+	const playsLines = isCutscene && !reducedMotion && !isRepeat;
+
+	// The curtain falls quickly, so the reset game barely shows, and lifts slowly
+	const CURTAIN_IN_MS = 300;
+	const CURTAIN_OUT_MS = 1500;
+
 	// How many lines are on the card so far
-	let shown = $state(isCutscene && !reducedMotion ? 1 : lines.length);
+	let shown = $state(playsLines ? 1 : lines.length);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	/** How long a line stays the newest before the next one fades in */
@@ -59,7 +71,11 @@
 		if (shown < lines.length) {
 			timer = setTimeout(showNextLine, readingTime(lines[shown - 1]));
 		} else {
-			const delay = isCutscene && !reducedMotion ? INTERLUDE_BUTTON_DELAY_MS : BUTTON_DELAY_MS;
+			const delay = isRepeat
+				? repeatDelay
+				: playsLines
+					? INTERLUDE_BUTTON_DELAY_MS
+					: STORY_BUTTON_DELAY_MS;
 			timer = setTimeout(() => {
 				showButton = true;
 			}, delay);
@@ -112,6 +128,8 @@
 	 * Handle keyboard shortcuts
 	 */
 	function handleKeydown(event: KeyboardEvent) {
+		// A key still held from the game must not dismiss a button that shows at once
+		if (event.repeat) return;
 		// Enter/Space shows the next cutscene line, then dismisses once the button is visible
 		if (event.key === 'Enter' || event.key === ' ') {
 			if (shown < lines.length) {
@@ -130,9 +148,12 @@
 	}
 </script>
 
-<!-- Modal Container (no dimmed backdrop) -->
+<!-- Modal Container (no dimmed backdrop, except the retreat scene's curtain) -->
 <div
 	class="modal-container"
+	class:curtain
+	in:fade|global={{ duration: curtain && !reducedMotion ? CURTAIN_IN_MS : 0 }}
+	out:fade|global={{ duration: curtain && !reducedMotion ? CURTAIN_OUT_MS : 0 }}
 	role="dialog"
 	aria-modal="true"
 	aria-label="story"
@@ -186,6 +207,13 @@
 		   width, so wide windows ate the whole height and left no room for the text */
 		padding: clamp(0.5rem, 5vh, 3rem) clamp(1rem, 10vw, 3rem) clamp(1rem, 10vh, 6rem);
 		pointer-events: auto; /* Enable clicks on modal */
+	}
+
+	/* The retreat scene covers the whole game: he is asleep */
+	.curtain {
+		top: 0;
+		bottom: 0;
+		background: var(--bg);
 	}
 
 	/* Focus moves here programmatically so keyboard users land in the dialog; the

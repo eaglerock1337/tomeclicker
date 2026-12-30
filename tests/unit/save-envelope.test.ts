@@ -80,7 +80,7 @@ describe('save envelope', () => {
 		const result = m.importSave(JSON.stringify(save));
 		expect(result.success).toBe(true);
 		expect(result.state?.nameChanged).toBe(false);
-		expect(result.state?.story).toEqual({ entryStates: [] });
+		expect(result.state?.story).toEqual({ entryStates: [], journey: null });
 		expect(result.state?.playTimeMs).toBe(0);
 	});
 

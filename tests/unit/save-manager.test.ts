@@ -41,7 +41,7 @@ class SaveManagerBuilder {
 		meditationUnlocked: false,
 		nameChangeUnlocked: false,
 		nameChanged: false,
-		story: { entryStates: [] },
+		story: { entryStates: [], journey: null },
 		playTimeMs: 0,
 		seenNotes: [],
 		retreatCount: 0,

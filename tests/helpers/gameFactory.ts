@@ -38,6 +38,7 @@ export class GameBuilder {
 	withExp(exp: number): this {
 		this.game.exp = exp;
 		this.game.lifetimeExp = Math.max(this.game.lifetimeExp, exp);
+		this.game.journeyExp = this.game.lifetimeExp;
 		return this;
 	}
 
@@ -46,6 +47,8 @@ export class GameBuilder {
 	 */
 	withLifetimeExp(lifetimeExp: number): this {
 		this.game.lifetimeExp = lifetimeExp;
+		// No retreat yet, so the lifetime is the journey
+		this.game.journeyExp = lifetimeExp;
 		return this;
 	}
 

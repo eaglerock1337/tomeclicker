@@ -4,6 +4,7 @@
 	import type { Config, StatusLineSwitches as Switches } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { getThemeNames, getThemeDisplayName } from '#lib/constants/themes.ts';
+	import { STORY_POPUPS, type StoryPopups } from '#lib/managers/story-manager.ts';
 	import { NUMBER_NOTATIONS, type NumberNotation } from '#lib/utils/format.ts';
 
 	/** 12,345,678 in each notation. Static, so the example can't lag the setting. */
@@ -18,6 +19,11 @@
 		'suffix-long': 'long suffix',
 		scientific: 'scientific',
 		engineering: 'engineering'
+	};
+	const STORY_POPUP_LABELS: Record<StoryPopups, string> = {
+		all: 'show all',
+		new: 'new only',
+		none: 'none'
 	};
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Switch from '#lib/components/Switch.svelte';
@@ -457,6 +463,26 @@
 							config = config; // Force Svelte reactivity
 						}}
 					/>
+
+					{#if game.showStorySetting()}
+						<!-- From the third retreat (0026) -->
+						<h3>story pop-ups</h3>
+						<div class="mode-selector">
+							{#each STORY_POPUPS as choice (choice)}
+								<button
+									class="mode-btn"
+									class:active={config.storyPopups === choice}
+									aria-pressed={config.storyPopups === choice}
+									onclick={() => {
+										config.storyPopups = choice;
+										config = config; // Force Svelte reactivity
+									}}
+								>
+									{STORY_POPUP_LABELS[choice]}
+								</button>
+							{/each}
+						</div>
+					{/if}
 
 					<h3>tips</h3>
 					<button class="name-save-btn" onclick={showTipsAgain}>show tips again</button>

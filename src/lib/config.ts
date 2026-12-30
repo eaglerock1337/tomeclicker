@@ -1,4 +1,5 @@
 import { type ThemeName, isValidTheme } from './constants/themes';
+import { STORY_POPUPS, type StoryPopups } from './managers/story-manager';
 import { type NumberNotation, isNumberNotation } from './utils/format';
 
 export type DisplayMode = 'light' | 'dark' | 'system';
@@ -87,6 +88,8 @@ export class Config {
 	public autoRetry: boolean = false;
 	/** Auto-farm's preferred area key, null for research only. UI preference, not game state. */
 	public farmArea: string | null = null;
+	/** Which stories pop up from the third retreat on (0026). UI preference, not game state. */
+	public storyPopups: StoryPopups = 'new';
 	/** Upgrades page: show owned/maxed upgrades instead of hiding them. UI preference, not game state. */
 	public showOwned: boolean = false;
 	/** How large numbers are written. UI preference, not game state. */
@@ -116,6 +119,7 @@ export class Config {
 		this.tapToBuy = fresh.tapToBuy;
 		this.autoRetry = fresh.autoRetry;
 		this.farmArea = fresh.farmArea;
+		this.storyPopups = fresh.storyPopups;
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
 		this.statusLineSwitches = fresh.statusLineSwitches;
@@ -190,6 +194,7 @@ export class Config {
 				tapToBuy: this.tapToBuy,
 				autoRetry: this.autoRetry,
 				farmArea: this.farmArea,
+				storyPopups: this.storyPopups,
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
 				statusLineSwitches: this.statusLineSwitches,
@@ -227,6 +232,9 @@ export class Config {
 				// An unknown key is kept: the area may open later (or in a newer build)
 				if (typeof configData.farmArea === 'string' || configData.farmArea === null) {
 					this.farmArea = configData.farmArea;
+				}
+				if (STORY_POPUPS.includes(configData.storyPopups)) {
+					this.storyPopups = configData.storyPopups;
 				}
 				if (typeof configData.showOwned === 'boolean') {
 					this.showOwned = configData.showOwned;

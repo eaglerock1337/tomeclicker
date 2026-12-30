@@ -52,7 +52,7 @@ describe('save schema (0009 §1)', () => {
 			    "retreatCount",
 			    "knowledge",
 			  ],
-			  "saveVersion": "2.14",
+			  "saveVersion": "2.15",
 			}
 		`);
 	});

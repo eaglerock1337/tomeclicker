@@ -75,14 +75,11 @@
 		askButton?.focus();
 	}
 
-	async function retreat() {
-		if (!game.retreat()) return keepGoing();
+	function retreat() {
+		if (!game.retreat()) return void keepGoing();
 		confirming = false;
-		game.menu = 'knowledge';
+		// The journey starts over on practice; the scene that plays takes focus (0026)
 		game = game;
-		await tick();
-		// This page is gone: hand keyboard and screen reader focus to the next one
-		document.querySelector<HTMLElement>('[data-kp-summary]')?.focus();
 	}
 </script>
 

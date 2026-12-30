@@ -1,7 +1,7 @@
 # 0026: Repeating the story after a retreat
 
-- **Status**: Accepted (operator, 2026-12-29). Not built. The retreat scene and the first chapter 3 entry are written, on his [story page](../inbox/README.md).
-  His later idea the same day, [remembering](#remembering-operator-2026-12-29), is a direction with open questions.
+- **Status**: Accepted (operator, 2026-12-29). Built 2026-12-30, except [remembering](#remembering-operator-2026-12-29)'s
+  tally marks and later entries. His later idea the same day, [remembering](#remembering-operator-2026-12-29), is a direction with open questions.
 - **Date**: 2026-12-29
 - **Scope**: `story-manager.ts`, `StoryModal.svelte`, `+page.svelte`, Settings, `balance.yaml`, the save (additive)
 
@@ -43,6 +43,8 @@ The character does forget each time, and his own notes and journal are how he mo
   that chapter. Questing becomes chapter 4.
 - **The menu should come back at the journey's first 50 EXP**, as he expects. Today it goes by `lifetimeExp`, so it never
   leaves. The KP page also opens with the first KP, from a boss, before any retreat. Open: whether it waits for the retreat.
+- **As built**: the header (10 EXP), menu and upgrades page (50 EXP) all go by `journeyExp`. A retreat ends on the practice page
+  instead of the KP page, since there is no menu to leave it by. The KP page is there as soon as the menu is.
 
 ### Pace
 
@@ -82,8 +84,10 @@ they would all fire at once at the start:
 | `ch1-name-set`            | Straight after it, with the name already set (operator)           |
 | `act2-interlude`          | Adventure is unlocked again (already resets), after the two above |
 | `ch2-first-death`         | The journey's first defeat                                        |
-| `ch2-journal-bestiary`    | The journey's first safe return with a kill                       |
+| `ch2-journal-bestiary`    | The journey's first kill, as the first time (0017 moved it there) |
 | `ch2-journal-ap-bestiary` | The journey's first AP (`journeyAp` already resets)               |
+| `retreat-scene`           | Every retreat, before anything else                               |
+| `ch3-waking-up`           | Straight after the awakening, on a journey after a retreat        |
 
 ### Journal and save
 
@@ -132,6 +136,7 @@ What this means for the build (staffy-boi's reading, not yet confirmed):
 
 ## Open questions
 
+- The scene's journal page title and chapter 3's title: placeholders `a long sleep` and `remembering`, for the operator.
 - How does the journal mark a repeat? Recommended: tally marks beside the entry, since they also give the count.
 - Which moments get a chapter 3 entry besides knowledge points and the first item found again?
 - When the big reset is designed ([0012](0012-retreat-and-knowledge.md) §28), it needs its own

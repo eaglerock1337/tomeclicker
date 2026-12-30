@@ -62,7 +62,7 @@ operator so (operator, 2026-12-29).
 - [x] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
 - [x] **Early version notice** — a banner from level 2, and the about page.
 - [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
-- [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)** — its text is written.
+- [x] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**, with the "story pop-ups" setting.
 - [ ] **End of content notice** — his line, with the link to form 2, after zone 2's boss until its marathon exists.
 - [ ] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
