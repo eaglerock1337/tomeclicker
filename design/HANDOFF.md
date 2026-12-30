@@ -151,23 +151,14 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.67.1).** A native stack is open for the operator to merge. Its branches start with
-`claude/ecstatic-goodall-epthcu`:
+**Now (2026-12-30, 0.69.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
+[0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179 (`claude/ecstatic-goodall-epthcu-link-preview`) waits for the
+operator to approve its image. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
-1. #175: the marathon rulings, with drafts for him to choose from: [notices and feedback forms](drafts/sharing-words.md) and
-   [marathon numbers](drafts/0027-marathon-numbers.md).
-2. #176, #177 and #178 (`-ui-1-header`, `-ui-2-goals`, `-ui-3-pages`; #178 has the `preview` label): the UI pass
-   ([0029](decisions/0029-ui-pass-before-sharing.md)), the early version banner and the about page's text.
-3. #181 (`-marathon-screen`): zone 1's marathon, logic and screen, with save 2.14
-   ([0027, built so far](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). Never ship the logic without the screen.
+**He still has to choose**: whether faster enemies also hit harder in zone 2's marathon, the marathon's placeholder texts, and what
+save 3.0 drops ([0028](decisions/0028-fresh-start.md)).
 
-#179 (`-link-preview`) stands alone on main until he approves the image. The branches `-marathon`, `-words` and `-zone2-numbers`
-are superseded by the stack.
-
-**He still has to choose**: the enemy's name above or below its bar, zone 2's
-marathon numbers, the drafted words, and the marathon's placeholder texts.
-
-Next: zone 2's marathon, the end of content notice, then the retreat scene and repeats. Zone 2 is open with its items and stories, and
+Next: the retreat scene and repeats, which need nothing from him, then zone 2's marathon and the end of content notice. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
@@ -178,22 +169,22 @@ questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and i
 
 - **The two feedback forms**: he makes them, from questions an agent writes for him. Then their addresses and the field ids from their
   pre-filled links.
-- **Words he owes**: the fresh start's notice, and the end of content notice.
+- The notices' words are [settled](drafts/sharing-words.md).
 - **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
 Then build, in this order:
 
-1. **UI pass** (built, in review): [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
+1. **UI pass** (done): [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
    `???` page already has them. He owes a remark for each goal, later.
-2. **Early version notice** (built, in review; operator, 2026-12-29). Only the about page says it today.
+2. **Early version notice** (done; operator, 2026-12-29).
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
      His final words are in [0029 §9](decisions/0029-ui-pass-before-sharing.md).
    - The about page explains it: major mechanics can change and saves may be reset before 1.0, and from 1.0 on the game stays
      backwards-compatible. It also mentions auto-backup and cloud saves, which aren't built yet ([policy](SAVE-MIGRATIONS.md)).
    - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
-3. **Transition run** (zone 1 built, in review): [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
+3. **Transition run** (zone 1 done): [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
    open while the marathon waits; areas 1 to 4 grey out. Each zone tests one
    stat ([scheme](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)), so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.

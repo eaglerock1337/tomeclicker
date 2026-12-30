@@ -9,7 +9,7 @@
 | [5. The rest of act II](#5-the-rest-of-act-ii)   | Zones 3 to 10, full knowledge, quests                | Planned         |
 | [6. 1.0](#6-10)                                  | The Tomes unlock                                     | Far off         |
 
-**Next up:** the [UI pass](decisions/0029-ui-pass-before-sharing.md).
+**Next up:** the [retreat scene and story repeats](decisions/0026-story-repeats.md).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -59,9 +59,9 @@ operator so (operator, 2026-12-29).
 
 **Build**, in this order ([details](HANDOFF.md#next-session-starts-here)):
 
-- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
-- [ ] **Early version notice** — a banner from level 2, and the about page.
-- [ ] **[Marathons](decisions/0027-zone-marathons-and-ladder.md)** — zone 1's opens zone 2, then zone 2's ends the content.
+- [x] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
+- [x] **Early version notice** — a banner from level 2, and the about page.
+- [ ] **[Marathons](decisions/0027-zone-marathons-and-ladder.md)** — zone 1's opens zone 2 (done), then zone 2's ends the content.
 - [ ] **End of content notice** — more is coming soon, after zone 2's marathon, with the feedback links.
 - [ ] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)** — its text is written.
 - [ ] **Help pages** for act II.
@@ -70,7 +70,7 @@ operator so (operator, 2026-12-29).
 
 - [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset, with 1 to 3 KP as thanks. Proposed: retire the pre-0023 run rules with it.
+- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Proposed: retire the pre-0023 run rules with it.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).
 
 **Waiting on the operator:**

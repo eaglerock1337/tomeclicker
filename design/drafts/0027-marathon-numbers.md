@@ -157,6 +157,9 @@ length changes them too.
 
 ## Questions for the operator
 
+**Answered** (operator, 2026-12-30): 2, keep his ruling. 3, no: healing is a rare stat that some other items and sets get. 4, 50 for now.
+For 1 he wants Agility to be the test, so the extra rule is asked again. 5 waits for the rebalance.
+
 1. **Should Agility clearly lead in zone 2?**
    - _My pick: build the plain speed climb first._ It needs no new combat rule, and Agility and the badge both matter in it.
    - Or add "an enemy faster than you hits harder". Agility then counts double any other stat, but it is a new rule to explain, and

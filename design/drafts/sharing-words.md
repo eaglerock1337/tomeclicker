@@ -1,17 +1,17 @@
 # Words for sharing (0.100.0)
 
-**Draft, all of it.** Options for the operator to pick from or rewrite. Nothing here is approved or in game data.
+Options for the operator to pick from or rewrite. Sections 1 and 2 are settled (2026-12-30). The forms are still a draft. None of
+it is in the game yet.
 Recommendations are marked.
 
 ## 1. Fresh start notice ([0028](../decisions/0028-fresh-start.md))
 
-**Trigger:** the first load after the update of a save whose `firstVersion` is older than 0.100.0, or an import of
-such a save (0028, proposed).
+**Trigger:** the first load that finds a 2.x save and no 3.0 one, or an import of a 2.x save (0028).
 
 The thank-you line shows **only when the old save earns a credit** (it has won an adventure run). It names neither KP
 nor retreats, so it spoils nothing.
 
-### Option A, plain (draft, recommended)
+### Option A, plain (chosen by the operator, 2026-12-30)
 
 > **a fresh start**
 >
@@ -49,6 +49,10 @@ Buttons: `export old save`, `wake up`
 ## 2. End of content notice
 
 **Trigger:** zone 2's marathon is won. It stands where zone 3 would be.
+
+**The operator's words** (2026-12-30), in place of the options below. The part in brackets is the link to form 2:
+
+> I'm ready for the next stage, but apparently, the developer isn't. Maybe I should [bug him and let him know].
 
 The link and the line by it are the same for all three:
 
@@ -118,7 +122,7 @@ two minutes.
 ## Open points
 
 - **The export.** The reset is forced and an imported old save takes the same path (0028), so these words say the old
-  save can't be continued. Confirm that, and whether the old save can still be exported after `start over`.
+  save can't be continued. It can still be exported after `start over` (0028).
 - **Players with no credit** (no adventure run won) see no thank-you line. 0028's table gives them nothing.
 - **Level and zone after a retreat.** The level starts over, so "level and zone" can understate how far a player got.
   Adding the retreat count to the progress field would fix it, but shows the word to players who haven't retreated
