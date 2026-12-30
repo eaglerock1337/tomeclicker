@@ -43,7 +43,7 @@ delegated work when supported and authorized, or applies them in session.
   and placeholders start with `TODO(operator):`.
 
 The workflow skills are in `.agents/skills/<name>/SKILL.md`: `boi-squad`, `huddle`,
-`design-doc`, `ideate`, `debrief`, `second-opinion`, `ponytail`. If your agent doesn't load
+`design-doc`, `ideate`, `feedback`, `debrief`, `second-opinion`, `ponytail`. If your agent doesn't load
 them as skills, read the file when the operator names one and follow it.
 `second-opinion` calls Codex, so from Codex skip it (the skill says so).
 
