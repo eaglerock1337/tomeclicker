@@ -1,3 +1,9 @@
+# [0.72.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.71.0...v0.72.0) (2026-12-30)
+
+### Features
+
+- add feedback links that fill in the forms ([d8befc1](https://github.com/eaglerock1337/tomeclicker/commit/d8befc11da37d2514e0eee3bb80731f38037788a))
+
 # [0.71.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.70.0...v0.71.0) (2026-12-30)
 
 ### Features
