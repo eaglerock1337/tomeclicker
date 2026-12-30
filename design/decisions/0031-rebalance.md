@@ -1,7 +1,6 @@
 # 0031: The rebalance before sharing
 
-- **Status**: Draft. Round 1 (what the simulator can answer) is built on `claude/ecstatic-goodall-epthcu-rebalance`, provisional.
-  Round 2 waits for the operator's playtest
+- **Status**: Draft. Round 1 (what the simulator can answer) is live since 0.76.0, provisional. Round 2 waits for the operator's playtest
 - **Date**: 2026-12-30
 - **Scope**: zones 1 and 2 with dodging, both marathons and save 3.0; the pace of journeys 1 to 5
 
@@ -69,7 +68,7 @@ Total hours since a new game:
 
 ## Open questions
 
-- **The foam finger's special.** A chance to dodge would fit what the operator wants from items, and could be sized like the others.
+- **The foam finger's special** becomes a chance to dodge (operator, 2026-12-30), sized like the others. Not built yet.
 - **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
 - **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
 - Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds.

@@ -1,7 +1,6 @@
 # 0030: Dodging, and combat chances that items can change
 
-- **Status**: Draft. Direction ruled by the operator (2026-12-30); dodging is built on `claude/ecstatic-goodall-epthcu-dodging`, with
-  provisional numbers
+- **Status**: Accepted (operator, 2026-12-30), with provisional numbers. Live since 0.74.0
 - **Date**: 2026-12-30
 - **Scope**: every fight, the win chances, the simulator, zone 2's marathon
 

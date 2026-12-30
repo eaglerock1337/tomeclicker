@@ -111,6 +111,8 @@ The second journey isn't only a replay: the character starts to notice that he h
 - **The first item found again** gets a second message after its usual one: it is just as strong as when he had
   it before.
 - More entries can follow as other things unlock again. The words are the operator's.
+- **Two more entries are written** (operator, 2026-12-30, in the story inbox) and go in before sharing. One is for the first item
+  found again. The other goes first in chapter 3, right after the awakening (his note).
 
 What this means for the build (staffy-boi's reading, not yet confirmed):
 

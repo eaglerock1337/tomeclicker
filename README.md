@@ -85,7 +85,7 @@ The game is hosted in multiple places:
 - **Development**: [tomeclicker-dev.marks.dev](https://tomeclicker-dev.marks.dev) (hosted on GitHub Pages)
 
 Production deployment is managed via GitHub Actions and ArgoCD and is hosted on my Raspberry Pi Kubernetes cluster.
-Development deployment is managed and hosted by GitHub Pages under my account at `eaglerock1337.github.io`.
+Development deployment is managed and hosted by GitHub Pages under my account; `eaglerock1337.github.io/tomeclicker` redirects to it.
 
 ### build for deployment
 
