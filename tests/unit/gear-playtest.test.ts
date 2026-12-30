@@ -5,7 +5,7 @@ import { GameBuilder } from '../helpers/gameFactory.ts';
 it.each([
 	['01-fresh', 0, 0, 0],
 	['02-first-kill', 1, 0, 0],
-	['03-locked-story-v26', 1, 0, 0],
+	['03-locked-story', 1, 0, 0],
 	['04-weapon', 0, 1, 1],
 	['05-weapon-shield', 0, 2, 2],
 	['06-full-wardrobe', 0, 10, 7]

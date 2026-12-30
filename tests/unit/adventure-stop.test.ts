@@ -435,20 +435,4 @@ describe('Game: seen upgrades (save 2.4, persisted only)', () => {
 		expect(again.importSave(game.exportSave()).success).toBe(true);
 		expect(again.seenUpgrades).toEqual(['click-power', 'future-upgrade']);
 	});
-
-	it('a save without the list seeds it with every upgrade open at its level', () => {
-		const game = new GameBuilder().withLevel(5).withExp(100).build();
-		const save = JSON.parse(game.exportSave());
-		save.saveVersion = '2.3';
-		delete save.gameState.seenUpgrades;
-		const again = new Game();
-		expect(again.importSave(JSON.stringify(save)).success).toBe(true);
-		const open = Object.values(again.upgrades)
-			.filter((u) => (u.minLevel ?? 0) <= 5)
-			.map((u) => u.id);
-		expect(open.length).toBeGreaterThan(0);
-		expect(again.seenUpgrades.slice().sort()).toEqual(open.sort());
-		const locked = Object.values(again.upgrades).filter((u) => (u.minLevel ?? 0) > 5);
-		for (const u of locked) expect(again.seenUpgrades).not.toContain(u.id);
-	});
 });

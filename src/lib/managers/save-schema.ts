@@ -13,20 +13,23 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '2.15';
+export const SAVE_VERSION = '3.0';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
- * Major 1 is the original `tomeclicker_save`, which a 2.x build never writes or
- * deletes except on a hard reset: a pre-2.0 build served on the same origin
+ * Major 1 is the original `tomeclicker_save`. A build never writes or deletes an
+ * older major's key except on a hard reset: an older build served on the same origin
  * then finds its own intact (stale, never blank) save and can't see the new one.
  */
 export function liveKey(major: number): string {
 	return major <= 1 ? 'tomeclicker_save' : `tomeclicker_save_v${major}`;
 }
 
-/** The 1.x key: read once and migrated, never written */
-export const LEGACY_SAVE_KEY = liveKey(1);
+/**
+ * The last major from before the fresh start (0028). A save this old or older isn't
+ * converted: it opens the notice, and only its early credit crosses over.
+ */
+export const LAST_RETIRED_MAJOR = 2;
 
 /**
  * One slot per old major: the raw save as it was before it was first converted.
@@ -212,10 +215,8 @@ const AdventureSchema = z
 				player: CombatantSchema,
 				secondsPerRound: z.number().positive(),
 				/**
-				 * Combat rules the run started under (0023): 1 is the damage range and
-				 * offhand rules, 2 adds enemy levels (0006 §8c). Absent: the legacy
-				 * rules, which replay bit-identically (no range, no offhand, enemies
-				 * without traits). 1 and absent keep the retired strengths. No version bump.
+				 * Combat rules the run started under (0023), so a change to them can
+				 * still replay a run paid for before it. Every 3.0 run has 4 or more.
 				 */
 				rules: z.number().int().min(0).optional(),
 				/**
@@ -249,20 +250,16 @@ const AdventureSchema = z
 		loadout: z.record(z.string(), z.string()).default(() => ({})),
 		/**
 		 * AP earned this journey, after the AP multipliers (2.5, 0018): the
-		 * retreat's AP gate. A pre-2.5 save is seeded with its unspent AP in
-		 * save-manager, since nothing could spend AP before 2.5
+		 * retreat's AP gate
 		 */
 		journeyAp: z.number().min(0).default(0),
-		/** The AP page is open (2.5, 0018). Seeded for a pre-2.5 save that has earned AP */
+		/** The AP page is open (2.5, 0018) */
 		apUnlocked: z.boolean().default(false),
 		/** AP upgrade or scaler id → level (2.5, 0018). Unknown ids round-trip */
 		apUpgrades: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
-		/**
-		 * Enemy key → kills, ever (2.5, 0007). A pre-2.5 save is seeded with 1 for
-		 * each met enemy in save-manager
-		 */
+		/** Enemy key → kills, ever (2.5, 0007) */
 		defeats: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
-		/** Enemy key → unlocked record (2.5, 0007). Seeded like `defeats` */
+		/** Enemy key → unlocked record (2.5, 0007) */
 		bestiary: z.record(z.string(), BestiaryRecordSchema).default(() => ({})),
 		/** Enemy key → claimed first-kill gear pickup (2.7, 0017). */
 		gearPickupClaims: z.record(z.string(), z.boolean()).default(() => ({})),
@@ -271,17 +268,7 @@ const AdventureSchema = z
 		/** Stories marked read before their record unlocked (2.10, 0007) */
 		readStories: z.array(z.string()).default(() => []),
 		/** Zone ids whose marathon is won (2.14, 0027). Once ever: kept through retreats */
-		marathonsWon: z.array(z.string()).default(() => []),
-		/**
-		 * Zone ids this journey keeps open though the marathon before them isn't won
-		 * (2.14): set for a pre-2.14 save that had one open, cleared at retreat
-		 */
-		keptZones: z.array(z.string()).default(() => []),
-		/**
-		 * Enemy keys a pre-2.14 save had killed (2.14): their stories don't wait
-		 * for a marathon zone's roaming boss
-		 */
-		keptStories: z.array(z.string()).default(() => [])
+		marathonsWon: z.array(z.string()).default(() => [])
 	})
 	.loose();
 
@@ -338,11 +325,7 @@ export const GameStateSchema = z
 		name: z.string().default('A Stranger'),
 		exp: z.number().default(0),
 		lifetimeExp: z.number().default(0),
-		/**
-		 * EXP earned this journey (since the last retreat, 0012 §28). The default 0 is
-		 * for new games only: a save without it is seeded from lifetimeExp in
-		 * save-manager, since a default can't read its sibling.
-		 */
+		/** EXP earned this journey (since the last retreat, 0012 §28) */
 		journeyExp: z.number().default(0),
 		level: z.number().min(1).default(1),
 		/** upgrade id -> level; ids at level 0 are left out */
@@ -366,16 +349,14 @@ export const GameStateSchema = z
 		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */
 		seenNotes: z.array(z.string()).default(() => []),
 		adventure: AdventureSchema.default(() => AdventureSchema.parse({})),
-		/**
-		 * Ids of upgrades the player has seen unlocked (2.4), for the deferred
-		 * "new" badges. Null means a save from before 2.4: the Game seeds it with
-		 * every upgrade unlocked on load, so existing players get no wall of badges.
-		 */
-		seenUpgrades: z.array(z.string()).nullable().default(null),
+		/** Ids of upgrades the player has seen unlocked (2.4), for the "new" badges */
+		seenUpgrades: z.array(z.string()).default(() => []),
 		records: RecordsSchema.default(emptyRecords),
 		/** Retreats so far (2.13, 0012 §31): sets the level cap and the next gate */
 		retreatCount: z.number().int().min(0).default(0),
-		knowledge: KnowledgeSchema.default(() => KnowledgeSchema.parse({}))
+		knowledge: KnowledgeSchema.default(() => KnowledgeSchema.parse({})),
+		/** KP a player of an early version is still owed (3.0, 0028): the first retreat pays it */
+		earlyCredit: z.number().int().min(0).max(3).default(0)
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {
@@ -398,7 +379,7 @@ export type FirstVersion = z.infer<typeof FirstVersionSchema>;
 export const SaveEnvelopeSchema = z.object({
 	saveVersion: z.string().default(SAVE_VERSION),
 	appVersion: z.string().default(''),
-	/** The build this save started on (2.12). Seeded in save-manager for an older save */
+	/** The build this save started on (2.12). Without it, the earliest build on record */
 	firstVersion: FirstVersionSchema.optional(),
 	timestamp: z.number().default(() => Date.now()),
 	gameState: GameStateSchema,

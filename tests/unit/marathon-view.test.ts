@@ -119,14 +119,6 @@ describe('marathon screen', () => {
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(true);
 	});
 
-	it('a journey that kept zone 2 open: listed, nothing held, the goal stays in zone 2', () => {
-		const p = page(gameAt(need, { keptZones: ['zone-2'] }));
-		expect(p.marathonCard).not.toBeNull();
-		expect(p.held).toBe(0);
-		expect(p.goal).not.toContain(marathon.name);
-		expect(p.goal).toContain('goal:');
-	});
-
 	it('after a retreat: gone if won, back with the wins if not', () => {
 		const won = gameAt(need, { marathonsWon: ['zone-1'] });
 		won.retreatCount = 1;

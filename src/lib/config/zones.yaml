@@ -151,11 +151,6 @@ zones:
         entryCharExp: 1117078,
         challenge: it tests endurance.
       }
-    # RETIRED, REPLAY ONLY. Do not tune. Level 1 strengths (λ) from before
-    # enemy levels: a run saved under combat rules 1 or earlier replays with
-    # these, without levels, so it fights what it was paid for (0006 §8c).
-    # Delete once those rules go (SAVE-MIGRATIONS.md ledger #9).
-    retiredStrengths: { enemy-4: 10.35, enemy-5: 13.8, boss: 14.95, roaming-boss: 13.8 }
     areas:
       - id: area-1
         name: flatbush avenue
@@ -266,17 +261,6 @@ zones:
       rewards: { statExp: 27650, charExp: 2278125, ap: 151.875 }
       jewelry: { name: fitness tracker ring, slot: ring }
     rareJewelry: { name: championship ring, slot: ring }
-    # RETIRED, REPLAY ONLY. Do not tune: as in zone 1, strengths from before enemy levels
-    retiredStrengths:
-      {
-        enemy-1: 19.6,
-        enemy-2: 21,
-        enemy-3: 24.5,
-        enemy-4: 28.5,
-        enemy-5: 33,
-        boss: 38,
-        roaming-boss: 34
-      }
     areas:
       - id: area-1
         name: hoboken terminal # 0005 §3 suggests Secaucus Junction for one of these

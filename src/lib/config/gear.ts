@@ -219,17 +219,6 @@ function zoneItems(zoneId: string, items: z.infer<typeof itemSet>, world: ZonesC
 	});
 }
 
-/**
- * The gear as it dropped before the item themes (0024 §6), when every item fell from
- * the enemy its id names. Only for replaying a run saved then.
- */
-export function preThemeGear(gear: GearConfig): GearConfig {
-	return {
-		...gear,
-		items: gear.items.map((item) => ({ ...item, enemyId: item.id.split('/')[0] }))
-	};
-}
-
 export function loadGear(world?: ZonesConfig): GearConfig {
 	return loadGearFromData(gearYaml, world);
 }

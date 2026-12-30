@@ -4,8 +4,6 @@
  * the popup's line-by-line reveal.
  */
 import { describe, it, expect, afterEach, afterAll, beforeAll, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { flushSync } from 'svelte';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { loadStoryEntries, parseInterludes, interludeEntries } from '#lib/data/story-loader.ts';
@@ -150,71 +148,6 @@ describe('the interlude in the story manager', () => {
 			'ch2'
 		]);
 		expect(manager.getChapterEntries(2).map((e) => e.id)).not.toContain(ID);
-	});
-});
-
-describe('old saves (0019: no save format change)', () => {
-	const fixture = (name: string) =>
-		readFileSync(join(process.cwd(), 'tests/fixtures/saves', name), 'utf8');
-
-	/** A 2.4 save from before the interlude: adventuring, ch2-adventure-unlock read */
-	function preInterludeSave(): string {
-		const game = new Game();
-		game.adventureModeUnlocked = true;
-		game.checkStoryUnlocks();
-		const save = JSON.parse(game.exportSave());
-		const states = save.gameState.story.entryStates.filter((e: { id: string }) => e.id !== ID);
-		states.push({ id: 'ch2-adventure-unlock', unlocked: true, acknowledged: true, timestamp: 1 });
-		save.gameState.story.entryStates = states;
-		return JSON.stringify(save);
-	}
-
-	it('loads a save with ch2-adventure-unlock read, and plays the interlude once', () => {
-		const game = new Game();
-		expect(game.importSave(preInterludeSave())).toMatchObject({ success: true });
-		expect(game.getStoryEntry('ch2-adventure-unlock')).toBeUndefined();
-
-		// The page checks triggers right after a load: the scene is new to this player
-		const first = game.checkStoryUnlocks();
-		expect(first.newlyUnlocked.map((e) => e.id)).toEqual([ID]);
-		game.dismissStoryModal(ID);
-
-		// Saved as unlocked, it never plays again
-		const again = new Game();
-		again.importSave(game.exportSave());
-		expect(again.getStoryEntry(ID)!.unlocked).toBe(true);
-		expect(again.checkStoryUnlocks().newlyUnlocked).toEqual([]);
-	});
-
-	it('writes the retired id back unchanged (unknown-value policy)', () => {
-		const game = new Game();
-		game.importSave(preInterludeSave());
-		game.checkStoryUnlocks();
-		const states = JSON.parse(game.exportSave()).gameState.story.entryStates;
-		expect(states.find((e: { id: string }) => e.id === 'ch2-adventure-unlock')).toEqual({
-			id: 'ch2-adventure-unlock',
-			unlocked: true,
-			acknowledged: true,
-			timestamp: 1
-		});
-	});
-
-	it('plays the interlude for a real 2.3 save that saw the old entry', () => {
-		const raw = fixture('save-adventure-v23-zone1-midfight.json');
-		const old = JSON.parse(raw).gameState.story.entryStates.find(
-			(e: { id: string }) => e.id === 'ch2-adventure-unlock'
-		);
-		expect(old.unlocked).toBe(true);
-
-		const game = new Game();
-		expect(game.importSave(raw).success).toBe(true);
-		expect(game.checkStoryUnlocks().newlyUnlocked.map((e) => e.id)).toContain(ID);
-	});
-
-	it('does not play it for a player who has not reached adventure', () => {
-		const game = new Game();
-		expect(game.importSave(fixture('save-level-3.json')).success).toBe(true);
-		expect(game.checkStoryUnlocks().newlyUnlocked.map((e) => e.id)).not.toContain(ID);
 	});
 });
 

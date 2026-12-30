@@ -21,7 +21,7 @@ import Journal from '#lib/views/journal.svelte';
 import Settings from '#lib/views/settings.svelte';
 import { SNAPSHOT_NOW } from '../helpers/save-snapshot';
 
-const OLD_SAVE = readFileSync('tests/fixtures/saves/save-v29-zone1-bosses-beaten.json', 'utf8');
+const PLAYED_SAVE = readFileSync('tests/fixtures/saves/save-v30-zone1-bosses-beaten.json', 'utf8');
 const SCENE = 'retreat-scene';
 
 // Unmounting mid-fade cancels the animation, and happy-dom then rejects its promise
@@ -47,10 +47,10 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-/** A player who has seen everything the old save's journey shows */
+/** A player who has seen everything this save's journey shows */
 function played(): Game {
 	const game = new Game();
-	expect(game.importSave(OLD_SAVE).error).toBeUndefined();
+	expect(game.importSave(PLAYED_SAVE).error).toBeUndefined();
 	// Two entries this save lacks: a lost run and the name
 	game.name = 'Keeper';
 	game.nameChanged = true;
@@ -177,25 +177,6 @@ describe('the save', () => {
 		game.loadFromLocalStorage();
 		expect(game.retreatCount).toBe(1);
 		expect(pops(game)).toEqual([SCENE]);
-	});
-
-	it('loads an older save past a retreat with nothing repeating until its next one', () => {
-		const old = JSON.parse(OLD_SAVE);
-		old.saveVersion = '2.14';
-		old.gameState.retreatCount = 2;
-		old.gameState.exp = 0;
-		old.gameState.journeyExp = 0;
-		old.gameState.level = 1;
-		const game = new Game();
-		expect(game.importSave(JSON.stringify(old)).error).toBeUndefined();
-		expect(saved(game).story.journey).toBeNull();
-		pops(game); // whatever this save hadn't seen
-		game.addExp(MENU_UNLOCK_THRESHOLD);
-		expect(pops(game)).toEqual([]);
-		expect(game.getStoryEntry(SCENE)!.unlocked).toBe(false);
-		expect(game.isStoryFaded('ch1-awakening')).toBe(false);
-
-		expect(pops(retreat(game))).toEqual([SCENE]);
 	});
 
 	it('clears with a hard reset', () => {

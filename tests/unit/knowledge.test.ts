@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/svelte';
 import { StatsManager } from '#lib/managers/stats-manager.ts';
 import { scaleCombatant } from '#lib/adventure/gear.ts';
@@ -18,7 +17,6 @@ import {
 	knowledgeEffects,
 	nodeSpend,
 	retreatGate,
-	owedKnowledge,
 	retreatAward
 } from '#lib/utils/knowledge.ts';
 import { calculateStatGainBoost } from '#lib/utils/calculations.ts';
@@ -34,8 +32,6 @@ const BOSS = 'zone-1/boss';
 const ROAMING = 'zone-1/roaming-boss';
 const AREA = 'zone-1/area-1';
 const BOSS_AREA = 'zone-1/area-5';
-
-const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
 
 function load(raw: string): Game {
 	const game = new Game();
@@ -145,13 +141,10 @@ describe('knowledge maths', () => {
 		expect(bossAward(config, 'zone-99/boss')).toBe(0);
 	});
 
-	it('pays each retreat its listed KP, then repeats the last, and saves owe the same', () => {
+	it('pays each retreat its listed KP, then repeats the last', () => {
 		const list = config.awards.perRetreat;
-		let paid = 0;
 		for (let before = 0; before < list.length + 3; before++) {
-			expect(owedKnowledge(config, before, {})).toBe(paid);
 			expect(retreatAward(config, before)).toBe(list[before] ?? list.at(-1));
-			paid += retreatAward(config, before);
 		}
 	});
 
@@ -489,63 +482,10 @@ describe('level cap and retreat gate', () => {
 });
 
 describe('saves (2.13)', () => {
-	const owed = bossAward(config, BOSS) + bossAward(config, ROAMING);
-
-	it('pays a 2.9 save for the bosses it has beaten, once', () => {
-		const game = load(fixture('save-v29-zone1-bosses-beaten'));
-		expect(game.knowledge.getEarned()).toBe(owed);
-		expect(game.knowledge.getUnspent()).toBe(owed);
-		expect(game.knowledge.serialize().nodes).toEqual({});
-		expect(game.retreatCount).toBe(0);
-		expect(game.clickMultiplier).toBeGreaterThan(
-			load(fixture('save-v29-zone1-no-boss')).clickMultiplier
-		);
-
-		const saved = JSON.parse(game.exportSave());
-		expect(saved.saveVersion).toBe(SAVE_VERSION);
-		expect(load(JSON.stringify(saved)).knowledge.getEarned()).toBe(owed);
-	});
-
-	it.each(['save-v29-zone1-no-boss', 'save-level-3', 'save-adventure-v24-zone1-area2'])(
-		'gives %s no retreats and no KP',
-		(name) => {
-			const game = load(fixture(name));
-			expect(game.retreatCount).toBe(0);
-			expect(game.knowledge.serialize()).toEqual({ earned: 0, nodes: {}, planned: null });
-		}
-	);
-
-	it('pays a boss that an older build beat in a save already marked 2.13', () => {
-		const save = JSON.parse(fixture('save-v29-zone1-bosses-beaten'));
-		save.saveVersion = '2.13';
-		save.gameState.retreatCount = 1;
-		save.gameState.knowledge = { earned: config.awards.perRetreat[0], nodes: {}, planned: null };
-		expect(load(JSON.stringify(save)).knowledge.getEarned()).toBe(
-			config.awards.perRetreat[0] + owed
-		);
-	});
-
-	it('pays a save from when every retreat paid 1 KP the difference', () => {
-		const save = JSON.parse(fixture('save-v29-zone1-bosses-beaten'));
-		save.saveVersion = '2.13';
-		save.gameState.retreatCount = 5;
-		save.gameState.knowledge = { earned: 5 + owed, nodes: { levels: 2 }, planned: null };
-		const game = load(JSON.stringify(save));
-		const listed = config.awards.perRetreat.slice(0, 5).reduce((a, b) => a + b, 0);
-		expect(game.knowledge.getEarned()).toBe(listed + owed);
-		expect(game.knowledge.getLevel('levels')).toBe(2);
-	});
-
-	it('never lowers the KP a save holds', () => {
-		const save = JSON.parse(fixture('save-v29-zone1-bosses-beaten'));
-		save.gameState.knowledge = { earned: owed + 7 };
-		expect(load(JSON.stringify(save)).knowledge.getEarned()).toBe(owed + 7);
-	});
-
 	it('round-trips every new field, including what this build does not know', () => {
 		const item = 'zone-1/enemy-1/hand';
 		const save = {
-			saveVersion: '2.13',
+			saveVersion: SAVE_VERSION,
 			gameState: {
 				exp: 1,
 				lifetimeExp: 1,
@@ -570,13 +510,5 @@ describe('saves (2.13)', () => {
 		expect(out.retreatCount).toBe(2);
 		expect(out.knowledge).toEqual(save.gameState.knowledge);
 		expect(out.adventure.items).toEqual(save.gameState.adventure.items);
-	});
-
-	it('leaves an item without the lock fields as it was', () => {
-		const game = load(fixture('save-v29-zone1-no-boss'));
-		for (const item of Object.values(game.adventure.serialize().items)) {
-			expect(item).not.toHaveProperty('locked');
-			expect(item).not.toHaveProperty('bestMasteryExp');
-		}
 	});
 });

@@ -104,15 +104,6 @@ describe('the roaming boss in runs', () => {
 		expect(fought(after)).toContain(ROAMING_BOSS_ID);
 	});
 
-	it('keeps roaming on a journey that kept zone 2 open (an older save)', () => {
-		const kept = harness(certain(), {
-			areaCompletions: { 'zone-1/area-5': 1 },
-			keptZones: ['zone-2']
-		});
-		kept.start(A1);
-		expect(fought(kept)).toContain(ROAMING_BOSS_ID);
-	});
-
 	it('roams a zone without a marathon once its boss falls this journey', () => {
 		const open = () => ({ ...WON, areaCompletions: { 'zone-1/area-5': 10 } });
 		const before = harness(certain(), open());

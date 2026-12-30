@@ -24,6 +24,7 @@ import { GameStateSchema } from '#lib/managers/save-schema.ts';
 import { createSeededRng } from '#lib/utils/rng.ts';
 import Bestiary from '#lib/views/bestiary.svelte';
 import PageHarness from '../components/PageHarness.svelte';
+import { SAVE_VERSION } from '#lib/managers/save-schema.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 
 // Jewelry and charms (0024 §5, item kit §4)
@@ -285,14 +286,6 @@ describe('charms (0024 §6)', () => {
 		expect(manager.equipGear(DROP_CHARM)).toBe(false);
 		expect(manager.serialize().loadout).toEqual({});
 	});
-
-	it('count once in a save that wears one in the old slot, which is kept for older builds', () => {
-		const old = { items: charms, loadout: { charm: DROP_CHARM }, seenSlots: ['charm'] };
-		const worn = harness(throughSave(harness(old).manager.serialize())).manager;
-		expect(worn.getGearBonuses()).toEqual(harness({ items: charms }).manager.getGearBonuses());
-		expect(worn.getOwnedJewelry().map((o) => o.equippedSlot)).toEqual([null, null]);
-		expect(worn.serialize()).toMatchObject({ loadout: old.loadout, seenSlots: old.seenSlots });
-	});
 });
 
 describe('the second ring slot (item kit §4.2)', () => {
@@ -363,10 +356,10 @@ describe('arsenal rows', () => {
 	});
 });
 
-describe('saves (2.9)', () => {
-	it('loads a 2.8 save with no jewelry, and offers a beaten boss’s amulet', () => {
+describe('saves', () => {
+	it('loads a save with no jewelry, and offers a beaten boss’s amulet', () => {
 		const old = {
-			saveVersion: '2.8',
+			saveVersion: SAVE_VERSION,
 			gameState: {
 				exp: 10,
 				lifetimeExp: 10,

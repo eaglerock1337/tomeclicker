@@ -1,0 +1,288 @@
+{
+	"saveVersion": "3.0",
+	"appVersion": "",
+	"firstVersion": {
+		"appVersion": "",
+		"exact": true
+	},
+	"timestamp": 1800000870000,
+	"gameState": {
+		"name": "TestPlayer",
+		"exp": 1000005173095000,
+		"lifetimeExp": 1000032831250000,
+		"journeyExp": 1000032831250000,
+		"level": 5,
+		"upgrades": {},
+		"stats": {
+			"strength": 60,
+			"agility": 60,
+			"willpower": 60,
+			"endurance": 60,
+			"intelligence": 0,
+			"wisdom": 0,
+			"strengthExp": 0,
+			"agilityExp": 0,
+			"willpowerExp": 0,
+			"enduranceExp": 0,
+			"intelligenceExp": 0,
+			"wisdomExp": 0
+		},
+		"studyingActions": {
+			"study-research": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-athletics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-kinetics": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-selfdefense": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			},
+			"study-fitness": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"meditationActions": {
+			"disassociate": {
+				"progress": 0,
+				"isActive": false,
+				"lastUpdate": 1800000000000
+			}
+		},
+		"adventureModeUnlocked": true,
+		"adventureUnlockAttempted": true,
+		"meditationUnlocked": false,
+		"nameChangeUnlocked": false,
+		"nameChanged": false,
+		"story": {
+			"entryStates": [
+				{
+					"id": "ch1-awakening",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-discipline",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level2",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-level3",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-first-stat",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-breakthrough",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-settled-mind",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch1-level4",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-stats-unlocked",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch1-name-set",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-first-death",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-max-level",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-second-wind",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "ch2-journal-bestiary",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch2-journal-ap-bestiary",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "ch3-waking-up",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
+					"id": "act2-interlude",
+					"unlocked": true,
+					"acknowledged": false,
+					"timestamp": 1800000060000
+				},
+				{
+					"id": "retreat-scene",
+					"unlocked": false,
+					"acknowledged": false
+				}
+			],
+			"journey": null
+		},
+		"playTimeMs": 22000,
+		"seenNotes": [],
+		"adventure": {
+			"areaCompletions": {
+				"zone-1/area-1": 10,
+				"zone-1/area-2": 4
+			},
+			"selectedArea": "zone-1/area-2",
+			"run": {
+				"area": "zone-1/area-2",
+				"seed": 3184390967,
+				"elapsedSeconds": 22.5,
+				"player": {
+					"maxHp": 300,
+					"attack": 60,
+					"defense": 60,
+					"speed": 60,
+					"damageRange": 0.14
+				},
+				"rules": 4,
+				"secondsPerRound": 2.5
+			},
+			"ap": 224.28312499999993,
+			"metEnemies": ["zone-1/enemy-1", "zone-1/enemy-2", "zone-1/enemy-3", "zone-1/enemy-4"],
+			"deaths": 0,
+			"items": {
+				"zone-1/enemy-1/hand": {
+					"drops": 4,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				},
+				"zone-1/enemy-1/armor": {
+					"drops": 4,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				},
+				"zone-1/enemy-5/hand": {
+					"drops": 4,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				},
+				"zone-1/enemy-2/armor": {
+					"drops": 1,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				},
+				"zone-1/enemy-3/hand": {
+					"drops": 2,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				},
+				"zone-1/enemy-4/armor": {
+					"drops": 2,
+					"level": 1,
+					"itemExp": 0,
+					"unseen": true
+				}
+			},
+			"loadout": {},
+			"journeyAp": 224.28312499999993,
+			"apUnlocked": true,
+			"apUpgrades": {
+				"auto-retry": 1
+			},
+			"defeats": {
+				"zone-1/enemy-1": 95,
+				"zone-1/enemy-2": 62,
+				"zone-1/enemy-3": 11,
+				"zone-1/enemy-4": 3
+			},
+			"bestiary": {
+				"zone-1/enemy-1": {
+					"read": false
+				},
+				"zone-1/enemy-2": {
+					"read": false
+				},
+				"zone-1/enemy-3": {
+					"read": false
+				},
+				"zone-1/enemy-4": {
+					"read": false
+				}
+			},
+			"gearPickupClaims": {},
+			"seenSlots": [],
+			"readStories": [],
+			"marathonsWon": []
+		},
+		"seenUpgrades": [],
+		"records": {
+			"taps": 0,
+			"holdClicks": 0,
+			"criticalClicks": 0,
+			"clickExp": 0,
+			"researchExp": 0,
+			"adventureExp": 32831250000,
+			"levelTimes": {}
+		},
+		"retreatCount": 0,
+		"knowledge": {
+			"earned": 0,
+			"nodes": {},
+			"planned": null
+		},
+		"earlyCredit": 0
+	},
+	"migrations": []
+}

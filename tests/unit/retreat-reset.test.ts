@@ -44,9 +44,9 @@ function earn(game: Game): Game {
 	return game;
 }
 
-/** A save from the 2.9 build with both bosses beaten and a run going, at the gate. */
+/** A save with both bosses beaten and a run going, at the gate. */
 function ready(patch: Partial<AdventureState> = {}): Game {
-	const game = load(readFileSync('tests/fixtures/saves/save-v29-zone1-bosses-beaten.json', 'utf8'));
+	const game = load(readFileSync('tests/fixtures/saves/save-v30-zone1-bosses-beaten.json', 'utf8'));
 	game.adventure.load({ ...game.adventure.serialize(), ...patch });
 	return earn(game);
 }

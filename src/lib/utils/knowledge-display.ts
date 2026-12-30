@@ -112,14 +112,16 @@ export function countBuyable(knowledge: KnowledgeManager): number {
 }
 
 /**
- * KP ever earned and left to spend right after the next retreat. A saved respec
+ * KP ever earned and left to spend right after the next retreat, any early credit
+ * still owed included (0028). A saved respec
  * applies then; one that no longer fits is dropped (KnowledgeManager.applyPlanned).
  */
 export function afterRetreat(
 	knowledge: KnowledgeManager,
-	retreatCount: number
+	retreatCount: number,
+	earlyCredit: number
 ): { earned: number; unspent: number } {
-	const earned = knowledge.getEarned() + retreatAward(config, retreatCount);
+	const earned = knowledge.getEarned() + retreatAward(config, retreatCount) + earlyCredit;
 	const current = Object.fromEntries(KNOWLEDGE_NODES.map((n) => [n.id, knowledge.getLevel(n.id)]));
 	const planned = knowledge.getPlanned();
 	const nodes = planned && spendOn(planned) <= earned ? planned : current;

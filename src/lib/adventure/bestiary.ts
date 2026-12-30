@@ -123,8 +123,6 @@ export interface BestiaryProgress {
 	defeats: Readonly<Record<string, number>>;
 	bestiary: Readonly<Record<string, { read: boolean }>>;
 	readStories: readonly string[];
-	/** Killed before marathons: their stories don't wait for a roaming boss (2.14) */
-	keptStories?: readonly string[];
 	met: ReadonlySet<string>;
 	/** Whether an enemy's first-kill item is waiting to be picked up */
 	canClaimGear: (key: string) => boolean;
@@ -219,29 +217,23 @@ export function bestiaryRecords(
  * its own kill and a kill of every earlier main enemy; reading is never
  * required. A roaming boss is a side story, unless its zone has a marathon
  * (0027): it opens with its own kill and the story unlock of the entry just
- * before it, and no main story waits on it. A story in `kept` still opens as if
- * every roaming boss were a side story. `blockedBy` is the earliest main number
- * before this one with no kill.
+ * before it, and no main story waits on it. `blockedBy` is the earliest main
+ * number before this one with no kill.
  */
 function storyOrder(
 	records: readonly BestiaryRecord[],
 	defeats: Readonly<Record<string, number>>,
-	discover: number,
-	kept: ReadonlySet<string>
+	discover: number
 ): { available: boolean; blockedBy: number | null }[] {
 	const out: { available: boolean; blockedBy: number | null }[] = [];
 	let firstMissingMain: number | null = null;
-	/** The same, counting no roaming boss: the order before marathons */
-	let firstMissingBefore: number | null = null;
 	records.forEach((record, i) => {
 		const killed = (defeats[record.key] ?? 0) >= discover;
-		const roaming = record.rank === 'roamingBoss';
-		const side = roaming && !record.mainStory;
-		const blockedBy = kept.has(record.key) ? firstMissingBefore : firstMissingMain;
+		const side = record.rank === 'roamingBoss' && !record.mainStory;
+		const blockedBy = firstMissingMain;
 		const available = killed && blockedBy === null && (!side || (out[i - 1]?.available ?? false));
 		out.push({ available, blockedBy });
 		if (!side && !killed) firstMissingMain ??= i + 1;
-		if (!roaming && !killed) firstMissingBefore ??= i + 1;
 	});
 	return out;
 }
@@ -255,7 +247,7 @@ export function bestiaryEntries(
 ): BestiaryEntry[] {
 	const { perRecordBonus, tierShares, thresholds } = adventure.bestiary;
 	const at = adventure.bestiaryIntel;
-	const order = storyOrder(records, progress.defeats, at.discover, new Set(progress.keptStories));
+	const order = storyOrder(records, progress.defeats, at.discover);
 	return records.map((record, i) => {
 		const defeats = progress.defeats[record.key] ?? 0;
 		const saved = progress.bestiary[record.key];

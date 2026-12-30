@@ -10,7 +10,6 @@ import {
 import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import type { PhysicalStat } from '#lib/adventure/rewards.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
-import { v24ToV25Adventure } from '#lib/managers/save-migrations.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { createSeededRng, type Rng } from '#lib/utils/rng.ts';
 import { evaluateTrigger, type TriggerDependencies } from '#lib/managers/trigger-evaluator.ts';
@@ -394,57 +393,8 @@ describe('the AP and bestiary journal entry', () => {
 	});
 });
 
-describe('v24ToV25Adventure (save 2.5)', () => {
-	it('seeds defeats and unread records from met enemies, and journey AP from unspent AP', () => {
-		expect(
-			v24ToV25Adventure({ ap: 12.5, metEnemies: ['zone-1/enemy-1', 3, 'zone-1/boss'] })
-		).toEqual({
-			ap: 12.5,
-			metEnemies: ['zone-1/enemy-1', 3, 'zone-1/boss'],
-			defeats: { 'zone-1/enemy-1': 1, 'zone-1/boss': 1 },
-			bestiary: { 'zone-1/enemy-1': { read: false }, 'zone-1/boss': { read: false } },
-			journeyAp: 12.5,
-			apUnlocked: true
-		});
-		expect(v24ToV25Adventure({})).toEqual({
-			defeats: {},
-			bestiary: {},
-			journeyAp: 0,
-			apUnlocked: false
-		});
-	});
-
-	it('records a roaming boss only when its zone boss is met too', () => {
-		const out = v24ToV25Adventure({
-			metEnemies: ['zone-1/roaming-boss', 'zone-2/boss', 'zone-2/roaming-boss']
-		});
-		expect(out.bestiary).toEqual({
-			'zone-2/boss': { read: false },
-			'zone-2/roaming-boss': { read: false }
-		});
-		// Its defeat still counts, so the record unlocks once the zone boss's does.
-		expect(out.defeats).toEqual({
-			'zone-1/roaming-boss': 1,
-			'zone-2/boss': 1,
-			'zone-2/roaming-boss': 1
-		});
-	});
-
-	it('leaves fields the save already has', () => {
-		const has = {
-			ap: 5,
-			metEnemies: ['a'],
-			defeats: {},
-			bestiary: {},
-			journeyAp: 1,
-			apUnlocked: false
-		};
-		expect(v24ToV25Adventure(has)).toEqual(has);
-	});
-});
-
 describe('stories read before a safe return (2.10)', () => {
-	it('survives a save, and a 2.9 save without the field loads', () => {
+	it('survives a save, and a save without the field loads', () => {
 		const game = new GameBuilder().withLevel(5).build();
 		game.adventure.load({ ...emptyAdventureState(), defeats: { [RAT]: 1 } });
 		game.markBestiaryRead(RAT);
@@ -454,7 +404,6 @@ describe('stories read before a safe return (2.10)', () => {
 		expect(entry(again.adventure, RAT)).toMatchObject({ read: true, unlocked: false });
 
 		const old = JSON.parse(game.exportSave());
-		old.saveVersion = '2.9';
 		delete old.gameState.adventure.readStories;
 		const loaded = new Game();
 		expect(loaded.importSave(JSON.stringify(old)).success).toBe(true);

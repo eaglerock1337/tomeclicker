@@ -73,9 +73,12 @@ export class KnowledgeManager {
 		this.changed();
 	}
 
-	/** The base KP of one retreat, `retreatsBefore` retreats having come before it (0012 §33). */
-	awardRetreat(retreatsBefore: number): void {
-		this.state.earned += retreatAward(this.config, retreatsBefore);
+	/**
+	 * The base KP of one retreat, `retreatsBefore` retreats having come before it
+	 * (0012 §33), plus the early credit still owed (0028).
+	 */
+	awardRetreat(retreatsBefore: number, earlyCredit = 0): void {
+		this.state.earned += retreatAward(this.config, retreatsBefore) + earlyCredit;
 		this.changed();
 	}
 

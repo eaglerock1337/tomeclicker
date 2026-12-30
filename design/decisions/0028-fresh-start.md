@@ -1,6 +1,6 @@
 # 0028: Fresh start at 0.100.0
 
-- **Status**: Accepted (operator, 2026-12-30). Not built.
+- **Status**: Accepted (operator, 2026-12-30). Built on `claude/ecstatic-goodall-epthcu-fresh-start`, unmerged until 0.100.0.
 - **Date**: 2026-12-29
 - **Scope**: `save-manager.ts`, `save-migrations.ts`, a notice after the update, the knowledge manager, the save (drops old progress)
 
@@ -75,10 +75,18 @@ neutral ids now for free, but players never see them. Recommended: leave them.
 **Until 0.100.0**: it is built on its own branch and its PR stays unmerged. A switch in the released game would mean
 keeping two save formats working at once.
 
-Proposed (staffy-boi):
+## Built
 
-- An imported old save takes the same path, and must not be
-  a way to claim the credit twice.
+- **The notice** (`FreshStartNotice.svelte`) comes up on the first load that finds a 1.x or 2.x save and no 3.0 one. The game
+  waits behind it and nothing is saved until `start over`, so closing the tab only brings it back. Escape does nothing.
+- **A damaged old save opens it too**, so it can't lock the new game. It earns what can still be read, or nothing.
+- **An imported old save opens the same notice**, with a `cancel` button and a line saying that starting over replaces the
+  current game. Neither is in the operator's words: both are for his review.
+- **Settings** shows `export old save` while an older save is in the browser. Its line is also for his review.
+- **The retreat page's "after" column includes the credit**, so the numbers it promises are the ones paid.
+- **Tips show again** after starting over, as after a hard reset. Other settings stay.
+- Before 2.5 kills weren't counted, so a win at Penn Station counts as beating the megarat. A save with ten wins in the area
+  before it (two fewer per level of shortcuts) had Penn Station open.
 
 ## Alternatives considered
 

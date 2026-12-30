@@ -36,6 +36,7 @@ import { version as appVersion } from '$app/env';
 import {
 	SaveManager,
 	type GameState,
+	type FreshStart,
 	type SaveInfo,
 	type SaveProblem
 } from './managers/save-manager';
@@ -191,6 +192,8 @@ export class Game {
 	public nameChanged = false;
 	/** Retreats so far (0012): sets this run's level cap and the next gate */
 	public retreatCount = 0;
+	/** KP still owed for having played an early version (0028); the first retreat pays it */
+	public earlyCredit = 0;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
 	public playTimeMs = 0;
 	/** Lifetime records for the Statistics page (0020 §10). Outlast a journey */
@@ -1614,7 +1617,8 @@ export class Game {
 		this.adventureManager.resetJourney();
 		this.retreatCount++;
 		this.adventureManager.setRetreatCount(this.retreatCount);
-		this.knowledgeManager.awardRetreat(this.retreatCount - 1);
+		this.knowledgeManager.awardRetreat(this.retreatCount - 1, this.earlyCredit);
+		this.earlyCredit = 0;
 		this.knowledgeManager.applyPlanned();
 		this.startJourney();
 		// Asked for again, so the stories on the way to adventure repeat (0026)
@@ -2192,7 +2196,8 @@ export class Game {
 			seenUpgrades: [...this.seenUpgrades],
 			records: structuredClone(this.records),
 			retreatCount: this.retreatCount,
-			knowledge: this.knowledgeManager.serialize()
+			knowledge: this.knowledgeManager.serialize(),
+			earlyCredit: this.earlyCredit
 		};
 	}
 
@@ -2247,6 +2252,7 @@ export class Game {
 		// one there may award KP
 		this.retreatCount = state.retreatCount;
 		this.knowledgeManager.load(state.knowledge);
+		this.earlyCredit = state.earlyCredit;
 
 		this.storyManager.loadState(state.story);
 		this.keepUnknownSaved(state);
@@ -2269,8 +2275,6 @@ export class Game {
 			seenSlots,
 			readStories,
 			marathonsWon,
-			keptZones,
-			keptStories,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -2297,19 +2301,10 @@ export class Game {
 			gearPickupClaims,
 			seenSlots,
 			readStories,
-			marathonsWon,
-			keptZones,
-			keptStories
+			marathonsWon
 		} as AdventureState);
 
-		// A save from before 2.4 has no seen set: every upgrade open now counts as
-		// seen, so existing players don't get a wall of "new" badges
-		this.seenUpgrades =
-			state.seenUpgrades !== null
-				? [...state.seenUpgrades]
-				: Object.values(this.upgrades)
-						.filter((u) => (u.minLevel ?? 0) <= this.level)
-						.map((u) => u.id);
+		this.seenUpgrades = [...state.seenUpgrades];
 
 		// Recalculate derived values: clickMultiplier, idleExpRate and the crit stats
 		// are never saved or read from a save
@@ -2331,7 +2326,12 @@ export class Game {
 	 * @param saveString - JSON save data from exportSave()
 	 * @returns Result object with success status and optional warning/error messages
 	 */
-	importSave(saveString: string): { success: boolean; warning?: string; error?: string } {
+	importSave(saveString: string): {
+		success: boolean;
+		warning?: string;
+		error?: string;
+		freshStart?: boolean;
+	} {
 		const result = this.saveManager.importSave(saveString);
 
 		// If successful, apply the loaded state. If that throws the game may be
@@ -2348,8 +2348,37 @@ export class Game {
 		return {
 			success: result.success,
 			warning: result.warning,
-			error: result.error
+			error: result.error,
+			...(result.freshStart && { freshStart: true })
 		};
+	}
+
+	/** The old save the fresh start notice asks about (0028), or null. Nothing is saved while it is up */
+	get freshStart(): FreshStart | null {
+		return this.saveManager.getFreshStart();
+	}
+
+	/** Leaves the old save behind and starts a new game, which owes the player its early credit */
+	startOver(): void {
+		const credit = this.freshStart?.credit;
+		if (credit === undefined || this.saveManager.paused) return;
+		this.saveManager.answerFreshStart(true);
+		this.clearProgress('A Stranger');
+		this.earlyCredit = credit;
+		this.menu = 'practice';
+		this.lastSavedAt = null;
+		// At once, so the notice doesn't come back
+		this.saveToLocalStorage();
+	}
+
+	/** Goes back to the game that importing an old save interrupted */
+	keepCurrentGame(): void {
+		if (this.freshStart?.imported) this.saveManager.answerFreshStart(false);
+	}
+
+	/** The save from before the fresh start, to export from Settings; null if there is none */
+	getOldSave(): string | null {
+		return this.saveManager.getOldSave();
 	}
 
 	/**
@@ -2514,15 +2543,18 @@ export class Game {
 	 * @param preserveName - If true, keeps the current player name (default: true)
 	 */
 	hardReset(preserveName: boolean = true): void {
-		const savedName = preserveName ? this.name : 'A Stranger';
-
-		// Clear save data using SaveManager
+		// Also forgets the old save's versions and unknown fields
 		this.saveManager.clearSave();
+		this.clearProgress(preserveName ? this.name : 'A Stranger');
+	}
 
-		this.name = savedName;
+	/** Everything back to a new game's, in memory only */
+	private clearProgress(name: string): void {
+		this.name = name;
 		// Before startJourney, whose rates would otherwise keep the old bonuses
 		this.retreatCount = 0;
 		this.knowledgeManager.load(emptyKnowledgeState());
+		this.earlyCredit = 0;
 		this.startJourney();
 		this.lifetimeExp = 0;
 		this.adventureUnlockAttempted = false;
@@ -2542,12 +2574,6 @@ export class Game {
 		this.adventureManager.load(emptyAdventureState());
 		this.adventureManager.clearSession();
 		this.unknownAdventure = {};
-
-		this.saveManager = new SaveManager({
-			getGameState: () => this.toGameState(),
-			loadGameState: (state) => this.loadFromGameState(state),
-			appVersion
-		});
 
 		this.storyManager = new StoryManager(
 			this.storyDeps(),

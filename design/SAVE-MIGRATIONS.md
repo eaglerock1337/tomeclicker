@@ -57,6 +57,7 @@ without a bump, so update it, the constant and this table together.
 | 2.13    | Adds `retreatCount`, `knowledge` and the optional `items[].locked` and `items[].bestMasteryExp` (the first retreat, [0012](decisions/0012-retreat-and-knowledge.md) §31). Every load raises `knowledge.earned` to what the save's retreats and beaten bosses pay, so an older save is paid for its bosses                                                                                                                                    | Pending     |
 | 2.14    | Adds `adventure.marathonsWon`, `keptZones`, `keptStories`, the optional `run.fights` and `run.player.regen` ([0027](decisions/0027-zone-marathons-and-ladder.md) §1-§2). Minor step `v213ToV214Adventure`: see ledger #13                                                                                                                                                                                                                    | Pending     |
 | 2.15    | Adds `story.journey`: the stories that have happened since the last retreat ([0026](decisions/0026-story-repeats.md)). Null on the first journey and in an older save, where nothing repeats until the next retreat                                                                                                                                                                                                                          | Pending     |
+| 3.0     | The fresh start ([0028](decisions/0028-fresh-start.md)). A 1.x or 2.x save isn't converted: it opens a notice, and only `earlyCredit` crosses over. Starts from 2.15 without `adventure.keptZones` and `keptStories`. Adds `earlyCredit`. Resolves ledger #7 to #11 and #13                                                                                                                                                                  |             |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -103,14 +104,10 @@ keeps the higher minor. A known id's value always wins, and an id is never
 duplicated. A major migration clears every unknown value, `extra` and unknown
 envelope fields included, so a field or id can be deleted in a major. Every
 future `vNToVN+1` does this with a frozen snapshot of what the target major
-knows (see `V2_KNOWN` in `save-migrations.ts`).
+knows.
 
-**Adding an id within 2.x** (a story entry, upgrade or action) needs no
-migration: old saves just lack it and it starts at its default. Leave
-`V2_KNOWN` frozen; list the id in `ADDED_SINCE_2_0` in
-`tests/unit/save-v2-migration.test.ts`, and add its default row to the golden
-files in `tests/fixtures/save-expected/`. First case: `ch2-max-level`; then `second-wind` and `ch2-second-wind`
-(2026-12-13); `ch2-first-death` (2026-12-15); `ch2-journal-ap-bestiary` (2026-12-16); `ch2-journal-bestiary` (2026-12-19).
+**Adding an id within a major** (a story entry, upgrade or action) needs no
+migration: old saves just lack it and it starts at its default.
 
 `gameState`, where every field has a schema default:
 
@@ -396,7 +393,21 @@ keeps its 2.4 counts, so a farmed area's entry cost rises on load (0018's
 ×(1 + 0.1 × victories)) until the retreat resets it. The operator chose this
 over zeroing it (2026-12-16).
 
-Planned 2.x additions: the rest of adventure (gear items and loadout are saved
+### Version 3.0 ([0028](decisions/0028-fresh-start.md))
+
+The live key is `tomeclicker_save_v3`. The fields are 2.x's above, with no seeding: a missing one takes its plain
+default. What 3.0 adds and drops:
+
+| Field                                | Meaning                                                  | Notes                                           |
+| ------------------------------------ | -------------------------------------------------------- | ----------------------------------------------- |
+| `earlyCredit`                        | KP still owed for having played an early version, 0 to 3 | The first retreat pays it and sets it to 0      |
+| `adventure.keptZones`, `keptStories` | Dropped                                                  | They spared saves from before zone 1's marathon |
+
+A build never writes `tomeclicker_save` or `tomeclicker_save_v2`, so the old save can still be exported from Settings.
+A later major needs its own step in `MIGRATIONS`, and a missing one fails without touching the save. Only majors up to
+`LAST_RETIRED_MAJOR` (2) open the notice.
+
+Planned additions: the rest of adventure (gear items and loadout are saved
 from 2.4; focus runs; 0005–0008) and the backup-nudge flag (0010 §6).
 
 ## Ledger
@@ -407,100 +418,14 @@ remove it in the commit whose migration resolves it. Each entry gives
 **Migration fix** (what the migration would change).
 
 (Former #6, unknown ids inside known maps, is resolved: see the unknown-value
-policy above.)
-
-### 7. Retired story id `ch2-adventure-unlock` (2026-12-16)
-
-- **Where**: `Game.keepUnknownSaved` / `toGameState` (`game.ts`), `story.entryStates`.
-- **Workaround**: the act II interlude ([0019](decisions/0019-act-interludes.md))
-  replaced the entry under a new id (`act2-interlude`) so existing players see
-  the scene once. No format change: the old id's state is now an unknown id,
-  ignored by the story manager and written back unchanged. The new entry
-  unlocks on the first trigger check after a load (`adventureUnlocked` already
-  holds). Tested in `tests/unit/act-interlude.test.ts` (old saves).
-- **Migration fix**: drop retired story ids (this one, and any later) from
-  `story.entryStates`, keeping the unknown-id policy for ids from newer builds.
-  Low priority: the cost is one small dead record per save.
-
-### 8. Combat rules version on the saved run (2026-12-21)
-
-- **Where**: `SavedRun.rules` and the optional `damageRange` / `offhand` on
-  `SavedRun.player` (`adventure-manager.ts`, `save-schema.ts`), read in
-  `AdventureManager.replay`.
-- **Workaround**: [0023](decisions/0023-damage-and-offhands.md) changed how
-  fights resolve (damage range, weapon kinds, offhand effects, enemy traits).
-  A new run writes `rules: 1` and its player snapshot carries the range and
-  offhand it entered with. A run with no `rules` field is legacy: it replays
-  with the player as saved (no range, no offhand), enemies without traits and
-  `combat.damage.range` forced to 0, so a reload after the update fights the
-  same fights it was paid for (operator, 2026-12-20: optional field, no version
-  bump). Tested with frozen mid-run fixtures against a pre-change capture in
-  `tests/unit/adventure-rules-0023.test.ts` (`tests/fixtures/legacy-replay-0023.json`).
-  Accepted gap: a build from before this change reading a `rules: 1` save drops
-  the three fields, so its replay of a run in progress differs (rollback only).
-- **Migration fix**: at the next version bump, stamp `rules: 0` on any saved run
-  without one, so the field becomes required and the legacy branch can be
-  removed once no pre-0023 runs remain. The branch itself can't go until then.
-
-### 13. What marathons keep for older saves (2.14, 2026-12-30)
-
-- **Where**: `v213ToV214Adventure` (`save-migrations.ts`); `keptZones` and `keptStories` in
-  `adventure-manager.ts`; `SavedRun.rules`.
-- **Workaround**: [0027](decisions/0027-zone-marathons-and-ladder.md) closes zone 2 behind zone 1's
-  marathon and makes story #008 wait for #007. A pre-2.14 save with a zone 1 boss area win gets
-  `keptZones: ['zone-2']`: the zone stays open and areas 1-4 are not held, and the roaming boss
-  still roams once the zone boss has fallen, until the next retreat.
-  Every enemy it had killed goes into `keptStories`, whose stories don't wait for a roaming boss.
-  Nothing is converted or dropped. A new run writes `rules: 4` (the player's regen); it rides on the
-  saved player block, so older runs replay with none and no branch is needed. Tested in
-  `tests/unit/marathon-old-saves.test.ts`. Accepted gaps (rollback only): a 2.13 build keeps the new
-  fields but opens zone 2 on one win, and such a journey isn't marked kept afterwards; it keeps a
-  marathon run unplayed as an unknown area and drops its `fights` (2.14 then uses the zone's length); it replays a run with regen without it.
-- **Migration fix**: none needed. `keptZones` empties itself; `keptStories` stays.
+policy above. Former #7 to #11 and #13 went with the [fresh start](decisions/0028-fresh-start.md):
+no 3.0 save needs them. `SavedRun.rules` stays, so the next change to combat can keep a paid run as it was.)
 
 ### 12. Elemental damage on the saved run (2026-12-28)
 
 - **Where**: the optional `elemental` on `SavedRun.player` (`save-schema.ts`).
 - **Workaround**: the main hand's shock chance at entry ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)),
-  saved like #8's `offhand`: a run without it rolls nothing, so older runs replay unchanged. No
-  version bump. Tested in `tests/unit/adventure-rules-0023.test.ts`. Accepted gap, as in #8: an
+  saved like the player's `offhand`: a run without it rolls nothing, so older runs replay unchanged. No
+  version bump. Tested in `tests/unit/adventure-rules-0023.test.ts`. Accepted gap: an
   older build drops the field, so its replay of that run differs (rollback only).
 - **Migration fix**: none needed.
-
-### 9. Enemy levels on the saved run (2026-12-25)
-
-- **Where**: `SavedRun.rules`, read in `AdventureManager.replay`;
-  `retiredStrengths` in `zones.yaml`, applied by `preLevelWorld` (`zones.ts`).
-- **Workaround**: [0006 §8c](decisions/0006-combat-ap-equipment.md) made New
-  York's enemies stronger. A new run writes `rules: 2`. A run with `rules: 1` or
-  none replays with the retired strengths and no levels, so a paid win stays a
-  win. No new field and no version bump. Tested in
-  `tests/unit/enemy-levels.test.ts`. Accepted gap, as in #8: an older build
-  reading a `rules: 2` save replays that run with its own numbers (rollback
-  only).
-- **Migration fix**: none without dropping runs in progress. The retired data
-  and branch go together with #8's, once no run from before the levels remains.
-
-### 11. The retired charm slot (2026-12-27)
-
-- **Where**: `loadout.charm`, ignored by `AdventureManager`, and a `charm` entry in `seenSlots`.
-- **Workaround**: charms are always active ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)),
-  so nothing reads the slot. Both load and save untouched, and an older build still
-  finds its worn charm. Tested in `tests/unit/jewelry.test.ts`.
-- **Migration fix**: drop `loadout.charm` and the `charm` entry. `seenSlots` itself is in use again: the
-  second ring slot (`ring-2`, 2026-12-29) also lives in the existing `loadout` map, so no version bump.
-
-### 10. Zone 1's droppers on the saved run (2026-12-26)
-
-- **Where**: `SavedRun.rules`, read in `AdventureManager.replay` and `lootOf`;
-  `from` in `gear.yaml`, undone by `preThemeGear` (`gear.ts`).
-- **Workaround**: [0024 §6](decisions/0024-arsenal-and-item-mastery.md) moved zone 1's
-  items to other enemies. An item's save id still names its first dropper
-  (`enemy-4/hand` is the umbrella, which enemy 5 drops), so owned items and loadouts
-  need nothing. An enemy fights with what it drops, so a new run writes `rules: 3`,
-  and an older one replays with the former droppers and loot. No new field and no
-  version bump. Tested in `tests/unit/enemy-levels.test.ts` and
-  `tests/unit/gear.test.ts`. Accepted gap, as in #8 and #9: an older build reading a
-  `rules: 3` save replays that run with its own droppers (rollback only).
-- **Migration fix**: none needed. If a migration ever renames the item ids to neutral
-  ones, `from` becomes the plain dropper. The replay branch goes with #8's and #9's.

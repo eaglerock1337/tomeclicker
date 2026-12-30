@@ -6,7 +6,7 @@ import {
 	type GameState
 } from '../../src/lib/managers/save-manager';
 import type { Stats } from '../../src/lib/game';
-import { SAVE_VERSION, emptyRecords } from '#lib/managers/save-schema.ts';
+import { SAVE_STORAGE_KEY, SAVE_VERSION, emptyRecords } from '#lib/managers/save-schema.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 
 /**
@@ -46,6 +46,7 @@ class SaveManagerBuilder {
 		seenNotes: [],
 		retreatCount: 0,
 		knowledge: { earned: 0, nodes: {}, planned: null },
+		earlyCredit: 0,
 		adventure: {
 			areaCompletions: {},
 			selectedArea: null,
@@ -63,9 +64,7 @@ class SaveManagerBuilder {
 			gearPickupClaims: {},
 			seenSlots: [],
 			readStories: [],
-			marathonsWon: [],
-			keptZones: [],
-			keptStories: []
+			marathonsWon: []
 		},
 		seenUpgrades: [],
 		records: emptyRecords()
@@ -291,7 +290,7 @@ describe('SaveManager', () => {
 
 		it('should reject save with missing required fields', () => {
 			const invalidSave = JSON.stringify({
-				version: '0.2.0',
+				saveVersion: SAVE_VERSION,
 				timestamp: Date.now(),
 				gameState: {
 					name: 'Invalid',
@@ -310,7 +309,7 @@ describe('SaveManager', () => {
 
 		it('should reject save where exp > lifetimeExp', () => {
 			const invalidSave = JSON.stringify({
-				version: '0.2.0',
+				saveVersion: SAVE_VERSION,
 				timestamp: Date.now(),
 				gameState: {
 					name: 'Cheater',
@@ -346,7 +345,7 @@ describe('SaveManager', () => {
 
 		it('should reject save with negative exp', () => {
 			const invalidSave = JSON.stringify({
-				version: '0.2.0',
+				saveVersion: SAVE_VERSION,
 				timestamp: Date.now(),
 				gameState: {
 					name: 'Invalid',
@@ -392,7 +391,7 @@ describe('SaveManager', () => {
 
 			// Verify data was written to storage
 			const storage = builder.getStorage();
-			const saved = storage.getItem('tomeclicker_save_v2');
+			const saved = storage.getItem(SAVE_STORAGE_KEY);
 			expect(saved).toBeDefined();
 			expect(saved).toContain('Storage Test');
 		});
@@ -435,12 +434,12 @@ describe('SaveManager', () => {
 			manager.saveToStorage();
 
 			const storage = builder.getStorage();
-			expect(storage.getItem('tomeclicker_save_v2')).toBeDefined();
+			expect(storage.getItem(SAVE_STORAGE_KEY)).toBeDefined();
 
 			// Clear
 			manager.clearSave();
 
-			expect(storage.getItem('tomeclicker_save_v2')).toBeNull();
+			expect(storage.getItem(SAVE_STORAGE_KEY)).toBeNull();
 		});
 
 		it('should handle auto-save', () => {
@@ -450,7 +449,7 @@ describe('SaveManager', () => {
 			manager.autoSave();
 
 			const storage = builder.getStorage();
-			const saved = storage.getItem('tomeclicker_save_v2');
+			const saved = storage.getItem(SAVE_STORAGE_KEY);
 			expect(saved).toBeDefined();
 		});
 	});

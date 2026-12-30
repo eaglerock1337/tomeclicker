@@ -12,7 +12,7 @@ The first five use level 5 physical stats. Rewards are random when claimed.
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | [Fresh](01-fresh.json)                     | Start Flatbush without gear. Check the first kill and defeat.                                      |
 | [First kill](02-first-kill.json)           | A Sewer Rat kill followed by defeat. Collect one item with no AP or safe return.                   |
-| [Locked story](03-locked-story-v26.json)   | Import a 2.6 save. The Influencer pickup is available while the story waits for the rat.           |
+| [Locked story](03-locked-story.json)       | The Influencer pickup is available while the story waits for the rat.                              |
 | [Weapon](04-weapon.json)                   | Compare the first fight against Fresh.                                                             |
 | [Weapon and shield](05-weapon-shield.json) | Remove the shield, compare totals and try another run.                                             |
 | [Full wardrobe](06-full-wardrobe.json)     | At stats 20, try all ten items, either hand and the five-piece bonus. This inventory is synthetic. |

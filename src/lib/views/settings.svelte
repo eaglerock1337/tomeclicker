@@ -25,6 +25,7 @@
 		new: 'new only',
 		none: 'none'
 	};
+	import { downloadFile } from '#lib/utils/download.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
@@ -68,6 +69,7 @@
 	// save management (0010) (operator, 2026-12-13).
 	const saveInfo = $derived(game.getSaveInfo());
 	const saveProblem = $derived(game.saveProblem);
+	const oldSave = $derived(game.getOldSave());
 
 	// Game isn't reactive on its own, so poll the last-saved time while this page is open
 	let lastSavedAt = $state<number | null>(game.lastSavedAt);
@@ -103,16 +105,10 @@
 		}
 	}
 
-	function downloadFile(content: string, filename: string) {
-		const blob = new Blob([content], { type: 'application/json' });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = filename;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-		URL.revokeObjectURL(url);
+	/** The import is from before 0.100.0: the page's notice takes over (0028) */
+	function askFreshStart() {
+		importText = '';
+		game = game; // Force reactivity
 	}
 
 	function failImport(msg: string) {
@@ -129,6 +125,7 @@
 		}
 
 		const result = game.importSave(importText.trim());
+		if (result.freshStart) return askFreshStart();
 
 		if (result.success) {
 			showMessageFor(
@@ -157,6 +154,7 @@
 			const content = e.target?.result as string;
 			if (content) {
 				const result = game.importSave(content.trim());
+				if (result.freshStart) return askFreshStart();
 
 				if (result.success) {
 					showMessageFor(
@@ -498,6 +496,18 @@
 					<button class="export-btn" onclick={exportSaveData}>
 						<Download size={20} /> export save
 					</button>
+					{#if oldSave}
+						<h3>old save</h3>
+						<p class="description">
+							your save from before 0.100.0, as a keepsake. it can't be continued.
+						</p>
+						<button
+							class="export-btn"
+							onclick={() => downloadFile(oldSave, 'tomeclicker-old-save.json')}
+						>
+							<Download size={20} /> export old save
+						</button>
+					{/if}
 					<h3>save details</h3>
 					<div class="save-info stacked">
 						<div class="info-row">

@@ -1,6 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { render, cleanup } from '@testing-library/svelte';
 import { Game } from '#lib/game.ts';
 import { emptyRecords } from '#lib/managers/save-schema.ts';
@@ -87,24 +85,13 @@ describe('saving', () => {
 		});
 	});
 
-	it('loads a 2.11 save with empty records and its progress intact', () => {
+	it('loads a save without records with empty records and its progress intact', () => {
 		const save = JSON.parse(new GameBuilder().withLevel(3).withExp(500).build().exportSave());
-		save.saveVersion = '2.11';
 		delete save.gameState.records;
 		const game = new Game();
 		expect(game.importSave(JSON.stringify(save)).success).toBe(true);
 		expect(game.records).toEqual(emptyRecords());
 		expect([game.level, game.exp]).toEqual([3, 500]);
-	});
-
-	it('loads a stored pre-records fixture', () => {
-		const text = readFileSync(
-			join(process.cwd(), 'tests/fixtures/saves/save-adventure-v24-zone1-area2.json'),
-			'utf8'
-		);
-		const game = new Game();
-		expect(game.importSave(text).success).toBe(true);
-		expect(game.records).toEqual(emptyRecords());
 	});
 
 	it('is cleared by a hard reset', () => {
