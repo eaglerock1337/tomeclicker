@@ -79,7 +79,7 @@ operator so (operator, 2026-12-29).
 **Waiting on the operator:**
 
 - [ ] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
-- [ ] **Yes or no to the [link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**.
+- [x] **[Link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**, released in 0.70.0.
 - [ ] **What save 3.0 may drop**, from a list an agent writes.
 - [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
 - [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)**, in the [inbox](inbox/README.md).
