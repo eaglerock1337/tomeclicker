@@ -80,6 +80,27 @@ describe('the player under the 0023 rules', () => {
 		});
 	});
 
+	it('adds a dodge special to the jewelry, by expertise, whatever is in the off hand', () => {
+		const dodge = (mastery: number, extra?: number) =>
+			buildPlayerCombatant(
+				stats,
+				[
+					{
+						item: { ...item('enemy-1/armor'), special: { dodgeChance: 0.2 } },
+						level: gear.maxLevel,
+						mastery,
+						slot: 'helm'
+					}
+				],
+				gear,
+				adventure,
+				extra === undefined ? undefined : { ...gearBonuses([], gear), dodge: extra }
+			).dodge;
+		expect(dodge(0)).toBeUndefined();
+		expect(dodge(gear.maxLevel / 2)).toBeCloseTo(0.1);
+		expect(dodge(gear.maxLevel, 0.1)).toBeCloseTo(0.3);
+	});
+
 	it('keeps an offhand weapon attack out of main hits but its percent bonus in', () => {
 		const loadout = [worn('enemy-5/hand', 'main-hand'), worn('enemy-4/hand', 'off-hand')];
 		const bonuses = gearBonuses(loadout, gear);

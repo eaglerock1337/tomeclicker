@@ -34,7 +34,7 @@ export interface GearBonuses {
 	percent: Combatant;
 	/** From worn jewelry (0027 §2) */
 	regen?: Regen;
-	/** Base chance to dodge, from worn jewelry (0030) */
+	/** Base chance to dodge, from worn jewelry (0030). Gear's adds to it in `buildPlayerCombatant` */
 	dodge?: number;
 }
 
@@ -285,7 +285,7 @@ export function gearBonuses(loadout: readonly EquippedGear[], config: GearConfig
 /** The points worn specials add to a chance. Any piece can carry one, not only the off hand. */
 function chanceBonus(
 	loadout: readonly EquippedGear[],
-	stat: 'blockChance' | 'followUpChance',
+	stat: 'blockChance' | 'followUpChance' | 'dodgeChance',
 	config: GearConfig
 ): number {
 	return loadout.reduce(
@@ -352,7 +352,8 @@ export function buildPlayerCombatant(
 	}
 	const player = applyGear(unarmed, bonuses);
 	if (extra?.regen) player.regen = extra.regen;
-	if (extra?.dodge) player.dodge = extra.dodge;
+	const dodge = (extra?.dodge ?? 0) + chanceBonus(loadout, 'dodgeChance', gear);
+	if (dodge) player.dodge = dodge;
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
 	player.speed *= kind.speed;

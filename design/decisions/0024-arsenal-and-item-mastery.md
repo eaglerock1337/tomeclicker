@@ -364,7 +364,8 @@ table below. Sizes follow the item kit §2.2 and are provisional.
   the +500% cap together with zone 1's coffee, and charms don't grow by zone (kit §4.2a).
 - **Chance specials** (operator, 2026-12-28): zone 2's shield adds 20 points of block chance (50% to
   70%) and its off-hand weapon 15 points of follow-up chance (25% to 40%) at full expertise, paid
-  by expertise like any special. They replace +6% defense and +6% attack.
+  by expertise like any special. They replace +6% defense and +6% attack. The foam finger's became a chance to dodge
+  on 2026-12-30 (operator, [0031](0031-rebalance.md)).
   - Any piece can carry either one. It pays only while a shield, or an off-hand weapon, is worn.
   - Follow-up points go in before 0023's soft cap. The kit's limit of 90% for deflect plus block
     isn't in the code: today's most is 80%, so add it with the next block special.

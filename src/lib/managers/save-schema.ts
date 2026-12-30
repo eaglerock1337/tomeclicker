@@ -166,7 +166,7 @@ const CombatantSchema = z.object({
 		.optional(),
 	/** The amulet's chance to heal each round at entry (2.14, 0027). Absent: none */
 	regen: z.object({ chance, share: chance }).optional(),
-	/** The jewelry's base chance to dodge at entry (3.1, 0030). Absent: none */
+	/** The base chance to dodge from jewelry and gear at entry (3.1, 0030). Absent: none */
 	dodge: chance.optional()
 });
 

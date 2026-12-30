@@ -15,6 +15,8 @@ const special = z
 		blockChance: z.number().positive().max(1).optional(),
 		/** Points added to a worn off-hand weapon's base follow-up chance */
 		followUpChance: z.number().positive().max(1).optional(),
+		/** Points added to the wearer's base chance to dodge, before speed's (0030) */
+		dodgeChance: z.number().positive().max(1).optional(),
 		/** A main-hand weapon's chance to add `share` of a hit as elemental damage. Only the chance is trained */
 		elemental: z
 			.object({
@@ -27,10 +29,11 @@ const special = z
 	})
 	.strict()
 	.refine(
-		({ flat = {}, percent = {}, blockChance, followUpChance, elemental }) =>
+		({ flat = {}, percent = {}, blockChance, followUpChance, dodgeChance, elemental }) =>
 			Object.keys(flat).length + Object.keys(percent).length > 0 ||
 			blockChance !== undefined ||
 			followUpChance !== undefined ||
+			dodgeChance !== undefined ||
 			elemental !== undefined,
 		'expected at least one magical bonus'
 	);

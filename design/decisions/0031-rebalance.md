@@ -58,17 +58,32 @@ Total hours since a new game:
 - **Zone 2's marathon** stays at 30 fights and 2.5 times. With these enemies a player with 10 boss wins wins 90% with the badge and 87% with
   the metrocard. With 3 wins it is 53% and 62%.
 
+**The foam finger gives a chance to dodge** (operator, 2026-12-30) in place of follow-up chance: 5 points at full expertise, provisional,
+added to the police badge's. In a zone 2 set at full level, on 12 fights a player with no special wins half the time:
+
+| Special                     | Win rate, slower enemies | Win rate, equal speed |
+| --------------------------- | ------------------------ | --------------------- |
+| None                        | 51%                      | 52%                   |
+| +15 follow-up chance (old)  | 55%                      | 52%                   |
+| **+5 dodge chance (built)** | **65%**                  | **72%**               |
+| +6% HP, for size            | 66%                      | 75%                   |
+
+- The pace of the journeys can't be measured for it: simulated players always choose the shield, so none wears the foam finger.
+- A run in progress keeps the chances it started with, so neither the save nor `COMBAT_RULES` changes.
+
 ## Checked, no change
 
 - **Both weapon pairings keep a use, with dodging or without.** At equal gear a shield clears an area 1 to 3 levels earlier. An
   off-hand weapon is about 4 to 13% faster once both can win.
-- **Item specials in zone 2**, at full level and mastery, each worth 0.6 to 1.0% more overall strength, with two outliers:
+- **Item specials in zone 2**, at full level and mastery, each worth 0.6 to 1.0% more overall strength, with two outliers before the
+  foam finger changed:
   - **Defense** (the conductor's hat): about 3%, because defense is subtracted from each hit.
   - **Follow-up chance** (the foam finger): 0.2%, so close to nothing.
 
 ## Open questions
 
-- **The foam finger's special** becomes a chance to dodge (operator, 2026-12-30), sized like the others. Not built yet.
+- **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.
+  Worth a look in round 2.
 - **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
 - **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
 - Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds.
