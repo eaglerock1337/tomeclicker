@@ -1,7 +1,7 @@
 # 0028: Fresh start with save 3.0
 
-- **Status**: Accepted (operator, 2026-12-30). Built, and ships first of its stack as a normal
-  version bump: only the save format goes to 3.0 (operator, 2026-12-30)
+- **Status**: Accepted (operator, 2026-12-30). Live since 0.73.0, a normal version
+  bump: only the save format went to 3.0 (operator, 2026-12-30)
 - **Date**: 2026-12-29
 - **Scope**: `save-manager.ts`, `save-migrations.ts`, a notice after the update, the knowledge manager, the save (drops old progress)
 

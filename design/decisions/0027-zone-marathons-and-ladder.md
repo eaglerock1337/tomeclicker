@@ -1,8 +1,8 @@
 # 0027: Zone marathons, the enemy ladder and challenge mode
 
-- **Status**: Draft. §1 and §2 are built for zone 1, screen included (2026-12-30,
-  [what is built](#built-so-far)). Both marathons' rules and the scheme for all 10 zones are settled
-  (operator, 2026-12-30). Zone 2's numbers still need the simulator. The ladder's special reward and challenge mode aren't designed.
+- **Status**: §1 to §3 are accepted and live, both marathons included (0.69.0 and 0.75.0,
+  [what is built](#built-so-far)). The rest is a draft. Both marathons' rules and the scheme for all 10 zones are settled
+  (operator, 2026-12-30). Zone 2's numbers are provisional. The ladder's special reward and challenge mode aren't designed.
 - **Date**: 2026-12-29
 - **Scope**: `zones.yaml`, the run resolver, `adventure-manager.ts`, `adventure.svelte`, the story unlocks, the save (additive)
 
@@ -159,7 +159,7 @@ more enemies with a number of bosses among them, or bosses only. These optional 
 
 ## Built so far
 
-**Zone 2's marathon** (2026-12-30, unmerged until 0.100.0), "survive the ride to montclair" (operator's name, 2026-12-30): 30 fights at
+**Zone 2's marathon** (2026-12-30, live since 0.75.0), "survive the ride to montclair" (operator's name, 2026-12-30): 30 fights at
 the zone's first level, the last enemy 2.5 times as fast, entry 7,021,406 by the same rule as zone 1's. The police badge gains 4% speed
 at level 1, up to 40% from its special, and a base chance to dodge. The end of content notice now waits for this marathon. The numbers are
 provisional ([0030](0030-dodging.md#pacing)), and the challenge line is a placeholder. As in zone 1, its roaming boss

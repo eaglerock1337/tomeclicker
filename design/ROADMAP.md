@@ -9,7 +9,7 @@
 | [5. The rest of act II](#5-the-rest-of-act-ii)   | Zones 3 to 10, full knowledge, quests                | Planned         |
 | [6. 1.0](#6-10)                                  | The Tomes unlock                                     | Far off         |
 
-**Next up:** the [retreat scene and story repeats](decisions/0026-story-repeats.md).
+**Next up:** the operator's playtest from a fresh start, and the help pages.
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -48,6 +48,13 @@ operator so (operator, 2026-12-29).
 - **[Act II interlude](decisions/0019-act-interludes.md)** — the cutscene that opens adventure.
 - **[Retreat and knowledge](decisions/0012-retreat-and-knowledge.md)** — the first retreat and the KP tree's tier 1.
 - **[Offline progress](decisions/0025-offline-progress.md)** — a KP upgrade pays the library for time away.
+- **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
+- **[Early version notice](decisions/0029-ui-pass-before-sharing.md)** — a banner from level 2, and the about page.
+- **[Zone marathons](decisions/0027-zone-marathons-and-ladder.md)** — zone 1's opens zone 2; zone 2's is "survive the ride to montclair".
+- **[Story repeats](decisions/0026-story-repeats.md)** — the retreat scene, repeats after it, and the "story pop-ups" setting.
+- **[Feedback](drafts/sharing-words.md)** — the end of content notice and the about page link to the operator's two forms.
+- **[Dodging](decisions/0030-dodging.md)** — for both sides, in every fight.
+- **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks.
 
 **How long it lasts** ([simulated](decisions/0031-rebalance.md#where-it-stands) with the marathons and round 1 of the rebalance; nobody has played it through yet)
 
@@ -57,40 +64,27 @@ operator so (operator, 2026-12-29).
 | First retreat                  | 7 h    | 9.5 h   |
 | Zone 2's boss, on journey five | 28.5 h | 35.5 h  |
 
-**Build**, in this order ([details](HANDOFF.md#next-session-starts-here)):
+**Left to do:**
 
-- [x] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** — early goals, header bars that fit, a page menu, polish.
-- [x] **Early version notice** — a banner from level 2, and the about page.
-- [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
-- [x] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**, with the "story pop-ups" setting.
-- [x] **End of content notice** — his line, after zone 2's boss, and after its marathon once that ships.
-- [x] **The notice's link**, to form 2, on the adventure and KP pages.
-- [x] **Feedback link** on the about page, to form 1.
-- [ ] **Help pages** for act II.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built; ships before 0.100.0, as a normal version bump (operator, 2026-12-30).
+- [ ] **The operator's playtest from a fresh start**, through the first retreat at least. The reset is live, so it can start now.
+- [ ] **Help pages** for act II: the operator writes them from the [fact lists](inbox/0004-notes.yaml), introduction and combat first.
+- [ ] **[Foam finger](decisions/0031-rebalance.md#open-questions)**: its special becomes a chance to dodge (operator, 2026-12-30).
+- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)**, the operator's two new chapter 3 entries.
+- [ ] **[Rebalance](#the-rebalance) round 2**, from the playtest, and measure the hours again.
+- [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
 
-**Then test and release:**
+**Also waiting on the operator**, and not needed for sharing:
 
-- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight, and so is the marathon (30 fights to 2.5 times the speed).
-- [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
-- [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
-- [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).
-
-**Waiting on the operator:**
-
-- [x] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
-- [x] **[Link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**, released in 0.70.0.
-- [x] **What save 3.0 may drop**: approved 2026-12-30.
-- [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
 - [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)**, in the [inbox](inbox/README.md).
 - [ ] **[Arsenal values](decisions/0024-arsenal-and-item-mastery.md)**: training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).
+- [ ] **[Zone 2's marathon](decisions/0027-zone-marathons-and-ladder.md)**: the line that says it tests agility.
 
 ### The rebalance
 
-[Round 1](decisions/0031-rebalance.md) is built: zone 2's entrance is a gate again.
+[Round 1](decisions/0031-rebalance.md) is live (0.76.0): zone 2's entrance is a gate again.
 
 - [ ] **Zone 1 pace.** The new droppers make the first retreat 0.7 h later active and 1.1 h later passive. Kept until the operator's playtest (2026-12-27). If it changes, retune zone 2 too.
-- [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): the foam finger's special, which does almost nothing, and zone 1's item curves. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
+- [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item curves. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
 - [ ] **KP upgrades**, sized from the playtest of the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Pace by playstyle**: purchase order, restart delays and first boss times, with stat growth, defeats and HP remaining by area.
 - [ ] **Longer persona runs**, through the first retreat: focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
@@ -102,7 +96,7 @@ operator so (operator, 2026-12-29).
 - [ ] **[Challenge mode](decisions/0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed)** — optional runs that bring won marathons back. An idea, not designed.
 - [ ] **Achievements** — keep them in mind while building, because their bonuses matter. Start from the [outline](OUTLINE.md)'s page and the ladder's reward.
 - [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)).
-- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** — the rest of chapter 3, and how the journal marks a repeat.
+- [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** — more of chapter 3, and how the journal marks a repeat.
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
 - [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
 - [ ] **Adventure screens** — area cards with less competing information, checked with the operator on phone and desktop in both themes. Then a stat sheet and more Statistics breakdowns.

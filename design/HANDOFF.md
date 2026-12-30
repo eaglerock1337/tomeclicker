@@ -80,6 +80,7 @@ them as skills, read the file when the operator names one and follow it.
     of the PR below it;
   - when the bottom PR merges, GitHub rebases the ones above it on the server:
     fetch before touching an upper branch;
+  - GitHub links only the last commit of a stacked PR back to it, so the release script finds each PR's end by date and title;
   - merging the top PR lands the whole stack, and each PR still gets its own release ([0032](decisions/0032-one-release-per-pr.md));
   - the operator merges with rebase-merge, so never add a "Merge branch 'main'"
     commit (GitHub's Update branch button does); rebuild the branch linearly
@@ -152,23 +153,16 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.72.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
-[0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179, the link preview image, is merged (0.70.0). The story repeats (0026) and the
-end of content notice are live (0.71.0). The feedback links are live (0.72.0). He approved what save 3.0 drops (0028, 2026-12-30): it ships
-first, as a normal version bump (operator, 2026-12-30). The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
+**Now (2026-12-30, 0.76.0).** Everything planned for sharing is live except the help pages: the reset with save 3.0 (0.73.0), dodging
+(0.74.0), zone 2's marathon (0.75.0) and round 1 of the rebalance (0.76.0). They were the first stack released by
+[0032](decisions/0032-one-release-per-pr.md), one version for each PR.
 
-**He still has to choose** the marathons' placeholder texts, except zone 2's name. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
+**Players' saves are on 3.1 now.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
+fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
-Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fresh start (`-fresh-start`), and zone 2's marathon on `-marathon-2`, on top of that.
-
-**Merge order**: the fresh start (#185), dodging (#186), zone 2's marathon (#187), the rebalance (#189). Each ships as its own normal
-release (operator, 2026-12-30), so a change to the save or the fights must handle the saves of the one before.
-Round 1 of the rebalance ([0031](decisions/0031-rebalance.md)) is built; round 2 waits for his playtest.
-
-Zone 2's marathon and dodging come right before the rebalance, or with
-it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
-the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
-(operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
+**Next**: his playtest from a fresh start, on production, on his phone. Feedback comes as he plays. Round 2 of the rebalance
+([0031](decisions/0031-rebalance.md)) waits for it. The help pages wait for his text. He still has to choose the marathon placeholder
+texts, except zone 2's name.
 
 ### Next session starts here
 
@@ -179,34 +173,7 @@ questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and i
 - **What to tell players about length.** The sim says 7 to 9.5 hours to the first retreat and 28 to 35 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
-Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):
-
-1. **UI pass** (done): [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
-   `???` page already has them. He owes a remark for each goal, later.
-2. **Early version notice** (done; operator, 2026-12-29).
-   - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
-     clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
-     His final words are in [0029 §9](decisions/0029-ui-pass-before-sharing.md).
-   - The about page explains it: major mechanics can change and saves may be reset before 1.0, and from 1.0 on the game stays
-     backwards-compatible. It also mentions auto-backup and cloud saves, which aren't built yet ([policy](SAVE-MIGRATIONS.md)).
-   - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
-3. **Transition run** (zone 1 done): [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
-   settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
-   open while the marathon waits; areas 1 to 4 grey out. Each zone tests one
-   stat ([scheme](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)), so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
-4. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is won. It says that more is coming soon, with a link to tell the operator so. **Two Google Forms** (operator,
-   2026-12-30): general feedback, and one for players who ran out of content. The first is linked from the about page. The second is linked from:
-   - the end of the last open zone, after its marathon (today, after its boss)
-   - the KP page, once "a wider world" is owned
-
-   Both open with the **game version and progress** (level, zone) filled in, which the player can see and change before sending. A line by
-   the link says so.
-
-   **Built** (2026-12-30): `OutOfContent.svelte` on both pages and the about page's link. The forms' addresses and field ids are in
-   `src/lib/utils/feedback.ts` ([words and details](drafts/sharing-words.md#3-feedback-forms)).
-
-5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md), **built** (2026-12-30). The chapter 3 entry doesn't mention
-   the KP page yet.
+What is left is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). The details of what is built are in the design docs it links.
 
 After sharing (operator, 2026-12-29):
 
@@ -222,8 +189,8 @@ After sharing (operator, 2026-12-29):
 **If zone 1's pace changes, check zone 2's gate again** (`npm run sim -- gear`).
 
 **Story inbox** (operator, 2026-12-29): he writes the missing text on a [private page](inbox/README.md) instead of the
-inbox files. When he says a part is ready, copy the finished fields into the data files. Zone 2 is in the game. The retreat scene
-and the chapter 3 entry wait for [0026](decisions/0026-story-repeats.md). Still to write: help pages, zone 3, names.
+inbox files. When he says a part is ready, copy the finished fields into the data files. Zone 2, the retreat scene
+and chapter 3's first entry are in the game. Still to write: help pages, zone 3, names.
 
 **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
 heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
