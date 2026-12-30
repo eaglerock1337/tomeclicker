@@ -113,7 +113,8 @@ drops at the marathon's end.
 | 10     | All of them   | Everything combined                   |                                  |
 
 - **The police badge gains a speed bonus.** It gives only all stats today, and zone 2's speed bonus is on the fitness ring.
-- Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi).
+- Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi). Proposed, with both
+  zones' entry costs, in the [numbers draft](../drafts/0027-marathon-numbers.md).
 - Stats have a cap at each level. Once all four reach it nobody is specialized, so the test then falls on gear.
 - The marathon's page should name its challenge up front, so that a loss tells the player what to work on.
 - Questing may get something like it later (operator, 2026-12-29).
