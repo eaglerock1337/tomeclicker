@@ -226,8 +226,10 @@
 		overflow: clip;
 	}
 
+	/* Its own colour, so it reads apart from EXP when the two almost touch (0029 §3) */
 	.ap {
 		flex: none;
+		color: var(--blue);
 		white-space: nowrap;
 	}
 
