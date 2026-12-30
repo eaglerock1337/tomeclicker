@@ -39,8 +39,9 @@ Before building (staffy-boi):
 - **It is won once** (operator, 2026-12-30; replaces his ruling that it returns after every retreat). On later journeys the 10 boss
   area wins open the next zone. Once won, the marathon leaves the list, until optional challenges bring it back
   ([§5](#5-challenge-mode-operators-idea-not-designed)).
-- Proposed: upgrades that need fewer area wins count for its 10 wins too.
-- The roaming boss should start roaming only after it, and #007 becomes a main story that #008 waits for.
+- **Upgrades that need fewer area wins count for its 10 wins too** (operator, 2026-12-30).
+- **The roaming boss starts roaming only after it** (operator, 2026-12-30). From then on he turns up at a low chance in any of the
+  zone's areas, so his ring can be farmed there, and later on the ladder. #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey, unless
   [0028](0028-fresh-start.md) resets everyone first.
 - A run's fight count is one global value (`run.fights`), and the resolver rejects any other length. The marathon
@@ -62,7 +63,12 @@ A throwaway sim, 2026-12-29: 6 simulated first journeys, each with its stats and
 HP carries from fight to fight, so without rests the length alone decides it: at area 5's level the player falls at
 about fight 22.
 
-**50 fights** (operator, 2026-12-29), proposed as 10 in each area in order, with the roaming boss last.
+**50 fights** (operator, 2026-12-29), as one run: HP carries over throughout, and a defeat means starting again.
+
+**The enemies are mixed by the areas' own spawn weights** (operator, 2026-12-30: "100 enemies or however many", split "maybe [by] the
+percentages of the areas"). Built as an equal share of the run for each area, in order, drawn from that area's weights, with the
+roaming boss last (staffy-boi's reading). The length stays one number in the zone data. Whether 100 can work is checked in the
+simulator with the metrocard's regen: without it, nobody finished 100 (table above).
 
 **Regen from the zone boss's drop carries the player through** (operator's idea, 2026-12-29), in place of the full
 heals. The megarat's metrocard would restore some HP every round, more as it levels, so beating the boss enough
