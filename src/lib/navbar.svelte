@@ -661,13 +661,13 @@
 			onclick={toggleList}
 		>
 			<span class="label">{isUnnamed ? '???' : (MENU_LABELS[game.menu] ?? game.menu)}</span>
+			{#if balance}
+				<!-- Not a live region: runs award AP while this page is open, and each would be read -->
+				<span class="label" aria-hidden="true">·</span>
+				<strong data-testid="balance">{balance}</strong>
+			{/if}
 			<ChevronUp size={14} aria-hidden="true" />
 		</button>
-		{#if balance}
-			<!-- Not a live region: runs award AP while this page is open, and each would be read -->
-			<span class="label" aria-hidden="true">&nbsp;·&nbsp;</span>
-			<strong data-testid="balance">{balance}</strong>
-		{/if}
 	</div>
 	<div class="menu-wrap">
 		<div class="menu" class:more-left={moreLeft} class:more-right={moreRight} bind:this={menu}>
