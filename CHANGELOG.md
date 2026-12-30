@@ -1,3 +1,9 @@
+# [0.70.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.69.0...v0.70.0) (2026-12-30)
+
+### Features
+
+- **ui:** add a wide link preview image ([d65de34](https://github.com/eaglerock1337/tomeclicker/commit/d65de3403d7aa94652dc79166549f1536096fca9))
+
 # [0.69.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.68.0...v0.69.0) (2026-12-30)
 
 ### Bug Fixes
