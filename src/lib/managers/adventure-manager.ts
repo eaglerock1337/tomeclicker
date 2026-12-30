@@ -1344,6 +1344,11 @@ export class AdventureManager {
 		return this.state.journeyAp;
 	}
 
+	/** Owned items not found again since the last retreat (0024 §2) */
+	getLockedItems(): number {
+		return this.arsenal.lockedCount();
+	}
+
 	/** Whether the AP page is open: the first AP has been earned (kept through retreats) */
 	isApUnlocked(): boolean {
 		return this.state.apUnlocked;

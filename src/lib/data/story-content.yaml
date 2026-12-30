@@ -117,8 +117,17 @@ chapters:
   - id: 3
     title: 'deja vu'
     entries:
-      # The operator's words (2026-12-29). Right after the awakening on a journey that
-      # follows a retreat: "storyUnlocked" there means this journey
+      # The operator's words (2026-12-29, 2026-12-30). The first two come right after the
+      # awakening on a journey that follows a retreat: "storyUnlocked" there means this journey
+      - id: ch3-intuition
+        text: "Even though I don't remember who I am, I feel like I've done this before, so I'm hoping intuition kicks in at some point."
+        trigger:
+          type: all
+          conditions:
+            - type: retreatCompleted
+              count: 1
+            - type: storyUnlocked
+              entryId: ch1-awakening
       - id: ch3-waking-up
         text: 'I come across a journal and notebook which must have been mine. Hopefully this can help me remember who I am along the way.'
         trigger:
@@ -128,6 +137,10 @@ chapters:
               count: 1
             - type: storyUnlocked
               entryId: ch1-awakening
+      - id: ch3-item-again
+        text: 'Even though I picked this up just now, holding it feels really familiar. Hopefully all that muscle memory stuff is real and I know how to use this thing.'
+        trigger:
+          type: itemFoundAgain
 
 # Act interludes (0019): cutscenes that open a major story arc. Each is its
 # own page in the journal's carousel, placed before chapter `before`, and one

@@ -157,7 +157,7 @@ them as skills, read the file when the operator names one and follow it.
 (0.74.0), zone 2's marathon (0.75.0) and round 1 of the rebalance (0.76.0). They were the first stack released by
 [0032](decisions/0032-one-release-per-pr.md), one version for each PR.
 
-**Players' saves are on 3.1 now.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
+**Players' saves are on 3.1 now, and 3.2 from the next release.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
 **Next**: his playtest from a fresh start, on production, on his phone. Feedback comes as he plays. Round 2 of the rebalance

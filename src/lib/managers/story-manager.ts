@@ -137,8 +137,8 @@ export class StoryManager {
 	}
 
 	/** A retreat: every story waits for its moment again (0026) */
-	startJourney(deathsAtStart: number, killsAtStart: number): void {
-		this.journey = { shown: [], deathsAtStart, killsAtStart };
+	startJourney(start: Omit<StoryJourney, 'shown'>): void {
+		this.journey = { shown: [], ...start };
 		this.shown.clear();
 		this.unlockedQueue = [];
 	}
