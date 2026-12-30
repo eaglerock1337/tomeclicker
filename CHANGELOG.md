@@ -1,3 +1,15 @@
+# [0.69.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.68.0...v0.69.0) (2026-12-30)
+
+### Bug Fixes
+
+- **adventure:** keep held areas readable and a goal on later journeys ([0932a61](https://github.com/eaglerock1337/tomeclicker/commit/0932a612b7e878305b53af6d5ed9246d55a721f4))
+- **adventure:** keep the roaming boss on older saves and a marathon's length ([1d7b994](https://github.com/eaglerock1337/tomeclicker/commit/1d7b994e08fafd2c781b68b51668ec1fbdf1d687))
+
+### Features
+
+- **adventure:** add the screen for zone 1's marathon ([07f949a](https://github.com/eaglerock1337/tomeclicker/commit/07f949a01507831a82578e879f3b2981b904fdb2))
+- **adventure:** add zone 1's marathon logic and the metrocard's regen ([4202847](https://github.com/eaglerock1337/tomeclicker/commit/42028473ec17b8501e11212f99ff25f3fc8c19b1)), closes [#008](https://github.com/eaglerock1337/tomeclicker/issues/008) [#007](https://github.com/eaglerock1337/tomeclicker/issues/007)
+
 # [0.68.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.67.1...v0.68.0) (2026-12-30)
 
 ### Bug Fixes
