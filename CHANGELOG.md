@@ -1,3 +1,11 @@
+## [0.72.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.72.0...v0.72.1) (2026-12-30)
+
+### Bug Fixes
+
+- **ui:** give the idle status line some character ([dd5c79d](https://github.com/eaglerock1337/tomeclicker/commit/dd5c79d68031466801750cb4f4291d1cb6d6a391))
+- **ui:** lead to the early version note and tidy some labels ([083d954](https://github.com/eaglerock1337/tomeclicker/commit/083d954f911b8f13007d8899903679f4be6d3bbb))
+- **ui:** shorten the level to "lv:" on phones ([0b99cf5](https://github.com/eaglerock1337/tomeclicker/commit/0b99cf518baba4a60e1c1440e9ded9de57fb5b7d))
+
 # [0.72.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.71.0...v0.72.0) (2026-12-30)
 
 ### Features
