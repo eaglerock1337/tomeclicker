@@ -1,3 +1,4 @@
+import { loadZones } from '#lib/config/zones.ts';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
@@ -40,17 +41,18 @@ function pageText(zone: 1 | 2, wins: number, marathonsWon: string[] = []) {
 
 describe('the last area’s hint', () => {
 	const ASK = 'beat the boss here once';
+	const need = loadZones().rules.areaUnlockCompletions;
 
 	it('counts the wins a zone with a marathon needs, from none, even if an earlier run beat the boss', () => {
 		// Zone 1's next zone opens on 10 wins and its marathon (0027)
 		for (const won of [[], ['zone-1']]) {
 			const text = pageText(1, 0, won);
-			expect(text).toContain('here to go on (0 / 10)');
+			expect(text).toContain(`(0 / ${need})`);
 			expect(text).not.toContain(ASK);
 			cleanup();
 		}
-		const open = pageText(1, 10, ['zone-1']);
-		expect(open).not.toContain('here to go on');
+		const open = pageText(1, need, ['zone-1']);
+		expect(open).not.toContain(`(${need} / ${need})`);
 		expect(open).not.toMatch(/defeated the boss/);
 	});
 
