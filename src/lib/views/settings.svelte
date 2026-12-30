@@ -105,7 +105,7 @@
 		}
 	}
 
-	/** The import is from before 0.100.0: the page's notice takes over (0028) */
+	/** The import is from before save 3.0: the page's notice takes over (0028) */
 	function askFreshStart() {
 		importText = '';
 		game = game; // Force reactivity
@@ -499,7 +499,7 @@
 					{#if oldSave}
 						<h3>old save</h3>
 						<p class="description">
-							your save from before 0.100.0, as a keepsake. it can't be continued.
+							your save from before the fresh start, as a keepsake. it can't be continued.
 						</p>
 						<button
 							class="export-btn"

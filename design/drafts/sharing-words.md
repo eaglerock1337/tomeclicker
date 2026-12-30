@@ -15,7 +15,7 @@ but not what they are (operator, 2026-12-30).
 
 > **a fresh start**
 >
-> the game plays very differently now, so everyone starts over with 0.100.0. you can export your old save first, as a
+> the game plays very differently now, so everyone starts over with this version. you can export your old save first, as a
 > keepsake. it can't be continued.
 >
 > _thank-you line_ (operator, 2026-12-30): thank you for playing early. when the time comes, you will get a bonus <amount> KP. what is

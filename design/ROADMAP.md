@@ -67,7 +67,7 @@ operator so (operator, 2026-12-29).
 - [x] **The notice's link**, to form 2, on the adventure and KP pages.
 - [x] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built; its PR stays unmerged until 0.100.0.
+- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built; ships before 0.100.0, as a normal version bump (operator, 2026-12-30).
 
 **Then test and release:**
 
