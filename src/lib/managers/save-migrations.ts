@@ -431,3 +431,18 @@ export function v24ToV25Adventure(adventure: RawSave): RawSave {
 	if (out.apUnlocked === undefined) out.apUnlocked = ap > 0;
 	return out;
 }
+
+/**
+ * 2.14 (0027): marathons. A save that had zone 2 open (one zone 1 boss area win
+ * opened it) keeps it for this journey, and what it had killed keeps its story
+ * order, which the roaming boss now joins. Values already there win.
+ */
+export function v213ToV214Adventure(adventure: Record<string, unknown>): Record<string, unknown> {
+	const { areaCompletions, defeats } = adventure;
+	const bossWins = isRecord(areaCompletions) ? areaCompletions['zone-1/area-5'] : 0;
+	return {
+		keptZones: typeof bossWins === 'number' && bossWins > 0 ? ['zone-2'] : [],
+		keptStories: isRecord(defeats) ? Object.keys(defeats) : [],
+		...adventure
+	};
+}

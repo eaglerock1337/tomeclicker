@@ -106,6 +106,8 @@ export interface BestiaryRecord {
 	id: string;
 	name: string;
 	rank: BestiaryRank;
+	/** A roaming boss that later stories wait for: its zone has a marathon (0027) */
+	mainStory: boolean;
 	/** Null until the operator has written it */
 	story: string | null;
 	combat: StatBlock;
@@ -121,6 +123,8 @@ export interface BestiaryProgress {
 	defeats: Readonly<Record<string, number>>;
 	bestiary: Readonly<Record<string, { read: boolean }>>;
 	readStories: readonly string[];
+	/** Killed before marathons: their stories don't wait for a roaming boss (2.14) */
+	keptStories?: readonly string[];
 	met: ReadonlySet<string>;
 	/** Whether an enemy's first-kill item is waiting to be picked up */
 	canClaimGear: (key: string) => boolean;
@@ -183,6 +187,7 @@ export function bestiaryRecords(
 			return {
 				...r,
 				level,
+				mainStory: r.rank === 'roamingBoss' && zone.marathon !== undefined,
 				key: enemyKey(zone.id, r.id),
 				zoneId: zone.id,
 				zoneName: zone.name,
@@ -212,24 +217,31 @@ export function bestiaryRecords(
 /**
  * Story availability by catalog position (0021 §4). A main story opens with
  * its own kill and a kill of every earlier main enemy; reading is never
- * required. A roaming boss is a side story: it opens with its own kill and
- * the story unlock of the entry just before it, and no main story waits on
- * it. `blockedBy` is the earliest main number before this one with no kill.
+ * required. A roaming boss is a side story, unless its zone has a marathon
+ * (0027): it opens with its own kill and the story unlock of the entry just
+ * before it, and no main story waits on it. A story in `kept` still opens as if
+ * every roaming boss were a side story. `blockedBy` is the earliest main number
+ * before this one with no kill.
  */
 function storyOrder(
 	records: readonly BestiaryRecord[],
 	defeats: Readonly<Record<string, number>>,
-	discover: number
+	discover: number,
+	kept: ReadonlySet<string>
 ): { available: boolean; blockedBy: number | null }[] {
 	const out: { available: boolean; blockedBy: number | null }[] = [];
 	let firstMissingMain: number | null = null;
+	/** The same, counting no roaming boss: the order before marathons */
+	let firstMissingBefore: number | null = null;
 	records.forEach((record, i) => {
 		const killed = (defeats[record.key] ?? 0) >= discover;
 		const roaming = record.rank === 'roamingBoss';
-		const available =
-			killed && firstMissingMain === null && (!roaming || (out[i - 1]?.available ?? false));
-		out.push({ available, blockedBy: firstMissingMain });
-		if (!roaming && !killed && firstMissingMain === null) firstMissingMain = i + 1;
+		const side = roaming && !record.mainStory;
+		const blockedBy = kept.has(record.key) ? firstMissingBefore : firstMissingMain;
+		const available = killed && blockedBy === null && (!side || (out[i - 1]?.available ?? false));
+		out.push({ available, blockedBy });
+		if (!side && !killed) firstMissingMain ??= i + 1;
+		if (!roaming && !killed) firstMissingBefore ??= i + 1;
 	});
 	return out;
 }
@@ -243,7 +255,7 @@ export function bestiaryEntries(
 ): BestiaryEntry[] {
 	const { perRecordBonus, tierShares, thresholds } = adventure.bestiary;
 	const at = adventure.bestiaryIntel;
-	const order = storyOrder(records, progress.defeats, at.discover);
+	const order = storyOrder(records, progress.defeats, at.discover, new Set(progress.keptStories));
 	return records.map((record, i) => {
 		const defeats = progress.defeats[record.key] ?? 0;
 		const saved = progress.bestiary[record.key];

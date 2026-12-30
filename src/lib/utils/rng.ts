@@ -19,7 +19,8 @@
 // followup-enemy: the follow-up roll of the side that acted. All four are drawn
 // only when the relevant offhand exists, so fights without one never shift.
 // elemental-player, elemental-enemy: whether a main hit adds elemental damage (0024 §6),
-// drawn only by a fighter whose weapon can.
+// drawn only by a fighter whose weapon can. regen: the player's chance to heal
+// each round (0027 §2), drawn only with it.
 export type RngStream =
 	| 'crit'
 	| 'combat'
@@ -34,7 +35,8 @@ export type RngStream =
 	| 'followup-player'
 	| 'followup-enemy'
 	| 'elemental-player'
-	| 'elemental-enemy';
+	| 'elemental-enemy'
+	| 'regen';
 
 export interface Rng {
 	/** A number in [0, 1) from the named stream. */

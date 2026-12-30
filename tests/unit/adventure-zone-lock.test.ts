@@ -13,12 +13,12 @@ import zonesYaml from '#lib/config/zones.yaml';
 describe('zones.yaml openZones lock', () => {
 	const allWon = Object.fromEntries([1, 2, 3, 4, 5].map((a) => [`zone-1/area-${a}`, 100]));
 
-	it('ships with zone 2 open once the zone 1 boss is beaten', () => {
+	it('ships with zone 2 open once the zone 1 marathon is won', () => {
 		const game = new Game();
 		const state = game.adventure.serialize();
-		game.adventure.load({ ...state, areaCompletions: { ...allWon, 'zone-1/area-5': 0 } });
+		game.adventure.load({ ...state, areaCompletions: allWon });
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(false);
-		game.adventure.load({ ...state, areaCompletions: { ...allWon, 'zone-1/area-5': 1 } });
+		game.adventure.load({ ...state, areaCompletions: allWon, marathonsWon: ['zone-1'] });
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(true);
 	});
 

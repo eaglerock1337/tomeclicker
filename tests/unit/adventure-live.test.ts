@@ -284,7 +284,8 @@ describe('discovery without spoilers (0006 §14)', () => {
 		manager.load(state);
 		expect(manager.getOpenAreas(z1.id).map((a) => a.key)).toEqual([A1, 'zone-1/area-2']);
 
-		state.areaCompletions['zone-1/area-5'] = 1;
+		state.areaCompletions['zone-1/area-5'] = world.rules.areaUnlockCompletions;
+		state.marathonsWon = [z1.id];
 		manager.load(state);
 		expect(manager.isZoneOpen(z2.id)).toBe(true);
 		expect(manager.getOpenAreas(z2.id).map((a) => a.key)).toEqual(['zone-2/area-1']);

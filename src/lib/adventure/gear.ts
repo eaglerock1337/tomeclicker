@@ -1,4 +1,9 @@
-import { combatantFromStats, type Combatant, type PhysicalStats } from '#lib/adventure/combat.ts';
+import {
+	combatantFromStats,
+	type Combatant,
+	type PhysicalStats,
+	type Regen
+} from '#lib/adventure/combat.ts';
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import {
 	gearRulesFor,
@@ -27,6 +32,8 @@ export interface EquippedGear {
 export interface GearBonuses {
 	flat: Combatant;
 	percent: Combatant;
+	/** From worn jewelry (0027 §2) */
+	regen?: Regen;
 }
 
 const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
@@ -342,6 +349,7 @@ export function buildPlayerCombatant(
 		}
 	}
 	const player = applyGear(unarmed, bonuses);
+	if (extra?.regen) player.regen = extra.regen;
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
 	player.speed *= kind.speed;

@@ -98,10 +98,11 @@ describe('AdventureManager: unlocks (0006 §8a)', () => {
 		expect(manager.isUnlocked('zone-1/area-3')).toBe(false);
 	});
 
-	it('opens the next zone after one won area-5 run: the zone boss', () => {
+	it('opens the next zone once the boss area has its wins and the marathon is won', () => {
 		const { manager } = harness(uniform(5));
 		const state = emptyAdventureState();
-		state.areaCompletions['zone-1/area-5'] = 1;
+		state.areaCompletions['zone-1/area-5'] = world.rules.areaUnlockCompletions;
+		state.marathonsWon = ['zone-1'];
 		manager.load(state);
 		expect(manager.isUnlocked('zone-2/area-1')).toBe(true);
 		expect(manager.isUnlocked('zone-2/area-2')).toBe(false);
@@ -128,7 +129,7 @@ describe('AdventureManager: area list (view API)', () => {
 		});
 		expect(manager.getUnlockRequirement('zone-2/area-1')).toEqual({
 			previous: manager.getArea('zone-1/area-5'),
-			wins: 1
+			wins: world.rules.areaUnlockCompletions
 		});
 	});
 });
@@ -321,7 +322,10 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			bestiary: { 'zone-1/enemy-1': { read: true }, 'zone-9/enemy-3': { read: false, future: 1 } },
 			gearPickupClaims: { 'zone-9/enemy-3': true },
 			seenSlots: ['zone-9-slot'],
-			readStories: ['zone-9/enemy-1']
+			readStories: ['zone-9/enemy-1'],
+			marathonsWon: ['zone-9'],
+			keptZones: ['zone-9'],
+			keptStories: ['zone-9/enemy-3']
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);

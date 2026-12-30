@@ -16,6 +16,7 @@ import {
 import {
 	MIGRATIONS,
 	runMigrations,
+	v213ToV214Adventure,
 	v24ToV25Adventure,
 	type MigrationStep,
 	type RawSave
@@ -151,6 +152,7 @@ const V25 = { major: 2, minor: 5 };
 const V26 = { major: 2, minor: 6 };
 /** The first format with independent Bestiary pickup claims. */
 const V27 = { major: 2, minor: 7 };
+const V214 = { major: 2, minor: 14 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -515,6 +517,10 @@ export class SaveManager {
 				...known.adventure,
 				run: { ...known.adventure.run, secondsPerRound: 2.5 }
 			};
+		}
+		// 2.14 (0027): after the 2.5 step, which seeds the defeats this reads
+		if ((migrating || compareSaveVersions(version, V214) < 0) && isRecord(known.adventure)) {
+			known.adventure = v213ToV214Adventure(known.adventure);
 		}
 		// Existing lifetime kills qualify. Preserve any claims kept by an older build.
 		if ((migrating || compareSaveVersions(version, V27) < 0) && isRecord(known.adventure)) {

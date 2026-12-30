@@ -193,7 +193,8 @@ describe('Adventure view', () => {
 		const game = readyGame();
 		const state = emptyAdventureState();
 		state.areaCompletions['zone-1/area-1'] = 10;
-		state.areaCompletions['zone-1/area-5'] = 1;
+		state.areaCompletions['zone-1/area-5'] = 10;
+		state.marathonsWon = ['zone-1'];
 		game.adventure.load(state);
 		const { container } = render(AdventureHarness, { props: { game } });
 		const names = labels(container, '.zone-name');

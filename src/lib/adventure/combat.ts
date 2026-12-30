@@ -24,9 +24,10 @@ export const MAX_ACTIONS_PER_ROUND = 3;
  * means 0: the legacy rules, which replay bit-identically. 1 is the damage range,
  * weapon kinds and offhand rules. 2 adds enemy levels and their level 1
  * strengths (0006 §8c). 3 moves zone 1's items to other enemies, which fight with
- * what they drop (0024 §6).
+ * what they drop (0024 §6). 4 adds the player's regen (0027 §2); it is on the
+ * saved player block, so an older run has none and needs no replay branch.
  */
-export const COMBAT_RULES = 3;
+export const COMBAT_RULES = 4;
 /** The first rules version with enemy levels; older runs replay the retired strengths */
 export const ENEMY_LEVEL_RULES = 2;
 /** The first rules version with the themed droppers; older runs replay the former ones */
@@ -50,6 +51,14 @@ export interface Combatant {
 	offhand?: Offhand;
 	/** Its main hits can add elemental damage (0024 §6). Without one, nothing rolls */
 	elemental?: ElementalHit;
+	/** Player only: a chance each round to heal (0027 §2). Without one, nothing rolls */
+	regen?: Regen;
+}
+
+/** A `chance` each round to restore `share` of max HP. */
+export interface Regen {
+	chance: number;
+	share: number;
 }
 
 /**
@@ -147,6 +156,10 @@ export interface LogEntry {
 	damage: number;
 	/** The target's HP after the hit */
 	targetHp: number;
+	/** HP the round's heal restored, on the round's first entry only */
+	healed?: number;
+	/** The player's HP after that heal, before this hit; set with `healed` */
+	healedHp?: number;
 	/** Set only on a follow-up hit (0023) */
 	followUp?: true;
 	/** Set only when the hit added elemental damage: the part of `damage` that is its own */
@@ -376,7 +389,16 @@ export function resolveFight(
 				player: { combatant: player, hp: hp.player },
 				enemy: { combatant: enemy, hp: hp.enemy }
 			}) ?? {};
-		if (buff.heal) hp.player = Math.min(player.maxHp, hp.player + buff.heal);
+		const { regen } = player;
+		let heal = buff.heal ?? 0;
+		if (regen && rng.next('regen') < regen.chance) heal += regen.share * player.maxHp;
+		let healed = 0;
+		if (heal) {
+			const before = hp.player;
+			hp.player = Math.min(player.maxHp, hp.player + heal);
+			healed = hp.player - before;
+		}
+		const healedHp = hp.player;
 		const stats: Record<Side, { attack: number; defense: number }> = {
 			player: {
 				attack: player.attack * (buff.attackMultiplier ?? 1),
@@ -416,6 +438,11 @@ export function resolveFight(
 			hp[target] = Math.max(0, hp[target] - hit.damage);
 			if (keepLog) {
 				const entry: LogEntry = { round, actor, damage: hit.damage, targetHp: hp[target] };
+				if (healed > 0) {
+					entry.healed = healed;
+					entry.healedHp = healedHp;
+					healed = 0;
+				}
 				if (followUp) entry.followUp = true;
 				if (added && hit.damage > 0) {
 					const { element, share } = added;
@@ -484,7 +511,8 @@ export interface RunResult {
 }
 
 /**
- * Resolves one run: the zone's fixed number of fights against the given
+ * Resolves one run: a fixed number of fights (`options.fights` for a run with a
+ * length of its own, a marathon's) against the given
  * lineup, HP carried from fight to fight (0006 §10). A loss ends the run, and
  * the caller forfeits its loot, EXP and entry cost (0006 §8a, §8b).
  */
@@ -493,10 +521,11 @@ export function resolveRun(
 	enemies: readonly Combatant[],
 	rng: Rng,
 	adventure: AdventureConfig,
-	options: Omit<FightOptions, 'playerHp'> = {}
+	options: Omit<FightOptions, 'playerHp'> & { fights?: number } = {}
 ): RunResult {
-	if (enemies.length !== adventure.run.fights) {
-		throw new RangeError(`a run has ${adventure.run.fights} fights, got ${enemies.length} enemies`);
+	const length = options.fights ?? adventure.run.fights;
+	if (enemies.length !== length) {
+		throw new RangeError(`a run has ${length} fights, got ${enemies.length} enemies`);
 	}
 	let hp = player.maxHp;
 	let rounds = 0;

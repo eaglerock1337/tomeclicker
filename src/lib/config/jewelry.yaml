@@ -50,6 +50,9 @@ items:
     firstKill: true
     base: { all: 0.02 }
     special: { all: 0.25 }
+    # 0027 §2, PROVISIONAL: 8% a round at level 1 to heal 1% of max HP, +0.5
+    # points a level (10% at level 5), at most 20%
+    regen: { share: 0.01, chance: 0.08, chancePerLevel: 0.005, maxChance: 0.2 }
   - id: zone-1/ring
     short: signet ring
     icon: signet-ring
