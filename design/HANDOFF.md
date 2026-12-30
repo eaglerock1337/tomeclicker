@@ -57,6 +57,8 @@ them as skills, read the file when the operator names one and follow it.
   is one of the 5 steps inside a zone. Dictation also turns "Tomes" into "tones",
   "tombs" or "homes", and "tiers" into "tears". When a numeric answer only fits
   one reading, say which one you took; when both fit, ask.
+- **When he owes a line of text, prompt him**: ask with 3 short drafts in different tones. He picks one, or answers with his own
+  words (operator, 2026-12-30). Read back anything dictation garbled.
 - **Ask, then build.** He answers numbered question lists well. Put a
   recommendation first in each question.
 
@@ -146,9 +148,12 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-29, 0.67.0).** In flight: a PR from `claude/blissful-ramanujan-vfqi35` with the
-roadmap for sharing, the design doc cleanup and the journal's act heading. The UI `/ideate` is done, on
-`claude/blissful-ramanujan-vfqi35-ui`, stacked on it. The bigger huddle joins that branch before its PR opens (operator, 2026-12-29). Zone 2 is open with its items and stories, and
+**Now (2026-12-30, 0.67.0).** Two stacked PRs are open, for the operator to merge from the bottom:
+
+1. #171, from `claude/blissful-ramanujan-vfqi35`: the roadmap for sharing, the design doc cleanup and the journal's act heading.
+2. The UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)) and the `???` page's text, from `claude/blissful-ramanujan-vfqi35-ui`.
+
+Next: build the UI pass, and hold the bigger huddle on what is open below. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
@@ -177,15 +182,14 @@ Then build, in this order:
    - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
      save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
    - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
-3. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is
-   won, so it comes after step 4. It says that more is coming soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
-   choice, already picked when opened from one of these:
-   - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
-   - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
-4. **Transition run**: [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
+3. **Transition run**: [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
    open while the marathon waits; areas 1 to 4 grey out. Later zones may each get
    their own challenge, so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
+4. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is won. It says that more is coming soon, with a link to tell the operator so. He likes a Google Form that emails him. The form has an "I ran out of content"
+   choice, already picked when opened from one of these:
+   - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
+   - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
 5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md). His text for the scene and the first chapter 3
    entry is finished on the [story page](inbox/README.md). The entry doesn't mention the KP page yet.
 
@@ -234,7 +238,7 @@ Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. 
 - **Rulings to bring to the next huddle**: the [long-term shape](ROADMAP.md), and "ruminate" as the passive
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
-  `notes.yaml` as act II, and add the triggers the arsenal and auto-farm pages need.
+  `notes.yaml` as `act ii`, and add the triggers the arsenal and auto-farm pages need.
 
 **What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
 descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names

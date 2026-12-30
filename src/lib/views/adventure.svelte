@@ -233,7 +233,7 @@
 				intro="I feel like I'm supposed to go somewhere, but I don't think I'm ready yet."
 				requirements={teaserRequirements}
 				note={game.areAllStatsUnlocked()
-					? 'I feel like I am ready for adventure, but I could still use a bit of practice before I leave.'
+					? 'I feel like I am ready to head out, but I could still use a bit of practice before I leave.'
 					: 'Can I really get in shape by reading about it? Only one way to find out.'}
 				actionable={canTrainFirst}
 			>

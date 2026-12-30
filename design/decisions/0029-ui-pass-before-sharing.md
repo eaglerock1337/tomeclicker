@@ -1,6 +1,7 @@
 # 0029: UI pass before sharing
 
-- **Status**: Draft. Each choice marked (operator) is settled. Not built, except the journal's act heading ([0019](0019-act-interludes.md)).
+- **Status**: Draft. Each choice marked (operator) is settled. Built so far: the act headings
+  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)) and the `???` page's text (§9).
 - **Date**: 2026-12-29
 - **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
 
@@ -29,7 +30,8 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
 ### 2. Adventure explains itself (operator, 2026-12-29)
 
 - **Losing helps.** A first area opens at a 0% win chance, and takes 36 to 69 minutes to become a good bet (sim). Until the first win,
-  the area card says that every kill trains stats, even in a loss. It goes for good after that win.
+  the area card says that he still learns more out there than indoors, his way of saying that kills train stats even in a loss.
+  It goes for good after that win.
 - **One goal line** at the top of the adventure page: win the first run, open the next area, beat the boss, win the
   [marathon](0027-zone-marathons-and-ladder.md). The nav doesn't glow for it, so the glow stays for big moments.
 - The words are in §9.
@@ -85,11 +87,11 @@ the logo in a light colour on Prussian Blue, with the game's name. The operator 
 | First area's card, until the first win | I may get my butt kicked on Flatbush Avenue, but I should learn more out there than practicing indoors. |
 | `???` page, opening                    | I feel like I'm supposed to go somewhere, but I don't think I'm ready yet.                              |
 | `???` page, stats still to train       | Can I really get in shape by reading about it? Only one way to find out.                                |
-| `???` page, stats trained              | I feel like I am ready for adventure, but I could still use a bit of practice before I leave.           |
+| `???` page, stats trained              | I feel like I am ready to head out, but I could still use a bit of practice before I leave.             |
 | Early version banner on phones         | pre-release version. learn more.                                                                        |
 | Early version banner on wide screens   | this game is a pre-release version and there will be changes. learn more here.                          |
 
-- The three `???` lines are in the game. The page's checklist shows that each stat needs one level.
+- The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
 - **The goal line is plain for now**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
   "goal: leave penn station." Names come from the zone data. **Later he adds a remark** in the character's voice under each goal.
