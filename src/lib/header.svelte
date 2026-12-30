@@ -120,7 +120,7 @@
 		<div class="item" class:capped={game.isAtLevelCap()}>
 			{#if narrowScreen.value}
 				<!-- EXP and AP need the room, so at the cap only the colour says so (0029 §3) -->
-				lvl: {game.level}
+				lv: {game.level}
 				{#if game.isAtLevelCap()}<span class="visually-hidden">({MAX_LEVEL_LABEL})</span>{/if}
 			{:else}
 				{game.isAtLevelCap() ? MAX_LEVEL_LABEL : 'level'}: {game.level}
