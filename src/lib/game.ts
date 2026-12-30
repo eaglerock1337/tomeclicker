@@ -146,8 +146,8 @@ export interface RunningActionSummary {
 	researchPayout?: number;
 	/** 0..1 */
 	progress: number;
-	/** A run only: the player's HP */
-	hp?: { current: number; max: number };
+	/** A run only: the player's name and HP */
+	hp?: { name: string; current: number; max: number };
 	/** A run only, while fighting: the enemy's name (??? until met), level and HP */
 	enemy?: { name: string; short?: string; level?: number; current: number; max: number } | null;
 }
@@ -1702,7 +1702,7 @@ export class Game {
 				detail,
 				shortDetail,
 				progress,
-				hp: { current: status.hp, max: status.maxHp },
+				hp: { name: this.name, current: status.hp, max: status.maxHp },
 				enemy
 			};
 		}

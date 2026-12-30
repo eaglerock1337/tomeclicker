@@ -46,10 +46,13 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
 At 1024px with six-digit HP the enemy's name is cut to "hu…" and its bar is about 10px long. At 375px, 12 of 14 enemy names are wider
 than their column. This replaces the single row from tablets up in [0020 §2](0020-ui-consistency-pass.md).
 
-- **The name gets its own line** at every width, and the enemy gets the widest column.
+- **The name gets its own line** at every width, and the enemy's column always fits the longest enemy name.
+- **Your bar carries your name**, not "HP", cut off if it's too long, and is as wide as the enemy's wherever there's room (operator, 2026-12-30).
 - He pictured the name **below** the bar and is fine with either. Build it below, and show him both.
 - **The amounts show only where they fit.** Pick the width by measuring the longest names with six-digit HP. The adventure page always
   shows them.
+- **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
+- Later idea (operator, 2026-12-30): "<name> HP" where there's room.
 - **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
   `RunBars.svelte` puts the name below; drop it to put the name above. On the smallest phones the names are
   a little smaller, so they fit.

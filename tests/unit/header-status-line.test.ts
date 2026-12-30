@@ -20,7 +20,7 @@ const summaries = {
 		label: 'Somewhere',
 		detail: 'heading out',
 		progress: 0.5,
-		hp: { current: 10, max: 10 },
+		hp: { name: 'Bob', current: 10, max: 10 },
 		enemy: null
 	}
 } as const;
@@ -175,7 +175,7 @@ describe('Header fight line', () => {
 			detail: 'fight 1 of 3',
 			shortDetail: '1 of 3',
 			progress: 0.5,
-			hp: { current: 9, max: 10 },
+			hp: { name: 'Bob', current: 9, max: 10 },
 			enemy
 		});
 		const { container } = render(Header, { props: { game } });
@@ -202,10 +202,10 @@ describe('Header fight line', () => {
 		expect(texts()).toEqual([['fight 1 of 3'], ['1 of 3']]);
 	});
 
-	it('shows the run, your HP and the enemy by name as three bars', () => {
+	it('shows the run, you and the enemy by name as three bars', () => {
 		const { names, values } = bars({ name: 'Rat', current: 3, max: 4 });
 		expect(names[0]).toContain('1 of 3');
-		expect(names.slice(1)).toEqual(['HP', 'Rat']);
+		expect(names.slice(1)).toEqual(['Bob', 'Rat']);
 		expect(values).toEqual(['50', '90', '75']);
 	});
 
