@@ -1,3 +1,21 @@
+# [0.68.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.67.1...v0.68.0) (2026-12-30)
+
+### Bug Fixes
+
+- **ui:** let a tap anywhere on the version banner open the about page ([c1f1703](https://github.com/eaglerock1337/tomeclicker/commit/c1f1703df0c468547236c5dfe2ec7213672454f4))
+- **ui:** put the page list's arrow after the AP or KP count ([774a844](https://github.com/eaglerock1337/tomeclicker/commit/774a844f3e241f929e93a551ea612e950a6d8cf7))
+
+### Features
+
+- **ui:** add a page list behind the page name and close phone logs ([146b970](https://github.com/eaglerock1337/tomeclicker/commit/146b970f1c3b6c5f35a1ee4bf0f1d5f4419ace34))
+- **ui:** add early goals, the adventure goal line and the version banner ([a5aa9dc](https://github.com/eaglerock1337/tomeclicker/commit/a5aa9dcefbd167190f05561bff1f09a0fad9d54b))
+- **ui:** give AP its own colour in the header ([a941592](https://github.com/eaglerock1337/tomeclicker/commit/a941592bea8543e64cfff170ff36e6009ea6ee6a))
+- **ui:** give run bar names their own line and polish rough edges ([3d3c1d1](https://github.com/eaglerock1337/tomeclicker/commit/3d3c1d18f823e8b2d1f05b734a5c8e0a49b10f5b))
+- **ui:** keep a boss's name out of the goal line until it is met ([391d534](https://github.com/eaglerock1337/tomeclicker/commit/391d5347e83f30ecd803355222d51f017a7d95f5))
+- **ui:** name the player's bar and give it more room ([76cea16](https://github.com/eaglerock1337/tomeclicker/commit/76cea16639d6ffe77413341931e51434ddc21e92))
+- **ui:** shorten the header's level on phones ([041dc30](https://github.com/eaglerock1337/tomeclicker/commit/041dc30892d12ec725a6884d109c3dc16bca80a0))
+- **ui:** use the operator's early version text and a learn more button ([47570aa](https://github.com/eaglerock1337/tomeclicker/commit/47570aa6fb9d2696a3bafe892e01ddea20711a26))
+
 ## [0.67.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.67.0...v0.67.1) (2026-12-30)
 
 ### Bug Fixes
