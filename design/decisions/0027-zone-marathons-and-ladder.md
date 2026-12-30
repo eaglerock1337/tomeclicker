@@ -118,7 +118,9 @@ drops at the marathon's end.
 - **The police badge gains a speed bonus.** It gives only all stats today, and zone 2's speed bonus is on the fitness ring.
 - **Zone 2's marathon must test Agility** (operator, 2026-12-30: "definitely"). In the simulator, enemies that only get faster make
   Agility tie with Strength and Endurance. It leads clearly only if an enemy faster than you also hits harder
-  ([numbers](../drafts/0027-marathon-numbers.md#b-zone-2)). Whether to add that rule is open.
+  ([numbers](../drafts/0027-marathon-numbers.md#b-zone-2)). The operator prefers
+  **dodging** (2026-12-30): Agility affects evasion, so the faster enemies get, the harder they are to hit. In the simulator it makes
+  Agility count twice as much as Strength or Endurance.
 - Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi). Proposed, with both
   zones' entry costs, in the [numbers draft](../drafts/0027-marathon-numbers.md).
 - Stats have a cap at each level. Once all four reach it nobody is specialized, so the test then falls on gear.
@@ -178,7 +180,7 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
 
 ## Open questions
 
-- Zone 2's marathon: should an enemy faster than you hit harder, in that marathon only (staffy-boi's pick)?
+- Dodging: only in zone 2's marathon, or for every fighter in every fight?
 - Which later items and sets heal.
 - Zone 2's numbers (§3).
 - What the ladder's special reward is. He wants a mastery buff for completionists: it makes things a little easier for a

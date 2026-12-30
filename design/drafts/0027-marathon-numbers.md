@@ -114,6 +114,25 @@ Agility at the cap.
 - Speed only sets how many actions each side gets, so it can't matter more than HP does. The last row adds a rule: an enemy
   faster than you hits harder by the same ratio. Twice your speed is double damage. The typical win rate stays at 92%.
 
+**Dodging instead** (operator's idea, 2026-12-30: Agility should affect evasion, so enemies that keep getting faster can't be hit).
+Same players and levels, 10 wins, 40 marathons each, throwaway scripts. Points lost with one stat 4 levels lower:
+
+| Rule in the marathon                                      | Typical | Agility at cap | Strength | Agility | Willpower | Endurance |
+| --------------------------------------------------------- | ------- | -------------- | -------- | ------- | --------- | --------- |
+| 40 fights to ×2, speed only                               | 95%     | 99%            | 20       | 21      | 0         | 17        |
+| 40 to ×2, faster enemies hit harder                       | 93%     | 99%            | 22       | 44      | 13        | 18        |
+| **34 to ×1.75, enemies dodge from half your speed**       | 84%     | 98%            | 20       | **40**  | 1         | 19        |
+| 40 to ×1.5, the same dodging                              | 96%     | 100%           | 15       | 26      | 0         | 13        |
+| 40 to ×2.1, enemies dodge only once faster than you       | 83%     | 96%            | 25       | 36      | 1         | 22        |
+| 40 to ×2.5, both sides dodge when faster (the player too) | 66%     | 89%            | 23       | 39      | 1         | 22        |
+
+- "From half your speed": the chance is enemy speed / player speed − 0.5, so 25% at three quarters of your speed and 50% when equal.
+  The last fights reach about 45%.
+- Margins are ±3 to 11 points on the typical win rate.
+- The badge has its new speed here.
+- **If the player dodges everywhere**, normal runs get easier: at a gentle 25% for twice the enemy's speed, Montclair's first win goes
+  from 71% to 93%. That belongs in the rebalance. Regular runs with enemies that dodge weren't measured.
+
 **The badge's new speed**: `base: { speed: 0.04 }` and `special: { speed: 0.4 }`, added to today's all stats. That is two thirds of
 the fitness ring's, so the ring stays the better speed item.
 

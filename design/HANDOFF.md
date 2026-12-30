@@ -155,7 +155,7 @@ them as skills, read the file when the operator names one and follow it.
 [0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179 (`claude/ecstatic-goodall-epthcu-link-preview`) waits for the
 operator to approve its image. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
-**He still has to choose**: whether faster enemies also hit harder in zone 2's marathon, the marathon's placeholder texts, and what
+**He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, the marathon's placeholder texts, and what
 save 3.0 drops ([0028](decisions/0028-fresh-start.md)).
 
 Next: the retreat scene and repeats, which need nothing from him, then zone 2's marathon and the end of content notice. Zone 2 is open with its items and stories, and
