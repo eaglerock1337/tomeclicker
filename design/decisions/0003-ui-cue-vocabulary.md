@@ -217,6 +217,8 @@ save migration.
     trains on as usual. The "goal reached" badge shows on it until the goal moves to 5.
   - First journey only. After a retreat the name is known, and adventure appears at level 4 as before.
   - Nothing new in the save; `Config.hints.adventureTeaserSeen` remembers the first visit.
+- **Levels 1 and 2 get goals too** (operator, 2026-12-29; not built): upgrades, then the library
+  ([0029 §1](0029-ui-pass-before-sharing.md)). The early version banner's red icon is an exception to red as error or destructive (0029 §9).
 - **Off-screen nav cues** (2026-12-13): when a navbar button with a cue is scrolled out of view, a
   chevron in that cue's colour appears on the edge it is hidden past; tapping scrolls it into
   view. With several, the highest priority wins (yellow, green, blue; ties to the nearest).

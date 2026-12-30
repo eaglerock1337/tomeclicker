@@ -1,8 +1,8 @@
 # Roadmap
 
 **Now — getting ready to share.** Zone 2 is open and its stories are written. The next milestone is 0.100.0, the version the
-operator shares more seriously ([section 3](#3-ready-to-share-01000)). The UI pass is
-[planned](decisions/0029-ui-pass-before-sharing.md). Next: a bigger huddle on what is [still open](HANDOFF.md#next-session-starts-here).
+operator shares more seriously ([section 3](#3-ready-to-share-01000)). Next: build the
+[UI pass](decisions/0029-ui-pass-before-sharing.md), and a bigger huddle on what is [still open](HANDOFF.md#next-session-starts-here).
 
 [Decision index](decisions/README.md) · [Handoff](HANDOFF.md) ·
 [Save formats](SAVE-MIGRATIONS.md) · [Balance drafts](drafts/) ·
@@ -38,7 +38,7 @@ active / passive: the zone 1 boss at about 6 / 9 h, the first retreat at 8 / 10.
 
 To build:
 
-- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** (operator, 2026-12-29): goals for levels 1 and 2, help on the first fights, header bars that fit, a page menu, a new link preview and small polish. The journal's act heading is done.
+- [ ] **[UI pass](decisions/0029-ui-pass-before-sharing.md)** (operator, 2026-12-29): goals for levels 1 and 2, help on the first fights, header bars that fit, a page menu, a new link preview and small polish. The act headings and the `???` page's text are done.
 - [ ] **Early version notice**: the banner, from level 2, and new wording on the about page ([details](HANDOFF.md#next-session-starts-here)).
 - [ ] **End of content notice** (operator, 2026-12-29). It stands where zone 3 would be, so it appears once zone 2's marathon is won: more is
       coming soon, with a link to let the operator know they got there. Today the boss area only says "stay tuned."
