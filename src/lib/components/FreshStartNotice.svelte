@@ -1,5 +1,5 @@
 <!--
-	Everyone from before 0.100.0 starts over (0028). Up from the first load that finds
+	Everyone with a save from before format 3.0 starts over (0028). Up from the first load that finds
 	an old save, or an import of one, until the player answers. Nothing is saved
 	meanwhile, so closing the tab only brings it back.
 -->
@@ -32,8 +32,8 @@
 	<h2 id="fresh-start-title">a fresh start</h2>
 	<div class="body">
 		<p>
-			the game plays very differently now, so everyone starts over with 0.100.0. you can export your
-			old save first, as a keepsake. it can't be continued.
+			the game plays very differently now, so everyone starts over with this version. you can export
+			your old save first, as a keepsake. it can't be continued.
 		</p>
 		{#if old.credit > 0}
 			<p>

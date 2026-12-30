@@ -1,6 +1,7 @@
-# 0028: Fresh start at 0.100.0
+# 0028: Fresh start with save 3.0
 
-- **Status**: Accepted (operator, 2026-12-30). Built on `claude/ecstatic-goodall-epthcu-fresh-start`, unmerged until 0.100.0.
+- **Status**: Accepted (operator, 2026-12-30). Built, and ships first of its stack as a normal
+  version bump: only the save format goes to 3.0 (operator, 2026-12-30)
 - **Date**: 2026-12-29
 - **Scope**: `save-manager.ts`, `save-migrations.ts`, a notice after the update, the knowledge manager, the save (drops old progress)
 
@@ -18,7 +19,9 @@ the release he shares, [0.100.0](../ROADMAP.md#3-ready-to-share-01000), so that 
 
 ## Decision
 
-The reset comes with 0.100.0, a notice after the update explains it, and there is a credit (operator, 2026-12-29).
+The reset comes with save 3.0, in a normal release ahead of 0.100.0 (operator, 2026-12-30; it was first planned with 0.100.0).
+A notice after the update explains it, and there is a credit (operator, 2026-12-29). The notice says "with this version" where it
+named 0.100.0.
 
 - **The reset is forced** (operator, 2026-12-30). The notice offers the old save as an export first. No old save needs supporting past
   zone 2's early opening.
@@ -72,8 +75,8 @@ neutral ids now for free, but players never see them. Recommended: leave them.
 | 1 KP   | Any won run                                                       |
 | 0      | Anything less, and every 1.x save: they are from before adventure |
 
-**Until 0.100.0**: it is built on its own branch and its PR stays unmerged. A switch in the released game would mean
-keeping two save formats working at once.
+**After it ships**, a save change needs its version bump and old-save test again, and a combat change needs its replay branch
+(`COMBAT_RULES`): there is no second reset planned.
 
 ## Built
 
