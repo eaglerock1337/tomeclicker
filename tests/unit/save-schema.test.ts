@@ -51,8 +51,9 @@ describe('save schema (0009 §1)', () => {
 			    "records",
 			    "retreatCount",
 			    "knowledge",
+			    "earlyCredit",
 			  ],
-			  "saveVersion": "2.15",
+			  "saveVersion": "3.0",
 			}
 		`);
 	});

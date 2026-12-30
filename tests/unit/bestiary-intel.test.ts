@@ -263,20 +263,6 @@ describe('story order', () => {
 		expect(at(harness({ ...main, ...kills(7) }).manager, 8).storyAvailable).toBe(true);
 	});
 
-	it('keeps #008 open without #007 for a kill from before marathons (2.14)', () => {
-		const defeats = kills(1, 2, 3, 4, 5, 6, 8);
-		const { manager } = harness({});
-		const keptStories = Object.keys(defeats);
-		manager.load({
-			...emptyAdventureState(),
-			defeats: { ...defeats, 'zone-2/enemy-2': 1 },
-			keptStories
-		});
-		expect(at(manager, 8)).toMatchObject({ storyAvailable: true, storyBlockedBy: null });
-		// A kill made since waits for #007 like any other
-		expect(at(manager, 9).storyBlockedBy).toBe(7);
-	});
-
 	it('needs #006 unlocked before #007, and counts an early #007 kill once it opens', () => {
 		const early = harness(kills(1, 2, 7)).manager;
 		expect(at(early, 7)).toMatchObject({

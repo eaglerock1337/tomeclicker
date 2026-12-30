@@ -159,9 +159,9 @@ describe('the run', () => {
 	});
 
 	it('is won once, ever: after a retreat the wins open zone 2 directly', () => {
-		const { manager } = harness({ marathonsWon: ['zone-1'], keptZones: ['zone-2'] });
+		const { manager } = harness({ marathonsWon: ['zone-1'] });
 		manager.resetJourney();
-		expect(manager.serialize()).toMatchObject({ marathonsWon: ['zone-1'], keptZones: [] });
+		expect(manager.serialize()).toMatchObject({ marathonsWon: ['zone-1'] });
 		expect(manager.isZoneOpen('zone-2')).toBe(false);
 		manager.load({ ...manager.serialize(), ...ready() });
 		expect(manager.isZoneOpen('zone-2')).toBe(true);
@@ -205,7 +205,7 @@ describe('regen on the metrocard (0027 §2)', () => {
 describe('a new game', () => {
 	it('starts with no marathon won and can’t run one', () => {
 		const game = new Game();
-		expect(game.adventure.serialize()).toMatchObject({ marathonsWon: [], keptZones: [] });
+		expect(game.adventure.serialize()).toMatchObject({ marathonsWon: [] });
 		expect(game.canStartAdventure(MARATHON)).toBe(false);
 	});
 });

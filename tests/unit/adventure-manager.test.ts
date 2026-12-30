@@ -323,9 +323,7 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			gearPickupClaims: { 'zone-9/enemy-3': true },
 			seenSlots: ['zone-9-slot'],
 			readStories: ['zone-9/enemy-1'],
-			marathonsWon: ['zone-9'],
-			keptZones: ['zone-9'],
-			keptStories: ['zone-9/enemy-3']
+			marathonsWon: ['zone-9']
 		};
 		manager.load(state);
 		expect(manager.isRunning()).toBe(false);
@@ -722,9 +720,8 @@ describe('Game: adventure in the idle slot (0006 §8a, §9a)', () => {
 		expect(JSON.parse(game.exportSave()).gameState.adventure).toEqual(emptyAdventureState());
 	});
 
-	it('loads a 2.1 save, which has no adventure section, with nothing started', () => {
+	it('loads a save with no adventure section, with nothing started', () => {
 		const save = JSON.parse(new GameBuilder().withExp(50).build().exportSave());
-		save.saveVersion = '2.1';
 		delete save.gameState.adventure;
 		const game = new Game();
 		expect(game.importSave(JSON.stringify(save)).success).toBe(true);

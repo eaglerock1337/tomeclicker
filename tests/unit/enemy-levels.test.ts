@@ -4,22 +4,15 @@ import { render } from '@testing-library/svelte';
 import {
 	AdventureManager,
 	emptyAdventureState,
-	type AdventureState,
 	type SavedRun
 } from '#lib/managers/adventure-manager.ts';
-import { areaLineup, enemyAtLevel, worldAreas, type Area } from '#lib/adventure/areas.ts';
-import {
-	COMBAT_RULES,
-	ENEMY_LEVEL_RULES,
-	resolveRun,
-	type Combatant,
-	type PhysicalStats
-} from '#lib/adventure/combat.ts';
+import { enemyAtLevel, worldAreas, type Area } from '#lib/adventure/areas.ts';
+import { COMBAT_RULES, type PhysicalStats } from '#lib/adventure/combat.ts';
 import { combatantFromStats } from '#lib/adventure/combat.ts';
 import { masteryGain } from '#lib/adventure/gear.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
-import { loadGear, preThemeGear } from '#lib/config/gear.ts';
-import { loadZones, loadZonesFromData, preLevelWorld, worldAtRetreat } from '#lib/config/zones.ts';
+import { loadGear } from '#lib/config/gear.ts';
+import { loadZones, loadZonesFromData, worldAtRetreat } from '#lib/config/zones.ts';
 import zonesYaml from '#lib/config/zones.yaml';
 import { Game } from '#lib/game.ts';
 import { simAreas, loadScenario } from '#lib/sim/adventure/scenario.ts';
@@ -35,8 +28,6 @@ import scenarioYaml from '../sim/adventure-scenarios.yaml';
 const adventure = loadAdventure();
 const world = loadZones();
 const rules = { gear: loadGear(world), adventure };
-// Those runs also fought enemies with the droppers of their time (0024 §6)
-const formerRules = { gear: preThemeGear(rules.gear), adventure };
 const growth = world.rules.enemyLevels;
 const areas = worldAreas(world, rules);
 const area = (key: string, from: Area[] = areas) => from.find((a) => a.key === key)!;
@@ -125,7 +116,14 @@ describe('levels in zones.yaml', () => {
 
 	it('leaves area 1’s regular enemies as they are without levels', () => {
 		const key = 'zone-1/area-1';
-		const plain = area(key, worldAreas(preLevelWorld(world), rules));
+		const unlevelled = {
+			...world,
+			zones: world.zones.map((zone) => ({
+				...zone,
+				areas: zone.areas.map(({ level: _, ...rest }) => rest)
+			}))
+		};
+		const plain = area(key, worldAreas(unlevelled, rules));
 		const regulars = area(key).spawns.map(({ value: { level, ...enemy }, weight }) => {
 			expect(level).toBe(1);
 			return { value: enemy, weight };
@@ -133,28 +131,10 @@ describe('levels in zones.yaml', () => {
 		expect(regulars).toEqual(plain.spawns);
 	});
 
-	it('keeps the retired strengths for replay: these never change', () => {
-		const old = preLevelWorld(world).zones[0];
-		expect(old.enemies['enemy-4'].maxHp).toBeCloseTo(14 * 10.35, 8);
-		expect(old.enemies['enemy-5'].maxHp).toBeCloseTo(14 * 13.8, 8);
-		expect(old.boss.maxHp).toBeCloseTo(28 * 14.95, 8);
-		expect(old.roamingBoss.maxHp).toBeCloseTo(28 * 13.8, 8);
-		expect(old.areas.every((a) => a.level === undefined)).toBe(true);
-		const jersey = preLevelWorld(world).zones[1];
-		const hp = [...Object.values(jersey.enemies), jersey.boss, jersey.roamingBoss];
-		[19.6, 21, 24.5, 28.5, 33, 38, 34].forEach((lambda, i) =>
-			expect(hp[i].maxHp).toBeCloseTo((i < 5 ? 14 : 28) * lambda, 8)
-		);
-	});
-
-	it('rejects a half-levelled zone and a retired strength for nobody', () => {
+	it('rejects a half-levelled zone', () => {
 		const half = rawZones();
 		delete half.zones[0].areas[2].level;
 		expect(() => loadZonesFromData(half)).toThrow(/every area of a zone a level, or none/);
-
-		const unknown = rawZones();
-		unknown.zones[0].retiredStrengths['enemy-9'] = 2;
-		expect(() => loadZonesFromData(unknown)).toThrow(/unknown enemy enemy-9/);
 	});
 
 	it('scales a later zone from level 1, so its first area is 5 levels up', () => {
@@ -242,148 +222,11 @@ describe('the estimate and the live run', () => {
 	});
 });
 
-/** The run as a build before enemy levels resolves it: its areas, its traits or none */
-function oldOutcome(key: string, player: Combatant, seed: number, traits: boolean) {
-	const old = area(key, worldAreas(preLevelWorld(world), traits ? formerRules : undefined));
-	const config = traits
-		? adventure
-		: {
-				...adventure,
-				combat: { ...adventure.combat, damage: { ...adventure.combat.damage, range: 0 } }
-			};
-	const rng = createSeededRng(seed);
-	const enemies = areaLineup(old, adventure.run.fights)(rng);
-	return { enemies, result: resolveRun(player, enemies, rng, config) };
-}
-
-const newWins = (key: string, player: Combatant, seed: number) => {
-	const rng = createSeededRng(seed);
-	const enemies = areaLineup(area(key), adventure.run.fights)(rng);
-	return resolveRun(player, enemies, rng, adventure).won;
-};
-
-/** A run paid for and won under the old numbers that the new ones would lose */
-function paidWin(key: string, traits: boolean) {
-	for (let stat = 8; stat < 30; stat++) {
-		const player = combatantFromStats(uniform(stat), adventure.combat);
-		for (let seed = 1; seed <= 40; seed++) {
-			const old = oldOutcome(key, player, seed, traits);
-			if (old.result.won && !newWins(key, player, seed)) return { player, seed, old };
-		}
-	}
-	throw new Error('no such run');
-}
-
-describe('runs saved before enemy levels', () => {
-	const key = 'zone-1/area-4';
-	const saved = (player: Combatant, seed: number, extra: Partial<SavedRun> = {}): SavedRun => ({
-		area: key,
-		seed,
-		elapsedSeconds: 0,
-		player,
-		secondsPerRound: 1,
-		...extra
-	});
-
-	function load(run: SavedRun) {
-		const got = harness(uniform(10));
-		got.manager.load({ ...emptyAdventureState(), run } as AdventureState);
-		return got;
-	}
-
-	it.each([
-		['rules 1', 1],
-		['no rules', undefined]
-	] as const)('pay a win saved mid-fight under %s, through a reload', (_name, version) => {
-		const { player, seed, old } = paidWin(key, version !== undefined);
-		const extra = version === undefined ? {} : { rules: version };
-		const first = load(saved(player, seed, extra));
-		const end = first.manager.getRunEndSeconds()!;
-		first.manager.advance(end / 2);
-		expect(first.manager.getRunStatus()!.phase).toBe('fight');
-		expect(first.manager.getRunStatus()!.enemy!.level).toBeUndefined();
-		const state = JSON.parse(JSON.stringify(first.manager.serialize()));
-		expect(state.run.rules).toBe(version);
-
-		const reloaded = harness(uniform(10), 99);
-		reloaded.manager.load(state);
-		expect(reloaded.manager.getRunEndSeconds()).toBe(end);
-		reloaded.manager.advance(end);
-		expect(reloaded.manager.getCompletions(key)).toBe(1);
-		expect(reloaded.manager.getDeaths()).toBe(0);
-
-		const pays = (sum: (e: (typeof old.enemies)[number]) => number) =>
-			old.enemies.reduce((total, e) => total + sum(e), 0);
-		expect(reloaded.manager.getAp()).toBeCloseTo(
-			pays((e) => e.rewards.ap),
-			8
-		);
-		expect(reloaded.paid.charExp).toBeCloseTo(
-			pays((e) => e.rewards.charExp),
-			4
-		);
-		// Stat EXP at the old, unlevelled rate, split across the reload
-		expect(first.paid.statExp + reloaded.paid.statExp).toBeCloseTo(
-			pays((e) => Object.values(e.rewards.statExp).reduce((a, b) => a + b, 0)),
-			4
-		);
-	});
-
-	it('loses the same seed as a new run, which pays the levelled stat EXP', () => {
-		const { player, seed } = paidWin(key, true);
-		const run = load(saved(player, seed, { rules: ENEMY_LEVEL_RULES }));
-		run.manager.advance(10_000);
-		expect(run.manager.getCompletions(key)).toBe(0);
-		expect(run.manager.getDeaths()).toBe(1);
-	});
-
-	it.each([
-		[1, 28 * 13.8],
-		[2, ZONE1.roamingBoss.maxHp * growth.statGrowth ** 3]
-	])('the roaming boss under rules %i has that rule’s strength', (version, maxHp) => {
-		const player = combatantFromStats(uniform(1000), adventure.combat);
-		const run = load(saved(player, 3, { rules: version, roamingBossChance: 1 }));
-		let seen = 0;
-		while (run.manager.isRunning()) {
-			const status = run.manager.getRunStatus()!;
-			if (status.enemy?.id === 'roaming-boss') seen = status.enemy.maxHp;
-			run.manager.advance(1);
-		}
-		expect(seen).toBeCloseTo(maxHp, 8);
-		expect(run.manager.getDefeats(enemyKey('zone-1', 'roaming-boss'))).toBe(1);
-	});
-
-	it('a run saved before the item themes keeps its enemies and its loot (0024 §6)', () => {
-		const player = combatantFromStats(uniform(1000), adventure.combat);
-		const former = area(key, worldAreas(world, formerRules));
-		const commuter = former.spawns.find(({ value }) => value.id === 'enemy-5')!.value;
-		const slots = (version: number) => {
-			const found = new Set<string>();
-			for (let seed = 1; seed <= 150; seed++) {
-				const { manager } = load(saved(player, seed, { rules: version }));
-				while (manager.isRunning()) {
-					const enemy = manager.getRunStatus()!.enemy;
-					if (version < COMBAT_RULES && enemy?.id === 'enemy-5') {
-						expect(enemy.damageRange).toBe(commuter.damageRange);
-						expect(enemy.offhand).toEqual(commuter.offhand);
-					}
-					manager.advance(5);
-				}
-				for (const { item } of manager.getOwnedGear()) found.add(item.id);
-			}
-			return found;
-		};
-		// Area 4 has enemies 3 to 5. Then they dropped the items whose ids name them
-		expect([...slots(2)].every((id) => /^enemy-[345]/.test(id))).toBe(true);
-		// Now the jogger drops the shield, enemy-2/hand
-		expect(slots(COMBAT_RULES)).toContain('enemy-2/hand');
-	});
-
+describe('the rules field', () => {
 	it('a new run is saved with the current rules', () => {
 		const { manager } = harness(uniform(60));
 		manager.start('zone-1/area-1');
 		expect(manager.serialize().run!.rules).toBe(COMBAT_RULES);
-		expect(ENEMY_LEVEL_RULES).toBe(2);
 	});
 });
 
@@ -394,7 +237,7 @@ describe('item mastery', () => {
 			seed: 5,
 			elapsedSeconds: 0,
 			player: combatantFromStats(uniform(1000), adventure.combat),
-			rules: ENEMY_LEVEL_RULES,
+			rules: COMBAT_RULES,
 			secondsPerRound: 1
 		};
 		const { manager, paid } = harness(uniform(1000));

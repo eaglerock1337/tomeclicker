@@ -174,10 +174,6 @@ const ZoneSchema = z
 		roamingBoss: RoamingBossSchema,
 		/** Either boss can drop it, at a low chance; a ring in some zones, an amulet in others */
 		rareJewelry: jewelry(z.enum(['amulet', 'ring'])),
-		/** Retired λ by enemy id, only for replaying runs saved before enemy levels */
-		retiredStrengths: z
-			.record(z.string().regex(/^(enemy-\d+|boss|roaming-boss)$/), positive)
-			.optional(),
 		marathon: MarathonSchema.optional(),
 		areas: z.array(AreaSchema).length(AREAS_PER_ZONE)
 	})
@@ -205,11 +201,6 @@ const ZoneSchema = z
 			if (got !== 1) issue(['enemies'], `a zone has one ${slot}, got ${got}`);
 		}
 
-		for (const id of Object.keys(zone.retiredStrengths ?? {})) {
-			if (id !== 'boss' && id !== 'roaming-boss' && !(id in zone.enemies)) {
-				issue(['retiredStrengths', id], `unknown enemy ${id}`);
-			}
-		}
 		// A half-levelled zone would leave the bestiary with no lowest level
 		const levelled = zone.areas.filter((area) => area.level !== undefined).length;
 		if (levelled !== 0 && levelled !== zone.areas.length) {
@@ -306,9 +297,7 @@ export type ZoneEnemy = Resolved<RawZone['enemies'][string]>;
 export type ZoneBoss = Resolved<RawZone['boss']>;
 export type RoamingBoss = Resolved<RawZone['roamingBoss']>;
 export type ZoneArea = RawZone['areas'][number];
-export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss' | 'retiredStrengths'> & {
-	/** Retired stat blocks by enemy id (zones.yaml retiredStrengths) */
-	retired?: Record<string, StatBlock>;
+export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss'> & {
 	enemies: Record<string, ZoneEnemy>;
 	boss: ZoneBoss;
 	roamingBoss: RoamingBoss;
@@ -336,31 +325,6 @@ function statsFor(lambda: number, t: StatBlock): StatBlock {
 		attack: t.attack * lambda,
 		defense: t.defense * lambda,
 		speed: t.speed * lambda
-	};
-}
-
-/**
- * The world as a run saved before enemy levels fought it: the retired
- * strengths, and no area levels. Only for replaying such a run (0006 §8c).
- */
-export function preLevelWorld(world: ZonesConfig): ZonesConfig {
-	return {
-		rules: world.rules,
-		zones: world.zones.map((zone) => {
-			const old = <T extends StatBlock>(id: string, enemy: T): T => ({
-				...enemy,
-				...zone.retired?.[id]
-			});
-			return {
-				...zone,
-				enemies: Object.fromEntries(
-					Object.entries(zone.enemies).map(([id, e]) => [id, old(id, e)])
-				),
-				boss: old('boss', zone.boss),
-				roamingBoss: old('roaming-boss', zone.roamingBoss),
-				areas: zone.areas.map(({ level: _, ...area }) => area)
-			};
-		})
 	};
 }
 
@@ -397,16 +361,8 @@ export function loadZonesFromData(data: unknown): ZonesConfig {
 	const raw = result.data;
 	return {
 		rules: raw.rules,
-		zones: raw.zones.map(({ retiredStrengths, ...zone }) => ({
+		zones: raw.zones.map((zone) => ({
 			...zone,
-			...(retiredStrengths && {
-				retired: Object.fromEntries(
-					Object.entries(retiredStrengths).map(([id, lambda]) => [
-						id,
-						statsFor(lambda, raw.templates[id.startsWith('enemy-') ? 'regular' : 'boss'])
-					])
-				)
-			}),
 			enemies: Object.fromEntries(
 				Object.entries(zone.enemies).map(([id, e]) => [id, resolve(e, raw.templates)])
 			),

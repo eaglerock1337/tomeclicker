@@ -2,6 +2,7 @@ import {
 	CURRENT_VERSION,
 	ENVELOPE_FIELDS,
 	GAME_STATE_FIELDS,
+	LAST_RETIRED_MAJOR,
 	SaveEnvelopeSchema,
 	SAVE_STORAGE_KEY,
 	SAVE_VERSION,
@@ -15,14 +16,11 @@ import {
 } from './save-schema';
 import {
 	MIGRATIONS,
+	earlyCredit,
 	runMigrations,
-	v213ToV214Adventure,
-	v24ToV25Adventure,
 	type MigrationStep,
 	type RawSave
 } from './save-migrations';
-import { loadKnowledge } from '#lib/config/knowledge.ts';
-import { owedKnowledge } from '#lib/utils/knowledge.ts';
 
 export type { GameState } from './save-schema';
 
@@ -64,6 +62,8 @@ export interface LoadResult {
 	warning?: string;
 	/** When the loaded save was written (its envelope timestamp, ms epoch) */
 	savedAt?: number;
+	/** The save is from before the fresh start: nothing was loaded, and the notice is up (0028) */
+	freshStart?: boolean;
 }
 
 /**
@@ -74,6 +74,16 @@ export interface LoadResult {
 export interface SaveProblem {
 	kind: 'unreadable' | 'migration-failed' | 'newer-major';
 	message: string;
+}
+
+/** A save from before 3.0, found in storage or imported: the notice asks before it is left behind (0028) */
+export interface FreshStart {
+	/** KP it earns at the first retreat */
+	credit: number;
+	/** The old save, untouched */
+	raw: string;
+	/** Imported over a running game, so the player can still go back to that game */
+	imported: boolean;
 }
 
 /** What Settings shows, read-only, so a conversion can be verified in the app */
@@ -144,15 +154,9 @@ type ReadOutcome =
 			migratedFrom: number | null;
 			savedAt: number;
 	  }
-	| { ok: false; error: string; problem: SaveProblem };
-
-/** The first format with AP upgrades and the bestiary */
-const V25 = { major: 2, minor: 5 };
-/** The first format with a per-run combat clock */
-const V26 = { major: 2, minor: 6 };
-/** The first format with independent Bestiary pickup claims. */
-const V27 = { major: 2, minor: 7 };
-const V214 = { major: 2, minor: 14 };
+	| { ok: false; error: string; problem: SaveProblem }
+	/** From before the fresh start: nothing in it is loaded */
+	| { ok: false; retired: true };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -186,6 +190,8 @@ export class SaveManager {
 	private problem: SaveProblem | null = null;
 	/** The stored string that failed to load, so Export save can still hand it over */
 	private rawStored: string | null = null;
+	/** Set while the fresh start notice waits for an answer: nothing is saved until then */
+	private freshStart: FreshStart | null = null;
 	/** Set while another tab holds the single-writer lock */
 	private writesPaused = false;
 
@@ -231,6 +237,7 @@ export class SaveManager {
 	 */
 	importSave(saveString: string): LoadResult {
 		const outcome = this.readSave(saveString);
+		if ('retired' in outcome) return this.offerFreshStart(saveString, true);
 		if (!outcome.ok) return { success: false, error: outcome.error };
 
 		// An explicit import is the player's way out of a locked save
@@ -244,6 +251,7 @@ export class SaveManager {
 	 */
 	saveToStorage(): SaveResult {
 		if (this.writesPaused) return PAUSED_RESULT;
+		if (this.freshStart) return { success: false, skipped: true };
 		if (this.problem) {
 			return {
 				success: false,
@@ -267,26 +275,29 @@ export class SaveManager {
 	 * writes the new live key. The older key is never written or deleted, so an
 	 * older build on the same origin still finds its own save. On any failure
 	 * the stored save is left untouched and saving is paused until an import or
-	 * a hard reset.
+	 * a hard reset. A save from before the fresh start (0028) loads nothing: the
+	 * notice asks first.
 	 * @returns Load result with success status
 	 */
 	loadFromStorage(): LoadResult {
 		let saveString: string | null = null;
 		try {
+			this.freshStart = null;
+			let major = CURRENT_VERSION.major;
 			saveString = this.storage.getItem(SAVE_STORAGE_KEY);
-			let fromOlderKey = false;
-			for (let major = CURRENT_VERSION.major - 1; !saveString && major >= 1; major--) {
-				saveString = this.storage.getItem(liveKey(major));
-				fromOlderKey = saveString !== null;
-			}
+			while (!saveString && major > 1) saveString = this.storage.getItem(liveKey(--major));
 			if (!saveString) {
 				return {
 					success: false,
 					error: 'no save data found in storage.'
 				};
 			}
+			const fromOlderKey = major < CURRENT_VERSION.major;
+			// Not even read: a damaged old save mustn't lock the new game
+			if (this.isRetired(major)) return this.offerFreshStart(saveString, false);
 
 			const outcome = this.readSave(saveString);
+			if ('retired' in outcome) return this.offerFreshStart(saveString, false);
 			if (!outcome.ok) {
 				this.lock(outcome.problem, saveString);
 				return { success: false, error: outcome.error };
@@ -332,9 +343,34 @@ export class SaveManager {
 			this.storage.removeItem(liveKey(major));
 			this.storage.removeItem(premigrationKey(major));
 		}
-		this.context = newContext();
-		this.problem = null;
-		this.rawStored = null;
+		this.commit(newContext());
+	}
+
+	/** The old save the notice is asking about, or null */
+	getFreshStart(): FreshStart | null {
+		return this.freshStart;
+	}
+
+	/**
+	 * The player's answer to the notice. True starts the new save, whose older keys
+	 * stay as they are; false goes back to the game an import interrupted.
+	 */
+	answerFreshStart(accepted: boolean): void {
+		if (accepted) this.commit(newContext());
+		else this.freshStart = null;
+	}
+
+	/** The newest save from before the fresh start still in storage, to export (0028) */
+	getOldSave(): string | null {
+		try {
+			for (let major = LAST_RETIRED_MAJOR; major >= 1; major--) {
+				const raw = this.storage.getItem(liveKey(major));
+				if (raw !== null) return raw;
+			}
+		} catch {
+			// Unreadable storage reads as "not there"
+		}
+		return null;
 	}
 
 	/**
@@ -397,6 +433,20 @@ export class SaveManager {
 		this.context = context;
 		this.problem = null;
 		this.rawStored = null;
+		this.freshStart = null;
+	}
+
+	/**
+	 * Majors from before the fresh start have no step. A later one that lacks its step
+	 * is a bug: it fails in runMigrations, without touching the save.
+	 */
+	private isRetired(major: number): boolean {
+		return major <= LAST_RETIRED_MAJOR && !this.steps[major];
+	}
+
+	private offerFreshStart(raw: string, imported: boolean): LoadResult {
+		this.freshStart = { credit: earlyCredit(raw), raw, imported };
+		return { success: false, freshStart: true };
 	}
 
 	/** Write-once: the first copy of a major's save is the original, so nothing replaces it */
@@ -445,6 +495,8 @@ export class SaveManager {
 			return fail('newer-major', NEWER_MAJOR_MESSAGE);
 		}
 
+		if (this.isRetired(version.major)) return { ok: false, retired: true };
+
 		let envelope: RawSave = parsed;
 		let history: MigrationRecord[] = [];
 		const migrating = version.major < CURRENT_VERSION.major;
@@ -487,44 +539,9 @@ export class SaveManager {
 			return fail(failKind, VALIDATION_FAILED);
 		}
 
-		// journeyExp (2.1): a save without it predates retreats, so its whole history is
-		// one journey. Otherwise clamp into [0, lifetimeExp], since a journey can't have
-		// earned more than the lifetime, so a numeric hand edit is clamped. A
-		// non-number still fails validation, like exp and lifetimeExp.
-		known.journeyExp =
-			typeof known.journeyExp === 'number'
-				? Math.min(Math.max(known.journeyExp, 0), Math.max(known.lifetimeExp, 0))
-				: known.journeyExp === undefined
-					? known.lifetimeExp
-					: known.journeyExp;
-
-		// 2.5 (0018, 0007): a save from before it seeds the bestiary and journey AP
-		// from what it has. After a major migration the save is 2.0, so it runs too
-		if ((migrating || compareSaveVersions(version, V25) < 0) && isRecord(known.adventure)) {
-			known.adventure = v24ToV25Adventure(known.adventure);
-		}
-
-		// Before 2.6 every round took exactly 2.5s. Keep that timeline for paid fights.
-		if (
-			isRecord(known.adventure) &&
-			isRecord(known.adventure.run) &&
-			// A rollback to an older build keeps a newer envelope but drops the snapshot.
-			(migrating ||
-				compareSaveVersions(version, V26) < 0 ||
-				known.adventure.run.secondsPerRound === undefined)
-		) {
-			known.adventure = {
-				...known.adventure,
-				run: { ...known.adventure.run, secondsPerRound: 2.5 }
-			};
-		}
-		// 2.14 (0027): after the 2.5 step, which seeds the defeats this reads
-		if ((migrating || compareSaveVersions(version, V214) < 0) && isRecord(known.adventure)) {
-			known.adventure = v213ToV214Adventure(known.adventure);
-		}
-		// Existing lifetime kills qualify. Preserve any claims kept by an older build.
-		if ((migrating || compareSaveVersions(version, V27) < 0) && isRecord(known.adventure)) {
-			known.adventure = { gearPickupClaims: {}, ...known.adventure };
+		// A journey can't have earned more than the lifetime, so clamp a hand edit
+		if (typeof known.journeyExp === 'number') {
+			known.journeyExp = Math.min(Math.max(known.journeyExp, 0), Math.max(known.lifetimeExp, 0));
 		}
 		const envelopeFields = Object.fromEntries(
 			Object.entries(envelope).filter(([key]) => ENVELOPE_FIELDS.includes(key))
@@ -541,16 +558,6 @@ export class SaveManager {
 			return fail(failKind, `${VALIDATION_FAILED}${where}`);
 		}
 
-		// 2.13 (0012 §31): a save must hold at least the KP its retreats and banked
-		// boss defeats pay. This pays a pre-2.13 save for the bosses it has beaten.
-		// Not gated by version: an older 2.x build playing a 2.13 save writes it back as
-		// 2.13, and a boss first beaten there would otherwise never pay
-		const { knowledge, retreatCount, adventure } = result.data.gameState;
-		knowledge.earned = Math.max(
-			knowledge.earned,
-			owedKnowledge(loadKnowledge(), retreatCount, adventure.bestiary)
-		);
-
 		// Same major: keep a newer minor so a save never claims to be older than
 		// its contents. After a migration the save is this build's own version.
 		const effective =
@@ -558,7 +565,7 @@ export class SaveManager {
 				? versionString
 				: SAVE_VERSION;
 
-		// A save from before 2.12 didn't note its first build. The earliest on record is
+		// A save without its first build: the earliest on record is
 		// the one that converted it, then the one that last wrote it
 		const migrations = [...result.data.migrations, ...history];
 		const firstVersion = result.data.firstVersion ?? {

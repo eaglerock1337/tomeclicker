@@ -1,6 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { Game } from '#lib/game.ts';
 import { SaveManager, type GameState } from '#lib/managers/save-manager.ts';
 import {
@@ -10,7 +8,7 @@ import {
 	liveKey,
 	premigrationKey
 } from '#lib/managers/save-schema.ts';
-import type { MigrationStep } from '#lib/managers/save-migrations.ts';
+import { MIGRATIONS, type MigrationStep } from '#lib/managers/save-migrations.ts';
 import { Config } from '#lib/config.ts';
 import { MemoryStorage } from '../helpers/memory-storage';
 import { GameBuilder } from '../helpers/gameFactory';
@@ -154,12 +152,10 @@ describe('save envelope', () => {
 			const legacy = currentSave();
 			legacy.version = '0.2.0';
 			delete legacy.saveVersion;
-			const { m } = manager();
+			const step: MigrationStep = (save) => save;
+			const { m } = manager(undefined, { 1: step, [OLD_MAJOR]: passThrough2 });
 			expect(m.importSave(JSON.stringify(legacy)).success).toBe(true);
-			// 1.0 is below a 2.x build, so it was migrated from 1.0
-			const info = m.getSaveInfo();
-			if (CURRENT_VERSION.major > 1) expect(info.migrations[0]?.from).toBe('1.0');
-			else expect(info.saveVersion).toBe('1.0');
+			expect(m.getSaveInfo().migrations[0]?.from).toBe('1.0');
 		});
 
 		it('keeps a newer minor and its unknown fields', () => {
@@ -347,12 +343,10 @@ describe('save envelope', () => {
 		it("a blank save written by an older build cannot replace the player's save or the copy", () => {
 			// The total-loss sequence: migrate, an old build autosaves blank, load again
 			const storage = new MemoryStorage();
-			const raw = readFileSync(
-				join(process.cwd(), 'tests/fixtures/saves/save-level-3.json'),
-				'utf8'
-			);
+			const raw = oldSave();
 			storage.setItem(OLD_KEY, raw);
 			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			MIGRATIONS[OLD_MAJOR] = passThrough;
 			try {
 				const first = new Game();
 				expect(first.loadFromLocalStorage()).toBe(true);
@@ -360,15 +354,16 @@ describe('save envelope', () => {
 				// an old build can't see the new key; it autosaves blank to its own
 				storage.setItem(
 					OLD_KEY,
-					'{"version":"0.2.0","gameState":{"name":"blank","exp":0,"lifetimeExp":0,"upgrades":{}}}'
+					JSON.stringify(currentSave({ saveVersion: `${OLD_MAJOR}.0` }, { exp: 0, lifetimeExp: 0 }))
 				);
 
 				const second = new Game();
 				expect(second.loadFromLocalStorage()).toBe(true);
-				expect(second.exp).toBeCloseTo(first.exp);
-				expect(second.level).toBe(3);
-				expect(JSON.parse(storage.getItem(premigrationKey(OLD_MAJOR))!)).toEqual(JSON.parse(raw));
+				expect(second.exp).toBe(first.exp);
+				expect(second.level).toBe(2);
+				expect(storage.getItem(premigrationKey(OLD_MAJOR))).toBe(raw);
 			} finally {
+				delete MIGRATIONS[OLD_MAJOR];
 				vi.unstubAllGlobals();
 			}
 		});
@@ -376,8 +371,8 @@ describe('save envelope', () => {
 		it('writes nothing, not even a copy, when the save fails validation', () => {
 			const storage = new MemoryStorage();
 			storage.setItem(premigrationKey(OLD_MAJOR), 'the original');
-			const junk = '{"version":"0.2.0","gameState":{"name":"junk"}}';
-			const { m } = manager(storage);
+			const junk = `{"saveVersion":"${OLD_MAJOR}.0","gameState":{"name":"junk"}}`;
+			const { m } = manager(storage, { [OLD_MAJOR]: passThrough });
 			storage.writes = [];
 			expect(m.importSave(junk).success).toBe(false);
 			expect(storage.writes).toEqual([]);
@@ -477,13 +472,40 @@ describe('save envelope', () => {
 			});
 		});
 
-		it('fails when no step exists for the save', () => {
+		it('fails when no step exists between the save and this build', () => {
 			const storage = new MemoryStorage();
-			storage.setItem(OLD_KEY, oldSave());
-			const { m } = manager(storage, {});
+			const legacy = currentSave({ saveVersion: '1.0' });
+			storage.setItem(liveKey(1), JSON.stringify(legacy));
+			const { m } = manager(storage, { 1: passThrough });
 			const result = m.loadFromStorage();
 			expect(result.success).toBe(false);
 			expect(result.error).toContain('No migration');
+		});
+
+		it('lands a Game whose conversion throws on Settings, and exports the real save', () => {
+			const storage = new MemoryStorage();
+			const raw = oldSave();
+			storage.setItem(OLD_KEY, raw);
+			vi.stubGlobal('localStorage', storage.asLocalStorage());
+			const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+			MIGRATIONS[OLD_MAJOR] = () => {
+				throw new Error('conversion bug');
+			};
+			try {
+				const game = new Game();
+				expect(game.loadFromLocalStorage()).toBe(false);
+				expect(game.saveProblem?.kind).toBe('migration-failed');
+				expect(game.saveProblem?.message).toContain('conversion bug');
+				expect(game.menu).toBe('settings');
+				storage.writes = [];
+				game.autoSave();
+				expect(storage.writes).toEqual([]);
+				expect(game.exportSave()).toBe(raw);
+			} finally {
+				delete MIGRATIONS[OLD_MAJOR];
+				spy.mockRestore();
+				vi.unstubAllGlobals();
+			}
 		});
 
 		it('reports a post-migration validation failure as a migration failure', () => {
@@ -605,16 +627,11 @@ describe('save envelope', () => {
 		});
 
 		it('cannot bring anything back on reload', () => {
-			const raw = readFileSync(
-				join(process.cwd(), 'tests/fixtures/saves/save-level-3.json'),
-				'utf8'
-			);
-			storage.removeItem(SAVE_STORAGE_KEY);
-			storage.setItem(OLD_KEY, raw);
+			storage.setItem(OLD_KEY, JSON.stringify(currentSave({ saveVersion: `${OLD_MAJOR}.0` })));
+			storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(currentSave()));
 			const game = new Game();
 			expect(game.loadFromLocalStorage()).toBe(true);
-			expect(game.level).toBe(3);
-			expect(storage.keys()).toContain(premigrationKey(1));
+			expect(game.level).toBe(2);
 
 			game.hardReset(false);
 			expect(storage.keys()).toEqual(['tomeclicker_config']);
@@ -622,6 +639,7 @@ describe('save envelope', () => {
 			const reloaded = new Game();
 			expect(reloaded.loadFromLocalStorage()).toBe(false);
 			expect(reloaded.saveProblem).toBeNull();
+			expect(reloaded.freshStart).toBeNull();
 			expect(reloaded.level).toBe(1);
 			expect(reloaded.exp).toBe(0);
 		});
@@ -676,7 +694,7 @@ describe('save envelope', () => {
 
 describe('the version a save started on (2.12)', () => {
 	const old = (overrides: Record<string, unknown>) => {
-		const { firstVersion: _f, ...save } = currentSave({ saveVersion: '2.11', ...overrides });
+		const { firstVersion: _f, ...save } = currentSave(overrides);
 		return JSON.stringify(save);
 	};
 
@@ -696,7 +714,7 @@ describe('the version a save started on (2.12)', () => {
 		expect(saved.firstVersion).toEqual(first);
 	});
 
-	it('falls back to the earliest build on record for an older save', () => {
+	it('falls back to the earliest build on record for a save that lacks it', () => {
 		const { m } = manager();
 		m.importSave(old({ appVersion: '0.54.1' }));
 		expect(m.getSaveInfo().firstVersion).toEqual({ appVersion: '0.54.1', exact: false });

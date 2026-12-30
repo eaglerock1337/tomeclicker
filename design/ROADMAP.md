@@ -67,7 +67,7 @@ operator so (operator, 2026-12-29).
 - [x] **The notice's link**, to form 2, on the adventure and KP pages.
 - [x] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
-- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built early, switched on with 0.100.0. Proposed: retire the pre-0023 run rules with it.
+- [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built; its PR stays unmerged until 0.100.0.
 
 **Then test and release:**
 
@@ -80,7 +80,7 @@ operator so (operator, 2026-12-29).
 
 - [x] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
 - [x] **[Link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**, released in 0.70.0.
-- [ ] **What save 3.0 may drop**, from a list an agent writes.
+- [x] **What save 3.0 may drop**: approved 2026-12-30.
 - [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
 - [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)**, in the [inbox](inbox/README.md).
 - [ ] **[Arsenal values](decisions/0024-arsenal-and-item-mastery.md)**: training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).

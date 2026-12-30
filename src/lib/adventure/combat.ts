@@ -20,18 +20,11 @@ export type CombatConstants = AdventureConfig['combat'];
 export const MAX_ACTIONS_PER_ROUND = 3;
 
 /**
- * The combat rules version a run is saved with (0023). Absent on a saved run
- * means 0: the legacy rules, which replay bit-identically. 1 is the damage range,
- * weapon kinds and offhand rules. 2 adds enemy levels and their level 1
- * strengths (0006 §8c). 3 moves zone 1's items to other enemies, which fight with
- * what they drop (0024 §6). 4 adds the player's regen (0027 §2); it is on the
- * saved player block, so an older run has none and needs no replay branch.
+ * The combat rules version a run is saved with (0023). Raise it when a change would
+ * replay a saved run differently, and give the older version its replay branch. 1 to
+ * 3 had theirs until the fresh start (0028), so save 3.0 begins at 4.
  */
 export const COMBAT_RULES = 4;
-/** The first rules version with enemy levels; older runs replay the retired strengths */
-export const ENEMY_LEVEL_RULES = 2;
-/** The first rules version with the themed droppers; older runs replay the former ones */
-export const ITEM_THEME_RULES = 3;
 
 /** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
 export interface Combatant {

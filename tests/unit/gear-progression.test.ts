@@ -315,7 +315,7 @@ describe('item mastery', () => {
 	});
 });
 
-it('loads a 2.7 save from before 0024: every item is +1, untrained, with nothing to refine', () => {
+it('loads the full wardrobe: every item is +1, untrained, with nothing to refine', () => {
 	const game = new GameBuilder().build();
 	const raw = readFileSync('playtest/gear/06-full-wardrobe.json', 'utf8');
 	expect(game.importSave(raw).success).toBe(true);
@@ -354,7 +354,7 @@ describe('items found on a run (2.11)', () => {
 		expect(manager.getArsenalCues().unseen).toBe(0);
 	});
 
-	it('survives a save, and a 2.10 save loads as seen with its banked EXP', () => {
+	it('survives a save, and an item without the field loads as seen with its banked EXP', () => {
 		const banked = 5e6;
 		const game = new GameBuilder().withLevel(5).build();
 		game.adventure.load({
@@ -366,7 +366,6 @@ describe('items found on a run (2.11)', () => {
 		expect(again.adventure.getArsenalCues().unseen).toBe(1);
 
 		const old = JSON.parse(game.exportSave());
-		old.saveVersion = '2.10';
 		delete old.gameState.adventure.items[HAND].unseen;
 		const loaded = new Game();
 		expect(loaded.importSave(JSON.stringify(old)).success).toBe(true);

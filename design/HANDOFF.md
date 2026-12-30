@@ -159,7 +159,7 @@ branch, `-fresh-start`, and stays unmerged until 0.100.0. The branches ending in
 
 **He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
-Next: save 3.0 and its notice (0028). Zone 2's marathon and dodging come right before the rebalance, or with
+Save 3.0 and its notice are built there. Until it merges, a change to the save on `main` must be carried into it. Zone 2's marathon and dodging come right before the rebalance, or with
 it (operator, 2026-12-30). The order is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
@@ -306,7 +306,7 @@ Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
 - **Moving an item to another enemy**: set `from` in `gear.yaml` and rename it in `zones.yaml`
   under the new dropper. Never change the `enemy-N/hand` keys, which are save ids. An enemy's
   weapon comes from its drop, so this changes fights: bump `COMBAT_RULES` in `combat.ts` and keep
-  the old droppers for older runs, as `preThemeGear` does ([save note 10](SAVE-MIGRATIONS.md)).
+  the old droppers for older runs, through a branch on `SavedRun.rules` (`COMBAT_RULES` in `combat.ts` says how).
 - **"Mastery" means two things.** Code, saves and docs call item training `mastery`, which players
   read as "expertise". What players read as "mastery" is the slot bonus in code (0024).
 - **Enemy levels follow the retreat count**: `AdventureManager.setRetreatCount` rebuilds the areas

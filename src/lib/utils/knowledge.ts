@@ -112,21 +112,6 @@ export function retreatAward(config: KnowledgeConfig, retreatCount: number): num
 	return perRetreat[Math.min(retreatCount, perRetreat.length - 1)];
 }
 
-/**
- * The least KP a save with this history has earned: its retreats' base awards
- * and every boss with an unlocked record (the banked first defeat, 0007).
- */
-export function owedKnowledge(
-	config: KnowledgeConfig,
-	retreatCount: number,
-	bestiary: Readonly<Record<string, unknown>>
-): number {
-	const { perRetreat } = config.awards;
-	const listed = perRetreat.slice(0, retreatCount).reduce((sum, kp) => sum + kp, 0);
-	const past = Math.max(0, retreatCount - perRetreat.length) * perRetreat[perRetreat.length - 1];
-	return Object.keys(bestiary).reduce((sum, key) => sum + bossAward(config, key), listed + past);
-}
-
 /** The journey totals the next retreat needs, after `retreatCount` retreats. */
 export function retreatGate(
 	config: KnowledgeConfig,

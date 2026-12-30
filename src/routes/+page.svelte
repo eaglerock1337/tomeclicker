@@ -7,6 +7,7 @@
 	import { tick } from '#lib/game-tick.svelte.ts';
 
 	import Header from '#lib/header.svelte';
+	import FreshStartNotice from '#lib/components/FreshStartNotice.svelte';
 	import AwayNotice from '#lib/components/AwayNotice.svelte';
 	import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 	import Navbar from '#lib/navbar.svelte';
@@ -126,6 +127,21 @@
 		}
 	}
 
+	// The fresh start notice (0028): a new game, which re-teaches like a hard reset does
+	function startOver() {
+		game.startOver();
+		config.resetHints();
+		config = config; // Force reactivity (and the config save below)
+		currentStory = null;
+		storyQueue = [];
+		game = game;
+	}
+
+	function keepCurrentGame() {
+		game.keepCurrentGame();
+		game = game;
+	}
+
 	onMount(() => {
 		// Zoom the 1920 layout up on larger windows (see utils/desktop-zoom.ts)
 		const finePointer = window.matchMedia?.('(pointer: fine)');
@@ -236,7 +252,8 @@
 
 		// Set up idle action updates every 100ms
 		const idleUpdateInterval = setInterval(() => {
-			if (game && tabLock?.canWrite) {
+			// Nothing plays behind the fresh start notice
+			if (game && tabLock?.canWrite && !game.freshStart) {
 				game.updateIdleActions();
 				game = game; // Force Svelte reactivity
 				tick.bump(); // Runes bridge (0011 §1), next to the legacy invalidation
@@ -361,6 +378,10 @@
 			{/key}
 		{/if}
 	</div>
+
+	{#if tabState === 'active' && game?.freshStart}
+		<FreshStartNotice old={game.freshStart} onstart={startOver} oncancel={keepCurrentGame} />
+	{/if}
 
 	{#if tabState === 'blocked'}
 		<TabLockOverlay />

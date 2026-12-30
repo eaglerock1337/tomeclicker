@@ -1,6 +1,10 @@
 {
-	"saveVersion": "2.7",
+	"saveVersion": "3.0",
 	"appVersion": "",
+	"firstVersion": {
+		"appVersion": "",
+		"exact": true
+	},
 	"timestamp": 1800009000000,
 	"gameState": {
 		"name": "Gear tester",
@@ -150,11 +154,22 @@
 					"acknowledged": false
 				},
 				{
+					"id": "ch3-waking-up",
+					"unlocked": false,
+					"acknowledged": false
+				},
+				{
 					"id": "act2-interlude",
 					"unlocked": false,
 					"acknowledged": false
+				},
+				{
+					"id": "retreat-scene",
+					"unlocked": false,
+					"acknowledged": false
 				}
-			]
+			],
+			"journey": null
 		},
 		"playTimeMs": 0,
 		"seenNotes": [],
@@ -167,13 +182,13 @@
 			"deaths": 0,
 			"items": {
 				"zone-1/enemy-1/hand": {
-					"level": 1,
 					"drops": 1,
+					"level": 1,
 					"itemExp": 0
 				},
 				"zone-1/enemy-2/hand": {
-					"level": 1,
 					"drops": 1,
+					"level": 1,
 					"itemExp": 0
 				}
 			},
@@ -192,9 +207,28 @@
 			"gearPickupClaims": {
 				"zone-1/enemy-1": true,
 				"zone-1/enemy-2": true
-			}
+			},
+			"seenSlots": [],
+			"readStories": [],
+			"marathonsWon": []
 		},
-		"seenUpgrades": []
+		"seenUpgrades": [],
+		"records": {
+			"taps": 0,
+			"holdClicks": 0,
+			"criticalClicks": 0,
+			"clickExp": 0,
+			"researchExp": 0,
+			"adventureExp": 0,
+			"levelTimes": {}
+		},
+		"retreatCount": 0,
+		"knowledge": {
+			"earned": 0,
+			"nodes": {},
+			"planned": null
+		},
+		"earlyCredit": 0
 	},
 	"migrations": []
 }
