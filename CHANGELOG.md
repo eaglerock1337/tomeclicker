@@ -1,3 +1,11 @@
+## [0.67.1](https://github.com/eaglerock1337/tomeclicker/compare/v0.67.0...v0.67.1) (2026-12-30)
+
+### Bug Fixes
+
+- **adventure:** keep adventure's name off the "???" page ([4128471](https://github.com/eaglerock1337/tomeclicker/commit/4128471ba5153c03a6cbfe73c75e8ff86379ceb0))
+- **adventure:** use the operator's words on the "???" page ([adc6578](https://github.com/eaglerock1337/tomeclicker/commit/adc6578962e1efbaa69313aeed61115b57b5487d))
+- **journal:** head an act's page like a chapter ([0f1c7bb](https://github.com/eaglerock1337/tomeclicker/commit/0f1c7bbc0a785ea0de6115c37169f057d1c47d93))
+
 # [0.67.0](https://github.com/eaglerock1337/tomeclicker/compare/v0.66.0...v0.67.0) (2026-12-29)
 
 ### Features
