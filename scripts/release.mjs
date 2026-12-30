@@ -51,9 +51,23 @@ export function bump(version, type) {
 	return type === 'minor' ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`;
 }
 
+const quiet = { log() {}, error: console.error };
+
+const notesFor = (commits, lastRelease, nextRelease) =>
+	generateNotes(
+		{},
+		{
+			cwd: process.cwd(),
+			logger: quiet,
+			commits,
+			lastRelease,
+			nextRelease,
+			options: { repositoryUrl: `https://github.com/${REPO}` }
+		}
+	);
+
 /** The releases to make. A group that releases nothing joins the next one's notes. */
 export async function planReleases(groups, lastTag, lastSha) {
-	const quiet = { log() {}, error: console.error };
 	const releases = [];
 	let last = { version: lastTag.replace(/^v/, ''), gitTag: lastTag, gitHead: lastSha };
 	let commits = [];
@@ -64,15 +78,7 @@ export async function planReleases(groups, lastTag, lastSha) {
 		if (!type) continue;
 		const version = bump(last.version, type);
 		const next = { version, gitTag: `v${version}`, gitHead: group.at(-1).hash };
-		const notes = await generateNotes(
-			{},
-			{
-				...context,
-				lastRelease: last,
-				nextRelease: next,
-				options: { repositoryUrl: `https://github.com/${REPO}` }
-			}
-		);
+		const notes = await notesFor(commits, last, next);
 		releases.push({ ...next, notes });
 		last = next;
 		commits = [];
@@ -114,10 +120,71 @@ function prEndFinder(since, includeOpen) {
 	return (commit) => shas.has(commit.hash) || keys.has(commitKey(commit));
 }
 
+/** The newest tags without a GitHub release, oldest first */
+function missingReleases() {
+	const tags = git('tag', '--merged', 'HEAD', '--list', 'v[0-9]*', '--sort=-v:refname').split('\n');
+	const released = new Set(api('releases?per_page=100', '[.[].tag_name]'));
+	return tags
+		.slice(0, 20)
+		.map((tag, i) => ({ tag, previous: tags[i + 1], latest: i === 0 }))
+		.filter(({ tag, previous }) => previous && !released.has(tag))
+		.reverse();
+}
+
+/**
+ * Writes the releases from the tags, not from this run's plan: a run that failed
+ * after pushing its tags is made good by running it again, or by the next one.
+ */
+async function publishMissing() {
+	for (const { tag, previous, latest } of missingReleases()) {
+		const at = (gitTag) => ({
+			gitTag,
+			version: gitTag.slice(1),
+			gitHead: git('rev-parse', `${gitTag}^{commit}`)
+		});
+		const input = await notesFor(commitsSince(previous, tag), at(previous), at(tag));
+		run(
+			'gh',
+			[
+				'release',
+				'create',
+				tag,
+				'-R',
+				REPO,
+				'--verify-tag',
+				'-t',
+				tag,
+				`--latest=${latest}`,
+				'-F',
+				'-'
+			],
+			{ input }
+		);
+		console.log(`Published ${tag}.`);
+	}
+}
+
 async function main() {
 	const dryRun = process.argv[2] === '--dry-run';
 	const ref = (dryRun && process.argv[3]) || 'HEAD';
 	const lastTag = git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', ref);
+	if (!dryRun && !process.env.CI) throw new Error('releases are made by CI: use --dry-run here');
+	await tagReleases(lastTag, ref, dryRun);
+	if (dryRun) return;
+
+	// GitHub's API can fail for a moment. A release it made anyway isn't missing next time
+	for (let tries = 1; ; tries++) {
+		try {
+			return await publishMissing();
+		} catch (error) {
+			if (tries === 4) throw error;
+			console.log(`Publishing failed, trying again: ${error.message}`);
+			await new Promise((resolve) => setTimeout(resolve, 15_000));
+		}
+	}
+}
+
+async function tagReleases(lastTag, ref, dryRun) {
 	const commits = commitsSince(lastTag, ref);
 	if (commits.length === 0) return console.log(`Nothing new since ${lastTag}.`);
 
@@ -137,22 +204,12 @@ async function main() {
 		console.log(`\n${gitTag} at ${gitHead.slice(0, 7)}\n${notes}`);
 	}
 	if (dryRun || releases.length === 0) return;
-	if (!process.env.CI) throw new Error('releases are made by CI: use --dry-run here');
 
 	// All tags or none, so a failed run can simply be run again
 	for (const { gitTag, gitHead } of releases) git('tag', gitTag, gitHead);
 	git('push', '--atomic', 'origin', ...releases.map((r) => `refs/tags/${r.gitTag}`));
-	const newest = releases.at(-1).gitTag;
 	// The workflow deploys this one only
-	appendFileSync(process.env.GITHUB_OUTPUT, `tag=${newest}\n`);
-	for (const { gitTag, notes } of releases) {
-		const latest = `--latest=${gitTag === newest}`;
-		run(
-			'gh',
-			['release', 'create', gitTag, '-R', REPO, '--verify-tag', '-t', gitTag, latest, '-F', '-'],
-			{ input: notes }
-		);
-	}
+	appendFileSync(process.env.GITHUB_OUTPUT, `tag=${releases.at(-1).gitTag}\n`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();

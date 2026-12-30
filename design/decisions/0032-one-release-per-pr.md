@@ -1,6 +1,6 @@
 # 0032: One release per merged PR
 
-- **Status**: Accepted (operator, 2026-12-30). Built; the first merge after it is the live test
+- **Status**: Accepted (operator, 2026-12-30). Built and used on the first stack (0.73.0 to 0.76.0)
 - **Date**: 2026-12-30
 - **Scope**: `scripts/release.mjs`, the release, production and Pages workflows, `vite.config.js`
 
@@ -25,6 +25,8 @@ run. It also refuses to run on a commit that `main` has moved past, so it can't 
   squash merge is matched by GitHub's link.
 - **A PR that releases nothing** (docs, CI) gets no version. Its commits belong to the next one.
 - **All tags are pushed together or not at all**, so a failed run can be run again.
+- **The GitHub releases are written from the tags**, for any recent tag without one, with a few tries. A run that fails there is made
+  good by running it again, or by the next merge.
 - **No release commits.** They can't be put between PRs that have already landed. So the git tag is the version, the notes are in
   GitHub Releases, and `CHANGELOG.md` and `package.json` stop at 0.72.1. It also means a release no longer leaves open PRs behind `main`.
 - **Production** no longer starts from a pushed tag. The release job starts it for the newest one.
@@ -40,6 +42,6 @@ run. It also refuses to run on a commit that `main` has moved past, so it can't 
 ## Verification
 
 - Dry runs: the open stack (#185, #186, #187, #189) gives 0.73.0 to 0.76.0. #182 and #184 give the versions they really got.
-- Not testable before it's merged: pushing the tags, writing the releases and starting the deploy. This PR itself releases
-  nothing, so its merge only shows that the job runs.
+- Live, on that stack: four tags on the right commits, and only 0.76.0 sent to production. GitHub's API failed on the last
+  release (HTTP 500), and a re-run would have left it missing, so the releases now come from the tags.
 - To go back, revert the PR. The tags stay valid for semantic-release.
