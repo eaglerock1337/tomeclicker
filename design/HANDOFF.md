@@ -157,7 +157,7 @@ them as skills, read the file when the operator names one and follow it.
 1. #175: the marathon rulings, with drafts for him to choose from: [notices and feedback forms](drafts/sharing-words.md) and
    [marathon numbers](drafts/0027-marathon-numbers.md).
 2. #176, #177 and #178 (`-ui-1-header`, `-ui-2-goals`, `-ui-3-pages`; #178 has the `preview` label): the UI pass
-   ([0029](decisions/0029-ui-pass-before-sharing.md)), the early version banner and the about page's draft text.
+   ([0029](decisions/0029-ui-pass-before-sharing.md)), the early version banner and the about page's text.
 3. #181 (`-marathon-screen`): zone 1's marathon, logic and screen, with save 2.14
    ([0027, built so far](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). Never ship the logic without the screen.
 
@@ -189,9 +189,9 @@ Then build, in this order:
 2. **Early version notice** (built, in review; operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
-     His draft: "this game is a pre-release version and there will be changes. learn more here."
-   - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
-     save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
+     His final words are in [0029 §9](decisions/0029-ui-pass-before-sharing.md).
+   - The about page explains it: major mechanics can change and saves may be reset before 1.0, and from 1.0 on the game stays
+     backwards-compatible. It also mentions auto-backup and cloud saves, which aren't built yet ([policy](SAVE-MIGRATIONS.md)).
    - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
 3. **Transition run** (zone 1 built, in review): [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
