@@ -51,7 +51,7 @@ export interface Combatant {
 	elemental?: ElementalHit;
 	/** Player only: a chance each round to heal (0027 §2). Without one, nothing rolls */
 	regen?: Regen;
-	/** Base chance to dodge, before speed's (0030): from worn jewelry. Absent: 0 */
+	/** Base chance to dodge, before speed's (0030): from worn jewelry and gear. Absent: 0 */
 	dodge?: number;
 }
 

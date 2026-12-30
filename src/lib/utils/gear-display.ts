@@ -158,6 +158,7 @@ export function specialValues({ special }: GearItem) {
 			full: special.followUpChance ?? 0,
 			isPercent: true
 		},
+		{ stat: 'dodgeChance', label: 'dodge chance', full: special.dodgeChance ?? 0, isPercent: true },
 		{
 			stat: 'elemental',
 			label: `${special.elemental?.element} chance`,

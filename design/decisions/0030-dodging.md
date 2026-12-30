@@ -16,7 +16,7 @@ evasion, as in most RPGs.
 - Goal: combat feels more like an RPG, and **later mechanics can work the same way** (operator, 2026-12-30). He named parrying.
 - Goal: **items can change these chances later** (operator, 2026-12-30). He expects that to be a big part of how items open up
   the character.
-- Non-goal now: item bonuses to these chances beyond the police badge, or changes to parrying, blocking and deflecting. Those have fixed chances since
+- Non-goal now: item bonuses to these chances beyond the police badge and the foam finger, or changes to parrying, blocking and deflecting. Those have fixed chances since
   [0023](0023-damage-and-offhands.md).
 
 ## Decision
@@ -35,7 +35,8 @@ evasion, as in most RPGs.
 
 **Items.** Each chance is a base plus what speed adds. A follow-up already takes its base from the weapon. **The police badge is the first
 item to give dodging a base** (operator, 2026-12-30, since he wants more kinds of combat effects on items later): 10% at level 1, +0.5
-points a level, at most 20%, provisional. With a base, a fighter can dodge at any speed. Parrying's chance could move from
+points a level, at most 20%, provisional. The foam finger adds up to 5 points ([0031](0031-rebalance.md)). Any gear can carry a
+`dodgeChance`. With a base, a fighter can dodge at any speed. Parrying's chance could move from
 `adventure.yaml` to the item in the same way; that isn't built.
 
 **Saved runs.** Save 3.0 ([0028](0028-fresh-start.md)) goes out first (operator, 2026-12-30), so a run in progress may have started

@@ -141,8 +141,8 @@ items:
 
 # Every later zone: its mastery EXP tier, its set bonus and its items. The rest of the
 # rules above are shared. Sizes: item kit §2.2 (main stats x2.5 New York's, specials and
-# set bonus 6%), provisional. The shield and the off-hand weapon add points of block and
-# follow-up chance instead (operator, 2026-12-28).
+# set bonus 6%), provisional. The shield adds points of block chance instead (operator,
+# 2026-12-28), and the off-hand weapon a chance to dodge (operator, 2026-12-30).
 zones:
   zone-2:
     # 100 kills of the zone's mean regular-enemy stat EXP at its first level, 6 (19,500 a kill)
@@ -202,7 +202,7 @@ zones:
           slot: off-hand
           followUpBase: 0.25
           base: { attack: 1.25 }
-          special: { followUpChance: 0.15 }
+          special: { dodgeChance: 0.05 } # 0031: worth as much as +6% HP
         armor:
           short: jersey
           icon: jersey
