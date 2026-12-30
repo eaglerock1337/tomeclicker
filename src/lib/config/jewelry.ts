@@ -43,6 +43,19 @@ export const JewelryItemSchema = z
 		chest: z.boolean().optional(),
 		/** Found pieces of one set widen each other's specials (adventure/jewelry.ts) */
 		set: z.string().min(1).optional(),
+		/**
+		 * A chance each round to heal `share` of max HP (0027 §2): `chance` at
+		 * level 1, `chancePerLevel` more a level, up to `maxChance`
+		 */
+		regen: z
+			.object({
+				share: chance,
+				chance,
+				chancePerLevel: z.number().nonnegative(),
+				maxChance: chance
+			})
+			.strict()
+			.optional(),
 		/** Main stats at level 1, as shares of the player's stat */
 		base: z.partialRecord(z.enum(combat), positive).default({}),
 		/** Specials at maxLevel, as shares */

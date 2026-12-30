@@ -187,7 +187,7 @@ export class IdleActionManager {
 			'study-kinetics': {
 				id: 'study-kinetics',
 				name: 'study kinetics',
-				description: 'classical kintetic reflex metholodogies',
+				description: 'classical kinetic reflex methodologies',
 				progress: 0,
 				baseDuration: STUDYING_BASE_DURATION,
 				duration: STUDYING_BASE_DURATION,

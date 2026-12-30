@@ -1,3 +1,4 @@
+import { loadZones } from '#lib/config/zones.ts';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
@@ -10,7 +11,7 @@ afterEach(() => {
 });
 
 /** The page with every area up to a zone's last one open, and that one won `wins` times */
-function pageText(zone: 1 | 2, wins: number) {
+function pageText(zone: 1 | 2, wins: number, marathonsWon: string[] = []) {
 	vi.stubGlobal('matchMedia', () => ({
 		matches: false,
 		addEventListener() {},
@@ -31,6 +32,7 @@ function pageText(zone: 1 | 2, wins: number) {
 		...emptyAdventureState(),
 		areaCompletions,
 		selectedArea: last,
+		marathonsWon,
 		// Kills last for good, so a boss beaten before a retreat still has one
 		defeats: { [`zone-${zone}/boss`]: 1 }
 	});
@@ -39,18 +41,24 @@ function pageText(zone: 1 | 2, wins: number) {
 
 describe('the last area’s hint', () => {
 	const ASK = 'beat the boss here once';
+	const need = loadZones().rules.areaUnlockCompletions;
 
-	it('asks for the boss until it is beaten in this run, even if an earlier one did', () => {
-		expect(pageText(1, 0)).toContain(ASK);
-		cleanup();
-		const open = pageText(1, 1);
-		expect(open).not.toContain(ASK);
+	it('counts the wins a zone with a marathon needs, from none, even if an earlier run beat the boss', () => {
+		// Zone 1's next zone opens on 10 wins and its marathon (0027)
+		for (const won of [[], ['zone-1']]) {
+			const text = pageText(1, 0, won);
+			expect(text).toContain(`(0 / ${need})`);
+			expect(text).not.toContain(ASK);
+			cleanup();
+		}
+		const open = pageText(1, need, ['zone-1']);
+		expect(open).not.toContain(`(${need} / ${need})`);
 		expect(open).not.toMatch(/defeated the boss/);
 	});
 
 	it('says the next zone isn’t ready after the last zone’s boss', () => {
-		expect(pageText(2, 0)).toContain(ASK);
+		expect(pageText(2, 0, ['zone-1'])).toContain(ASK);
 		cleanup();
-		expect(pageText(2, 1)).toMatch(/defeated the boss/);
+		expect(pageText(2, 1, ['zone-1'])).toMatch(/defeated the boss/);
 	});
 });

@@ -320,6 +320,18 @@
 		gap: 1rem;
 	}
 
+	/* Desktop: cards wide enough for a title such as "study athletics" on one line (0029 §6) */
+	@media (min-width: 1024px) {
+		.actions-grid {
+			grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+		}
+
+		.action-card:not(.research) {
+			min-height: 0;
+			padding: 1rem;
+		}
+	}
+
 	.action-card.research {
 		grid-column: 1 / -1;
 		min-height: 0;

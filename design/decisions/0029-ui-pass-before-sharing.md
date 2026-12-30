@@ -1,7 +1,9 @@
 # 0029: UI pass before sharing
 
 - **Status**: Draft. Each choice marked (operator) is settled. Built so far: the act headings
-  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)) and the `???` page's text (§9).
+  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)), the `???` page's text (§9), and
+  rollout steps 1 to 3 (§1 to §3, §4's page list,
+  and §5 to §7).
 - **Date**: 2026-12-29
 - **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
 
@@ -25,7 +27,7 @@ bars in the header squeezes the enemy, and there are small rough edges.
 It extends 0003's rule that every stretch has one goal in the nav, with the same glow and no new text.
 
 - **Upgrades** glows from when the first upgrade is affordable (100 EXP) until one is bought.
-- **The library** glows from level 2 until it is opened.
+- **The library** glows from level 2 until it is opened, or until level 3, when the `???` page becomes the one goal (0003).
 
 ### 2. Adventure explains itself (operator, 2026-12-29)
 
@@ -35,23 +37,36 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
 - **One goal line** at the top of the adventure page: win the first run, open the next area, beat the boss, win the
   [marathon](0027-zone-marathons-and-ladder.md). The nav doesn't glow for it, so the glow stays for big moments.
 - The words are in §9.
+- **As built**: the marathon goal came with the marathon's screen ([0027](0027-zone-marathons-and-ladder.md#built-so-far)).
+  Zone 2 has no marathon yet, so its boss leaves no goal. After a retreat, the first-run
+  goal and the card's line don't return.
 
 ### 3. The header's run bars (operator, 2026-12-29)
 
 At 1024px with six-digit HP the enemy's name is cut to "hu…" and its bar is about 10px long. At 375px, 12 of 14 enemy names are wider
 than their column. This replaces the single row from tablets up in [0020 §2](0020-ui-consistency-pass.md).
 
-- **The name gets its own line** at every width, and the enemy gets the widest column.
+- **The name gets its own line** at every width, and the enemy's column always fits the longest enemy name.
+- **Your bar carries your name**, not "HP", cut off if it's too long, and is as wide as the enemy's wherever there's room (operator, 2026-12-30).
 - He pictured the name **below** the bar and is fine with either. Build it below, and show him both.
 - **The amounts show only where they fit.** Pick the width by measuring the longest names with six-digit HP. The adventure page always
   shows them.
+- **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
+- Later idea (operator, 2026-12-30): "<name> HP" where there's room.
+- **AP is blue** (`--blue`, so purple on Prussian Blue) in the header's top row, so it stands apart from EXP on a cramped phone (operator, 2026-12-30).
+- **The level is shorter on phones** (operator, 2026-12-30): "lv 5" and "max lv 5", as on the upgrade cards. Wider screens keep "level: 5"
+  and "max level: 5".
+- **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
+  `RunBars.svelte` puts the name below; drop it to put the name above. On the smallest phones the names are
+  a little smaller, so they fit.
 
 ### 4. Page names (operator, 2026-12-29)
 
 New players see icons without names: the strip names only the current page.
 
 - **For now**: tapping the current page's name, above the strip, slides up a list of the pages: icon on the left, name on the right, with
-  the same badges and colours. The name gets a small arrow. The strip stays as it is.
+  the same badges and colours. The name gets a small arrow, to the right of the AP or KP count on the pages that
+  show one (operator, 2026-12-30). The strip stays as it is.
 - **After sharing**: a named sidebar that is always open on desktop, while phones keep the strip and the menu. This reopens
   [0020 §1](0020-ui-consistency-pass.md).
 
@@ -59,6 +74,10 @@ New players see icons without names: the strip names only the current page.
 
 The order stays, and the journey and session logs start closed on phones. With no run going, the first "start" button is about 1,100px
 down today. Measure it again afterwards.
+
+**Measured at 375px** (from the top of the page's scroll area, no run going): a new player, 978px before and
+860px after; with zone 2 open, 1,432px before and 1,236px after. "After" includes the goal line, and for the new
+player the card's line. "Phone" means 600px wide or less.
 
 ### 6. Polish (operator, 2026-12-29)
 
@@ -88,13 +107,15 @@ the logo in a light colour on Prussian Blue, with the game's name. The operator 
 | `???` page, opening                    | I feel like I'm supposed to go somewhere, but I don't think I'm ready yet.                              |
 | `???` page, stats still to train       | Can I really get in shape by reading about it? Only one way to find out.                                |
 | `???` page, stats trained              | I feel like I am ready to head out, but I could still use a bit of practice before I leave.             |
-| Early version banner on phones         | pre-release version. learn more.                                                                        |
-| Early version banner on wide screens   | this game is a pre-release version and there will be changes. learn more here.                          |
+| Early version banner on phones         | pre-release game. [learn more]                                                                          |
+| Early version banner on wide screens   | this is a pre-release game and there will be changes. [learn more]                                      |
 
 - The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
+- **[learn more] is a button, and a tap anywhere on the banner works too** (operator, 2026-12-30).
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
 - **The goal line is plain for now**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
-  "goal: leave penn station." Names come from the zone data. **Later he adds a remark** in the character's voice under each goal.
+  "goal: leave penn station." Names come from the zone data. Until the player has met a boss, the line says
+  "goal: beat the zone 2 boss." instead (operator, 2026-12-30). **Later he adds a remark** in the character's voice under each goal.
 
 ## Alternatives considered
 

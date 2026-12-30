@@ -112,6 +112,9 @@ them as skills, read the file when the operator names one and follow it.
   `git checkout -B <branch> origin/<branch>` first. Agents without a shell
   (docy-boi) can't do that, so run them in the main checkout, with no other
   agent editing the same files.
+- **The pre-commit hook doesn't run in a new worktree**: `.husky/_` is gitignored, so it's missing there and commits skip every check
+  without a word. Run `npm run prepare` in the worktree (needs `node_modules`), or run `npm run validate` before committing.
+- **Never use a bare `git stash` in a worktree**: all worktrees share one stash.
 - **Stale preview:** Pages serves the HTML with `cache-control: max-age=600`,
   so a new preview can take several hard refreshes to show. When the operator
   reports a playtest result, believe it and investigate yourself (deploy log,
@@ -148,14 +151,23 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.67.0).** Three stacked PRs are open, for the operator to merge together:
+**Now (2026-12-30, 0.67.1).** A native stack is open for the operator to merge. Its branches start with
+`claude/ecstatic-goodall-epthcu`:
 
-1. #171, from `claude/blissful-ramanujan-vfqi35`: the roadmap for sharing, the design doc cleanup and the journal's act heading.
-2. #172, from `claude/blissful-ramanujan-vfqi35-ui`: the UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)), the `???` page's
-   text and the huddle's rulings on marathons, the fresh start and feedback.
-3. The roadmap, regrouped by milestone, from `claude/blissful-ramanujan-vfqi35-roadmap`.
+1. #175: the marathon rulings, with drafts for him to choose from: [notices and feedback forms](drafts/sharing-words.md) and
+   [marathon numbers](drafts/0027-marathon-numbers.md).
+2. #176, #177 and #178 (`-ui-1-header`, `-ui-2-goals`, `-ui-3-pages`; #178 has the `preview` label): the UI pass
+   ([0029](decisions/0029-ui-pass-before-sharing.md)), the early version banner and the about page's text.
+3. #181 (`-marathon-screen`): zone 1's marathon, logic and screen, with save 2.14
+   ([0027, built so far](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). Never ship the logic without the screen.
 
-Next: build the UI pass. Zone 2 is open with its items and stories, and
+#179 (`-link-preview`) stands alone on main until he approves the image. The branches `-marathon`, `-words` and `-zone2-numbers`
+are superseded by the stack.
+
+**He still has to choose**: the enemy's name above or below its bar, zone 2's
+marathon numbers, the drafted words, and the marathon's placeholder texts.
+
+Next: zone 2's marathon, the end of content notice, then the retreat scene and repeats. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
 (operator, 2026-12-29). He is restarting his playtest from scratch on production, on his phone. Feedback comes as he plays.
 
@@ -172,16 +184,16 @@ questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and i
 
 Then build, in this order:
 
-1. **UI pass**: [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
+1. **UI pass** (built, in review): [0029](decisions/0029-ui-pass-before-sharing.md), in its rollout order. His words for it are in §9, and the
    `???` page already has them. He owes a remark for each goal, later.
-2. **Early version notice** (operator, 2026-12-29). Only the about page says it today.
+2. **Early version notice** (built, in review; operator, 2026-12-29). Only the about page says it today.
    - A banner at the top like the green "gear pickups available" one (`FirstKillNotice.svelte`). It stays until the player
      clicks it, which opens the about page, or visits that page. Cut the text short on small screens.
-     His draft: "this game is a pre-release version and there will be changes. learn more here."
-   - The about page explains it: major mechanics can change and saves may be reset before 1.0, but from 1.0 on every
-     save is kept and can always be converted to a new version ([policy](SAVE-MIGRATIONS.md)).
+     His final words are in [0029 §9](decisions/0029-ui-pass-before-sharing.md).
+   - The about page explains it: major mechanics can change and saves may be reset before 1.0, and from 1.0 on the game stays
+     backwards-compatible. It also mentions auto-backup and cloud saves, which aren't built yet ([policy](SAVE-MIGRATIONS.md)).
    - It appears from level 2 (operator, 2026-12-29, [0029 §7](decisions/0029-ui-pass-before-sharing.md)).
-3. **Transition run**: [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
+3. **Transition run** (zone 1 built, in review): [design and numbers](decisions/0027-zone-marathons-and-ladder.md). 50 fights is
    settled, and regen on the metrocard is a small chance to fire each round. Penn Station stays
    open while the marathon waits; areas 1 to 4 grey out. Each zone tests one
    stat ([scheme](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)), so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.

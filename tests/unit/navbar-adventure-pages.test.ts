@@ -148,6 +148,9 @@ describe('navbar: AP upgrades and bestiary', () => {
 		expect(balance()).toBeNull();
 		await fireEvent.click(ap(container)!);
 		expect(balance()!.textContent).toBe('100 AP');
+		// The arrow closes the line, after the count, and the whole line opens the page list
+		expect(container.querySelector('.name-button')!.lastElementChild!.tagName).toBe('svg');
+		expect(container.querySelector('.name-button')!.contains(balance())).toBe(true);
 		expect(container.querySelector('.page-name')!.textContent).toContain('AP upgrades');
 		await fireEvent.click(container.querySelector('.track button')!); // practice
 		expect(balance()).toBeNull();

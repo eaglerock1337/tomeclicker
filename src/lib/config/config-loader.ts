@@ -101,7 +101,8 @@ const BalanceSchema = z
 				statsLevel: positiveInt,
 				statTrainingLevel: positiveInt,
 				adventureGoalLevel: positiveInt,
-				upgradePreviewLevel: positiveInt
+				upgradePreviewLevel: positiveInt,
+				versionNoticeLevel: positiveInt
 			})
 			.strict(),
 		levels: z

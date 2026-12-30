@@ -20,7 +20,7 @@ const summaries = {
 		label: 'Somewhere',
 		detail: 'heading out',
 		progress: 0.5,
-		hp: { current: 10, max: 10 },
+		hp: { name: 'Bob', current: 10, max: 10 },
 		enemy: null
 	}
 } as const;
@@ -175,7 +175,7 @@ describe('Header fight line', () => {
 			detail: 'fight 1 of 3',
 			shortDetail: '1 of 3',
 			progress: 0.5,
-			hp: { current: 9, max: 10 },
+			hp: { name: 'Bob', current: 9, max: 10 },
 			enemy
 		});
 		const { container } = render(Header, { props: { game } });
@@ -202,10 +202,10 @@ describe('Header fight line', () => {
 		expect(texts()).toEqual([['fight 1 of 3'], ['1 of 3']]);
 	});
 
-	it('shows the run, your HP and the enemy by name as three bars', () => {
+	it('shows the run, you and the enemy by name as three bars', () => {
 		const { names, values } = bars({ name: 'Rat', current: 3, max: 4 });
 		expect(names[0]).toContain('1 of 3');
-		expect(names.slice(1)).toEqual(['HP', 'Rat']);
+		expect(names.slice(1)).toEqual(['Bob', 'Rat']);
 		expect(values).toEqual(['50', '90', '75']);
 	});
 
@@ -255,6 +255,30 @@ describe('Library details in the running line', () => {
 			expect(game.runningActionSummary()?.researchPayout).toBeUndefined();
 		} finally {
 			vi.useRealTimers();
+		}
+	});
+});
+
+describe('Header level', () => {
+	it('is short on a phone and spelled out with room, at the cap too', () => {
+		const at = (matches: boolean, level: number) => {
+			vi.stubGlobal('matchMedia', () => ({
+				matches,
+				addEventListener: () => {},
+				removeEventListener: () => {}
+			}));
+			const game = new GameBuilder().withLevel(level).build();
+			const { container, unmount } = render(Header, { props: { game } });
+			flushSync();
+			const text = [...container.querySelectorAll('.container > .item')].at(-1)!.textContent!;
+			unmount();
+			return text.replace(/\s+/g, ' ').trim();
+		};
+		try {
+			expect([at(true, 2), at(true, 5)]).toEqual(['lv 2', 'max lv 5']);
+			expect([at(false, 2), at(false, 5)]).toEqual(['level: 2', 'max level: 5']);
+		} finally {
+			vi.unstubAllGlobals();
 		}
 	});
 });

@@ -3,7 +3,7 @@
  * balance sim. A piece has no refining and no mastery: its level is its drop count.
  */
 
-import type { Combatant } from '#lib/adventure/combat.ts';
+import type { Combatant, Regen } from '#lib/adventure/combat.ts';
 import type { GearBonuses } from '#lib/adventure/gear.ts';
 import {
 	ECONOMY_STATS,
@@ -57,6 +57,13 @@ export function withSet(item: JewelryItem, found: readonly JewelryItem[]): Jewel
 	return { ...item, special };
 }
 
+/** A piece's chance to heal at a level, if it has one (0027 §2). */
+export function jewelryRegen({ regen }: JewelryItem, level: number): Regen | undefined {
+	if (!regen) return undefined;
+	const { share, chance, chancePerLevel, maxChance } = regen;
+	return { share, chance: Math.min(maxChance, chance + chancePerLevel * (level - 1)) };
+}
+
 /** What one piece gives at a level, all of it in shares (0.02 is +2%). */
 export function jewelryBonus({ item, level, slotBonus = 0 }: WornJewelry, rules: Curves) {
 	const scale = jewelryScale(level, rules);
@@ -86,6 +93,9 @@ export function jewelryTotals(
 		const bonus = jewelryBonus({ ...piece, item: withSet(piece.item, items) }, rules);
 		for (const stat of combatStats) bonuses.percent[stat] += bonus.percent[stat];
 		for (const stat of ECONOMY_STATS) economy[stat] += bonus.economy[stat];
+		// One regen: only the zone 1 amulet has it, and there is one amulet slot
+		const regen = jewelryRegen(piece.item, piece.level);
+		if (regen) bonuses.regen = regen;
 	}
 	// Drop chance is capped on the chance it makes (rollRunLoot), these on their sum
 	economy.masteryExp = Math.min(rules.caps.masteryExp, economy.masteryExp);

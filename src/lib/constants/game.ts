@@ -210,6 +210,7 @@ export const ADVENTURE_GOAL_LEVEL = balance.unlocks.adventureGoalLevel;
 
 /** From this character level, the next level's upgrades show greyed on the Upgrades page. */
 export const UPGRADE_PREVIEW_LEVEL = balance.unlocks.upgradePreviewLevel;
+export const VERSION_NOTICE_LEVEL = balance.unlocks.versionNoticeLevel;
 export const STAT_STUDYING_COST_BASE = balance.stats.studyingCostBase;
 export const STAT_STUDYING_COST_EXPONENT = balance.stats.studyingCostExponent;
 export const STAT_LEVELS_PER_CHARACTER_LEVEL = balance.stats.levelsPerCharacterLevel;

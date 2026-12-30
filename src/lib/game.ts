@@ -85,7 +85,8 @@ import {
 	ADVENTURE_GOAL_LEVEL,
 	STAT_TRAINING_UNLOCK_LEVEL,
 	STATS_UNLOCK_LEVEL,
-	TRAINING_UNLOCK_LEVEL
+	TRAINING_UNLOCK_LEVEL,
+	VERSION_NOTICE_LEVEL
 } from './constants/game';
 
 /**
@@ -125,6 +126,10 @@ function emptyUnknownSaved(): UnknownSaved {
 	return { upgrades: {}, studyingActions: {}, meditationActions: {}, storyEntries: [] };
 }
 
+/** The adventure page's one goal (0029 §2); the view words it */
+export type AdventureGoal =
+	{ kind: 'first-run' } | { kind: 'open-area' | 'boss' | 'marathon'; name: string };
+
 /**
  * Main game state and logic controller
  * Manages player progression, upgrades, level system, and save/load functionality
@@ -142,8 +147,8 @@ export interface RunningActionSummary {
 	researchPayout?: number;
 	/** 0..1 */
 	progress: number;
-	/** A run only: the player's HP */
-	hp?: { current: number; max: number };
+	/** A run only: the player's name and HP */
+	hp?: { name: string; current: number; max: number };
 	/** A run only, while fighting: the enemy's name (??? until met), level and HP */
 	enemy?: { name: string; short?: string; level?: number; current: number; max: number } | null;
 }
@@ -1698,7 +1703,7 @@ export class Game {
 				detail,
 				shortDetail,
 				progress,
-				hp: { current: status.hp, max: status.maxHp },
+				hp: { name: this.name, current: status.hp, max: status.maxHp },
 				enemy
 			};
 		}
@@ -1739,7 +1744,9 @@ export class Game {
 		return (
 			actions.some((a) => this.canStartStudying(a.id)) ||
 			(this.adventureRevealed() &&
-				this.adventureManager.getAreas().some((area) => this.canStartAdventure(area.key)))
+				[...this.adventureManager.getAreas(), ...this.adventureManager.getMarathons()].some(
+					(area) => this.canStartAdventure(area.key)
+				))
 		);
 	}
 
@@ -1756,6 +1763,76 @@ export class Game {
 			return 'adventure';
 		}
 		return null;
+	}
+
+	/** Upgrades glows from the first affordable upgrade until one is bought (0029 §1) */
+	showUpgradesGoal(): boolean {
+		return (
+			this.retreatCount === 0 &&
+			this.level === 1 &&
+			this.showUpgrades() &&
+			Object.values(this.upgrades).every((u) => u.currentLevel === 0) &&
+			this.getAvailableUpgradeCount() > 0
+		);
+	}
+
+	/**
+	 * The Library glows from when it opens until the view has seen it opened (0029 §1), or
+	 * until the "???" page takes over: one goal at a time (0003)
+	 */
+	showLibraryGoal(): boolean {
+		return (
+			this.retreatCount === 0 && this.showTraining() && this.level < STAT_TRAINING_UNLOCK_LEVEL
+		);
+	}
+
+	/** The early version banner is offered from here; the view remembers who has read it (0029 §7) */
+	showVersionNotice(): boolean {
+		return this.retreatCount > 0 || this.level >= VERSION_NOTICE_LEVEL;
+	}
+
+	/**
+	 * The adventure page's one goal (0029 §2). A marathon (0027) follows its boss
+	 * until won, unless this journey has the next zone open anyway (an older save).
+	 */
+	getAdventureGoal(): AdventureGoal | null {
+		const adventure = this.adventureManager;
+		const zones = adventure.getZones();
+		const won = (key: string) => adventure.getCompletions(key) > 0;
+		if (this.retreatCount === 0 && !zones.some((z) => z.areas.some((a) => won(a.key)))) {
+			return { kind: 'first-run' };
+		}
+		for (const [i, zone] of zones.entries()) {
+			if (!adventure.isZoneOpen(zone.id)) return null;
+			const locked = zone.areas.find((a) => !adventure.isUnlocked(a.key));
+			if (locked) return { kind: 'open-area', name: locked.name };
+			const area = zone.areas.find((a) => a.boss && !won(a.key));
+			if (area?.boss) {
+				// Not named before the player has met it (operator, 2026-12-30)
+				const met = adventure.isEnemyMet(zone.id, area.boss.id);
+				return { kind: 'boss', name: met ? area.boss.name : `zone ${area.zoneIndex + 1} boss` };
+			}
+			const marathon = adventure.getMarathon(zone.id);
+			const next = zones[i + 1];
+			if (marathon && !marathon.won && !(next && adventure.isZoneOpen(next.id))) {
+				return { kind: 'marathon', name: marathon.area.name };
+			}
+			// Won on an earlier journey: the boss area's wins alone open the next zone
+			const need = marathon && next && adventure.getUnlockRequirement(next.areas[0].key);
+			if (need && adventure.getCompletions(need.previous.key) < need.wins) {
+				return { kind: 'open-area', name: next.areas[0].name };
+			}
+		}
+		return null;
+	}
+
+	/** Whether this area's card says losing still helps: the first area, until the first win */
+	showFirstWinHint(areaKey: string): boolean {
+		return (
+			this.retreatCount === 0 &&
+			areaKey === this.adventureManager.getZones()[0]?.areas[0]?.key &&
+			this.adventureManager.getCompletions(areaKey) === 0
+		);
 	}
 
 	/**
@@ -2141,6 +2218,9 @@ export class Game {
 			gearPickupClaims,
 			seenSlots,
 			readStories,
+			marathonsWon,
+			keptZones,
+			keptStories,
 			...unknownAdventure
 		} = state.adventure;
 		this.unknownAdventure = unknownAdventure;
@@ -2166,7 +2246,10 @@ export class Game {
 			bestiary,
 			gearPickupClaims,
 			seenSlots,
-			readStories
+			readStories,
+			marathonsWon,
+			keptZones,
+			keptStories
 		} as AdventureState);
 
 		// A save from before 2.4 has no seen set: every upgrade open now counts as

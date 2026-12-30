@@ -140,6 +140,17 @@ zones:
       rewards: { statExp: 9115, charExp: 227812.5, ap: 15.1875 }
       jewelry: { name: avian signet ring, slot: ring }
     rareJewelry: { name: token ring, slot: ring }
+    # The marathon (0027 §1-§2): opens when area 5 has its wins, is won once ever,
+    # and holds zone 2 and areas 1-4 until then. A kill pays as in any run.
+    # PROVISIONAL entry: 0.5 x the expected base character EXP of a won marathon,
+    # the rule the areas' entries follow
+    marathon:
+      {
+        name: leave penn station,
+        fights: 50,
+        entryCharExp: 1117078,
+        challenge: it tests endurance.
+      }
     # RETIRED, REPLAY ONLY. Do not tune. Level 1 strengths (λ) from before
     # enemy levels: a run saved under combat rules 1 or earlier replays with
     # these, without levels, so it fights what it was paid for (0006 §8c).

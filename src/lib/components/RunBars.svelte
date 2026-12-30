@@ -52,7 +52,7 @@
 			<span class="amount">{formatPercent(run.progress)}</span>
 		</div>
 		<div class="meter">
-			<span class="name">HP</span>
+			<span class="name">{run.hp?.name}</span>
 			{@render bar('hp', 'your hp', share(run.hp))}
 			<span class="amount">{amount(run.hp)}</span>
 		</div>
@@ -82,19 +82,26 @@
 
 	.meters {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.75rem;
+		/* "12 of 12", then you and the enemy share the rest evenly, once the longest enemy
+		   name fits (0029 §3). A long player name is cut off */
+		grid-template-columns: minmax(8ch, max-content) minmax(0, 1fr) minmax(20.5ch, 1fr);
+		gap: 0.6rem;
 	}
 
-	/* Tight: the name over its bar, and the bar alone says how much */
+	/* The bar and, where it fits, the amount. The name has a line of its own */
 	.meter {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-content: start;
+		align-items: center;
+		row-gap: 2px;
 		min-width: 0;
 	}
 
 	.name {
+		grid-column: 1 / -1;
+		/* Below the bar. Drop this one line to put the name above it */
+		order: 1;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -107,6 +114,7 @@
 	}
 
 	.amount {
+		margin-left: 0.6ch;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
@@ -134,6 +142,13 @@
 		background: var(--red);
 	}
 
+	/* The smallest phones: the longest enemy names still fit */
+	@container (max-width: 19rem) {
+		.run-bars:not(.large) .meters {
+			font-size: 0.85em;
+		}
+	}
+
 	@container (min-width: 30rem) {
 		.roomy {
 			display: inline;
@@ -144,20 +159,15 @@
 		}
 	}
 
-	/* Room for it: name, bar, amount on one row */
+	/* The amounts only where they fit beside a bar, measured with six-digit HP */
 	@container (min-width: 40rem) {
+		/* You and the enemy evenly, each with room for an amount beside the bar */
 		.run-bars:not(.large) .meters {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
 			gap: 1.5rem;
 		}
 
-		.run-bars:not(.large) .meter {
-			flex-direction: row;
-			align-items: center;
-			gap: 0.6rem;
-		}
-
 		.run-bars:not(.large) .bar {
-			flex: 1 1 3rem;
 			height: 0.5em;
 		}
 
@@ -198,6 +208,7 @@
 	/* Names wrap rather than cut off, and their bars still line up */
 	.large .name {
 		grid-area: name;
+		order: 0;
 		font-size: 0.85rem;
 		font-weight: 700;
 		white-space: normal;
@@ -221,6 +232,7 @@
 	.large .amount {
 		grid-area: amount;
 		display: block;
+		margin-left: 0;
 		min-height: 1.2em;
 		font-size: 0.75rem;
 	}

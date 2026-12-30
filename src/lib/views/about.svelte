@@ -54,11 +54,19 @@
 			<h2>early version</h2>
 		</div>
 		<div class="section-body">
+			<!-- The operator's words (0029 §9) -->
 			<p class="credits-text">
-				this game is still being built. numbers, features and saves can change between updates, and
-				you may need to start over from time to time.
+				This is a pre-release version. Before 1.0, major mechanics can change and saves may be
+				reset.
 			</p>
-			<p class="credits-text">export your save in settings now and then to keep a copy.</p>
+			<p class="credits-text">
+				From 1.0 forward, the game will be backwards-compatible and progress will never be lost with
+				backups in place.
+			</p>
+			<p class="credits-text">
+				Auto-backup and cloud save options coming in the future. Until then, periodically export
+				your save under settings to keep a copy.
+			</p>
 		</div>
 	</section>
 
@@ -77,26 +85,6 @@
 			>
 				<GithubIcon size={20} />
 				<span>GitHub repository</span>
-				<ExternalLink size={16} class="external-icon" />
-			</a>
-			<a
-				href="https://tomeclicker.marks.dev"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-item"
-			>
-				<Globe size={20} />
-				<span>production site</span>
-				<ExternalLink size={16} class="external-icon" />
-			</a>
-			<a
-				href="https://tomeclicker-dev.marks.dev"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-item"
-			>
-				<Globe size={20} />
-				<span>test site (GitHub Pages)</span>
 				<ExternalLink size={16} class="external-icon" />
 			</a>
 			<a href="https://marks.dev" target="_blank" rel="noopener noreferrer" class="link-item">

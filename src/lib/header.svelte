@@ -118,7 +118,13 @@
 		{/if}
 		<!-- At the cap the label itself says so, in the yellow of a maxed upgrade -->
 		<div class="item" class:capped={game.isAtLevelCap()}>
-			{game.isAtLevelCap() ? `${MAX_LEVEL_LABEL}` : 'level'}: {game.level}
+			{#if narrowScreen.value}
+				<!-- As on the upgrade cards; EXP and AP need the room (0029 §3) -->
+				{game.isAtLevelCap() ? 'max lv' : 'lv'}
+				{game.level}
+			{:else}
+				{game.isAtLevelCap() ? MAX_LEVEL_LABEL : 'level'}: {game.level}
+			{/if}
 		</div>
 	</div>
 	<!-- Under the EXP it tracks, and the running action's bar under its own line, so each bar
@@ -226,8 +232,10 @@
 		overflow: clip;
 	}
 
+	/* Its own colour, so it reads apart from EXP when the two almost touch (0029 §3) */
 	.ap {
 		flex: none;
+		color: var(--blue);
 		white-space: nowrap;
 	}
 

@@ -226,7 +226,8 @@ describe('Balance config (design 0002 step 1 / 0014 section 6)', () => {
 				statsLevel: 3,
 				statTrainingLevel: 3,
 				adventureGoalLevel: 4,
-				upgradePreviewLevel: 2
+				upgradePreviewLevel: 2,
+				versionNoticeLevel: 2
 			},
 			levels: {
 				baseCost: 1000,

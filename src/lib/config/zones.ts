@@ -122,6 +122,22 @@ const RegularEnemySchema = enemySchema({
 const ZoneBossSchema = enemySchema({ jewelry: jewelry(z.literal('amulet')) });
 const RoamingBossSchema = enemySchema({ jewelry: jewelry(z.literal('ring')) });
 
+/**
+ * The zone's one long run that opens the next zone (0027 §1). Optional: a zone
+ * without one opens the next with a single win against its boss.
+ */
+const MarathonSchema = z
+	.object({
+		name,
+		/** An equal share for each area, in order; the roaming boss is the last */
+		fights: z.number().int().min(AREAS_PER_ZONE),
+		/** Character EXP to set out, as an area's */
+		entryCharExp: nonNegative,
+		/** Said on the marathon's card, so a loss tells the player what to work on (§3) */
+		challenge: z.string().min(1)
+	})
+	.strict();
+
 const AreaSchema = z
 	.object({
 		id: structuralId('area'),
@@ -162,6 +178,7 @@ const ZoneSchema = z
 		retiredStrengths: z
 			.record(z.string().regex(/^(enemy-\d+|boss|roaming-boss)$/), positive)
 			.optional(),
+		marathon: MarathonSchema.optional(),
 		areas: z.array(AreaSchema).length(AREAS_PER_ZONE)
 	})
 	.strict()
