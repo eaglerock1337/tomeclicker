@@ -10,6 +10,7 @@
 		jewelryLines,
 		refineScale,
 		regenText,
+		dodgeText,
 		specialValues,
 		bonusTypeLabel
 	} from '#lib/utils/gear-display.ts';
@@ -41,6 +42,7 @@
 	<dd>{effects.special}</dd>
 </dl>
 {#if isOwnedJewelry(owned) && owned.item.regen}<p>{regenText(owned.item, owned.level)}</p>{/if}
+{#if isOwnedJewelry(owned) && owned.item.dodge}<p>{dodgeText(owned.item, owned.level)}</p>{/if}
 
 <style>
 	p {

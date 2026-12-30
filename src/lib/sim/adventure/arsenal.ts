@@ -69,8 +69,8 @@ export function combatPower(player: Combatant, enemy: Combatant, adventure: Adve
 				damage(off.followUpAttack, enemy.defense, combat);
 		}
 	}
-	dealt *= 1 - dodgeChance(enemy.speed, player.speed, combat);
-	taken *= 1 - dodgeChance(player.speed, enemy.speed, combat);
+	dealt *= 1 - dodgeChance(enemy.dodge, enemy.speed, player.speed, combat);
+	taken *= 1 - dodgeChance(player.dodge, player.speed, enemy.speed, combat);
 	return Math.log(dealt / enemy.maxHp) - Math.log(taken / player.maxHp);
 }
 

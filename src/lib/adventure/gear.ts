@@ -34,6 +34,8 @@ export interface GearBonuses {
 	percent: Combatant;
 	/** From worn jewelry (0027 §2) */
 	regen?: Regen;
+	/** Base chance to dodge, from worn jewelry (0030) */
+	dodge?: number;
 }
 
 const combatStats = ['maxHp', 'attack', 'defense', 'speed'] as const;
@@ -350,6 +352,7 @@ export function buildPlayerCombatant(
 	}
 	const player = applyGear(unarmed, bonuses);
 	if (extra?.regen) player.regen = extra.regen;
+	if (extra?.dodge) player.dodge = extra.dodge;
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
 	player.speed *= kind.speed;

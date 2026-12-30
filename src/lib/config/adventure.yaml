@@ -51,7 +51,8 @@ combat:
     slope: 0.25 # (0023, provisional) added per step of excess speed ratio
     softCap: 0.6 # (0023, provisional) diminishing returns above this, never reaching 1
   # Dodging (0030): a fighter faster than its attacker may take no damage from a hit.
-  # Chance = softCap(slope × (own speed / attacker's speed − 1)), for both sides.
+  # Chance = softCap(base + slope × (own speed / attacker's speed − 1)), for both sides.
+  # The base is 0 unless worn jewelry gives one.
   dodge:
     slope: 0.25 # (0030, provisional) 25% at twice the attacker's speed
     softCap: 0.25 # (0030, provisional) diminishing returns above this, 46% at three times

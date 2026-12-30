@@ -157,7 +157,7 @@ them as skills, read the file when the operator names one and follow it.
 end of content notice are live (0.71.0). The feedback links are live (0.72.0). He approved what save 3.0 drops (0028, 2026-12-30): it ships
 first, as a normal version bump (operator, 2026-12-30). The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
-**He still has to choose** the marathon's placeholder texts. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
+**He still has to choose** the marathons' placeholder texts, except zone 2's name. Dodging is for both sides in every fight (operator, 2026-12-30, [0027 §3](decisions/0027-zone-marathons-and-ladder.md)).
 
 Dodging ([0030](decisions/0030-dodging.md)) is on `-dodging`, on top of the fresh start (`-fresh-start`), and zone 2's marathon on `-marathon-2`, on top of that.
 

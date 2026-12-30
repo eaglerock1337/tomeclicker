@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ROAMING_BOSS_ID, areaLineup, withMarathons, worldAreas } from '#lib/adventure/areas.ts';
 import { resolveFight } from '#lib/adventure/combat.ts';
-import { jewelryRegen } from '#lib/adventure/jewelry.ts';
+import { dodgeText } from '#lib/utils/gear-display.ts';
+import { jewelryDodge, jewelryRegen } from '#lib/adventure/jewelry.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
 import { loadGear } from '#lib/config/gear.ts';
 import { loadJewelry } from '#lib/config/jewelry.ts';
@@ -249,6 +250,26 @@ describe('regen on the metrocard (0027 §2)', () => {
 		const { regen } = manager.serialize().run!.player;
 		expect(regen).toEqual({ chance: 0.1, share: 0.01 });
 		expect(throughSave(manager.serialize()).run!.player.regen).toEqual(regen);
+	});
+});
+
+describe('the police badge’s dodge (0030)', () => {
+	const BADGE = 'zone-2/amulet';
+	const badge = loadJewelry(world).items.find((i) => i.id === BADGE)!;
+
+	it('grows a little a level and stops at its cap', () => {
+		expect(jewelryDodge(badge, 2)).toBeGreaterThan(jewelryDodge(badge, 1));
+		expect(jewelryDodge(badge, 1000)).toBe(badge.dodge!.maxChance);
+		expect(dodgeText(badge, 1)).toMatch(/\d%/);
+	});
+
+	it('goes into a run with the worn amulet, and survives a reload', () => {
+		const items = { [BADGE]: { drops: 3, level: 0, itemExp: 0 } };
+		const { manager } = harness({ items, loadout: { amulet: BADGE } }, 12);
+		expect(manager.start(A1)).toBe(true);
+		const { dodge } = manager.serialize().run!.player;
+		expect(dodge).toBe(jewelryDodge(badge, 3));
+		expect(throughSave(manager.serialize()).run!.player.dodge).toBe(dodge);
 	});
 });
 

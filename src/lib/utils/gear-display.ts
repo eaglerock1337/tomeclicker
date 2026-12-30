@@ -2,7 +2,7 @@ import { gearRulesFor, loadGear, type GearItem, type GearSlot } from '#lib/confi
 import type { ItemArtName } from '#lib/data/item-icons.ts';
 import type { ARMOR_SLOTS } from '#lib/config/zones.ts';
 import { isJewelry, loadJewelry, type JewelryItem, type JewelrySlot } from '#lib/config/jewelry.ts';
-import { jewelryScale, jewelryRegen } from '#lib/adventure/jewelry.ts';
+import { jewelryScale, jewelryDodge, jewelryRegen } from '#lib/adventure/jewelry.ts';
 import { levelScale, masteryCost } from '#lib/adventure/gear.ts';
 import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
 import type { LoadoutSlot, OwnedGear, OwnedItem } from '#lib/adventure/arsenal.ts';
@@ -206,9 +206,20 @@ export function jewelryLines(item: JewelryItem, level: number, slotBonus = 0) {
 export function regenText(item: JewelryItem, level: number): string | null {
 	const regen = jewelryRegen(item, level);
 	if (!regen) return null;
-	// Trimmed by hand: "10%", not formatPercent's "10.000%"
-	const percent = (share: number) => `${Number((share * 100).toFixed(1))}%`;
-	return `${percent(regen.chance)} chance each round to heal ${percent(regen.share)} of your full HP.`;
+	return `${shortPercent(regen.chance)} chance each round to heal ${shortPercent(regen.share)} of your full HP.`;
+}
+
+/** A piece's base chance to dodge, in words, or null without one (0030). */
+export function dodgeText(item: JewelryItem, level: number): string | null {
+	const chance = jewelryDodge(item, level);
+	return chance
+		? `${shortPercent(chance)} chance to dodge a hit, and more if you are faster.`
+		: null;
+}
+
+/** Trimmed by hand: "10%", not formatPercent's "10.000%" */
+function shortPercent(share: number): string {
+	return `${Number((share * 100).toFixed(1))}%`;
 }
 
 /** Everything a charm gives now, one line per bonus: a stat it raises twice is added up. */
