@@ -33,9 +33,20 @@ The reset comes with 0.100.0, a notice after the update explains it, and there i
 - **It is paid at the new save's first retreat, all at once**, on top of what that retreat pays (about 3 KP). KP opens when it
   normally does.
 
+**A new major save version, 3.0, under its own storage key** (operator's idea, 2026-12-30). The keys already work this way
+([save formats](../SAVE-MIGRATIONS.md)): each major has its own, and a newer build never writes to an older one.
+
+- The old save stays untouched under `tomeclicker_save_v2`, so it can be **exported from settings after starting over too**. A hard
+  reset still removes every key.
+- 3.0 doesn't convert a 2.x save. It reads it only for the credit.
+- An old build served by mistake finds its own save and can't damage the new one.
+- It is also the chance to clear the [workarounds](../SAVE-MIGRATIONS.md) that wait for a migration.
+
+**The notice's words**: the plain option in the [draft](../drafts/sharing-words.md#1-fresh-start-notice-0028) (operator, 2026-12-30).
+
 Proposed (staffy-boi):
 
-- The envelope's `firstVersion` tells a new save from an old one. An imported old save takes the same path, and must not be
+- An imported old save takes the same path, and must not be
   a way to claim the credit twice.
 
 ## Alternatives considered
@@ -53,4 +64,4 @@ kind load into the notice, the export holds the old save, the credit is paid onc
 
 ## Open questions
 
-- The notice's words: the operator's to write.
+- Which saved data 3.0 drops or renames, listed for the operator's approval before it is built.

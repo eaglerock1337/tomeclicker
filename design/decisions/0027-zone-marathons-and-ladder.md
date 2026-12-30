@@ -40,7 +40,8 @@ Before building (staffy-boi):
 - **It is won once** (operator, 2026-12-30; replaces his ruling that it returns after every retreat). On later journeys the 10 boss
   area wins open the next zone. Once won, the marathon leaves the list, until optional challenges bring it back
   ([§5](#5-challenge-mode-operators-idea-not-designed)).
-- **Upgrades that need fewer area wins count for its 10 wins too** (operator, 2026-12-30).
+- **Upgrades that need fewer area wins count for its 10 wins too** (operator, 2026-12-30). They only open it sooner: marathons and
+  challenges are special, so these upgrades never make one shorter or easier.
 - **The roaming boss starts roaming only after it** (operator, 2026-12-30). From then on he turns up at a low chance in any of the
   zone's areas, so his ring can be farmed there, and later on the ladder. #007 becomes a main story that #008 waits for.
 - Zone 2 is already open to players with one boss win. They should keep it on that journey, unless
@@ -94,8 +95,9 @@ The same sim, climbing with no other heals. A heal is a share of max HP:
   growing slowly. The zone 2 gate targets about 10% ([0023](0023-damage-and-offhands.md)).
 - **A chance heals the same on average as a smaller steady heal**, so chance alone doesn't favour marathons. If it
   should, let it fire only after fight 12: that wins the marathon and changes nothing in a normal run.
-- **The regen comes on top of the metrocard's all-stats bonus** (operator, 2026-12-30), as in the table. Open: whether later zones'
-  amulets have it too.
+- **The regen comes on top of the metrocard's all-stats bonus** (operator, 2026-12-30), as in the table. Healing stays a
+  **rare stat** (operator, 2026-12-30): not every amulet has it, but some other items and sets will, so that a player can wear something
+  besides the metrocard. It may become common near the endgame.
 - The sim's player farms gear steadily, so a real player may arrive weaker: check it in play.
 
 ### 3. One stat for each zone (operator, 2026-12-30)
@@ -114,6 +116,9 @@ drops at the marathon's end.
 | 10     | All of them   | Everything combined                   |                                  |
 
 - **The police badge gains a speed bonus.** It gives only all stats today, and zone 2's speed bonus is on the fitness ring.
+- **Zone 2's marathon must test Agility** (operator, 2026-12-30: "definitely"). In the simulator, enemies that only get faster make
+  Agility tie with Strength and Endurance. It leads clearly only if an enemy faster than you also hits harder
+  ([numbers](../drafts/0027-marathon-numbers.md#b-zone-2)). Whether to add that rule is open.
 - Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi). Proposed, with both
   zones' entry costs, in the [numbers draft](../drafts/0027-marathon-numbers.md).
 - Stats have a cap at each level. Once all four reach it nobody is specialized, so the test then falls on gear.
@@ -173,7 +178,8 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
 
 ## Open questions
 
-- Whether later zones' amulets have regen too.
+- Zone 2's marathon: should an enemy faster than you hit harder, in that marathon only (staffy-boi's pick)?
+- Which later items and sets heal.
 - Zone 2's numbers (§3).
 - What the ladder's special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
   persistent player, isn't overpowered, and is never needed to beat the game. It should fit with achievements.
