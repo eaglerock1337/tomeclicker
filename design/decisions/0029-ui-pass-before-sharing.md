@@ -107,8 +107,8 @@ the logo in a light colour on Prussian Blue, with the game's name. The operator 
 | `???` page, opening                    | I feel like I'm supposed to go somewhere, but I don't think I'm ready yet.                              |
 | `???` page, stats still to train       | Can I really get in shape by reading about it? Only one way to find out.                                |
 | `???` page, stats trained              | I feel like I am ready to head out, but I could still use a bit of practice before I leave.             |
-| Early version banner on phones         | pre-release version. learn more.                                                                        |
-| Early version banner on wide screens   | this game is a pre-release version and there will be changes. learn more here.                          |
+| Early version banner on phones         | pre-release game. [learn more]                                                                          |
+| Early version banner on wide screens   | this is a pre-release game and there will be changes. [learn more]                                      |
 
 - The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
