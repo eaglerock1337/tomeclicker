@@ -11,6 +11,7 @@
 	import FirstKillNotice from '#lib/components/FirstKillNotice.svelte';
 	import Navbar from '#lib/navbar.svelte';
 	import View from '#lib/view.svelte';
+	import VersionNotice from '#lib/components/VersionNotice.svelte';
 	import StoryModal from '#lib/components/StoryModal.svelte';
 	import TabLockOverlay from '#lib/components/TabLockOverlay.svelte';
 
@@ -32,6 +33,11 @@
 	function openBestiaryPickup(key: string) {
 		bestiaryEntryKey = key;
 		game.menu = 'bestiary';
+		game = game;
+	}
+
+	function openAbout() {
+		game.menu = 'about';
 		game = game;
 	}
 
@@ -311,6 +317,7 @@
 			{/if}
 			<AwayNotice {game} />
 			<FirstKillNotice {game} onopen={openBestiaryPickup} />
+			<VersionNotice {game} {config} onopen={openAbout} />
 			<main class="main-content">
 				<View bind:game bind:config {bestiaryEntryKey} />
 			</main>

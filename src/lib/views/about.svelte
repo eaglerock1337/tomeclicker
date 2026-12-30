@@ -54,9 +54,12 @@
 			<h2>early version</h2>
 		</div>
 		<div class="section-body">
+			<!-- DRAFT for the operator to edit (0029 §7) -->
 			<p class="credits-text">
-				this game is still being built. numbers, features and saves can change between updates, and
-				you may need to start over from time to time.
+				this is a pre-release version. until 1.0, major mechanics can change and saves may be reset.
+			</p>
+			<p class="credits-text">
+				from 1.0 on, every save is kept and can always be converted to a new version.
 			</p>
 			<p class="credits-text">export your save in settings now and then to keep a copy.</p>
 		</div>

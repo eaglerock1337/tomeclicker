@@ -16,6 +16,8 @@ unlocks:
   adventureGoalLevel: 4 # Adventure page and its stat goal
   # From this character level, the next level's upgrades show greyed (design 0002 round 3)
   upgradePreviewLevel: 2
+  # From this character level, the early version banner shows (design 0029 §7)
+  versionNoticeLevel: 2
 
 # Level-up cost = baseCost * costMultiplier^(level-1)
 levels:

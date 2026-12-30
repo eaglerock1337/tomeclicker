@@ -48,6 +48,12 @@ export interface HintsState {
 	adventureSeen?: boolean;
 	/** The same for the "?" page that stands in for it first, so the reveal glows green again */
 	adventureTeaserSeen?: boolean;
+	/** The Library has been opened, ending its glow (0029 §1). Absent: not yet */
+	librarySeen?: boolean;
+	/** Upgrades has been opened while its goal was on, so its glow goes from green to blue */
+	upgradesGoalSeen?: boolean;
+	/** The about page has been opened, ending the early version banner (0029 §7) */
+	aboutSeen?: boolean;
 }
 
 export const DEFAULT_HINTS: HintsState = { holdTipShows: 0, holdLearned: false };
@@ -65,6 +71,9 @@ function parseHints(raw: unknown): HintsState {
 		}
 		if (r.adventureSeen === true) hints.adventureSeen = true;
 		if (r.adventureTeaserSeen === true) hints.adventureTeaserSeen = true;
+		if (r.librarySeen === true) hints.librarySeen = true;
+		if (r.upgradesGoalSeen === true) hints.upgradesGoalSeen = true;
+		if (r.aboutSeen === true) hints.aboutSeen = true;
 	}
 	return hints;
 }
