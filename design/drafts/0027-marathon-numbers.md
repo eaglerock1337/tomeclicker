@@ -114,7 +114,8 @@ Agility at the cap.
 - Speed only sets how many actions each side gets, so it can't matter more than HP does. The last row adds a rule: an enemy
   faster than you hits harder by the same ratio. Twice your speed is double damage. The typical win rate stays at 92%.
 
-**Superseded**: dodging is now for every fight, and with its real rule [0030](../decisions/0030-dodging.md#pacing) proposes 40 fights to ×2.25.
+**Superseded**: this section lets the badge heal, which the operator ruled out, and has no dodging. [0030](../decisions/0030-dodging.md#pacing) has
+the numbers as built: 30 fights to ×2.25.
 
 **Dodging instead** (operator's idea, 2026-12-30: Agility should affect evasion, so enemies that keep getting faster can't be hit).
 Same players and levels, 10 wins, 40 marathons each, throwaway scripts. Points lost with one stat 4 levels lower:

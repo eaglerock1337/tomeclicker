@@ -63,7 +63,7 @@ operator so (operator, 2026-12-29).
 - [x] **Early version notice** — a banner from level 2, and the about page.
 - [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
 - [x] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**, with the "story pop-ups" setting.
-- [x] **End of content notice** — his line, after zone 2's boss until its marathon exists.
+- [x] **End of content notice** — his line, after zone 2's boss, and after its marathon once that ships.
 - [x] **The notice's link**, to form 2, on the adventure and KP pages.
 - [x] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
@@ -71,7 +71,7 @@ operator so (operator, 2026-12-29).
 
 **Then test and release:**
 
-- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight.
+- [ ] **Dodging and [zone 2's marathon](drafts/0027-marathon-numbers.md#b-zone-2)**, right before the rebalance or with it (operator, 2026-12-30). [Dodging](decisions/0030-dodging.md) is built, for both sides in every fight, and so is the marathon (30 fights to 2.25 times the speed).
 - [ ] **[Rebalance](#the-rebalance)**, once the features are in, and measure the hours again.
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)).

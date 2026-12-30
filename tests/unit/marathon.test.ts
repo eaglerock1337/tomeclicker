@@ -3,6 +3,7 @@ import { ROAMING_BOSS_ID, areaLineup, withMarathons, worldAreas } from '#lib/adv
 import { resolveFight } from '#lib/adventure/combat.ts';
 import { jewelryRegen } from '#lib/adventure/jewelry.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
+import { loadGear } from '#lib/config/gear.ts';
 import { loadJewelry } from '#lib/config/jewelry.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import {
@@ -29,9 +30,9 @@ const { fights, name } = world.zones[0].marathon!;
 const throughSave = (state: AdventureState): AdventureState =>
 	GameStateSchema.parse({ adventure: JSON.parse(JSON.stringify(state)) }).adventure;
 
-function harness(state: Partial<AdventureState> = {}, level = 200, unlockWins = 0) {
+function harness(state: Partial<AdventureState> = {}, level = 200, unlockWins = 0, zones = world) {
 	const stops: AdventureStopReason[] = [];
-	const manager = new AdventureManager(world, adventure, {
+	const manager = new AdventureManager(zones, adventure, {
 		getStats: () => ({ strength: level, agility: level, willpower: level, endurance: level }),
 		getCharacterExp: () => 1e12,
 		spendCharacterExp: () => {},
@@ -97,7 +98,9 @@ describe('when the marathon opens', () => {
 	});
 
 	it('has none in a zone without the data', () => {
-		expect(harness().manager.getMarathon('zone-2')).toBeNull();
+		const without = structuredClone(world);
+		delete without.zones[1].marathon;
+		expect(harness({}, 200, 0, without).manager.getMarathon('zone-2')).toBeNull();
 	});
 });
 
@@ -167,6 +170,53 @@ describe('the run', () => {
 		expect(manager.isZoneOpen('zone-2')).toBe(true);
 		expect(manager.canStart(MARATHON)).toBe(false);
 		expect(manager.isHeld(A1)).toBe(false);
+	});
+});
+
+describe('a marathon that gets faster (0030)', () => {
+	const rules = { gear: loadGear(), adventure };
+	const zone = world.zones[1];
+	const climb = zone.marathon!.speedClimb!;
+	const areas = withMarathons(world, worldAreas(world, rules), rules);
+	const marathon = areas.find((a) => a.key === 'zone-2/marathon')!;
+
+	it('keeps every enemy at the zone’s first level and speeds them up evenly', () => {
+		const n = zone.marathon!.fights;
+		const lineup = areaLineup(marathon, n)(createSeededRng(3));
+		expect(lineup).toHaveLength(n);
+		expect(new Set(lineup.map((e) => e.level))).toEqual(new Set([zone.areas[0].level]));
+		const own = new Map(
+			[
+				...marathon.marathon!.legs.flatMap((l) => l.spawns.map((s) => s.value)),
+				marathon.roamingBoss
+			].map((e) => [e.id, e])
+		);
+		const ratios = lineup.map((e) => e.speed / own.get(e.id)!.speed);
+		expect(ratios[0]).toBeCloseTo(1);
+		expect(ratios.at(-1)).toBeCloseTo(climb);
+		expect(ratios[10] - ratios[9]).toBeCloseTo((climb - 1) / (n - 1));
+		lineup.forEach((e) => expect(e.attack).toBe(own.get(e.id)!.attack));
+	});
+
+	it('leaves the areas themselves at their own levels', () => {
+		const last = areas.find((a) => a.key === 'zone-2/area-5')!;
+		expect(last.boss!.level).toBe(zone.areas[4].level);
+	});
+
+	it('needs the boss area’s wins, is won once and reloads as it was', () => {
+		const wins = Object.fromEntries(
+			world.zones.slice(0, 2).flatMap((z) => z.areas.map((a) => [`${z.id}/${a.id}`, need]))
+		);
+		const { manager } = harness({ areaCompletions: wins, marathonsWon: ['zone-1'] }, 900);
+		expect(manager.isHeld('zone-2/area-1')).toBe(true);
+		expect(manager.isHeld(A1)).toBe(false);
+		expect(manager.start('zone-2/marathon')).toBe(true);
+		manager.advance(60);
+		const reloaded = harness(throughSave(manager.serialize()), 900).manager;
+		expect(reloaded.getRunStatus()).toEqual(manager.getRunStatus());
+		finish(manager);
+		expect(manager.serialize().marathonsWon).toEqual(['zone-1', 'zone-2']);
+		expect(manager.isHeld('zone-2/area-1')).toBe(false);
 	});
 });
 

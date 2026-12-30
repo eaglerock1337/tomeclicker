@@ -57,12 +57,20 @@ describe('the last area’s hint', () => {
 		expect(page(1, need, ['zone-1']).querySelector('.out-of-content')).toBeNull();
 	});
 
-	it('ends with the notice and its form after the last zone’s boss', () => {
-		const before = page(2, 0, ['zone-1']);
-		expect(before.textContent).toContain(ASK);
+	it('ends with the notice and its form after the last zone’s marathon', () => {
+		const before = page(2, 1, ['zone-1']);
+		expect(before.textContent).toContain(`(1 / ${need})`);
+		expect(before.textContent).not.toContain(ASK);
 		expect(before.querySelector('.out-of-content')).toBeNull();
 		cleanup();
-		const after = page(2, 1, ['zone-1']);
+		const waiting = page(2, need, ['zone-1']);
+		expect(waiting.querySelector('.area-card.marathon')).not.toBeNull();
+		expect(waiting.querySelector('.out-of-content')).toBeNull();
+		cleanup();
+		// A later journey: the marathon stays won, the boss has to fall again
+		expect(page(2, 0, ['zone-1', 'zone-2']).querySelector('.out-of-content')).toBeNull();
+		cleanup();
+		const after = page(2, 1, ['zone-1', 'zone-2']);
 		expect(after.textContent).not.toContain(ASK);
 		const link = after.querySelector<HTMLAnchorElement>('.out-of-content a')!;
 		expect(new URL(link.href).searchParams.get('entry.1266868861')).toBe('zone 3');

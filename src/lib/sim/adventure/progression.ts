@@ -54,6 +54,7 @@ import {
 	areaLineup,
 	profileStats,
 	simAreas,
+	simRules,
 	type AdventurePath,
 	type Scenario,
 	type SimArea
@@ -207,7 +208,9 @@ export function runProgression(
 	});
 	const statCap = calculateMaxStatLevel(scenario.characterLevel);
 	// Marathons come after the areas, so an area's index is as before
-	const areas = hooks?.areas ?? withMarathons(scenario, simAreas(scenario, adventure));
+	const areas =
+		hooks?.areas ??
+		withMarathons(scenario, simAreas(scenario, adventure), simRules(scenario, adventure));
 	const lineups = areas.map((a) => areaLineup(a, runFights(a, adventure)));
 	// Runs meet the roaming boss once its zone boss has fallen (0006 §8a). Win
 	// estimates leave it out: whoever beat the zone boss beats it nearly every time

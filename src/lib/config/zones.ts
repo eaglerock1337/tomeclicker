@@ -131,6 +131,12 @@ const MarathonSchema = z
 		name,
 		/** An equal share for each area, in order; the roaming boss is the last */
 		fights: z.number().int().min(AREAS_PER_ZONE),
+		/**
+		 * The last enemy's speed, as a multiple of its own: it climbs evenly from 1.
+		 * Every enemy then fights at the zone's first level, or the levels would
+		 * decide the run instead (0030). Absent: the levels climb with the areas.
+		 */
+		speedClimb: z.number().min(1).optional(),
 		/** Character EXP to set out, as an area's */
 		entryCharExp: nonNegative,
 		/** Said on the marathon's card, so a loss tells the player what to work on (§3) */

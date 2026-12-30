@@ -145,7 +145,8 @@ export function gearWorld(
 	gear: SimGear
 ): GearWorld {
 	// Enemies take their shield or offhand from what they drop (0023), the sim's sets included
-	const areas = withMarathons(scenario, worldAreas(scenario, { gear: gear.config, adventure }));
+	const rules = { gear: gear.config, adventure };
+	const areas = withMarathons(scenario, worldAreas(scenario, rules), rules);
 	const estimate = createEstimator(areas, scenario.seed, adventure, config.policy);
 	return { scenario, adventure, config, gear, areas, estimate };
 }

@@ -104,8 +104,9 @@ items:
     source: zone-boss
     chancePerKill: 0.15
     firstKill: true
-    base: { all: 0.03 }
-    special: { all: 0.375 }
+    # The speed is PROVISIONAL: help for zone 2's marathon (0027 §3), two thirds of the ring's
+    base: { all: 0.03, speed: 0.04 }
+    special: { all: 0.375, speed: 0.4 }
   - id: zone-2/ring
     short: tracker
     icon: tracker-ring
