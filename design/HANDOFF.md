@@ -148,12 +148,15 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.67.0).** Three stacked PRs are open, for the operator to merge together:
+**Now (2026-12-30, 0.67.1).** #171, #172 and #174 are merged. The operator approved this split, to be delivered as a native PR stack that he
+merges. Branches are `claude/ecstatic-goodall-epthcu-<name>`, all in flight:
 
-1. #171, from `claude/blissful-ramanujan-vfqi35`: the roadmap for sharing, the design doc cleanup and the journal's act heading.
-2. #172, from `claude/blissful-ramanujan-vfqi35-ui`: the UI plan ([0029](decisions/0029-ui-pass-before-sharing.md)), the `???` page's
-   text and the huddle's rulings on marathons, the fresh start and feedback.
-3. The roadmap, regrouped by milestone, from `claude/blissful-ramanujan-vfqi35-roadmap`.
+- `ui`: the UI pass (0029), the early version banner and the about page. The link preview image gets its own PR, for his approval.
+- `marathon`: zone 1's marathon without its screen, which follows once `ui` is done (both change `adventure.svelte`).
+- `zone2-numbers`: zone 2's marathon numbers, a draft for him.
+- `words`: drafts for the notices and the feedback forms' questions. The about page's explanation is a draft for him to edit too.
+
+Not started: the retreat scene and repeats, which also change the save, so they wait for the marathon.
 
 Next: build the UI pass. Zone 2 is open with its items and stories, and
 the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Rebalancing waits until most features are in**
