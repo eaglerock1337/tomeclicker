@@ -166,6 +166,14 @@ describe('adventure goal', () => {
 		expect(gameWith({ ...zone(1), ...zone(2) }, ['zone-1']).getAdventureGoal()).toBeNull();
 	});
 
+	it('asks for the next zone while a won marathon leaves only the boss area’s wins', () => {
+		const later = (wins: number) =>
+			gameWith({ ...zone(1), 'zone-1/area-5': wins }, ['zone-1']).getAdventureGoal();
+		const next = gameWith({}).adventure.getZones()[1].areas;
+		expect(later(1)).toEqual({ kind: 'open-area', name: next[0].name });
+		expect(later(100)).toEqual({ kind: 'open-area', name: next[1].name });
+	});
+
 	it('does not ask for a first run again after a retreat', () => {
 		const game = gameWith({});
 		game.retreatCount = 1;

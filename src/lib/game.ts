@@ -1817,6 +1817,11 @@ export class Game {
 			if (marathon && !marathon.won && !(next && adventure.isZoneOpen(next.id))) {
 				return { kind: 'marathon', name: marathon.area.name };
 			}
+			// Won on an earlier journey: the boss area's wins alone open the next zone
+			const need = marathon && next && adventure.getUnlockRequirement(next.areas[0].key);
+			if (need && adventure.getCompletions(need.previous.key) < need.wins) {
+				return { kind: 'open-area', name: next.areas[0].name };
+			}
 		}
 		return null;
 	}

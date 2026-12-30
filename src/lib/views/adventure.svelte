@@ -146,7 +146,11 @@
 		const amulet = game.adventure
 			.getOwnedJewelry()
 			.find((o) => o.item.id === `${zoneId}/amulet` && o.item.regen);
-		const help = amulet ? ` wear the ${amulet.item.name} and it can heal you on the way.` : '';
+		const help = !amulet
+			? ''
+			: amulet.equippedSlot
+				? ` the ${amulet.item.name} can heal you on the way.`
+				: ` wear the ${amulet.item.name} and it can heal you on the way.`;
 		return `one run of ${fights} fights, and HP carries over. ${challenge}${help}`;
 	}
 
@@ -458,7 +462,7 @@
 												narrow: narrowScreen.value
 											})} AP a run
 										</p>
-										{#if hint}<p class="hint">{hint}</p>{/if}
+										{#if hint}<p id={`hint-${area.key}`} class="hint">{hint}</p>{/if}
 										<div class="area-actions">
 											<p id={chanceId} class="win-chance" data-odds={odds}>
 												win chance <strong>{winChance}%</strong>
@@ -466,7 +470,9 @@
 											</p>
 											<button
 												class="start-button"
-												aria-describedby={chanceId}
+												aria-describedby={game.adventure.isHeld(area.key)
+													? `hint-${area.key} ${chanceId}`
+													: chanceId}
 												disabled={!!status || !game.canStartAdventure(area.key)}
 												onclick={() => start(area.key)}
 											>
@@ -831,8 +837,8 @@
 		border-radius: 10px;
 	}
 
-	/* Waiting on the marathon (0027): greyed, and its own line says why */
-	.area-card.held {
+	/* Waiting on the marathon (0027): greyed, except the line that says why */
+	.area-card.held > :not(.hint) {
 		opacity: 0.55;
 	}
 
@@ -865,6 +871,10 @@
 
 	.hint {
 		opacity: 0.8;
+	}
+
+	.area-card.held .hint {
+		opacity: 1;
 	}
 
 	.area-actions {
