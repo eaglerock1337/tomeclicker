@@ -1,7 +1,7 @@
 # 0027: Zone marathons, the enemy ladder and challenge mode
 
-- **Status**: Draft. §1 and §2 are built as game logic (2026-12-30, [what is built](#built-so-far)); the marathon's screen
-  isn't, and **this must not release without it**. Both marathons' rules and the scheme for all 10 zones are settled
+- **Status**: Draft. §1 and §2 are built for zone 1, screen included (2026-12-30,
+  [what is built](#built-so-far)). Both marathons' rules and the scheme for all 10 zones are settled
   (operator, 2026-12-30). Zone 2's numbers still need the simulator. The ladder's special reward and challenge mode aren't designed.
 - **Date**: 2026-12-29
 - **Scope**: `zones.yaml`, the run resolver, `adventure-manager.ts`, `adventure.svelte`, the story unlocks, the save (additive)
@@ -163,6 +163,11 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
   passive, from 5.7 and 6.9 h), and wins its first area 96% of the time on arrival, against 0% before: the 10 wins and the
   marathon now do the gating. The marathon is won on 98% of tries as it opens (68% with no regen). Later runs reach zone 2
   0.1 to 0.5 h later. The retreat comes up to 0.3 h sooner.
+- **Screen** (provisional wording): the marathon is listed after its zone's areas while it waits, with its length from
+  the data, the challenge (`marathon.challenge` in `zones.yaml`) and, once the metrocard is found, that it can heal.
+  Held areas are greyed. The adventure page's goal is the marathon's name from the boss's defeat until it is won, unless
+  an older save has the next zone open. Auto-farm on a held area says that it waits. The metrocard's details show its
+  chance to heal, and the combat log shows healed HP.
 - **To check with the operator**: the roaming boss now roams from the first area of every later journey, where he can end an
   early run; and 0023's target of about 10% at zone 2's first area no longer describes a first journey.
 

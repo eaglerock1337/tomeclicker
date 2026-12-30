@@ -41,12 +41,16 @@ function pageText(zone: 1 | 2, wins: number, marathonsWon: string[] = []) {
 describe('the last area’s hint', () => {
 	const ASK = 'beat the boss here once';
 
-	it('asks for the boss until it is beaten in this run, even if an earlier one did', () => {
-		expect(pageText(1, 0)).toContain(ASK);
-		cleanup();
+	it('counts the wins a zone with a marathon needs, from none, even if an earlier run beat the boss', () => {
 		// Zone 1's next zone opens on 10 wins and its marathon (0027)
+		for (const won of [[], ['zone-1']]) {
+			const text = pageText(1, 0, won);
+			expect(text).toContain('here to go on (0 / 10)');
+			expect(text).not.toContain(ASK);
+			cleanup();
+		}
 		const open = pageText(1, 10, ['zone-1']);
-		expect(open).not.toContain(ASK);
+		expect(open).not.toContain('here to go on');
 		expect(open).not.toMatch(/defeated the boss/);
 	});
 

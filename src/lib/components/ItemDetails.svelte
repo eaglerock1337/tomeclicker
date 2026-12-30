@@ -18,6 +18,7 @@
 		jewelryRules,
 		refineScale,
 		mainParts,
+		regenText,
 		SLOT_BONUS_NAME,
 		bonusTypeLabel,
 		slotLabel,
@@ -104,6 +105,7 @@
 		const extra = isOwnedJewelry(owned) ? undefined : owned.item.special.elemental;
 		return extra && `a ${extra.element} adds ${formatPercent(extra.share)} damage to the hit.`;
 	});
+	const regen = $derived(isOwnedJewelry(owned) ? regenText(owned.item, owned.level) : null);
 	const slots = $derived(owned.locked ? [] : owned.slots);
 </script>
 
@@ -172,6 +174,7 @@
 				</p>
 			{/each}
 			{#if elementalNote}<p>{elementalNote}</p>{/if}
+			{#if regen}<p class="regen">{regen}</p>{/if}
 			{#if trained}
 				<div class="bar"><i style:width="{trained.share * 100}%"></i></div>
 				<p>{trainingNote}</p>

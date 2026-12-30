@@ -127,7 +127,8 @@ function emptyUnknownSaved(): UnknownSaved {
 }
 
 /** The adventure page's one goal (0029 §2); the view words it */
-export type AdventureGoal = { kind: 'first-run' } | { kind: 'open-area' | 'boss'; name: string };
+export type AdventureGoal =
+	{ kind: 'first-run' } | { kind: 'open-area' | 'boss' | 'marathon'; name: string };
 
 /**
  * Main game state and logic controller
@@ -1791,8 +1792,8 @@ export class Game {
 	}
 
 	/**
-	 * The adventure page's one goal (0029 §2). The zone marathon (0027) has no state
-	 * yet, so after a boss the goal moves to the next open zone, or there is none.
+	 * The adventure page's one goal (0029 §2). A marathon (0027) follows its boss
+	 * until won, unless this journey has the next zone open anyway (an older save).
 	 */
 	getAdventureGoal(): AdventureGoal | null {
 		const adventure = this.adventureManager;
@@ -1801,7 +1802,7 @@ export class Game {
 		if (this.retreatCount === 0 && !zones.some((z) => z.areas.some((a) => won(a.key)))) {
 			return { kind: 'first-run' };
 		}
-		for (const zone of zones) {
+		for (const [i, zone] of zones.entries()) {
 			if (!adventure.isZoneOpen(zone.id)) return null;
 			const locked = zone.areas.find((a) => !adventure.isUnlocked(a.key));
 			if (locked) return { kind: 'open-area', name: locked.name };
@@ -1810,6 +1811,11 @@ export class Game {
 				// Not named before the player has met it (operator, 2026-12-30)
 				const met = adventure.isEnemyMet(zone.id, area.boss.id);
 				return { kind: 'boss', name: met ? area.boss.name : `zone ${area.zoneIndex + 1} boss` };
+			}
+			const marathon = adventure.getMarathon(zone.id);
+			const next = zones[i + 1];
+			if (marathon && !marathon.won && !(next && adventure.isZoneOpen(next.id))) {
+				return { kind: 'marathon', name: marathon.area.name };
 			}
 		}
 		return null;
