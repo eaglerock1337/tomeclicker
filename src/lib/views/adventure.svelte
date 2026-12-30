@@ -6,6 +6,8 @@
 	import Switch from '#lib/components/Switch.svelte';
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
+	import { version } from '$app/env';
+	import EndNotice from '#lib/components/EndNotice.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import { countLoot } from '#lib/utils/gear-display.ts';
@@ -200,10 +202,14 @@
 			const need = game.adventure.getUnlockRequirement(nextZone.areas[0].key);
 			if (need) return `win ${need.wins} runs here to go on ${count(need.wins)}.`;
 		}
-		// Wins, not lifetime kills: after a retreat the boss has to fall again
-		return completions > 0
-			? "you've defeated the boss, but the next zone isn't ready yet. stay tuned."
-			: 'beat the boss here once to find the next zone.';
+		// Wins, not lifetime kills: after a retreat the boss has to fall again. Then EndNotice speaks
+		return completions > 0 ? null : 'beat the boss here once to find the next zone.';
+	}
+
+	/** The last zone there is, with its boss beaten this journey: nothing is left to open */
+	function isEnd(zone: (typeof zones)[number]): boolean {
+		const boss = zone.areas.at(-1)!;
+		return zone.id === zones.at(-1)!.id && game.adventure.getCompletions(boss.key) > 0;
 	}
 
 	function start(key: string) {
@@ -522,6 +528,9 @@
 											</button>
 										</div>
 									</div>
+								{/if}
+								{#if isEnd(zone)}
+									<EndNotice {version} progress={`level ${game.level}, ${zone.name}`} />
 								{/if}
 							</div>
 						{/if}

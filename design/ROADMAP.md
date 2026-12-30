@@ -63,7 +63,8 @@ operator so (operator, 2026-12-29).
 - [x] **Early version notice** — a banner from level 2, and the about page.
 - [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
 - [x] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**, with the "story pop-ups" setting.
-- [ ] **End of content notice** — his line, with the link to form 2, after zone 2's boss until its marathon exists.
+- [x] **End of content notice** — his line, after zone 2's boss until its marathon exists.
+- [ ] **The notice's link** — set `END_FORM` in `src/lib/constants/feedback.ts` once form 2 exists, and add the same link to the KP page.
 - [ ] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
 - [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built early, switched on with 0.100.0. Proposed: retire the pre-0023 run rules with it.
