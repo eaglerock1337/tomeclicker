@@ -36,7 +36,10 @@
 			old save first, as a keepsake. it can't be continued.
 		</p>
 		{#if old.credit > 0}
-			<p>thank you for playing early. something extra is waiting for you further on.</p>
+			<p>
+				thank you for playing early. when the time comes, you will get a bonus {old.credit} KP. what is
+				KP? you'll have to play to find out!
+			</p>
 		{/if}
 		{#if old.imported}
 			<p><strong>starting over replaces the game you are playing now.</strong></p>
