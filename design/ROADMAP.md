@@ -125,6 +125,7 @@ Ideas and directions, not planned yet.
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
+- **Skip CI on a plain rebase** (operator, 2026-12-30) — an idea for another time. Today the preview workflow's `plan` job tests an unchanged diff at most twice, and always tests a PR based on main.
 - **Engineering** — remaining runes migrations, component tests, TypeScript 7 when supported and GitHub App deployment credentials for HLC mk3.
 
 ### Long-term shape (operator, 2026-12-27)

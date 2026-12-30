@@ -158,13 +158,13 @@ them as skills, read the file when the operator names one and follow it.
    [marathon numbers](drafts/0027-marathon-numbers.md).
 2. #176, #177 and #178 (`-ui-1-header`, `-ui-2-goals`, `-ui-3-pages`; #178 has the `preview` label): the UI pass
    ([0029](decisions/0029-ui-pass-before-sharing.md)), the early version banner and the about page's draft text.
-3. `-marathon-screen`: zone 1's marathon, logic and screen, with save 2.14
+3. #181 (`-marathon-screen`): zone 1's marathon, logic and screen, with save 2.14
    ([0027, built so far](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). Never ship the logic without the screen.
 
 #179 (`-link-preview`) stands alone on main until he approves the image. The branches `-marathon`, `-words` and `-zone2-numbers`
 are superseded by the stack.
 
-**He still has to choose**: the enemy's name above or below its bar, whether the goal line may name a boss not met yet, zone 2's
+**He still has to choose**: the enemy's name above or below its bar, zone 2's
 marathon numbers, the drafted words, and the marathon's placeholder texts.
 
 Next: zone 2's marathon, the end of content notice, then the retreat scene and repeats. Zone 2 is open with its items and stories, and
