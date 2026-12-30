@@ -121,6 +121,9 @@ drops at the marathon's end.
   ([numbers](../drafts/0027-marathon-numbers.md#b-zone-2)). The operator prefers
   **dodging** (2026-12-30): Agility affects evasion, so the faster enemies get, the harder they are to hit. In the simulator it makes
   Agility count twice as much as Strength or Endurance.
+- **Dodging is for both sides, in every fight** (operator, 2026-12-30). It is a general mechanic that makes combat more like an RPG,
+  and others such as parrying may follow. Items should be able to change those chances later: he expects that to be a big part of
+  how items open up the character. The rebalance absorbs the easier normal runs.
 - Zone 2's length, how fast its enemies speed up and the badge's bonus come from the simulator (gamey-boi). Proposed, with both
   zones' entry costs, in the [numbers draft](../drafts/0027-marathon-numbers.md).
 - Stats have a cap at each level. Once all four reach it nobody is specialized, so the test then falls on gear.
@@ -181,7 +184,6 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
 
 ## Open questions
 
-- Dodging: only in zone 2's marathon, or for every fighter in every fight?
 - Which later items and sets heal.
 - Zone 2's numbers (§3).
 - What the ladder's special reward is. He wants a mastery buff for completionists: it makes things a little easier for a
