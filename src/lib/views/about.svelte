@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { Info, Globe, ExternalLink, TriangleAlert } from '@lucide/svelte';
+	import { Info, Globe, ExternalLink, MessageSquare, TriangleAlert } from '@lucide/svelte';
 	import GithubIcon from '#lib/components/icons/GithubIcon.svelte';
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import { version } from '$app/env';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import { FEEDBACK_NOTE, feedbackUrl } from '#lib/utils/feedback.ts';
 
 	interface Props {
 		game: Game;
@@ -67,6 +68,27 @@
 				Auto-backup and cloud save options coming in the future. Until then, periodically export
 				your save under settings to keep a copy.
 			</p>
+		</div>
+	</section>
+
+	<!-- Feedback Section: form 1 (0.100.0). The link's words are the operator's (2026-12-30) -->
+	<section class="about-section">
+		<div class="section-header">
+			<MessageSquare size={24} />
+			<h2>feedback</h2>
+		</div>
+		<div class="section-body">
+			<a
+				href={feedbackUrl('general', game)}
+				target="_blank"
+				rel="external noopener noreferrer"
+				class="link-item"
+			>
+				<MessageSquare size={20} />
+				<span>tell me what you think</span>
+				<ExternalLink size={16} class="external-icon" />
+			</a>
+			<p class="credits-text">{FEEDBACK_NOTE}</p>
 		</div>
 	</section>
 

@@ -64,8 +64,8 @@ operator so (operator, 2026-12-29).
 - [x] **[Zone 1's marathon](decisions/0027-zone-marathons-and-ladder.md)**, which opens zone 2.
 - [x] **[Retreat scene and story repeats](decisions/0026-story-repeats.md)**, with the "story pop-ups" setting.
 - [x] **End of content notice** — his line, after zone 2's boss until its marathon exists.
-- [ ] **The notice's link** — set `END_FORM` in `src/lib/constants/feedback.ts` once form 2 exists, and add the same link to the KP page.
-- [ ] **Feedback link** on the about page, to form 1.
+- [x] **The notice's link**, to form 2, on the adventure and KP pages.
+- [x] **Feedback link** on the about page, to form 1.
 - [ ] **Help pages** for act II.
 - [ ] **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks. Built early, switched on with 0.100.0. Proposed: retire the pre-0023 run rules with it.
 
@@ -78,7 +78,7 @@ operator so (operator, 2026-12-29).
 
 **Waiting on the operator:**
 
-- [ ] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
+- [x] **Two feedback forms**, from the [drafted questions](drafts/sharing-words.md#3-feedback-forms).
 - [x] **[Link preview image](https://github.com/eaglerock1337/tomeclicker/pull/179)**, released in 0.70.0.
 - [ ] **What save 3.0 may drop**, from a list an agent writes.
 - [ ] **Help page text**, in the [inbox](inbox/0004-notes.yaml).
