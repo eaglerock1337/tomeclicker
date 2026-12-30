@@ -151,9 +151,9 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.70.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
+**Now (2026-12-30, 0.71.0).** The UI pass and zone 1's marathon are live ([0029](decisions/0029-ui-pass-before-sharing.md),
 [0027](decisions/0027-zone-marathons-and-ladder.md#built-so-far)). #179, the link preview image, is merged (0.70.0). The story repeats (0026) and the
-end of content notice are built on `claude/ecstatic-goodall-epthcu`. He approved what save 3.0 drops (0028, 2026-12-30): it goes on its own
+end of content notice are live (0.71.0). #183 adds the feedback links. He approved what save 3.0 drops (0028, 2026-12-30): it goes on its own
 branch, `-fresh-start`, and stays unmerged until 0.100.0. The branches ending in `-marathon`, `-words` and `-zone2-numbers` are superseded.
 
 **He still has to choose**: whether dodging is only for zone 2's marathon or for every fight, and the marathon's placeholder texts.
@@ -168,9 +168,7 @@ the KP tree's tier 1, offline progress v1 and the second ring slot are in. **Reb
 **Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share-01000)), released as 0.100.0. The operator answered the huddle's
 questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and its design docs. Still open with him:
 
-- **The two feedback forms**: he makes them, from questions an agent writes for him. Then their addresses and the field ids from their
-  pre-filled links.
-- The notices' words are [settled](drafts/sharing-words.md).
+- The notices' words are [settled](drafts/sharing-words.md), and the two feedback forms are made and linked.
 - **What to tell players about length.** The sim says 8 to 10 hours to the first retreat and 30 to 40 to zone 2's boss, on the fifth
   journey. Its marathon comes after that. Wait for his own playtest before promising it.
 
@@ -191,14 +189,14 @@ Then build, in the [roadmap's order](ROADMAP.md#3-ready-to-share-01000):
    stat ([scheme](decisions/0027-zone-marathons-and-ladder.md#3-one-stat-for-each-zone-operator-2026-12-30)), so keep the marathon's rules in zone data. It needs a save test, as zone 2 is already open on some saves.
 4. **End of content notice and feedback link** (operator, 2026-12-29). It stands where zone 3 would be, once zone 2's marathon is won. It says that more is coming soon, with a link to tell the operator so. **Two Google Forms** (operator,
    2026-12-30): general feedback, and one for players who ran out of content. The first is linked from the about page. The second is linked from:
-   - the end of the last open zone, after its marathon (today `nextHint` in `adventure.svelte` speaks after the boss)
-   - "tier 2 comes in a later version." on the KP page, once all of tier 1 is owned
+   - the end of the last open zone, after its marathon (today, after its boss)
+   - the KP page, once "a wider world" is owned
 
    Both open with the **game version and progress** (level, zone) filled in, which the player can see and change before sending. A line by
    the link says so.
 
-   **Built** (2026-12-30): the notice, `EndNotice.svelte`. It has no link until `END_FORM` in `constants/feedback.ts` holds form 2's address
-   and the `entry.` names of its first two questions (from Google's "get pre-filled link"). The KP page's link isn't built.
+   **Built** (2026-12-30): `OutOfContent.svelte` on both pages and the about page's link. The forms' addresses and field ids are in
+   `src/lib/utils/feedback.ts` ([words and details](drafts/sharing-words.md#3-feedback-forms)).
 
 5. **Retreat scene and repeats**: [0026](decisions/0026-story-repeats.md), **built** (2026-12-30). The chapter 3 entry doesn't mention
    the KP page yet.

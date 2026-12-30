@@ -1,7 +1,7 @@
 # Words for sharing (0.100.0)
 
-Options for the operator to pick from or rewrite. Sections 1 and 2 are settled (2026-12-30). The forms are still a draft. None of
-it is in the game yet.
+Options for the operator to pick from or rewrite. All three are settled (2026-12-30). The fresh start notice isn't in the
+game yet.
 Recommendations are marked.
 
 ## 1. Fresh start notice ([0028](../decisions/0028-fresh-start.md))
@@ -50,15 +50,12 @@ Buttons: `export old save`, `wake up`
 
 **Trigger:** zone 2's marathon is won. It stands where zone 3 would be.
 
-**The operator's words** (2026-12-30), in place of the options below. The part in brackets is the link to form 2:
+**The operator's words** (2026-12-30), in the game's voice, in place of the options below and of his earlier line in the
+character's voice. The part in brackets is the link to form 2. The KP page says "tier 2":
 
-> I'm ready for the next stage, but apparently, the developer isn't. Maybe I should [bug him and let him know].
-
-The link and the line by it are the same for all three:
-
-- link (draft): `tell me you made it this far`
-- line (draft, recommended): the form opens with your game version and progress filled in. you can see and change them
-  before sending.
+> you're ready for zone 3, but the developer isn't. maybe you should [bug him and let him know].
+>
+> the form auto-populates with the most important details, but any and all feedback is appreciated.
 
 ### Option A, plain (draft, recommended)
 
@@ -85,6 +82,25 @@ Two Google Forms, about two minutes each. Leave "collect email addresses" and "l
 makes people sign in).
 
 The game fills in the first two questions in both forms. Suggested formats: `0.100.0` and `level 12, NJ transit`.
+
+**Made on 2026-12-30** by the operator, from this draft. The addresses and field ids are in `src/lib/utils/feedback.ts`. Don't delete
+and re-add an "(auto-populated)" question, or its id changes. The edit links are private to him: this repo is public.
+
+Built with them (operator, 2026-12-30):
+
+- **About page**, form 1: "tell me what you think".
+- **Adventure page**, form 2, where zone 3 would be, from zone 2's boss until its marathon exists: "you're ready for zone 3, but the
+  developer isn't. maybe you should [bug him and let him know]."
+- **KP page**, form 2, the same words with "tier 2", once "a wider world" is owned, which opens tier 2
+  ([0012 §33](../decisions/0012-retreat-and-knowledge.md)). The page says nothing of tier 2 before that.
+- **Under every link**: "the form auto-populates with the most important details, but any and all feedback is appreciated."
+
+**Filled in by the game** (operator, 2026-12-30), in the questions marked "(auto-populated)": version, progress, play time, and browser and
+screen. Form 2 also gets what the player ran out of ("zone 3", "KP tier 2"), so later limits need only a new value.
+
+**The live forms win over the tables below** (operator, 2026-12-30). He retitled them "Tomeclicker Feedback" and "Tomeclicker Lazy
+Developer Nudge Form", reworded some questions, asked what players liked, and made the device question checkboxes with some joke devices.
+Play time and "what did you run out of" became short answers that the game fills in.
 
 ### Form 1: general feedback (draft), linked from the about page
 

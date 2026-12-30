@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import OutOfContent from '#lib/components/OutOfContent.svelte';
 	import {
 		KNOWLEDGE_NODES,
 		KNOWLEDGE_TIERS,
@@ -180,7 +181,11 @@
 					{/each}
 				</section>
 			{/each}
-			<p class="small next">tier 2 comes in a later version.</p>
+			<!-- The main line opens the next tier (0012 §33), which isn't named before (operator, 2026-12-30) -->
+			{#if KNOWLEDGE_NODES.every((n) => !n.main || kp.levels[n.id] > 0)}
+				{@const next = `tier ${KNOWLEDGE_TIERS.length + 1}`}
+				<OutOfContent {game} {next} formName="KP {next}" />
+			{/if}
 		</div>
 
 		<div class="side-column">
@@ -324,11 +329,6 @@
 	.tier-head h2 {
 		margin: 0;
 		font-weight: 700;
-	}
-
-	.next {
-		margin: 0;
-		text-align: center;
 	}
 
 	.node {

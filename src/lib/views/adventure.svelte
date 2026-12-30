@@ -2,12 +2,11 @@
 	import FightPane from '#lib/components/FightPane.svelte';
 	import type { Game } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
+	import OutOfContent from '#lib/components/OutOfContent.svelte';
 	import GatePage from '#lib/components/GatePage.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
-	import { version } from '$app/env';
-	import EndNotice from '#lib/components/EndNotice.svelte';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import { countLoot } from '#lib/utils/gear-display.ts';
@@ -179,6 +178,14 @@
 		return 'good';
 	}
 
+	// The last zone's boss is beaten: nothing further is built, so the end of content notice
+	// stands where the next zone would. Wins, not lifetime kills: after a retreat the boss has
+	// to fall again. Once zone 2 has its marathon, it waits for that instead (0027)
+	const atTheEnd = $derived.by(() => {
+		const last = zones.at(-1)?.areas.at(-1);
+		return !!last && game.adventure.getCompletions(last.key) > 0;
+	});
+
 	// What opens the next area, phrased without naming it (0006 §14)
 	function nextHint(zone: (typeof zones)[number], area: { key: string; areaIndex: number }) {
 		if (game.adventure.isHeld(area.key)) {
@@ -202,14 +209,7 @@
 			const need = game.adventure.getUnlockRequirement(nextZone.areas[0].key);
 			if (need) return `win ${need.wins} runs here to go on ${count(need.wins)}.`;
 		}
-		// Wins, not lifetime kills: after a retreat the boss has to fall again. Then EndNotice speaks
-		return completions > 0 ? null : 'beat the boss here once to find the next zone.';
-	}
-
-	/** The last zone there is, with its boss beaten this journey: nothing is left to open */
-	function isEnd(zone: (typeof zones)[number]): boolean {
-		const boss = zone.areas.at(-1)!;
-		return zone.id === zones.at(-1)!.id && game.adventure.getCompletions(boss.key) > 0;
+		return atTheEnd ? null : 'beat the boss here once to find the next zone.';
 	}
 
 	function start(key: string) {
@@ -529,13 +529,13 @@
 										</div>
 									</div>
 								{/if}
-								{#if isEnd(zone)}
-									<EndNotice {version} progress={`level ${game.level}, ${zone.name}`} />
-								{/if}
 							</div>
 						{/if}
 					</div>
 				{/each}
+				{#if atTheEnd}
+					<OutOfContent {game} next="zone {zones.length + 1}" />
+				{/if}
 			</section>
 		</div>
 	{/if}
