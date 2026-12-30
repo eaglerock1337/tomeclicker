@@ -54,6 +54,8 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 - **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
 - Later idea (operator, 2026-12-30): "<name> HP" where there's room.
 - **AP is blue** (`--blue`, so purple on Prussian Blue) in the header's top row, so it stands apart from EXP on a cramped phone (operator, 2026-12-30).
+- **The level is shorter on phones** (operator, 2026-12-30): "lv 5" and "max lv 5", as on the upgrade cards. Wider screens keep "level: 5"
+  and "max level: 5".
 - **As built**: the amounts show from a 40rem wide header line (768px windows up). One `order` rule in
   `RunBars.svelte` puts the name below; drop it to put the name above. On the smallest phones the names are
   a little smaller, so they fit.
