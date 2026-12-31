@@ -198,12 +198,11 @@
 
 	function performHardReset() {
 		try {
-			// The game's hard reset removes the live save keys (and nothing else)
+			// The game's hard reset removes every save key (and nothing else)
 			game.hardReset(false); // Don't preserve name
 
-			// A fresh game re-teaches: tips are config, not save, so reset them here
-			config.resetHints();
-			config.saveToLocalStorage();
+			// As on a first visit (operator, 2026-12-31): tips, notices and settings are config, not save
+			config.resetToDefaults();
 			config = config; // Force Svelte reactivity
 
 			// Force Svelte reactivity
@@ -594,9 +593,9 @@
 					<button class="name-save-btn" onclick={confirmSettingsReset}>reset settings</button>
 					<h3>hard reset</h3>
 					<p>
-						permanently delete all game progress and start over from the beginning. your settings
-						stay. every save and backup copy in this browser is deleted, so export first if you want
-						one.
+						permanently delete all game progress and start over as if you had never played. your
+						settings go back to their defaults too. every save and backup copy in this browser is
+						deleted, so export first if you want one.
 					</p>
 					<button class="danger-btn" onclick={confirmHardReset}>
 						<TriangleAlert size={20} /> hard reset
@@ -616,7 +615,7 @@
 			<div class="modal-body">
 				<p>
 					this deletes all your progress, with every save and backup copy in this browser. your
-					settings are kept, but tips will show again.
+					settings go back to their defaults, and every story, tip and notice shows again.
 				</p>
 				{#if saveProblem}
 					<p>

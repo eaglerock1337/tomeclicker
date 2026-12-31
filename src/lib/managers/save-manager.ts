@@ -329,8 +329,8 @@ export class SaveManager {
 
 	/**
 	 * Remove every version of the save (hard reset, 0009 §6): the live save,
-	 * the older majors' live saves and the pre-migration copies. Only
-	 * `tomeclicker_config` stays: it is settings, not a save.
+	 * the older majors' live saves and the pre-migration copies. The
+	 * settings aren't a save: the Settings page resets them itself.
 	 */
 	clearSave(): void {
 		if (this.writesPaused) return;

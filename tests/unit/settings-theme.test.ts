@@ -4,6 +4,7 @@ import SettingsHarness from '../components/SettingsHarness.svelte';
 import { Config } from '#lib/config.ts';
 import { getThemeNames } from '#lib/constants/themes.ts';
 import { createTestGame } from '../helpers/gameFactory.ts';
+import { MemoryStorage } from '../helpers/memory-storage.ts';
 
 afterEach(() => cleanup());
 
@@ -75,8 +76,8 @@ describe('Settings status line', () => {
 });
 
 describe('Settings cards', () => {
-	function setup(game = createTestGame()) {
-		return render(SettingsHarness, { props: { game, config: new Config(), onTheme: vi.fn() } });
+	function setup(game = createTestGame(), config = new Config()) {
+		return render(SettingsHarness, { props: { game, config, onTheme: vi.fn() } });
 	}
 	const toggle = (c: Element, name: string) =>
 		Array.from(c.querySelectorAll<HTMLButtonElement>('.card-toggle')).find(
@@ -181,6 +182,31 @@ describe('Settings cards', () => {
 		await click('.confirm-reset-btn');
 		expect(container.querySelector('dialog')).toBeNull();
 		expect(game.level).toBe(1);
+	});
+
+	it('leaves nothing of the last game behind: settings, tips and notices start over too', async () => {
+		Object.defineProperty(globalThis, 'localStorage', {
+			value: new MemoryStorage(),
+			configurable: true
+		});
+		const config = new Config('sap-green', 'dark');
+		config.tutorialBar = config.autoResearch = false;
+		config.farmArea = 'zone-1/area-1';
+		config.hints = {
+			...config.hints,
+			holdLearned: true,
+			aboutSeen: true,
+			tutorialSettingSeen: true
+		};
+		config.saveToLocalStorage();
+		localStorage.setItem('tomeclicker-upgrade-collapsed', '["click"]');
+		const { container } = setup(createTestGame(), config);
+		for (const selector of ['.danger-btn', '.confirm-reset-btn', '.confirm-reset-btn']) {
+			await fireEvent.click(container.querySelector(selector)!);
+		}
+		expect(config).toEqual(new Config());
+		expect(localStorage.getItem('tomeclicker_config')).toBeNull();
+		expect(localStorage.getItem('tomeclicker-upgrade-collapsed')).toBeNull();
 	});
 });
 

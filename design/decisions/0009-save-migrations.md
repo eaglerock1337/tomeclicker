@@ -152,8 +152,8 @@ update." (The planned offer to play the matching pre-migration copy is not built
 ### 6. Hard reset covers every version
 
 `clearSave()` removes every version of the save: the v2 key, every older live key and all
-`premigration_v*` copies (operator, 2026-12-13, second round; it first kept the copies). Only
-`tomeclicker_config` stays (and tips still reset). Removing only the v2 key would let the next
+`premigration_v*` copies (operator, 2026-12-13, second round; it first kept the copies). The
+settings, tips and notices start over too (operator, 2026-12-31; first `tomeclicker_config` stayed). Removing only the v2 key would let the next
 load convert the old save again and resurrect pre-reset progress. A separate **Reset settings**
 button clears only `tomeclicker_config` and applies defaults. Each has its own confirm. Nothing
 calls `localStorage.clear()` (a test enforces this). Backups of old versions are to be files (0010).
