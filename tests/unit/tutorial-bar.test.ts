@@ -114,6 +114,12 @@ describe('tutorialBar', () => {
 		expect(said(game)).toBe('stats');
 		game.adventureUnlockAttempted = true;
 		expect(said(game)).toEqual(['yellow', 'settings']);
+		const forName = words(game);
+		game.nameChanged = true;
+		expect(said(game)).toEqual(['yellow', 'settings']);
+		expect(words(game)).not.toBe(forName);
+		game.themeSeen = true;
+		expect(game.adventureUnlockCue()).toBe('green');
 	});
 
 	it('after a retreat counts to 5 at once', () => {

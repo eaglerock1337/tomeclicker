@@ -146,12 +146,13 @@
 	// (operator, 2026-12-13, 0003). The Settings page boxes the same green.
 	const nameCue = $derived(game.nameChangeCue());
 	const isNameChangeBlocking = $derived(nameCue === 'yellow');
-	const hasNameChangeOpportunity = $derived(nameCue === 'green');
+	// Or a theme to look at, on the way to adventure (0035)
+	const hasSettingsStep = $derived(nameCue === 'green' || game.themeWanted());
 
-	// Adventure unlock: yellow while it waits on a name (the Settings badge is the green
+	// Adventure unlock: yellow while it waits on a name or a theme (the Settings badge is the green
 	// "act here"), green when it can be unlocked (operator, 2026-12-13, 0003)
 	const unlockCue = $derived(game.adventureUnlockCue());
-	const isAdventureWaitingOnName = $derived(unlockCue === 'yellow');
+	const isAdventureWaiting = $derived(unlockCue === 'yellow');
 	const isAdventureReadyToProgress = $derived(unlockCue === 'green');
 
 	// A run going is calm, no colour (0003)
@@ -275,7 +276,7 @@
 				: libraryGoal
 					? 'green'
 					: undefined,
-		adventure: isAdventureWaitingOnName
+		adventure: isAdventureWaiting
 			? 'yellow'
 			: adventureIdle
 				? 'red'
@@ -290,7 +291,7 @@
 		bestiary: newBestiaryPage ? 'green' : bestiaryBadge?.tone,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
-		settings: isNameChangeBlocking ? 'yellow' : hasNameChangeOpportunity ? 'green' : undefined
+		settings: isNameChangeBlocking ? 'yellow' : hasSettingsStep ? 'green' : undefined
 	});
 
 	// Which buttons the scroller clips, and past which edge. An IntersectionObserver rooted at
@@ -494,9 +495,9 @@
 		>
 			{@render pageName(inMenu, adventureTeaser ? '???' : 'adventure')}
 			<p
-				class:green={isAdventureReadyToProgress && !isAdventureWaitingOnName && !adventureIdle}
-				class:red={adventureIdle && !isAdventureWaitingOnName}
-				class:yellow={isAdventureWaitingOnName}
+				class:green={isAdventureReadyToProgress && !isAdventureWaiting && !adventureIdle}
+				class:red={adventureIdle && !isAdventureWaiting}
+				class:yellow={isAdventureWaiting}
 			>
 				{#if adventureTeaser}
 					<CircleQuestionMark size={24} />
@@ -505,7 +506,7 @@
 				{/if}
 				{#if adventureNav === 'running'}
 					<span class="run-dot" aria-label="adventure run in progress"></span>
-				{:else if adventureIdle && !isAdventureWaitingOnName}
+				{:else if adventureIdle && !isAdventureWaiting}
 					<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
 				{/if}
 			</p>
@@ -625,7 +626,7 @@
 			<Settings size={24} />
 			{#if isNameChangeBlocking}
 				<span class="notification-badge">!</span>
-			{:else if hasNameChangeOpportunity}
+			{:else if hasSettingsStep}
 				<span class="notification-badge action-badge">!</span>
 			{/if}
 		</p>

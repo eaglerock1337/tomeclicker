@@ -163,7 +163,7 @@ save migration.
   shows where to act. On the Adventure page the "Define your identity" requirement has a yellow
   border and a red ✗ until a name is set. The block says to go to settings to change
   the name, and tapping it opens them, scrolled to the name box: where to go wasn't obvious in
-  play (operator, 2026-12-27).
+  play (operator, 2026-12-27). On the first journey a look at the themes is a second such step ([0035](0035-theme-step.md)).
 - **Adventure runs: a calm dot** (2026-12-14, delegated to the UI lead): while a run is going the
   Adventure icon gets a small neutral dot (`--text`, no colour, no pulse): in progress, not
   something to act on. Derived by `Game.adventureNavState()`. (After a death the slot is empty:

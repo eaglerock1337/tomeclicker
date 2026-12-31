@@ -242,6 +242,8 @@ export class Game {
 	public autoRetry = false;
 	/** Switch for research after training (0034 §2). Mirrors Config.autoResearch like autoRetry */
 	public autoResearch = true;
+	/** The color theme list has been opened (0035). Mirrors Config.hints.themeSeen like autoRetry */
+	public themeSeen = false;
 	/**
 	 * Auto-farm's preferred area, null for research only. Mirrors Config.farmArea
 	 * like autoRetry; not saved, so no migration.
@@ -1699,12 +1701,32 @@ export class Game {
 
 	/**
 	 * The adventure unlock's cue (design 0003): green when it can be unlocked now,
-	 * yellow once clicked and waiting on a name, else null
+	 * yellow once clicked and waiting on a name or a theme, else null
 	 */
 	adventureUnlockCue(): 'green' | 'yellow' | null {
 		if (this.adventureModeUnlocked) return null;
-		if (this.adventureUnlockAttempted && !this.nameChanged) return 'yellow';
+		if (this.adventureWaitsOn()) return 'yellow';
 		return this.showAdventure() && this.adventureStatsMet() ? 'green' : null;
+	}
+
+	/** What the first unlock click asked for and still lacks, the name first */
+	adventureWaitsOn(): 'name' | 'theme' | null {
+		if (this.adventureModeUnlocked || !this.adventureUnlockAttempted) return null;
+		if (!this.nameChanged) return 'name';
+		return this.themeWanted() ? 'theme' : null;
+	}
+
+	/**
+	 * Whether adventure waits for the player to look at the color themes (0035): from
+	 * the first unlock click, on the first journey only
+	 */
+	themeWanted(): boolean {
+		return this.asksForTheme() && !this.themeSeen;
+	}
+
+	/** Whether the theme step is on adventure's checklist, done or not */
+	asksForTheme(): boolean {
+		return this.retreatCount === 0 && this.adventureUnlockAttempted && !this.adventureModeUnlocked;
 	}
 
 	/**

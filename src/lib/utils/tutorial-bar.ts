@@ -37,7 +37,8 @@ export function tutorialBar(game: Game): TutorialBar | null {
 
 	const unlock = game.adventureUnlockCue();
 	if (unlock === 'yellow') {
-		return { kind: 'say', cue: 'yellow', text: 'choose a name', menu: 'settings' };
+		const text = game.adventureWaitsOn() === 'theme' ? 'choose a theme' : 'choose a name';
+		return { kind: 'say', cue: 'yellow', text, menu: 'settings' };
 	}
 	// Not on the page itself, where its button already says so
 	if (unlock === 'green' && game.menu !== 'adventure') {

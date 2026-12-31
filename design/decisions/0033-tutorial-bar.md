@@ -32,6 +32,7 @@ operator turned down a first mockup with a goal line above the stats: it was too
 | When                                                                                   | Color  | Words                            |
 | -------------------------------------------------------------------------------------- | ------ | -------------------------------- |
 | Only the name is missing                                                               | yellow | `choose a name`                  |
+| Only the theme step is left ([0035](0035-theme-step.md))                               | yellow | `choose a theme`                 |
 | Adventure can be unlocked                                                              | green  | `go to adventure`                |
 | A level is affordable                                                                  | green  | `level up`                       |
 | The stat in training reached its goal, and another can start                           | green  | `train another stat`             |
