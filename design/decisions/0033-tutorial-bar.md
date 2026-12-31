@@ -1,6 +1,6 @@
 # 0033: Tutorial bar
 
-- **Status**: Draft, not built. The operator agreed the shape on 2026-12-31; the layout and words wait for him
+- **Status**: Draft, not built. The operator agreed the shape on 2026-12-31; the second mockup and the words wait for him
 - **Date**: 2026-12-31
 - **Scope**: header, Settings, `Game` (derived goal), `Config`
 
@@ -19,38 +19,46 @@ outside the Library says when to switch. The header line below the EXP bar is em
 
 ## Decision
 
-### 1. One goal, with only what it needs
+### 1. One line: meters, or an instruction (operator)
 
-The bar sits where the status line goes and shows from level 2 until adventure is revealed.
+The bar sits where the status line goes, **at the same height**, from level 2 until adventure is revealed. The
+operator turned down a first mockup with a goal line above the stats: it was too tall and too wordy.
 
-| When                              | Goal        | What it shows                                        |
-| --------------------------------- | ----------- | ---------------------------------------------------- |
-| Level 2                           | `level 3`   | EXP toward the level                                 |
-| Level 3, first journey            | `???`       | character level 4, and one level in each stat        |
-| Level 4 with all four stats begun | `adventure` | each stat toward 5                                   |
-| All four stats at 5               | `adventure` | that it is ready, or that a name is missing (yellow) |
-| Adventure revealed                | none        | the status line, and its switches appear in Settings |
+- **Normally it tracks progress.** At level 2 that is the EXP toward level 3. From level 3 it is the four stats side by
+  side. With every stat at its goal but level 4 not reached, it is the EXP again.
+- **When there is something to do, the whole line turns into a short instruction** on a cue color ([0003](0003-ui-cue-vocabulary.md)).
+  Doing it brings the meters back. Highest first:
 
-After a retreat adventure has no `???` page ([0003](0003-ui-cue-vocabulary.md)), so level 3 goes straight to `adventure`:
-character level 4 and each stat toward 5.
+| When                                                         | Color  | Words (placeholders)             |
+| ------------------------------------------------------------ | ------ | -------------------------------- |
+| Only the name is missing                                     | yellow | `choose a name`                  |
+| Adventure can be unlocked                                    | green  | `go to adventure`                |
+| A level is affordable                                        | green  | `level up`                       |
+| The stat in training reached its goal, and another can start | green  | `train another stat`             |
+| Nothing is running, and a stat or research can start         | green  | `train a stat`, `start research` |
+| Second journey, until Settings has been opened               | blue   | `you can hide this in settings`  |
 
-The numbers come from what the pages already use (`getStatGoal()`, `ADVENTURE_GOAL_LEVEL`, `adventureUnlockCue()`),
-so the bar and the pages can't disagree.
+Choosing research at level 4 is not nagged: the instruction needs an empty slot or a finished stat. At level 3 a stat's
+study ends at its first level and research takes over (0003), so there `train another stat` shows whenever an
+untrained stat can start and none is being studied, as on the Library's green box.
+
+The goals come from what the pages already use (`getStatGoal()`, `ADVENTURE_GOAL_LEVEL`, `adventureUnlockCue()`),
+so the bar and the pages can't disagree. The first journey counts toward one level in each stat, then 5. Later journeys
+have no `???` page and count toward 5 from the start.
 
 ### 2. The stats, in their colors (operator)
 
-- Each stat shows in its Statistics page color (`--stat-*`), with its level and a thin bar toward the goal.
+- Each stat has a quarter of the line: its short name and level, over its part of the bottom track, in its Statistics
+  page color (`--stat-*`).
 - An untrained stat shows only `???`, **in its own color**, until its first level.
-- The stat being trained is marked.
-- **Reaching the goal says to switch**: that stat gets a ✓, and while it is still being trained the bar says to train another.
-  The moment pulses once, as 0003 rule 1 allows. It doesn't stop the training.
-- Never by color alone (0003 rule 5): always the name or `???`, the number and the ✓.
+- The stat being trained is tinted and bold. One at its goal shows a ✓ in place of the number.
+- Never by color alone (0003 rule 5): always the name or `???`, the number or the ✓.
 
 ### 3. Later journeys (operator)
 
 - The bar returns after each retreat, because knowing when to switch stats still helps.
 - **From the first retreat, Settings can turn it off.** Before that there is no switch. It is on by default.
-- The player is told about the switch. Proposed: one line under the bar on the second journey, gone once Settings has been opened.
+- The player is told once, by the blue line above.
 
 ### 4. Where it is stored
 
@@ -67,15 +75,15 @@ because the bar gives only what the next step needs (2026-12-31). The nav glow s
 | ----------------------------- | -------------------------------------------------------------- |
 | A line for every open upgrade | A dozen or more by level 4. The Upgrades page already does it. |
 | Goals only on the `???` page  | That is today. The player has to go looking for it.            |
+| A goal line above the stats   | Too tall and too wordy (operator, 2026-12-31).                 |
 | First journey only            | The operator wants the switching help on later journeys too.   |
 
 ## Rollout & verification
 
-One slice, no save change. Tests: each row of the table, the `???` rule, the ✓ and the switch message, the Settings
+One slice, no save change. Tests: each instruction and its priority, the `???` rule, the ✓, the Settings
 switch's gate, and an older config. Check 375px and 1024px in light and dark, then his phone on the preview.
 
 ## Open questions
 
-- Which layout, and the words. All words so far are placeholders.
+- The words. All of them so far are placeholders.
 - Whether tapping the bar opens the page it points to (proposed: yes).
-- How the player is told about the switch (§3).

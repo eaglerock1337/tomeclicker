@@ -67,7 +67,7 @@ operator so (operator, 2026-12-29).
 **Left to do:**
 
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least. The reset is live, so it can start now.
-- [ ] **[Tutorial bar](decisions/0033-tutorial-bar.md)**: one goal at a time in the header until adventure opens. The operator picks the layout and words first.
+- [ ] **[Tutorial bar](decisions/0033-tutorial-bar.md)**: stat meters and short instructions in the header until adventure opens. The operator approves the mockup and words first.
 - [ ] **Help pages** for act II: the operator writes them from the [fact lists](inbox/0004-notes.yaml), introduction and combat first.
 - [ ] **[Rebalance](#the-rebalance) round 2**, from the playtest, and measure the hours again.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
