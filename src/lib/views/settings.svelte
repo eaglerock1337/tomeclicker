@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { Download, Upload, TriangleAlert, CircleCheck, ChevronDown } from '@lucide/svelte';
 	import type { Config, StatusLineSwitches as Switches } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
@@ -56,10 +55,12 @@
 	// Name change state
 	let newName = $state(game.name);
 
-	// While a name or a theme is wanted, open on its box: on a phone it can be below the first screen
+	// While a name or a theme is wanted, open on its box, and go on to the theme once the name is
+	// saved, so one trip does both (operator, 2026-12-31): on a phone one can be off the screen
 	let nameInput = $state<HTMLInputElement>();
-	onMount(() => {
-		const wanted = nameOffered ? nameInput : themeWanted ? themeSelect : undefined;
+	const wantedStep = $derived(nameOffered ? 'name' : themeWanted ? 'theme' : null);
+	$effect(() => {
+		const wanted = wantedStep === 'name' ? nameInput : wantedStep === 'theme' ? themeSelect : null;
 		wanted?.scrollIntoView?.({ block: 'center' });
 	});
 
