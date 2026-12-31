@@ -670,7 +670,7 @@ describe('save envelope', () => {
 			expect(config.hints).toEqual({ holdTipShows: 0, holdLearned: false });
 		});
 
-		it('hard reset and reset settings each leave the other side alone', () => {
+		it('hardReset() and the settings reset each leave the other side alone', () => {
 			const config = new Config();
 			config.saveToLocalStorage();
 			new Game().hardReset(false);

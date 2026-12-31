@@ -95,7 +95,7 @@ As built (buildy-boi's choices where the ruling was silent, open to change):
   [ap-upgrades.yaml](../../src/lib/config/ap-upgrades.yaml).
 - Only defeats in the preferred area count, and a win there restarts the count.
 - The pick is a browser setting beside auto-retry's, so it survives a retreat
-  and a hard reset. An area not yet open just waits. The pause and the defeat
+  but not a hard reset. An area not yet open just waits. The pause and the defeat
   count are not saved: a reload tries again.
 - Turning research off leaves the slot empty until the next adventure ends, the
   cell is bought or the game is loaded.

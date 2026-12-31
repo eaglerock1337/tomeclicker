@@ -108,7 +108,7 @@ export class Config {
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
 
-	/** Seen-flags for UI tips. Reset by hard reset and "Show tips again". */
+	/** Seen-flags for UI tips and notices. Reset by hard reset, reset settings and "Show tips again". */
 	public hints: HintsState = { ...DEFAULT_HINTS };
 
 	constructor(theme: string = 'prussian-blue', displayMode: DisplayMode = 'system') {
@@ -117,8 +117,8 @@ export class Config {
 	}
 
 	/**
-	 * Back to a fresh install's settings, and forget the stored copy. Touches
-	 * only `tomeclicker_config`, never the game save.
+	 * Back to a fresh install's settings, and forget the stored copies. Never
+	 * touches the game save.
 	 */
 	resetToDefaults(): void {
 		const fresh = new Config();
@@ -137,6 +137,8 @@ export class Config {
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
 			localStorage.removeItem('tomeclicker_config');
+			// The categories collapsed on the Upgrades page, which keeps them itself
+			localStorage.removeItem('tomeclicker-upgrade-collapsed');
 		} catch (error) {
 			console.error('Failed to clear config from localStorage:', error);
 		}

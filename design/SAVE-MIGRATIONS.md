@@ -149,7 +149,8 @@ one. A hard reset removes every live key and every
 convert the old save again and bring the pre-reset progress back). The
 write-once copy is made on the first conversion and never replaced.
 Backups of old versions are meant to be files (0010), not localStorage.
-`tomeclicker_config` (settings) is a separate key that a hard reset keeps.
+`tomeclicker_config` (settings, tips and notices) is a separate key. A hard reset clears it too, so the game starts as on a
+first visit (operator, 2026-12-31; it used to keep the settings).
 
 **One writer per browser (operator, 2026-12-13).** Two tabs on one origin
 share these keys, and each autosave overwrote the other's progress. Only the

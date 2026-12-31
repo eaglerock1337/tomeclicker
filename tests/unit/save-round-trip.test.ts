@@ -145,6 +145,29 @@ describe('unknown values within a major round-trip untouched', () => {
 	});
 });
 
+describe('a hard reset', () => {
+	it('saves exactly what a brand-new game does', () => {
+		const blank = (game: Game) => {
+			const { timestamp: _t, ...save } = JSON.parse(game.exportSave());
+			for (const a of Object.values<{ lastUpdate?: number }>(save.gameState.studyingActions)) {
+				delete a.lastUpdate;
+			}
+			for (const a of Object.values<{ lastUpdate?: number }>(save.gameState.meditationActions)) {
+				delete a.lastUpdate;
+			}
+			return save;
+		};
+		const played = new GameBuilder().withLevel(5).withExp(1e15).withStats({ strength: 9 }).build();
+		played.checkStoryUnlocks();
+		played.retreatCount = 3;
+		played.seenNotes = ['x'];
+		played.adventureModeUnlocked = true;
+		played.startAdventure('zone-1/area-1');
+		played.hardReset(false);
+		expect(blank(played)).toEqual(blank(new Game()));
+	});
+});
+
 describe('round trip: save -> load', () => {
 	it('is unchanged', () => {
 		const strip = (s: string) => {
