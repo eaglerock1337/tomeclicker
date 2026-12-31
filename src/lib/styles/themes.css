@@ -22,6 +22,7 @@
 	--alt-bg: #1e2534ff;
 	--text: #57adefff;
 	--blue: #aa90f9;
+	--level-blue: #3b8fd4; /* the level bar: this --blue is too purple there (0033) */
 	--on-blue: #2d384e;
 	--green: #33cc80;
 	--red: #fe8019;
@@ -39,6 +40,7 @@
 	--alt-bg: #a4b1cbff;
 	--text: #0c4f83ff;
 	--blue: #2e32b8;
+	--level-blue: #0c4f83; /* the level bar: this --blue is too purple there (0033) */
 	--on-blue: #ffffff;
 	--green: #0c5732;
 	--red: #802a00;
