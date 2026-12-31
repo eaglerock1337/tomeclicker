@@ -41,7 +41,7 @@ What to do when the idle slot empties is earned one stage at a time:
 
 | Stage | When                                | The slot goes to                            | Cost                            | State                               |
 | ----- | ----------------------------------- | ------------------------------------------- | ------------------------------- | ----------------------------------- |
-| 1     | Training ends or runs out           | Research                                    | 100,000 EXP, a special upgrade  | Built, below                        |
+| 1     | Training ends or runs out           | Research                                    | 1 B EXP, a special upgrade      | Built, below                        |
 | 2     | An adventure ends                   | Research                                    | 600 AP, auto-farm's first level | Built ([0018](0018-ap-upgrades.md)) |
 | 3     | An adventure ends                   | A stat the player picks                     | Open                            | An idea                             |
 | 4     | An adventure or a stat's level ends | The weakest stat, so the four stay balanced | Open                            | An idea                             |
@@ -52,9 +52,9 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
 
 **Stage 1:**
 
-- **"Back to the books"** (his name): a special upgrade with one level, from character level 3, for **100,000 EXP** (§6).
-  It was level 2 and 2,500 EXP at first. The operator moved it (2026-12-31): nothing can be studied before level 3, and a player should
-  first see the slot go empty.
+- **"Back to the books"** (his name): a special upgrade with one level, from character level 4, for **1 B EXP** (§6). It opens
+  with the adventure page (operator, 2026-12-31): level 3 should be a minor slog of restarting by hand, then level 4 brings a quick
+  solution. It was first at level 2, then at level 3.
 - As a special upgrade it gets the existing cues without extra work (operator): it counts on the Upgrades icon, and the
   header's progress line fills toward it once discipline, which is cheaper, is bought.
 - Once owned it has a switch. A retreat takes the upgrade away until milestone 2.
@@ -63,10 +63,11 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
 - Auto-farm of either level includes it: its second level sets out only when research pays.
 - Chosen while building, open to change:
   - The switch is in the library, is on when bought, and is a browser setting like auto-retry's.
-  - With nothing running, the library names the upgrade once stats can be studied. Players who check in now and then lose
-    hours without it (§6).
-  - The tutorial bar says `new upgrade` for it once a stat has its first level.
-  - A journey already at level 3 when the update arrives keeps it for free until its retreat (save 3.3).
+  - With nothing running, the library names the upgrade from level 4. At level 3 it says that research won't start by itself yet, so
+    start it before you leave (operator).
+  - The tutorial bar says `new upgrade` for it once the adventure page opens. On a first journey that also takes one level in
+    each stat.
+  - A journey already at level 4 when the update arrives keeps it for free until its retreat (save 3.3).
 - An area entry the player can't pay for still hands the slot to research for free.
 
 ### 3. Retreat milestones
@@ -115,21 +116,22 @@ Win chances on journey 5, the first with four retreats (active / passive players
 
 ### 6. The price, checked
 
-100,000 EXP at level 3 is affordable within seconds for clickers, about 1.3 minutes after level 3 for an idle player who watches, and at once for
-check-in players. The first study ends about 1 to 4 minutes after level 3 for players who stay. Time to adventure moves by less than a minute at any price from 2,500 to
-100,000 (one run each).
+1 B EXP is what level 4 itself cost, and level 4 multiplies EXP by 10, so earning it takes about a tenth as long (operator).
 
-Never buying it costs a check-in player a lot. Median minutes to adventure on the first journey, measured at the earlier 2,500 EXP price (3 seeds; check-in
-times move in whole visits):
+One simulated first journey each. Upgrades bought meanwhile add to the wait:
 
-|                     | Free, as before | Bought | Never bought |
-| ------------------- | --------------- | ------ | ------------ |
-| Holder              | 33.5            | 33.8   | 34.1         |
-| Idle, watching      | 119.5           | 120.2  | 119.5        |
-| 10-minute check-ins | 150             | 150    | **180**      |
-| 30-minute check-ins | 330             | 330    | **540**      |
+|                     | Level 3 lasts, buying at level 3 | Level 3 lasts, buying at level 4 | 1 B EXP after adventure opens | Adventure, buying at level 3 | Adventure, buying at level 4 |
+| ------------------- | -------------------------------- | -------------------------------- | ----------------------------- | ---------------------------- | ---------------------------- |
+| Fast clicker        | 9 min                            | 9 min                            | 0.3 min                       | 26 min                       | 25 min                       |
+| Holder              | 13 min                           | 13 min                           | 0.5 min                       | 34 min                       | 34 min                       |
+| 10-minute check-ins | 80 min                           | 100 min                          | 11 min                        | 160 min                      | 180 min                      |
+| 30-minute check-ins | 180 min                          | 270 min                          | 90 min (the next visits)      | 390 min                      | 570 min                      |
 
-"Never bought" is probably too harsh: the simulated player doesn't learn to leave research running. The sims were experiments and aren't in the repo.
+- **Players who check in pay most.** The simulated ones never learn to start research before they leave, so real ones should lose less.
+  The hint at level 3 is there for them (operator).
+- **The simulated players who watch without clicking** reach adventure in the same time either way. They study stats instead of saving up, so they
+  never buy it on the way.
+- The sims were experiments and aren't in the repo.
 
 ### 7. The sixth milestone: a bigger progress line (operator)
 

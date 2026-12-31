@@ -70,7 +70,7 @@
 	// A run holds the idle slot until the player is home (operator, 2026-12-15)
 	const adventuring = $derived(game.isAdventuring());
 
-	// Research after training (0034 §2): a switch once owned; until then an empty slot names the upgrade
+	// Research after training (0034 §2): a switch once owned; until then an empty slot says so
 	const autoResearch = $derived(game.getAutoResearchUpgrade());
 	const ownsAutoResearch = $derived(game.ownsAutoResearch());
 	const nothingRuns = $derived(
@@ -98,8 +98,12 @@
 		</div>
 	{:else if autoResearch && nothingRuns && game.showStatTraining()}
 		<p class="away-hint">
-			nothing is running. {autoResearch.name}, in upgrades, starts research when studying a stat
-			ends.
+			{#if game.level >= (autoResearch.minLevel ?? 0)}
+				nothing is running. {autoResearch.name}, in upgrades, starts research when studying a stat
+				ends.
+			{:else}
+				nothing is running. research won't start by itself yet, so start it before you leave.
+			{/if}
 		</p>
 	{/if}
 	<div class="actions-grid">

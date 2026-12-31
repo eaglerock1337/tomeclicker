@@ -179,6 +179,7 @@ save migration.
   table: red was "never a navigation cue"; an idle slot doing nothing is the one exception. It
   ranks above green on the same icon, and in off-screen chevrons ranks with yellow, just below it.
   The green "train a stat" hint on the Library icon is removed.
+  Before adventure the tutorial bar says so in the same orange, with what to do ([0033](0033-tutorial-bar.md), operator, 2026-12-31).
 - **Follow the colour to the thing** (operator, 2026-12-25): the nav icon, then
   the box that holds the thing, then the button. A box gets a 2px border in the
   cue's colour exactly while it holds something with that cue, and drops it when

@@ -186,13 +186,12 @@ function trainingWanted(game: Game): boolean {
 
 /**
  * Research after training (0034 §2) raises no rate, so pickBest never wants it. A player
- * buys it as the tutorial bar asks: once a stat has a level.
+ * buys it as the tutorial bar asks: once the adventure page opens.
  */
 function buyAutoResearch(game: Game): void {
 	const upgrade = game.getAutoResearchUpgrade();
 	if (!upgrade || game.level < (upgrade.minLevel ?? 0)) return;
-	const { strength, agility, willpower, endurance } = game.stats;
-	if (strength + agility + willpower + endurance > 0) game.purchaseUpgrade(upgrade.id);
+	if (game.showAdventure()) game.purchaseUpgrade(upgrade.id);
 }
 
 function manageIdleAction(game: Game): void {
