@@ -1,6 +1,6 @@
 # 0033: Tutorial bar
 
-- **Status**: Accepted and built (operator, 2026-12-31), not released
+- **Status**: Accepted (operator, 2026-12-31). Live since 0.79.0, changed in 0.83.0
 - **Date**: 2026-12-31
 - **Scope**: header, Settings, `Game` (derived goal), `Config`
 

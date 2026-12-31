@@ -81,7 +81,7 @@ Settled with the operator (2026-12-19).
   too scrunched on a phone). Phones stack them at full width: you, the enemy, then the run's
   progress. Wider windows put you on the left and the enemy on the right, like an RPG, with the
   run's progress below. That page is for the detail; the header line stays small.
-- **To change** (operator, 2026-12-29; not built): in the header each name gets its own line at every width, because long enemy names
+- **To change** (operator, 2026-12-29; built, [0029 §3](0029-ui-pass-before-sharing.md)): in the header each name gets its own line at every width, because long enemy names
   leave no room for their bar ([0029 §3](0029-ui-pass-before-sharing.md)).
 - **Visibility** uses `Config.statusLineSwitches` after Adventure unlock.
   Settings and Adventure share the same three controls. Ignore the old

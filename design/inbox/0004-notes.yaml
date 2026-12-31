@@ -4,14 +4,17 @@
 # For each page:
 #   title:  a suggestion in lowercase, change it as you like
 #   unlock: when it would appear, so it never spoils a system
-#   cover:  facts the page should get across, checked against the game on 2026-12-27
+#   cover:  facts the page should get across, checked against the design docs on 2026-12-31
 #   text:   yours. About 60 to 150 words, in the character's voice, as notes to himself
+#
+# The inbox page (see README.md) has the same list with boxes to type in, and is easier on a phone.
 #
 # Good order: what is this, how do I get more of it, what should I do next.
 # Numbers get tuned, so leave them out or write a placeholder in braces, like
 # {holdRate}, and the game will fill in the live value.
 
-# --- Write these first ------------------------------------------------------
+# --- 1 to 5: needed before 0.100.0 (operator, 2026-12-31) --------------------
+# In the order a new player meets them, with the ones that confuse most kept in.
 
 act_2_intro:
   title: introduction
@@ -41,32 +44,6 @@ combat:
   text: |
 
 
-ap:
-  title: adventure points
-  unlock: the AP page opens (the first win that pays AP)
-  cover:
-    - Only a won run pays AP. Tougher enemies pay more.
-    - AP buys upgrades in four columns. Buying one opens the one below it.
-    - Near the bottom, active and passive are a choice. Buying one side locks the other.
-      Active rewards clicking, passive rewards leaving it alone.
-    - Finishing a column opens an upgrade under it that never runs out.
-    - Auto-retry is in here, and it repeats a won run for me.
-  text: |
-
-
-bestiary:
-  title: bestiary
-  unlock: the bestiary opens (the first kill)
-  cover:
-    - Every enemy I beat gets an entry. Kills count even if I lose the run.
-    - More kills reveal more, first its stats, then everything it pays.
-    - Every entry raises my stat EXP and AP, more so at higher kill counts.
-    - The bonus only starts once I get home safe, by winning or returning early.
-    - The first kill of an enemy leaves gear for me to pick up there.
-    - Each enemy has a story to read.
-  text: |
-
-
 arsenal:
   title: arsenal
   unlock: the first item is found (needs a new trigger, which I'll add)
@@ -84,7 +61,82 @@ arsenal:
   text: |
 
 
-# --- Optional for now -------------------------------------------------------
+ap:
+  title: adventure points
+  unlock: the AP page opens (the first win that pays AP)
+  cover:
+    - Only a won run pays AP. Tougher enemies pay more.
+    - AP buys upgrades in four columns. Buying one opens the one below it.
+    - Near the bottom, active and passive are a choice. Buying one side locks the other.
+      Active rewards clicking, passive rewards leaving it alone.
+    - Finishing a column opens an upgrade under it that never runs out.
+    - Auto-retry is in here, and it repeats a won run for me.
+  text: |
+
+
+retreat:
+  title: retreat and knowledge
+  unlock: the first retreat
+  cover:
+    - A retreat resets my EXP, level, stats, upgrades and AP.
+    - It raises my max level by 1, so my stats can go 5 higher.
+    - I keep my items and their levels, but have to find each one again to wear it. Half of their
+      expertise stays, and it comes back 3 times faster.
+    - The bestiary, my charms and my knowledge stay.
+    - Each retreat pays KP, and so does beating a boss for the first time. KP buys permanent upgrades.
+    - All the KP I have ever earned adds a small bonus, spent or not.
+    - Enemies gain a level with each retreat.
+  text: |
+
+
+# --- 6 and on: whenever you feel like it ------------------------------------
+
+marathon:
+  title: marathons
+  unlock: zone 1's marathon appears (needs a new trigger, which I'll add)
+  cover:
+    - Each zone ends with one long run. Winning it once opens the next zone, for good.
+    - It appears after enough wins in the zone's last area. Until I win it, the other areas are closed.
+    - My HP carries over the whole way, and a defeat means starting again.
+    - It leans on one stat, and its card says which. The zone boss's amulet helps.
+    - The roaming boss waits at the end. Once I have won, he can turn up in any of the zone's areas.
+  text: |
+
+
+bestiary:
+  title: bestiary
+  unlock: the bestiary opens (the first kill)
+  cover:
+    - Every enemy I beat gets an entry. Kills count even if I lose the run.
+    - More kills reveal more, first its stats, then everything it pays.
+    - Every entry raises my stat EXP and AP, more so at higher kill counts.
+    - The bonus only starts once I get home safe, by winning or returning early.
+    - The first kill of an enemy leaves gear for me to pick up there.
+    - Each enemy has a story to read.
+  text: |
+
+
+charms:
+  title: jewelry and charms
+  unlock: the first amulet, ring or charm (needs a new trigger)
+  cover:
+    - Bosses drop amulets and rings, which I wear.
+    - Charms can drop from any enemy. Once found, a charm always counts, with nothing to equip.
+    - Charms stay through a retreat. Jewelry has to be found again.
+    - The pizza slices are charms, and they make a set.
+  text: |
+
+
+keeping_busy:
+  title: keeping busy
+  unlock: back to the books is bought (needs a new trigger)
+  cover:
+    - I can do one idle thing at a time, research, a stat or an adventure, while I practice.
+    - When studying a stat ends, nothing starts by itself until I buy back to the books. Then research takes over.
+    - The upgrade goes away when I retreat, so I buy it again.
+    - Time away with the game closed pays nothing until I buy the knowledge upgrade for it.
+  text: |
+
 
 auto_farm:
   title: auto-farm
@@ -92,7 +144,7 @@ auto_farm:
   cover:
     - First level, research takes over whenever an adventure ends.
     - Second level, I pick an area, and it farms there once research has paid for it.
-    - It pauses after several defeats in a row, or when I return home myself.
+    - It pauses after a few defeats in a row, or when I return home myself.
   text: |
 
 
@@ -106,9 +158,16 @@ saving:
   text: |
 
 
-# --- Waiting on the game ----------------------------------------------------
-# jewelry and charms: after always-active charms are built, which changes how they work
-# retreat and knowledge: when the first retreat is built
+colors:
+  title: reading the signs
+  unlock: with the other act i pages, or act ii
+  cover:
+    - Green means I can do something useful there.
+    - Blue means something new to read.
+    - Yellow means something is stuck and needs me.
+    - Orange means nothing is running.
+  text: |
+
 
 # Anything else you think needs a page?
 ideas:

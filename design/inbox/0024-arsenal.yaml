@@ -19,6 +19,7 @@
 # pencil: ideas waiting for your pick, favorite first. Not final names.
 
 zone_1: # New York
+  # All written and in the game (2026-12-28).
   armor:
     helm: { name: yankees cap, short: yanks cap, drops_from: Sewer Rat, special:, flavor: "As stereotypical as you can get. At least the hat is fitted, but the rat peeled off the sticker. That's gonna affect the value." }
     gauntlets: { name: touchscreen gloves, short: gloves, drops_from: TikTok Influencer, special:, flavor: "The fingertips are capacitive cloth so you can use your phone even when it's cold. They also absorb all the grime from the subway railings." }
@@ -62,13 +63,7 @@ zone_1: # New York
       flavor: "arguably the best pizza there is. fight me."
 
 zone_2: # NJ Transit
-  # LEFT TO DO (operator, 2026-12-28). Take a line out when it is done.
-  # Names: all final (2026-12-28).
-  # Descriptions: all written (2026-12-28).
-  # Enemy stories (7, in zones.yaml): Hudson River Seagull, Fintech Dudebro, Impatient Conductor,
-  #   Drunken Hockey Fan, DoorDash Cyclist, The Transit Cop, Crossfit Power Mom
-  # New enemy names: Hudson River Seagull (was Aggressive Pigeon, "good for now") and
-  # Drunken Hockey Fan (was Drunken Passenger).
+  # All written and in the game (2026-12-30): names, descriptions and enemy stories.
   armor:
     helm: { name: conductor hat, drops_from: Impatient Conductor, special:, flavor: "The fancy-ish hats the train conductors wear. It screams, \"I want to look like a milkman straight out of a 1950's Looney Tunes cartoon.\"" }
     gauntlets: { name: lost mittens, drops_from: Hudson River Seagull, special:, flavor: "Freshly stolen by a seagull off the floor of Hoboken Terminal. There's a little clip that keeps them together so you can lose both at once." }

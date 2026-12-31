@@ -86,4 +86,5 @@ added to the police badge's. In a zone 2 set at full level, on 12 fights a playe
   Worth a look in round 2.
 - **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
 - **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
-- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds.
+- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds. All of it
+  comes before 0.100.0 (operator, 2026-12-31).

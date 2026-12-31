@@ -1,9 +1,6 @@
 # 0029: UI pass before sharing
 
-- **Status**: Draft. Each choice marked (operator) is settled. Built so far: the act headings
-  ([0016](0016-capitalization.md), [0019](0019-act-interludes.md)), the `???` page's text (§9), and
-  rollout steps 1 to 3 (§1 to §3, §4's page list,
-  and §5 to §7).
+- **Status**: Draft. Each choice marked (operator) is settled. Live since 0.68.0, except the named sidebar (§4) and the remarks under each goal (§9), which come after sharing
 - **Date**: 2026-12-29
 - **Scope**: `RunBars.svelte`, `navbar.svelte`, `adventure.svelte`, `library.svelte`, `upgrades.svelte`, `bestiary.svelte`, `about.svelte`, `FirstKillNotice.svelte`, `Game.nextGoal()`, `Config.hints`, `static/og-image.png`
 
@@ -95,7 +92,7 @@ player the card's line. "Phone" means 600px wide or less.
 ### 7. The early version banner (operator, 2026-12-29)
 
 It appears **from level 2**, once a new player has settled in but has little to lose. A player already past that sees it at once. It
-stays until the about page is opened, and leads to that page's early version note, which glows red (operator, 2026-12-30). The rest is in the [handoff](../HANDOFF.md#next-session-starts-here).
+stays until the about page is opened, and leads to that page's early version note, which glows red (operator, 2026-12-30). The rest is in [0028](0028-fresh-start.md) and the [words](../drafts/sharing-words.md).
 
 ### 8. The link preview (operator, 2026-12-29)
 
