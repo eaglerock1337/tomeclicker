@@ -59,8 +59,8 @@ them as skills, read the file when the operator names one and follow it.
   one reading, say which one you took; when both fit, ask.
 - **When he owes a line of text, prompt him**: ask with 3 short drafts in different tones. He picks one, or answers with his own
   words (operator, 2026-12-30). Read back anything dictation garbled.
-- **Ask, then build.** He answers numbered question lists well. Put a
-  recommendation first in each question.
+- **Ask, then build.** Use prompted questions, not lists in chat. The rule, for the terminal and elsewhere, is in
+  [AGENTS.md § Workflow](../AGENTS.md#workflow).
 
 ## Commits, branches and PRs
 

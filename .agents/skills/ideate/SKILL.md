@@ -20,8 +20,9 @@ operator answers in spare moments; you do the reading and the writing.
    assumes without saying so. Take the 5–10 (or `--count N`) that most block
    the next step. A gap list with ids (e.g. `ADV-01`) is asked in its own
    order, skipping ones already answered.
-3. **Ask.** Use the AskUserQuestion tool, at most 4 questions per call, so a
-   round is 2–3 calls. Each question:
+3. **Ask.** Use the AskUserQuestion tool, at most 4 questions per call (the
+   tool's limit), so a round is 2–3 calls. AGENTS.md § Workflow says when a
+   fill-in page or a file replaces it. Each question:
    - stands on its own: a short context clause with a doc § citation, since
      the dialog may hide earlier text;
    - has 2–4 concrete options, the recommended one first and marked
