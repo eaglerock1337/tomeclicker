@@ -37,6 +37,11 @@
 		game = game;
 	}
 
+	function openPage(menu: Game['menu']) {
+		game.menu = menu;
+		game = game;
+	}
+
 	// The banner opens the about page at its early version note
 	let showEarlyNote = false;
 	function openAbout() {
@@ -310,6 +315,7 @@
 		config.showOwned;
 		config.numberNotation;
 		config.statusLineSwitches;
+		config.tutorialBar;
 		/* eslint-enable @typescript-eslint/no-unused-expressions */
 		config.saveToLocalStorage();
 	}
@@ -343,7 +349,13 @@
 	<div class="game-layer" inert={tabState !== 'active'}>
 		{#if game}
 			{#if game.showHeader()}
-				<Header {game} switches={config.statusLineSwitches} />
+				<Header
+					{game}
+					switches={config.statusLineSwitches}
+					tutorial={config.tutorialBar}
+					tutorialSettingSeen={config.hints.tutorialSettingSeen}
+					onopen={openPage}
+				/>
 			{/if}
 			<AwayNotice {game} />
 			<!-- These two open pages, and only the menu leads back from one (0026: a retreat hides it) -->

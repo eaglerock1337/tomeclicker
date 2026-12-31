@@ -13,7 +13,7 @@ export type MenuView =
 	| 'upgrades'
 	| 'ap-upgrades'
 	| 'knowledge'
-	| 'training'
+	| 'library'
 	| 'meditation'
 	| 'adventure'
 	| 'arsenal'

@@ -24,7 +24,8 @@ bars in the header squeezes the enemy, and there are small rough edges.
 
 ### 1. Levels 1 and 2 get a goal (operator, 2026-12-29)
 
-It extends 0003's rule that every stretch has one goal in the nav, with the same glow and no new text.
+It extends 0003's rule that every stretch has one goal in the nav, with the same glow and no new text
+(the [tutorial bar](0033-tutorial-bar.md) adds some since 2026-12-31).
 
 - **Upgrades** glows from when the first upgrade is affordable (100 EXP) until one is bought.
 - **The library** glows from level 2 until it is opened, or until level 3, when the `???` page becomes the one goal (0003).

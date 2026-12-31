@@ -166,7 +166,7 @@ texts, except zone 2's name.
 
 **Playtest fixes in flight** (branch `claude/serene-wright-27543d`, no PR yet): Settings hides the status line
 switches until Adventure is revealed ([0021 §3](decisions/0021-adventure-playtest.md)). More will follow as he plays.
-Next on it is the tutorial bar ([0033](decisions/0033-tutorial-bar.md)): one line that swaps stat meters for a short instruction. His answer on the second mockup and the words is next.
+The tutorial bar ([0033](decisions/0033-tutorial-bar.md)) is built on it too. Next: he tries it, and says when he wants a PR.
 
 ### Next session starts here
 

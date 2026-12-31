@@ -54,6 +54,7 @@ operator so (operator, 2026-12-29).
 - **[Story repeats](decisions/0026-story-repeats.md)** — the retreat scene, repeats after it, and the "story pop-ups" setting.
 - **[Feedback](drafts/sharing-words.md)** — the end of content notice and the about page link to the operator's two forms.
 - **[Dodging](decisions/0030-dodging.md)** — for both sides, in every fight.
+- **[Tutorial bar](decisions/0033-tutorial-bar.md)** — stat meters and short instructions in the header until adventure opens. Built, not released yet.
 - **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks.
 
 **How long it lasts** ([simulated](decisions/0031-rebalance.md#where-it-stands) with the marathons and round 1 of the rebalance; nobody has played it through yet)
@@ -67,7 +68,6 @@ operator so (operator, 2026-12-29).
 **Left to do:**
 
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least. The reset is live, so it can start now.
-- [ ] **[Tutorial bar](decisions/0033-tutorial-bar.md)**: stat meters and short instructions in the header until adventure opens. The operator approves the mockup and words first.
 - [ ] **Help pages** for act II: the operator writes them from the [fact lists](inbox/0004-notes.yaml), introduction and combat first.
 - [ ] **[Rebalance](#the-rebalance) round 2**, from the playtest, and measure the hours again.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
