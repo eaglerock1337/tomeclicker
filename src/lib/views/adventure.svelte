@@ -90,9 +90,8 @@
 		if (canUnlock) {
 			return "Your training has finally paid off. You know it's time to fulfill your destiny.";
 		}
-		// DRAFT for the operator: the theme step's line
 		return game.adventureWaitsOn() === 'theme'
-			? "I've got a name, but what are my colors? I should see what's out there before I go."
+			? 'I have my name, but I should take my lucky official Bob Ross tube of paint with me. What color do I bring?'
 			: "Check it. I need a handle, man. I mean, I don't have an identity until I have a handle.";
 	});
 
