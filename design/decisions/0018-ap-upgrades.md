@@ -74,7 +74,8 @@ Two levels, built 2026-12-25. The [draft](../drafts/auto-farm-and-slot-mastery.m
 
 - **Level 1: research is the default idle action.** The slot goes back to
   research whenever it would sit empty: after a defeat, a finished run or a
-  stop. What happens for free today stays free.
+  stop. What happens for free today stays free. (Replaced for
+  training by [0034 §2](0034-milestones.md), 2026-12-31.)
 - **Level 2: a preferred action.** The player sets what to go back to when it
   is available. The first choice is an area to farm: research tops up the EXP,
   then the run starts. Leave room for other actions later.

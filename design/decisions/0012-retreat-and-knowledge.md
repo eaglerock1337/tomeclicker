@@ -167,6 +167,9 @@ parts of the game automate away before their pages become obsolete, as Practice 
 Which upgrades, and at which retreat, is open. Auto-farm was already planned this way
 ([0018](0018-ap-upgrades.md)).
 
+**The ladder is in [0034](0034-milestones.md)** (operator, 2026-12-31): which retreat gives what, the page, and how a
+convenience goes from bought to permanent.
+
 ### 6. The retreat screen
 
 The proposed retreat screen previews KP gained, the level and stat caps,
