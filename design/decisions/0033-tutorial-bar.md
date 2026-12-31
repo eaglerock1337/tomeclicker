@@ -36,7 +36,6 @@ operator turned down a first mockup with a goal line above the stats: it was too
 | A level is affordable                                        | green  | `level up`                       |
 | The stat in training reached its goal, and another can start | green  | `train another stat`             |
 | Nothing is running, and a stat or research can start         | green  | `train a stat`, `start research` |
-| Second journey, until Settings has been opened               | blue   | `you can hide this in settings`  |
 
 Choosing research at level 4 is not nagged: the instruction needs an empty slot or a finished stat. At level 3 a stat's
 study ends at its first level and research takes over (0003), so there `train another stat` shows whenever an
@@ -58,7 +57,8 @@ have no `???` page and count toward 5 from the start.
 
 - The bar returns after each retreat, because knowing when to switch stats still helps.
 - **From the first retreat, Settings can turn it off.** Before that there is no switch. It is on by default.
-- The player is told once, by the blue line above.
+- **A one-time notice says so** (operator, 2026-12-31), under the header like the early version banner: `↑ you can hide this in settings` (the arrow points at the bar),
+  with `tap for settings` added on wide screens. A tap opens Settings, and a `dismiss` button at the far right ends it. Either one ends it for good. It was first a blue line in the bar itself.
 
 ### 4. Where it is stored
 
@@ -83,7 +83,7 @@ because the bar gives only what the next step needs (2026-12-31). The nav glow s
 - The rules are in `src/lib/utils/tutorial-bar.ts` and the line in `TutorialBar.svelte`. Tests: `tutorial-bar.test.ts`.
 - Tapping the bar opens the page it points to. The stats open the Library.
 - `go to adventure` doesn't show on the adventure page itself, whose button already says it.
-- No save change. `Config.tutorialBar` is the switch and `Config.hints.tutorialSettingSeen` ends the blue line.
+- No save change. `Config.tutorialBar` is the switch and `Config.hints.tutorialSettingSeen` ends the notice (`TutorialNotice.svelte`).
 - Checked in the running app at 320, 375 and 1280px: every state is as tall as the status line.
 
 ## Open questions

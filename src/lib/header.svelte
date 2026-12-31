@@ -22,8 +22,6 @@
 		switches?: StatusLineSwitches;
 		/** Settings: whether the tutorial bar shows. Only offered after a retreat (0033) */
 		tutorial?: boolean;
-		/** The player has seen that switch, so the bar needn't mention it */
-		tutorialSettingSeen?: boolean;
 		/** Opens the page the tutorial bar points to */
 		onopen?: (menu: MenuView) => void;
 	}
@@ -32,7 +30,6 @@
 		game,
 		switches = DEFAULT_STATUS_LINE_SWITCHES,
 		tutorial = true,
-		tutorialSettingSeen = false,
 		onopen = () => {}
 	}: Props = $props();
 
@@ -97,9 +94,7 @@
 	);
 
 	// The status line's place until adventure opens (0033)
-	const guide = $derived(
-		fromGame(game, (g) => (tutorial ? tutorialBar(g, tutorialSettingSeen) : null))
-	);
+	const guide = $derived(fromGame(game, (g) => (tutorial ? tutorialBar(g) : null)));
 
 	// Edge-triggered: pulse when "can afford" turns on during play, never at page load
 	// (design 0003 rule 2). The bar then stays solid via .full.

@@ -115,11 +115,6 @@
 		background: var(--yellow);
 	}
 
-	.blue {
-		background: var(--blue);
-		color: var(--on-blue);
-	}
-
 	.tutorial:focus-visible {
 		outline: 2px solid var(--text);
 		outline-offset: -2px;

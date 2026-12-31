@@ -55,7 +55,7 @@ export interface HintsState {
 	upgradesGoalSeen?: boolean;
 	/** The about page has been opened, ending the early version banner (0029 §7) */
 	aboutSeen?: boolean;
-	/** Settings has been opened since it offers to hide the tutorial bar (0033) */
+	/** The notice that Settings can hide the tutorial bar was dismissed, or Settings opened (0033) */
 	tutorialSettingSeen?: boolean;
 }
 
