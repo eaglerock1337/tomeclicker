@@ -558,10 +558,10 @@ export class SaveManager {
 			return fail(failKind, `${VALIDATION_FAILED}${where}`);
 		}
 
-		// Before 3.3 research followed training for free, so a journey already at level 3
+		// Before 3.3 research followed training for free, so a journey already at level 4
 		// keeps it until its retreat (0034 §2). Remove for 0.100.0: SAVE-MIGRATIONS ledger #14
 		const { gameState: state } = result.data;
-		if (!migrating && version.minor < 3 && state.level >= 3) {
+		if (!migrating && version.minor < 3 && state.level >= 4) {
 			state.upgrades = { ...state.upgrades, 'back-to-the-books': 1 };
 		}
 

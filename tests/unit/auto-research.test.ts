@@ -29,7 +29,7 @@ function studyOut(game: Game): string[] {
 		.filter((a) => a.isActive)
 		.map((a) => a.id);
 }
-const student = () => new GameBuilder().withLevel(3).withStats({ strength: 1 });
+const student = () => new GameBuilder().withLevel(4).withStats({ strength: 1 });
 
 describe('research after studying a stat', () => {
 	it('leaves the slot empty until it is bought, and still says why', () => {
@@ -40,7 +40,7 @@ describe('research after studying a stat', () => {
 	});
 
 	it('starts research once bought, unless switched off', () => {
-		const game = student().withExp(2e5).build();
+		const game = student().withExp(2e9).build();
 		expect(game.purchaseUpgrade(ID)).toBe(true);
 		expect(studyOut(game)).toEqual(['study-research']);
 		game.stopIdleAction('studying', 'study-research');
@@ -64,27 +64,45 @@ describe('a save from before it was for sale', () => {
 		return game;
 	}
 
-	it('keeps it for this journey from level 3; a newer save does not get it', () => {
-		const old = reload(3, '3.2');
+	it('keeps it for this journey from level 4; a newer save does not get it', () => {
+		const old = reload(4, '3.2');
 		expect(old.upgrades[ID].currentLevel).toBe(1);
 		expect(JSON.parse(old.exportSave()).saveVersion).toBe(SAVE_VERSION);
-		expect(reload(2, '3.2').upgrades[ID].currentLevel).toBe(0);
-		expect(reload(3, SAVE_VERSION).upgrades[ID].currentLevel).toBe(0);
+		expect(reload(3, '3.2').upgrades[ID].currentLevel).toBe(0);
+		expect(reload(4, SAVE_VERSION).upgrades[ID].currentLevel).toBe(0);
 	});
 });
 
 describe('where the player sees it', () => {
-	it('the tutorial bar points at it once a stat has a level', () => {
-		const at = (level: number, strength: number) => {
-			const game = new GameBuilder().withLevel(level).withStats({ strength }).withExp(2e5).build();
+	it('the tutorial bar points at it once the adventure page opens', () => {
+		const at = (level: number, endurance: number) => {
+			const game = new GameBuilder()
+				.withLevel(level)
+				.withStats({ strength: 1, agility: 1, willpower: 1, endurance })
+				// Short of a level up, which comes first
+				.withExp(2e9)
+				.build();
+			game.startIdleAction('studying', 'study-research');
 			return { game, menu: tutorialBar(game)?.menu };
 		};
-		expect(at(2, 0).game.getAffordableSpecialUpgrade()?.id).not.toBe(ID);
-		expect(at(3, 0).menu).not.toBe('upgrades');
-		const { game, menu } = at(3, 1);
+		expect(at(4, 0).menu).toBe('library');
+		const { game, menu } = at(4, 1);
 		expect(menu).toBe('upgrades');
+		expect(game.getAffordableSpecialUpgrade()).not.toBeNull();
 		game.purchaseUpgrade(ID);
 		expect(tutorialBar(game)?.menu).not.toBe('upgrades');
+	});
+
+	it('before it opens, an idle library says research is started by hand', () => {
+		const show = (level: number) => {
+			cleanup();
+			const game = new GameBuilder().withLevel(level).build();
+			const { container } = render(Library, { props: { game, config: new Config() } });
+			return container.querySelector('.away-hint')!.textContent!;
+		};
+		const name = new Game().upgrades[ID].name;
+		expect(show(3)).not.toContain(name);
+		expect(show(4)).toContain(name);
 	});
 
 	it('an idle library names it until it is bought, then shows its switch', async () => {

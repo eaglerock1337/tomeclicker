@@ -23,7 +23,7 @@ export interface TutorialStat {
 
 /** What the bar shows, and the page a tap opens */
 export type TutorialBar = { menu: MenuView } & (
-	| { kind: 'say'; cue: 'green' | 'yellow'; text: string }
+	| { kind: 'say'; cue: 'green' | 'yellow' | 'red'; text: string }
 	| { kind: 'level'; level: number; cost: number; progress: number }
 	| { kind: 'stats'; stats: TutorialStat[] }
 );
@@ -44,22 +44,6 @@ export function tutorialBar(game: Game): TutorialBar | null {
 	if (unlock === 'green' && game.menu !== 'adventure') {
 		return { kind: 'say', cue: 'green', text: 'go to adventure', menu: 'adventure' };
 	}
-	if (game.canLevelUp()) {
-		return { kind: 'say', cue: 'green', text: 'level up', menu: 'upgrades' };
-	}
-
-	// After a first stat, so its worth is clear: the slot has just gone empty (0034 §2)
-	const autoResearch = game.getAutoResearchUpgrade();
-	if (
-		autoResearch &&
-		!game.ownsAutoResearch() &&
-		game.level >= (autoResearch.minLevel ?? 0) &&
-		STATS.some((s) => game.stats[s.id] > 0) &&
-		game.canPurchaseUpgrade(autoResearch.id)
-	) {
-		return { kind: 'say', cue: 'green', text: 'new upgrade', menu: 'upgrades' };
-	}
-
 	const goal = game.getStatGoal();
 	const actions = Object.values(game.studyingActions);
 	const active = actions.find((a) => a.isActive);
@@ -69,16 +53,32 @@ export function tutorialBar(game: Game): TutorialBar | null {
 		actions.some(
 			(a) => a.trainsStat && game.stats[a.trainsStat] < goal && game.canStartStudying(a.id)
 		);
+	// Nothing running outranks the rest, in the Library icon's orange (0003)
+	const next = !canTrain ? 'start research' : statsDone > 0 ? 'train another stat' : 'train a stat';
+	if (!active) return { kind: 'say', cue: 'red', text: `idle: ${next}`, menu: 'library' };
+
+	if (game.canLevelUp()) {
+		return { kind: 'say', cue: 'green', text: 'level up', menu: 'upgrades' };
+	}
+
+	// With the adventure page, after a level of restarting by hand (0034 §2)
+	const autoResearch = game.getAutoResearchUpgrade();
+	if (
+		autoResearch &&
+		!game.ownsAutoResearch() &&
+		game.level >= (autoResearch.minLevel ?? 0) &&
+		game.showAdventure() &&
+		game.canPurchaseUpgrade(autoResearch.id)
+	) {
+		return { kind: 'say', cue: 'green', text: 'new upgrade', menu: 'upgrades' };
+	}
+
 	// Research someone chose isn't interrupted, except on the "???" page's goal: there it takes
 	// over by itself when a stat gets its first level (0003)
-	const wantsStat = active?.trainsStat
+	const wantsStat = active.trainsStat
 		? game.stats[active.trainsStat] >= goal
-		: !active || game.showAdventureTeaser();
-	if (canTrain && wantsStat) {
-		const text = statsDone > 0 ? 'train another stat' : 'train a stat';
-		return { kind: 'say', cue: 'green', text, menu: 'library' };
-	}
-	if (!active) return { kind: 'say', cue: 'green', text: 'start research', menu: 'library' };
+		: game.showAdventureTeaser();
+	if (canTrain && wantsStat) return { kind: 'say', cue: 'green', text: next, menu: 'library' };
 
 	const statsWait = statsDone === STATS.length && game.level < ADVENTURE_GOAL_LEVEL;
 	if (!game.showStatTraining() || statsWait) {

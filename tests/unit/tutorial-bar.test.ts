@@ -62,7 +62,7 @@ describe('tutorialBar', () => {
 
 	it('at level 2 asks for research, then the EXP to level 3, then the level up', () => {
 		const game = at(2);
-		expect(said(game)).toEqual(['green', 'library']);
+		expect(said(game)).toEqual(['red', 'library']);
 		run(game, null);
 		game.exp = game.getLevelUpCost() / 4;
 		expect(tutorialBar(game)).toMatchObject({
@@ -103,7 +103,7 @@ describe('tutorialBar', () => {
 		expect(said(run(at(4, [5, 1, 1, 1], TRAIN), 'agility'))).toBe('stats');
 		// Research was the player's choice
 		expect(said(run(at(4, [5, 1, 1, 1], TRAIN), null))).toBe('stats');
-		expect(said(at(4, [5, 1, 1, 1], TRAIN))).toEqual(['green', 'library']);
+		expect(said(at(4, [5, 1, 1, 1], TRAIN))).toEqual(['red', 'library']);
 	});
 
 	it('sends a ready player to adventure, then to the name', () => {

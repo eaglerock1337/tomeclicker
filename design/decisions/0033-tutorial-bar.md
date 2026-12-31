@@ -29,15 +29,15 @@ operator turned down a first mockup with a goal line above the stats: it was too
 - **When there is something to do, the whole line turns into a short instruction** on a cue color ([0003](0003-ui-cue-vocabulary.md)).
   Doing it brings the meters back. Highest first:
 
-| When                                                                                   | Color  | Words                            |
-| -------------------------------------------------------------------------------------- | ------ | -------------------------------- |
-| Only the name is missing                                                               | yellow | `choose a name`                  |
-| Only the theme step is left ([0035](0035-theme-step.md))                               | yellow | `choose a theme`                 |
-| Adventure can be unlocked                                                              | green  | `go to adventure`                |
-| A level is affordable                                                                  | green  | `level up`                       |
-| Back to the books can be bought, after a first stat level ([0034](0034-milestones.md)) | green  | `new upgrade`                    |
-| The stat in training reached its goal, and another can start                           | green  | `train another stat`             |
-| Nothing is running, and a stat or research can start                                   | green  | `train a stat`, `start research` |
+| When                                                                                         | Color  | Words                                        |
+| -------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| Only the name is missing                                                                     | yellow | `choose a name`                              |
+| Only the theme step is left ([0035](0035-theme-step.md))                                     | yellow | `choose a theme`                             |
+| Adventure can be unlocked                                                                    | green  | `go to adventure`                            |
+| Nothing is running, and a stat or research can start (operator, 2026-12-31)                  | orange | `idle: train a stat`, `idle: start research` |
+| A level is affordable                                                                        | green  | `level up`                                   |
+| Back to the books can be bought, and the adventure page is open ([0034](0034-milestones.md)) | green  | `new upgrade`                                |
+| The stat in training reached its goal, and another can start                                 | green  | `train another stat`                         |
 
 Choosing research at level 4 is not nagged: the instruction needs an empty slot or a finished stat. At level 3 a stat's
 study ends at its first level and research takes over (0003), so there `train another stat` shows whenever an
