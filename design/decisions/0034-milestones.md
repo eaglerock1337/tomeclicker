@@ -35,7 +35,22 @@ sim puts at roughly 6 to 16 hours, so our steps widen sooner.
 Auto-farm was already planned this way with AP ([0018](0018-ap-upgrades.md)). The [tutorial bar](0033-tutorial-bar.md) and hiding it
 are never sold.
 
-### 2. The first one: research starts when training ends (operator)
+### 2. Automatic actions, in stages (operator)
+
+What to do when the idle slot empties is earned one stage at a time:
+
+| Stage | When                                | The slot goes to                            | Cost                            | State                               |
+| ----- | ----------------------------------- | ------------------------------------------- | ------------------------------- | ----------------------------------- |
+| 1     | Training ends or runs out           | Research                                    | 2,500 EXP, a special upgrade    | Below. Free today                   |
+| 2     | An adventure ends                   | Research                                    | 600 AP, auto-farm's first level | Built ([0018](0018-ap-upgrades.md)) |
+| 3     | An adventure ends                   | A stat the player picks                     | Open                            | An idea                             |
+| 4     | An adventure or a stat's level ends | The weakest stat, so the four stay balanced | Open                            | An idea                             |
+
+Auto-farm's second level (3,000 AP), which sets out to an area once research has paid for it, is built and stays its own thing.
+Stages 3 and 4 must say how they share the slot with it: both training and an area's entry cost EXP. They replace the "smart switcher"
+in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stages were examples.
+
+**Stage 1:**
 
 - A special upgrade with one level, from character level 2, for **2,500 EXP** (gamey-boi checked it, §6).
 - As a special upgrade it gets the existing cues without extra work (operator): it counts on the Upgrades icon, and the
@@ -43,8 +58,7 @@ are never sold.
 - Once owned it has a switch. A retreat takes the upgrade away until milestone 2.
 - **Until it is bought, the idle slot stays empty when training ends.** That is free today, so this replaces "what
   happens for free today stays free" in 0018 for this case. The tutorial bar says what to do next.
-- 0018's auto-farm level 1 is separate: it fills the slot after an adventure. But auto-farm level 2 sets out only when
-  research pays, so owning auto-farm has to include this upgrade.
+- Auto-farm's second level sets out only when research pays, so owning auto-farm has to include stage 1.
 - Proposed, not confirmed by the operator:
   - The switch is on when bought.
   - When training ends and the slot goes empty, the Library names the upgrade. Players who check in now and then lose
@@ -121,6 +135,15 @@ loses about 6 minutes. The sims were experiments and aren't in the repo.
 - The idea behind it: the farther you go, the more information you get. It would also help timed runs, which he expects to be
   part of [challenge mode](0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed).
 
+### 8. More information, for later (operator)
+
+Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and no retreat is chosen:
+
+- **An amount per second on the bars**, where the screen is wide enough.
+- **The best upgrade to buy now**, highlighted, with a choice between active and passive play. It needs a rule for "best":
+  probably the shortest time to pay for itself at the player's own rates. The simulator's players already choose upgrades by
+  a rule, which is a place to start.
+
 ## Alternatives considered
 
 | Option                                      | Why not                                                         |
@@ -132,7 +155,7 @@ loses about 6 minutes. The sims were experiments and aren't in the repo.
 
 ## Rollout & verification
 
-1. The upgrade, its switch and the Library line. A save made before it needs a rule: proposed, players past level 2 own it for
+1. Stage 1: the upgrade, its switch and the Library line. A save made before it needs a rule: proposed, players past level 2 own it for
    that journey. Additive, so pre-approved ([SAVE-MIGRATIONS](../SAVE-MIGRATIONS.md)).
 2. Milestones 1 to 6 as data in YAML, derived from the retreat count, and the page.
 3. Milestones 10 and 15 with the systems they need.
