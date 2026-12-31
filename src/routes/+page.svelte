@@ -295,6 +295,11 @@
 		game.autoResearch = config.autoResearch;
 	}
 
+	// Whether the theme list was opened (0035), the same way
+	$: if (game && config && game.themeSeen !== !!config.hints.themeSeen) {
+		game.themeSeen = !!config.hints.themeSeen;
+	}
+
 	// Auto-farm's preferred area, the same way
 	$: if (game && config && game.farmArea !== config.farmArea) {
 		game.farmArea = config.farmArea;

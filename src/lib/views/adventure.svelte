@@ -61,21 +61,38 @@
 		Object.keys(game.studyingActions).some((id) => game.isFirstTrainingReady(id))
 	);
 
-	// Show identity requirement after first click, until adventure is unlocked
-	let showIdentityRequirement = $derived(
-		game.adventureUnlockAttempted && !game.adventureModeUnlocked
-	);
+	// The first click asks for a name, and on the first journey a look at the themes (0035)
+	const settingsSteps = $derived.by(() => {
+		if (!game.adventureUnlockAttempted || game.adventureModeUnlocked) return [];
+		const steps = [
+			{
+				label: 'define your identity',
+				where: 'go to settings to change your name',
+				met: game.nameChanged
+			}
+		];
+		if (game.asksForTheme()) {
+			steps.push({
+				label: 'choose your colors',
+				where: 'go to settings to open the color themes',
+				met: game.themeSeen
+			});
+		}
+		return steps;
+	});
 
-	// The first click asks for a name, so the button goes away until there is one
-	const canUnlock = $derived(
-		meetsStatRequirements && (!showIdentityRequirement || game.nameChanged)
-	);
+	// The button goes away until they are done
+	const canUnlock = $derived(meetsStatRequirements && game.adventureWaitsOn() === null);
 	const lockedNote = $derived.by(() => {
 		if (!meetsStatRequirements) {
 			return "You really want to get out there, but know it's best to keep training.";
 		}
-		return canUnlock
-			? "Your training has finally paid off. You know it's time to fulfill your destiny."
+		if (canUnlock) {
+			return "Your training has finally paid off. You know it's time to fulfill your destiny.";
+		}
+		// DRAFT for the operator: the theme step's line
+		return game.adventureWaitsOn() === 'theme'
+			? "I've got a name, but what are my colors? I should see what's out there before I go."
 			: "Check it. I need a handle, man. I mean, I don't have an identity until I have a handle.";
 	});
 
@@ -269,8 +286,8 @@
 			return;
 		}
 
-		// Subsequent clicks: Only proceed if name is set
-		if (!game.nameChanged) return;
+		// Subsequent clicks: only once the name and the theme are done
+		if (game.adventureWaitsOn()) return;
 
 		// All requirements met: unlock adventure
 		if (!game.adventureModeUnlocked) {
@@ -305,8 +322,8 @@
 			<GatePage
 				intro="There's a whole world out there for you to explore, but you still don't feel like you're ready for action."
 				{requirements}
-				identity={showIdentityRequirement ? game.nameChanged : undefined}
-				onIdentity={openSettings}
+				steps={settingsSteps}
+				onStep={openSettings}
 				note={lockedNote}
 				ready={canUnlock}
 				actionable={game.adventureUnlockCue() === 'green'}

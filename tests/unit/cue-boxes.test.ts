@@ -191,6 +191,23 @@ describe('settings', () => {
 		cleanup();
 		expect(marked(true, false)).toBe(1);
 	});
+
+	it('marks the theme list while adventure waits on it, until it is opened (0035)', async () => {
+		const game = new GameBuilder().withLevel(4).build();
+		game.nameChanged = true;
+		const config = new Config();
+		const box = () => {
+			cleanup();
+			return render(SettingsHarness, { props: { game, config, onTheme: vi.fn() } }).container;
+		};
+		expect(box().querySelector('[data-cue-box]')).toBeNull();
+		game.adventureUnlockAttempted = true;
+		const card = box().querySelector('[data-cue-box="green"]')!;
+		await fireEvent.focus(card.querySelector('#theme-select')!);
+		expect(card.getAttribute('data-cue-box')).toBeNull();
+		expect([game.themeSeen, config.hints.themeSeen]).toEqual([true, true]);
+		expect(config.theme).toBe(new Config().theme);
+	});
 });
 
 describe('notes and journal', () => {

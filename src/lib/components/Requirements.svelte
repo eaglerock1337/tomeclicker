@@ -4,11 +4,11 @@
 	interface Props {
 		requirements: { label: string; current: number; required: number; met: boolean }[];
 		wideFirst?: boolean;
-		identity?: boolean;
-		/** Opens the page where the name is set */
-		onIdentity?: () => void;
+		/** Steps done in Settings: a name, a theme */
+		steps?: { label: string; where: string; met: boolean }[];
+		onStep?: () => void;
 	}
-	let { requirements, wideFirst = false, identity, onIdentity }: Props = $props();
+	let { requirements, wideFirst = false, steps = [], onStep }: Props = $props();
 </script>
 
 <div class="requirements">
@@ -27,18 +27,20 @@
 				</span>
 			</div>
 		{/each}
-		{#if identity}
-			<div class="requirement-item identity-requirement met">
-				<span class="requirement-label">define your identity:</span>
-				<span class="requirement-value">✓</span>
-			</div>
-		{:else if identity === false}
-			<button type="button" class="requirement-item identity-requirement" onclick={onIdentity}>
-				<span class="requirement-label">define your identity:</span>
-				<span class="requirement-value">✗</span>
-				<span class="where">go to settings to change your name</span>
-			</button>
-		{/if}
+		{#each steps as step (step.label)}
+			{#if step.met}
+				<div class="requirement-item step met">
+					<span class="requirement-label">{step.label}:</span>
+					<span class="requirement-value">✓</span>
+				</div>
+			{:else}
+				<button type="button" class="requirement-item step" onclick={onStep}>
+					<span class="requirement-label">{step.label}:</span>
+					<span class="requirement-value">✗</span>
+					<span class="where">{step.where}</span>
+				</button>
+			{/if}
+		{/each}
 	</div>
 </div>
 
@@ -122,9 +124,9 @@
 		white-space: nowrap;
 	}
 
-	/* Waiting on a name: yellow (stalled, like the navbar's Adventure icon) with a red ✗,
+	/* Waiting on a name or a theme: yellow (stalled, like the navbar's Adventure icon) with a red ✗,
 	   so it's clear what holds adventure up (operator, 2026-12-13, 0003) */
-	.identity-requirement {
+	.step {
 		grid-column: 1 / -1; /* Span full width */
 		justify-content: center;
 		padding: 0.5rem;
@@ -132,7 +134,7 @@
 		border-radius: 4px;
 	}
 
-	.identity-requirement:not(.met) {
+	.step:not(.met) {
 		background: none;
 		border-color: var(--yellow);
 		cursor: pointer;
@@ -147,12 +149,12 @@
 	}
 
 	@media (hover: hover) {
-		.identity-requirement:not(.met):hover {
+		.step:not(.met):hover {
 			background: var(--bg);
 		}
 	}
 
-	.identity-requirement:not(.met) .requirement-value {
+	.step:not(.met) .requirement-value {
 		color: var(--red);
 	}
 </style>

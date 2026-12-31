@@ -42,13 +42,25 @@
 	// The same green as the Settings nav badge (0003)
 	const nameOffered = $derived(game.nameChangeCue() === 'green');
 
+	// The theme step before adventure (0035): opening the list is enough, so keeping the current one counts
+	const themeWanted = $derived(game.themeWanted());
+	let themeSelect = $state<HTMLSelectElement>();
+	function seeThemes() {
+		if (config.hints.themeSeen) return;
+		config.hints = { ...config.hints, themeSeen: true };
+		config = config; // Force Svelte reactivity (page persists it)
+		game.themeSeen = true;
+		game = game;
+	}
+
 	// Name change state
 	let newName = $state(game.name);
 
-	// While a name is wanted, open on its box: on a phone it is below the first screen
+	// While a name or a theme is wanted, open on its box: on a phone it can be below the first screen
 	let nameInput = $state<HTMLInputElement>();
 	onMount(() => {
-		if (nameOffered) nameInput?.scrollIntoView?.({ block: 'center' });
+		const wanted = nameOffered ? nameInput : themeWanted ? themeSelect : undefined;
+		wanted?.scrollIntoView?.({ block: 'center' });
 	});
 
 	// Save management state
@@ -293,6 +305,8 @@
 			<span>{title}</span>
 			{#if key === 'gameplay' && nameOffered}
 				<span class="head-mark" role="img" aria-label="name can be changed">!</span>
+			{:else if key === 'display' && themeWanted}
+				<span class="head-mark" role="img" aria-label="choose a color theme">!</span>
 			{/if}
 			<span class="chevron" class:open={open[key]} aria-hidden="true">
 				<ChevronDown size={20} />
@@ -334,7 +348,7 @@
 
 	<div class="settings-container">
 		<div class="settings-column">
-			<section class="settings-card">
+			<section class="settings-card" data-cue-box={themeWanted ? 'green' : undefined}>
 				{@render cardHead('display', 'display')}
 				<div class="card-body" id="card-display" hidden={!open.display}>
 					<h3>color theme</h3>
@@ -342,8 +356,12 @@
 					     applies and saves the theme. Reassign config like the other settings do. -->
 					<div class="theme-picker">
 						<select
+							bind:this={themeSelect}
 							id="theme-select"
 							class="theme-select"
+							class:wanted={themeWanted}
+							onfocus={seeThemes}
+							onclick={seeThemes}
 							value={config.theme}
 							onchange={(e) => {
 								config.setTheme(e.currentTarget.value);
@@ -883,6 +901,10 @@
 		transition: all 0.3s ease;
 		width: 100%;
 		box-sizing: border-box;
+	}
+
+	.theme-select.wanted {
+		border-color: var(--green);
 	}
 
 	.theme-select:hover {

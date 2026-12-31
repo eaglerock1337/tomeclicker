@@ -56,6 +56,7 @@ operator so (operator, 2026-12-29).
 - **[Dodging](decisions/0030-dodging.md)** — for both sides, in every fight.
 - **[Tutorial bar](decisions/0033-tutorial-bar.md)** — stat meters and short instructions in the header until adventure opens. Built, not released yet.
 - **[Back to the books](decisions/0034-milestones.md)** — research after studying a stat is now an early upgrade. Built, not released yet.
+- **[Theme step](decisions/0035-theme-step.md)** — a look at the color themes, beside the name, before the first adventure. Built, not released yet.
 - **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks.
 
 **How long it lasts** ([simulated](decisions/0031-rebalance.md#where-it-stands) with the marathons and round 1 of the rebalance; nobody has played it through yet)
@@ -126,7 +127,7 @@ Ideas and directions, not planned yet.
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
-- **Choosing a color theme on the way to adventure** (operator, 2026-12-31) — an idea, not designed: a requirement next to the name, so that players learn the themes exist. More themes, or ones to unlock, could follow (see Gruvbox above). Opening the theme list is enough, so keeping the current one counts (operator, 2026-12-31). Open: whether it is asked only on the first journey, and whether it comes before 0.100.0.
+- **[Color swatches for the themes](decisions/0035-theme-step.md)** (operator, 2026-12-31) — see each theme's colors before picking it, on iOS too. More themes, or ones to unlock, could follow (see Gruvbox above).
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).

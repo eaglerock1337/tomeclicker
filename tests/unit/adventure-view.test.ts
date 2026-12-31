@@ -83,17 +83,27 @@ describe('Adventure unlock page', () => {
 		expect(container.querySelector('.note.ready')).not.toBeNull();
 		await fireEvent.click(button(container)!);
 		expect(game.adventureModeUnlocked).toBe(false);
-		expect(container.querySelector('.identity-requirement:not(.met)')).not.toBeNull();
+		expect(container.querySelector('.step:not(.met)')).not.toBeNull();
 		expect(button(container)).toBeNull();
 		// The block itself leads to where the name is set
-		await fireEvent.click(container.querySelector('button.identity-requirement')!);
+		await fireEvent.click(container.querySelector('button.step')!);
 		expect(game.menu).toBe('settings');
 		expect(game.adventureModeUnlocked).toBe(false);
 		cleanup();
 
+		// The themes come next, on the first journey only
 		game.nameChanged = true;
+		const waiting = render(AdventureHarness, { props: { game } });
+		expect(waiting.container.querySelectorAll('.step.met')).toHaveLength(1);
+		expect(button(waiting.container)).toBeNull();
+		game.retreatCount = 1;
+		expect(game.adventureWaitsOn()).toBeNull();
+		game.retreatCount = 0;
+		cleanup();
+
+		game.themeSeen = true;
 		const named = render(AdventureHarness, { props: { game } });
-		expect(named.container.querySelector('.identity-requirement.met')).not.toBeNull();
+		expect(named.container.querySelectorAll('.step.met')).toHaveLength(2);
 		await fireEvent.click(button(named.container)!);
 		expect(game.adventureModeUnlocked).toBe(true);
 	});
