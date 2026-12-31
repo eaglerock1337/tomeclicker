@@ -64,7 +64,8 @@ They count lifetime retreats and unlock by themselves.
 | 3        | The story pop-ups setting                    | Built ([0026](0026-story-repeats.md)) |
 | 4        | Healing in every fight                       | Proposed, §5                          |
 | 5        | Start at level 2                             | 0012 §5                               |
-| 10       | Auto-farm for good, both levels              | 0018, see the open questions          |
+| 6        | The progress line can expand                 | §7                                    |
+| 10       | Open: auto-farm for good was the plan        | See the open questions                |
 | 15       | A second idle slot                           | 0012 §18                              |
 
 ### 4. The milestones page (operator)
@@ -113,6 +114,13 @@ Median minutes to adventure on the first journey (3 seeds; check-in times move i
 "Never bought" is probably too harsh: the simulated player doesn't learn to leave research running. An idle player who buys it before research power
 loses about 6 minutes. The sims were experiments and aren't in the repo.
 
+### 7. The sixth milestone: a bigger progress line (operator)
+
+- The header's thin EXP line can expand to the height of the bar below it. It names what it fills toward, with the
+  amount and the percentage, in the same colors. It starts thin, and the choice is remembered.
+- The idea behind it: the farther you go, the more information you get. It would also help timed runs, which he expects to be
+  part of [challenge mode](0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed).
+
 ## Alternatives considered
 
 | Option                                      | Why not                                                         |
@@ -126,12 +134,13 @@ loses about 6 minutes. The sims were experiments and aren't in the repo.
 
 1. The upgrade, its switch and the Library line. A save made before it needs a rule: proposed, players past level 2 own it for
    that journey. Additive, so pre-approved ([SAVE-MIGRATIONS](../SAVE-MIGRATIONS.md)).
-2. Milestones 1 to 5 as data in YAML, derived from the retreat count, and the page.
+2. Milestones 1 to 6 as data in YAML, derived from the retreat count, and the page.
 3. Milestones 10 and 15 with the systems they need.
 
 ## Open questions
 
 - **The fourth milestone's size**: +5, or the milder +3. [0027](0027-zone-marathons-and-ladder.md) calls healing a rare stat, and this loosens that.
-- **Milestone 10**: the knowledge node "a wider world" (10 KP) already gives auto-farm's first level, and players can afford it around journey 5.
-  Proposed: the milestone gives both levels, so the second (3,000 AP) is still new.
+- **Milestone 10**: the knowledge node "a wider world" (10 KP) already gives both levels of auto-farm, and players can afford it around
+  journey 5, so auto-farm there may give nothing new. Proposed instead: one column of AP upgrades stays through retreats
+  ([0012 §5](0012-retreat-and-knowledge.md)).
 - The upgrade's name and text are the operator's.
