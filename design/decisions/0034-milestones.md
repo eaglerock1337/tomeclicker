@@ -1,6 +1,6 @@
 # 0034: Milestones and conveniences
 
-- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is built; the rest waits until after 0.100.0
+- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is live (0.80.0, moved to level 4 in 0.83.0); the rest waits until after 0.100.0
 - **Date**: 2026-12-31
 - **Scope**: special upgrades, retreat, a milestones page, `idle-action-manager.ts`
 

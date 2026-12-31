@@ -1,6 +1,6 @@
 # 0036: Play log
 
-- **Status**: Accepted and built (operator, 2026-12-31), not released
+- **Status**: Accepted (operator, 2026-12-31). Live since 0.82.0
 - **Date**: 2026-12-31
 - **Scope**: `play-log.ts`, the save, `scripts/play-report.mjs`
 

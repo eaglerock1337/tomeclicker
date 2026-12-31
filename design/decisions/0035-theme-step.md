@@ -1,6 +1,6 @@
 # 0035: Choosing a theme on the way to adventure
 
-- **Status**: Accepted and built (operator, 2026-12-31), not released
+- **Status**: Accepted (operator, 2026-12-31). Live since 0.81.0
 - **Date**: 2026-12-31
 - **Scope**: adventure's checklist, Settings, tutorial bar, `Config.hints`
 

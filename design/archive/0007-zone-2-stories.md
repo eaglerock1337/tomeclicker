@@ -27,18 +27,12 @@ The areas in order: hoboken terminal, secaucus junction, newark airport, downtow
 
 **Story:**
 
-
-
-
 ### fintech dudebro
 
 - Found in: secaucus junction (45%), hoboken terminal (35%), newark airport (20%)
 - Drops: fancy attaché, salmon shorts
 
 **Story:**
-
-
-
 
 ### impatient conductor
 
@@ -47,18 +41,12 @@ The areas in order: hoboken terminal, secaucus junction, newark airport, downtow
 
 **Story:**
 
-
-
-
 ### drunken hockey fan
 
 - Found in: downtown bloomfield (45%), newark airport (30%), montclair heights (30%), secaucus junction (5%)
 - Drops: foam finger, hockey jersey
 
 **Story:**
-
-
-
 
 ### doordash cyclist
 
@@ -67,9 +55,6 @@ The areas in order: hoboken terminal, secaucus junction, newark airport, downtow
 
 **Story:**
 
-
-
-
 ### the transit cop (zone boss)
 
 - Found in: montclair heights, at the end of a run
@@ -77,18 +62,12 @@ The areas in order: hoboken terminal, secaucus junction, newark airport, downtow
 
 **Story:**
 
-
-
-
 ### crossfit power mom (roaming boss)
 
 - Found in: can turn up in any area, once the zone boss is beaten
 - Drops: fitness tracker ring, championship ring (rare)
 
 **Story:**
-
-
-
 
 ## Zone 1: new york (finished, for reference)
 
@@ -120,7 +99,7 @@ Having had enough of the subway for several lifetimes, I finally get off at 23rd
 - Found in: madison square park (45%), midtown bodega (30%), penn station (30%), 7th avenue subway (5%)
 - Drops: camelbak backpack, super shoes
 
-Unable to get a moment's breath on this journey so far, I make my way down 23rd street  and decide to cut through Madison Square Park, hoping to find some respite in this city of noise and chaos. Once I cross 5th ave and enter the park, however, I see how wrong I am, as the park is filled with strollers, joggers, dog-walkers, and people listfully walking around, making for the same level of chaos. I try to walk down the filled pathway to see an overzealous jogger careening past everyone and sprinting straight at me. Too cramped to dodge him, I brace as he collides with me, sending us both to the ground. He immediately gets up, screaming, "Don't you see me coming? What's your problem?" "You," I respond, ready to make this guy's day worse.
+Unable to get a moment's breath on this journey so far, I make my way down 23rd street and decide to cut through Madison Square Park, hoping to find some respite in this city of noise and chaos. Once I cross 5th ave and enter the park, however, I see how wrong I am, as the park is filled with strollers, joggers, dog-walkers, and people listfully walking around, making for the same level of chaos. I try to walk down the filled pathway to see an overzealous jogger careening past everyone and sprinting straight at me. Too cramped to dodge him, I brace as he collides with me, sending us both to the ground. He immediately gets up, screaming, "Don't you see me coming? What's your problem?" "You," I respond, ready to make this guy's day worse.
 
 ### angry commuter: 134 words
 

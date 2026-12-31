@@ -1,7 +1,7 @@
 # Words for sharing (0.100.0)
 
-Options for the operator to pick from or rewrite. All three are settled (2026-12-30). The fresh start notice isn't in the
-game yet.
+Options for the operator to pick from or rewrite. All three are settled (2026-12-30). All three are in the
+game.
 Recommendations are marked.
 
 ## 1. Fresh start notice ([0028](../decisions/0028-fresh-start.md))

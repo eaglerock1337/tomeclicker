@@ -27,9 +27,10 @@ See [design/ROADMAP.md](design/ROADMAP.md) for the current status and what's nex
 
 1. **Foundations** ✅ done (0.10.0)
 2. **Finish Act I** ✅ done (0.15.0)
-3. **Ready to share** 🚧 next: an early version notice, a feedback link and the end of zones 1 and 2
-4. **Adventure** 🚧 zones 1 and 2 are playable
-5. **Retreat and beyond** 🚧 the first retreat is playable (0.56.0)
+3. **Ready to share** 🚧 now (0.100.0): zones 1 and 2 and the first retreats are playable; a full playtest and the help pages are left
+4. **After sharing**: more to chase in what is already there
+5. **The rest of act II**: zones 3 to 10, quests and more knowledge
+6. **1.0**: the Tomes unlock
 
 ## development
 

@@ -153,118 +153,63 @@ them as skills, read the file when the operator names one and follow it.
 
 ## Where we are
 
-**Now (2026-12-30, 0.76.0).** Everything planned for sharing is live except the help pages: the reset with save 3.0 (0.73.0), dodging
-(0.74.0), zone 2's marathon (0.75.0) and round 1 of the rebalance (0.76.0). They were the first stack released by
-[0032](decisions/0032-one-release-per-pr.md), one version for each PR.
+**Now (2026-12-31, 0.83.0).** Everything planned for sharing is live except the help pages. What is left is in the
+[roadmap](ROADMAP.md#what-is-left-before-01000), and the operator's half of it is on the [inbox page](inbox/README.md).
 
-**Players' saves are on 3.1 now, and 3.2 from the next release.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
+**Players' saves are on 3.4.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
-
-**Next**: his playtest from a fresh start, on production, on his phone. Feedback comes as he plays. Round 2 of the rebalance
-([0031](decisions/0031-rebalance.md)) waits for it. The help pages wait for his text. He still has to choose the marathon placeholder
-texts, except zone 2's name.
-
-**Playtest fixes in flight** (the PR from branch `claude/serene-wright-27543d`): Settings hides the status line
-switches until Adventure is revealed ([0021 §3](decisions/0021-adventure-playtest.md)). More will follow as he plays.
-The tutorial bar ([0033](decisions/0033-tutorial-bar.md)) is built on it too. Next: he tries both on the preview.
-[0034](decisions/0034-milestones.md), milestones and conveniences, is a docs PR stacked on it, and its first upgrade, back to the books, a third PR on top. After 0.100.0: the milestones page and the rest. The [theme step](decisions/0035-theme-step.md) before adventure and the [play log](decisions/0036-play-log.md) follow, on top of those three.
 
 ### Next session starts here
 
-**Getting ready to share** ([roadmap §3](ROADMAP.md#3-ready-to-share-01000)), released as 0.100.0. The operator answered the huddle's
-questions on 2026-12-29 and 2026-12-30, and the answers are in the roadmap and its design docs. Still open with him:
+1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). Feedback comes as he plays. When he sends his exported
+   save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
+   purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
+   comes before 0.100.0 (operator, 2026-12-31), and the simulator half can start before his save arrives.
+2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
+   `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
+3. **Then 0.100.0**: remove the code from [ledger #14](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
-- The notices' words are [settled](drafts/sharing-words.md), and the two feedback forms are made and linked.
-- **What to tell players about length.** The sim says 7 to 9.5 hours to the first retreat and 28 to 35 to zone 2's boss, on the fifth
-  journey. Its marathon comes after that. Wait for his own playtest before promising it.
+**Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
+hand on purpose, until [back to the books](decisions/0034-milestones.md) at level 4 (operator). In the sim, 30-minute check-ins reach
+adventure about 3 hours later than when the upgrade was sold at level 3 (0034 §6). Those players never learn to start research by hand, so
+expect less.
 
-What is left is in the [roadmap](ROADMAP.md#3-ready-to-share-01000). The details of what is built are in the design docs it links.
+**Don't promise players a length yet.** The sim says 7 to 9.5 hours to the first retreat and 28 to 35 to zone 2's boss, on the fifth
+journey. Its marathon comes after that. Wait for his own playtest.
 
-After sharing (operator, 2026-12-29):
+### Waiting on his playtest
 
-- **Per-enemy ladder**: it counts full runs, 25 up to 250, and is kept through retreats. Design the special reward with him, as a
-  completionist's mastery buff.
-- **Achievements**: keep them in mind while building, since their bonuses matter ([OUTLINE](OUTLINE.md), achievements page).
-- [Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29), the second journey's own chapter.
+- **Zone 1's pace.** He is keeping the slower first run for now (2026-12-27). To get the old pace back, lower zone 1's λ in `zones.yaml`,
+  then check zone 2's gate again (`npm run sim -- gear`).
+- **Whether the KP upgrades feel too strong.** He pictured more, smaller levels ([0012 §32](decisions/0012-retreat-and-knowledge.md),
+  [numbers draft](drafts/0012-first-retreat-numbers.md) §10 and §11). Also whether the third retreat's AP gate drops.
+- **How finding items again should work** after a retreat. He agrees with "at least once" for now.
+- **The short tile names** (`short` in `gear.yaml` and `jewelry.yaml`): staffy-boi chose some to fit, such as "yanks cap". "police badge" is
+  cut off on its tile at 375px or less. It is his wording.
+- **The e-bike battery's shock** (12% chance, half the hit) hasn't been through the sim.
 
-### Background
+Don't change zone 1's balance or convert `+page.svelte` to runes during the playtest. Keep recovery unchanged pending a harder
+playtest ([gear notes](decisions/0017-gear-v1.md#first-run-difficulty)). Pinch zoom is off.
 
-**Getting ready for outside testers comes before KP tier 2** (operator, 2026-12-29).
+### Rulings to keep in mind
 
-**If zone 1's pace changes, check zone 2's gate again** (`npm run sim -- gear`).
-
-**Story inbox** (operator, 2026-12-29): he writes the missing text on a [private page](inbox/README.md) instead of the
-inbox files. When he says a part is ready, copy the finished fields into the data files. Zone 2, the retreat scene
-and chapter 3's first entry are in the game. Still to write: help pages, zone 3, names.
-
-**KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like
-heavenly chips and Time Theorems, filling the gap by about retreat 6. He is fine with the
-proposed [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in tiers, about 50 then 250 KP
-([0012 §33](decisions/0012-retreat-and-knowledge.md)). The tree is drafted
-with a mockup ([numbers](drafts/0012-kp-tree.md)); the smaller lifetime bonus
-and the growing KP per retreat are live (operator, 2026-12-29). Tier 1 of the tree is built on the
-second mockup. Tier 2 waits for his answer on its major upgrade (farm one area while pushing another).
-
-**Enemies rise 1 level a retreat, not 2** (operator, 2026-12-29), because zone 2's draft levels outgrew the
-player ([results](drafts/0024-zone-2-levels.md)). A fifth AP
-scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](decisions/0018-ap-upgrades.md)).
-
-**First training goal** (operator, 2026-12-29, #167): a "?" page from level 3
-that becomes adventure at level 4 with one level in each stat ([0003](decisions/0003-ui-cue-vocabulary.md)).
-Its line is his (2026-12-30).
-
-**Small things open from zone 2's items**
-
-- The e-bike battery's shock numbers (12% chance, half the hit) haven't been through the sim.
-- "police badge" is cut off on its tile on screens 375px wide or less. It is his wording.
-
-Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
-
-- **His playtest continues** from a fresh start. Read his exported save with `npm run play:report -- <file>`
-  ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or purchases.
-- **Rulings to bring to the next huddle**: the [long-term shape](ROADMAP.md), and "ruminate" as the passive
+- **Enemies rise 1 level a retreat, not 2** (operator, 2026-12-29), because zone 2's draft levels outgrew the player
+  ([results](drafts/0024-zone-2-levels.md)). A fifth AP scaler, "fresh perspective", shortens the wait for a level from run 5
+  ([0018](decisions/0018-ap-upgrades.md)).
+- **KP income** (operator, 2026-12-29): the bonus per KP stays small and players earn more KP over time, like heavenly chips and Time
+  Theorems, filling the gap by about retreat 6. He is fine with the [amounts](drafts/0012-run-6-level-wait.md) for now. KP upgrades come in
+  tiers, about 50 then 250 KP ([0012 §33](decisions/0012-retreat-and-knowledge.md), [numbers](drafts/0012-kp-tree.md)). Tier 2 waits for
+  his answer on its major upgrade (farm one area while pushing another), and comes after sharing.
+- **Combat** ([0023](decisions/0023-damage-and-offhands.md), operator, 2026-12-21): the Influencer stays a gear check (about 1% gearless at
+  level 5 is fine). The zone 2 gate targets about 10% on arrival ([0031](decisions/0031-rebalance.md)).
+- **The ladder** counts full runs, 25 up to 250, and is kept through retreats. Design its special reward with him, as a completionist's
+  mastery buff.
+- **For the next huddle**: the [long-term shape](ROADMAP.md#long-term-shape-operator-2026-12-27), and "ruminate" as the passive
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
-- **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to
-  `notes.yaml` as `act ii`, and add the triggers the arsenal and auto-farm pages need.
+- **Zone 3** is Montclair State University, and the North Face vest is saved for it. He gives names first and descriptions later. gamey-boi
+  owes the other charm's abilities in zones 3 and 4.
 
-**What #150 brought** ([0024 §6](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item names,
-descriptions and new droppers, Penn Station Megarat, zone 2's settled names, lowercase names
-([0016](decisions/0016-capitalization.md) rule 5), and new abilities for zone 1's two charms.
-No save format change.
-
-**Still to ask him from the zone 1 playtest**
-
-1. How does the slower first run feel? He is keeping it for now and will playtest from a fresh
-   start (2026-12-27). The first retreat went from 6.1 to 6.8 h active and 7.1 to 8.2 h passive
-   (0024 §6). To get the old pace back, lower zone 1's λ in `zones.yaml`.
-2. Are the short tile names fine (`short` in `gear.yaml` and `jewelry.yaml`)? staffy-boi chose
-   some to fit, such as "yanks cap".
-
-**Tuning and content still open**
-
-1. **Tune the first retreat from play** ([0012 §31 and §32](decisions/0012-retreat-and-knowledge.md)).
-   Waiting on him:
-   - whether the KP nodes feel too strong: he will try set D, and pictured more, smaller levels
-     (0012 §32, numbers draft §11);
-   - later, from play ([numbers draft](drafts/0012-first-retreat-numbers.md) §10): whether the
-     combat node shrinks and whether the third retreat's AP gate drops. Enemies now rise
-     1 level per retreat;
-   - how finding items again should work. He agrees with "at least once" for now.
-
-   Auto-farm should become permanent through retreats later.
-
-2. gamey-boi still owes the other charm's abilities in zones 3 and 4.
-3. **Item themes, with him**, whenever he writes them: zone 3's enemies
-   and items (Montclair State University; the North Face vest is saved for it). He gives names first
-   and descriptions later. Zone 2's items and stories are done.
-
-**Small things left open**: pinch zoom is off.
-
-**Combat rulings still in force** ([0023](decisions/0023-damage-and-offhands.md), operator,
-2026-12-21): the Influencer stays a gear check (about 1% gearless at level 5 is fine). The
-zone 2 gate targets about 10% for a partly levelled zone 1 set and about 1% for a fresh one. He
-still owes kind names and reach tags. Proposed, not built: the per-tier kind split and the
-follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
+### Checking balance and layout
 
 **Sims**: `npm run sim -- <name>` with `arrivals` (when each area, boss and retreat comes; 25 s),
 `gear-progression` (drops and mastery over time; under a minute), `gear`, `retreat`
@@ -272,10 +217,7 @@ follow-up soft cap ([numbers draft §6](drafts/0023-numbers.md)).
 before and after, run `arrivals` in a worktree of `origin/main` too. `arrivals` and
 `retreat` model kept gear and KP. The `persona` label runs the personas on a PR.
 
-**Playtest.** Follow the [roadmap](ROADMAP.md) and
-[Gear notes](decisions/0017-gear-v1.md#first-run-difficulty). Keep recovery
-unchanged pending a harder playtest. During playtests check the header, logs and
-Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
+**Layout during playtests**: check the header, logs and Bestiary sheet at 375px, AP contrast in light mode and finished-run labels.
 
 ### Integration notes
 
