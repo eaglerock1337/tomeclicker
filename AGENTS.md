@@ -128,6 +128,17 @@ the tree. Keep scratch files out of the repo or in the scratchpad, and check
 - **Only the operator merges PRs.** Get a PR green and report it. A merge to
   main cuts a release and deploys to production. Add the `preview` label only
   when he asks.
+- **Ask the operator with prompted questions, never a list in chat**
+  (operator, 2026-12-31): options to pick, the recommended one first, each
+  question clear on its own. This covers approvals and follow-ups at the end
+  of a report too. Batch them, in as many rounds as needed.
+  - **In the terminal**, keep his hands on the keyboard: prompts for
+    everything, however many. For long text answers, a file in
+    [design/inbox/](design/inbox/README.md) that he edits in his own editor.
+  - **Anywhere else** (web, desktop, phone), more than 8 questions, or
+    anything he types a lot into, goes on a fill-in page: a private Claude
+    artifact that saves his answers.
+  - Without a prompt tool (Codex), a numbered list with lettered options.
 - **State lives in docs, not agent definitions**: ROADMAP and design docs.
 - The pre-2026 design sprawl (0.1.5 sessions, PROPOSAL, MVP, old agents and
   commands) is in `design/archive/`, as historical reference only.
