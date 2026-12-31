@@ -340,21 +340,24 @@
 					<h3>color theme</h3>
 					<!-- Not bind:value: mutating config in place doesn't reach the legacy root page, which
 					     applies and saves the theme. Reassign config like the other settings do. -->
-					<select
-						id="theme-select"
-						class="theme-select"
-						value={config.theme}
-						onchange={(e) => {
-							config.setTheme(e.currentTarget.value);
-							config = config; // Force Svelte reactivity
-						}}
-					>
-						{#each availableThemes as themeName (themeName)}
-							<option value={themeName}>
-								{getThemeDisplayName(themeName)}
-							</option>
-						{/each}
-					</select>
+					<div class="theme-picker">
+						<select
+							id="theme-select"
+							class="theme-select"
+							value={config.theme}
+							onchange={(e) => {
+								config.setTheme(e.currentTarget.value);
+								config = config; // Force Svelte reactivity
+							}}
+						>
+							{#each availableThemes as themeName (themeName)}
+								<option value={themeName}>
+									{getThemeDisplayName(themeName)}
+								</option>
+							{/each}
+						</select>
+						<ChevronDown size={24} aria-hidden="true" />
+					</div>
 
 					<h3>display mode</h3>
 					<div class="mode-selector">
@@ -853,13 +856,27 @@
 	}
 
 	/* Theme Selector */
+	/* Its own arrow: the browser's sits tight against the edge and is easy to miss (operator) */
+	.theme-picker {
+		position: relative;
+	}
+
+	.theme-picker :global(svg) {
+		position: absolute;
+		right: 0.75rem;
+		top: 50%;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+
 	.theme-select {
+		appearance: none;
 		color: var(--text);
 		background-color: var(--bg);
 		font-family: var(--font-data);
 		font-weight: 400;
 		font-size: 1rem;
-		padding: 0.5rem 1rem;
+		padding: 0.5rem 3rem 0.5rem 1rem;
 		border: 2px solid var(--text);
 		border-radius: 10px;
 		cursor: pointer;
