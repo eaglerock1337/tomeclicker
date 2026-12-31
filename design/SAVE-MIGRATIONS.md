@@ -432,3 +432,12 @@ no 3.0 save needs them. `SavedRun.rules` stays, so the next change to combat can
   version bump. Tested in `tests/unit/adventure-rules-0023.test.ts`. Accepted gap: an
   older build drops the field, so its replay of that run differs (rollback only).
 - **Migration fix**: none needed.
+
+### 14. Back to the books for older 3.x saves (2026-12-31)
+
+- **Where**: `readSave` in `save-manager.ts`.
+- **Workaround**: a 3.0 to 3.2 save at level 2 or above loads with the upgrade owned, because it used to be free
+  ([0034 §2](decisions/0034-milestones.md)). Tested in `tests/unit/auto-research.test.ts`.
+- **Remove by**: the 0.100.0 release (it is on the [roadmap's list](ROADMAP.md#3-ready-to-share-01000)). The game hasn't been shared
+  yet, so few saves need it. Delete the block and its test. A save that still lacks the upgrade then buys it for 2,500 EXP, and
+  nothing else is lost. `SAVE_VERSION` stays at 3.3.
