@@ -56,6 +56,7 @@ operator so (operator, 2026-12-29).
 - **[Dodging](decisions/0030-dodging.md)** — for both sides, in every fight.
 - **[Tutorial bar](decisions/0033-tutorial-bar.md)** — stat meters and short instructions in the header until adventure opens. Built, not released yet.
 - **[Back to the books](decisions/0034-milestones.md)** — research after studying a stat is now an early upgrade. Built, not released yet.
+- **[Play log](decisions/0036-play-log.md)** — the save records what happened when and where the time went, so a playtest needs no questions. Built, not released yet.
 - **[Theme step](decisions/0035-theme-step.md)** — a look at the color themes, beside the name, before the first adventure. Built, not released yet.
 - **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks.
 
@@ -69,7 +70,7 @@ operator so (operator, 2026-12-29).
 
 **Left to do:**
 
-- [ ] **The operator's playtest from a fresh start**, through the first retreat at least. The reset is live, so it can start now.
+- [ ] **The operator's playtest from a fresh start**, through the first retreat at least. Start it on a build with the [play log](decisions/0036-play-log.md), and export the save at the end.
 - [ ] **Help pages** for act II: the operator writes them from the [fact lists](inbox/0004-notes.yaml), introduction and combat first.
 - [ ] **[Rebalance](#the-rebalance) round 2**, from the playtest, and measure the hours again.
 - [ ] **Remove the free back to the books for older saves** ([ledger #14](SAVE-MIGRATIONS.md#ledger)), just before the release.
@@ -128,6 +129,7 @@ Ideas and directions, not planned yet.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
 - **[Color swatches for the themes](decisions/0035-theme-step.md)** (operator, 2026-12-31) — see each theme's colors before picking it, on iOS too. More themes, or ones to unlock, could follow (see Gruvbox above).
+- **Speedrun times** (operator, 2026-12-31) — show journey times and personal bests on the Statistics page, from the [play log](decisions/0036-play-log.md).
 - **Stat bonuses from the color theme** (operator, 2026-12-31) — an idea for before 1.0, not designed: the tube of paint you bring gives a bonus. It seems like a purely cosmetic choice until then. Open: whether changing the theme mid-journey changes the bonus.
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.

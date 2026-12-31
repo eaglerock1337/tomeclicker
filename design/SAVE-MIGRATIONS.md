@@ -61,6 +61,7 @@ without a bump, so update it, the constant and this table together.
 | 3.1     | Adds the optional `run.player.dodge`: the jewelry's base chance to dodge, fixed when the run starts ([0030](decisions/0030-dodging.md)). A 3.0 run in progress has none                                                                                                                                                                                                                                                                      |             |
 | 3.2     | Adds `story.journey.lockedAtStart`: how many items were locked when the journey began, for the item found again ([0026](decisions/0026-story-repeats.md)). A 3.1 journey in progress has 0, so that entry waits for its next retreat                                                                                                                                                                                                         |
 | 3.3     | No new field. Research after studying a stat became an upgrade, `back-to-the-books`: an older 3.x save at level 3 or above loads with it owned ([0034](decisions/0034-milestones.md) §2)                                                                                                                                                                                                                                                     |             |
+| 3.4     | Adds the optional `playLog`: what happened when, and where the time went ([0036](decisions/0036-play-log.md)). An older save's log starts when it loads. A log that can't be read is dropped, and the save still loads                                                                                                                                                                                                                       |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -441,4 +442,4 @@ no 3.0 save needs them. `SavedRun.rules` stays, so the next change to combat can
   ([0034 §2](decisions/0034-milestones.md)). Tested in `tests/unit/auto-research.test.ts`.
 - **Remove by**: the 0.100.0 release (it is on the [roadmap's list](ROADMAP.md#3-ready-to-share-01000)). The game hasn't been shared
   yet, so few saves need it. Delete the block and its test. A save that still lacks the upgrade then buys it for 100,000 EXP, and
-  nothing else is lost. `SAVE_VERSION` stays at 3.3.
+  nothing else is lost. `SAVE_VERSION` stays as it is.

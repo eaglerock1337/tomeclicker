@@ -42,6 +42,13 @@ import {
 } from './managers/save-manager';
 import { StatsManager } from './managers/stats-manager';
 import {
+	PlayLog,
+	emptyPlayLog,
+	type GameTotals,
+	type SlotUse,
+	type Snapshot
+} from './managers/play-log';
+import {
 	AdventureManager,
 	emptyAdventureState,
 	type AdventureState,
@@ -198,6 +205,9 @@ export class Game {
 	public playTimeMs = 0;
 	/** Lifetime records for the Statistics page (0020 §10). Outlast a journey */
 	public records: GameRecords = emptyRecords();
+	/** What happened when, for reading a playtest or a speedrun from the save (0036) */
+	private playLog = new PlayLog(emptyPlayLog(), appVersion ?? '', true);
+	private nextObserveMs = 0;
 	/** Ids of Notes topics the player has opened. Drives the Notes unread badge (0004). */
 	public seenNotes: string[] = [];
 	/**
@@ -1342,10 +1352,89 @@ export class Game {
 		// A phone freezes a page in the background instead of closing it, and a
 		// computer sleeps: past what one tick plays, that is time away too
 		const gap = this.lastTickAt === null ? 0 : Date.now() - this.lastTickAt;
+		const playedBefore = this.playTimeMs;
 		this.accumulatePlayTime();
+		const playedMs = this.playTimeMs - playedBefore;
+		const use = this.slotUse();
 		this.updateAdventure();
 		this.updateLibrary();
 		this.payTimeAway(gap - MAX_TICK_MS);
+
+		const hidden = typeof document !== 'undefined' && document.hidden;
+		this.playLog.tick(gap, playedMs, hidden, use, this.playTimeMs);
+		if (Date.now() >= this.nextObserveMs) this.observePlay();
+	}
+
+	/** Any input at all: the play log tells playing from leaving the game open (0036) */
+	noteInput(): void {
+		this.playLog.noteInput();
+	}
+
+	private slotUse(): SlotUse {
+		if (this.isAdventuring()) return 'adventure';
+		const active = Object.values(this.studyingActions).find((a) => a.isActive);
+		if (!active) return 'nothing';
+		return active.trainsStat ? 'training' : 'research';
+	}
+
+	private observePlay(): void {
+		this.nextObserveMs = Date.now() + 1000;
+		this.playLog.observe(this.playTimeMs, this.playSnapshot(), this.playTotals());
+	}
+
+	/** Everything the play log records a change of. Retreats first: the rest starts over with one */
+	private playSnapshot(): Snapshot {
+		const adventure = this.adventureManager.getProgress();
+		const active = Object.entries(this.studyingActions).find(([, a]) => a.isActive);
+		const snapshot: Snapshot = {
+			retreats: this.retreatCount,
+			doing: this.isAdventuring()
+				? (adventure.runningArea ?? 'adventure')
+				: (active?.[0] ?? 'nothing'),
+			level: this.level,
+			named: Number(this.nameChanged),
+			adventure: Number(this.adventureModeUnlocked),
+			deaths: this.adventureManager.getDeaths(),
+			'set.autoRetry': String(this.autoRetry),
+			'set.autoResearch': String(this.autoResearch),
+			'set.farmArea': this.farmArea ?? ''
+		};
+		for (const stat of ['strength', 'agility', 'willpower', 'endurance'] as const) {
+			snapshot[`stat.${stat}`] = this.stats[stat];
+		}
+		for (const [id, upgrade] of Object.entries(this.upgrades)) {
+			snapshot[`up.${id}`] = upgrade.currentLevel;
+		}
+		for (const [id, level] of Object.entries(adventure.apUpgrades)) snapshot[`ap.${id}`] = level;
+		for (const [id, level] of Object.entries(this.knowledgeManager.serialize().nodes)) {
+			snapshot[`kp.${id}`] = level;
+		}
+		// The first time only: the counts are in the samples
+		for (const area of Object.keys(adventure.areaCompletions)) snapshot[`win.${area}`] = 1;
+		for (const enemy of Object.keys(adventure.defeats)) snapshot[`kill.${enemy}`] = 1;
+		for (const zone of adventure.marathonsWon) snapshot[`marathon.${zone}`] = 1;
+		for (const [key, item] of Object.entries(adventure.items)) {
+			// Found counts too, before its first level
+			snapshot[`item.${key}`] = item.locked ? 0 : item.level + 1;
+		}
+		for (const [slot, key] of Object.entries(adventure.loadout)) snapshot[`worn.${slot}`] = key;
+		return snapshot;
+	}
+
+	private playTotals(): GameTotals {
+		return {
+			level: this.level,
+			retreats: this.retreatCount,
+			exp: this.exp,
+			lifetimeExp: this.lifetimeExp,
+			clickExp: this.records.clickExp,
+			researchExp: this.records.researchExp,
+			adventureExp: this.records.adventureExp,
+			taps: this.records.taps,
+			holdClicks: this.records.holdClicks,
+			deaths: this.adventureManager.getDeaths(),
+			kills: this.adventureManager.getTotalDefeats()
+		};
 	}
 
 	/**
@@ -1634,6 +1723,9 @@ export class Game {
 	 */
 	retreat(): boolean {
 		if (!this.meetsRetreatGate()) return false;
+		// What happened since the last look belongs to the journey that ends here
+		this.observePlay();
+		this.playLog.endJourney(this.playTimeMs, this.playTotals());
 		this.adventureManager.resetJourney();
 		this.retreatCount++;
 		this.adventureManager.setRetreatCount(this.retreatCount);
@@ -1648,6 +1740,7 @@ export class Game {
 			killsAtStart: this.adventureManager.getTotalDefeats(),
 			lockedAtStart: this.adventureManager.getLockedItems()
 		});
+		this.observePlay();
 		// At once, so closing the tab can't undo it
 		this.saveToLocalStorage();
 		return true;
@@ -1964,6 +2057,7 @@ export class Game {
 		}
 		if (held) this.records.holdClicks++;
 		else this.records.taps++;
+		this.playLog.noteClick();
 		this.addClickExp(value);
 		// Quick march (0018 C4): a click while preparing or recovering hurries it
 		this.adventureManager.hurryPhase();
@@ -2238,7 +2332,8 @@ export class Game {
 			records: structuredClone(this.records),
 			retreatCount: this.retreatCount,
 			knowledge: this.knowledgeManager.serialize(),
-			earlyCredit: this.earlyCredit
+			earlyCredit: this.earlyCredit,
+			playLog: this.playLog.serialize()
 		};
 	}
 
@@ -2286,6 +2381,11 @@ export class Game {
 		this.awayReport = null;
 		this.playTimeMs = state.playTimeMs;
 		this.records = structuredClone(state.records);
+		this.playLog = new PlayLog(
+			structuredClone(state.playLog) ?? emptyPlayLog(state.playTimeMs),
+			appVersion ?? ''
+		);
+		this.nextObserveMs = 0;
 		this.seenNotes = [...state.seenNotes];
 		this.lastTickAt = null;
 		this.lastResearchPayout = undefined;
@@ -2604,6 +2704,8 @@ export class Game {
 		this.nameChanged = false;
 		this.playTimeMs = 0;
 		this.records = emptyRecords();
+		this.playLog = new PlayLog(emptyPlayLog(), appVersion ?? '', true);
+		this.nextObserveMs = 0;
 		this.seenNotes = [];
 		this.seenUpgrades = [];
 		this.sessionLevels = 0;

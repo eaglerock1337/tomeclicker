@@ -8,6 +8,7 @@
 		"preview": "vite preview",
 		"perf": "node scripts/perf.mjs",
 		"sim": "vitest run --config vitest.sim.config.ts",
+		"play:report": "node scripts/play-report.mjs",
 		"prepare": "husky && svelte-kit sync",
 		"sync": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

@@ -333,6 +333,9 @@
 	}
 </script>
 
+<!-- For the play log's time at the game (0036) -->
+<svelte:window on:pointerdown={() => game?.noteInput()} on:keydown={() => game?.noteInput()} />
+
 <svelte:head>
 	<title>tomeclicker</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />

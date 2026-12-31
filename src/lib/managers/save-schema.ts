@@ -13,7 +13,7 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '3.3';
+export const SAVE_VERSION = '3.4';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -304,6 +304,38 @@ export function emptyRecords(): GameRecords {
 	return RecordsSchema.parse({});
 }
 
+const ms = z.number().min(0).default(0);
+
+/** The play log (3.4, 0036). Display only, like the records */
+export const PlayLogSchema = z.object({
+	/** `playTimeMs` when the log began: 0 covers the whole game */
+	sincePlayMs: z.number().min(0),
+	/** Clock time (ms epoch) the log began, and its last tick */
+	startedAt: z.number(),
+	lastAt: z.number(),
+	/** Play time between samples; doubles whenever they are thinned */
+	sampleSeconds: z.number().positive(),
+	ms: z.object({
+		/** Play time within 2 s of a click, and within 30 s of any input */
+		clicking: ms,
+		engaged: ms,
+		/** Closed or frozen; and hidden but still running. Neither is play time */
+		away: ms,
+		hidden: ms,
+		/** Play time by what the idle slot held */
+		research: ms,
+		training: ms,
+		adventure: ms,
+		nothing: ms
+	}),
+	/** [play s, clock s since startedAt, `kind.id`, new value] */
+	events: z.array(z.tuple([z.number(), z.number(), z.string(), z.union([z.number(), z.string()])])),
+	/** Running totals in SAMPLE_FIELDS order (constants/play-log.ts) */
+	samples: z.array(z.array(z.number())),
+	/** The same totals at each retreat */
+	journeys: z.array(z.array(z.number()))
+});
+
 /**
  * Knowledge (2.13, 0012 §31). Loose, so a newer build's fields round-trip, and
  * node ids this build doesn't know stay in the maps.
@@ -360,7 +392,9 @@ export const GameStateSchema = z
 		retreatCount: z.number().int().min(0).default(0),
 		knowledge: KnowledgeSchema.default(() => KnowledgeSchema.parse({})),
 		/** KP a player of an early version is still owed (3.0, 0028): the first retreat pays it */
-		earlyCredit: z.number().int().min(0).max(3).default(0)
+		earlyCredit: z.number().int().min(0).max(3).default(0),
+		/** Absent in an older save: the log starts now. A broken one is dropped, never the save */
+		playLog: PlayLogSchema.optional().catch(undefined)
 	})
 	// Integrity checks that guard against a corrupted or hand-edited save
 	.refine((s) => s.exp >= 0 && s.lifetimeExp >= 0 && s.exp <= s.lifetimeExp, {
