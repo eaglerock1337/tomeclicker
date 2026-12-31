@@ -277,6 +277,7 @@ describe('Config', () => {
 					showOwned: false,
 					numberNotation: 'suffix',
 					statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
+					tutorialBar: true,
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -308,6 +309,7 @@ describe('Config', () => {
 						showOwned: false,
 						numberNotation: 'suffix',
 						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
+						tutorialBar: true,
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -333,6 +335,7 @@ describe('Config', () => {
 						showOwned: false,
 						numberNotation: 'suffix',
 						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
+						tutorialBar: true,
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);

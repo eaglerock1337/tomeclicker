@@ -1,6 +1,6 @@
 # 0033: Tutorial bar
 
-- **Status**: Draft, not built. The operator agreed the shape on 2026-12-31; the second mockup and the words wait for him
+- **Status**: Accepted and built (operator, 2026-12-31), not released
 - **Date**: 2026-12-31
 - **Scope**: header, Settings, `Game` (derived goal), `Config`
 
@@ -24,12 +24,12 @@ outside the Library says when to switch. The header line below the EXP bar is em
 The bar sits where the status line goes, **at the same height**, from level 2 until adventure is revealed. The
 operator turned down a first mockup with a goal line above the stats: it was too tall and too wordy.
 
-- **Normally it tracks progress.** At level 2 that is the EXP toward level 3. From level 3 it is the four stats side by
+- **Normally it tracks progress.** At level 2 it says `reach level 3: get 1 M EXP` over the progress so far (operator: a bare number wasn't clear). From level 3 it is the four stats side by
   side. With every stat at its goal but level 4 not reached, it is the EXP again.
 - **When there is something to do, the whole line turns into a short instruction** on a cue color ([0003](0003-ui-cue-vocabulary.md)).
   Doing it brings the meters back. Highest first:
 
-| When                                                         | Color  | Words (placeholders)             |
+| When                                                         | Color  | Words                            |
 | ------------------------------------------------------------ | ------ | -------------------------------- |
 | Only the name is missing                                     | yellow | `choose a name`                  |
 | Adventure can be unlocked                                    | green  | `go to adventure`                |
@@ -78,12 +78,15 @@ because the bar gives only what the next step needs (2026-12-31). The nav glow s
 | A goal line above the stats   | Too tall and too wordy (operator, 2026-12-31).                 |
 | First journey only            | The operator wants the switching help on later journeys too.   |
 
-## Rollout & verification
+## As built
 
-One slice, no save change. Tests: each instruction and its priority, the `???` rule, the ✓, the Settings
-switch's gate, and an older config. Check 375px and 1024px in light and dark, then his phone on the preview.
+- The rules are in `src/lib/utils/tutorial-bar.ts` and the line in `TutorialBar.svelte`. Tests: `tutorial-bar.test.ts`.
+- Tapping the bar opens the page it points to. The stats open the Library.
+- `go to adventure` doesn't show on the adventure page itself, whose button already says it.
+- No save change. `Config.tutorialBar` is the switch and `Config.hints.tutorialSettingSeen` ends the blue line.
+- Checked in the running app at 320, 375 and 1280px: every state is as tall as the status line.
 
 ## Open questions
 
-- The words. All of them so far are placeholders.
-- Whether tapping the bar opens the page it points to (proposed: yes).
+- `train another stat` may be a bit much (operator, 2026-12-31). He is keeping it for now. His other idea was to show it
+  over the finished stat only.

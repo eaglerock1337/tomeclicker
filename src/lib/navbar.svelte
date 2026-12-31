@@ -198,7 +198,9 @@
 				? 'librarySeen'
 				: currentMenu === 'upgrades' && upgradesGoalOn
 					? 'upgradesGoalSeen'
-					: null;
+					: currentMenu === 'settings' && game.retreatCount > 0
+						? 'tutorialSettingSeen'
+						: null;
 		if (!hint || config.hints[hint]) return;
 		config.hints = { ...config.hints, [hint]: true };
 		config.saveToLocalStorage();

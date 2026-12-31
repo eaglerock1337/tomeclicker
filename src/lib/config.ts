@@ -55,6 +55,8 @@ export interface HintsState {
 	upgradesGoalSeen?: boolean;
 	/** The about page has been opened, ending the early version banner (0029 §7) */
 	aboutSeen?: boolean;
+	/** Settings has been opened since it offers to hide the tutorial bar (0033) */
+	tutorialSettingSeen?: boolean;
 }
 
 export const DEFAULT_HINTS: HintsState = { holdTipShows: 0, holdLearned: false };
@@ -75,6 +77,7 @@ function parseHints(raw: unknown): HintsState {
 		if (r.librarySeen === true) hints.librarySeen = true;
 		if (r.upgradesGoalSeen === true) hints.upgradesGoalSeen = true;
 		if (r.aboutSeen === true) hints.aboutSeen = true;
+		if (r.tutorialSettingSeen === true) hints.tutorialSettingSeen = true;
 	}
 	return hints;
 }
@@ -96,6 +99,9 @@ export class Config {
 	public numberNotation: NumberNotation = 'suffix';
 	/** The header's running-action line. UI preference, not game state. */
 	public statusLineSwitches: StatusLineSwitches = { ...DEFAULT_STATUS_LINE_SWITCHES };
+
+	/** The header's tutorial bar (0033). UI preference, not game state. */
+	public tutorialBar: boolean = true;
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -123,6 +129,7 @@ export class Config {
 		this.showOwned = fresh.showOwned;
 		this.numberNotation = fresh.numberNotation;
 		this.statusLineSwitches = fresh.statusLineSwitches;
+		this.tutorialBar = fresh.tutorialBar;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -198,6 +205,7 @@ export class Config {
 				showOwned: this.showOwned,
 				numberNotation: this.numberNotation,
 				statusLineSwitches: this.statusLineSwitches,
+				tutorialBar: this.tutorialBar,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -244,6 +252,9 @@ export class Config {
 				}
 				// Missing, partial or mistyped switches fall back to defaults per field
 				this.statusLineSwitches = parseStatusLineSwitches(configData.statusLineSwitches);
+				if (typeof configData.tutorialBar === 'boolean') {
+					this.tutorialBar = configData.tutorialBar;
+				}
 				// dfb9fe2 kept the wording in a separate suffixStyle field; fold it in
 				if (this.numberNotation === 'suffix' && configData.suffixStyle === 'long') {
 					this.numberNotation = 'suffix-long';

@@ -394,6 +394,17 @@
 						</button>
 					</div>
 
+					{#if game.retreatCount > 0}
+						<!-- Not before the first retreat: it is how a new player finds the way (0033) -->
+						<Switch
+							checked={config.tutorialBar}
+							label="tutorial bar"
+							onchange={(v) => {
+								config.tutorialBar = v;
+								config = config; // Force Svelte reactivity
+							}}
+						/>
+					{/if}
 					<!-- Same gate as the header's line, so the switches never name it early (0021 §3) -->
 					{#if game.adventureRevealed()}
 						<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />

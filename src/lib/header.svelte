@@ -2,7 +2,10 @@
 	import type { Game } from '#lib/game.ts';
 	import { DEFAULT_STATUS_LINE_SWITCHES, type StatusLineSwitches } from '#lib/config.ts';
 	import RunBars from '#lib/components/RunBars.svelte';
+	import TutorialBar from '#lib/components/TutorialBar.svelte';
 	import { statusLineMode } from '#lib/utils/status-line.ts';
+	import { tutorialBar } from '#lib/utils/tutorial-bar.ts';
+	import type { MenuView } from '#lib/types/index.ts';
 	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 	import {
@@ -17,9 +20,21 @@
 		game: Game;
 		/** Settings: when the running-action line shows */
 		switches?: StatusLineSwitches;
+		/** Settings: whether the tutorial bar shows. Only offered after a retreat (0033) */
+		tutorial?: boolean;
+		/** The player has seen that switch, so the bar needn't mention it */
+		tutorialSettingSeen?: boolean;
+		/** Opens the page the tutorial bar points to */
+		onopen?: (menu: MenuView) => void;
 	}
 
-	let { game, switches = DEFAULT_STATUS_LINE_SWITCHES }: Props = $props();
+	let {
+		game,
+		switches = DEFAULT_STATUS_LINE_SWITCHES,
+		tutorial = true,
+		tutorialSettingSeen = false,
+		onopen = () => {}
+	}: Props = $props();
 
 	trackNarrowScreen();
 
@@ -79,6 +94,11 @@
 				running: running?.kind ?? null
 			})
 		)
+	);
+
+	// The status line's place until adventure opens (0033)
+	const guide = $derived(
+		fromGame(game, (g) => (tutorial ? tutorialBar(g, tutorialSettingSeen) : null))
 	);
 
 	// Edge-triggered: pulse when "can afford" turns on during play, never at page load
@@ -181,6 +201,9 @@
 			<!-- The operator's words (0029 §3) -->
 			<span class="running-text">sitting idle, wasting time.</span>
 		</div>
+	{/if}
+	{#if guide}
+		<TutorialBar bar={guide} {onopen} />
 	{/if}
 	{#if game.lastSaveError}
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->
