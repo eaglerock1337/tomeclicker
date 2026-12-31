@@ -1,25 +1,17 @@
 // Design 0033: what the bar shows at each step, its priorities, and its switch in Settings
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
-import { flushSync } from 'svelte';
+import { flushSync, tick as settle } from 'svelte';
 import Header from '#lib/header.svelte';
-import Navbar from '#lib/navbar.svelte';
-import PageHarness from '../components/PageHarness.svelte';
+import TutorialNotice from '#lib/components/TutorialNotice.svelte';
 import SettingsHarness from '../components/SettingsHarness.svelte';
 import { Config } from '#lib/config.ts';
+import { tick } from '#lib/game-tick.svelte.ts';
 import { tutorialBar } from '#lib/utils/tutorial-bar.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { MemoryStorage } from '../helpers/memory-storage.ts';
 
 beforeEach(() => {
-	globalThis.IntersectionObserver ??= class {
-		observe() {}
-		unobserve() {}
-		disconnect() {}
-		takeRecords() {
-			return [];
-		}
-	} as never;
 	Object.defineProperty(globalThis, 'localStorage', {
 		value: new MemoryStorage(),
 		configurable: true
@@ -44,12 +36,12 @@ function run(game: Game, stat: string | null) {
 	}
 	return game;
 }
-const said = (game: Game, seen = false) => {
-	const bar = tutorialBar(game, seen);
+const said = (game: Game) => {
+	const bar = tutorialBar(game);
 	return bar?.kind === 'say' ? [bar.cue, bar.menu] : (bar?.kind ?? null);
 };
 const words = (game: Game) => {
-	const bar = tutorialBar(game, true);
+	const bar = tutorialBar(game);
 	return bar?.kind === 'say' ? bar.text : null;
 };
 // Enough to train a stat, too little to level up
@@ -57,11 +49,11 @@ const TRAIN = 5e6;
 
 describe('tutorialBar', () => {
 	it('starts at level 2 and ends when adventure is unlocked', () => {
-		expect(tutorialBar(at(1), false)).toBeNull();
-		expect(tutorialBar(at(2), false)).not.toBeNull();
+		expect(tutorialBar(at(1))).toBeNull();
+		expect(tutorialBar(at(2))).not.toBeNull();
 		const game = at(4, [5, 5, 5, 5]);
 		game.adventureModeUnlocked = true;
-		expect(tutorialBar(game, false)).toBeNull();
+		expect(tutorialBar(game)).toBeNull();
 	});
 
 	it('at level 2 asks for research, then the EXP to level 3, then the level up', () => {
@@ -69,7 +61,7 @@ describe('tutorialBar', () => {
 		expect(said(game)).toEqual(['green', 'library']);
 		run(game, null);
 		game.exp = game.getLevelUpCost() / 4;
-		expect(tutorialBar(game, false)).toMatchObject({
+		expect(tutorialBar(game)).toMatchObject({
 			kind: 'level',
 			level: 3,
 			cost: game.getLevelUpCost(),
@@ -80,7 +72,7 @@ describe('tutorialBar', () => {
 	});
 
 	it('names a stat only from its first level, and counts to 1 on the first journey', () => {
-		const bar = tutorialBar(run(at(3, [1, 0, 0, 0]), 'agility'), false);
+		const bar = tutorialBar(run(at(3, [1, 0, 0, 0]), 'agility'));
 		if (bar?.kind !== 'stats') throw new Error('expected the stats');
 		expect(bar.stats.map((s) => s.name)).toEqual(['STR', '???', '???', '???']);
 		expect(bar.stats.map((s) => s.done)).toEqual([true, false, false, false]);
@@ -120,11 +112,10 @@ describe('tutorialBar', () => {
 		expect(said(game)).toEqual(['yellow', 'settings']);
 	});
 
-	it('after a retreat counts to 5 at once and mentions the switch until it is seen', () => {
+	it('after a retreat counts to 5 at once', () => {
 		const game = run(at(3, [1, 0, 0, 0]), 'strength');
 		game.retreatCount = 1;
-		expect(said(game)).toEqual(['blue', 'settings']);
-		const bar = tutorialBar(game, true);
+		const bar = tutorialBar(game);
 		expect(bar?.kind === 'stats' && bar.stats[0].goal).toBe(5);
 	});
 });
@@ -185,20 +176,68 @@ describe('the switch in Settings', () => {
 		expect(config.tutorialBar).toBe(true);
 		expect(config.hints.tutorialSettingSeen).toBeUndefined();
 	});
+});
 
-	it('counts as seen only when Settings is opened after a retreat', () => {
-		for (const retreats of [0, 1]) {
-			const config = new Config();
-			const game = at(2);
-			game.retreatCount = retreats;
-			game.menu = 'settings';
-			render(PageHarness, { props: { page: Navbar, game, config } });
+describe('the notice that it can be hidden', () => {
+	function notice(retreats: number, config = new Config()) {
+		const game = run(at(2), null);
+		game.retreatCount = retreats;
+		const onopen = vi.fn();
+		const view = render(TutorialNotice, { props: { game, config, onopen } });
+		const refresh = async () => {
+			tick.bump();
 			flushSync();
-			expect(config.hints.tutorialSettingSeen === true).toBe(retreats > 0);
-			const loaded = new Config();
-			loaded.loadFromLocalStorage();
-			expect(loaded.hints.tutorialSettingSeen === true).toBe(retreats > 0);
-			cleanup();
-		}
+			await settle();
+		};
+		const shown = () => view.queryByRole('button', { name: 'dismiss' }) !== null;
+		return { ...view, game, config, onopen, refresh, shown };
+	}
+	const stored = () => {
+		const config = new Config();
+		config.loadFromLocalStorage();
+		return config.hints.tutorialSettingSeen === true;
+	};
+
+	it('shows after a retreat, and only while there is a bar to hide', async () => {
+		expect(notice(0).shown()).toBe(false);
+		cleanup();
+		const off = new Config();
+		off.tutorialBar = false;
+		expect(notice(1, off).shown()).toBe(false);
+		cleanup();
+		const { game, refresh, shown } = notice(1);
+		expect(shown()).toBe(true);
+		game.level = 1;
+		await refresh();
+		expect(shown()).toBe(false);
+	});
+
+	it('a tap opens Settings, and seeing Settings ends it for good', async () => {
+		const { game, onopen, refresh, shown, getByRole } = notice(1);
+		await fireEvent.click(getByRole('button', { name: /settings/ }));
+		expect(onopen).toHaveBeenCalledOnce();
+		game.menu = 'settings';
+		await refresh();
+		expect(shown()).toBe(false);
+		game.menu = 'practice';
+		await refresh();
+		expect(shown()).toBe(false);
+		expect(stored()).toBe(true);
+	});
+
+	it('dismiss ends it for good without going anywhere', async () => {
+		const { onopen, shown, getByRole } = notice(1);
+		await fireEvent.click(getByRole('button', { name: 'dismiss' }));
+		flushSync();
+		expect(shown()).toBe(false);
+		expect(onopen).not.toHaveBeenCalled();
+		expect(stored()).toBe(true);
+	});
+
+	it('a visit to Settings before the first retreat does not count', async () => {
+		const { game, refresh } = notice(0);
+		game.menu = 'settings';
+		await refresh();
+		expect(stored()).toBe(false);
 	});
 });

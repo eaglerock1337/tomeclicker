@@ -164,9 +164,10 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 ([0031](decisions/0031-rebalance.md)) waits for it. The help pages wait for his text. He still has to choose the marathon placeholder
 texts, except zone 2's name.
 
-**Playtest fixes in flight** (branch `claude/serene-wright-27543d`, no PR yet): Settings hides the status line
+**Playtest fixes in flight** (the PR from branch `claude/serene-wright-27543d`): Settings hides the status line
 switches until Adventure is revealed ([0021 §3](decisions/0021-adventure-playtest.md)). More will follow as he plays.
-The tutorial bar ([0033](decisions/0033-tutorial-bar.md)) is built on it too. Next: he tries it, and says when he wants a PR.
+The tutorial bar ([0033](decisions/0033-tutorial-bar.md)) is built on it too. Next: he tries both on the preview.
+Then a docs PR for two of his ideas in the [roadmap](ROADMAP.md#later): conveniences to buy, and choosing a theme on the way to adventure.
 
 ### Next session starts here
 

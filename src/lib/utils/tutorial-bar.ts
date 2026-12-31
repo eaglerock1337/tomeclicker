@@ -23,7 +23,7 @@ export interface TutorialStat {
 
 /** What the bar shows, and the page a tap opens */
 export type TutorialBar = { menu: MenuView } & (
-	| { kind: 'say'; cue: 'green' | 'yellow' | 'blue'; text: string }
+	| { kind: 'say'; cue: 'green' | 'yellow'; text: string }
 	| { kind: 'level'; level: number; cost: number; progress: number }
 	| { kind: 'stats'; stats: TutorialStat[] }
 );
@@ -31,9 +31,8 @@ export type TutorialBar = { menu: MenuView } & (
 /**
  * The header's guide until adventure opens (0033): progress, or an instruction when there
  * is something to do. Null before level 2 and once adventure is unlocked.
- * @param settingSeen - the player has seen that Settings can hide it
  */
-export function tutorialBar(game: Game, settingSeen: boolean): TutorialBar | null {
+export function tutorialBar(game: Game): TutorialBar | null {
 	if (!game.showTraining() || game.adventureModeUnlocked) return null;
 
 	const unlock = game.adventureUnlockCue();
@@ -67,9 +66,6 @@ export function tutorialBar(game: Game, settingSeen: boolean): TutorialBar | nul
 		return { kind: 'say', cue: 'green', text, menu: 'library' };
 	}
 	if (!active) return { kind: 'say', cue: 'green', text: 'start research', menu: 'library' };
-	if (game.retreatCount > 0 && !settingSeen) {
-		return { kind: 'say', cue: 'blue', text: 'you can hide this in settings', menu: 'settings' };
-	}
 
 	const statsWait = statsDone === STATS.length && game.level < ADVENTURE_GOAL_LEVEL;
 	if (!game.showStatTraining() || statsWait) {

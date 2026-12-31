@@ -13,6 +13,7 @@
 	import Navbar from '#lib/navbar.svelte';
 	import View from '#lib/view.svelte';
 	import VersionNotice from '#lib/components/VersionNotice.svelte';
+	import TutorialNotice from '#lib/components/TutorialNotice.svelte';
 	import StoryModal from '#lib/components/StoryModal.svelte';
 	import TabLockOverlay from '#lib/components/TabLockOverlay.svelte';
 
@@ -353,7 +354,6 @@
 					{game}
 					switches={config.statusLineSwitches}
 					tutorial={config.tutorialBar}
-					tutorialSettingSeen={config.hints.tutorialSettingSeen}
 					onopen={openPage}
 				/>
 			{/if}
@@ -362,6 +362,7 @@
 			{#if game.showMenu()}
 				<FirstKillNotice {game} onopen={openBestiaryPickup} />
 				<VersionNotice {game} {config} onopen={openAbout} />
+				<TutorialNotice {game} {config} onopen={() => openPage('settings')} />
 			{/if}
 			<main class="main-content">
 				<View bind:game bind:config {bestiaryEntryKey} {showEarlyNote} />
