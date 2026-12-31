@@ -41,7 +41,7 @@ What to do when the idle slot empties is earned one stage at a time:
 
 | Stage | When                                | The slot goes to                            | Cost                            | State                               |
 | ----- | ----------------------------------- | ------------------------------------------- | ------------------------------- | ----------------------------------- |
-| 1     | Training ends or runs out           | Research                                    | 2,500 EXP, a special upgrade    | Built, below                        |
+| 1     | Training ends or runs out           | Research                                    | 100,000 EXP, a special upgrade  | Built, below                        |
 | 2     | An adventure ends                   | Research                                    | 600 AP, auto-farm's first level | Built ([0018](0018-ap-upgrades.md)) |
 | 3     | An adventure ends                   | A stat the player picks                     | Open                            | An idea                             |
 | 4     | An adventure or a stat's level ends | The weakest stat, so the four stay balanced | Open                            | An idea                             |
@@ -52,9 +52,11 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
 
 **Stage 1:**
 
-- **"Back to the books"** (his name): a special upgrade with one level, from character level 2, for **2,500 EXP** (gamey-boi checked it, §6).
+- **"Back to the books"** (his name): a special upgrade with one level, from character level 3, for **100,000 EXP** (§6).
+  It was level 2 and 2,500 EXP at first. The operator moved it (2026-12-31): nothing can be studied before level 3, and a player should
+  first see the slot go empty.
 - As a special upgrade it gets the existing cues without extra work (operator): it counts on the Upgrades icon, and the
-  header's progress line fills toward it, before discipline because it is cheaper.
+  header's progress line fills toward it once discipline, which is cheaper, is bought.
 - Once owned it has a switch. A retreat takes the upgrade away until milestone 2.
 - **Until it is bought, the idle slot stays empty when training ends.** That was free before, so this replaces "what
   happens for free today stays free" in 0018 for this case.
@@ -63,9 +65,8 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
   - The switch is in the library, is on when bought, and is a browser setting like auto-retry's.
   - With nothing running, the library names the upgrade once stats can be studied. Players who check in now and then lose
     hours without it (§6).
-  - The tutorial bar says `new upgrade` for it, but only once research power is owned. Both cost 2,500, and research
-    power is the better first buy.
-  - A journey already past level 2 when the update arrives keeps it for free until its retreat (save 3.3).
+  - The tutorial bar says `new upgrade` for it once a stat has its first level.
+  - A journey already at level 3 when the update arrives keeps it for free until its retreat (save 3.3).
 - An area entry the player can't pay for still hands the slot to research for free.
 
 ### 3. Retreat milestones
@@ -114,20 +115,21 @@ Win chances on journey 5, the first with four retreats (active / passive players
 
 ### 6. The price, checked
 
-2,500 EXP is 0.25% of the way from level 2 to level 3. Time to afford it after level 2, saving for it: under a minute for clickers, about 6
-minutes for an idle player who watches, about 8 with 10-minute check-ins, and the next visit with 30-minute ones.
+100,000 EXP at level 3 is affordable within seconds for clickers, about 1.3 minutes after level 3 for an idle player who watches, and at once for
+check-in players. The first study ends about 1 to 4 minutes after level 3 for players who stay. Time to adventure moves by less than a minute at any price from 2,500 to
+100,000 (one run each).
 
-Median minutes to adventure on the first journey (3 seeds; check-in times move in whole visits):
+Never buying it costs a check-in player a lot. Median minutes to adventure on the first journey, measured at the earlier 2,500 EXP price (3 seeds; check-in
+times move in whole visits):
 
-|                     | Free, as today | Bought after research power | Never bought |
-| ------------------- | -------------- | --------------------------- | ------------ |
-| Holder              | 33.5           | 33.8                        | 34.1         |
-| Idle, watching      | 119.5          | 120.2                       | 119.5        |
-| 10-minute check-ins | 150            | 150                         | **180**      |
-| 30-minute check-ins | 330            | 330                         | **540**      |
+|                     | Free, as before | Bought | Never bought |
+| ------------------- | --------------- | ------ | ------------ |
+| Holder              | 33.5            | 33.8   | 34.1         |
+| Idle, watching      | 119.5           | 120.2  | 119.5        |
+| 10-minute check-ins | 150             | 150    | **180**      |
+| 30-minute check-ins | 330             | 330    | **540**      |
 
-"Never bought" is probably too harsh: the simulated player doesn't learn to leave research running. An idle player who buys it before research power
-loses about 6 minutes. The sims were experiments and aren't in the repo.
+"Never bought" is probably too harsh: the simulated player doesn't learn to leave research running. The sims were experiments and aren't in the repo.
 
 ### 7. The sixth milestone: a bigger progress line (operator)
 

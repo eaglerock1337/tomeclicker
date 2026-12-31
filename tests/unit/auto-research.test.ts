@@ -40,7 +40,7 @@ describe('research after studying a stat', () => {
 	});
 
 	it('starts research once bought, unless switched off', () => {
-		const game = student().withExp(1e5).build();
+		const game = student().withExp(2e5).build();
 		expect(game.purchaseUpgrade(ID)).toBe(true);
 		expect(studyOut(game)).toEqual(['study-research']);
 		game.stopIdleAction('studying', 'study-research');
@@ -64,24 +64,27 @@ describe('a save from before it was for sale', () => {
 		return game;
 	}
 
-	it('keeps it for this journey past level 2; a newer save does not get it', () => {
+	it('keeps it for this journey from level 3; a newer save does not get it', () => {
 		const old = reload(3, '3.2');
 		expect(old.upgrades[ID].currentLevel).toBe(1);
 		expect(JSON.parse(old.exportSave()).saveVersion).toBe(SAVE_VERSION);
-		expect(reload(1, '3.2').upgrades[ID].currentLevel).toBe(0);
+		expect(reload(2, '3.2').upgrades[ID].currentLevel).toBe(0);
 		expect(reload(3, SAVE_VERSION).upgrades[ID].currentLevel).toBe(0);
 	});
 });
 
 describe('where the player sees it', () => {
-	it('the tutorial bar points at it once research power is owned', () => {
-		const game = new GameBuilder().withLevel(2).withExp(5000).build();
-		game.startIdleAction('studying', 'study-research');
-		expect(tutorialBar(game)?.kind).toBe('level');
-		game.upgrades['research-power'].currentLevel = 1;
-		expect(tutorialBar(game)).toMatchObject({ kind: 'say', cue: 'green', menu: 'upgrades' });
+	it('the tutorial bar points at it once a stat has a level', () => {
+		const at = (level: number, strength: number) => {
+			const game = new GameBuilder().withLevel(level).withStats({ strength }).withExp(2e5).build();
+			return { game, menu: tutorialBar(game)?.menu };
+		};
+		expect(at(2, 0).game.getAffordableSpecialUpgrade()?.id).not.toBe(ID);
+		expect(at(3, 0).menu).not.toBe('upgrades');
+		const { game, menu } = at(3, 1);
+		expect(menu).toBe('upgrades');
 		game.purchaseUpgrade(ID);
-		expect(tutorialBar(game)?.kind).toBe('level');
+		expect(tutorialBar(game)?.menu).not.toBe('upgrades');
 	});
 
 	it('an idle library names it until it is bought, then shows its switch', async () => {

@@ -47,13 +47,13 @@ export function tutorialBar(game: Game): TutorialBar | null {
 		return { kind: 'say', cue: 'green', text: 'level up', menu: 'upgrades' };
 	}
 
-	// Research power is the better first buy at the same price (0034 §6)
+	// After a first stat, so its worth is clear: the slot has just gone empty (0034 §2)
 	const autoResearch = game.getAutoResearchUpgrade();
 	if (
 		autoResearch &&
 		!game.ownsAutoResearch() &&
 		game.level >= (autoResearch.minLevel ?? 0) &&
-		game.upgrades['research-power'].currentLevel > 0 &&
+		STATS.some((s) => game.stats[s.id] > 0) &&
 		game.canPurchaseUpgrade(autoResearch.id)
 	) {
 		return { kind: 'say', cue: 'green', text: 'new upgrade', menu: 'upgrades' };
