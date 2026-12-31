@@ -71,6 +71,7 @@ operator so (operator, 2026-12-29).
 - [ ] **The operator's playtest from a fresh start**, through the first retreat at least. The reset is live, so it can start now.
 - [ ] **Help pages** for act II: the operator writes them from the [fact lists](inbox/0004-notes.yaml), introduction and combat first.
 - [ ] **[Rebalance](#the-rebalance) round 2**, from the playtest, and measure the hours again.
+- [ ] **Remove the free back to the books for older saves** ([ledger #14](SAVE-MIGRATIONS.md#ledger)), just before the release.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
 
 **Also waiting on the operator**, and not needed for sharing:
