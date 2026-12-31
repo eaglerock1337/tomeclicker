@@ -5,13 +5,19 @@
 
 	interface Props {
 		bar: TutorialBar;
+		/** The EXP line above fills toward the same level: fill the whole strip with it */
+		bright?: boolean;
 		onopen: (menu: MenuView) => void;
 	}
-	let { bar, onopen }: Props = $props();
+	let { bar, bright = false, onopen }: Props = $props();
 
 	/** A level's cost is a round number and doesn't tick, so "1 M", not "1.000 M" */
 	const whole = (cost: number) => formatValue(cost, { narrow: true }).replace(/\.0+(?!\d)/, '');
 </script>
+
+{#snippet goal(level: number, cost: number)}
+	reach level {level}: get {whole(cost)} EXP
+{/snippet}
 
 {#snippet track(progress: number)}
 	<span class="track" aria-hidden="true">
@@ -30,7 +36,17 @@
 		<span class="part">{bar.text}</span>
 	{:else if bar.kind === 'level'}
 		<span class="part">
-			reach level {bar.level}: get {whole(bar.cost)} EXP
+			{@render goal(bar.level, bar.cost)}
+			{#if bright}
+				<!-- The same words in the page color, cut off where the fill ends -->
+				<span
+					class="bright"
+					aria-hidden="true"
+					style:clip-path="inset(0 {(1 - bar.progress) * 100}% 0 0)"
+				>
+					{@render goal(bar.level, bar.cost)}
+				</span>
+			{/if}
 			{@render track(bar.progress)}
 		</span>
 	{:else}
@@ -96,6 +112,14 @@
 		display: block;
 		height: 100%;
 		background: var(--stat, var(--blue));
+	}
+
+	/* From the EXP line's green above to the track's color below (operator, 2026-12-31) */
+	.bright {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(var(--green), var(--blue));
+		color: var(--bg);
 	}
 
 	.say {

@@ -208,7 +208,8 @@ save migration.
   training opened with nothing pointing at it. Every stretch of the game
   should have one goal in the nav, whose page lists what's needed. Built for level 3:
   - Adventure's slot is a "?" from level 3, glowing green, then blue once opened. Its page, `???`,
-    asks for one level in each stat and character level 4, with a button to the library. It never
+    asks for character level 4 and one level in each stat, with a button to the library. Each stat is `???` until it has a
+    level (operator, 2026-12-31). It never
     says "adventure" (as with the retreat teaser, 0021 §1), and the Notes topic waits for the name too.
   - With both done it becomes adventure and its checklist (each stat at 5), green again until opened.
     Level 4 is therefore a requirement for adventure: stats at 5 no longer matter before it.

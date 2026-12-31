@@ -25,7 +25,8 @@ The bar sits where the status line goes, **at the same height**, from level 2 un
 operator turned down a first mockup with a goal line above the stats: it was too tall and too wordy.
 
 - **Normally it tracks progress.** At level 2 it says `reach level 3: get 1 M EXP` over the progress so far (operator: a bare number wasn't clear). From level 3 it is the four stats side by
-  side. With every stat at its goal but level 4 not reached, it is the EXP again.
+  side. With every stat at its goal but level 4 not reached, it is the EXP again. While the EXP line above fills toward that
+  same level, the whole strip fills with it, in a bright gradient from the line's green to the track's color (operator).
 - **When there is something to do, the whole line turns into a short instruction** on a cue color ([0003](0003-ui-cue-vocabulary.md)).
   Doing it brings the meters back. Highest first:
 

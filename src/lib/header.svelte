@@ -198,7 +198,7 @@
 		</div>
 	{/if}
 	{#if guide}
-		<TutorialBar bar={guide} {onopen} />
+		<TutorialBar bar={guide} bright={progressInfo?.target === 'level'} {onopen} />
 	{/if}
 	{#if game.lastSaveError}
 		<!-- Visible outside Settings; clears when a later save succeeds (Game.recordSaveResult) -->

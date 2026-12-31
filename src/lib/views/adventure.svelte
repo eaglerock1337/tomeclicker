@@ -45,17 +45,18 @@
 	const isTeaser = $derived(game.showAdventureTeaser());
 	const teaserRequirements = $derived([
 		{
-			label: 'one level in each stat',
-			current: game.getUnlockedStatCount(),
-			required: 4,
-			met: game.areAllStatsUnlocked()
-		},
-		{
 			label: 'character level',
 			current: game.level,
 			required: ADVENTURE_GOAL_LEVEL,
 			met: game.level >= ADVENTURE_GOAL_LEVEL
-		}
+		},
+		// A stat is named from its first level, as in the tutorial bar (0033)
+		...requirements.map(({ label, current }) => ({
+			label: current > 0 ? label : '???',
+			current: Math.min(current, 1),
+			required: 1,
+			met: current > 0
+		}))
 	]);
 	const canTrainFirst = $derived(
 		Object.keys(game.studyingActions).some((id) => game.isFirstTrainingReady(id))
@@ -303,10 +304,7 @@
 			<GatePage
 				intro="I feel like I'm supposed to go somewhere, but I don't think I'm ready yet."
 				requirements={teaserRequirements}
-				note={game.areAllStatsUnlocked()
-					? 'I feel like I am ready to head out, but I could still use a bit of practice before I leave.'
-					: 'Can I really get in shape by reading about it? Only one way to find out.'}
-				actionable={canTrainFirst}
+				wideFirst
 			>
 				{#if !game.areAllStatsUnlocked()}
 					<button class="unlock-button" class:quiet={!canTrainFirst} onclick={openLibrary}>

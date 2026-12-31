@@ -13,7 +13,7 @@
 
 <div class="requirements">
 	<div class="requirements-grid">
-		{#each requirements as req, i (req.label)}
+		{#each requirements as req, i (i)}
 			<div class="requirement-item" class:met={req.met} class:wide={wideFirst && i === 0}>
 				<span class="requirement-label">{req.label}:</span>
 				<span class="requirement-value">
