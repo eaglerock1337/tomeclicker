@@ -155,6 +155,7 @@ describe('a hard reset', () => {
 			for (const a of Object.values<{ lastUpdate?: number }>(save.gameState.meditationActions)) {
 				delete a.lastUpdate;
 			}
+			for (const clock of ['startedAt', 'lastAt']) delete save.gameState.playLog[clock];
 			return save;
 		};
 		const played = new GameBuilder().withLevel(5).withExp(1e15).withStats({ strength: 9 }).build();

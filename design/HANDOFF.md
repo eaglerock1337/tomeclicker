@@ -167,7 +167,7 @@ texts, except zone 2's name.
 **Playtest fixes in flight** (the PR from branch `claude/serene-wright-27543d`): Settings hides the status line
 switches until Adventure is revealed ([0021 §3](decisions/0021-adventure-playtest.md)). More will follow as he plays.
 The tutorial bar ([0033](decisions/0033-tutorial-bar.md)) is built on it too. Next: he tries both on the preview.
-[0034](decisions/0034-milestones.md), milestones and conveniences, is a docs PR stacked on it, and its first upgrade, back to the books, a third PR on top. After 0.100.0: the milestones page and the rest. The [theme step](decisions/0035-theme-step.md) before adventure is the next PR, on top of those three.
+[0034](decisions/0034-milestones.md), milestones and conveniences, is a docs PR stacked on it, and its first upgrade, back to the books, a third PR on top. After 0.100.0: the milestones page and the rest. The [theme step](decisions/0035-theme-step.md) before adventure and the [play log](decisions/0036-play-log.md) follow, on top of those three.
 
 ### Next session starts here
 
@@ -220,8 +220,8 @@ Its three lines are his (2026-12-30).
 
 Not during the playtest: zone 1 balance, or converting `+page.svelte` to runes. Open:
 
-- **His playtest continues** from a fresh start. Statistics now records play time at each level,
-  which helps answer the pace question below.
+- **His playtest continues** from a fresh start. Read his exported save with `npm run play:report -- <file>`
+  ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or purchases.
 - **Rulings to bring to the next huddle**: the [long-term shape](ROADMAP.md), and "ruminate" as the passive
   meditation's name ([0013 §8](decisions/0013-meditation.md)).
 - **Help pages**: he writes them in the [inbox](inbox/0004-notes.yaml). Then copy them to

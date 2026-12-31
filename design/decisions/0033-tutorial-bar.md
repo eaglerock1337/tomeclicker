@@ -35,8 +35,8 @@ operator turned down a first mockup with a goal line above the stats: it was too
 | Only the theme step is left ([0035](0035-theme-step.md))                               | yellow | `choose a theme`                 |
 | Adventure can be unlocked                                                              | green  | `go to adventure`                |
 | A level is affordable                                                                  | green  | `level up`                       |
-| The stat in training reached its goal, and another can start                           | green  | `train another stat`             |
 | Back to the books can be bought, after a first stat level ([0034](0034-milestones.md)) | green  | `new upgrade`                    |
+| The stat in training reached its goal, and another can start                           | green  | `train another stat`             |
 | Nothing is running, and a stat or research can start                                   | green  | `train a stat`, `start research` |
 
 Choosing research at level 4 is not nagged: the instruction needs an empty slot or a finished stat. At level 3 a stat's

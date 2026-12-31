@@ -2010,6 +2010,16 @@ export class AdventureManager {
 		}
 	}
 
+	/** What the play log watches (0036). The live maps, not copies: it is read every second */
+	getProgress(): Readonly<
+		Pick<
+			AdventureState,
+			'areaCompletions' | 'defeats' | 'items' | 'loadout' | 'marathonsWon' | 'apUpgrades'
+		>
+	> & { runningArea?: string } {
+		return { ...this.state, runningArea: this.active?.saved.area };
+	}
+
 	serialize(): AdventureState {
 		const run = this.active ? copyRun(this.active.saved) : this.unknownRun;
 		return {
