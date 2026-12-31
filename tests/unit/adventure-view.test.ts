@@ -131,20 +131,29 @@ describe('the "?" page before adventure (0003)', () => {
 		const { game, container } = mount({ strength: 1 });
 		expect(container.querySelector('h1')?.textContent).toBe('???');
 		expect(container.innerHTML.toLowerCase()).not.toContain('adventure');
-		expect(labels(container, '.requirement-value')).toEqual(['1 / 4', '3 / 4']);
-		const box = container.querySelector('[data-cue-box="green"]')!;
-		await fireEvent.click(box.querySelector('button')!);
+		expect(labels(container, '.requirement-value')).toEqual([
+			'3 / 4',
+			'1 / 1 ✓',
+			...Array(3).fill('0 / 1')
+		]);
+		// A stat is named once it has a level
+		expect(labels(container, '.requirement-label').slice(1)).toEqual([
+			'strength:',
+			...Array(3).fill('???:')
+		]);
+		expect(container.querySelector('.note')).toBeNull();
+		expect(container.querySelector('.unlock-button.quiet')).toBeNull();
+		await fireEvent.click(container.querySelector('.unlock-button')!);
 		expect(game.menu).toBe('library');
 	});
 
 	it('is not green when no stat can start, and drops the button once all are trained', () => {
 		const poor = mount({}, 0).container;
-		expect(poor.querySelector('[data-cue-box]')).toBeNull();
 		expect(poor.querySelector('.unlock-button.quiet')).not.toBeNull();
 		cleanup();
 		const { container } = mount(one);
 		expect(container.querySelector('.unlock-button')).toBeNull();
-		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(1);
+		expect(container.querySelectorAll('.requirement-item.met')).toHaveLength(4);
 	});
 });
 

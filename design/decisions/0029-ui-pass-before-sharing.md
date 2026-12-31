@@ -104,12 +104,12 @@ the logo in a light colour on Prussian Blue, with the game's name. The operator 
 
 ### 9. The words (operator, 2026-12-30)
 
+The `???` page's second line went on 2026-12-31: it said the same as the first (operator).
+
 | Where                                  | Text                                                                                                    |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | First area's card, until the first win | I may get my butt kicked on Flatbush Avenue, but I should learn more out there than practicing indoors. |
 | `???` page, opening                    | I feel like I'm supposed to go somewhere, but I don't think I'm ready yet.                              |
-| `???` page, stats still to train       | Can I really get in shape by reading about it? Only one way to find out.                                |
-| `???` page, stats trained              | I feel like I am ready to head out, but I could still use a bit of practice before I leave.             |
 | Early version banner on phones         | pre-release game. [learn more]                                                                          |
 | Early version banner on wide screens   | this is a pre-release game and there will be changes. [learn more]                                      |
 

@@ -147,6 +147,22 @@ describe('the bar in the header', () => {
 		expect(onopen).toHaveBeenCalledWith('library');
 	});
 
+	it('fills brightly only while the EXP line above fills toward the same level', () => {
+		const game = run(at(3, [1, 1, 1, 1]), null);
+		game.exp = game.getLevelUpCost() / 4;
+		const show = () => {
+			cleanup();
+			return render(Header, { props: { game } }).container.querySelector<HTMLElement>('.bright');
+		};
+		// Discipline, Breakthrough and Settled Mind cost less than level 4, so the line is theirs
+		expect(tutorialBar(game)?.kind).toBe('level');
+		expect(show()).toBeNull();
+		for (const u of Object.values(game.upgrades)) {
+			if (u.category === 'special') u.currentLevel = u.maxLevel;
+		}
+		expect(show()!.style.clipPath).toContain('75%');
+	});
+
 	it('says how much EXP the next level takes', () => {
 		const { getByTestId } = render(Header, { props: { game: run(at(2), null) } });
 		expect(getByTestId('tutorial-bar').textContent).toContain('get 1 M EXP');

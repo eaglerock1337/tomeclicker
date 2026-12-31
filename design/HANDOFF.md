@@ -211,7 +211,7 @@ scaler, "fresh perspective", shortens the wait for a level from run 5 ([0018](de
 
 **First training goal** (operator, 2026-12-29, #167): a "?" page from level 3
 that becomes adventure at level 4 with one level in each stat ([0003](decisions/0003-ui-cue-vocabulary.md)).
-Its three lines are his (2026-12-30).
+Its line is his (2026-12-30).
 
 **Small things open from zone 2's items**
 
