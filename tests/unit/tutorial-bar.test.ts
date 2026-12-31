@@ -22,11 +22,15 @@ afterEach(() => cleanup());
 type Four = [number, number, number, number];
 function at(level: number, stats: Four = [0, 0, 0, 0], exp = 0) {
 	const [strength, agility, willpower, endurance] = stats;
-	return new GameBuilder()
-		.withLevel(level)
-		.withStats({ strength, agility, willpower, endurance })
-		.withExp(exp)
-		.build();
+	return (
+		new GameBuilder()
+			.withLevel(level)
+			.withStats({ strength, agility, willpower, endurance })
+			.withExp(exp)
+			// Bought, so its own cue (auto-research.test.ts) stays out of these
+			.withUpgrade('back-to-the-books', 1)
+			.build()
+	);
 }
 type Game = ReturnType<typeof at>;
 /** Makes an action the running one, without its cost */

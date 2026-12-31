@@ -218,19 +218,19 @@ studying-mastery:
 # ============================================================================
 
 # Automatic actions, stage 1 (0034 §2): bought again each journey.
-# Price checked by gamey-boi (0034 §6).
+# Level 3, with the stats, and cheap there (0034 §6).
 back-to-the-books:
   id: back-to-the-books
   name: back to the books
   description: Where one door closes, another book opens.
-  effect: research starts when studying a stat ends (stats open at level 3)
-  baseCost: 2500
+  effect: research starts when studying a stat ends
+  baseCost: 100000
   costMultiplier: 10
   maxLevel: 1
   category: special
   effectType: autoResearch
   effectValue: 1
-  minLevel: 2
+  minLevel: 3
 
 discipline:
   id: discipline
