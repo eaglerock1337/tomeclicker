@@ -66,7 +66,6 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
   - The tutorial bar says `new upgrade` for it, but only once research power is owned. Both cost 2,500, and research
     power is the better first buy.
   - A journey already past level 2 when the update arrives keeps it for free until its retreat (save 3.3).
-  - The card's description is a draft for the operator.
 - An area entry the player can't pay for still hands the slot to research for free.
 
 ### 3. Retreat milestones
@@ -166,4 +165,3 @@ Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and 
 - **Milestone 10**: the operator will decide after playing further. The knowledge node "a wider world" (10 KP) already gives both levels of auto-farm, and players can afford it around
   journey 5, so auto-farm there may give nothing new. One idea: one column of AP upgrades stays through retreats
   ([0012 §5](0012-retreat-and-knowledge.md)).
-- The first upgrade's description is the operator's.
