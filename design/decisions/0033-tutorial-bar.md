@@ -26,7 +26,9 @@ operator turned down a first mockup with a goal line above the stats: it was too
 
 - **Normally it tracks progress.** At level 2 it says `reach level 3: get 1 M EXP` over the progress so far (operator: a bare number wasn't clear). From level 3 it is the four stats side by
   side. With every stat at its goal but level 4 not reached, it is the EXP again. While the EXP line above fills toward that
-  same level, the whole strip fills with it, in a bright gradient from the line's green to the track's color (operator).
+  same level, the whole strip fills with it, with the line's green and the track's blue
+  each fading from 100% to 0% toward the other, in every theme (operator, 2026-12-31: a direct blend looked too bright).
+  Prussian blue's `--blue` is a purple and looked garish there, so its level bar has its own blue, `--level-blue` (operator).
 - **When there is something to do, the whole line turns into a short instruction** on a cue color ([0003](0003-ui-cue-vocabulary.md)).
   Doing it brings the meters back. Highest first:
 

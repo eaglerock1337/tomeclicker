@@ -111,14 +111,17 @@
 	.fill {
 		display: block;
 		height: 100%;
-		background: var(--stat, var(--blue));
+		background: var(--stat, var(--level-blue, var(--blue)));
 	}
 
-	/* From the EXP line's green above to the track's color below (operator, 2026-12-31) */
+	/* The EXP line's green from above and the track's blue from below, each fading out toward the
+	   other, so the header shows through between them (operator, 2026-12-31) */
 	.bright {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(var(--green), var(--blue));
+		background:
+			linear-gradient(var(--green), transparent),
+			linear-gradient(transparent, var(--level-blue, var(--blue)));
 		color: var(--bg);
 	}
 
