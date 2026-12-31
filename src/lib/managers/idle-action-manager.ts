@@ -70,7 +70,7 @@ export interface ActionCompletionResult {
 	expCost?: number;
 	/** Whether the action should continue running */
 	shouldContinue: boolean;
-	/** Set when stat training stopped and Research took over (why, and for which stat) */
+	/** Set when stat training stopped (why, and for which stat) */
 	trainingPause?: { stat: TrainableStat; reason: TrainingPauseReason };
 	/** True for a Research (ruminate) completion */
 	isResearch?: boolean;
@@ -127,6 +127,8 @@ export interface IdleActionDependencies {
 	isAdventureUnlocked: () => boolean;
 	/** The stat level the player is asked to reach next (0003) */
 	getStatGoal: () => number;
+	/** Whether Research starts by itself when stat training ends (0034 §2) */
+	researchFollowsTraining: () => boolean;
 	/** Get max level for a specific stat */
 	getMaxStatLevel: (
 		stat: keyof Pick<Stats, 'strength' | 'agility' | 'willpower' | 'endurance'>
@@ -489,7 +491,7 @@ export class IdleActionManager {
 			if (action.isActive) {
 				// A stat action already at 1.0 on entry is a leftover from before
 				// training could hand over to Research (an old stuck save). Resolve
-				// it now: restart if possible, otherwise fall back to Research.
+				// it now: restart if possible, otherwise end it.
 				if (action.trainsStat && action.progress >= 1.0) {
 					results.push(this.resolveFinishedStatAction(action));
 					continue;
@@ -625,7 +627,7 @@ export class IdleActionManager {
 			// is dearer before the study upgrades, and Research earns the level up. The player can
 			// start it again, and then it repeats as usual.
 			if (goalReached && this.deps.getStatGoal() < ADVENTURE_STAT_REQUIREMENT) {
-				return this.fallBackToResearch(action, stat, 'goal', statGained);
+				return this.endTraining(action, stat, 'goal', statGained);
 			}
 
 			// Check if player can afford AND stat not at cap to RESTART training
@@ -649,7 +651,7 @@ export class IdleActionManager {
 				};
 			}
 
-			return this.fallBackToResearch(action, stat, atCap ? 'cap' : 'unaffordable', statGained);
+			return this.endTraining(action, stat, atCap ? 'cap' : 'unaffordable', statGained);
 		}
 
 		return null;
@@ -657,7 +659,7 @@ export class IdleActionManager {
 
 	/**
 	 * Resolves a stat action found at progress >= 1.0 at the start of a tick
-	 * (old stuck saves): restart it if possible, else fall back to Research
+	 * (old stuck saves): restart it if possible, else end it
 	 */
 	private resolveFinishedStatAction(action: IdleAction): ActionCompletionResult {
 		const stat = action.trainsStat as TrainableStat;
@@ -671,14 +673,14 @@ export class IdleActionManager {
 			this.applySpeed(action);
 			return { expGained: 0, expCost: cost, shouldContinue: true };
 		}
-		return this.fallBackToResearch(action, stat, atCap ? 'cap' : 'unaffordable');
+		return this.endTraining(action, stat, atCap ? 'cap' : 'unaffordable');
 	}
 
 	/**
-	 * Stops a stat action and starts Research in its place, so the idle slot
-	 * never freezes at 100%. Research is free, so this always succeeds.
+	 * Stops a stat action, so the idle slot never freezes at 100%. Research starts
+	 * in its place if the player owns that (0034 §2); otherwise the slot is empty.
 	 */
-	private fallBackToResearch(
+	private endTraining(
 		action: IdleAction,
 		stat: TrainableStat,
 		reason: TrainingPauseReason,
@@ -688,11 +690,13 @@ export class IdleActionManager {
 		action.progress = 0;
 		action.lastUpdate = Date.now();
 
-		const research = this.studyingActions['study-research'];
-		research.isActive = true;
-		research.progress = 0;
-		research.lastUpdate = Date.now();
-		this.applySpeed(research);
+		if (this.deps.researchFollowsTraining()) {
+			const research = this.studyingActions['study-research'];
+			research.isActive = true;
+			research.progress = 0;
+			research.lastUpdate = Date.now();
+			this.applySpeed(research);
+		}
 
 		return {
 			expGained: 0,

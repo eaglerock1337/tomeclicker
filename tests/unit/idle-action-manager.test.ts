@@ -34,7 +34,8 @@ class IdleActionManagerBuilder {
 		getMaxStatLevel: () => 10,
 		getCurrentStatLevel: () => 1,
 		isAdventureUnlocked: () => false,
-		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT,
+		researchFollowsTraining: () => true
 	};
 
 	withStudyingSpeed(multiplier: number): this {

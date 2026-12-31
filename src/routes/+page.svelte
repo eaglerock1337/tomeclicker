@@ -290,6 +290,11 @@
 		game.autoRetry = config.autoRetry;
 	}
 
+	// The "research when training ends" switch, the same way
+	$: if (game && config && game.autoResearch !== config.autoResearch) {
+		game.autoResearch = config.autoResearch;
+	}
+
 	// Auto-farm's preferred area, the same way
 	$: if (game && config && game.farmArea !== config.farmArea) {
 		game.farmArea = config.farmArea;
@@ -311,6 +316,7 @@
 		config.displayMode;
 		config.tapToBuy;
 		config.autoRetry;
+		config.autoResearch;
 		config.farmArea;
 		config.storyPopups;
 		config.showOwned;

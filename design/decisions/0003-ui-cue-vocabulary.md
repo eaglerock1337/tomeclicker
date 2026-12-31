@@ -212,7 +212,8 @@ save migration.
   - With both done it becomes adventure and its checklist (each stat at 5), green again until opened.
     Level 4 is therefore a requirement for adventure: stats at 5 no longer matter before it.
   - Each untrained stat's Library card has a green box while it can start and no stat is studied.
-  - **A stat's study ends at its first level** while the page is "?", and Research takes over, so
+  - **A stat's study ends at its first level** while the page is "?", and Research takes over
+    if the player owns that ([0034](0034-milestones.md) §2), so
     players don't sink time into stats before level 4's upgrades. Not a cap: starting the stat again
     trains on as usual. The "goal reached" badge shows on it until the goal moves to 5.
   - First journey only. After a retreat the name is known, and adventure appears at level 4 as before.

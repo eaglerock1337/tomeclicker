@@ -57,7 +57,8 @@ export class ParametricIdleActionBuilder {
 		},
 		getCurrentStatLevel: (stat) => (this.statLevels[stat as keyof Stats] as number) || 1,
 		isAdventureUnlocked: () => false,
-		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT,
+		researchFollowsTraining: () => true
 	};
 
 	// Training rewards (base stat EXP per training completion)
@@ -355,7 +356,8 @@ export class IdleActionManagerBuilder {
 		getMaxStatLevel: () => 10,
 		getCurrentStatLevel: () => 1,
 		isAdventureUnlocked: () => false,
-		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
+		getStatGoal: () => ADVENTURE_STAT_REQUIREMENT,
+		researchFollowsTraining: () => true
 	};
 
 	withStudyingSpeed(multiplier: number): this {

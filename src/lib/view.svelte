@@ -53,7 +53,7 @@
 		{:else if game && game.menu === 'arsenal'}
 			<Arsenal bind:game />
 		{:else if game && game.menu === 'library'}
-			<Library bind:game />
+			<Library bind:game bind:config />
 		{:else if game && game.menu === 'stats'}
 			<Stats bind:game />
 		{:else if game && game.menu === 'meditation'}

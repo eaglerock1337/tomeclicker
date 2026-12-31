@@ -89,6 +89,8 @@ export class Config {
 	public tapToBuy: boolean = false;
 	/** Adventure page: repeat the area after a won run. UI preference, not game state. */
 	public autoRetry: boolean = false;
+	/** Research starts when stat training ends, once bought (0034 §2). UI preference, not game state. */
+	public autoResearch: boolean = true;
 	/** Auto-farm's preferred area key, null for research only. UI preference, not game state. */
 	public farmArea: string | null = null;
 	/** Which stories pop up from the third retreat on (0026). UI preference, not game state. */
@@ -124,6 +126,7 @@ export class Config {
 		this.displayMode = fresh.displayMode;
 		this.tapToBuy = fresh.tapToBuy;
 		this.autoRetry = fresh.autoRetry;
+		this.autoResearch = fresh.autoResearch;
 		this.farmArea = fresh.farmArea;
 		this.storyPopups = fresh.storyPopups;
 		this.showOwned = fresh.showOwned;
@@ -200,6 +203,7 @@ export class Config {
 				displayMode: this.displayMode,
 				tapToBuy: this.tapToBuy,
 				autoRetry: this.autoRetry,
+				autoResearch: this.autoResearch,
 				farmArea: this.farmArea,
 				storyPopups: this.storyPopups,
 				showOwned: this.showOwned,
@@ -236,6 +240,9 @@ export class Config {
 				}
 				if (typeof configData.autoRetry === 'boolean') {
 					this.autoRetry = configData.autoRetry;
+				}
+				if (typeof configData.autoResearch === 'boolean') {
+					this.autoResearch = configData.autoResearch;
 				}
 				// An unknown key is kept: the area may open later (or in a newer build)
 				if (typeof configData.farmArea === 'string' || configData.farmArea === null) {

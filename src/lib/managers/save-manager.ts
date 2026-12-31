@@ -558,6 +558,13 @@ export class SaveManager {
 			return fail(failKind, `${VALIDATION_FAILED}${where}`);
 		}
 
+		// Before 3.3 research followed training for free, so a journey already past level 2
+		// keeps it until its retreat (0034 §2)
+		const { gameState: state } = result.data;
+		if (!migrating && version.minor < 3 && state.level >= 2) {
+			state.upgrades = { ...state.upgrades, 'back-to-the-books': 1 };
+		}
+
 		// Same major: keep a newer minor so a save never claims to be older than
 		// its contents. After a migration the save is this build's own version.
 		const effective =

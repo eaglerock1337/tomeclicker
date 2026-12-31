@@ -22,8 +22,8 @@ describe('Config Loader', () => {
 			expect(upgrades).toBeDefined();
 			expect(typeof upgrades).toBe('object');
 
-			// Should have all 19 upgrades (4 click + 5 research + 6 studying + 4 special)
-			expect(Object.keys(upgrades)).toHaveLength(19);
+			// Should have all 20 upgrades (4 click + 5 research + 6 studying + 5 special)
+			expect(Object.keys(upgrades)).toHaveLength(20);
 		});
 
 		it('should load all click category upgrades', () => {

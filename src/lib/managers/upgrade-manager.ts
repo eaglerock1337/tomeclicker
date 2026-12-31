@@ -48,6 +48,7 @@ export interface Upgrade {
 		| 'globalIdleSpeed'
 		| 'idleExp'
 		| 'idleFocus'
+		| 'autoResearch'
 		| 'studyingCost';
 	/** Numeric value of the effect per level */
 	effectValue: number;

@@ -16,7 +16,12 @@ function completeCycle(game: Game, actionId: string): void {
 
 /** A game at level 3 (stat cap 15) with plenty of EXP, studying unlocked */
 function trainingGame(stats: Parameters<GameBuilder['withStats']>[0] = { strength: 1 }): Game {
-	return new GameBuilder().withLevel(3).withExp(1e12).withStats(stats).build();
+	return new GameBuilder()
+		.withLevel(3)
+		.withExp(1e12)
+		.withStats(stats)
+		.withUpgrade('back-to-the-books', 1)
+		.build();
 }
 
 /** Past the "?" page (0003): the goal is adventure's own stat requirement */
@@ -26,6 +31,7 @@ function adventureGoalGame(stats: Parameters<GameBuilder['withStats']>[0]): Game
 		.withLevel(4)
 		.withExp(1e12)
 		.withStats({ ...one, ...stats })
+		.withUpgrade('back-to-the-books', 1)
 		.build();
 }
 
@@ -394,7 +400,8 @@ describe('Goal notice on the final crossing', () => {
 			getMaxStatLevel: () => 100,
 			getCurrentStatLevel: () => level,
 			isAdventureUnlocked: () => adventureUnlocked,
-			getStatGoal: () => ADVENTURE_STAT_REQUIREMENT
+			getStatGoal: () => ADVENTURE_STAT_REQUIREMENT,
+			researchFollowsTraining: () => true
 		});
 		manager.startIdleAction('studying', 'study-athletics');
 		vi.advanceTimersByTime(manager.getStudyingAction('study-athletics')!.duration + 100);
