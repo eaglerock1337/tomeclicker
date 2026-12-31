@@ -240,6 +240,8 @@ export class Game {
 	 * them in step); not saved, like adventureStop, so no migration.
 	 */
 	public autoRetry = false;
+	/** Switch for research after training (0034 §2). Mirrors Config.autoResearch like autoRetry */
+	public autoResearch = true;
 	/**
 	 * Auto-farm's preferred area, null for research only. Mirrors Config.farmArea
 	 * like autoRetry; not saved, so no migration.
@@ -260,7 +262,7 @@ export class Game {
 	// GameState, so no save migration. Worst case after a reload is one cycle
 	// of top-up the player would otherwise have lost to clicking.
 	/**
-	 * Why stat training last handed over to Research, for the Library hint and
+	 * Why stat training last stopped, for the Library hint and
 	 * navbar badge. Transient on purpose: never in GameState, so no migration.
 	 */
 	public trainingPause: { stat: TrainableStat; reason: TrainingPauseReason } | null = null;
@@ -425,6 +427,19 @@ export class Game {
 		if (this.exp < entries * this.adventureManager.getEntryCost(area)) return;
 		// Unattended, so start the clock now: a hidden tab's next tick can be a while off
 		if (this.setOut(area)) this.lastAdventureTickAt = Date.now();
+	}
+
+	/** The upgrade that starts research when stat training ends (0034 §2) */
+	getAutoResearchUpgrade(): UpgradeType | undefined {
+		return Object.values(this.upgrades).find((u) => u.effectType === 'autoResearch');
+	}
+
+	/** Bought this journey, or included with auto-farm, which only sets out when research pays */
+	ownsAutoResearch(): boolean {
+		return (
+			(this.getAutoResearchUpgrade()?.currentLevel ?? 0) > 0 ||
+			this.adventureManager.getAutoFarm().level > 0
+		);
 	}
 
 	/** Auto-farm level 1: research takes an empty idle slot */
@@ -2505,7 +2520,8 @@ export class Game {
 			getMaxStatLevel: (stat) => this.getMaxStatLevel(stat),
 			getCurrentStatLevel: (stat) => this.stats[stat],
 			isAdventureUnlocked: () => this.adventureModeUnlocked,
-			getStatGoal: () => this.getStatGoal()
+			getStatGoal: () => this.getStatGoal(),
+			researchFollowsTraining: () => this.autoResearch && this.ownsAutoResearch()
 		});
 	}
 

@@ -1,6 +1,6 @@
 # 0034: Milestones and conveniences
 
-- **Status**: Draft, not built. The operator settled the shape on 2026-12-31; the numbers and the open questions remain
+- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is built; the rest waits until after 0.100.0
 - **Date**: 2026-12-31
 - **Scope**: special upgrades, retreat, a milestones page, `idle-action-manager.ts`
 
@@ -41,7 +41,7 @@ What to do when the idle slot empties is earned one stage at a time:
 
 | Stage | When                                | The slot goes to                            | Cost                            | State                               |
 | ----- | ----------------------------------- | ------------------------------------------- | ------------------------------- | ----------------------------------- |
-| 1     | Training ends or runs out           | Research                                    | 2,500 EXP, a special upgrade    | Below. Free today                   |
+| 1     | Training ends or runs out           | Research                                    | 2,500 EXP, a special upgrade    | Built, below                        |
 | 2     | An adventure ends                   | Research                                    | 600 AP, auto-farm's first level | Built ([0018](0018-ap-upgrades.md)) |
 | 3     | An adventure ends                   | A stat the player picks                     | Open                            | An idea                             |
 | 4     | An adventure or a stat's level ends | The weakest stat, so the four stay balanced | Open                            | An idea                             |
@@ -52,20 +52,22 @@ in [0012 §23](0012-retreat-and-knowledge.md) for now. His numbers for the stage
 
 **Stage 1:**
 
-- A special upgrade with one level, from character level 2, for **2,500 EXP** (gamey-boi checked it, §6).
+- **"Back to the books"** (his name): a special upgrade with one level, from character level 2, for **2,500 EXP** (gamey-boi checked it, §6).
 - As a special upgrade it gets the existing cues without extra work (operator): it counts on the Upgrades icon, and the
   header's progress line fills toward it, before discipline because it is cheaper.
 - Once owned it has a switch. A retreat takes the upgrade away until milestone 2.
-- **Until it is bought, the idle slot stays empty when training ends.** That is free today, so this replaces "what
-  happens for free today stays free" in 0018 for this case. The tutorial bar says what to do next.
-- Auto-farm's second level sets out only when research pays, so owning auto-farm has to include stage 1.
-- Proposed, not confirmed by the operator:
-  - The switch is on when bought.
-  - When training ends and the slot goes empty, the Library names the upgrade. Players who check in now and then lose
+- **Until it is bought, the idle slot stays empty when training ends.** That was free before, so this replaces "what
+  happens for free today stays free" in 0018 for this case.
+- Auto-farm of either level includes it: its second level sets out only when research pays.
+- Chosen while building, open to change:
+  - The switch is in the library, is on when bought, and is a browser setting like auto-retry's.
+  - With nothing running, the library names the upgrade once stats can be studied. Players who check in now and then lose
     hours without it (§6).
   - The tutorial bar says `new upgrade` for it, but only once research power is owned. Both cost 2,500, and research
     power is the better first buy.
-  - Its text says that it matters once stat training opens at level 3.
+  - A journey already past level 2 when the update arrives keeps it for free until its retreat (save 3.3).
+  - The card's description is a draft for the operator.
+- An area entry the player can't pay for still hands the slot to research for free.
 
 ### 3. Retreat milestones
 
@@ -76,10 +78,10 @@ They count lifetime retreats and unlock by themselves.
 | 1        | Hiding the tutorial bar                      | Built (0033)                          |
 | 2        | Research starts when training ends, for good | §2                                    |
 | 3        | The story pop-ups setting                    | Built ([0026](0026-story-repeats.md)) |
-| 4        | Healing in every fight                       | Proposed, §5                          |
+| 4        | Healing in every fight                       | Decided, §5                           |
 | 5        | Start at level 2                             | 0012 §5                               |
 | 6        | The progress line can expand                 | §7                                    |
-| 10       | Open: auto-farm for good was the plan        | See the open questions                |
+| 10       | Open                                         | See the open questions                |
 | 15       | A second idle slot                           | 0012 §18                              |
 
 ### 4. The milestones page (operator)
@@ -93,8 +95,8 @@ They count lifetime retreats and unlock by themselves.
 
 ### 5. The fourth milestone
 
-The operator wants something you can feel, such as a stat gain or health regen. **Proposed: +5 points of regen chance**, for good. Each
-round has a 5% chance to heal 1% of full HP. It adds to the metrocard's chance, so together they reach at most 25%.
+The operator wants something you can feel, such as a stat gain or health regen. **Decided: +5 points of regen chance** (operator, 2026-12-31), for good. Each
+round has a 5% chance to heal 1% of full HP. [0027](0027-zone-marathons-and-ladder.md) calls healing a rare stat; this is the exception. It adds to the metrocard's chance, so together they reach at most 25%.
 It helps long fights most and barely moves the rest.
 
 Win chances on journey 5, the first with four retreats (active / passive players, 8 seeds each, 500 runs a figure):
@@ -106,7 +108,7 @@ Win chances on journey 5, the first with four retreats (active / passive players
 | Zone 2 marathon as it opens             | 21 / 34% | 37 / 53% | **53 / 65%** | 86 / 87%  | 42 / 60%      |
 
 - +10 makes the marathon close to trivial. +1 to every stat is a general power boost, like the knowledge tree's, and
-  shortens the journey by 1 to 2 hours. Regen +3 is the milder choice.
+  shortens the journey by 1 to 2 hours.
 - Zone 1's marathon is normally won on the first journey, so this rarely touches it.
 - Regen is a share of HP, so it never fades. Later marathons must be sized with it.
 - From reading the code, it needs no new `COMBAT_RULES` version. Adding chances works only while every source heals 1%.
@@ -155,15 +157,13 @@ Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and 
 
 ## Rollout & verification
 
-1. Stage 1: the upgrade, its switch and the Library line. A save made before it needs a rule: proposed, players past level 2 own it for
-   that journey. Additive, so pre-approved ([SAVE-MIGRATIONS](../SAVE-MIGRATIONS.md)).
+1. Stage 1: built, for 0.100.0.
 2. Milestones 1 to 6 as data in YAML, derived from the retreat count, and the page.
 3. Milestones 10 and 15 with the systems they need.
 
 ## Open questions
 
-- **The fourth milestone's size**: +5, or the milder +3. [0027](0027-zone-marathons-and-ladder.md) calls healing a rare stat, and this loosens that.
-- **Milestone 10**: the knowledge node "a wider world" (10 KP) already gives both levels of auto-farm, and players can afford it around
-  journey 5, so auto-farm there may give nothing new. Proposed instead: one column of AP upgrades stays through retreats
+- **Milestone 10**: the operator will decide after playing further. The knowledge node "a wider world" (10 KP) already gives both levels of auto-farm, and players can afford it around
+  journey 5, so auto-farm there may give nothing new. One idea: one column of AP upgrades stays through retreats
   ([0012 §5](0012-retreat-and-knowledge.md)).
-- The upgrade's name and text are the operator's.
+- The first upgrade's description is the operator's.

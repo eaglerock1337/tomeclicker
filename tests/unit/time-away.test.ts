@@ -113,6 +113,7 @@ describe('time away', () => {
 	it('charges for stat training and hands over to research when EXP runs out', () => {
 		const game = own(new GameBuilder().withLevel(5).withStats({ strength: 1 }).build(), 4);
 		const cost = game.getStatStudyingCost('strength');
+		game.upgrades['back-to-the-books'].currentLevel = 1;
 		game.exp = game.lifetimeExp = cost * 2.5; // the first session and one restart
 		expect(game.startIdleAction('studying', 'study-athletics')).toBe(true);
 		const after = reopen(game, DAY);

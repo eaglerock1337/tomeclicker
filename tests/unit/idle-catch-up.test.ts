@@ -58,6 +58,7 @@ describe('idle actions on slow and odd clocks', () => {
 	it('pays for every study restart and never spends EXP it does not have', () => {
 		const game = new GameBuilder().withLevel(3).withStats({ strength: 1 }).build();
 		const cost = game.getStatStudyingCost('strength');
+		game.upgrades['back-to-the-books'].currentLevel = 1;
 		game.exp = game.lifetimeExp = cost * 2.5; // the first session and one restart
 		game.startIdleAction('studying', 'study-athletics');
 		const duration = game.getStudyingDuration('study-athletics');

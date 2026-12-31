@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
+	import type { Config } from '#lib/config.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
+	import Switch from '#lib/components/Switch.svelte';
 	import { formatValue, EXACT_COUNT, formatDuration, statExpLabel } from '#lib/utils/format.ts';
 	import { onDestroy } from 'svelte';
 
@@ -10,10 +12,11 @@
 
 	interface Props {
 		game: Game;
+		config: Config;
 	}
 
 	// Bindable: the legacy parent passes `bind:game`, and startAction re-signals it (0011 §4).
-	let { game = $bindable() }: Props = $props();
+	let { game = $bindable(), config = $bindable() }: Props = $props();
 
 	// The nav badge flags an auto-paused stat until the player has been here to see why
 	onDestroy(() => game.clearTrainingPause());
@@ -67,6 +70,19 @@
 	// A run holds the idle slot until the player is home (operator, 2026-12-15)
 	const adventuring = $derived(game.isAdventuring());
 
+	// Research after training (0034 §2): a switch once owned; until then an empty slot names the upgrade
+	const autoResearch = $derived(game.getAutoResearchUpgrade());
+	const ownsAutoResearch = $derived(game.ownsAutoResearch());
+	const nothingRuns = $derived(
+		!adventuring && !Object.values(game.studyingActions).some((a) => a.isActive)
+	);
+
+	function setAutoResearch(value: boolean) {
+		config.autoResearch = value;
+		config = config; // Force Svelte reactivity (page persists it)
+		game.autoResearch = value;
+	}
+
 	// Get dynamic stat EXP gain with bonuses - reactive to upgrade changes
 	const statExpGain = $derived(game.getStatExpGainPerStudying());
 </script>
@@ -74,6 +90,17 @@
 <ViewLayout title="library" width="dashboard">
 	{#if adventuring}
 		<p class="away-hint">you're out adventuring. the library waits until you're home.</p>
+	{/if}
+	{#if ownsAutoResearch}
+		<div class="auto-research">
+			<Switch checked={config.autoResearch} label="auto-research" onchange={setAutoResearch} />
+			<p>start research when studying a stat ends.</p>
+		</div>
+	{:else if autoResearch && nothingRuns && game.showStatTraining()}
+		<p class="away-hint">
+			nothing is running. {autoResearch.name}, in upgrades, starts research when studying a stat
+			ends.
+		</p>
 	{/if}
 	<div class="actions-grid">
 		{#each availableActions as action (action.id)}
@@ -311,6 +338,20 @@
 	.away-hint {
 		margin: 0 0 1rem;
 		font-size: 0.9rem;
+		opacity: 0.8;
+	}
+
+	.auto-research {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.auto-research p {
+		margin: 0;
+		font-size: 0.8rem;
 		opacity: 0.8;
 	}
 

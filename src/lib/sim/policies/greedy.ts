@@ -184,6 +184,16 @@ function trainingWanted(game: Game): boolean {
 	return game.showStatTraining() && !game.adventureModeUnlocked;
 }
 
+/**
+ * Research after training (0034 §2) raises no rate, so pickBest never wants it. A player
+ * buys it as the tutorial bar asks: once research power is owned.
+ */
+function buyAutoResearch(game: Game): void {
+	const upgrade = game.getAutoResearchUpgrade();
+	if (!upgrade || game.level < (upgrade.minLevel ?? 0)) return;
+	if (game.upgrades['research-power'].currentLevel > 0) game.purchaseUpgrade(upgrade.id);
+}
+
 function manageIdleAction(game: Game): void {
 	if (!game.showTraining()) return;
 	const active = activeStudying(game);
@@ -216,6 +226,7 @@ export function createGreedyPolicy(): Policy {
 				if (!best || best.cost > game.exp) break;
 				if (!best.buy()) break;
 			}
+			buyAutoResearch(game);
 			manageIdleAction(game);
 		}
 	};

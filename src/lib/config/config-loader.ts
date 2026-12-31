@@ -43,6 +43,7 @@ const UpgradeConfigSchema = z.object({
 		'globalIdleSpeed',
 		'idleExp',
 		'idleFocus',
+		'autoResearch',
 		'studyingCost'
 	]),
 	effectValue: z.number(),

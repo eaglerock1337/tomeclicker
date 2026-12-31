@@ -55,6 +55,7 @@ operator so (operator, 2026-12-29).
 - **[Feedback](drafts/sharing-words.md)** — the end of content notice and the about page link to the operator's two forms.
 - **[Dodging](decisions/0030-dodging.md)** — for both sides, in every fight.
 - **[Tutorial bar](decisions/0033-tutorial-bar.md)** — stat meters and short instructions in the header until adventure opens. Built, not released yet.
+- **[Back to the books](decisions/0034-milestones.md)** — research after studying a stat is now an early upgrade. Built, not released yet.
 - **[Fresh start for everyone](decisions/0028-fresh-start.md)** — old saves reset with save 3.0 under a new key, with 1 to 3 KP as thanks.
 
 **How long it lasts** ([simulated](decisions/0031-rebalance.md#where-it-stands) with the marathons and round 1 of the rebalance; nobody has played it through yet)

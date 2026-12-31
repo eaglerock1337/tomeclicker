@@ -217,6 +217,21 @@ studying-mastery:
 # Unique powerful upgrades with special mechanics
 # ============================================================================
 
+# Automatic actions, stage 1 (0034 §2): bought again each journey. The description is a draft
+# for the operator. Price checked by gamey-boi (0034 §6).
+back-to-the-books:
+  id: back-to-the-books
+  name: back to the books
+  description: When one lesson ends, I open the next book.
+  effect: research starts when studying a stat ends (stats open at level 3)
+  baseCost: 2500
+  costMultiplier: 10
+  maxLevel: 1
+  category: special
+  effectType: autoResearch
+  effectValue: 1
+  minLevel: 2
+
 discipline:
   id: discipline
   name: discipline
