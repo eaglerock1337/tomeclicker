@@ -16,7 +16,8 @@ Nothing tells a new player that the game has color themes. The first unlock clic
   already knows.
 - **First journey only** (operator). A hard reset asks again.
 - **The cues are the name's** ([0003](0003-ui-cue-vocabulary.md)): the adventure icon and the tutorial bar turn yellow, and the Settings badge and
-  the display card green. With both steps open, the name comes first.
+  the display card green. Both
+  steps appear at once, so one trip to Settings does both (operator): after the name is saved, the page moves on to the theme list.
 - **Nothing new in the save.** Themes belong to the browser, so `Config.hints.themeSeen` remembers it. "Show tips again" asks again
   only while adventure is still locked.
 

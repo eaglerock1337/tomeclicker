@@ -192,6 +192,25 @@ describe('settings', () => {
 		expect(marked(true, false)).toBe(1);
 	});
 
+	it('asks for the name and the theme together, and goes on from one to the other', async () => {
+		const game = new GameBuilder().withLevel(4).build();
+		game.nameChangeUnlocked = game.adventureUnlockAttempted = true;
+		const scrolled: string[] = [];
+		Element.prototype.scrollIntoView = function () {
+			scrolled.push(this.className);
+		};
+		const { container } = render(SettingsHarness, {
+			props: { game, config: new Config(), onTheme: vi.fn() }
+		});
+		expect(container.querySelectorAll('[data-cue-box="green"]')).toHaveLength(2);
+		await fireEvent.input(container.querySelector('.name-input')!, { target: { value: 'Bob' } });
+		const save = [...container.querySelectorAll('button')].find((b) =>
+			/save name/.test(b.textContent!)
+		);
+		await fireEvent.click(save!);
+		expect(scrolled.map((c) => c.split('-')[0])).toEqual(['name', 'theme']);
+	});
+
 	it('marks the theme list while adventure waits on it, until it is opened (0035)', async () => {
 		const game = new GameBuilder().withLevel(4).build();
 		game.nameChanged = true;
