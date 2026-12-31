@@ -95,6 +95,7 @@ operator so (operator, 2026-12-29).
 - [ ] **[Challenge mode](decisions/0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed)** — optional runs that bring won marathons back. An idea, not designed.
 - [ ] **Achievements** — keep them in mind while building, because their bonuses matter. Start from the [outline](OUTLINE.md)'s page and the ladder's reward.
 - [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)).
+- [ ] **[Milestones and conveniences](decisions/0034-milestones.md)** — small upgrades that each open a feature, made permanent by retreat milestones, with a page for them from the second retreat.
 - [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** — more of chapter 3, and how the journal marks a repeat.
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
 - [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
@@ -124,7 +125,7 @@ Ideas and directions, not planned yet.
 - **Distance and stances** — range posture decides hits: a stance tries to close in or keep distance, the speed gap decides who holds the range, reach weapons hit better at their range and fully ranged ones avoid being hit. Matters most for quests and magic. Builds on [0006 §10](decisions/0006-combat-ap-equipment.md) stances and the reach tag from [0023](decisions/0023-damage-and-offhands.md).
 - **Gruvbox for the advanced game** (operator, 2026-12-29) — an idea, not designed: warm Gruvbox-style colours as a sign of a more advanced part of the game, for example the Tomes of Magic. Or new themes to unlock on top of the Bob Ross ones, or in their spirit.
 - **Choosing a color theme on the way to adventure** (operator, 2026-12-31) — an idea, not designed: a requirement next to the name, so that players learn the themes exist. More themes, or ones to unlock, could follow (see Gruvbox above). Open: whether keeping the current theme counts, and whether it is asked only on the first journey.
-- **Conveniences to buy one by one** (operator, 2026-12-31) — an idea, not designed; a docs PR comes next. Small purchases that each open a feature, highlighted when it first appears, such as research taking over when training stops (free today, so it needs the sim) and perhaps the status line. The [tutorial bar](decisions/0033-tutorial-bar.md) and hiding it stay free.
+- **A bigger progress line** (operator, 2026-12-31) — an idea he isn't sure about: the header's thin EXP line could expand to the height of the bar below it, and say what it is filling toward and the percentage, in the same colours.
 - **Gameplay ideas** — named attacks, occasional enemy lines, combat variation, training momentum, more [offline progress](decisions/0025-offline-progress.md) (adventure, bigger steps) and the Act IV dream reset.
 - **Gold and a store** (operator, 2026-12-28) — an early idea, not decided: gold to find, maybe only once quests start, with something like a store to spend it in. It could fill gaps between the other systems.
 - **Simpler code by 1.0** (operator, 2026-12-27) — sleek, efficient and easy to understand, with few special cases: simple formulas whose ratios are tuned by testing, like [Progress Knight](reference/progress-knight.md).
