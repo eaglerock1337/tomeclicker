@@ -426,6 +426,16 @@
 							}}
 						/>
 					{/if}
+					{#if game.showProgressLineSetting()}
+						<Switch
+							checked={config.bigProgressLine}
+							label="bigger progress line"
+							onchange={(v) => {
+								config.bigProgressLine = v;
+								config = config; // Force Svelte reactivity
+							}}
+						/>
+					{/if}
 					<!-- Same gate as the header's line, so the switches never name it early (0021 §3) -->
 					{#if game.adventureRevealed()}
 						<StatusLineSwitches switches={config.statusLineSwitches} onchange={setStatusLine} />

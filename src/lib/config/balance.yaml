@@ -26,8 +26,6 @@ story:
   # The same for a repeated story, by retreat: the first entry is the journey after the first
   # retreat. Journeys past the list use the last one
   repeatButtonDelays: [1000, 0]
-  # From this many retreats the "story pop-ups" setting shows and applies
-  settingRetreats: 3
 
 # Level-up cost = baseCost * costMultiplier^(level-1)
 levels:

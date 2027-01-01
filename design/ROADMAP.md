@@ -61,6 +61,7 @@ _Adventure_
 _Starting over_
 
 - **[Retreat and knowledge](decisions/0012-retreat-and-knowledge.md)** — the first retreat and the KP tree's tier 1.
+- **[Milestones](decisions/0034-milestones.md)** — a page from the second retreat. Each early retreat gives something for good: conveniences, then healing in every fight at 4, a start at level 2 at 5 and a bigger progress line at 6.
 - **[Story repeats](decisions/0026-story-repeats.md)** — the retreat scene, chapter 3, repeats after it, and the "story pop-ups" setting.
 - **[Offline progress](decisions/0025-offline-progress.md)** — a KP upgrade pays the library for time away.
 
@@ -126,7 +127,6 @@ Things the operator will write or choose are marked _his_.
 
 **Retreats that give more**
 
-- [ ] **[Milestones and conveniences](decisions/0034-milestones.md)** — a page from the second retreat. Each early retreat gives something: conveniences for good, healing in every fight at 4, a bigger progress line at 6.
 - [ ] **KP tier 2** ([0012 §33](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **[Meditation](decisions/0013-meditation.md)**, at the first or second retreat.
 - [ ] **[Remembering](decisions/0026-story-repeats.md#remembering-operator-2026-12-29)** — more of chapter 3, and how the journal marks a repeat.

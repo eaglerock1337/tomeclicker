@@ -1,0 +1,29 @@
+# What lifetime retreats give for good (design 0034 §3). Validated by milestones.ts.
+# Each unlocks by itself. The page lists them in this order, from the first one's retreat on.
+#
+# `text` is what the page says. {chance}, {share} and {level} are filled from the effect.
+# The first retreat's bonus, hiding the tutorial bar, isn't called a milestone (0034 §4).
+# Ids name a milestone in code; no save holds them.
+
+retreats:
+  - id: auto-research
+    at: 2
+    text: research starts by itself when studying a stat ends. you never buy it again.
+    effect: { autoResearch: true }
+  - id: story-popups
+    at: 3
+    text: choose which stories pop up, in settings.
+    effect: { storySetting: true }
+  # Every source of healing must share one `share`: only their chances add up (0034 §5)
+  - id: healing
+    at: 4
+    text: every round of a fight has a {chance} chance to heal {share} of your full HP.
+    effect: { regen: { chance: 0.05, share: 0.01 } }
+  - id: head-start
+    at: 5
+    text: every journey starts at level {level}.
+    effect: { startLevel: 2 }
+  - id: progress-line
+    at: 6
+    text: the progress line at the top can grow to say what it fills toward. switch it on in settings.
+    effect: { bigProgressLine: true }

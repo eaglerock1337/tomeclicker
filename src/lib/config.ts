@@ -57,6 +57,8 @@ export interface HintsState {
 	aboutSeen?: boolean;
 	/** The notice that Settings can hide the tutorial bar was dismissed, or Settings opened (0033) */
 	tutorialSettingSeen?: boolean;
+	/** The retreat count at the milestones page's last visit: later ones are new (0034 §4) */
+	milestonesSeen?: number;
 	/** The color theme list has been opened: the theme step before adventure (0035) */
 	themeSeen?: boolean;
 }
@@ -81,6 +83,7 @@ function parseHints(raw: unknown): HintsState {
 		if (r.aboutSeen === true) hints.aboutSeen = true;
 		if (r.tutorialSettingSeen === true) hints.tutorialSettingSeen = true;
 		if (r.themeSeen === true) hints.themeSeen = true;
+		if (typeof r.milestonesSeen === 'number') hints.milestonesSeen = r.milestonesSeen;
 	}
 	return hints;
 }
@@ -107,6 +110,9 @@ export class Config {
 
 	/** The header's tutorial bar (0033). UI preference, not game state. */
 	public tutorialBar: boolean = true;
+
+	/** The header's EXP line says what it fills toward (0034 §7). UI preference, not game state. */
+	public bigProgressLine: boolean = false;
 
 	/** True while another tab owns the save: settings aren't written either (utils/tab-lock.ts) */
 	public writesPaused: boolean = false;
@@ -136,6 +142,7 @@ export class Config {
 		this.numberNotation = fresh.numberNotation;
 		this.statusLineSwitches = fresh.statusLineSwitches;
 		this.tutorialBar = fresh.tutorialBar;
+		this.bigProgressLine = fresh.bigProgressLine;
 		this.hints = fresh.hints;
 		if (this.writesPaused || typeof localStorage === 'undefined') return;
 		try {
@@ -215,6 +222,7 @@ export class Config {
 				numberNotation: this.numberNotation,
 				statusLineSwitches: this.statusLineSwitches,
 				tutorialBar: this.tutorialBar,
+				bigProgressLine: this.bigProgressLine,
 				hints: this.hints
 			};
 			localStorage.setItem('tomeclicker_config', JSON.stringify(configData));
@@ -266,6 +274,9 @@ export class Config {
 				this.statusLineSwitches = parseStatusLineSwitches(configData.statusLineSwitches);
 				if (typeof configData.tutorialBar === 'boolean') {
 					this.tutorialBar = configData.tutorialBar;
+				}
+				if (typeof configData.bigProgressLine === 'boolean') {
+					this.bigProgressLine = configData.bigProgressLine;
 				}
 				// dfb9fe2 kept the wording in a separate suffixStyle field; fold it in
 				if (this.numberNotation === 'suffix' && configData.suffixStyle === 'long') {

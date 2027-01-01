@@ -14,6 +14,7 @@
 		PawPrint,
 		Swords,
 		House,
+		Milestone,
 		Lightbulb,
 		CircleQuestionMark,
 		NotebookTabs,
@@ -29,6 +30,7 @@
 	import type { MenuView } from '#lib/types/index.ts';
 	import CountBadge from '#lib/components/CountBadge.svelte';
 	import { formatValue } from '#lib/utils/format.ts';
+	import { MILESTONES } from '#lib/config/milestones.ts';
 	import { countAffordableAp } from '#lib/utils/ap-display.ts';
 	import { countBuyable } from '#lib/utils/knowledge-display.ts';
 	import { pickBadge, pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
@@ -141,6 +143,13 @@
 
 	// Notes topics unlocked but not yet opened: a blue count, like the Journal's (0004)
 	const unreadNotes = $derived(game.showNotes() ? game.getUnreadNotesCount() : 0);
+
+	// Milestones reached since the page was last opened: a blue count (0034 §4). The config isn't
+	// reactive; the game read re-runs this every tick
+	const newMilestones = $derived(
+		MILESTONES.filter((m) => m.at <= game.retreatCount && m.at > (config.hints.milestonesSeen ?? 0))
+			.length
+	);
 
 	// Name change: yellow once a missing name blocks the story, green while on offer
 	// (operator, 2026-12-13, 0003). The Settings page boxes the same green.
@@ -290,6 +299,7 @@
 						: undefined,
 		arsenal: arsenalBadge?.tone,
 		bestiary: newBestiaryPage ? 'green' : bestiaryBadge?.tone,
+		milestones: newMilestones > 0 ? 'blue' : undefined,
 		journal: hasUnreadJournalEntries ? 'blue' : undefined,
 		notes: unreadNotes > 0 ? 'blue' : undefined,
 		settings: isNameChangeBlocking ? 'yellow' : hasSettingsStep ? 'green' : undefined
@@ -351,6 +361,7 @@
 		'arsenal',
 		'bestiary',
 		'retreat',
+		'milestones',
 		'journal',
 		'notes',
 		'stats',
@@ -572,6 +583,23 @@
 				{/if}
 			</p>
 			{#if inMenu}{@render pageName(true, game.showRetreatStats() ? 'retreat' : '???')}{/if}
+		</button>
+	{/if}
+
+	{#if game.showMilestones()}
+		<button
+			use:navButton={inMenu ? null : 'milestones'}
+			class:current={game.menu === 'milestones'}
+			aria-current={game.menu === 'milestones' ? 'page' : undefined}
+			onclick={() => goTo('milestones')}
+		>
+			{@render pageName(inMenu, 'milestones')}
+			<p>
+				<Milestone size={24} />
+				{#if newMilestones > 0}
+					<span class="notification-badge journal-badge">{newMilestones}</span>
+				{/if}
+			</p>
 		</button>
 	{/if}
 

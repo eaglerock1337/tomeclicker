@@ -6,6 +6,7 @@
  */
 
 import { loadBalance } from '#lib/config/config-loader.ts';
+import { MILESTONES } from '#lib/config/milestones.ts';
 
 // Balance numbers come from src/lib/config/balance.yaml (design 0002/0014).
 // Names stay exported from here so call sites don't change. Engine and UI
@@ -190,7 +191,7 @@ export const INTERLUDE_LINE_MS_PER_CHAR = 45;
 // Story pop-ups and their repeats after a retreat (0026)
 export const STORY_BUTTON_DELAY_MS = balance.story.buttonDelay;
 export const STORY_REPEAT_BUTTON_DELAYS_MS = balance.story.repeatButtonDelays;
-export const STORY_SETTING_RETREATS = balance.story.settingRetreats;
+export const STORY_SETTING_RETREATS = MILESTONES.find((m) => m.effect.storySetting)!.at;
 
 // Crit and stat-curve numbers that calculations.ts used to hardcode
 export const CRIT_CHANCE_CAP = balance.crit.chanceCap;
