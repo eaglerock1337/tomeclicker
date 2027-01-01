@@ -98,7 +98,7 @@ His rulings and impressions:
 
 - **Act I's pace is about right.** No change.
 - **Level 3's restarting** felt like a smaller chore than intended, thanks to the visual guidance. The slot was empty for about 1 of its 42
-  minutes. To be playtested more and rebalanced.
+  minutes. Change nothing until there is more playtest data.
 - **Adventure keeps opening on a fight the player can't win yet.** He trained first because the odds looked bad, which is the point.
 - **Ten wins to open the second area** feels like a while, but appropriate. No change.
 - **An empty slot after a run** is fine this early.
