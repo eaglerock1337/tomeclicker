@@ -75,6 +75,20 @@ describe('tutorialBar', () => {
 		expect(said(game)).toEqual(['green', 'upgrades']);
 	});
 
+	it('fills each stat toward its next level, and stays full at the goal', () => {
+		const game = run(at(4, [4, 5, 1, 2]), 'strength');
+		const need = (stat: 'strength' | 'willpower') => game.getStatExpRequired(stat);
+		game.setStats({
+			...game.stats,
+			strengthExp: need('strength') / 4,
+			willpowerExp: need('willpower') / 2
+		});
+		const bar = tutorialBar(game);
+		if (bar?.kind !== 'stats') throw new Error('expected the stats');
+		expect(bar.stats.every((s) => s.goal === 5)).toBe(true);
+		expect(bar.stats.map((s) => s.progress)).toEqual([0.25, 1, 0.5, 0]);
+	});
+
 	it('names a stat only from its first level, and counts to 1 on the first journey', () => {
 		const bar = tutorialBar(run(at(3, [1, 0, 0, 0]), 'agility'));
 		if (bar?.kind !== 'stats') throw new Error('expected the stats');

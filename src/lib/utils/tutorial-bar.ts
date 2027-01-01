@@ -17,7 +17,7 @@ export interface TutorialStat {
 	goal: number;
 	done: boolean;
 	training: boolean;
-	/** Toward the goal, 0 to 1, the current level's stat EXP included */
+	/** Toward the stat's next level, 0 to 1. Full at the goal */
 	progress: number;
 }
 
@@ -91,15 +91,15 @@ export function tutorialBar(game: Game): TutorialBar | null {
 		menu: 'library',
 		stats: STATS.map(({ id, short, color }) => {
 			const level = game.stats[id];
-			const partial = level + game.getStatExp(id) / game.getStatExpRequired(id);
+			const done = level >= goal;
 			return {
 				name: game.isStatLocked(id) ? '???' : short,
 				color,
 				level,
 				goal,
-				done: level >= goal,
+				done,
 				training: active.trainsStat === id,
-				progress: Math.min(1, partial / goal)
+				progress: done ? 1 : Math.min(1, game.getStatExp(id) / game.getStatExpRequired(id))
 			};
 		})
 	};

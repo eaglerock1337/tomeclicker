@@ -54,6 +54,8 @@ have no `???` page and count toward 5 from the start.
 
 - Each stat has a quarter of the line: its short name and level, over its part of the bottom track, in its Statistics
   page color (`--stat-*`).
+- The track fills toward the stat's **next level**, not the whole goal, and starts again at each level. At the goal it
+  stays full (operator, 2027-01-01).
 - An untrained stat shows only `???`, **in its own color**, until its first level.
 - The stat being trained is tinted and bold. One at its goal shows a ✓ in place of the number.
 - Never by color alone (0003 rule 5): always the name or `???`, the number or the ✓.
