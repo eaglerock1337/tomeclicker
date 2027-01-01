@@ -24,6 +24,8 @@ shows AP when the full formatted amount fits.
 - [0021 §6](0021-adventure-playtest.md) gives the four uncapped scalers
   individual gates. Discipline’s echo multiplies adventure stat EXP by
   `DisciplineFactor^share`, where the share approaches 25%.
+- A run's AP line says "so far" only until its fights end (operator, 2026-12-31). Heading home after a win it is just the
+  amount. After a defeat or an early return, which pay nothing, it says "lost" (chosen while building).
 - Save 2.5 stores levels by stable ID and tracks AP earned after multipliers.
   Earlier victories survive migration. No purchases are granted. Retreat
   will reset purchases, unspent AP, journey AP and area wins. Later KP

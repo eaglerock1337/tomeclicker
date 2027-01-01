@@ -13,6 +13,14 @@
 	let combatOpen = $state(!!wide);
 	const status = $derived(game.adventure.getRunStatus());
 	const rates = $derived(status && game.adventure.getRunRates(status.area.key));
+	// The fights are over once it heads home: the AP is settled, and only a win pays it
+	const apNote = $derived(
+		status?.phase !== 'recover'
+			? ' so far'
+			: (status.defeated || status.returning) && status.potentialAp > 0
+				? ' lost'
+				: ''
+	);
 	const run = $derived(fromGame(game, (g) => g.runningActionSummary()));
 	const stop = $derived(game.adventureStop);
 	const researching = $derived(game.researchTookOver);
@@ -146,7 +154,7 @@
 				<p class="run-line zone-line">{runZoneName}</p>
 				{#if run}<RunBars {run} large />{/if}
 				<p class="run-line potential">
-					this run: {formatValue(status.potentialAp, { narrow: narrowScreen.value })} AP so far
+					this run: {formatValue(status.potentialAp, { narrow: narrowScreen.value })} AP{apNote}
 				</p>
 				{#if status.damageRange}
 					<p
