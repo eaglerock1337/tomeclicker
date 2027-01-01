@@ -213,15 +213,22 @@ describe('adventure goal', () => {
 
 	it('has words for every area, boss and way out, and names a boss only once met', () => {
 		const say = (goal: AdventureGoal) => {
-			const { title, here, line } = whereAmI(goal);
-			const all = `${title} ${here} ${line}`;
+			const { title, text } = whereAmI(goal);
+			const all = `${title} ${text}`;
 			expect(all).not.toMatch(/undefined|[<>]/);
 			return all;
 		};
 		for (const { areas } of gameWith({}).adventure.getZones()) {
 			for (const { key: area, boss } of areas) {
-				const far = say({ kind: 'open-area', area, have: 0, need: 10 });
-				expect(say({ kind: 'open-area', area, have: 9, need: 10 })).not.toBe(far);
+				// Four lines over the wins: 0 to 1, 2 to 4, 5 to 7 and 8 to 9 (operator, 2027-01-01)
+				const said = Array.from({ length: 10 }, (_, have) =>
+					say({ kind: 'open-area', area, have, need: 10 })
+				);
+				const starts = said.flatMap((line, i) => (line === said[i - 1] ? [] : [i]));
+				expect(starts).toEqual([0, 2, 5, 8]);
+				expect(new Set(said).size).toBe(4);
+				// Fewer wins to go on spread the same way
+				expect(say({ kind: 'open-area', area, have: 3, need: 6 })).toBe(said[5]);
 				if (!boss) continue;
 				say({ kind: 'marathon', area });
 				say({ kind: 'open-marathon', area, have: 1, need: 10 });
@@ -260,7 +267,9 @@ describe('adventure goal', () => {
 		expect(said(goal)).toContain(areas[0].name);
 		// Where it leads stays a surprise (operator, 2027-01-01)
 		expect(said(goal)).not.toContain(areas[1].name);
-		expect(goal.querySelector('.count')!.textContent).toMatch(/^1\/\d+$/);
+		// The wins are a bar here, and a number on the area's card (operator, 2027-01-01)
+		expect(goal.querySelector('.track')).not.toBeNull();
+		expect(goal.querySelector('.title')!.textContent).not.toMatch(/\d\/\d/);
 		cleanup();
 		expect(
 			page({ ...zone(1), ...zone(2) }, ['zone-1', 'zone-2']).querySelector('.goal')

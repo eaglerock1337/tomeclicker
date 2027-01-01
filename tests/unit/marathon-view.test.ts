@@ -68,7 +68,7 @@ describe('marathon screen', () => {
 		expect(p.marathonCard).toBeNull();
 		expect(p.held).toBe(0);
 		expect(p.text(p.penn)).toContain(`(${need - 3} / ${need})`);
-		expect(p.goal).toContain(`${need - 3}/${need}`);
+		expect(p.goal).toContain(`${need - 3} of ${need} wins`);
 		expect(p.goal).not.toContain(marathon.name);
 	});
 
@@ -82,7 +82,7 @@ describe('marathon screen', () => {
 		expect(p.held).toBe(4);
 		expect(p.penn.querySelector<HTMLButtonElement>('button')!.disabled).toBe(false);
 		expect(p.text(p.penn)).toContain(marathon.name);
-		expect(p.goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
+		expect(p.goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).text);
 	});
 
 	it('names the metrocard once it has been found', () => {
@@ -117,7 +117,7 @@ describe('marathon screen', () => {
 		expect(p.held).toBe(0);
 		expect(p.text(p.container.querySelector('.stop-note'))).toContain(marathon.name);
 		expect(p.text(p.container.querySelector('.past-list'))).toContain(marathon.name);
-		expect(p.goal).not.toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
+		expect(p.goal).not.toContain(whereAmI({ kind: 'marathon', area: A5 }).text);
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(true);
 	});
 
@@ -130,7 +130,7 @@ describe('marathon screen', () => {
 		const unwon = gameAt(need);
 		unwon.retreatCount = 1;
 		expect(page(unwon).marathonCard).not.toBeNull();
-		expect(page(unwon).goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
+		expect(page(unwon).goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).text);
 	});
 
 	it('auto-farm on a held area says why it waits and marks it in the picker', () => {
