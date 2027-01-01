@@ -89,7 +89,8 @@ Rules:
 - **The glow is only for big moments** (operator, 2026-12-27): the next goal, and a page
   that just opened (AP upgrades, bestiary), which is green until its first visit.
 - First goal: **Adventure**, from when it appears (level 4) until `adventureModeUnlocked`. Once
-  all four stats meet the requirement it is green instead. Both derive from existing save state,
+  all four stats meet the requirement it is green instead, and glows green whenever it can be unlocked: when the stats are
+  done, and again once the name and theme are chosen (operator, 2027-01-01: it is time to move on). Both derive from existing save state,
   so `adventureViewed` and its "new" highlight are gone and ledger #4 is resolved without a migration.
 - Each goal retires once the player has used its system, derived from game state where possible;
   otherwise a seen flag (below).
