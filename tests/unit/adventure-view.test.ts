@@ -5,7 +5,7 @@ import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { Config } from '#lib/config.ts';
 import { ADVENTURE_STAT_REQUIREMENT } from '#lib/constants/game.ts';
-import { formatFine, formatFineRange } from '#lib/utils/format.ts';
+import { formatFine, formatFineRange, formatValue } from '#lib/utils/format.ts';
 
 // These tests cover how zones open, so they lift zones.yaml's openZones lock
 // (zone 2 is shut until gear ships, operator 2026-12-17); adventure-zone-lock
@@ -318,6 +318,18 @@ describe('Adventure view', () => {
 			expect(start.disabled).toBe(true);
 		});
 
+		it('says how much EXP is missing, and only then', () => {
+			const reason = (exp: number) => {
+				const { container, start } = twoAreas(exp);
+				const line = container.querySelector('#quick-short');
+				expect(start.getAttribute('aria-describedby')!.includes('quick-short')).toBe(!!line);
+				cleanup();
+				return line?.textContent;
+			};
+			expect(reason(3)).toContain(formatValue(7));
+			expect(reason(10)).toBeUndefined();
+		});
+
 		it('starts the area the player picks instead', async () => {
 			const { game, select, start } = twoAreas(20);
 			await fireEvent.change(select, { target: { value: 'zone-1/area-1' } });
@@ -535,6 +547,7 @@ describe('Adventure view', () => {
 		vi.spyOn(game.adventure, 'getPastRuns').mockReturnValue([
 			{ areaKey: 'zone-1/area-1', areaName: 'Somewhere', result: 'died', ap: 0 }
 		]);
+		game.adventure.start('zone-1/area-1');
 		const { container } = render(AdventureHarness, { props: { game } });
 		for (const name of ['combat', 'journey', 'session'])
 			expect(container.querySelector('[aria-label="' + name + ' log"]')).not.toBeNull();
@@ -544,13 +557,22 @@ describe('Adventure view', () => {
 
 	it('opens the combat log by default on desktop', () => {
 		stubWidth(true);
-		const { container } = render(AdventureHarness, { props: { game: readyGame() } });
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		const { container } = render(AdventureHarness, { props: { game } });
 		const toggle = container.querySelector<HTMLButtonElement>('.log-toggle')!;
 		expect(toggle.getAttribute('aria-expanded')).toBe('true');
 	});
 
-	it('keeps the combat log closed on phones until opened, with nothing to show before a run', async () => {
+	it('has no combat log without a run', () => {
+		const { container } = render(AdventureHarness, { props: { game: readyGame() } });
+		expect(container.querySelector('[aria-label="combat log"]')).toBeNull();
+		expect(container.querySelector('[aria-label="journey log"]')).not.toBeNull();
+	});
+
+	it('keeps the combat log closed on phones until opened, with nothing to show before a fight', async () => {
 		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
 		const { container } = render(AdventureHarness, { props: { game } });
 		const toggle = container.querySelector<HTMLButtonElement>('.log-toggle')!;
 		expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -714,6 +736,7 @@ describe('Adventure logs (0021 §2)', () => {
 
 	it('toggles each log on its own, with aria-expanded and aria-controls', async () => {
 		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
 		const { container } = render(AdventureHarness, { props: { game } });
 		const toggles = [...container.querySelectorAll<HTMLButtonElement>('button.log-toggle')];
 		expect(toggles.map((t) => t.textContent!.trim())).toEqual([
@@ -751,7 +774,7 @@ describe('Adventure logs (0021 §2)', () => {
 		await fireEvent.click(combat);
 		await fireEvent.click(journey);
 		for (let i = 0; i < 40; i++) {
-			game.adventure.advance(5);
+			game.adventure.advance(0.5);
 			await rerender({ game });
 		}
 		// Fresh nodes: a remount that reset the state would fail here, where the
@@ -762,6 +785,15 @@ describe('Adventure logs (0021 §2)', () => {
 		expect(combatNow).toBe(combat);
 		expect(combatNow.getAttribute('aria-expanded')).toBe('true');
 		expect(journeyNow.getAttribute('aria-expanded')).toBe('false');
+
+		// Between runs the combat log goes; the next one brings the choice back
+		game.adventure.load(emptyAdventureState());
+		await rerender({ game });
+		expect(container.querySelector('[aria-label="combat log"]')).toBeNull();
+		game.adventure.start('zone-1/area-1');
+		await rerender({ game });
+		const next = container.querySelector<HTMLButtonElement>('[aria-label="combat log"] button')!;
+		expect(next.getAttribute('aria-expanded')).toBe('true');
 	});
 
 	it('lists blows one a row in order, keeping repeats and fractional damage', () => {

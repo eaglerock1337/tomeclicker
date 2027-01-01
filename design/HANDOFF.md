@@ -166,7 +166,7 @@ level, new words for `go to adventure`, the green nav glow when adventure is rea
 **On `claude/nifty-rubin-9mayk1` (PR open, waiting for his merge, 2027-01-01):** mastery (the slot bonus in code) counts only the items not worn, and starts
 with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)). From his playtest, which was in zone 1, area 3.
 Also a retreat EXP requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), the run line's names over their bars, one whole
-bar on the road, and no "the run is done" box ([0029](decisions/0029-ui-pass-before-sharing.md)).
+bar on the road, no "the run is done" box, a combat log only during a run, and the EXP still missing under a greyed-out start ([0029](decisions/0029-ui-pass-before-sharing.md)).
 
 ### Next session starts here
 

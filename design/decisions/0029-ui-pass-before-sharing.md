@@ -97,7 +97,8 @@ HP bars go offers the next run. It starts on the farthest area you can pay for w
 - It shows on every screen size. The cards keep their own start buttons.
 
 **The box that said the run was done is gone** (operator, 2027-01-01): the offer under it says as much. A defeat, a run he stopped, a won
-marathon or research taking over still gets one line, inside the offer's own box.
+marathon or research taking over still gets one line, inside the offer's own box. With no run going the **combat log** is hidden too, and when
+EXP is short the offer says how much is missing, under its start button. The area cards don't repeat that. The **win chance** is always two lines: the label, then the percent and its word.
 
 **The return home warning** sits beside its button, not under it (operator, 2027-01-01).
 

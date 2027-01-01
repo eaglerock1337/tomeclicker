@@ -22,7 +22,8 @@
 
 <div class="start-row">
 	<p id={chanceId} class="win-chance" data-odds={chance.odds}>
-		win chance <strong>{chance.percent}%</strong>
+		win chance<br />
+		<strong>{chance.percent}%</strong>
 		<span>{chance.odds}</span>
 	</p>
 	<button
@@ -38,7 +39,8 @@
 <style>
 	.start-row {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(5rem, 1fr);
+		/* The chance is always two lines (operator, 2027-01-01): the button gives up the room */
+		grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr);
 		gap: 0.75rem;
 	}
 
@@ -48,6 +50,7 @@
 		padding: 0.25rem 0 0.25rem 0.5rem;
 		border-inline-start: 0.25rem solid var(--odds-color);
 		font: 0.95rem var(--font-data);
+		white-space: nowrap;
 	}
 
 	.win-chance[data-odds='very unlikely'] {
@@ -69,13 +72,12 @@
 	}
 
 	.win-chance span {
-		display: block;
 		font-size: 0.8rem;
 	}
 
 	button.start-button {
 		min-height: 2.75rem;
-		padding: 0.4rem 1rem;
+		padding: 0.4rem 0.5rem;
 		font-family: Lato, sans-serif;
 		font-size: 0.9rem;
 		font-weight: 700;
