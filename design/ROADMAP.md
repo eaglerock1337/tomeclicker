@@ -143,7 +143,6 @@ Things the operator will write or choose are marked _his_.
 - [ ] **[Weapon kind names and reach tags](decisions/0023-damage-and-offhands.md)** (_his_).
 - [ ] **[Arsenal values](decisions/0024-arsenal-and-item-mastery.md)** (_his_): training slot sources, the levelling bonus's size, and the placeholder names (Homecoming, Keepsake, Drills).
 - [ ] **[Marathon lines](decisions/0027-zone-marathons-and-ladder.md)** (_his_): both challenge lines are placeholders.
-- [ ] **A remark under each adventure goal** (_his_, [0029 §9](decisions/0029-ui-pass-before-sharing.md)).
 - [ ] **Words to revisit** — "lv" in the phone header and the idle status line, if the operator still wants to ([0029 §3](decisions/0029-ui-pass-before-sharing.md)).
 
 ## 5. The rest of act II

@@ -68,4 +68,4 @@ Proposed, not decided:
 3. Partly answered: a page of its own. Does the tutorial bar stay before it, and what guides the player between adventure opening at level 4 and level 5?
 4. Would the character's lines be written by the operator for each kind of advice?
 5. Does using it count against a timed run?
-6. Is the goal card removed when the page arrives, or hidden sooner because it is annoying? The page would be the only place for the next area's win count (such as 7/10), unless the area cards show it.
+6. Is the card still wanted once the page arrives? It speaks in the character's voice since 2027-01-01 (0029 §2), and the area cards show the win counts as well.

@@ -1,0 +1,35 @@
+# The box at the top of the adventure page (0029 §2): the character remembering how far
+# they got. The words are the operator's (2027-01-01), to edit here freely.
+# <place>, <boss> and <way out> are filled in from the lists below.
+# Never name a place, boss or marathon the player hasn't reached.
+title: last I remember...
+here: I made it to <place>.
+lines:
+  first-run: I've only just got here. I should be careful if I want to make it back in one piece.
+  # Winning an area to open the next one; `near` from this share of the wins
+  far: I'm not getting past this crowd any time soon. One fight at a time.
+  near: They're starting to step aside. Just a little more.
+  boss-unseen: It's a bit too quiet around here. That's never a good sign.
+  boss-met: I've met <boss>. We didn't get along. I need another shot.
+  boss-beaten: The worst of it is behind me. A few more wins and I can find the way out.
+  marathon: I found the way <way out>. It looks like a helluva gauntlet to get through. I had better be prepared.
+nearShare: 0.7
+
+# As they read inside a sentence, with capitals (0016)
+places:
+  zone-1/area-1: Flatbush Avenue
+  zone-1/area-2: the 7th Avenue subway
+  zone-1/area-3: a Midtown bodega
+  zone-1/area-4: Madison Square Park
+  zone-1/area-5: Penn Station
+  zone-2/area-1: Hoboken Terminal
+  zone-2/area-2: Secaucus Junction
+  zone-2/area-3: Newark Broad Street
+  zone-2/area-4: Bloomfield
+  zone-2/area-5: Montclair Heights
+bosses:
+  zone-1: the Penn Station Megarat
+  zone-2: the Transit Cop
+wayOut:
+  zone-1: out of New York
+  zone-2: off NJ Transit

@@ -139,19 +139,12 @@ function emptyUnknownSaved(): UnknownSaved {
 	return { upgrades: {}, studyingActions: {}, meditationActions: {}, storyEntries: [] };
 }
 
-/** The adventure page's one goal (0029 §2); the view words it */
+/** The adventure page's one goal (0029 §2); where-am-i.yaml words it */
 export type AdventureGoal =
-	// `where` is the area to run; `have` and `need` count its wins
-	| { kind: 'first-run'; where: string }
-	| { kind: 'boss'; name: string; where: string }
-	| { kind: 'marathon'; name: string; fights: number }
-	| {
-			kind: 'open-area' | 'open-marathon';
-			name: string;
-			where: string;
-			have: number;
-			need: number;
-	  };
+	// `area` is the key of the area to run; `have` and `need` count its wins
+	| { kind: 'first-run' | 'marathon'; area: string }
+	| { kind: 'boss'; area: string; met: boolean }
+	| { kind: 'open-area' | 'open-marathon'; area: string; have: number; need: number };
 
 /**
  * Main game state and logic controller
@@ -2039,12 +2032,12 @@ export class Game {
 		const zones = adventure.getZones();
 		const won = (key: string) => adventure.getCompletions(key) > 0;
 		if (this.retreatCount === 0 && !zones.some((z) => z.areas.some((a) => won(a.key)))) {
-			return { kind: 'first-run', where: zones[0].areas[0].name };
+			return { kind: 'first-run', area: zones[0].areas[0].key };
 		}
 		const opening = (area: Area): AdventureGoal => {
 			const { previous, wins } = adventure.getUnlockRequirement(area.key)!;
 			const have = adventure.getCompletions(previous.key);
-			return { kind: 'open-area', name: area.name, where: previous.name, have, need: wins };
+			return { kind: 'open-area', area: previous.key, have, need: wins };
 		};
 		for (const [i, zone] of zones.entries()) {
 			if (!adventure.isZoneOpen(zone.id)) return null;
@@ -2054,20 +2047,16 @@ export class Game {
 			if (area?.boss) {
 				// Not named before the player has met it (operator, 2026-12-30)
 				const met = adventure.isEnemyMet(zone.id, area.boss.id);
-				const name = met ? area.boss.name : `zone ${area.zoneIndex + 1} boss`;
-				return { kind: 'boss', name, where: area.name };
+				return { kind: 'boss', area: area.key, met };
 			}
 			const marathon = adventure.getMarathon(zone.id);
 			const next = zones[i + 1];
 			if (marathon && !marathon.won && !(next && adventure.isZoneOpen(next.id))) {
-				const { name } = marathon.area;
-				if (marathon.available) {
-					return { kind: 'marathon', name, fights: marathon.area.marathon!.fights };
-				}
 				const last = zone.areas.at(-1)!;
+				if (marathon.available) return { kind: 'marathon', area: last.key };
 				const have = adventure.getCompletions(last.key);
 				const need = adventure.getUnlockCompletions();
-				return { kind: 'open-marathon', name, where: last.name, have, need };
+				return { kind: 'open-marathon', area: last.key, have, need };
 			}
 			// Won on an earlier journey: the boss area's wins alone open the next zone
 			const need = marathon && next && adventure.getUnlockRequirement(next.areas[0].key);

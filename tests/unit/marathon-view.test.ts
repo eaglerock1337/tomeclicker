@@ -5,6 +5,7 @@ import { render, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
 import ItemDetails from '#lib/components/ItemDetails.svelte';
 import { Config } from '#lib/config.ts';
+import { whereAmI } from '#lib/data/where-am-i.ts';
 import { loadZones } from '#lib/config/zones.ts';
 import { emptyAdventureState, type AdventureState } from '#lib/managers/adventure-manager.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
@@ -62,12 +63,13 @@ function page(game: ReturnType<typeof gameAt>, config = new Config()) {
 }
 
 describe('marathon screen', () => {
-	it('before the 10th win: no card, the wins still needed, the goal already named', () => {
+	it('before the 10th win: no card, the wins still needed, and no spoiler', () => {
 		const p = page(gameAt(need - 3));
 		expect(p.marathonCard).toBeNull();
 		expect(p.held).toBe(0);
 		expect(p.text(p.penn)).toContain(`(${need - 3} / ${need})`);
-		expect(p.goal).toContain(marathon.name);
+		expect(p.goal).toContain(`${need - 3}/${need}`);
+		expect(p.goal).not.toContain(marathon.name);
 	});
 
 	it('waiting: lists the marathon, holds areas 1 to 4 and leaves Penn Station startable', () => {
@@ -80,7 +82,7 @@ describe('marathon screen', () => {
 		expect(p.held).toBe(4);
 		expect(p.penn.querySelector<HTMLButtonElement>('button')!.disabled).toBe(false);
 		expect(p.text(p.penn)).toContain(marathon.name);
-		expect(p.goal).toContain(marathon.name);
+		expect(p.goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
 	});
 
 	it('names the metrocard once it has been found', () => {
@@ -115,7 +117,7 @@ describe('marathon screen', () => {
 		expect(p.held).toBe(0);
 		expect(p.text(p.container.querySelector('.stop-note'))).toContain(marathon.name);
 		expect(p.text(p.container.querySelector('.past-list'))).toContain(marathon.name);
-		expect(p.goal).not.toContain(marathon.name);
+		expect(p.goal).not.toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
 		expect(game.adventure.isZoneOpen('zone-2')).toBe(true);
 	});
 
@@ -128,7 +130,7 @@ describe('marathon screen', () => {
 		const unwon = gameAt(need);
 		unwon.retreatCount = 1;
 		expect(page(unwon).marathonCard).not.toBeNull();
-		expect(page(unwon).goal).toContain(marathon.name);
+		expect(page(unwon).goal).toContain(whereAmI({ kind: 'marathon', area: A5 }).line);
 	});
 
 	it('auto-farm on a held area says why it waits and marks it in the picker', () => {
