@@ -109,7 +109,7 @@ describe('AP upgrades view', () => {
 		expect(autoRetry.classList.contains('locked')).toBe(true);
 		const price = loadApUpgrades().cells['auto-retry'].costs[0];
 		expect(autoRetry.textContent).toContain(`${price} AP`);
-		expect(autoRetry.textContent).toContain('locked: buy a level of the cell above it first.');
+		expect(autoRetry.textContent).toContain('locked: buy packed lunch first.');
 		expect(autoRetry.getAttribute('aria-label')).toContain(`costs ${price} AP`);
 		// still not buyable
 		expect(autoRetry.getAttribute('aria-disabled')).toBe('true');
@@ -232,7 +232,7 @@ describe('AP upgrades view', () => {
 	it('does nothing when a cell is locked, excluded or unaffordable, and says why', async () => {
 		const { container, game } = mount();
 		const haggling = cellButton(container, 'muscle memory');
-		expect(haggling.textContent).toContain('locked: buy a level of the cell above it first.');
+		expect(haggling.textContent).toContain('locked: buy quiet study first.');
 		await fireEvent.click(haggling);
 		expect(game.adventure.getApUpgradeLevel('haggling')).toBe(0);
 
@@ -279,10 +279,11 @@ describe('AP display helpers', () => {
 	});
 
 	it('words the locked and excluded notes', () => {
-		expect(cellStatusNote('open')).toBeNull();
-		expect(cellStatusNote('excluded')).toContain('other side');
+		const excluded = { status: 'excluded', needs: 'steady hand' } as const;
+		expect(cellStatusNote({ status: 'open', needs: 'light pack' })).toBeNull();
+		expect(cellStatusNote(excluded)).toContain('other side');
 		// Unnamed until the retreat teaser reveals (0021 §1)
-		expect(cellStatusNote('excluded')).not.toMatch(/retreat/);
-		expect(cellStatusNote('excluded', true)).toMatch(/retreat/);
+		expect(cellStatusNote(excluded)).not.toMatch(/retreat/);
+		expect(cellStatusNote(excluded, true)).toMatch(/retreat/);
 	});
 });

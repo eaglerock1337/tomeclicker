@@ -112,6 +112,7 @@ The simulator half ([results](decisions/0031-rebalance.md#round-2-ways-to-play-2
 - [x] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item curves stay. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
 - [x] **Pace by playstyle**, through the first retreat: AP order, restart delays, check-ins, odds thresholds and entry costs, with stats, defeats and HP left by area. No numbers changed.
 - [x] **Bigger difference between slow and fast weapons**, doubled in both zones (operator, 2027-01-01, [results](decisions/0031-rebalance.md#weapon-weights-doubled-2027-01-01)). The follow-up soft cap waits for zone 3.
+- [x] **Fast weapons pair with an offhand weapon**, so that pairing farms best (operator, 2027-01-01, [results](decisions/0031-rebalance.md#fast-weapons-pair-with-an-offhand-weapon-2027-01-01)).
 - [ ] **Zone 2's boss** comes 2 to 3.5 h later since then. Settle it with the KP upgrades.
 
 ## 4. After sharing

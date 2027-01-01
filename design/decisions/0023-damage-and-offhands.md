@@ -159,6 +159,7 @@ values (operator, 2026-12-20), tuned in the balance pass.
 | normal |    0% |  ±14% |     0% |
 | light  |  +10% |   ±7% |    −8% |
 
+Light is +20% speed with a weapon in the off hand, for the player only (operator, 2027-01-01, [results](0031-rebalance.md#fast-weapons-pair-with-an-offhand-weapon-2027-01-01)).
 The gap between heavy and light was doubled in both zones on 2027-01-01 (operator), from −5/+8% and +5/−4%. Enemies carry the
 damage too. Results are in [0031](0031-rebalance.md#weapon-weights-doubled-2027-01-01).
 

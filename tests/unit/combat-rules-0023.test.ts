@@ -50,6 +50,22 @@ describe('the player under the 0023 rules', () => {
 		expect(light.speed).toBeGreaterThan(heavy.speed);
 	});
 
+	it('makes a light main hand faster still with a weapon in the off hand, not with a shield', () => {
+		const speedWith = (main: string, ...off: string[]) => {
+			const loadout = [worn(main, 'main-hand'), ...off.map((id) => worn(id, 'off-hand'))];
+			const { flat, percent } = gearBonuses(loadout, gear);
+			const player = buildPlayerCombatant(stats, loadout, gear, adventure);
+			return player.speed / ((unarmed.speed + flat.speed) * (1 + percent.speed));
+		};
+		expect(speedWith('enemy-5/hand')).toBeCloseTo(kinds.light.speed);
+		expect(speedWith('enemy-5/hand', 'enemy-2/hand')).toBeCloseTo(kinds.light.speed);
+		expect(speedWith('enemy-5/hand', 'enemy-4/hand')).toBeCloseTo(kinds.light.pairedSpeed!);
+		// A switch in the off hand counts as a weapon
+		expect(speedWith('enemy-5/hand', 'enemy-3/hand')).toBeCloseTo(kinds.light.pairedSpeed!);
+		// The other kinds have no paired speed
+		expect(speedWith('enemy-1/hand', 'enemy-4/hand')).toBeCloseTo(kinds.heavy.speed);
+	});
+
 	it('gives a shield its bands from adventure.yaml', () => {
 		const player = buildPlayerCombatant(
 			stats,

@@ -196,6 +196,8 @@ const WeaponKindSchema = z
 		name: z.string().min(1),
 		/** Multiplies the wielder's speed (the player only: enemy speed is authored) */
 		speed: z.number().positive(),
+		/** Replaces `speed` while the off hand holds a weapon */
+		pairedSpeed: z.number().positive().optional(),
 		/** Multiplies the wielder's attack */
 		damage: z.number().positive(),
 		/** `damage` before KIND_RULES, for enemies in a run from before it */

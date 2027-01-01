@@ -64,6 +64,7 @@ describe('adventure config (0006 §9a)', () => {
 					light: {
 						name: 'TODO(operator): light kind',
 						speed: 1.1,
+						pairedSpeed: 1.2,
 						damage: 0.92,
 						retiredDamage: 0.96,
 						range: 0.07,

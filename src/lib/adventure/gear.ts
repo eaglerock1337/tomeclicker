@@ -326,7 +326,8 @@ export function addRegen(player: Combatant, { chance, share }: Regen): void {
 /**
  * The player's combat block under the 0023 rules, from stats and the worn
  * pieces (with their real slots): kind of the main hand (default kind when
- * empty) sets speed, attack and damage range; the off hand gives a shield's
+ * empty) sets speed, attack and damage range, and a light one is faster still with
+ * a weapon in the off hand; the off hand gives a shield's
  * bands, or an offhand weapon's parry and follow-ups.
  *
  * Follow-up attack = (followUpStrengthShare x Strength attack + the item's
@@ -361,7 +362,8 @@ export function buildPlayerCombatant(
 	if (dodge) player.dodge = dodge;
 	const { main, off } = handsOf(loadout);
 	const kind = combat.weaponKinds[main?.item.kind ?? combat.defaultKind];
-	player.speed *= kind.speed;
+	const paired = off?.item.followUpBase !== undefined;
+	player.speed *= paired ? (kind.pairedSpeed ?? kind.speed) : kind.speed;
 	player.attack *= kind.damage;
 	player.damageRange = kind.range;
 	const elemental = main?.item.special.elemental;

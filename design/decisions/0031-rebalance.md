@@ -182,9 +182,30 @@ areas 1, 3 and 5 of both zones (item level and expertise 8 in zone 1, 12 and 60 
 - **A shield is safest.** It reaches a 50% win chance 0.5 to 1 stat level before an offhand weapon in zone 1, and 2 to 3 before it in zone 2.
 - **An offhand weapon is 2 to 7% quicker** in an area that is always won. A switch held there is within 1%.
 - **The main hand hardly changes the odds**, by half a stat level at most.
-- **A slow main hand is usually the quickest too**, by up to 7% over a fast one. A fast one won clearly in one area of the six, zone 1's
-  third, by 9 to 13%.
-- **That goes against [0023](0023-damage-and-offhands.md#roles)**, where a light weapon with an offhand one should win at farming. Open, for the operator.
+- **Best with a shield: a slow main hand**, usually the quickest by up to 7% and a hair safer. A fast one won clearly in one area of the
+  six, zone 1's third.
+- **Best with an offhand weapon: a fast one, since the change below.** Before it, slow was usually 1 to 5% quicker there too, against
+  [0023's roles](0023-damage-and-offhands.md#roles).
+
+### Fast weapons pair with an offhand weapon (2027-01-01)
+
+A light main hand is 20% faster with a weapon in the off hand, a switch included, and 10% faster otherwise (operator, 2027-01-01:
+`pairedSpeed` in `adventure.yaml`). Same measurement as above, seconds per run where every pairing wins:
+
+| Area | Slow + shield | Slow + offhand | Fast + offhand, before | Fast + offhand, now |
+| ---- | ------------: | -------------: | ---------------------: | ------------------: |
+| 1-1  |           240 |            225 |                    227 |                 211 |
+| 1-3  |           237 |            223 |                    202 |                 179 |
+| 1-5  |           271 |            264 |                    267 |                 248 |
+| 2-1  |           268 |            261 |                    274 |                 252 |
+| 2-3  |           229 |            222 |                    227 |                 209 |
+| 2-5  |           228 |            219 |                    223 |                 204 |
+
+- **Against slow with the same offhand**, it is 3 to 8% quicker (20% in 1-3) and reaches a 50% win chance 0.2 to 1 stat level sooner.
+- **Slow with a shield stays safest**, 0.5 to 2 stat levels ahead of it.
+- **Pace is unchanged** in the simulators, which always wear a shield.
+- **Not chosen**: 20 points more follow-up chance alone only ties with slow. With follow-ups at 1.5× damage it is 3 to 17% quicker, but uneven.
+- **No `COMBAT_RULES` bump**: a run in progress keeps the player it started with.
 
 ## Open questions
 

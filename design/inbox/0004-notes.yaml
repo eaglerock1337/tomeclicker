@@ -67,7 +67,7 @@ weapons:
       fight, not only my stats.
     - The game's labels are slow main, fast main, switch, offhand and shield.
     - A slow main hits harder but less often, and its damage swings the most. A fast main is
-      quicker, softer and steadier.
+      quicker, softer and steadier, and quicker still with a weapon in the offhand.
     - A switch goes in either hand, and sits between the two. In the offhand it gives half
       its attack.
     - A shield blocks about half the hits for part of the damage, and sometimes stops one.
@@ -75,8 +75,8 @@ weapons:
       than the enemy. A switch held there does the same.
     - Say clearly what is best (0031 has the measurements).
     - When an area is hard, a shield. It lets me win with lower stats than any second weapon.
-    - When I win every time, an offhand weapon. Runs are a little shorter.
-    - For the main hand, a slow weapon is the safe default. A fast one is about as safe.
+    - When I win every time, an offhand weapon. Runs are shorter.
+    - Best with a shield, a slow weapon. Best with an offhand weapon, a fast one.
     - A switch fills a gap. It does better in the offhand than in the main hand.
   text: |
 
@@ -86,7 +86,7 @@ ap:
   unlock: the AP page opens (the first win that pays AP)
   cover:
     - Only a won run pays AP. Tougher enemies pay more.
-    - AP buys upgrades in four columns. Buying one opens the one below it.
+    - AP buys upgrades in four columns. Buying one opens the next one in its column.
     - Near the bottom, active and passive are a choice. Buying one side locks the other.
       Active rewards clicking, passive rewards leaving it alone.
     - Life lessons are the upgrades that never run out. Each is a mystery until I've been
