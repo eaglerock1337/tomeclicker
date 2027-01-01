@@ -83,13 +83,13 @@ describe('AP upgrades view', () => {
 	});
 
 	it('lists the scalers as rows with level and next cost, locked until opened', () => {
-		const { container, game } = mount();
-		const rows = container.querySelectorAll('button.scaler');
+		const game = gameWithAp(0, { bounty: 2 });
+		const { container } = mount(game);
+		const rows = [...container.querySelectorAll('button.scaler')];
 		expect(rows).toHaveLength(game.adventure.getApScalers().length);
-		const first = rows[0];
-		expect(first.textContent).toMatch(/lv 0/);
-		expect(first.classList.contains('closed')).toBe(true);
-		expect(first.textContent).toContain('locked');
+		const closed = rows.filter((row) => row.classList.contains('closed'));
+		expect(closed).toHaveLength(rows.length - 1);
+		expect(rows.find((row) => !closed.includes(row))!.textContent).toMatch(/lv 2/);
 	});
 
 	it('shows the name, description, level and cost on every cell face', () => {
@@ -172,15 +172,35 @@ describe('AP upgrades view', () => {
 		expect(cellButton(container, 'deep study').classList.contains('excluded')).toBe(false);
 	});
 
-	it('shows every scaler price, unlock condition and next effect from the start', () => {
+	it('keeps a lesson a mystery until it is tapped, and shows all of it once learned', async () => {
 		const { container, game } = mount();
-		const cards = container.querySelectorAll('button.scaler');
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
+			const card = container.querySelectorAll('button.scaler')[i];
+			const note = scalerOpenNote(s.opens, s.progress);
 			expect(s.open).toBe(false);
-			expect(cards[i].textContent).toContain(`${formatValue(s.nextCost, COST_PILL)} AP`);
-			expect(cards[i].textContent).toContain(scalerOpenNote(s.opens, s.progress));
-			expect(cards[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
+			expect(card.textContent).toContain(s.name);
+			for (const hidden of [note, s.description, 'AP']) {
+				expect(card.textContent).not.toContain(hidden);
+			}
+			await fireEvent.click(card);
+			expect(card.textContent).toContain(note);
+			expect(card.textContent).not.toContain(s.description);
+			await fireEvent.click(card);
+			expect(card.textContent).not.toContain(note);
 		}
+		cleanup();
+
+		const learned = gameWithAp(1e6);
+		const ids = learned.adventure.getApScalers().map(({ id }) => id);
+		learned.adventure.load({ ...learned.adventure.serialize(), learned: ids });
+		const open = mount(learned).container.querySelectorAll('button.scaler');
+		for (const [i, s] of learned.adventure.getApScalers().entries()) {
+			expect(open[i].textContent).toContain(`${formatValue(s.nextCost, COST_PILL)} AP`);
+			expect(open[i].textContent).toContain(s.description);
+			expect(open[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
+		}
+		await fireEvent.click(open[0]);
+		expect(learned.adventure.getApUpgradeLevel(ids[0])).toBe(1);
 	});
 
 	it('says per level in every AP description', () => {
@@ -225,16 +245,6 @@ describe('AP upgrades view', () => {
 		);
 		expect(cellButton(c2, 'deep study').textContent).toContain('excluded');
 	});
-
-	it('shows scaler descriptions and buys an open one with a click', async () => {
-		const { container, game } = mount();
-		const rows = container.querySelectorAll('button.scaler');
-		for (const [i, s] of game.adventure.getApScalers().entries()) {
-			expect(rows[i].textContent).toContain(s.description);
-		}
-		const first = game.adventure.getApScalers()[0];
-		expect(rows[0].textContent).toContain(scalerOpenNote(first.opens, first.progress));
-	});
 });
 
 describe('AP display helpers', () => {
@@ -261,11 +271,11 @@ describe('AP display helpers', () => {
 	});
 
 	it('says what opens a life lesson and how far along it is, never rounding up to met', () => {
-		expect(scalerOpenNote({ defeats: 3 }, 1)).toBe('locked: lose 3 fights. 1 so far.');
-		expect(scalerOpenNote({ entryGrowth: 2 }, 1.99)).toContain('×1.9 so far');
-		expect(scalerOpenNote({ apSpent: 1000 }, 999.9)).toContain('999 so far');
-		expect(scalerOpenNote({ stat: 18 }, 12)).toContain('12 so far');
-		expect(scalerOpenNote({ levelHours: 3 }, 2.99)).toContain('2.9 so far');
+		expect(scalerOpenNote({ defeats: 3 }, 1)).toBe('lose 1/3 fights.');
+		expect(scalerOpenNote({ entryGrowth: 2 }, 1.99)).toContain('×1.9/×2');
+		expect(scalerOpenNote({ apSpent: 1000 }, 999.9)).toContain('999/1,000 AP');
+		expect(scalerOpenNote({ stat: 18 }, 12)).toContain('12/18');
+		expect(scalerOpenNote({ levelHours: 3 }, 2.99)).toContain('2.9/3 hours');
 	});
 
 	it('words the locked and excluded notes', () => {

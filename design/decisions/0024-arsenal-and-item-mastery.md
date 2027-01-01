@@ -467,6 +467,16 @@ is final (2026-12-28). The [inbox](../inbox/0024-arsenal.yaml) holds the pencile
 suits gear, because you get better at using it. Jewelry grows with each drop, as
 if the piece favors you more. The level itself doesn't change (§5).
 
+### 7. More interesting expertise and set bonuses (operator's ideas, 2027-01-01, not designed)
+
+- **Expertise bonuses should be more consequential.** Most are a few percent of another stat, which isn't interesting. His examples: a
+  percentage to all stats, or something else. It may belong with a change to the attack mechanics.
+- **Partial set bonuses**: 4 of 5 pieces give half, all 5 give the full bonus. In the late game, with many bonuses around, perhaps 3 of 5
+  already gives a big one.
+
+Today a set is all or nothing, and its lowest level sizes it: +5% to every stat at level 100, so +1% at level 20. A zone 1 piece's expertise
+bonus is also +5% of one stat at 100. Zone 1's balance stays as it is during his playtest.
+
 ## Alternatives considered
 
 | Option                                     | Pros                 | Cons                                  | Why not                      |

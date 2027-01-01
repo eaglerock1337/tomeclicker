@@ -145,11 +145,12 @@ His name for the section is "life lessons", with sayings for names. Ids in the c
 | know your worth (bounty)               | 1,000 AP is spent in a journey                 | 4.1 h / 4.8 h                           |
 | sleep on it (fresh perspective)        | 3 hours are played at one character level      | 4.1 h / 3.5 h                           |
 
-- **The order is the expected one, not enforced**: a player who rarely loses isn't stuck behind the defeat one.
-- **Learned once, for good** (operator): a retreat resets the levels, never the unlock (save 3.5).
-- He asked for the pain to be felt, and for the amounts to show cause and effect. So entry opens on its own price, and every locked card says how
-  far along the player is. He suggested 5 defeats, then picked 3 once he saw that simulated players average about 5 in all of zone 1.
-- The other amounts are the lead's first guesses. The times are typical first journeys in the retreat sim (`none-zone2`, 8 players a path).
+- **A mystery until learned** (operator): a locked card shows only its name and "a lesson not learned yet". A tap shows the condition and how
+  far along the player is, as "lose 0/3 fights", and another hides it. The effect and price appear once it opens.
+- **Independent** (operator): each has its own trigger. The page order is only the expected one.
+- **Learned once** (operator): a retreat resets the levels, never the unlock (save 3.5). A second prestige layer probably will.
+- He asked for the pain to be felt, and for the amounts to show cause and effect. So entry opens on its own price. He suggested 5 defeats, then picked 3 once he saw that simulated players average about 5 in all of zone 1.
+- He approved the other amounts, the lead's guesses, to tune in play. The times are typical first journeys in the retreat sim (`none-zone2`, 8 players a path).
 - **No run gets longer**: the median first retreat is 6.9 h active and 9.4 h passive, against 6.9 h and 9.3 h before. Runs 2 and 3 match within 0.1 h.
 - A save from before 3.5 keeps every lesson if it has retreated, and any it has bought. Otherwise an unbought one locks again until its gate is met.
 

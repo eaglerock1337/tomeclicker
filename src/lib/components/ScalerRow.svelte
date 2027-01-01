@@ -12,44 +12,52 @@
 
 	let { scaler, flash = false, onbuy }: Props = $props();
 
+	// A lesson not learned yet is a mystery until the player asks (0018 "Life lessons")
+	let revealed = $state(false);
+
 	function tap() {
-		if (scaler.affordable) onbuy();
+		if (!scaler.open) revealed = !revealed;
+		else if (scaler.affordable) onbuy();
 	}
 
 	const nextEffect = $derived(scalerNextEffect(scaler.id, scaler.level));
 </script>
 
-<button
-	class="scaler"
-	class:affordable={scaler.affordable}
-	class:closed={!scaler.open}
-	class:unaffordable={scaler.open && !scaler.affordable}
-	class:flash
-	onclick={tap}
-	aria-disabled={!scaler.affordable}
-	aria-label="{scaler.name}, level {scaler.level}, {scaler.description} {scaler.open
-		? `next level costs ${formatValue(scaler.nextCost)} AP`
-		: `locked, next level costs ${formatValue(scaler.nextCost)} AP`}"
->
-	<span class="top">
-		<span class="name">{scaler.name}</span>
-		<span class="level">lv {scaler.level}</span>
-	</span>
-	<span class="desc">{scaler.description}</span>
-	{#if nextEffect}<span class="next">{nextEffect}</span>{/if}
-	<span class="cost">
-		<span class="pill" class:preview={!scaler.open} title="{formatValue(scaler.nextCost)} AP">
-			{formatValue(scaler.nextCost, COST_PILL)} AP
+{#if scaler.open}
+	<button
+		class="scaler"
+		class:affordable={scaler.affordable}
+		class:unaffordable={!scaler.affordable}
+		class:flash
+		onclick={tap}
+		aria-disabled={!scaler.affordable}
+		aria-label="{scaler.name}, level {scaler.level}, {scaler.description} next level costs {formatValue(
+			scaler.nextCost
+		)} AP"
+	>
+		<span class="top">
+			<span class="name">{scaler.name}</span>
+			<span class="level">lv {scaler.level}</span>
 		</span>
-		{#if !scaler.open}
-			<span class="why">
-				<Lock size={14} aria-hidden="true" /><span class="note">
-					{scalerOpenNote(scaler.opens, scaler.progress)}
-				</span>
+		<span class="desc">{scaler.description}</span>
+		{#if nextEffect}<span class="next">{nextEffect}</span>{/if}
+		<span class="cost">
+			<span class="pill" title="{formatValue(scaler.nextCost)} AP">
+				{formatValue(scaler.nextCost, COST_PILL)} AP
 			</span>
-		{/if}
-	</span>
-</button>
+		</span>
+	</button>
+{:else}
+	<button class="scaler closed" onclick={tap} aria-expanded={revealed}>
+		<span class="top">
+			<span class="name">{scaler.name}</span>
+			<Lock size={14} aria-hidden="true" />
+		</span>
+		<span class="desc">
+			{revealed ? scalerOpenNote(scaler.opens, scaler.progress) : 'a lesson not learned yet.'}
+		</span>
+	</button>
+{/if}
 
 <style>
 	.scaler {
@@ -95,10 +103,6 @@
 		white-space: nowrap;
 	}
 
-	.note {
-		font-size: 0.75rem;
-	}
-
 	.next {
 		font-size: 0.75rem;
 		opacity: 0.85;
@@ -119,20 +123,8 @@
 		white-space: nowrap;
 	}
 
-	/* A locked scaler's price is a preview: outlined, beside its unlock condition */
-	.preview {
-		border: 1px solid currentColor;
-	}
-
-	.why {
-		display: inline-flex;
-		align-items: flex-start;
-		gap: 0.25rem;
-	}
-
-	.why :global(svg) {
+	.top :global(svg) {
 		flex: none;
-		margin-top: 0.1rem;
 	}
 
 	.affordable {
@@ -153,7 +145,6 @@
 	.closed {
 		border-style: dashed;
 		opacity: 0.75;
-		cursor: default;
 	}
 
 	@media (hover: hover) {
