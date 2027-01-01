@@ -9,19 +9,16 @@ const words = z
 	.object({
 		title: text,
 		here: text,
+		/** From this share of an area's wins, lowest first */
+		winning: z.array(z.object({ from: z.number().min(0).max(1), line: text }).strict()).nonempty(),
 		lines: z
 			.object({
-				'first-run': text,
-				far: text,
-				near: text,
 				'boss-unseen': text,
 				'boss-met': text,
 				'boss-beaten': text,
 				marathon: text
 			})
 			.strict(),
-		/** Share of an area's wins from which `near` replaces `far` */
-		nearShare: z.number().min(0).max(1),
 		places: texts,
 		bosses: texts,
 		wayOut: texts
@@ -29,26 +26,32 @@ const words = z
 	.strict()
 	.parse(yaml);
 
-function lineFor(goal: AdventureGoal): keyof typeof words.lines {
+function lineFor(goal: AdventureGoal): string {
 	switch (goal.kind) {
-		case 'open-area':
-			return goal.have / goal.need >= words.nearShare ? 'near' : 'far';
+		case 'first-run':
+			return words.winning[0].line;
+		case 'open-area': {
+			const share = goal.have / goal.need;
+			return (words.winning.findLast(({ from }) => share >= from) ?? words.winning[0]).line;
+		}
 		case 'open-marathon':
-			return 'boss-beaten';
+			return words.lines['boss-beaten'];
 		case 'boss':
-			return goal.met ? 'boss-met' : 'boss-unseen';
-		default:
-			return goal.kind;
+			return words.lines[goal.met ? 'boss-met' : 'boss-unseen'];
+		case 'marathon':
+			return words.lines.marathon;
 	}
 }
 
 /** What the character says about where they are (0029 §2) */
-export function whereAmI(goal: AdventureGoal): { title: string; here: string; line: string } {
+export function whereAmI(goal: AdventureGoal): { title: string; text: string } {
 	const zone = goal.area.split('/')[0];
 	const fill = (template: string) =>
 		template
 			.replace('<place>', words.places[goal.area])
 			.replace('<boss>', words.bosses[zone])
 			.replace('<way out>', words.wayOut[zone]);
-	return { title: words.title, here: fill(words.here), line: fill(words.lines[lineFor(goal)]) };
+	const line = lineFor(goal);
+	const text = line.includes('<place>') ? line : `${words.here} ${line}`;
+	return { title: words.title, text: fill(text) };
 }

@@ -1,25 +1,32 @@
 # The box at the top of the adventure page (0029 §2): the character remembering how far
 # they got. The words are the operator's (2027-01-01), to edit here freely.
 # <place>, <boss> and <way out> are filled in from the lists below.
+# A line that names the <place> itself is shown without `here` in front of it.
 # Never name a place, boss or marathon the player hasn't reached.
 title: last I remember...
 here: I made it to <place>.
+# Winning an area to open the next one: each line starts at that share of the wins it takes.
+# With 10 wins that is 0 to 1, 2 to 4, 5 to 7 and 8 to 9. The first also covers the first run
+winning:
+  - from: 0
+    line: I've only just got here. I should be careful if I want to make it back in one piece.
+  - from: 0.2
+    line: I'm not getting past this crowd any time soon. One fight at a time.
+  - from: 0.5
+    line: I'm getting a bit more familiar with <place>. I'm not respected yet, but I can survive.
+  - from: 0.8
+    line: I'm almost ready to move on from <place>. I haven't quite gotten everyone's respect yet, but they'll learn.
 lines:
-  first-run: I've only just got here. I should be careful if I want to make it back in one piece.
-  # Winning an area to open the next one; `near` from this share of the wins
-  far: I'm not getting past this crowd any time soon. One fight at a time.
-  near: They're starting to step aside. Just a little more.
   boss-unseen: It's a bit too quiet around here. That's never a good sign.
   boss-met: I've met <boss>. We didn't get along. I need another shot.
   boss-beaten: The worst of it is behind me. A few more wins and I can find the way out.
   marathon: I found the way <way out>. It looks like a helluva gauntlet to get through. I had better be prepared.
-nearShare: 0.7
 
 # As they read inside a sentence, with capitals (0016)
 places:
   zone-1/area-1: Flatbush Avenue
   zone-1/area-2: the 7th Avenue subway
-  zone-1/area-3: a Midtown bodega
+  zone-1/area-3: the Midtown bodega
   zone-1/area-4: Madison Square Park
   zone-1/area-5: Penn Station
   zone-2/area-1: Hoboken Terminal

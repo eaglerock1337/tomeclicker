@@ -39,7 +39,10 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
   `opens midtown bodega.`
 - **It is the character talking** (operator, 2027-01-01), replacing that wording: "last I remember...", where they got to, and what they make of it. It
   reminds the player where they are and hints at the next step without naming a place, a boss or a marathon they haven't reached. The words are his, in
-  [where-am-i.yaml](../../src/lib/data/where-am-i.yaml). He dictated "back on one piece", written as "in". The line changes at 70% of an area's wins (chosen while building).
+  [where-am-i.yaml](../../src/lib/data/where-am-i.yaml). He dictated "back on one piece", written as "in". The line changes as
+  the wins add up, for a sense of progress (operator, 2027-01-01, replacing one change at 70%): with 10 wins to go, 0 to 1 is careful, 2 to 4 is one fight at a
+  time, 5 to 7 is familiar with the place and 8 to 9 is almost ready to move on. With fewer wins to go they spread the same way. The `5/10` is gone from
+  this card, since the area's own card has it. The thin bar stays (chosen while building).
   The [intuition page](0037-intuition.md) may replace it later.
 - **As built**: the marathon goal came with the marathon's screen ([0027](0027-zone-marathons-and-ladder.md#built-so-far)).
   Zone 2 has no marathon yet, so its boss leaves no goal. After a retreat, the first-run

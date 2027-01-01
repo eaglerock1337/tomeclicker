@@ -2,7 +2,8 @@
 	import type { AdventureGoal } from '#lib/game.ts';
 	import { whereAmI } from '#lib/data/where-am-i.ts';
 
-	/** Where the character is and what they make of it (0029 §2), with the wins so far */
+	/** Where the character is and what they make of it (0029 §2), with a bar for the wins
+	 *  so far. Their number is on the area's own card (operator, 2027-01-01) */
 	let { goal }: { goal: AdventureGoal } = $props();
 
 	const count = $derived('need' in goal ? goal : null);
@@ -13,11 +14,10 @@
 	<p class="title">
 		{words.title}
 		{#if count}
-			<span class="count" aria-hidden="true">{count.have}/{count.need}</span>
 			<span class="visually-hidden">{count.have} of {count.need} wins.</span>
 		{/if}
 	</p>
-	<p class="detail">{words.here} {words.line}</p>
+	<p class="detail">{words.text}</p>
 	{#if count}
 		<span class="track" aria-hidden="true">
 			<span class="fill" style:width="{(count.have / count.need) * 100}%"></span>
@@ -46,15 +46,8 @@
 	}
 
 	.title {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.75rem;
 		font-size: 0.95rem;
 		font-weight: 700;
-	}
-
-	.count {
-		flex: none;
 	}
 
 	.detail {
