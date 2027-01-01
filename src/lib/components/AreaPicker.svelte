@@ -3,14 +3,16 @@
 	import StartRow from '#lib/components/StartRow.svelte';
 	import { formatValue } from '#lib/utils/format.ts';
 	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
+	import { winOdds } from '#lib/utils/win-chance.ts';
 
 	/**
 	 * Starts a run from where the fight will be, without scrolling to the area's card
-	 * (operator, 2026-12-31, 0029 §5). Offers the farthest area that can be paid for.
+	 * (operator, 2026-12-31, 0029 §5). Offers the farthest area that
+	 * can be paid for with a decent win chance.
 	 */
 	interface Props {
 		game: Game;
-		/** The player's own choice; null follows the farthest */
+		/** The player's own choice; null follows the offer */
 		picked: string | null;
 	}
 	let { game = $bindable(), picked = $bindable() }: Props = $props();
@@ -28,13 +30,21 @@
 	const runnable = $derived(
 		groups.flatMap((g) => g.areas).filter((a) => !game.adventure.isHeld(a.key))
 	);
-	// With nothing affordable, the cheapest: the first one that will be
-	const suggested = $derived(
-		runnable.findLast((a) => game.canStartAdventure(a.key)) ??
-			runnable.toSorted(
-				(a, b) => game.adventure.getEntryCost(a.key) - game.adventure.getEntryCost(b.key)
-			)[0]
-	);
+	const chance = (key: string) => game.adventure.getWinChance(key);
+	const isDecent = (key: string) => ['fair', 'good'].includes(winOdds(chance(key)).odds);
+	// The farthest decent one; with none, the best odds. With nothing affordable, the
+	// cheapest: the first one that will be
+	const suggested = $derived.by(() => {
+		const affordable = runnable.filter((a) => game.canStartAdventure(a.key));
+		if (affordable.length === 0) {
+			const cost = (key: string) => game.adventure.getEntryCost(key);
+			return runnable.toSorted((a, b) => cost(a.key) - cost(b.key))[0];
+		}
+		return (
+			affordable.findLast((a) => isDecent(a.key)) ??
+			affordable.toSorted((a, b) => chance(b.key) - chance(a.key))[0]
+		);
+	});
 	// A choice can close: a marathon won, or an area it now holds
 	const area = $derived(runnable.find((a) => a.key === picked) ?? suggested);
 	const format = (n: number) => formatValue(n, { narrow: narrowScreen.value });

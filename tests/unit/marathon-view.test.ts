@@ -54,7 +54,7 @@ function page(game: ReturnType<typeof gameAt>, config = new Config()) {
 	return {
 		container,
 		text,
-		goal: text(container.querySelector('.goal-line')),
+		goal: text(container.querySelector('.goal')),
 		marathonCard: container.querySelector('.area-card.marathon'),
 		held: container.querySelectorAll('.area-card.held').length,
 		penn: card('penn station')!

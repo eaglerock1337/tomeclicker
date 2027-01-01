@@ -191,10 +191,12 @@
 				{:else if status.phase === 'fight'}
 					<!-- Stopping is offered only mid-fight (operator, 2026-12-15) and asks first
 					     (2026-12-16). Making the prompt toggleable in settings is planned for later. -->
-					<button class="stop-button" bind:this={returnButton} onclick={openConfirm}>
-						return home
-					</button>
-					<p class="hint">returning home now forfeits this run's AP.</p>
+					<div class="stop-row">
+						<button class="stop-button" bind:this={returnButton} onclick={openConfirm}>
+							return home
+						</button>
+						<p class="hint">returning home now forfeits this run's AP.</p>
+					</div>
 				{/if}
 			</div>
 		{:else}
@@ -535,7 +537,21 @@
 		opacity: 0.6;
 	}
 
+	/* Beside the button, so it takes no row of its own (operator, 2027-01-01) */
+	.stop-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+	.stop-row .hint {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+	}
+
 	button.stop-button {
+		flex: none;
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem;
 		font-family: Lato, sans-serif;

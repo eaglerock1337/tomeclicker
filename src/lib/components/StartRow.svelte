@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Game } from '#lib/game.ts';
+	import { winOdds } from '#lib/utils/win-chance.ts';
 
 	/** An area's win chance beside its start button, for the area cards and the quick picker */
 	interface Props {
@@ -12,13 +13,7 @@
 
 	const chanceId = $props.id();
 	const running = $derived(game.adventure.getRunStatus()?.area.key);
-	const winChance = $derived(Math.round(game.adventure.getWinChance(area) * 100));
-	const odds = $derived.by(() => {
-		if (winChance < 25) return 'very unlikely';
-		if (winChance < 50) return 'risky';
-		if (winChance < 75) return 'fair';
-		return 'good';
-	});
+	const chance = $derived(winOdds(game.adventure.getWinChance(area)));
 
 	function start() {
 		if (game.startAdventure(area)) game = game;
@@ -26,9 +21,9 @@
 </script>
 
 <div class="start-row">
-	<p id={chanceId} class="win-chance" data-odds={odds}>
-		win chance <strong>{winChance}%</strong>
-		<span>{odds}</span>
+	<p id={chanceId} class="win-chance" data-odds={chance.odds}>
+		win chance <strong>{chance.percent}%</strong>
+		<span>{chance.odds}</span>
 	</p>
 	<button
 		class="start-button"
