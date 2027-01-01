@@ -437,6 +437,23 @@ describe('Adventure view', () => {
 		expect(text).not.toContain('unspent');
 		expect(text).not.toContain('chest');
 	});
+	it('calls the AP settled once the run heads home', () => {
+		const game = readyGame();
+		game.adventure.start('zone-1/area-1');
+		const real = game.adventure.getRunStatus()!;
+		const line = (patch: Partial<typeof real>) => {
+			cleanup();
+			const status = { ...real, potentialAp: 12, ...patch };
+			vi.spyOn(game.adventure, 'getRunStatus').mockReturnValue(status);
+			const { container } = render(AdventureHarness, { props: { game } });
+			return container.querySelector('.run .potential')!.textContent!.replace(/\s+/g, ' ').trim();
+		};
+		expect(line({ phase: 'fight' })).toBe('this run: 12 AP so far');
+		expect(line({ phase: 'recover' })).toBe('this run: 12 AP');
+		expect(line({ phase: 'recover', defeated: true })).toBe('this run: 12 AP lost');
+		expect(line({ phase: 'recover', returning: true })).toBe('this run: 12 AP lost');
+		expect(line({ phase: 'recover', defeated: true, potentialAp: 0 })).toBe('this run: 0 AP');
+	});
 
 	it('shows a rough AP estimate on each area tile', () => {
 		const game = readyGame();
