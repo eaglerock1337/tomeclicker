@@ -34,15 +34,15 @@ const tidy = (n: number, digits = 2) => String(Number(n.toFixed(digits)));
 export function scalerOpenNote(opens: ApScalerView['opens'], progress: number): string {
 	// Rounded down, so it never looks met before it is
 	const floor = (digits: number) => tidy(Math.floor(progress * 10 ** digits) / 10 ** digits);
-	if ('defeats' in opens) return `locked: lose ${opens.defeats} fights. ${progress} so far.`;
+	if ('defeats' in opens) return `lose ${progress}/${opens.defeats} fights.`;
 	if ('entryGrowth' in opens) {
-		return `locked: win an area until its entry costs ×${opens.entryGrowth}. ×${floor(1)} so far.`;
+		return `win an area until its entry costs ×${floor(1)}/×${opens.entryGrowth}.`;
 	}
 	if ('apSpent' in opens) {
-		return `locked: spend ${formatValue(opens.apSpent)} AP. ${formatValue(Math.floor(progress))} so far.`;
+		return `spend ${formatValue(Math.floor(progress))}/${formatValue(opens.apSpent)} AP.`;
 	}
-	if ('stat' in opens) return `locked: get a stat to ${opens.stat}. ${progress} so far.`;
-	return `locked: play ${opens.levelHours} hours at one level. ${floor(1)} so far.`;
+	if ('stat' in opens) return `get a stat to ${progress}/${opens.stat}.`;
+	return `play ${floor(1)}/${opens.levelHours} hours at one level.`;
 }
 
 /**

@@ -229,7 +229,8 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
   above (operator, 2026-12-25). The stacked phone layout is unchanged.
 - Use “per level” throughout AP descriptions, including scaler formulas.
 - Show scaler cards together below the grid, four across when space permits,
-  then two or one. Display price, prerequisite and next effect from the start.
+  then two or one. (Price, prerequisite and next effect showed from the start until
+  [0018, Life lessons](0018-ap-upgrades.md#life-lessons-operator-2027-01-01).)
   “Permanent” retains 0018 semantics. Levels are uncapped during a journey
   and reset at retreat with other AP purchases.
 

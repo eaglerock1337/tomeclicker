@@ -168,8 +168,8 @@ with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mast
 Also a retreat EXP requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), the run line's names over their bars, one whole
 bar on the road, no "the run is done" box, a combat log only during a run, and the EXP still missing under a greyed-out start ([0029](decisions/0029-ui-pass-before-sharing.md)).
 
-**On `claude/youthful-allen-dpn0yz` (pushed, no PR yet, 2027-01-01):** the AP page's permanent scalers are now "life lessons". Each opens after the
-consequence it helps with, and stays open through retreats ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01), save 3.5).
+**On `claude/youthful-allen-dpn0yz` (PR open, waiting for his merge, 2027-01-01):** the AP page's permanent scalers are now "life lessons". Each opens after the
+consequence it helps with, is a mystery until then, and stays open through retreats ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01), save 3.5).
 
 ### Next session starts here
 
