@@ -11,6 +11,7 @@
 	import Adventure from '#lib/views/adventure.svelte';
 	import Settings from '#lib/views/settings.svelte';
 	import Retreat from '#lib/views/retreat.svelte';
+	import Milestones from '#lib/views/milestones.svelte';
 	import Journal from '#lib/views/journal.svelte';
 	import Notes from '#lib/views/notes.svelte';
 	import About from '#lib/views/about.svelte';
@@ -62,6 +63,8 @@
 			<Adventure bind:config bind:game />
 		{:else if game && game.menu === 'retreat'}
 			<Retreat bind:game />
+		{:else if game && game.menu === 'milestones'}
+			<Milestones {game} bind:config />
 		{:else if game && game.menu === 'journal'}
 			<Journal bind:game />
 		{:else if game && game.menu === 'settings'}

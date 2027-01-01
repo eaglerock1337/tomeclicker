@@ -109,8 +109,7 @@ const BalanceSchema = z
 		story: z
 			.object({
 				buttonDelay: z.number().min(0),
-				repeatButtonDelays: z.array(z.number().min(0)).min(1),
-				settingRetreats: positiveInt
+				repeatButtonDelays: z.array(z.number().min(0)).min(1)
 			})
 			.strict(),
 		levels: z

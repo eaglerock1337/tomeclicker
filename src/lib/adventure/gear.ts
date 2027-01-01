@@ -318,6 +318,11 @@ export function unarmedCombatant(stats: PhysicalStats, adventure: AdventureConfi
 	};
 }
 
+/** Another source of healing: the chances add up, and every source heals the same share (0034 §5). */
+export function addRegen(player: Combatant, { chance, share }: Regen): void {
+	player.regen = { share, chance: (player.regen?.chance ?? 0) + chance };
+}
+
 /**
  * The player's combat block under the 0023 rules, from stats and the worn
  * pieces (with their real slots): kind of the main hand (default kind when
