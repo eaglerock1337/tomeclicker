@@ -1,38 +1,23 @@
 <script lang="ts">
 	import type { AdventureGoal } from '#lib/game.ts';
+	import { whereAmI } from '#lib/data/where-am-i.ts';
 
-	/** The adventure page's one goal (0029 §2): what to do and where, and how far along it is */
+	/** Where the character is and what they make of it (0029 §2), with the wins so far */
 	let { goal }: { goal: AdventureGoal } = $props();
 
 	const count = $derived('need' in goal ? goal : null);
-	const text = $derived.by(() => {
-		switch (goal.kind) {
-			case 'first-run':
-				return { title: 'win your first run.', detail: `start at ${goal.where}.` };
-			case 'open-area':
-				return { title: `win at ${goal.where}.`, detail: `opens ${goal.name}.` };
-			case 'boss': {
-				// A boss named "the ..." brings its own article
-				const the = goal.name.startsWith('the ') ? '' : 'the ';
-				return { title: `beat ${the}${goal.name}.`, detail: `waiting at ${goal.where}.` };
-			}
-			case 'open-marathon':
-				return { title: `win at ${goal.where}.`, detail: `opens "${goal.name}".` };
-			case 'marathon':
-				return { title: `${goal.name}.`, detail: `${goal.fights} fights, and HP carries over.` };
-		}
-	});
+	const words = $derived(whereAmI(goal));
 </script>
 
-<section class="goal" aria-label="next goal">
+<section class="goal" aria-label={words.title}>
 	<p class="title">
-		{text.title}
+		{words.title}
 		{#if count}
 			<span class="count" aria-hidden="true">{count.have}/{count.need}</span>
 			<span class="visually-hidden">{count.have} of {count.need} wins.</span>
 		{/if}
 	</p>
-	<p class="detail">{text.detail}</p>
+	<p class="detail">{words.here} {words.line}</p>
 	{#if count}
 		<span class="track" aria-hidden="true">
 			<span class="fill" style:width="{(count.have / count.need) * 100}%"></span>
@@ -41,7 +26,7 @@
 </section>
 
 <style>
-	/* Blue: the next goal, nothing to press here (0003) */
+	/* Blue: the next step, nothing to press here (0003) */
 	.goal {
 		position: relative;
 		overflow: hidden;

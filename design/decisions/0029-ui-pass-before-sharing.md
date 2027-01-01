@@ -37,7 +37,10 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
 - **The goal is a small card** (operator, 2027-01-01: the line was bland and should be more directive). It names the area to run and what that
   opens, with the wins so far and a bar. Wording and look are fronty-boi's, open to change: `win at 7th avenue subway.` `3/10`,
   `opens midtown bodega.`
-- The words are in §9.
+- **It is the character talking** (operator, 2027-01-01), replacing that wording: "last I remember...", where they got to, and what they make of it. It
+  reminds the player where they are and hints at the next step without naming a place, a boss or a marathon they haven't reached. The words are his, in
+  [where-am-i.yaml](../../src/lib/data/where-am-i.yaml). He dictated "back on one piece", written as "in". The line changes at 70% of an area's wins (chosen while building).
+  The [intuition page](0037-intuition.md) may replace it later.
 - **As built**: the marathon goal came with the marathon's screen ([0027](0027-zone-marathons-and-ladder.md#built-so-far)).
   Zone 2 has no marathon yet, so its boss leaves no goal. After a retreat, the first-run
   goal and the card's line don't return.
@@ -136,9 +139,9 @@ The `???` page's second line went on 2026-12-31: it said the same as the first (
 - The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
 - **[learn more] is a button, and a tap anywhere on the banner works too** (operator, 2026-12-30).
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
-- **The goal line was plain at first**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
+- **The goal line was plain at first** (since 2027-01-01 it is in the character's voice, §2): "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
   "goal: leave penn station." It is a card since (§2). Names come from the zone data. Until the player has met a boss, it says
-  "beat the zone 2 boss." instead (operator, 2026-12-30). **Later he adds a remark** in the character's voice under each goal.
+  "beat the zone 2 boss." instead (operator, 2026-12-30).
 
 ## Alternatives considered
 

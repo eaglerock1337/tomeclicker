@@ -174,6 +174,9 @@ consequence it helps with, is a mystery until then, and stays open through retre
 **On `claude/youthful-allen-dpn0yz-ideas` (docs only, stacked on the branch above):** the operator's ideas for gear bonuses ([0038](decisions/0038-expertise-and-set-bonuses.md)) and
 an intuition page that replaces the adventure goal card ([0037](decisions/0037-intuition.md)).
 
+**On `claude/youthful-allen-dpn0yz-where` (top of that stack):** the adventure goal card is the character talking, in the operator's words
+([0029 §2](decisions/0029-ui-pass-before-sharing.md), `where-am-i.yaml`).
+
 ### Next session starts here
 
 1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in

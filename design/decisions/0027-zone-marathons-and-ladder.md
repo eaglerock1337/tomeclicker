@@ -182,7 +182,7 @@ Zone 1's marathon and the metrocard's regen, 2026-12-30. The numbers marked prov
   0.1 to 0.5 h later. The retreat comes up to 0.3 h sooner.
 - **Screen** (provisional wording): the marathon is listed after its zone's areas while it waits, with its length from
   the data, the challenge (`marathon.challenge` in `zones.yaml`) and, once the metrocard is found, that it can heal.
-  Held areas are greyed. The adventure page's goal is the marathon's name from the boss's defeat until it is won, unless
+  Held areas are greyed. The adventure page's goal is about the marathon from the boss's defeat until it is won, unless
   an older save has the next zone open. Auto-farm on a held area says that it waits. The metrocard's details show its
   chance to heal, and the combat log shows healed HP.
 - **To check with the operator**: the roaming boss now roams from the first area of every later journey, where he can end an
