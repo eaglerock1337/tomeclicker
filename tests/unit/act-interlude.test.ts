@@ -11,11 +11,7 @@ import { StoryManager, type StoryManagerDependencies } from '#lib/managers/story
 import { Game } from '#lib/game.ts';
 import StoryModal from '#lib/components/StoryModal.svelte';
 import Journal from '#lib/views/journal.svelte';
-import {
-	INTERLUDE_BUTTON_DELAY_MS,
-	INTERLUDE_LINE_MIN_MS,
-	INTERLUDE_LINE_MS_PER_CHAR
-} from '#lib/constants/game.ts';
+import { INTERLUDE_LINE_MIN_MS, INTERLUDE_LINE_MS_PER_CHAR } from '#lib/constants/game.ts';
 
 const ID = 'act2-interlude';
 
@@ -219,14 +215,15 @@ describe('StoryModal line sequencing', () => {
 		vi.unstubAllGlobals();
 	});
 
-	const lines = ['first line.', 'second line.', 'third line.', 'fourth line.'];
+	// The last is long enough to outlast the shortest wait
+	const lines = ['first line.', 'second line.', 'third line.', 'fourth line, '.repeat(6)];
 	const interlude = {
 		...loadStoryEntries().find((e) => e.id === ID)!,
 		lines,
 		text: lines.join('\n\n')
 	};
 	const shownLines = (c: HTMLElement) =>
-		[...c.querySelectorAll('.story-line')].map((p) => p.textContent?.trim());
+		[...c.querySelectorAll('.story-line')].map((p) => p.textContent);
 	const button = (c: HTMLElement) => c.querySelector<HTMLButtonElement>('.dismiss-button');
 	const wait = (ms: number) => {
 		vi.advanceTimersByTime(ms);
@@ -256,7 +253,10 @@ describe('StoryModal line sequencing', () => {
 		expect(button(container)).toBeNull();
 		expect(onAcknowledge).not.toHaveBeenCalled();
 
-		wait(INTERLUDE_BUTTON_DELAY_MS);
+		// The last line gets its reading time too
+		wait(lineWait(lines[3]) - 1);
+		expect(button(container)).toBeNull();
+		wait(1);
 		expect(button(container)).not.toBeNull();
 		await fireEvent.click(button(container)!);
 		expect(onAcknowledge).toHaveBeenCalledWith(ID);
@@ -269,7 +269,10 @@ describe('StoryModal line sequencing', () => {
 		});
 		for (const line of lines.slice(0, -1)) wait(lineWait(line));
 		expect(shownLines(container)).toEqual(lines);
-		wait(INTERLUDE_BUTTON_DELAY_MS);
+		// The last line gets its reading time too
+		wait(lineWait(lines[3]) - 1);
+		expect(button(container)).toBeNull();
+		wait(1);
 		expect(button(container)).not.toBeNull();
 	});
 
