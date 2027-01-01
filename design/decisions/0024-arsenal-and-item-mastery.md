@@ -333,6 +333,8 @@ always carry: once found, it always counts, with nothing to equip and no charm
 slots. This replaces the charm slots in §3, in the [item kit](../drafts/0024-item-kit.md)
 §4.2 and in 0006 §19.
 
+- **Charms look active in the item grid** (operator, 2026-12-31): the same light tile as an equipped item, without the
+  check mark, and a panel behind the two charm places. The panel waits for the first charm found.
 - **Charms stay through a retreat**, unlike jewelry, which you equip and must find
   again each run (§5). The low drop chance balances this. gamey-boi
   checked it: a first retreat keeps about 8 levels, worth 0.2–0.3 h (item kit §4.2a).

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { bonusType } from '#lib/adventure/slot-bonus.ts';
 	import { Check, Lock } from '@lucide/svelte';
+	import { isCharm } from '#lib/config/jewelry.ts';
 	import ItemIcon from '#lib/components/icons/ItemIcon.svelte';
 	import { isOwnedJewelry, type OwnedItem } from '#lib/adventure/arsenal.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
@@ -28,6 +29,8 @@
 	const gear = $derived(owned && !isOwnedJewelry(owned) ? owned : undefined);
 	const held = $derived(gear?.held ?? 0);
 	const maxed = $derived(owned?.level === (gear ? gearRules : jewelryRules).maxLevel);
+	// A charm always counts, so it looks worn, without the mark of something you equipped
+	const charm = $derived(!!owned && isCharm(owned.item));
 	const trained = $derived(gear && training(gear));
 	const label = $derived(
 		owned
@@ -42,6 +45,7 @@
 							? `${ITEM_BONUS_NAME} full`
 							: `${ITEM_BONUS_NAME} ${formatPercent(trained.share)} trained`),
 					!wornIn && owned.equippedSlot ? 'equipped' : '',
+					charm ? 'always active' : '',
 					held ? `${held} ready to level up` : ''
 				]
 					.filter(Boolean)
@@ -53,7 +57,7 @@
 {#if owned}
 	<button
 		class="tile"
-		class:worn={owned.equippedSlot && !wornIn}
+		class:worn={charm || (owned.equippedSlot && !wornIn)}
 		class:on-doll={wornIn}
 		class:maxed
 		class:ready={held > 0}
@@ -237,7 +241,6 @@
 	}
 	.unfound {
 		padding: 0;
-		background: transparent;
 		border-color: color-mix(in srgb, var(--text) 22%, transparent);
 		font:
 			700 1.3rem Lato,

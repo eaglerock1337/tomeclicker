@@ -240,6 +240,9 @@
 						<i class="mark"><Check size="0.7rem" strokeWidth={2.5} aria-hidden="true" /></i>
 						equipped
 					</span>
+					{#if charms.length}
+						<span><i class="charm-swatch"></i>charms, always active</span>
+					{/if}
 					{#if owned.some((item) => item.unseen)}
 						<span><i class="held new">new</i>not looked at yet</span>
 					{/if}
@@ -276,6 +279,10 @@
 					<div class="groups">
 						{#each groups as group, g (g)}
 							<div class="group">
+								<!-- Charms close the row (jewelry.yaml). Kept quiet until the first one -->
+								{#if group === zone.jewelry && charms.length}
+									<i class="charm-panel"></i>
+								{/if}
 								{#each group as item, i (i)}
 									<ItemTile
 										owned={item}
@@ -491,7 +498,24 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.75rem;
 	}
+	/* Behind the charms' two places. Absolute, so it takes no cell of its own */
+	.charm-panel {
+		position: absolute;
+		grid-column: 4 / -1;
+		inset: -4px -4px -4px -2px;
+	}
+	.charm-panel,
+	.charm-swatch {
+		background: color-mix(in srgb, var(--text) 30%, var(--alt-bg));
+		border-radius: 10px;
+	}
+	.charm-swatch {
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 4px;
+	}
 	.group {
+		position: relative;
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 0.3rem;
