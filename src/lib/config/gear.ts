@@ -89,7 +89,7 @@ const gearFile = z
 		maxLevel: z.number().int().positive(),
 		/** Main-stat multiplier at maxLevel; level 1 is x1 (0024 §4) */
 		statScaleAtMax: z.number().min(1),
-		/** What each level found for a slot adds to the worn item's main stats (0024 §4) */
+		/** What each level of an unworn item adds to the worn one of its type (0024 §4) */
 		slotBonusPerLevel: z.number().nonnegative(),
 		/** The full five-piece bonus, scaled like a special by the lowest refine */
 		armorSetPercentPerStat,

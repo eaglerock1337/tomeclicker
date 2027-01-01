@@ -271,23 +271,31 @@ export class Arsenal {
 		}
 	}
 
-	/** The item levels found of each type, pieces locked by a retreat included (0024 §4). */
-	private slotTotals(): SlotTotals {
+	/** The item levels found of each type and not worn, pieces locked by a retreat included (0024 §4). */
+	private slotTotals({ hands, armor, jewelry }: Loadout): SlotTotals {
+		const worn = new Set<GearItem | JewelryItem | undefined>([
+			...Object.values(hands),
+			...Object.values(armor),
+			...jewelry.amulet,
+			...jewelry.ring
+		]);
 		return slotTotals([
 			...[...this.items].map(([key, record]) => {
 				const item = this.item(key);
-				return { item, level: itemProgress(record, this.rulesFor(item)).level };
+				const { level } = itemProgress(record, this.rulesFor(item));
+				return { item, level, worn: worn.has(item) };
 			}),
 			...this.rules.jewelry.items.flatMap((item) => {
 				const drops = this.jewelry.get(item.id);
-				return drops ? [{ item, level: jewelryLevel(drops, this.rules.jewelry) }] : [];
+				if (!drops) return [];
+				return [{ item, level: jewelryLevel(drops, this.rules.jewelry), worn: worn.has(item) }];
 			})
 		]);
 	}
 
 	/** The worn gear with its slots, refines, mastery and slot bonuses. */
 	worn(loadout: Loadout = this.loadout): EquippedGear[] {
-		const totals = this.slotTotals();
+		const totals = this.slotTotals(loadout);
 		return [...Object.entries(loadout.hands), ...Object.entries(loadout.armor)].map(
 			([key, item]) => {
 				const slot = key as EquipmentSlot;
@@ -300,7 +308,7 @@ export class Arsenal {
 
 	/** The worn pieces, and every charm found (0024 §6). */
 	wornJewelry(loadout: Loadout = this.loadout) {
-		const totals = this.slotTotals();
+		const totals = this.slotTotals(loadout);
 		const worn = JEWELRY_TYPES.flatMap((slot) => loadout.jewelry[slot]);
 		return this.rules.jewelry.items
 			.filter((item) => (isCharm(item) ? this.jewelry.has(item.id) : worn.includes(item)))

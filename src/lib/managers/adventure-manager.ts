@@ -1817,6 +1817,10 @@ export class AdventureManager {
 		return this.arsenal.getSlotBonus(type, added);
 	}
 
+	getItemSlotBonus(key: string): number {
+		return this.arsenal.getItemSlotBonus(key);
+	}
+
 	markItemSeen(key: string): boolean {
 		return this.arsenal.markItemSeen(key);
 	}

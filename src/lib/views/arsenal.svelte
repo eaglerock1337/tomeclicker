@@ -24,7 +24,7 @@
 		bonusTypeLabel,
 		totalText
 	} from '#lib/utils/gear-display.ts';
-	import { bonusType, type BonusType } from '#lib/adventure/slot-bonus.ts';
+	import type { BonusType } from '#lib/adventure/slot-bonus.ts';
 	import { formatPercent } from '#lib/utils/format.ts';
 
 	let { game = $bindable() }: { game: Game } = $props();
@@ -90,7 +90,7 @@
 		owned.find((item) => item.key === chosenKey) ?? defaultItem()
 	);
 	const shown = $derived(selected && (wide || opened) ? selected : undefined);
-	// Only types with something found, so later ones stay a surprise (0024 §3)
+	// Only types with an item to spare, so later ones stay a surprise (0024 §3)
 	const BONUS_TYPES: BonusType[] = [
 		'main-hand-heavy',
 		'main-hand-normal',
@@ -153,7 +153,7 @@
 					{#if shown}
 						<ItemDetails
 							owned={shown}
-							slotBonus={game.adventure.getSlotBonus(bonusType(shown.item)).bonus}
+							slotBonus={game.adventure.getItemSlotBonus(shown.key)}
 							zoneName={zoneName(shown.item.zone)}
 							{docked}
 							onclose={close}
@@ -201,7 +201,9 @@
 							level={2}
 							bind:open={slotBonusOpen}
 						>
-							<p>everything you find of a type raises the main stats of the one you wear.</p>
+							<p>
+								items you aren't wearing raise the main stats of the one you wear of the same type.
+							</p>
 							<table>
 								<thead>
 									<tr>

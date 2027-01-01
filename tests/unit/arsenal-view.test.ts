@@ -380,6 +380,10 @@ describe('item details', () => {
 
 describe('slot bonus (0024 §4)', () => {
 	const MAIN = 'zone-1/enemy-5/hand';
+	// The second zone's heavy weapon, HAND's type
+	const HEAVY_2 = 'zone-2/enemy-5/hand';
+	const helm2 = gear.items.find((i) => i.zone === 'zone-2' && i.slot === 'helm')!;
+	const HELM_2 = `${helm2.zone}/${helm2.id}`;
 	const AMULET = 'zone-1/amulet';
 	const jewelry = loadJewelry();
 	const base = (key: string) => gear.items.find((i) => `${i.zone}/${i.id}` === key)!.base.attack!;
@@ -415,11 +419,12 @@ describe('slot bonus (0024 §4)', () => {
 		expect(loadout(page).textContent).not.toContain('%');
 	});
 
-	it('has a card that starts closed, with a row for each slot something was found for', async () => {
+	it('has a card that starts closed, with a row for each type with an item to spare', async () => {
 		const page = mount({
-			// Worn or not counts, and each hand type keeps to itself
+			// Only what isn't worn counts, and each hand type keeps to itself
 			items: {
-				[HAND]: copy(30),
+				[HAND]: copy(50),
+				[HEAVY_2]: copy(30),
 				[MAIN]: copy(7),
 				[EITHER]: copy(4),
 				[HELM]: copy(3),
@@ -457,13 +462,27 @@ describe('slot bonus (0024 §4)', () => {
 		expect(mount({}).queryByRole('region', { name: SLOT_BONUS_NAME })).toBeNull();
 	});
 
+	it('has no card, and no part in an item’s stats, in the first zone', () => {
+		const page = mount({
+			items: {
+				[HAND]: copy(30),
+				[MAIN]: copy(7),
+				'zone-1/ring': copy(3),
+				'zone-1/rare-ring': copy(2)
+			},
+			loadout: { 'main-hand': HAND, ring: 'zone-1/ring' }
+		});
+		expect(page.queryByRole('region', { name: SLOT_BONUS_NAME })).toBeNull();
+		expect(details(page).querySelector('.power')).toBeNull();
+	});
+
 	it('splits a worn item’s main stats so the two add up to combat’s number', async () => {
 		const page = mount({
-			items: { [HAND]: copy(3, 5), [MAIN]: copy(7) },
+			items: { [HAND]: copy(3, 5), [HEAVY_2]: copy(40) },
 			loadout: { 'main-hand': HAND }
 		});
 		const own = base(HAND) * refineScale(3);
-		const value = own * (1 + slotBonus(3, gear));
+		const value = own * (1 + slotBonus(40, gear));
 		const [attack] = parts(page);
 		expect(attack.own).toBe(Number(own.toFixed(3)));
 		expect(sum(attack)).toBe(value.toFixed(3));
@@ -476,12 +495,16 @@ describe('slot bonus (0024 §4)', () => {
 		expect(totals()).toContain(`gear ${bonusText(value)}`);
 		expect(totals()).toContain(formatCombatStat(page.game.adventure.getPlayerCombatant().attack));
 
-		// Levelling raises the slot's total, and the card with it
+		// Levelling the worn item raises its own value, not the type's total
 		await fireEvent.click(details(page).querySelector('.refine')!);
 		await fireEvent.click(toggle(page));
-		expect(rows(page)[0].slice(0, 3)).toEqual([bonusTypeLabel('main-hand-heavy'), '5', percent(5)]);
+		expect(rows(page)[0].slice(0, 3)).toEqual([
+			bonusTypeLabel('main-hand-heavy'),
+			'40',
+			percent(40)
+		]);
 		expect(sum(parts(page)[0])).toBe(
-			(base(HAND) * refineScale(5) * (1 + slotBonus(5, gear))).toFixed(3)
+			(base(HAND) * refineScale(5) * (1 + slotBonus(40, gear))).toFixed(3)
 		);
 	});
 
@@ -505,26 +528,25 @@ describe('slot bonus (0024 §4)', () => {
 		[...details(page).querySelectorAll<HTMLElement>('.main')].map((line) => text(line));
 
 	it.each([
-		['a hand item', HAND, 'equip', 'main-hand-heavy'],
-		['an either-hand weapon', EITHER, 'equip in main hand', 'either-hand'],
-		['an either-hand weapon, off hand,', EITHER, 'equip in offhand', 'either-hand'],
-		['armor', HELM, 'equip', 'helm'],
-		['jewelry', AMULET, 'equip', 'amulet']
-	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, type) => {
-		// Alone in the arsenal, so the panel opens on it. Copies held, so gear has a preview
-		const page = mount({ items: { [key]: copy(3, 5) } });
+		['a hand item', HAND, 'equip', HEAVY_2],
+		['an either-hand weapon', EITHER, 'equip in main hand', 'zone-2/enemy-3/hand'],
+		['an either-hand weapon, off hand,', EITHER, 'equip in offhand', 'zone-2/enemy-3/hand'],
+		['armor', HELM, 'equip', HELM_2],
+		['jewelry', AMULET, 'equip', 'zone-2/amulet']
+	] as const)('shows %s unworn as it reads once equipped', async (_, key, button, spare) => {
+		// The panel opens on the first zone's item. Copies held, so gear has a preview
+		const page = mount({ items: { [key]: copy(3, 5), [spare]: copy(40) } });
 		const before = mainStats(page);
-		const { total } = page.game.adventure.getSlotBonus(type);
 		// Jewelry's level is its drops, and its stats are percentages
 		const own =
-			type === 'amulet'
+			key === AMULET
 				? Object.values(jewelry.items.find((i) => i.id === key)!.base).map(
 						(value) => value * jewelryScale(5, jewelry).main * 100
 					)
 				: Object.values(gear.items.find((i) => `${i.zone}/${i.id}` === key)!.base).map(
 						(value) => value * refineScale(3)
 					);
-		const by = 1 + slotBonus(total, type === 'amulet' ? jewelry : gear);
+		const by = 1 + slotBonus(40, key === AMULET ? jewelry : gear);
 		expect(parts(page).map(sum).sort()).toEqual(own.map((v) => (v * by).toFixed(3)).sort());
 
 		await fireEvent.click(within(details(page)).getByRole('button', { name: button }));
