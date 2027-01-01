@@ -161,7 +161,8 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
 ### Next session starts here
 
-1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). Feedback comes as he plays. When he sends his exported
+1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in
+   [0031](decisions/0031-rebalance.md#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31): act I's pace stays. Feedback comes as he plays. When he sends his exported
    save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
    purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
    comes before 0.100.0 (operator, 2026-12-31), and the simulator half can start before his save arrives.
