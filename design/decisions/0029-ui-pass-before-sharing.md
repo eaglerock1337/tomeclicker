@@ -79,6 +79,13 @@ down today. Measure it again afterwards.
 860px after; with zone 2 open, 1,432px before and 1,236px after. "After" includes the goal line, and for the new
 player the card's line. "Phone" means 600px wide or less.
 
+**Quick picker** (operator, 2026-12-31): getting to the areas is still clunky on a phone, so with no run going, the space where the two
+HP bars go offers the next run. It starts on the farthest area you can pay for. Chosen while building, open to change:
+
+- A list picks any other open area, or the waiting marathon. The choice stays until you leave the page.
+- Cost, AP and win chance show as on the area's card. With nothing affordable it shows the cheapest, and start waits.
+- It shows on every screen size. The cards keep their own start buttons.
+
 ### 6. Polish (operator, 2026-12-29)
 
 - Library typo: "kinetic reflex methodologies" (`idle-action-manager.ts`).

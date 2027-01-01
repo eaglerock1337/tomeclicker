@@ -4,6 +4,7 @@
 	import type { Config } from '#lib/config.ts';
 	import OutOfContent from '#lib/components/OutOfContent.svelte';
 	import GatePage from '#lib/components/GatePage.svelte';
+	import StartRow from '#lib/components/StartRow.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import StatusLineSwitches from '#lib/components/StatusLineSwitches.svelte';
 	import type { StatusLineSwitches as Switches } from '#lib/config.ts';
@@ -188,13 +189,6 @@
 		collapsedZones = toggleCollapsed(collapsedZones, id);
 	}
 
-	function winChanceLabel(percent: number) {
-		if (percent < 25) return 'very unlikely';
-		if (percent < 50) return 'risky';
-		if (percent < 75) return 'fair';
-		return 'good';
-	}
-
 	// The last zone's boss is beaten: nothing further is built, so the end of content notice
 	// stands where the next zone would. Wins, not lifetime kills: after a retreat the boss has
 	// to fall again. If that zone has a marathon, it has to be won too, once ever (0027)
@@ -229,10 +223,6 @@
 			return `win ${need} runs here to go on ${count(need)}.`;
 		}
 		return atTheEnd ? null : 'beat the boss here once to find the next zone.';
-	}
-
-	function start(key: string) {
-		if (game.startAdventure(key)) game = game;
 	}
 
 	// The Game reads its own copy (it isn't saved); the root also syncs it from the config,
@@ -453,9 +443,6 @@
 								{#each game.adventure.getOpenAreas(zone.id) as area (area.key)}
 									{@const isRunning = status?.area.key === area.key}
 									{@const hint = nextHint(zone, area)}
-									{@const winChance = Math.round(game.adventure.getWinChance(area.key) * 100)}
-									{@const odds = winChanceLabel(winChance)}
-									{@const chanceId = `win-chance-${area.key}`}
 									<div
 										class="area-card"
 										class:running={isRunning}
@@ -485,31 +472,17 @@
 											})} AP a run
 										</p>
 										{#if hint}<p id={`hint-${area.key}`} class="hint">{hint}</p>{/if}
-										<div class="area-actions">
-											<p id={chanceId} class="win-chance" data-odds={odds}>
-												win chance <strong>{winChance}%</strong>
-												<span>{odds}</span>
-											</p>
-											<button
-												class="start-button"
-												aria-describedby={game.adventure.isHeld(area.key)
-													? `hint-${area.key} ${chanceId}`
-													: chanceId}
-												disabled={!!status || !game.canStartAdventure(area.key)}
-												onclick={() => start(area.key)}
-											>
-												{isRunning ? 'running' : 'start'}
-											</button>
-										</div>
+										<StartRow
+											bind:game
+											area={area.key}
+											hintId={game.adventure.isHeld(area.key) ? `hint-${area.key}` : undefined}
+										/>
 									</div>
 								{/each}
 								<!-- The marathon (0027): listed only while it waits to be won -->
 								{#if game.adventure.getMarathon(zone.id)?.available}
 									{@const area = game.adventure.getMarathon(zone.id)!.area}
 									{@const isRunning = status?.area.key === area.key}
-									{@const winChance = Math.round(game.adventure.getWinChance(area.key) * 100)}
-									{@const odds = winChanceLabel(winChance)}
-									{@const chanceId = `win-chance-${area.key}`}
 									<div class="area-card marathon" class:running={isRunning}>
 										<h3 class="area-name">
 											{area.name}
@@ -529,20 +502,7 @@
 												narrow: narrowScreen.value
 											})} AP a run
 										</p>
-										<div class="area-actions">
-											<p id={chanceId} class="win-chance" data-odds={odds}>
-												win chance <strong>{winChance}%</strong>
-												<span>{odds}</span>
-											</p>
-											<button
-												class="start-button"
-												aria-describedby={chanceId}
-												disabled={!!status || !game.canStartAdventure(area.key)}
-												onclick={() => start(area.key)}
-											>
-												{isRunning ? 'running' : 'start'}
-											</button>
-										</div>
+										<StartRow bind:game area={area.key} />
 									</div>
 								{/if}
 							</div>
@@ -900,68 +860,6 @@
 
 	.area-card.held .hint {
 		opacity: 1;
-	}
-
-	.area-actions {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(5rem, 1fr);
-		gap: 0.75rem;
-	}
-
-	.win-chance {
-		--odds-color: var(--green);
-		margin: 0;
-		padding: 0.25rem 0 0.25rem 0.5rem;
-		border-inline-start: 0.25rem solid var(--odds-color);
-		font: 0.95rem var(--font-data);
-	}
-
-	.win-chance[data-odds='very unlikely'] {
-		--odds-color: var(--win-chance-low);
-	}
-
-	/* The existing error cue is orange across the theme palettes. */
-	.win-chance[data-odds='risky'] {
-		--odds-color: var(--red);
-	}
-
-	.win-chance[data-odds='fair'] {
-		--odds-color: var(--yellow);
-	}
-
-	.win-chance strong {
-		color: var(--odds-color);
-		font-size: 1.2rem;
-	}
-
-	.win-chance span {
-		display: block;
-		font-size: 0.8rem;
-	}
-
-	button.start-button {
-		min-height: 2.75rem;
-		padding: 0.4rem 1rem;
-		font-family: Lato, sans-serif;
-		font-size: 0.9rem;
-		font-weight: 700;
-		border-radius: 4px;
-		cursor: pointer;
-		border: 2px solid var(--text);
-		background: var(--bg);
-		color: var(--text);
-		-webkit-tap-highlight-color: transparent;
-		touch-action: manipulation;
-	}
-
-	button.start-button:not(:disabled) {
-		border-color: var(--green);
-		color: var(--green);
-	}
-
-	button.start-button:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
 	}
 
 	.tag {
