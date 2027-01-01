@@ -193,6 +193,16 @@ describe('jewelry (0024 §5)', () => {
 		expect(charm().textContent).toMatch(/\+[\d.]+%/);
 	});
 
+	it('shows a found charm as active in the item grid, on its own panel', () => {
+		const page = mount({ items: { [CHARM]: copy(8), [HAND]: copy() } });
+		const zone = within(page.getByRole('region', { name: 'zone 1' }));
+		const tile = zone.getByRole('button', { name: /always active/ });
+		expect(tile.classList.contains('worn')).toBe(true);
+		expect(tile.querySelector('.mark')).toBeNull();
+		expect(tile.parentElement!.querySelector('.charm-panel')).not.toBeNull();
+		expect(page.container.querySelectorAll('.zone .worn')).toHaveLength(1);
+	});
+
 	it('has no charms section before the first charm', () => {
 		const page = mount({ items: { [AMULET]: copy() } });
 		expect(page.queryByRole('region', { name: 'charms' })).toBeNull();
