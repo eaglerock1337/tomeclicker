@@ -45,6 +45,7 @@ describe('save schema (0009 §1)', () => {
 			    "nameChanged",
 			    "story",
 			    "playTimeMs",
+			    "levelStartMs",
 			    "seenNotes",
 			    "adventure",
 			    "seenUpgrades",
@@ -54,7 +55,7 @@ describe('save schema (0009 §1)', () => {
 			    "earlyCredit",
 			    "playLog",
 			  ],
-			  "saveVersion": "3.4",
+			  "saveVersion": "3.5",
 			}
 		`);
 	});

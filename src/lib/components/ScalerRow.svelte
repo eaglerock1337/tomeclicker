@@ -44,7 +44,7 @@
 		{#if !scaler.open}
 			<span class="why">
 				<Lock size={14} aria-hidden="true" /><span class="note">
-					{scalerOpenNote(scaler.opens)}
+					{scalerOpenNote(scaler.opens, scaler.progress)}
 				</span>
 			</span>
 		{/if}

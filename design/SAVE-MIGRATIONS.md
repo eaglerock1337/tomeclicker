@@ -62,6 +62,7 @@ without a bump, so update it, the constant and this table together.
 | 3.2     | Adds `story.journey.lockedAtStart`: how many items were locked when the journey began, for the item found again ([0026](decisions/0026-story-repeats.md)). A 3.1 journey in progress has 0, so that entry waits for its next retreat                                                                                                                                                                                                         | 0.78.0      |
 | 3.3     | No new field. Research after studying a stat became an upgrade, `back-to-the-books`: an older 3.x save at level 4 or above loads with it owned ([0034](decisions/0034-milestones.md) §2)                                                                                                                                                                                                                                                     | 0.80.0      |
 | 3.4     | Adds the optional `playLog`: what happened when, and where the time went ([0036](decisions/0036-play-log.md)). An older save's log starts when it loads. A log that can't be read is dropped, and the save still loads                                                                                                                                                                                                                       | 0.82.0      |
+| 3.5     | Adds `adventure.learned`: AP scalers open for good ([0018](decisions/0018-ap-upgrades.md)), and `levelStartMs`: `playTimeMs` when the current level began. An older 3.x save that has retreated loads with all five scalers open. Its time at a level counts from the load                                                                                                                                                                   | 0.91.0      |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -443,3 +444,10 @@ no 3.0 save needs them. `SavedRun.rules` stays, so the next change to combat can
 - **Remove by**: the 0.100.0 release (it is on the [roadmap's list](ROADMAP.md#3-ready-to-share-01000)). The game hasn't been shared
   yet, so few saves need it. Delete the block and its test. A save that still lacks the upgrade then buys it for 1 B EXP, and
   nothing else is lost. `SAVE_VERSION` stays as it is.
+
+### 15. Life lessons for older 3.x saves (2027-01-01)
+
+- **Where**: `readSave` in `save-manager.ts`.
+- **Workaround**: a 3.0 to 3.4 save that has retreated loads with all five AP scalers open, because they used to open almost at once
+  ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01)). Tested in `tests/unit/ap-upgrades.test.ts`.
+- **Remove by**: the 0.100.0 release, with #14. A save without it earns the lessons again, and nothing else is lost.

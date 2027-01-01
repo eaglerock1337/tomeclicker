@@ -209,12 +209,18 @@ describe('adventure progression', () => {
 		expect(r.milestones.every((m) => m.seconds !== null)).toBe(true);
 	});
 
-	it('buys recovery at the first defeat if the AP is already available', () => {
+	const unlock = (s: ReturnType<typeof small>) => () => profileStats(s, 'unlock');
+
+	it('buys recovery at the defeat that opens it if the AP is already available', () => {
 		const s = small();
 		s.progression.spending!.active = [{ id: 'defeat-recovery', level: 1 }];
 		const ap = loadApUpgrades().scalers['defeat-recovery'];
-		const buyer = new AdventureSpending(s, adventure, 'unlock', 'active', createSeededRng(s.seed));
+		const buyer = new AdventureSpending(s, adventure, unlock(s), 'active', createSeededRng(s.seed));
 		expect(buyer.settle(ap.baseCost, 'zone-1/area-1', 'won', 10)).toBe(false);
+		const { defeats } = ap.opens as { defeats: number };
+		for (let n = 1; n < defeats; n++) {
+			expect(buyer.settle(0, 'zone-1/area-1', 'lost', 15)).toBe(false);
+		}
 		expect(buyer.settle(0, 'zone-1/area-1', 'lost', 20)).toBe(true);
 		expect(buyer.purchases).toEqual([
 			{
@@ -234,7 +240,13 @@ describe('adventure progression', () => {
 		const s = small();
 		s.progression.spending!.passive = [{ id: 'light-pack', level: 1 }];
 		const cost = loadApUpgrades().cells['light-pack'].costs[0];
-		const buyer = new AdventureSpending(s, adventure, 'unlock', 'passive', createSeededRng(s.seed));
+		const buyer = new AdventureSpending(
+			s,
+			adventure,
+			unlock(s),
+			'passive',
+			createSeededRng(s.seed)
+		);
 		expect(buyer.settle(cost, 'zone-1/area-1', 'repeat', 10)).toBe(false);
 		expect(buyer.manager.getAp()).toBe(cost);
 		expect(buyer.settle(1, 'zone-1/area-1', 'won', 20)).toBe(true);

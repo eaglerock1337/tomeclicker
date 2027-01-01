@@ -318,6 +318,7 @@ describe('AdventureManager: saves (format 2.4)', () => {
 			journeyAp: 50,
 			apUnlocked: true,
 			apUpgrades: { 'packed-lunch': 2, 'future-cell': 3 },
+			learned: ['bounty', 'future-lesson'],
 			defeats: { 'zone-1/enemy-1': 12, 'zone-9/enemy-3': 4 },
 			bestiary: { 'zone-1/enemy-1': { read: true }, 'zone-9/enemy-3': { read: false, future: 1 } },
 			gearPickupClaims: { 'zone-9/enemy-3': true },

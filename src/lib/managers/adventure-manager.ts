@@ -179,6 +179,8 @@ export interface AdventureState {
 	apUnlocked: boolean;
 	/** AP upgrade or scaler id → level (2.5, 0018). Reset at retreat; unknown ids round-trip */
 	apUpgrades: Record<string, number>;
+	/** Scaler ids whose gate was met once (3.5, 0018): open for good. Unknown ids round-trip */
+	learned: string[];
 	/** Enemy key → kills, ever, deaths included (2.5, 0007): the bestiary's tiers */
 	defeats: Record<string, number>;
 	/** Enemy key → its unlocked bestiary record (2.5, 0007). Kept through retreats */
@@ -206,6 +208,7 @@ export function emptyAdventureState(): AdventureState {
 		journeyAp: 0,
 		apUnlocked: false,
 		apUpgrades: {},
+		learned: [],
 		defeats: {},
 		bestiary: {},
 		gearPickupClaims: {},
@@ -258,6 +261,8 @@ export interface AdventureDeps {
 	 * (0018, draft §3). Absent means 1, so the echo does nothing.
 	 */
 	getDisciplineFactor?(): number;
+	/** Play time at the current character level, for a scaler's gate (0018). Absent: 0 */
+	getLevelHours?(): number;
 	/**
 	 * Gives back part of an entry cost (haggling, 0018). Absent: addCharacterExp.
 	 * Separate because a refund is the player's own EXP back, not EXP earned.
@@ -307,6 +312,8 @@ export interface ApScalerView {
 	description: string;
 	/** What opens it (ap-upgrades.yaml) */
 	opens: ApScalerConfig['opens'];
+	/** How far the gate is, in its own unit */
+	progress: number;
 	level: number;
 	nextCost: number;
 	open: boolean;
@@ -717,9 +724,14 @@ export class AdventureManager {
 	private entryCostAt(key: string, completions: number): number {
 		const area = this.byKey.get(key);
 		if (!area) return Infinity;
+		const growth = this.entryGrowth(area, completions);
+		return area.entryCharExp * this.deps.getCharExpMultiplier() * growth * this.effects().entry;
+	}
+
+	/** How many times over this many victories have raised an area's entry, before discounts */
+	private entryGrowth(area: Area, completions: number): number {
 		const { perVictory, exponent } = area.entryScaling;
-		const victories = (1 + perVictory * completions) ** exponent;
-		return area.entryCharExp * this.deps.getCharExpMultiplier() * victories * this.effects().entry;
+		return (1 + perVictory * completions) ** exponent;
 	}
 
 	canStart(key: string): boolean {
@@ -1440,6 +1452,7 @@ export class AdventureManager {
 				name: scaler.name,
 				description: scaler.description,
 				opens: scaler.opens,
+				progress: this.gateProgress(scaler.opens).now,
 				level,
 				nextCost,
 				open,
@@ -1579,9 +1592,11 @@ export class AdventureManager {
 	/**
 	 * The retreat (0018, 0012 §2): unspent AP, every AP purchase, journey AP and
 	 * each area's victories reset, any run is dropped and items lock (0024 §2).
-	 * The bestiary, met enemies, deaths, items and the AP page's unlock are kept.
+	 * The bestiary, met enemies, deaths, items, learned scalers and the AP page's
+	 * unlock are kept.
 	 */
 	resetJourney(): void {
+		this.learnLessons();
 		this.abandon();
 		this.state.ap = 0;
 		this.state.journeyAp = 0;
@@ -1612,18 +1627,41 @@ export class AdventureManager {
 		return above === null || this.getApUpgradeLevel(above) > 0 ? 'open' : 'locked';
 	}
 
-	/** Open once its gate is met, and for good once a level is owned (0021 §6) */
+	/** Open once its gate has been met, for good (0018 "Life lessons"), or with a level owned */
 	private isScalerOpen(id: string, scaler: ApScalerConfig): boolean {
-		if (this.getApUpgradeLevel(id) > 0) return true;
-		const { opens } = scaler;
-		if ('cell' in opens) return this.getApUpgradeLevel(opens.cell) > 0;
-		if ('anyColumn' in opens) {
-			return Object.entries(this.apConfig.cells).some(
-				([cellId, cell]) =>
-					opens.anyColumn.includes(cell.column) && this.getApUpgradeLevel(cellId) > 0
-			);
+		if (this.getApUpgradeLevel(id) > 0 || this.state.learned.includes(id)) return true;
+		const { now, need } = this.gateProgress(scaler.opens);
+		return now >= need;
+	}
+
+	/**
+	 * Remembers every open scaler. Within a journey the gates only move forward, so this
+	 * is needed just before one goes back: a level up (the hours) and the retreat.
+	 */
+	learnLessons(): void {
+		for (const [id, scaler] of Object.entries(this.apConfig.scalers)) {
+			if (!this.state.learned.includes(id) && this.isScalerOpen(id, scaler)) {
+				this.state.learned.push(id);
+			}
 		}
-		return this.state.deaths >= opens.defeats;
+	}
+
+	/** Where the player stands on a scaler's gate */
+	private gateProgress(opens: ApScalerConfig['opens']): { now: number; need: number } {
+		if ('defeats' in opens) return { now: this.state.deaths, need: opens.defeats };
+		if ('entryGrowth' in opens) {
+			const growth = [...this.byKey.values()].map((area) =>
+				this.entryGrowth(area, this.getCompletions(area.key))
+			);
+			return { now: Math.max(1, ...growth), need: opens.entryGrowth };
+		}
+		if ('apSpent' in opens) {
+			return { now: Math.max(0, this.state.journeyAp - this.state.ap), need: opens.apSpent };
+		}
+		if ('stat' in opens) {
+			return { now: Math.max(...Object.values(this.deps.getStats())), need: opens.stat };
+		}
+		return { now: this.deps.getLevelHours?.() ?? 0, need: opens.levelHours };
 	}
 
 	/** The (n+1)-th level costs round(baseCost × costGrowth^n), so prices read as whole AP */
@@ -2048,6 +2086,7 @@ export class AdventureManager {
 			journeyAp: this.state.journeyAp,
 			apUnlocked: this.state.apUnlocked,
 			apUpgrades: { ...this.state.apUpgrades },
+			learned: [...this.state.learned],
 			defeats: { ...this.state.defeats },
 			bestiary: structuredClone(this.state.bestiary),
 			gearPickupClaims: { ...this.state.gearPickupClaims },
@@ -2073,6 +2112,7 @@ export class AdventureManager {
 			journeyAp: saved.journeyAp,
 			apUnlocked: saved.apUnlocked,
 			apUpgrades: { ...saved.apUpgrades },
+			learned: [...saved.learned],
 			defeats: { ...saved.defeats },
 			bestiary: structuredClone(saved.bestiary),
 			gearPickupClaims: { ...saved.gearPickupClaims },

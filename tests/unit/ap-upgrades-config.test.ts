@@ -31,10 +31,10 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(at('passive', 2)).toBe('haggling');
 		expect(at('passive', 3)).toBe('deep-study');
 		expect(Object.keys(config.scalers)).toEqual([
+			'defeat-recovery',
 			'supply-lines',
 			'disciplines-echo',
 			'bounty',
-			'defeat-recovery',
 			'fresh-perspective'
 		]);
 		expect(config.grid.exclusive).toEqual({ rows: [3, 4], columns: ['active', 'passive'] });
@@ -60,10 +60,10 @@ describe('ap-upgrades.yaml (0018, draft §2-§3, §8)', () => {
 		expect(() => loadApUpgradesFromData(shared)).toThrow(/also names a cell/);
 	});
 
-	it('rejects a gate naming a cell that does not exist', () => {
+	it('rejects a gate of an unknown kind', () => {
 		const bad = structuredClone(config);
-		bad.scalers['bounty'].opens = { cell: 'no-such-cell' };
-		expect(() => loadApUpgradesFromData(bad)).toThrow(/unknown cell/);
+		bad.scalers['bounty'].opens = { patience: 1 } as never;
+		expect(() => loadApUpgradesFromData(bad)).toThrow(/opens/);
 	});
 
 	it('rejects a cell or scaler with no effect, and half of the echo’s share', () => {

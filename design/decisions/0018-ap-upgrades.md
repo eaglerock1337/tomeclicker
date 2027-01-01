@@ -21,8 +21,7 @@ shows AP when the full formatted amount fits.
   Auto-resume after refilling the EXP bank moves to training row 4 (below).
 - The note after a won run names auto-retry only once it is bought. Before that it says just that the run is done,
   and after a retreat that auto-retry isn't bought yet (operator, 2026-12-31).
-- [0021 §6](0021-adventure-playtest.md) gives the four uncapped scalers
-  individual gates. Discipline’s echo multiplies adventure stat EXP by
+- The uncapped scalers are the [life lessons](#life-lessons-operator-2027-01-01), each with its own gate. Discipline’s echo multiplies adventure stat EXP by
   `DisciplineFactor^share`, where the share approaches 25%.
 - A run's AP line says "so far" only until its fights end (operator, 2026-12-31). Heading home after a win it is just the
   amount. After a defeat or an early return, which pay nothing, it says "lost" (chosen while building).
@@ -131,6 +130,28 @@ Runs 3 and 4 get a little longer because the sim buys the cheapest scaler first,
 from the others. Run 6 takes about 28 h and run 7 doesn't finish in 36: AP grows about ×3 a run and level
 costs ×1,000. KP income is the proposed answer ([draft](../drafts/0012-run-6-level-wait.md)).
 With zone 2 closed, run 5 still doesn't finish in 24 h (tried at 5,000 AP and ×1.4), which opening zone 2 answers.
+
+### Life lessons (operator, 2027-01-01)
+
+The uncapped scalers should feel special: they unlock, roughly in order, and each opens only once the player has dealt with
+the consequence it helps with. The gate also teaches what is worth buying: defeat recovery isn't, until you have lost a few times.
+His name for the section is "life lessons", with sayings for names. Ids in the code and the save are unchanged.
+
+| Name (was)                             | Opens when                                     | After adventure opens, active / passive |
+| -------------------------------------- | ---------------------------------------------- | --------------------------------------- |
+| get back up (defeat recovery)          | 3 runs are lost, ever                          | 0.1 h / 0.7 h                           |
+| waste not, want not (supply lines)     | wins double an area's entry (10 in most areas) | 1.2 h / 1.7 h                           |
+| hard work pays off (discipline's echo) | any physical stat reaches 18                   | 2.2 h / 2.9 h                           |
+| know your worth (bounty)               | 1,000 AP is spent in a journey                 | 4.1 h / 4.8 h                           |
+| sleep on it (fresh perspective)        | 3 hours are played at one character level      | 4.1 h / 3.5 h                           |
+
+- **The order is the expected one, not enforced**: a player who rarely loses isn't stuck behind the defeat one.
+- **Learned once, for good** (operator): a retreat resets the levels, never the unlock (save 3.5).
+- He asked for the pain to be felt, and for the amounts to show cause and effect. So entry opens on its own price, and every locked card says how
+  far along the player is. He suggested 5 defeats, then picked 3 once he saw that simulated players average about 5 in all of zone 1.
+- The other amounts are the lead's first guesses. The times are typical first journeys in the retreat sim (`none-zone2`, 8 players a path).
+- **No run gets longer**: the median first retreat is 6.9 h active and 9.4 h passive, against 6.9 h and 9.3 h before. Runs 2 and 3 match within 0.1 h.
+- A save from before 3.5 keeps every lesson if it has retreated, and any it has bought. Otherwise an unbought one locks again until its gate is met.
 
 ## Alternatives considered
 

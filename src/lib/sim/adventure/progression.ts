@@ -243,7 +243,7 @@ export function runProgression(
 	const spending =
 		path === 'none'
 			? null
-			: new AdventureSpending(scenario, adventure, profileId, path, rng, journey?.ap);
+			: new AdventureSpending(scenario, adventure, () => physical(manager), path, rng, journey?.ap);
 	if (spending) journey?.started(spending);
 	const ap = spending?.manager;
 	const maxSeconds = policy.maxHours * 3600;

@@ -161,7 +161,7 @@
 			{/if}
 		</p>
 
-		<h2 class="scalers-title">permanent scalers</h2>
+		<h2 class="scalers-title">life lessons</h2>
 		<div class="scalers">
 			{#each scalers as scaler (scaler.id)}
 				<ScalerRow {scaler} flash={flashId === scaler.id} onbuy={() => buy(scaler.id)} />
