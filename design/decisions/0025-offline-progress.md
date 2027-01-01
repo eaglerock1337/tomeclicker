@@ -66,6 +66,11 @@ open map. An older build keeps the node and ignores it.
 | Adventure in v1                   | Needs rules for deaths, entry costs, drops, first-boss KP and stories |
 | A rate upgrade in v1              | One number to tune first                                              |
 
+## A locked phone (operator, 2026-12-31)
+
+Before the KP node, a gap pays at most 90 seconds. That stays. For a phone that locks quickly he chose **a setting that keeps the screen
+on while the game is open**, where the browser allows it, over paying more or selling an early offline upgrade. Not built.
+
 ## Open questions
 
 - The higher-order upgrades: which cost AP and which KP, with step sizes (gamey-boi, with a pacing

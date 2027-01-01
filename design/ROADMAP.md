@@ -133,6 +133,7 @@ Things the operator will write or choose are marked _his_.
 
 **Clearer screens**
 
+- [ ] **[Keep the screen on](decisions/0025-offline-progress.md#a-locked-phone-operator-2026-12-31)** — a setting for phones that lock quickly. No date chosen; small enough to come sooner.
 - [ ] **[Named sidebar](decisions/0029-ui-pass-before-sharing.md)** on desktop, always open.
 - [ ] **Adventure screens** — area cards with less competing information, checked with the operator on phone and desktop in both themes. Then a stat sheet and more Statistics breakdowns.
 

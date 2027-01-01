@@ -158,8 +158,10 @@ Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and 
 - **The best upgrade to buy now**, highlighted, with a choice between active and passive play. It needs a rule for "best":
   probably the shortest time to pay for itself at the player's own rates. The simulator's players already choose upgrades by
   a rule, which is a place to start.
-- **Choose which upgrade sections count toward the notification number**, with a check box for each (operator's "maybe", 2026-12-31). In his playtest he
+- **Choose which upgrade sections count toward the notification number**, with a check box for each (operator, 2026-12-31). In his playtest he
   bought upgrades mostly to clear the count ([0031](0031-rebalance.md#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31)).
+  He leans toward the usual stages (§1): a special upgrade first, then a later milestone that gives it for good. Still a "maybe": no
+  price, level or retreat is chosen.
 
 ## Alternatives considered
 
