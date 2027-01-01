@@ -20,9 +20,9 @@ firstLevelCap: 5 # +1 each run (0012 §2)
 # What each retreat needs on top of the level and stat caps (0012 §28, §30).
 # Retreats 2 and 3 are gamey-boi's proposal
 gates:
-  - { ap: 1000, exp: 1.0e+13 }
-  - { ap: 5000, exp: 1.0e+16 }
-  - { ap: 15000, exp: 1.0e+19 }
+  - { ap: 1000, exp: 3.0e+14 }
+  - { ap: 5000, exp: 1.0e+18 }
+  - { ap: 15000, exp: 3.0e+20 }
 
 # After the path's AP list: the cheapest open one of these each time
 thenCheapest: [packed-lunch, light-pack, disciplines-echo, supply-lines, bounty, fresh-perspective]

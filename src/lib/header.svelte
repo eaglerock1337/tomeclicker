@@ -179,10 +179,11 @@
 		</div>
 	{/if}
 	<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
-	{#if running?.kind === 'adventure' && lineMode === 'action'}
-		<div class="running run-line"><RunBars run={running} /></div>
+	<!-- On the road there is no fight to show, so one bar takes the whole width -->
+	{#if running?.shortDetail && lineMode === 'action'}
+		<div class="running fight-line"><RunBars run={running} /></div>
 	{:else if running && lineMode === 'action'}
-		<div class="running">
+		<div class="running" class:travel-line={running.kind === 'adventure'}>
 			<span class="running-text">
 				{#if running.training}
 					{@const t = running.training}
@@ -202,10 +203,13 @@
 					</span>
 				{:else}
 					<span>{running.label}</span>
+					{#if running.detail}<span class="sep-before">{running.detail}</span>{/if}
 				{/if}
 				<!-- One more centred segment; phones show the number alone, wider screens say what it is -->
 				<span class="sep-before running-percent">
-					<span class="medium">cycle&nbsp;</span>{formatPercent(running.progress)}
+					{#if running.kind === 'study'}<span class="medium">cycle&nbsp;</span>{/if}{formatPercent(
+						running.progress
+					)}
 				</span>
 			</span>
 			<div class="running-track" aria-hidden="true">
@@ -363,9 +367,23 @@
 		box-sizing: border-box;
 	}
 
-	/* A run brings its own bars */
-	.run-line {
-		padding: 2px 5px 3px;
+	/* A fight's three bars sit where the one bar does, over the header's own bottom padding, so
+	   the line is as tall in a fight as on the road or in training */
+	.running.fight-line {
+		padding-bottom: 0;
+		margin-bottom: -2px;
+	}
+
+	/* One row on the smallest phones too: the area's name gives way */
+	.travel-line .running-text {
+		flex-wrap: nowrap;
+	}
+
+	.travel-line .running-text > :first-child {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	/* A flex row: the gap spaces the segments, so source whitespace never matters and a

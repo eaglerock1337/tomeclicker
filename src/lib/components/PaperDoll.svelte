@@ -72,8 +72,9 @@
 
 <div class="doll">
 	<svg class="body" viewBox="0 {TOP} {WIDTH} {HEIGHT}" aria-hidden="true">
-		<circle cx="110" cy="31" r="35" />
 		<path d={BODY} />
+		<!-- In front, so the chin covers the top of the neck (operator, 2027-01-01) -->
+		<circle cx="110" cy="31" r="35" />
 		{#if worn.has('amulet')}<path class="chain" d={CHAIN} />{/if}
 	</svg>
 	{#each PLACES as { slot, icon, x, y } (slot)}

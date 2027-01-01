@@ -14,8 +14,11 @@
 		game: Game;
 		/** The player's own choice; null follows the offer */
 		picked: string | null;
+		/** How the last run ended, when that isn't plain */
+		note?: string | null;
+		defeated?: boolean;
 	}
-	let { game = $bindable(), picked = $bindable() }: Props = $props();
+	let { game = $bindable(), picked = $bindable(), note = null, defeated = false }: Props = $props();
 
 	const groups = $derived(
 		game.adventure
@@ -51,6 +54,7 @@
 </script>
 
 <div class="picker">
+	{#if note}<p class="stop-note" class:death={defeated} role="status">{note}</p>{/if}
 	<label for="quick-area">next run</label>
 	<select id="quick-area" bind:value={() => area.key, (key) => (picked = key)}>
 		{#each groups as { zone, areas } (zone.id)}
@@ -94,6 +98,16 @@
 		border: 2px solid var(--text);
 		border-radius: 4px;
 		font: 1rem var(--font-data);
+	}
+
+	.stop-note {
+		margin: 0;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+	}
+
+	.stop-note.death {
+		border-color: var(--red);
 	}
 
 	.stats {

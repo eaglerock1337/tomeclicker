@@ -574,6 +574,16 @@ Adventure's structure is in 0005 §3 and 0006 §8a. What this doc needs:
   that level** (operator, 2026-12-25). Read as: size each gate from what a normal
   player has when the run's level and stats are maxed.
   - **EXP: ×1,000 per retreat** (1e13, 1e16, 1e19), the same step as the level cost.
+    _Replaced 2027-01-01_: in his playtest the EXP requirement was met at 401 of 1,000 AP and 15 of 25 in his stats. "I don't want it to be
+    hard, but I also don't want it to be like pointless." Now **3e14, 1e18 and 3e20**, and 1e22 and ×1,000 after that, as before. In the sim
+    (set D, 8 seeds) EXP is then met at about the same time as AP, and never holds up a retreat. Hours, active / passive:
+
+    | Retreat | EXP before | EXP now   | AP        | Retreat   |
+    | ------- | ---------- | --------- | --------- | --------- |
+    | 1       | 1.6 / 3.2  | 3.2 / 6.3 | 3.5 / 5.5 | 6.7 / 9.0 |
+    | 2       | 0.7 / 1.6  | 1.8 / 3.0 | 3.0 / 3.7 | 4.1 / 5.1 |
+    | 3       | 1.6 / 2.7  | 2.8 / 4.1 | 3.9 / 4.7 | 5.3 / 6.1 |
+
   - **AP: about a fifth of what a set C player has by then**, from the sim: 1,000 of
     5,300, 5,000 of 25,000, 15,000 of 77,000. Later gates get the same share once the
     sim covers them. This replaces the ×10 AP rule.

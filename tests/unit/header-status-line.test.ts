@@ -209,6 +209,16 @@ describe('Header fight line', () => {
 		expect(values).toEqual(['50', '90', '75']);
 	});
 
+	it('gives the road one whole bar, with where and how far', () => {
+		const { container } = render(Header, { props: { game: stubbedGame('library', 'adventure') } });
+		const line = container.querySelector('.running')!;
+		expect(line.querySelectorAll('[role="progressbar"]')).toHaveLength(0);
+		expect(line.querySelector<HTMLElement>('.running-fill')!.style.width).toBe('50%');
+		const text = line.textContent!.replace(/\s+/g, ' ');
+		for (const part of ['Somewhere', 'heading out', '50%']) expect(text).toContain(part);
+		expect(text).not.toContain('cycle');
+	});
+
 	it('keeps the enemy bar, empty, between fights', () => {
 		expect(bars(null).values).toEqual(['50', '90', '0']);
 	});

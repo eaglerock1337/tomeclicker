@@ -126,7 +126,8 @@ earn nothing".
     one is a surprise. No locked placeholders.
   - **Training slots are their own section**, apart from the loadout,
     and the section stays hidden until the first training slot unlocks.
-  - A **body silhouette** behind the doll, so it reads as a body.
+  - A **body silhouette** behind the doll, so it reads as a body. The head is in front of the
+    neck (operator, 2027-01-01).
   - Start with **1 amulet and 1 ring**. Charms should be usable too; how
     many and when is open.
   - **Refining is per item**: one button refines every held duplicate of

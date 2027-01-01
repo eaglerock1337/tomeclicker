@@ -85,23 +85,20 @@
 		/* "12 of 12", then you and the enemy share the rest evenly, once the longest enemy
 		   name fits (0029 §3). A long player name is cut off */
 		grid-template-columns: minmax(8ch, max-content) minmax(0, 1fr) minmax(20.5ch, 1fr);
-		gap: 0.6rem;
+		gap: 0.45rem; /* about the gap to the header's edges */
 	}
 
-	/* The bar and, where it fits, the amount. The name has a line of its own */
+	/* The name and, where it fits, the amount, over their bar: like the EXP row above it */
 	.meter {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template: 'name amount' 'bar bar' / minmax(0, 1fr) auto;
 		align-content: start;
-		align-items: center;
 		row-gap: 2px;
 		min-width: 0;
 	}
 
 	.name {
-		grid-column: 1 / -1;
-		/* Below the bar. Drop this one line to put the name above it */
-		order: 1;
+		grid-area: name;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -114,17 +111,18 @@
 	}
 
 	.amount {
-		margin-left: 0.6ch;
+		grid-area: amount;
+		margin-left: 1ch;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
 
 	.bar {
+		grid-area: bar;
 		display: block;
-		height: 5px;
+		height: var(--bar-height); /* the header's */
 		overflow: hidden;
 		background: var(--bg);
-		border-radius: 3px;
 	}
 
 	.fill {
@@ -146,6 +144,7 @@
 	@container (max-width: 19rem) {
 		.run-bars:not(.large) .meters {
 			font-size: 0.85em;
+			line-height: 1.55; /* as tall as the full size */
 		}
 	}
 
@@ -159,16 +158,12 @@
 		}
 	}
 
-	/* The amounts only where they fit beside a bar, measured with six-digit HP */
-	@container (min-width: 40rem) {
-		/* You and the enemy evenly, each with room for an amount beside the bar */
+	/* The amounts only where they fit beside the longest name with six-digit HP. In em, since
+	   the line's text grows at 1024px */
+	@container (min-width: 63em) {
 		.run-bars:not(.large) .meters {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+			grid-template-columns: 19ch minmax(0, 1fr) minmax(0, 1fr);
 			gap: 1.5rem;
-		}
-
-		.run-bars:not(.large) .bar {
-			height: 0.5em;
 		}
 
 		.run-bars:not(.large) .amount {
@@ -177,6 +172,10 @@
 	}
 
 	@container (min-width: 100rem) {
+		.run-bars:not(.large) .meters {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
 		.area {
 			display: inline;
 			margin-right: 0.6ch;
@@ -194,8 +193,6 @@
 	}
 
 	.large .meter {
-		display: grid;
-		grid-template: 'name amount' 'bar bar' / minmax(0, 1fr) auto;
 		align-items: end;
 		gap: 0.25rem 0.75rem;
 	}
@@ -207,8 +204,6 @@
 
 	/* Names wrap rather than cut off, and their bars still line up */
 	.large .name {
-		grid-area: name;
-		order: 0;
 		font-size: 0.85rem;
 		font-weight: 700;
 		white-space: normal;
@@ -222,7 +217,6 @@
 	}
 
 	.large .bar {
-		grid-area: bar;
 		box-sizing: border-box;
 		height: 0.9rem;
 		border: 1px solid var(--text);
@@ -230,7 +224,6 @@
 	}
 
 	.large .amount {
-		grid-area: amount;
 		display: block;
 		margin-left: 0;
 		min-height: 1.2em;

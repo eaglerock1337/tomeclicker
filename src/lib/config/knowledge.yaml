@@ -98,11 +98,13 @@ away: { rate: 0.5 }
 
 # Journey totals a retreat also needs, on top of the level and stat caps (0012
 # §28, §30). Listed by retreat: the first entry is the first retreat
+# EXP is met about when AP is, so neither is there for show (operator, 2027-01-01)
 gates:
   list:
-    - { ap: 1000, exp: 1.0e+13 }
-    - { ap: 5000, exp: 1.0e+16 }
-    - { ap: 15000, exp: 1.0e+19 }
+    - { ap: 1000, exp: 3.0e+14 }
+    - { ap: 5000, exp: 1.0e+18 }
+    - { ap: 15000, exp: 3.0e+20 }
+    - { ap: 15000, exp: 1.0e+22 }
   # Past the list, PROVISIONAL: each retreat multiplies the last gate by these.
   # EXP keeps the level cost's step. AP's share of what a player has by then
   # isn't known yet (the sim doesn't cover it), so AP stays put
