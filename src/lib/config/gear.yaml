@@ -24,7 +24,7 @@ zone: zone-1
 maxLevel: 100
 # Main stats grow linearly from x1 at +1 to this at maxLevel
 statScaleAtMax: 2
-# The slot bonus (0024 §4): each item level found of a type (in the hands, each weapon type
+# The slot bonus (0024 §4): each level of an unworn item of a type (in the hands, each weapon type
 # and the shield; elsewhere the slot) adds this share to the worn item's main stats, without limit
 slotBonusPerLevel: 0.001
 # Every `special` below, and this set bonus, is the FULL value at mastery 100.

@@ -54,7 +54,7 @@ arsenal:
     - Extra copies level an item up, which raises its main stat. I have to click level up.
     - Expertise is training. Wearing an item earns it, and it raises the item's special
       ability. The item's level limits how far it can go.
-    - Mastery is per type. Everything I find of a type makes the one I wear stronger.
+    - Mastery is per type. The items I'm not wearing make the one I wear stronger. It starts in zone 2.
     - Main hand, off hand and either hand items. A shield blocks, an off-hand weapon
       parries and can get in an extra hit.
     - Wearing all five armor pieces gives a set bonus.

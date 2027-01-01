@@ -412,19 +412,49 @@ export class Arsenal {
 		);
 	}
 
-	/** The item levels found of each type, read straight from the saved items. */
-	private slotTotals(): SlotTotals {
+	/** The item levels found of each type and not in `loadout`, read straight from the saved items. */
+	private slotTotals(loadout = this.state.loadout): SlotTotals {
 		const { items } = this.state;
+		const wornKeys = new Set(Object.values(loadout));
 		return slotTotals([
 			...this.gear.items.flatMap((item) => {
-				const saved = items[gearKey(item)];
-				return saved?.drops ? [{ item, level: itemProgress(saved, this.gear).level }] : [];
+				const key = gearKey(item);
+				const saved = items[key];
+				if (!saved?.drops) return [];
+				return [{ item, level: itemProgress(saved, this.gear).level, worn: wornKeys.has(key) }];
 			}),
 			...this.jewelry.items.flatMap((item) => {
 				const drops = items[item.id]?.drops;
-				return drops ? [{ item, level: jewelryLevel(drops, this.jewelry) }] : [];
+				if (!drops) return [];
+				return [{ item, level: jewelryLevel(drops, this.jewelry), worn: wornKeys.has(item.id) }];
 			})
 		]);
+	}
+
+	/**
+	 * What the slot bonus adds to one item: as worn, or as it would be once equipped
+	 * where `equipGear` puts it by default, so the two compare.
+	 */
+	getItemSlotBonus(key: string): number {
+		const item = this.gearByKey.get(key) ?? this.jewelryByKey.get(key);
+		if (!item || isCharm(item)) return 0;
+		const { loadout } = this.state;
+		const worn = Object.values(loadout).includes(key);
+		const totals = this.slotTotals(worn ? loadout : { ...loadout, [this.defaultSlot(item)]: key });
+		return slotBonus(totals[bonusType(item)] ?? 0, isJewelry(item) ? this.jewelry : this.gear);
+	}
+
+	/** Where an item not worn goes when no slot is asked for: a free one that fits, or the first. */
+	private defaultSlot(item: GearItem | JewelryItem): LoadoutSlot {
+		const { loadout } = this.state;
+		if (isJewelry(item)) {
+			const slots = WORN_JEWELRY_SLOTS.filter(
+				(slot) => fitsJewelrySlot(item, slot) && this.isSlotOpen(slot)
+			);
+			return slots.find((slot) => !loadout[slot]) ?? slots[0];
+		}
+		if (item.slot !== 'either-hand') return item.slot;
+		return loadout['main-hand'] && !loadout['off-hand'] ? 'off-hand' : 'main-hand';
 	}
 
 	/**
@@ -495,7 +525,7 @@ export class Arsenal {
 			const worn = this.ownedJewelry(piece);
 			if (!worn || worn.locked) return false;
 			const { slots, equippedSlot } = worn;
-			const target = slot ?? equippedSlot ?? slots.find((s) => !this.state.loadout[s]) ?? slots[0];
+			const target = slot ?? equippedSlot ?? this.defaultSlot(piece);
 			if (!slots.some((s) => s === target)) return false;
 			// One of each: moving a ring empties the slot it was in
 			if (equippedSlot) delete this.state.loadout[equippedSlot];
@@ -506,14 +536,7 @@ export class Arsenal {
 		}
 		const owned = this.ownedGear(key);
 		if (!owned || owned.locked) return false;
-		const preferred =
-			owned.item.slot === 'either-hand'
-				? (owned.equippedSlot ??
-					(this.state.loadout['main-hand'] && !this.state.loadout['off-hand']
-						? 'off-hand'
-						: 'main-hand'))
-				: owned.item.slot;
-		const target = slot ?? preferred;
+		const target = slot ?? owned.equippedSlot ?? this.defaultSlot(owned.item);
 		if (!fitsSlot(owned.item, target)) return false;
 		for (const other of EQUIPMENT_SLOTS) {
 			if (other !== target && this.state.loadout[other] === key) delete this.state.loadout[other];

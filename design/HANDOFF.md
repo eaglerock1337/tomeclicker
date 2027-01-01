@@ -163,6 +163,9 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 level, new words for `go to adventure`, the green nav glow when adventure is ready ([0033](decisions/0033-tutorial-bar.md),
 [0003](decisions/0003-ui-cue-vocabulary.md)), and a slower end to interludes ([0019](decisions/0019-act-interludes.md)).
 
+**On `claude/nifty-rubin-9mayk1` (no PR yet, 2027-01-01):** mastery (the slot bonus in code) counts only the items not worn, and starts
+with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)). From his playtest, which was in zone 1, area 3.
+
 ### Next session starts here
 
 1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in

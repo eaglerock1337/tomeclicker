@@ -80,8 +80,8 @@ earn nothing".
 
 ### 2. Retreats (operator, 2026-12-22)
 
-- **The slot bonus survives a retreat in full** (operator, 2026-12-25): it counts every item
-  ever found, locked ones too, so it never goes backwards.
+- **The slot bonus survives a retreat in full** (operator, 2026-12-25): every item ever found
+  still counts, locked ones too. Since 2027-01-01 the items worn don't (§4).
 - **Refine and held duplicates are kept.** The arsenal lists every item
   ever found, but an item is locked after a retreat until it drops once in
   the new run.
@@ -188,8 +188,8 @@ earn nothing".
   each doll tile and the slot bonus block in item details.
   - The **"mastery" card** sits under combat totals, closed until opened
     (nothing saved). Open, it says what the bonus does and lists each type (§4) with
-    something found: total levels, bonus, and the bonus at one more level. Types
-    with nothing found are left out, so later ones stay a surprise, and no
+    an item to spare: total levels, bonus, and the bonus at one more level. Types
+    with none are left out, and with them the whole card in zone 1, so later ones stay a surprise, and no
     maximum is shown.
   - **Item details** give each main stat as the item's own value, then the slot
     bonus's part in smaller type: "attack +1.363 (+0.525 mastery)" (operator,
@@ -259,12 +259,24 @@ gamey-boi. Settled so far:
   no save change, and a run keeps the stats it started with. **Zone 2 stays as
   it is for now** and is scaled up once zone 1 is settled. Where it shows is in §3 (operator, 2026-12-25):
   its own card and the part in parentheses after an item's main stats.
+- **Only the items you don't wear count** (operator, 2027-01-01, playtest): "the sum of all versions, of
+  all items, subtracted by the version number of the item you're using". Before, the worn item's own
+  levels counted too, so a type with a single item already had a bonus.
+  - Mastery starts in zone 2, as he asked. New York has one item of each type but two rings,
+    so nothing counts until an item from a second zone is found (charms aside). That start is staffy-boi's reading.
+  - Two rings or two either-hand weapons worn together both count as in use.
+  - An unworn item's details show the bonus it would have once equipped.
+  - The size per level is unchanged. Simulated (`arrivals`, 8 seeds), the boss and the retreat of journeys 1 to 3
+    move by 0.1 h or less. Journeys with zone 3's items aren't simulated.
+    Only a player who never retreats feels it (`gear-progression`): zone 2's second area falls at 39 h instead
+    of 34 (active), and for 7 of 12 seeds instead of 10.
+  - No save change. A run in progress keeps the stats it started with.
 - **Each hand type has its own mastery** (operator, 2026-12-26): slow main hand,
   fast main hand, either hand, off-hand weapon and shield. Before, everything that
   fit a hand counted for that hand, and an either-hand weapon for both. Now an
   either-hand weapon has one mastery whichever hand holds it. Armor and jewelry
   still count by slot. New York has one item of each hand type, so until zone 2 a
-  hand item's mastery comes from its own levels. Simulated, that hardly changes
+  hand item's mastery came from its own levels (it has none since 2027-01-01, above). Simulated, that hardly changes
   zone 1: the first retreat stays at 6.1 / 7.1 h (active / passive, 8 seeds), later
   ones move by up to 0.1 h. The "a hand reaches about +3%" figures above
   were for the shared version.
@@ -522,8 +534,8 @@ Zone 1's items have their real names (§6). Names are data only. Item ids don't 
 - **Zone rows come from `zones.yaml`**, so there are two today. Zone 2 is a row
   of "?" until it opens.
 - **The slot bonus** (§4) has its own card under combat totals, laid out as in
-  §3. Every found item's details count the bonus of its own type, so worn and
-  unworn items compare.
+  §3. Every found item's details count the bonus it has worn, or would have once equipped (§4), so
+  worn and unworn items compare.
 - **Combat totals keep each stat's gear share**, as the old page did, because
   the Stats page links here for it.
 - **Item details** sit beside the doll on desktop. On phones, and once that

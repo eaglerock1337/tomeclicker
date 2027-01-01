@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlayerCombatant, gearBonuses, type EquippedGear } from '#lib/adventure/gear.ts';
+import {
+	buildPlayerCombatant,
+	gearBonuses,
+	levelScale,
+	type EquippedGear
+} from '#lib/adventure/gear.ts';
 import { jewelryTotals } from '#lib/adventure/jewelry.ts';
 import { slotBonus, slotTotals } from '#lib/adventure/slot-bonus.ts';
 import { loadAdventure } from '#lib/config/config-loader.ts';
@@ -24,6 +29,10 @@ const SHIELD = 'zone-1/enemy-2/hand';
 const EITHER = 'zone-1/enemy-3/hand';
 const OTHER_MAIN = 'zone-1/enemy-5/hand';
 const OFF_WEAPON = 'zone-1/enemy-4/hand';
+// The second zone's heavy and either-hand weapons
+const HEAVY_2 = 'zone-2/enemy-5/hand';
+const OTHER_MAIN_2 = 'zone-2/enemy-1/hand';
+const EITHER_2 = 'zone-2/enemy-3/hand';
 const HELM = 'zone-1/enemy-1/armor';
 const RING = 'zone-1/ring';
 const RARE = 'zone-1/rare-ring';
@@ -34,14 +43,7 @@ const found = (...entries: [string, number, number?][]) =>
 		entries.map(([key, level, drops = level]) => [key, { level, drops, itemExp: 0 }])
 	);
 
-// New York has one item of each hand type. Here its light weapon is heavy too, so an
-// unworn item can raise the one worn
-const twoHeavy = {
-	...gear,
-	items: gear.items.map((i) => (i === item(OTHER_MAIN) ? { ...i, kind: 'heavy' as const } : i))
-};
-
-function managerOf(state: Partial<AdventureState> = {}, level = 20, rules = gear) {
+function managerOf(state: Partial<AdventureState> = {}, level = 20) {
 	const deps = {
 		getStats: () => ({ strength: level, agility: level, willpower: level, endurance: level }),
 		getCharacterExp: () => 1e12,
@@ -54,21 +56,23 @@ function managerOf(state: Partial<AdventureState> = {}, level = 20, rules = gear
 		shouldRepeat: () => false,
 		rng: createSeededRng(7)
 	};
-	const manager = new AdventureManager(loadZones(), adventure, deps, undefined, rules);
+	const manager = new AdventureManager(loadZones(), adventure, deps);
 	manager.load({ ...emptyAdventureState(), ...state });
 	return manager;
 }
 
 describe('slot totals', () => {
 	it('keeps every weapon type and the shield apart, and adds repeated slots together', () => {
-		const at = (key: string, level: number) => ({ item: item(key), level });
+		const at = (key: string, level: number, worn = false) => ({ item: item(key), level, worn });
 		const piece = (id: string, level: number) => ({
 			item: jewelry.items.find((i) => i.id === id)!,
-			level
+			level,
+			worn: false
 		});
 		expect(
 			slotTotals([
 				at(HAND, 4),
+				at(HEAVY_2, 9, true),
 				at(OTHER_MAIN, 6),
 				at(EITHER, 10),
 				at(OFF_WEAPON, 3),
@@ -99,11 +103,45 @@ describe('slot totals', () => {
 		}
 	});
 
+	it('counts nothing until a second zone’s items turn up, two rings included', () => {
+		const items = found([HAND, 30], [RING, 12], [RARE, 3]);
+		const total = (stored: typeof items) =>
+			managerOf({ items: stored, loadout: { ring: RING } }).getSlotBonus('ring').total;
+		expect(total(items)).toBe(0);
+		expect(total({ ...items, ...found([HEAVY_2, 1]) })).toBe(3);
+	});
+
+	it('leaves out everything worn, both hands and both rings', () => {
+		const items = found([EITHER, 30], [EITHER_2, 4], [RING, 12], [RARE, 3], ['zone-2/ring', 5]);
+		const loadout = { 'main-hand': EITHER, 'off-hand': EITHER_2, ring: RING, 'ring-2': RARE };
+		const manager = managerOf({ items, loadout, defeats: { 'zone-2/boss': 1 } });
+		expect(manager.getSlotBonus('either-hand').total).toBe(0);
+		expect(manager.getSlotBonus('ring').total).toBe(5);
+		expect(manager.getItemSlotBonus(RING)).toBe(slotBonus(5, jewelry));
+		// The ring it would replace counts, the one that stays on doesn't
+		expect(manager.getItemSlotBonus('zone-2/ring')).toBe(slotBonus(12, jewelry));
+		expect(manager.getItemSlotBonus('zone-1/charm-1')).toBe(0);
+	});
+
+	it('moves with the item worn: the old one starts to count, the new one stops', () => {
+		const manager = managerOf({
+			items: found([HAND, 30], [HEAVY_2, 4]),
+			loadout: { 'main-hand': HAND }
+		});
+		const attack = (key: string, level: number, spare: number) =>
+			item(key).base.attack! * levelScale(level, gear) * (1 + slotBonus(spare, gear));
+		expect(manager.getGearBonuses().flat.attack).toBeCloseTo(attack(HAND, 30, 4));
+		expect(manager.getItemSlotBonus(HEAVY_2)).toBe(slotBonus(30, gear));
+		expect(manager.equipGear(HEAVY_2)).toBe(true);
+		expect(manager.getGearBonuses().flat.attack).toBeCloseTo(attack(HEAVY_2, 4, 30));
+	});
+
 	it('counts what is found, at the level it has been raised to', () => {
 		const manager = managerOf({
 			// The either-hand weapon holds copies not yet used, which don't count
 			items: {
 				...found([HAND, 30], [EITHER, 5, 40], [SHIELD, 2], [RING, 12], [RARE, 3]),
+				...found([OTHER_MAIN_2, 1]),
 				...found([AMULET, jewelry.maxLevel, jewelry.maxLevel + 50])
 			}
 		});
@@ -200,44 +238,44 @@ describe('what the slot bonus raises', () => {
 });
 
 describe('slot bonus in runs', () => {
-	const items = found([HAND, 1], [OTHER_MAIN, 1, 100]);
+	const items = found([HAND, 1], [HEAVY_2, 1, 100]);
 	const state = { items, loadout: { 'main-hand': HAND } };
 
 	it('fights with what the estimate and the totals use', () => {
-		const manager = managerOf(state, 20, twoHeavy);
+		const manager = managerOf(state);
 		const player = manager.getPlayerCombatant();
 		const { flat } = manager.getGearBonuses();
-		expect(flat.attack).toBeCloseTo(item(HAND).base.attack! * (1 + slotBonus(2, gear)));
+		expect(flat.attack).toBeCloseTo(item(HAND).base.attack! * (1 + slotBonus(1, gear)));
 		expect(manager.start(A1)).toBe(true);
 		expect(manager.serialize().run!.player).toEqual(player);
 	});
 
 	it('notices a level gained on an unworn item in the win chance', () => {
 		const chance = (level: number, drops: number) => {
-			const stored = { ...state, items: found([HAND, 1], [OTHER_MAIN, level, drops]) };
-			return (stats: number) => managerOf(stored, stats, twoHeavy).getWinChance(A1);
+			const stored = { ...state, items: found([HAND, 1], [HEAVY_2, level, drops]) };
+			return (stats: number) => managerOf(stored, stats).getWinChance(A1);
 		};
 		// Stats where the bonus is enough to move the estimate
 		const stats = [...Array(60).keys()].find((s) => chance(1, 100)(s) !== chance(100, 100)(s));
 		expect(stats).toBeDefined();
-		const manager = managerOf(state, stats, twoHeavy);
+		const manager = managerOf(state, stats);
 		expect(manager.getWinChance(A1)).toBe(chance(1, 100)(stats!));
-		expect(manager.refineGear(OTHER_MAIN)).toBe(true);
+		expect(manager.refineGear(HEAVY_2)).toBe(true);
 		expect(manager.getWinChance(A1)).toBe(chance(100, 100)(stats!));
 	});
 
 	it('replays a run as it started after a reload, whatever was levelled meanwhile', () => {
-		const manager = managerOf(structuredClone(state), 20, twoHeavy);
+		const manager = managerOf(structuredClone(state));
 		expect(manager.start(A1)).toBe(true);
 		const started = structuredClone(manager.serialize().run!.player);
 		manager.advance(1);
-		expect(manager.refineGear(OTHER_MAIN)).toBe(true);
+		expect(manager.refineGear(HEAVY_2)).toBe(true);
 		expect(manager.getPlayerCombatant().attack).toBeGreaterThan(started.attack);
 
 		const saved = GameStateSchema.parse({
 			adventure: JSON.parse(JSON.stringify(manager.serialize()))
 		}).adventure;
-		const reloaded = managerOf(saved, 20, twoHeavy);
+		const reloaded = managerOf(saved);
 		expect(reloaded.serialize().run!.player).toEqual(started);
 		for (let i = 0; i < 100_000 && manager.isRunning(); i++) {
 			expect(reloaded.getRunStatus()).toEqual(manager.getRunStatus());

@@ -133,14 +133,9 @@ describe('gear progression sim: item rules', () => {
 	});
 
 	it('counts pieces a retreat locked toward their type’s bonus', () => {
-		// New York has one item of each hand type, so give two the same one
-		const twoHeavy = structuredClone(gearYaml) as {
-			items: Record<string, { hand: { kind?: string } }>;
-		};
-		twoHeavy.items['enemy-5'].hand.kind = twoHeavy.items['enemy-1'].hand.kind;
-		const c = config();
-		const arsenal = new Arsenal(simGear(twoHeavy, c, scenario), c, adventure, createSeededRng(3));
-		const [first, second] = ['zone-1/enemy-1/hand', 'zone-1/enemy-5/hand'].map((key) =>
+		const arsenal = arsenalOf();
+		// Both heavy
+		const [first, second] = ['zone-1/enemy-1/hand', 'zone-2/enemy-5/hand'].map((key) =>
 			arsenal.item(key)
 		);
 		for (let n = 0; n < 5; n++) arsenal.addCopy(second);
@@ -149,7 +144,7 @@ describe('gear progression sim: item rules', () => {
 		arsenal.equip(stats(20), foe);
 		const [worn] = arsenal.worn();
 		expect(worn.item).toBe(first);
-		expect(worn.slotBonus).toBe(slotBonus(1 + 5, arsenal.gear.config));
+		expect(worn.slotBonus).toBe(slotBonus(5, arsenal.gear.config));
 	});
 
 	it('pays a copy past the cap as mastery EXP at once, and banks past the refine', () => {

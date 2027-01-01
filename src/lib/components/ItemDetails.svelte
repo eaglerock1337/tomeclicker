@@ -33,7 +33,7 @@
 
 	interface Props {
 		owned: OwnedItem;
-		/** What its type's slot bonus adds to the main stats, worn or not, as a share */
+		/** What the slot bonus adds to its main stats, as worn or once equipped, as a share */
 		slotBonus: number;
 		zoneName: string;
 		/** Floating over the page: phones, and desktop once the panel has scrolled away */

@@ -1,6 +1,6 @@
 /**
- * The slot bonus (design 0024 §4): everything found of one type raises the main
- * stats of the item of that type you wear. A type is an item's slot, except in the
+ * The slot bonus (design 0024 §4): the items of a type you don't wear raise the main
+ * stats of the one you do (operator, 2027-01-01). A type is an item's slot, except in the
  * hands, where each type of weapon and the shield has its own (operator,
  * 2026-12-26). Derived from item levels, so nothing is saved.
  * Pure, and shared by the game and the balance sim.
@@ -32,17 +32,24 @@ export function bonusType(item: GearItem | JewelryItem): BonusType {
 	return item.slot;
 }
 
-/** The item levels found of each type, worn or not. Jewelry's level is its copies. Charms get none. */
+/**
+ * The item levels found of each type, without the items worn. Jewelry's level is its
+ * copies. Charms get none. Nothing counts until a second zone's items turn up: New
+ * York's two rings would otherwise start it early (operator, 2027-01-01).
+ */
 export function slotTotals(
-	found: Iterable<{ item: GearItem | JewelryItem; level: number }>
+	found: Iterable<{ item: GearItem | JewelryItem; level: number; worn: boolean }>
 ): SlotTotals {
 	const totals: SlotTotals = {};
-	for (const { item, level } of found) {
+	const zones = new Set<string>();
+	for (const { item, level, worn } of found) {
 		if (isCharm(item)) continue;
+		zones.add(item.zone);
+		if (worn) continue;
 		const type = bonusType(item);
 		totals[type] = (totals[type] ?? 0) + level;
 	}
-	return totals;
+	return zones.size > 1 ? totals : {};
 }
 
 /**
