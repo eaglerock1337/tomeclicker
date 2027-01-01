@@ -168,6 +168,9 @@ with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mast
 Also a retreat EXP requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), the run line's names over their bars, one whole
 bar on the road, no "the run is done" box, a combat log only during a run, and the EXP still missing under a greyed-out start ([0029](decisions/0029-ui-pass-before-sharing.md)).
 
+**On `claude/youthful-allen-dpn0yz` (pushed, no PR yet, 2027-01-01):** the AP page's permanent scalers are now "life lessons". Each opens after the
+consequence it helps with, and stays open through retreats ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01), save 3.5).
+
 ### Next session starts here
 
 1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in
@@ -179,7 +182,7 @@ bar on the road, no "the run is done" box, a combat log only during a run, and t
    `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
 3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. The simulator half of
    the rebalance waits for his first adventure feedback (operator, 2026-12-31). Act ii's help pages are in draft PR #208, which needs only the arsenal text.
-4. **Then 0.100.0**: remove the code from [ledger #14](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
+4. **Then 0.100.0**: remove the code from [ledger #14 and #15](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
 hand on purpose, until [back to the books](decisions/0034-milestones.md) at level 4 (operator). In the sim, 30-minute check-ins reach

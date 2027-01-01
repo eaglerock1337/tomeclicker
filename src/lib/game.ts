@@ -214,6 +214,8 @@ export class Game {
 	public earlyCredit = 0;
 	/** Active play time in ms. Not offline time: see updateIdleActions (0010 §3). */
 	public playTimeMs = 0;
+	/** `playTimeMs` when the current character level began (0018) */
+	private levelStartMs = 0;
 	/** Lifetime records for the Statistics page (0020 §10). Outlast a journey */
 	public records: GameRecords = emptyRecords();
 	/** What happened when, for reading a playtest or a speedrun from the save (0036) */
@@ -365,6 +367,7 @@ export class Game {
 			// A boss's KP, like its record, lands on the safe return (0012 §29)
 			onRecordUnlocked: (key) => this.knowledgeManager.awardBoss(key),
 			getDisciplineFactor: () => this.getDisciplineFactor(),
+			getLevelHours: () => (this.playTimeMs - this.levelStartMs) / 3_600_000,
 			refundCharacterExp: (amount) => {
 				this.exp += amount;
 			},
@@ -2232,7 +2235,9 @@ export class Game {
 	levelUp(): boolean {
 		if (!this.canLevelUp()) return false;
 		this.exp -= this.getLevelUpCost();
+		this.adventureManager.learnLessons();
 		this.level++;
+		this.levelStartMs = this.playTimeMs;
 		this.records.levelTimes[this.level] ??= this.playTimeMs;
 		this.sessionLevels++;
 		// Click value includes the level power, so it must follow the new level
@@ -2386,6 +2391,7 @@ export class Game {
 				entryStates: [...story.entryStates, ...this.unknownSaved.storyEntries]
 			},
 			playTimeMs: this.playTimeMs,
+			levelStartMs: this.levelStartMs,
 			seenNotes: [...this.seenNotes],
 			adventure: { ...this.unknownAdventure, ...this.adventureManager.serialize() },
 			seenUpgrades: [...this.seenUpgrades],
@@ -2440,6 +2446,7 @@ export class Game {
 		this.trainingPause = null;
 		this.awayReport = null;
 		this.playTimeMs = state.playTimeMs;
+		this.levelStartMs = state.levelStartMs ?? state.playTimeMs;
 		this.records = structuredClone(state.records);
 		this.playLog = new PlayLog(
 			structuredClone(state.playLog) ?? emptyPlayLog(state.playTimeMs),
@@ -2472,6 +2479,7 @@ export class Game {
 			journeyAp,
 			apUnlocked,
 			apUpgrades,
+			learned,
 			defeats,
 			bestiary,
 			gearPickupClaims,
@@ -2499,6 +2507,7 @@ export class Game {
 			journeyAp,
 			apUnlocked,
 			apUpgrades,
+			learned,
 			defeats,
 			bestiary,
 			gearPickupClaims,
@@ -2719,6 +2728,7 @@ export class Game {
 		this.exp = 0;
 		this.journeyExp = 0;
 		this.level = milestoneEffects(this.retreatCount).startLevel;
+		this.levelStartMs = this.playTimeMs;
 		this.menu = 'practice';
 		this.critChance = 0;
 		this.critDamage = BASE_CRIT_DAMAGE;
@@ -2766,6 +2776,7 @@ export class Game {
 		this.nameChangeUnlocked = false;
 		this.nameChanged = false;
 		this.playTimeMs = 0;
+		this.levelStartMs = 0;
 		this.records = emptyRecords();
 		this.playLog = new PlayLog(emptyPlayLog(), appVersion ?? '', true);
 		this.nextObserveMs = 0;

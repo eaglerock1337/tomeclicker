@@ -564,6 +564,18 @@ export class SaveManager {
 		if (!migrating && version.minor < 3 && state.level >= 4) {
 			state.upgrades = { ...state.upgrades, 'back-to-the-books': 1 };
 		}
+		// Before 3.5 the AP scalers opened almost at once, so a player who has retreated
+		// has had them: they stay open. Written out, because old saves never change
+		// (0018). Remove for 0.100.0: SAVE-MIGRATIONS ledger #15
+		if (!migrating && version.minor < 5 && state.retreatCount > 0) {
+			state.adventure.learned = [
+				'defeat-recovery',
+				'supply-lines',
+				'bounty',
+				'disciplines-echo',
+				'fresh-perspective'
+			];
+		}
 
 		// Same major: keep a newer minor so a save never claims to be older than
 		// its contents. After a migration the save is this build's own version.

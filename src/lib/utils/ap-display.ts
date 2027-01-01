@@ -1,6 +1,7 @@
 // Pure helpers for the AP page and its nav cue, so the rules are testable without a DOM.
 
 import type { ApCellView, ApScalerView } from '#lib/managers/adventure-manager.ts';
+import { formatValue } from '#lib/utils/format.ts';
 import { loadApUpgrades } from '#lib/config/config-loader.ts';
 
 const apConfig = loadApUpgrades();
@@ -26,20 +27,23 @@ export function cellStatusNote(status: ApCellView['status'], retreatNamed = fals
 	}
 }
 
-/** The scaler's unlock condition, in a player's words */
-export function scalerOpenNote(opens: ApScalerView['opens']): string {
-	if ('cell' in opens)
-		return `locked: buy ${apConfig.cells[opens.cell]?.name ?? opens.cell} first.`;
-	if ('anyColumn' in opens) {
-		return `locked: buy a level in any ${opens.anyColumn.join(' or ')} cell first.`;
-	}
-	return opens.defeats === 1
-		? 'locked: lose a fight first.'
-		: `locked: lose ${opens.defeats} fights first.`;
-}
-
 /** Rounds away float fuzz for display: 1.1 rather than 1.1000000000000001 */
 const tidy = (n: number, digits = 2) => String(Number(n.toFixed(digits)));
+
+/** What opens a life lesson, in a player's words, and how far along they are (0018) */
+export function scalerOpenNote(opens: ApScalerView['opens'], progress: number): string {
+	// Rounded down, so it never looks met before it is
+	const floor = (digits: number) => tidy(Math.floor(progress * 10 ** digits) / 10 ** digits);
+	if ('defeats' in opens) return `locked: lose ${opens.defeats} fights. ${progress} so far.`;
+	if ('entryGrowth' in opens) {
+		return `locked: win an area until its entry costs ×${opens.entryGrowth}. ×${floor(1)} so far.`;
+	}
+	if ('apSpent' in opens) {
+		return `locked: spend ${formatValue(opens.apSpent)} AP. ${formatValue(Math.floor(progress))} so far.`;
+	}
+	if ('stat' in opens) return `locked: get a stat to ${opens.stat}. ${progress} so far.`;
+	return `locked: play ${opens.levelHours} hours at one level. ${floor(1)} so far.`;
+}
 
 /**
  * What the next level of a scaler does, from its YAML effect, so the card shows it from

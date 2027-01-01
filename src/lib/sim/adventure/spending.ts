@@ -2,11 +2,11 @@ import { loadUpgrades, type AdventureConfig } from '#lib/config/config-loader.ts
 import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
 import { AdventureManager } from '#lib/managers/adventure-manager.ts';
 import {
-	profileStats,
 	type AdventurePath,
 	type ApPurchaseTarget,
 	type Scenario
 } from '#lib/sim/adventure/scenario.ts';
+import type { PhysicalStats } from '#lib/adventure/combat.ts';
 import type { Rng } from '#lib/utils/rng.ts';
 
 export interface ApPurchase {
@@ -27,6 +27,10 @@ export interface ApEconomy {
 	thenCheapest: readonly string[];
 	/** Kills ever by enemy key: the bestiary bonus follows them */
 	defeats: Record<string, number>;
+	/** Scalers open for good, carried through retreats */
+	learned: string[];
+	/** Hours at the current character level */
+	levelHours(): number;
 }
 
 export class AdventureSpending {
@@ -38,7 +42,7 @@ export class AdventureSpending {
 	constructor(
 		scenario: Scenario,
 		adventure: AdventureConfig,
-		profileId: string,
+		getStats: () => PhysicalStats,
 		path: Exclude<AdventurePath, 'none'>,
 		rng: Rng,
 		private readonly economy?: ApEconomy
@@ -52,7 +56,8 @@ export class AdventureSpending {
 		const ignore = () => {};
 		const baseMultiplier = () => 1;
 		this.manager = new AdventureManager(scenario, adventure, {
-			getStats: () => profileStats(scenario, profileId),
+			getStats,
+			getLevelHours: () => economy?.levelHours() ?? 0,
 			getCharacterExp: () => Infinity,
 			spendCharacterExp: ignore,
 			addCharacterExp: ignore,
@@ -70,6 +75,7 @@ export class AdventureSpending {
 		if (this.economy) {
 			ap *= this.economy.apMultiplier();
 			state.defeats = { ...this.economy.defeats };
+			state.learned = [...this.economy.learned];
 			for (const key of Object.keys(state.defeats)) state.bestiary[key] = { read: false };
 		}
 		if (outcome !== 'lost') {
@@ -81,6 +87,8 @@ export class AdventureSpending {
 			state.deaths++;
 		}
 		this.manager.load(state);
+		this.manager.learnLessons();
+		this.economy?.learned.splice(0, Infinity, ...this.manager.serialize().learned);
 		// Auto-retry starts the next run immediately. Bank winnings until the player stops.
 		if (outcome === 'repeat' || !this.manager.isApUnlocked()) return false;
 		const previous = this.purchases.length;

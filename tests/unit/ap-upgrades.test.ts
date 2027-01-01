@@ -259,46 +259,82 @@ describe('the active/passive choice (0018: rows 3-4 exclusive)', () => {
 describe('permanent scalers (draft §3)', () => {
 	const columnA = { 'light-pack': 5, 'packed-lunch': 3, 'auto-retry': 1, shortcuts: 2 };
 	const columnB = { 'hard-lessons': 4, 'well-rounded': 2, seasoned: 1 };
+	/** Every lesson open, for what they cost and do */
+	const learned = { state: { ap: 1e9, apUpgrades: columnA, learned: Object.keys(config.scalers) } };
 	const trainingMax =
 		(1 + 4 * cellEffect('hard-lessons', 'statExpAdd')) * cellEffect('seasoned', 'statExpFactor');
 	const scalerCost = (id: string, n: number) =>
 		Math.round(config.scalers[id].baseCost * config.scalers[id].costGrowth ** n);
 
-	it('supply lines opens once light pack is bought, not before', () => {
-		const { manager } = withAp(10_000);
-		const gate = (config.scalers['supply-lines'].opens as { cell: string }).cell;
-		expect(gate).toBe('light-pack');
-		expect(manager.buyApUpgrade('supply-lines')).toBe(false);
-		expect(manager.getApScalers()[0]).toMatchObject({ id: 'supply-lines', open: false });
-		manager.buyApUpgrade(gate);
-		expect(manager.getApScalers()[0]).toMatchObject({ id: 'supply-lines', open: true });
-		expect(manager.buyApUpgrade('supply-lines')).toBe(true);
-		// Echo waits on its own cell, not supplies
-		expect(manager.getApScalers()[1]).toMatchObject({ id: 'disciplines-echo', open: false });
+	/** A scaler alone behind this gate, with plenty of AP left */
+	const gated = (
+		opens: ApUpgradesConfig['scalers'][string]['opens'],
+		state: Partial<AdventureState>,
+		stats = uniform(5)
+	) => {
+		const custom = structuredClone(config);
+		custom.scalers['bounty'].opens = opens;
+		const all = { ap: 1e6, journeyAp: 1e6, ...state };
+		return harness({ apConfig: custom, state: all, stats }).manager.canBuyApUpgrade('bounty');
+	};
+
+	it('a gate opens on what the player has felt, and not a step before', () => {
+		const { perVictory } = world.rules.entryScaling;
+		const wins = Math.ceil(1 / perVictory);
+		expect(gated({ entryGrowth: 2 }, { areaCompletions: { [A1]: wins - 1 } })).toBe(false);
+		expect(gated({ entryGrowth: 2 }, { areaCompletions: { [A1]: wins } })).toBe(true);
+		expect(gated({ apSpent: 500 }, { journeyAp: 1e6 + 499 })).toBe(false);
+		expect(gated({ apSpent: 500 }, { journeyAp: 1e6 + 500 })).toBe(true);
+		expect(gated({ stat: 18 }, {}, { ...uniform(5), agility: 17 })).toBe(false);
+		expect(gated({ stat: 18 }, {}, { ...uniform(5), agility: 18 })).toBe(true);
+		expect(gated({ levelHours: 3 }, {})).toBe(false);
 	});
 
-	it('echo opens with hard lessons, and bounty with a level in an active or passive cell', () => {
-		const { manager } = withAp(10_000);
-		const echoGate = (config.scalers['disciplines-echo'].opens as { cell: string }).cell;
-		expect(echoGate).toBe('hard-lessons');
-		manager.buyApUpgrade(echoGate);
-		expect(manager.buyApUpgrade('disciplines-echo')).toBe(true);
+	it('a lesson stays open through a retreat and a reload, with its levels gone', () => {
+		const { manager } = harness({
+			state: { ap: 1e6, areaCompletions: { [A1]: 100 }, deaths: 0 },
+			stats: uniform(5)
+		});
+		expect(manager.buyApUpgrade('supply-lines')).toBe(true);
+		manager.resetJourney();
+		const next = harness({ state: { ...manager.serialize(), ap: 1e6 }, stats: uniform(5) }).manager;
+		expect(next.getApUpgradeLevel('supply-lines')).toBe(0);
+		expect(next.canBuyApUpgrade('supply-lines')).toBe(true);
+		// Never felt, so still to learn
+		expect(next.canBuyApUpgrade('defeat-recovery')).toBe(false);
+	});
 
-		const columns = (config.scalers['bounty'].opens as { anyColumn: string[] }).anyColumn;
-		expect(columns).toEqual(['active', 'passive']);
-		// Supplies and training levels do not open it
-		expect(manager.canBuyApUpgrade('bounty')).toBe(false);
-		// Row 1 of either side opens it without committing to a side
-		const row1 = Object.entries(config.cells).filter(
-			([, c]) => columns.includes(c.column) && c.row === 1
-		);
-		for (const [id] of row1) {
-			const fresh = withAp(10_000).manager;
-			expect(fresh.canBuyApUpgrade('bounty')).toBe(false);
-			fresh.buyApUpgrade(id);
-			expect(fresh.canBuyApUpgrade('bounty')).toBe(true);
-			expect(fresh.getExclusiveSide()).toBeNull();
-		}
+	it('a save from before the lessons: kept open after a retreat, bought ones too, and no old hours', () => {
+		const reload = (retreats: number, saveVersion: string) => {
+			const from = new GameBuilder().withLevel(5).build();
+			from.adventure.load({ ...emptyAdventureState(), apUpgrades: { bounty: 1 } });
+			const save = JSON.parse(from.exportSave());
+			Object.assign(save, { saveVersion });
+			save.gameState.retreatCount = retreats;
+			save.gameState.playTimeMs = 1e9;
+			delete save.gameState.adventure.learned;
+			delete save.gameState.levelStartMs;
+			const game = new Game();
+			expect(game.importSave(JSON.stringify(save))).toEqual({ success: true });
+			return game.adventure.getApScalers().filter((lesson) => lesson.open);
+		};
+		expect(reload(1, '3.4')).toHaveLength(Object.keys(config.scalers).length);
+		expect(reload(0, '3.4').map(({ id }) => id)).toEqual(['bounty']);
+	});
+
+	it('counts play time at one level, and a level up keeps what it opened', () => {
+		const custom = loadApUpgrades().scalers['fresh-perspective'].opens as { levelHours: number };
+		const lesson = (g: Game) =>
+			g.adventure.getApScalers().find(({ id }) => id === 'fresh-perspective')!;
+		const game = new GameBuilder().withLevel(4).build();
+		const start = lesson(game).progress;
+		game.playTimeMs += (custom.levelHours - start) * 3_600_000 - 1000;
+		expect(lesson(game).open).toBe(false);
+		game.playTimeMs += 1000;
+		expect(lesson(game).open).toBe(true);
+		game.exp = game.getLevelUpCost();
+		expect(game.levelUp()).toBe(true);
+		expect(lesson(game)).toMatchObject({ open: true, progress: 0 });
 	});
 
 	it('an owned scaler never relocks, even on a save with its gate unmet', () => {
@@ -312,20 +348,11 @@ describe('permanent scalers (draft §3)', () => {
 		for (const s of manager.getApScalers()) expect(s.open).toBe(true);
 	});
 
-	it('a defeats gate opens on lifetime deaths', () => {
-		const custom = structuredClone(config);
-		custom.scalers['bounty'].opens = { defeats: 2 };
-		const first = harness({ apConfig: custom, state: { ap: 1e6, deaths: 1 } }).manager;
-		expect(first.canBuyApUpgrade('bounty')).toBe(false);
-		const second = harness({ apConfig: custom, state: { ap: 1e6, deaths: 2 } }).manager;
-		expect(second.canBuyApUpgrade('bounty')).toBe(true);
-	});
-
-	it('defeat recovery opens on the first defeat and prices from its YAML', () => {
-		expect(config.scalers['defeat-recovery'].opens).toEqual({ defeats: 1 });
-		const none = withAp(1e6).manager;
-		expect(none.canBuyApUpgrade('defeat-recovery')).toBe(false);
-		const lost = harness({ state: { ap: 1e6, deaths: 1 } }).manager;
+	it('defeat recovery opens on lifetime deaths and prices from its YAML', () => {
+		const { defeats } = config.scalers['defeat-recovery'].opens as { defeats: number };
+		const few = harness({ state: { ap: 1e6, deaths: defeats - 1 } }).manager;
+		expect(few.canBuyApUpgrade('defeat-recovery')).toBe(false);
+		const lost = harness({ state: { ap: 1e6, deaths: defeats } }).manager;
 		expect(lost.getApUpgradeCost('defeat-recovery')).toBe(scalerCost('defeat-recovery', 0));
 		expect(lost.buyApUpgrade('defeat-recovery')).toBe(true);
 		expect(lost.getApUpgradeCost('defeat-recovery')).toBe(scalerCost('defeat-recovery', 1));
@@ -346,7 +373,7 @@ describe('permanent scalers (draft §3)', () => {
 	});
 
 	it('cost round(base × growth^n), with no cap', () => {
-		const { manager } = withAp(1e9, columnA);
+		const { manager } = withAp(1e9, columnA, learned);
 		const costs: number[] = [];
 		for (let n = 0; n < 20; n++) {
 			costs.push(manager.getApUpgradeCost('supply-lines')!);
@@ -365,7 +392,7 @@ describe('permanent scalers (draft §3)', () => {
 	});
 
 	it('bounty costs base × growth^n and multiplies AP', () => {
-		const { manager } = withAp(1e6, { 'elbow-grease': 1 });
+		const { manager } = withAp(1e6, {}, learned);
 		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 0));
 		manager.buyApUpgrade('bounty');
 		expect(manager.getApUpgradeCost('bounty')).toBe(scalerCost('bounty', 1));

@@ -178,7 +178,7 @@ describe('AP upgrades view', () => {
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
 			expect(s.open).toBe(false);
 			expect(cards[i].textContent).toContain(`${formatValue(s.nextCost, COST_PILL)} AP`);
-			expect(cards[i].textContent).toContain(scalerOpenNote(s.opens));
+			expect(cards[i].textContent).toContain(scalerOpenNote(s.opens, s.progress));
 			expect(cards[i].textContent).toContain(scalerNextEffect(s.id, 0)!);
 		}
 	});
@@ -232,7 +232,8 @@ describe('AP upgrades view', () => {
 		for (const [i, s] of game.adventure.getApScalers().entries()) {
 			expect(rows[i].textContent).toContain(s.description);
 		}
-		expect(rows[0].textContent).toContain(scalerOpenNote(game.adventure.getApScalers()[0].opens));
+		const first = game.adventure.getApScalers()[0];
+		expect(rows[0].textContent).toContain(scalerOpenNote(first.opens, first.progress));
 	});
 });
 
@@ -259,17 +260,19 @@ describe('AP display helpers', () => {
 		expect(scalerNextEffect('nope', 0)).toBeNull();
 	});
 
+	it('says what opens a life lesson and how far along it is, never rounding up to met', () => {
+		expect(scalerOpenNote({ defeats: 3 }, 1)).toBe('locked: lose 3 fights. 1 so far.');
+		expect(scalerOpenNote({ entryGrowth: 2 }, 1.99)).toContain('×1.9 so far');
+		expect(scalerOpenNote({ apSpent: 1000 }, 999.9)).toContain('999 so far');
+		expect(scalerOpenNote({ stat: 18 }, 12)).toContain('12 so far');
+		expect(scalerOpenNote({ levelHours: 3 }, 2.99)).toContain('2.9 so far');
+	});
+
 	it('words the locked and excluded notes', () => {
 		expect(cellStatusNote('open')).toBeNull();
 		expect(cellStatusNote('excluded')).toContain('other side');
 		// Unnamed until the retreat teaser reveals (0021 §1)
 		expect(cellStatusNote('excluded')).not.toMatch(/retreat/);
 		expect(cellStatusNote('excluded', true)).toMatch(/retreat/);
-		expect(scalerOpenNote({ cell: 'light-pack' })).toBe('locked: buy light pack first.');
-		expect(scalerOpenNote({ anyColumn: ['active', 'passive'] })).toBe(
-			'locked: buy a level in any active or passive cell first.'
-		);
-		expect(scalerOpenNote({ defeats: 1 })).toBe('locked: lose a fight first.');
-		expect(scalerOpenNote({ defeats: 3 })).toBe('locked: lose 3 fights first.');
 	});
 });

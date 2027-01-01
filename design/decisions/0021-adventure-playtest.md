@@ -237,7 +237,8 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
 
 The next level costs `round(baseCost × costGrowth^n)` with n levels owned.
 [AP configuration](../../src/lib/config/ap-upgrades.yaml) sets each gate.
-Owned scalers stay open on older saves. Bounty needs no exclusive choice.
+**The names and the gates below were replaced by [0018, Life lessons](0018-ap-upgrades.md#life-lessons-operator-2027-01-01)** (2027-01-01).
+Prices and growth still hold.
 
 | Scaler            | First AP | Growth | Opens after AP unlock          |
 | ----------------- | -------: | -----: | ------------------------------ |

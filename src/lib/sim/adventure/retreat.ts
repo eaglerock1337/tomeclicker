@@ -88,6 +88,8 @@ class RetreatGame extends Game {
 interface Carried {
 	arsenal: Arsenal;
 	defeats: Record<string, number>;
+	/** AP scalers open for good (0018) */
+	learned: string[];
 	/** Zones whose marathon is won */
 	marathonsWon: Set<string>;
 	/** KP ever earned */
@@ -267,6 +269,8 @@ function playRun(
 	const clicks = persona.input.clicksPerSec(Infinity, game);
 	let now = 0;
 	let ap: AdventureManager;
+	let levelNow = game.level;
+	let levelSince = 0;
 	let entry = 0;
 	/** What adventuring pays, before the character EXP multiplier, a second. Starts high: go and see */
 	let netRate = Infinity;
@@ -365,7 +369,12 @@ function playRun(
 				disciplineFactor: () => game.getDisciplineFactor(),
 				apMultiplier: () => kp.ap,
 				thenCheapest: variant.spendsLateAp ? config.thenCheapest : [],
-				defeats: carried.defeats
+				defeats: carried.defeats,
+				learned: carried.learned,
+				levelHours() {
+					if (game.level !== levelNow) [levelNow, levelSince] = [game.level, now];
+					return (now - levelSince) / 3600;
+				}
 			},
 			started: (spending) => (ap = spending.manager),
 			// With nothing left to train until the next level, go home if that levels sooner
@@ -468,6 +477,7 @@ export function playRuns(
 			gear.gear.config.mastery.catchUp
 		),
 		defeats: {},
+		learned: [],
 		marathonsWon: new Set(),
 		kp: 0
 	};

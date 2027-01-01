@@ -265,7 +265,10 @@ describe('the defeat-recovery scaler (0021 §6)', () => {
 	});
 
 	it('a level bought mid-recovery shortens the rest at once, and a reload agrees', () => {
-		const { manager, make } = harness(uniform(5), { ap: 1e6, deaths: 1 });
+		const { manager, make } = harness(uniform(5), {
+			ap: 1e6,
+			learned: ['defeat-recovery']
+		});
 		intoRecovery(manager);
 		const before = manager.getRunStatus()!.phaseSecondsTotal!;
 		expect(manager.buyApUpgrade('defeat-recovery')).toBe(true);

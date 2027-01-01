@@ -448,13 +448,17 @@ const ApScalerSchema = z
 		name: z.string().min(1),
 		description: z.string().min(1),
 		/**
-		 * What opens it (0021 §6): a cell bought once, any level in one of some columns, or
-		 * that many lost runs ever. An owned scaler never relocks.
+		 * What opens it, a consequence the player has felt (0018 "Life lessons"): lost runs
+		 * ever, an area's entry grown this many times over by its wins, AP spent this
+		 * journey, one stat at a level, or hours played at one character level.
+		 * Once open it never relocks.
 		 */
 		opens: z.union([
-			z.object({ cell: z.string().min(1) }).strict(),
-			z.object({ anyColumn: z.array(z.enum(AP_COLUMNS)).min(1) }).strict(),
-			z.object({ defeats: positiveInt }).strict()
+			z.object({ defeats: positiveInt }).strict(),
+			z.object({ entryGrowth: z.number().gt(1) }).strict(),
+			z.object({ apSpent: positive }).strict(),
+			z.object({ stat: positiveInt }).strict(),
+			z.object({ levelHours: positive }).strict()
 		]),
 		baseCost: positive,
 		/** The (n+1)-th level costs round(baseCost × costGrowth^n) */
@@ -511,14 +515,6 @@ const ApUpgradesSchema = z
 		for (const id of Object.keys(file.scalers)) {
 			if (id in file.cells) {
 				ctx.addIssue({ code: 'custom', path: ['scalers', id], message: 'id also names a cell' });
-			}
-			const opens = file.scalers[id].opens;
-			if ('cell' in opens && !(opens.cell in file.cells)) {
-				ctx.addIssue({
-					code: 'custom',
-					path: ['scalers', id, 'opens'],
-					message: `opens with unknown cell ${opens.cell}`
-				});
 			}
 		}
 	});

@@ -13,7 +13,7 @@ import { ELEMENTS } from '#lib/config/config-loader.ts';
  * semver, which semantic-release bumps on every release (0009 §2). Never edit
  * the table or a shipped migration step without bumping this.
  */
-export const SAVE_VERSION = '3.4';
+export const SAVE_VERSION = '3.5';
 
 /**
  * The live save key, one per major (lead decision 2026-12-13, 0009 "A live key per major").
@@ -261,6 +261,8 @@ const AdventureSchema = z
 		apUnlocked: z.boolean().default(false),
 		/** AP upgrade or scaler id → level (2.5, 0018). Unknown ids round-trip */
 		apUpgrades: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
+		/** Scaler ids open for good (3.5, 0018). Unknown ids round-trip */
+		learned: z.array(z.string()).default(() => []),
 		/** Enemy key → kills, ever (2.5, 0007) */
 		defeats: z.record(z.string(), z.number().int().min(0)).default(() => ({})),
 		/** Enemy key → unlocked record (2.5, 0007) */
@@ -382,6 +384,8 @@ export const GameStateSchema = z
 			.default(() => ({ entryStates: [], journey: null })),
 		/** Active play time in ms, not offline time (0010 §3) */
 		playTimeMs: z.number().default(0),
+		/** `playTimeMs` when the current level began (3.5, 0018). Null in an older save: counts from its load */
+		levelStartMs: z.number().min(0).nullable().default(null),
 		/** Ids of Notes topics the player has opened (0004): the Notes unread badge */
 		seenNotes: z.array(z.string()).default(() => []),
 		adventure: AdventureSchema.default(() => AdventureSchema.parse({})),
