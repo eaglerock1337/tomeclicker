@@ -1720,6 +1720,11 @@ export class Game {
 		);
 	}
 
+	/** Whether the "bigger progress line" setting shows and applies (0034 §7) */
+	showProgressLineSetting(): boolean {
+		return milestoneEffects(this.retreatCount).bigProgressLine;
+	}
+
 	/** The milestones page appears with the first milestone (0034 §4) */
 	showMilestones(): boolean {
 		return this.retreatCount >= MILESTONES[0].at;

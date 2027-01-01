@@ -184,6 +184,11 @@ export function formatValue(value: number, options: FormatOptions = {}): string 
 
 export type RateUnit = 's' | 'min' | 'hr';
 
+/** A cost doesn't tick, so a round one drops its zeros: "1 M", not "1.000 M" */
+export function formatCost(cost: number): string {
+	return formatValue(cost, { narrow: true }).replace(/\.0+(?!\d)/, '');
+}
+
 /** A rate is never a bare number: always "/s", "/min" or "/hr" (0020 §6). */
 export function formatRate(value: number, unit: RateUnit, options: FormatOptions = {}): string {
 	return `${formatValue(value, options)}/${unit}`;

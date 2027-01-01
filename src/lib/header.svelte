@@ -9,6 +9,7 @@
 	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 	import {
+		formatCost,
 		formatPercent,
 		formatValue,
 		HEADER_CONDENSE_FROM,
@@ -22,6 +23,8 @@
 		switches?: StatusLineSwitches;
 		/** Settings: whether the tutorial bar shows. Only offered after a retreat (0033) */
 		tutorial?: boolean;
+		/** Settings: the EXP line says what it fills toward, once its milestone is reached (0034 §7) */
+		bigLine?: boolean;
 		/** Opens the page the tutorial bar points to */
 		onopen?: (menu: MenuView) => void;
 	}
@@ -30,6 +33,7 @@
 		game,
 		switches = DEFAULT_STATUS_LINE_SWITCHES,
 		tutorial = true,
+		bigLine = false,
 		onopen = () => {}
 	}: Props = $props();
 
@@ -55,6 +59,7 @@
 
 		let nextCost = capped ? Infinity : game.getLevelUpCost();
 		let target: 'level' | 'special' = 'level';
+		let name = `level ${game.level + 1}`;
 
 		for (const [id, upgrade] of Object.entries(game.upgrades)) {
 			if (upgrade.category !== 'special') continue;
@@ -64,21 +69,27 @@
 			if (cost < nextCost) {
 				nextCost = cost;
 				target = 'special';
+				name = upgrade.name + (upgrade.maxLevel > 1 ? ` ${upgrade.currentLevel + 1}` : '');
 			}
 		}
 
 		// Capped with every special upgrade bought: a full, calm bar
 		if (capped && !Number.isFinite(nextCost))
-			return { progress: 1, canAfford: false, target, capped };
+			return { progress: 1, canAfford: false, target, capped, label: MAX_LEVEL_LABEL };
 		if (!Number.isFinite(nextCost) || nextCost <= 0) return null;
 
+		const progress = Math.min(exp / nextCost, 1);
+		const amount = formatValue(exp, { narrow: narrowScreen.value });
 		return {
-			progress: Math.min(exp / nextCost, 1),
+			progress,
 			canAfford: exp >= nextCost,
 			target,
-			capped
+			capped,
+			label: `${name}: ${amount}/${formatCost(nextCost)} EXP · ${Math.floor(progress * 100)}%`
 		};
 	});
+
+	const big = $derived(bigLine && game.showProgressLineSetting());
 
 	// The idle slot's activity, read through `game` every tick (0011 §2); null collapses the line
 	const running = $derived(fromGame(game, (g) => g.runningActionSummary()));
@@ -145,7 +156,7 @@
 	<!-- Under the EXP it tracks, and the running action's bar under its own line, so each bar
 	     reads with the text above it (operator, 2026-12-28) -->
 	{#if progressInfo}
-		<div class="progress-container">
+		<div class="progress-container" class:big>
 			<div
 				class="progress-bar"
 				class:special={progressInfo.target === 'special'}
@@ -154,6 +165,17 @@
 				class:pulse={pulsing}
 				style="width: {progressInfo.progress * 100}%"
 			></div>
+			{#if big}
+				<span class="goal" data-testid="progress-goal">{progressInfo.label}</span>
+				<!-- The same words in the page color, cut off where the fill ends -->
+				<span
+					class="goal over"
+					aria-hidden="true"
+					style:clip-path="inset(0 {(1 - progressInfo.progress) * 100}% 0 0)"
+				>
+					{progressInfo.label}
+				</span>
+			{/if}
 		</div>
 	{/if}
 	<!-- 0020 §2: a thin line, not a cue (0003): it says what is happening, the nav points to the page -->
@@ -271,6 +293,36 @@
 		overflow: hidden;
 	}
 
+	/* As tall as the tutorial bar, with its text size (0034 §7) */
+	.big {
+		position: relative;
+		height: auto;
+		font-size: 0.65em;
+	}
+
+	.big .progress-bar {
+		position: absolute;
+		inset: 0 auto 0 0;
+	}
+
+	.goal {
+		position: relative;
+		display: block;
+		padding: 2px 5px 3px;
+		overflow: hidden;
+		text-align: center;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Moves with the fill */
+	.over {
+		position: absolute;
+		inset: 0;
+		color: var(--bg);
+		transition: clip-path 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
 	/* Nothing under it: flush with the header's edge */
 	.progress-container:last-child {
 		margin-bottom: -2px;
@@ -378,6 +430,10 @@
 
 		.running-text .wide {
 			display: inline;
+		}
+
+		.big {
+			font-size: 1em;
 		}
 	}
 

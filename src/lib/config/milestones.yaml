@@ -23,3 +23,7 @@ retreats:
     at: 5
     text: every journey starts at level {level}.
     effect: { startLevel: 2 }
+  - id: progress-line
+    at: 6
+    text: the progress line at the top can grow to say what it fills toward. switch it on in settings.
+    effect: { bigProgressLine: true }
