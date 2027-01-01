@@ -1,6 +1,6 @@
 # 0034: Milestones and conveniences
 
-- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is live (0.80.0, moved to level 4 in 0.83.0). The page and milestones 2 to 5 are built, ahead of 0.100.0 (operator, 2026-12-31)
+- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is live (0.80.0, moved to level 4 in 0.83.0). The page and milestones 2 to 6 are built, ahead of 0.100.0 (operator, 2026-12-31)
 - **Date**: 2026-12-31
 - **Scope**: special upgrades, retreat, a milestones page, `idle-action-manager.ts`
 
@@ -81,7 +81,7 @@ They count lifetime retreats and unlock by themselves.
 | 3        | The story pop-ups setting                    | Built ([0026](0026-story-repeats.md)) |
 | 4        | Healing in every fight                       | Built, §5                             |
 | 5        | Start at level 2                             | Built                                 |
-| 6        | The progress line can expand                 | §7                                    |
+| 6        | The progress line can expand                 | Built, §7                             |
 | 10       | Open                                         | See the open questions                |
 | 15       | A second idle slot                           | 0012 §18                              |
 
@@ -148,6 +148,7 @@ One simulated first journey each. Upgrades bought meanwhile add to the wait:
   amount and the percentage, in the same colors. It starts thin, and the choice is remembered.
 - The idea behind it: the farther you go, the more information you get. It would also help timed runs, which he expects to be
   part of [challenge mode](0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed).
+- As built: a switch in settings, "bigger progress line", from the sixth retreat. At max level with every special upgrade bought it says so. A tap on the line does nothing.
 
 ### 8. More information, for later (operator)
 
@@ -170,7 +171,7 @@ Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and 
 ## Rollout & verification
 
 1. Stage 1: built, for 0.100.0.
-2. Milestones 2 to 5 as data in YAML, derived from the retreat count, and the page: built. Then the sixth (§7).
+2. Milestones 2 to 5 as data in YAML, derived from the retreat count, the page, and the sixth's progress line (§7): built.
 3. Milestones 10 and 15 with the systems they need.
 
 ## Open questions

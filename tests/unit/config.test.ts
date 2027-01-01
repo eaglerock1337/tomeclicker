@@ -279,6 +279,7 @@ describe('Config', () => {
 					numberNotation: 'suffix',
 					statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 					tutorialBar: true,
+					bigProgressLine: false,
 					hints: { holdTipShows: 0, holdLearned: false }
 				})
 			);
@@ -312,6 +313,7 @@ describe('Config', () => {
 						numberNotation: 'suffix',
 						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 						tutorialBar: true,
+						bigProgressLine: false,
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);
@@ -339,6 +341,7 @@ describe('Config', () => {
 						numberNotation: 'suffix',
 						statusLineSwitches: { show: true, hideOnActivePage: true, showIdle: false },
 						tutorialBar: true,
+						bigProgressLine: false,
 						hints: { holdTipShows: 0, holdLearned: false }
 					})
 				);

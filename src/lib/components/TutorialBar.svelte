@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { TutorialBar } from '#lib/utils/tutorial-bar.ts';
 	import type { MenuView } from '#lib/types/index.ts';
-	import { formatValue } from '#lib/utils/format.ts';
+	import { formatCost } from '#lib/utils/format.ts';
 
 	interface Props {
 		bar: TutorialBar;
@@ -10,13 +10,10 @@
 		onopen: (menu: MenuView) => void;
 	}
 	let { bar, bright = false, onopen }: Props = $props();
-
-	/** A level's cost is a round number and doesn't tick, so "1 M", not "1.000 M" */
-	const whole = (cost: number) => formatValue(cost, { narrow: true }).replace(/\.0+(?!\d)/, '');
 </script>
 
 {#snippet goal(level: number, cost: number)}
-	reach level {level}: get {whole(cost)} EXP
+	reach level {level}: get {formatCost(cost)} EXP
 {/snippet}
 
 {#snippet track(progress: number)}

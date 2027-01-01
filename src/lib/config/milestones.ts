@@ -15,7 +15,9 @@ const EffectSchema = z
 		/** The player's chance to heal each round, in every fight */
 		regen: z.object({ chance: share, share }).strict(),
 		/** The character level a journey starts at */
-		startLevel: z.number().int().min(2)
+		startLevel: z.number().int().min(2),
+		/** The "bigger progress line" setting shows and applies (0034 §7) */
+		bigProgressLine: z.literal(true)
 	})
 	.partial()
 	.strict();
@@ -48,6 +50,7 @@ export interface MilestoneEffects {
 	storySetting: boolean;
 	regen?: Regen;
 	startLevel: number;
+	bigProgressLine: boolean;
 }
 
 /** @throws {Error} if the data is invalid */
@@ -61,7 +64,8 @@ export const MILESTONES: readonly Milestone[] = loadMilestonesFromData(milestone
 /** Everything this many lifetime retreats have unlocked. */
 export function milestoneEffects(retreats: number): MilestoneEffects {
 	const reached = MILESTONES.filter((m) => m.at <= retreats).map((m) => m.effect);
-	return Object.assign({ autoResearch: false, storySetting: false, startLevel: 1 }, ...reached);
+	const none = { autoResearch: false, storySetting: false, startLevel: 1, bigProgressLine: false };
+	return Object.assign(none, ...reached);
 }
 
 /** What the page says a milestone gives, its numbers filled in. */

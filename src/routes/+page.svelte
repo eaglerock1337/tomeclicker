@@ -328,6 +328,7 @@
 		config.numberNotation;
 		config.statusLineSwitches;
 		config.tutorialBar;
+		config.bigProgressLine;
 		/* eslint-enable @typescript-eslint/no-unused-expressions */
 		config.saveToLocalStorage();
 	}
@@ -368,6 +369,7 @@
 					{game}
 					switches={config.statusLineSwitches}
 					tutorial={config.tutorialBar}
+					bigLine={config.bigProgressLine}
 					onopen={openPage}
 				/>
 			{/if}

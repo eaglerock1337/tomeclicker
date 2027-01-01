@@ -1,8 +1,10 @@
 // Design 0034 §3 to §5: what retreats give for good, and the page that lists it
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/svelte';
+import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import PageHarness from '../components/PageHarness.svelte';
+import Header from '#lib/header.svelte';
 import Navbar from '#lib/navbar.svelte';
+import Settings from '#lib/views/settings.svelte';
 import Milestones from '#lib/views/milestones.svelte';
 import { Config } from '#lib/config.ts';
 import { loadJewelry } from '#lib/config/jewelry.ts';
@@ -14,6 +16,7 @@ import {
 	type MilestoneEffects
 } from '#lib/config/milestones.ts';
 import { Game } from '#lib/game.ts';
+import { MAX_LEVEL_LABEL } from '#lib/utils/upgrade-display.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 
@@ -133,6 +136,62 @@ describe('what a retreat gives', () => {
 		expect(rate).toBeGreaterThan(game.clickMultiplier);
 		game.hardReset();
 		expect(game.level).toBe(1);
+	});
+});
+
+describe('the bigger progress line', () => {
+	const header = (retreats: number, bigLine: boolean, exp = 0, patch = (_: Game) => {}) => {
+		cleanup();
+		const game = new GameBuilder().withLevel(3).withExp(exp).build();
+		game.retreatCount = retreats;
+		patch(game);
+		const { container } = render(Header, { props: { game, bigLine } });
+		return { game, text: container.querySelector('[data-testid="progress-goal"]')?.textContent };
+	};
+	const first = at('bigProgressLine');
+
+	it('shows once its milestone is reached and it is switched on', () => {
+		expect(header(first - 1, true).text).toBeUndefined();
+		expect(header(first, false).text).toBeUndefined();
+		expect(header(first, true).text).toBeTruthy();
+	});
+
+	it('names what comes next, how much it has and how far it is', () => {
+		const special = (g: Game) => Object.values(g.upgrades).filter((u) => u.category === 'special');
+		const own = (g: Game) => special(g).forEach((u) => (u.currentLevel = u.maxLevel));
+		const { game, text } = header(first, true, 0);
+		expect(text).toContain(`${game.upgrades.discipline.name} 1:`);
+		expect(text).toMatch(/ 0%$/);
+		const half = header(first, true, game.getLevelUpCost() / 2, own);
+		expect(half.text).toContain('level 4:');
+		expect(half.text).toMatch(/ 50%$/);
+		const capped = header(first, true, 0, (g) => {
+			own(g);
+			g.level = g.getLevelCap();
+		});
+		expect(capped.text).toBe(MAX_LEVEL_LABEL);
+	});
+
+	it('has its switch in settings from then on, and the choice is remembered', async () => {
+		const open = (retreats: number, config: Config) => {
+			cleanup();
+			const game = new GameBuilder().withLevel(3).build();
+			game.retreatCount = retreats;
+			const props = { page: Settings as never, game, config };
+			return [...render(PageHarness, { props }).container.querySelectorAll('[role="switch"]')].find(
+				(s) => s.textContent!.includes('bigger progress line')
+			);
+		};
+		const config = new Config();
+		expect(open(first - 1, config)).toBeUndefined();
+		await fireEvent.click(open(first, config)!);
+		expect(config.bigProgressLine).toBe(true);
+		config.saveToLocalStorage();
+		const next = new Config();
+		next.loadFromLocalStorage();
+		expect(next.bigProgressLine).toBe(true);
+		next.resetToDefaults();
+		expect(next.bigProgressLine).toBe(false);
 	});
 });
 
