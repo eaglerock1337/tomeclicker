@@ -1,6 +1,6 @@
 # 0031: The rebalance before sharing
 
-- **Status**: Draft. Round 1 (what the simulator can answer) is live since 0.76.0, provisional. Round 2 waits for the operator's playtest
+- **Status**: Draft. Round 1 is live since 0.76.0, provisional. Round 2's simulator half is done (2027-01-01, no numbers changed). The rest waits for the operator's playtest
 - **Date**: 2026-12-30
 - **Scope**: zones 1 and 2 with dodging, both marathons and save 3.0; the pace of journeys 1 to 5
 
@@ -110,11 +110,55 @@ Not covered yet: level 5, areas 2 to 5, both bosses, the marathon and the retrea
 **These saves measure interrupted play** (operator, 2026-12-31): his phone locks its screen quickly, so the game freezes often and he tests it that way
 on purpose. Harder, steady testing comes later. The idle slot was busy in 25 of the 31 gaps of a minute or more, and each gap is paid for at most 90 seconds.
 
+## Round 2: ways to play (2027-01-01)
+
+`npm run sim -- playstyles` plays the first journey in different ways (settings in `tests/sim/playstyles.yaml`), 8 players each, on 0.90.0.
+Median hours from a new game, with the game left open. **No number in the game changed.**
+
+| Player                                    | Adventure | Zone 1 boss | First retreat | Slot empty | Defeats |
+| ----------------------------------------- | --------- | ----------- | ------------- | ---------- | ------- |
+| Steady, active (the other tables' player) | 0.6       | 5.5         | 7.0           | 0          | 14      |
+| Steady, passive                           | 2.0       | 7.5         | 9.3           | 0          | 16      |
+| Active, restarts after 30 seconds         | 0.6       | 6.0         | 7.5           | 0.5        | 14      |
+| Active, restarts after 2 minutes          | 0.6       | 7.4         | 9.1           | 2.1        | 15      |
+| Active, restarts after 5 minutes          | 0.6       | 10.7        | 12.5          | 5.3        | 15      |
+| Looks every 10 minutes                    | 3.0       | 15.0        | 16.8          | 6.1        | 15      |
+| Looks every 30 minutes                    | 9.5       | 40.1        | 43.2          | 25.1       | 11      |
+| Farms at 95% odds, never goes on early    | 0.6       | 5.5         | 6.5           | 0          | 7       |
+| Farms at 50% odds, goes on at 2%          | 0.6       | 5.5         | 7.1           | 0          | 16      |
+| Buys the cheapest AP upgrade each time    | 0.6       | 4.8         | 6.2           | 0          | 13      |
+| Researches to level 5 before setting out  | 0.6       | 5.4         | 6.9           | 0          | 13      |
+
+- **Restarting runs by hand is the biggest difference between players.** A first journey is about 80 runs, and auto-retry (600 AP) comes at
+  about 5 h. Buying it first saves someone who looks every 10 minutes about 1 h, and does nothing for someone who is back in 2 minutes.
+- **Caution pays a little, boldness doesn't.** Going on at 10% odds costs about half an hour against waiting for good odds.
+- **The sim's AP list is not the best one.** It saves for 600 AP upgrades, and cheap ones first are 0.8 h faster. A player who buys
+  whatever lights up does well, so the other tables are on the slow side for a steady player.
+- **Collecting or stats first** makes no difference on the first journey. Neither does the cost of entry: 0.1 h at home active, 0.7 h passive.
+- **Area 4 is the long one**, 1.7 h and 18 runs for the steady player, who ends wins there with 34% HP. Area 5 takes 1.5 h, with 43%.
+- **Not covered**: time with the game closed, which pays nothing until a KP upgrade, and a phone that locks, which freezes the game.
+- With the life lessons ([0018](0018-ap-upgrades.md#life-lessons-operator-2027-01-01)), merged right after, the first retreat moves by 0.2 h or less (0.8 h for 30-minute looks).
+
+### Zone 1's item curves
+
+The steady active player over three journeys, with the item rules changed. Hours to each retreat, from the start of its journey:
+
+| Items                                          | 1   | 2   | 3   | Worn at the first retreat (level / expertise) |
+| ---------------------------------------------- | --- | --- | --- | --------------------------------------------- |
+| As they are                                    | 7.0 | 4.1 | 5.4 | +7 / 6                                        |
+| Never grow                                     | 7.4 | 4.3 | 5.4 | +8 / 0                                        |
+| Two chest items, half the expertise cost       | 6.8 | 4.0 | 5.1 | +13 / 11                                      |
+| No drops from kills, double the expertise cost | 7.2 | 4.5 | 5.6 | +5 / 5                                        |
+
+- **Finding an item matters far more than growing it.** All growth together saves 0.4 h of the first 7, so the curves can't break the pace.
+- **Kept as they are.** Growing faster is safe for the pace if the playtest says items feel flat. That is a question of feel, not balance.
+- The [first draft](../drafts/0024-gear-numbers.md) expected +20 / 20 by the first retreat, at about 12 h. Players retreat long before.
+
 ## Open questions
 
 - **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.
   Worth a look in round 2.
 - **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
 - **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
-- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): pace by playstyle, longer persona runs, KP upgrades and the per-tier kinds. All of it
+- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): zone 1's pace, KP upgrades, the shield and the per-tier kinds. All of it
   comes before 0.100.0 (operator, 2026-12-31).

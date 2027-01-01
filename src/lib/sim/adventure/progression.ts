@@ -84,8 +84,19 @@ export interface JourneyHooks {
 	started(spending: AdventureSpending): void;
 	/** Game seconds spent at home before the next decision */
 	rest(stats: PhysicalStats): number;
-	/** Pays the entry (before the character EXP multiplier); returns seconds spent earning it */
-	pay(entry: number): number;
+	/** Pays the entry (before the character EXP multiplier) at `t`; returns seconds spent earning it */
+	pay(entry: number, t: number): number;
+	/** Whether a run that starts by itself can pay its entry. The slot stands empty otherwise */
+	affords(entry: number): boolean;
+	/** Whether the player looks at the game during a run that ends at `t` */
+	looks(t: number): boolean;
+	/** Whether the next run starts by itself after this one */
+	restarts(won: boolean): boolean;
+	/**
+	 * Seconds from a finished run at `t` until the player is back to start something.
+	 * @param research - the game has put research in the empty slot
+	 */
+	idle(t: number, research?: boolean): number;
 	/** A finished run's character EXP before the multiplier, with the entry's refund */
 	earn(outcome: { charExp: number; refund: number; seconds: number }): void;
 	isDone(t: number, stats: PhysicalStats): boolean;
@@ -247,6 +258,8 @@ export function runProgression(
 	if (spending) journey?.started(spending);
 	const ap = spending?.manager;
 	const maxSeconds = policy.maxHours * 3600;
+	/** The area that keeps repeating by itself while nobody looks */
+	let held: number | null = null;
 	const winRates = new Map<string, number>();
 	let t = 0;
 	let runs = 0;
@@ -302,7 +315,7 @@ export function runProgression(
 
 	while (t < maxSeconds && !allHit()) {
 		const stats = physical(manager);
-		t += journey?.rest(stats) ?? 0;
+		if (held === null) t += journey?.rest(stats) ?? 0;
 		const open = areas.map((_, i) => i).filter((i) => isOpen(i) && (journey?.isAllowed(i) ?? true));
 		const greedy = () => {
 			const rates = new Map(open.map((i) => [i, winRate(i, stats)]));
@@ -316,8 +329,9 @@ export function runProgression(
 			);
 		};
 		const isUnlocking = (i: number) => completions[i] < unlockAt();
-		const choice = hooks ? hooks.choose({ open, stats, isUseful, isUnlocking }) : greedy();
-		const area = areas[choice];
+		const choice: number =
+			held ?? (hooks ? hooks.choose({ open, stats, isUseful, isUnlocking }) : greedy());
+		const area: SimArea = areas[choice];
 		if (area.zoneIndex > 0) hit(`enter:${scenario.zones[area.zoneIndex].id}`, t);
 
 		const unarmed = unarmedCombatant(stats, adventure);
@@ -332,13 +346,20 @@ export function runProgression(
 			const speeds = { player: player.speed, enemyMean: area.meanEnemySpeed };
 			const time = adventure.time;
 			const entry = ap?.getEntryCost(area.key) ?? area.entryCharExp;
-			t += journey?.pay(entry) ?? 0;
+			if (held !== null && journey && !journey.affords(entry)) {
+				// The game goes to research when auto-retry can't pay
+				t += journey.idle(t, true);
+				held = null;
+				break;
+			}
+			t += journey?.pay(entry, t) ?? 0;
 			const paid = runRewards(enemies, run, entry);
 			const charExp = paid.charExp + entry;
 			let refund = 0;
 			const gearStatExp = hooks?.statExpMultiplier() ?? 1;
 			let seconds = runSeconds(run, speeds, time);
 			let bought = false;
+			const alone = journey ? !journey.looks(t + seconds) : false;
 			if (spending && ap) {
 				const { phase, clickedPhaseSeconds, recoverCutAdd } = ap.getApTravelEffects();
 				const prepare = prepareSeconds(speeds, time, phase);
@@ -361,7 +382,8 @@ export function runProgression(
 					const levelChanged = PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s]);
 					// Assume ample entry EXP. Only auto-retry a win inside the current farming batch.
 					// The reporting horizon doesn't change the player's decision to repeat.
-					const repeats = ap.hasAutoRetry() && !levelChanged && r + 1 < policy.runsPerDecision;
+					const repeats =
+						ap.hasAutoRetry() && (alone || (!levelChanged && r + 1 < policy.runsPerDecision));
 					const cut = repeats ? recover * recoverCutAdd : 0;
 					const marchReturn = spending.marchedSeconds(recover - cut, clickedPhaseSeconds);
 					longHaulSecondsSaved += cut;
@@ -399,8 +421,11 @@ export function runProgression(
 			}
 			if (statsAtCap()) hit('stats:cap', t);
 			hooks?.afterRun({ areaIndex: choice, enemies, run, seconds, t, milestones });
+			const marched: boolean = run.won && area.marathon !== undefined;
+			const restarts: boolean = !marched && (journey?.restarts(run.won) ?? true);
+			if (!restarts) t += journey?.idle(t) ?? 0;
+			held = alone && restarts ? choice : null;
 			// Re-decide as soon as stats change, so the policy sees its new odds
-			const marched = run.won && area.marathon;
 			if (marched || bought || PHYSICAL_STATS.some((s) => manager.getStatLevel(s) !== stats[s])) {
 				break;
 			}

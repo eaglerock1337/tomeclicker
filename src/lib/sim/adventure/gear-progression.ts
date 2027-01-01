@@ -46,6 +46,8 @@ export interface AreaStats {
 	seconds: number;
 	/** HP left summed over won runs */
 	hpOnWins: number;
+	/** The same, each as a share of full HP */
+	hpShareOnWins: number;
 }
 
 /** An area as the player finds it (policy.arrivalGoodRate). */
@@ -53,6 +55,8 @@ export interface Arrival {
 	/** When it opened, and the win rate then */
 	openSeconds: number;
 	openRate: number;
+	/** Mean level of the four stats then */
+	openStats: number;
 	/** When the win rate first reached arrivalGoodRate; null if never */
 	goodSeconds: number | null;
 }
@@ -229,6 +233,7 @@ export function runGearProgression(
 			arrivals[areas[i].key] ??= {
 				openSeconds: clock,
 				openRate: estimate(i, player),
+				openStats: PHYSICAL_STATS.reduce((sum, s) => sum + stats![s], 0) / PHYSICAL_STATS.length,
 				goodSeconds: null
 			};
 		}
@@ -325,7 +330,8 @@ export function runGearProgression(
 				wins: 0,
 				kills: 0,
 				seconds: 0,
-				hpOnWins: 0
+				hpOnWins: 0,
+				hpShareOnWins: 0
 			});
 			tally.runs++;
 			tally.kills += run.fightsWon;
@@ -333,6 +339,7 @@ export function runGearProgression(
 			if (run.won) {
 				tally.wins++;
 				tally.hpOnWins += run.hpLeft;
+				tally.hpShareOnWins += run.hpLeft / fighter(stats!).maxHp;
 				zoneWins[area.zoneId] = (zoneWins[area.zoneId] ?? 0) + 1;
 			}
 			if (withGear) {
@@ -487,7 +494,7 @@ export function summarizeMilestones(results: GearProgressionResult[]): Milestone
 export function summarizeAreas(results: GearProgressionResult[]) {
 	const keys = [...new Set(results.flatMap((r) => Object.keys(r.areas)))].sort();
 	return keys.map((key) => {
-		const total = { runs: 0, wins: 0, kills: 0, seconds: 0, hpOnWins: 0 };
+		const total = { runs: 0, wins: 0, kills: 0, seconds: 0, hpOnWins: 0, hpShareOnWins: 0 };
 		for (const stats of results.flatMap((r) => (r.areas[key] ? [r.areas[key]] : []))) {
 			for (const field of Object.keys(total) as (keyof AreaStats)[]) total[field] += stats[field];
 		}
@@ -497,6 +504,7 @@ export function summarizeAreas(results: GearProgressionResult[]) {
 			winRate: total.wins / total.runs,
 			meanRunSeconds: total.seconds / total.runs,
 			meanHpLeftOnWin: total.wins ? total.hpOnWins / total.wins : null,
+			meanHpShareOnWin: total.wins ? total.hpShareOnWins / total.wins : null,
 			deaths: total.runs - total.wins,
 			killsPerHour: (total.kills / total.seconds) * 3600
 		};

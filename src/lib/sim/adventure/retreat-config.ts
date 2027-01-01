@@ -78,7 +78,18 @@ const ConfigSchema = z
 						path: z.enum(['active', 'passive']),
 						persona: z.string(),
 						/** Does Research at home until this level before setting out */
-						homeUntilLevel: count
+						homeUntilLevel: count,
+						/**
+						 * When the player isn't there to start the next run at once. The game stays
+						 * open. `delay`: seconds until they notice each time something needs them.
+						 * `every`: they only look once every this many seconds
+						 */
+						attention: z
+							.union([
+								z.object({ delay: positive }).strict(),
+								z.object({ every: positive }).strict()
+							])
+							.optional()
 					})
 					.strict()
 			)

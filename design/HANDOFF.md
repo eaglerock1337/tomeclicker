@@ -156,26 +156,16 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-31, 0.83.0).** Everything planned for sharing is live except the help pages. What is left is in the
 [roadmap](ROADMAP.md#what-is-left-before-01000), and the operator's half of it is on the [inbox page](inbox/README.md).
 
-**Players' saves are on 3.4.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
+**Players' saves are on 3.5.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
-**On `claude/elegant-hawking-0145j2` (#212, waiting for his merge, 2027-01-01):** his playtest notes up to adventure. Stat bars fill toward the next
-level, new words for `go to adventure`, the green nav glow when adventure is ready ([0033](decisions/0033-tutorial-bar.md),
-[0003](decisions/0003-ui-cue-vocabulary.md)), and a slower end to interludes ([0019](decisions/0019-act-interludes.md)).
+**On `claude/blissful-curie-8ebax2` (no PR yet, 2027-01-01):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
+([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). No game numbers changed. He is near the first retreat, not in zone 2 yet.
 
-**On `claude/nifty-rubin-9mayk1` (PR open, waiting for his merge, 2027-01-01):** mastery (the slot bonus in code) counts only the items not worn, and starts
-with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)). From his playtest, which was in zone 1, area 3.
-Also a retreat EXP requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), the run line's names over their bars, one whole
-bar on the road, no "the run is done" box, a combat log only during a run, and the EXP still missing under a greyed-out start ([0029](decisions/0029-ui-pass-before-sharing.md)).
-
-**On `claude/youthful-allen-dpn0yz` (PR open, waiting for his merge, 2027-01-01):** the AP page's permanent scalers are now "life lessons". Each opens after the
-consequence it helps with, is a mystery until then, and stays open through retreats ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01), save 3.5).
-
-**On `claude/youthful-allen-dpn0yz-ideas` (docs only, stacked on the branch above):** the operator's ideas for gear bonuses ([0038](decisions/0038-expertise-and-set-bonuses.md)) and
-an intuition page that replaces the adventure goal card ([0037](decisions/0037-intuition.md)).
-
-**On `claude/youthful-allen-dpn0yz-where` (top of that stack):** the adventure goal card is the character talking, in the operator's words
-([0029 §2](decisions/0029-ui-pass-before-sharing.md), `where-am-i.yaml`).
+**Merged on 2027-01-01, from his playtest in zone 1:** mastery counts only the items not worn ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)), a retreat EXP
+requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), life lessons on the AP page ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01)) and a
+goal card in the character's voice ([0029](decisions/0029-ui-pass-before-sharing.md)). His ideas for gear bonuses ([0038](decisions/0038-expertise-and-set-bonuses.md)) and an
+intuition page ([0037](decisions/0037-intuition.md)) are written down, not built.
 
 ### Next session starts here
 
@@ -183,11 +173,10 @@ an intuition page that replaces the adventure goal card ([0037](decisions/0037-i
    [0031](decisions/0031-rebalance.md#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31): act I's pace stays. Feedback comes as he plays. When he sends his exported
    save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
    purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
-   comes before 0.100.0 (operator, 2026-12-31), and the simulator half can start before his save arrives.
+   comes before 0.100.0 (operator, 2026-12-31). The simulator half is done: zone 1's pace, KP upgrades and the shield need his save.
 2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
    `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
-3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. The simulator half of
-   the rebalance waits for his first adventure feedback (operator, 2026-12-31). Act ii's help pages are in draft PR #208, which needs only the arsenal text.
+3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. Act ii's help pages are in draft PR #208, which needs only the arsenal text.
 4. **Then 0.100.0**: remove the code from [ledger #14 and #15](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
@@ -234,7 +223,7 @@ playtest ([gear notes](decisions/0017-gear-v1.md#first-run-difficulty)). Pinch z
 
 **Sims**: `npm run sim -- <name>` with `arrivals` (when each area, boss and retreat comes; 25 s),
 `gear-progression` (drops and mastery over time; under a minute), `gear`, `retreat`
-(3 min), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
+(3 min), `playstyles` (restart delays, check-ins, AP order; about 90 s, or split it with `PLAYSTYLES=a,b`), or `adventure` with `ADVENTURE_SEEDS=12`. The long ones run only when named. For a
 before and after, run `arrivals` in a worktree of `origin/main` too. `arrivals` and
 `retreat` model kept gear and KP. The `persona` label runs the personas on a PR.
 

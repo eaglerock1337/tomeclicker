@@ -1,0 +1,118 @@
+# The ways to play that `npm run sim -- playstyles` compares (0031 round 2).
+# Validated by src/lib/sim/adventure/playstyles.ts. Everything a style leaves out
+# comes from retreat.yaml, arrivals.yaml and gear-progression.yaml. Nothing ships.
+#
+# PLAYSTYLES=steady,cautious plays only those. PLAYSTYLE_JOURNEYS=3 plays further.
+
+seeds: 8
+journeys: 1
+variant: D
+
+styles:
+  # The player every other pace table uses
+  - { id: steady, about: starts the next run at once }
+  - {
+      id: steady-passive,
+      about: the same without clicking,
+      player: &passive { path: passive, persona: idle-watching, homeUntilLevel: 5 }
+    }
+
+  # Who starts the next run. The game stays open in all of these
+  - { id: delay-30s, about: notices after 30 s, player: { attention: { delay: 30 } } }
+  - { id: delay-2m, about: notices after 2 min, player: { attention: { delay: 120 } } }
+  - { id: delay-5m, about: notices after 5 min, player: { attention: { delay: 300 } } }
+  - {
+      id: visits-10m,
+      about: looks every 10 min,
+      player:
+        &visits {
+          path: passive,
+          persona: casual-checkins-10m,
+          homeUntilLevel: 5,
+          attention: { every: 600 }
+        }
+    }
+  - {
+      id: visits-30m,
+      about: looks every 30 min,
+      player:
+        { path: passive, persona: idle-checkins-30m, homeUntilLevel: 5, attention: { every: 1800 } }
+    }
+  # Auto-retry sooner, for the two who need it most
+  - {
+      id: delay-2m-retry,
+      about: 2 min and buys auto-retry first,
+      player: { attention: { delay: 120 } },
+      apFirst:
+        &retry [
+          { id: light-pack, level: 1 },
+          { id: packed-lunch, level: 1 },
+          { id: auto-retry, level: 1 }
+        ]
+    }
+  - {
+      id: visits-10m-retry,
+      about: 10 min and buys auto-retry first,
+      player: *visits,
+      apFirst: *retry
+    }
+
+  # How sure of a win the player wants to be
+  - {
+      id: bold,
+      about: farms at 50% and pushes at 2%,
+      choices: { winRateThreshold: 0.5, pushAt: 0.02 }
+    }
+  - {
+      id: cautious,
+      about: farms at 95% and never pushes early,
+      choices: { winRateThreshold: 0.95, pushAt: 0.95 }
+    }
+
+  # What comes first
+  - { id: stats-first, about: trains before collecting, choices: { farmOrder: stats } }
+  - {
+      id: collector,
+      about: farms copies up to +40,
+      choices: { farmOrder: copies },
+      farmRefineTarget: 40
+    }
+  - { id: cheapest-ap, about: buys the cheapest AP upgrade each time, apList: false }
+  - {
+      id: home-to-5,
+      about: researches to level 5 before setting out,
+      player: { homeUntilLevel: 5 }
+    }
+
+  # Zone 1's item curves (0024 §4), with the steady player. Best over three journeys:
+  # PLAYSTYLES=steady,items-still,items-fast PLAYSTYLE_JOURNEYS=3
+  - {
+      id: items-still,
+      extra: true,
+      about: items never grow,
+      gearOverrides: { statScaleAtMax: 1, mastery: { tierExp: 1.0e+12 } }
+    }
+  - {
+      id: items-no-levels,
+      extra: true,
+      about: item levels raise no stats,
+      gearOverrides: { statScaleAtMax: 1 }
+    }
+  - {
+      id: items-no-expertise,
+      extra: true,
+      about: expertise never fills,
+      gearOverrides: { mastery: { tierExp: 1.0e+12 } }
+    }
+  - {
+      id: items-fast,
+      extra: true,
+      about: two chest items and half the expertise cost,
+      gearOverrides: { drops: { chestItems: 2 }, mastery: { tierExp: 79000 } }
+    }
+  - {
+      id: items-slow,
+      extra: true,
+      about: no kill drops and double the expertise cost,
+      gearOverrides: { drops: { chancePerKill: 0 }, mastery: { tierExp: 316000 } }
+    }
