@@ -184,7 +184,7 @@ hand on purpose, until [back to the books](decisions/0034-milestones.md) at leve
 adventure about 3 hours later than when the upgrade was sold at level 3 (0034 §6). Those players never learn to start research by hand, so
 expect less.
 
-**Don't promise players a length yet.** The sim says 7 to 9.5 hours to the first retreat and 28 to 35 to zone 2's boss, on the fifth
+**Don't promise players a length yet.** The sim says 7 to 9.5 hours to the first retreat and 31 to 39 to zone 2's boss, on the fifth
 journey. Its marathon comes after that. Wait for his own playtest.
 
 ### Waiting on his playtest
