@@ -107,6 +107,9 @@ His rulings and impressions:
 
 Not covered yet: level 5, areas 2 to 5, both bosses, the marathon and the retreat. So zone 1's pace and KP sizing stay open.
 
+**These saves measure interrupted play** (operator, 2026-12-31): his phone locks its screen quickly, so the game freezes often and he tests it that way
+on purpose. Harder, steady testing comes later. The idle slot was busy in 25 of the 31 gaps of a minute or more, and each gap is paid for at most 90 seconds.
+
 ## Open questions
 
 - **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.
