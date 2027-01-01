@@ -38,6 +38,15 @@
 		return `the run is done. ${name} to run that area again.`;
 	});
 
+	// Auto-retry goes unnamed until it is bought, or after a retreat (0018)
+	const doneNote = $derived(
+		game.adventure.hasAutoRetry()
+			? 'the run is done and auto-retry is off.'
+			: game.retreatCount > 0
+				? "the run is done and auto-retry isn't bought yet."
+				: 'the run is done.'
+	);
+
 	function stopRun() {
 		game.stopAdventure();
 		game = game;
@@ -118,13 +127,9 @@
 					{researching
 						? 'you were defeated. research took over.'
 						: 'you were defeated. nothing is running now, so pick an area to go again.'}
-				{:else if stopNote}
-					{stopNote}
-					{researching ? 'research took over.' : 'pick an area to go again.'}
 				{:else if stop === 'finished'}
-					{researching
-						? 'the run is done and auto-retry is off. research took over.'
-						: 'the run is done and auto-retry is off. pick an area to go again.'}
+					{stopNote ?? doneNote}
+					{researching ? 'research took over.' : 'pick an area to go again.'}
 				{:else if stop === 'stopped'}
 					{researching
 						? 'you made it home. the run paid no AP. research took over.'

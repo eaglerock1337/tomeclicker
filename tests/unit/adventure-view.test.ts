@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/svelte';
 import AdventureHarness from '../components/AdventureHarness.svelte';
+import type { Game } from '#lib/game.ts';
 import { GameBuilder } from '../helpers/gameFactory.ts';
 import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { Config } from '#lib/config.ts';
@@ -616,11 +617,21 @@ describe('Adventure view: auto-retry', () => {
 	});
 
 	it('explains a finished run in the stage', () => {
-		const game = readyGame();
-		game.adventureStop = 'finished';
-		const { container } = render(AdventureHarness, { props: { game } });
-		expect(container.querySelector('.stop-note')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+		const note = (game: Game) => {
+			cleanup();
+			game.adventureStop = 'finished';
+			const { container } = render(AdventureHarness, { props: { game } });
+			return container.querySelector('.stop-note')!.textContent!.replace(/\s+/g, ' ').trim();
+		};
+		expect(note(readyWithAutoRetry())).toBe(
 			'the run is done and auto-retry is off. pick an area to go again.'
+		);
+		// Not named before it is bought, until a retreat has taken it away
+		const game = readyGame();
+		expect(note(game)).toBe('the run is done. pick an area to go again.');
+		game.retreatCount = 1;
+		expect(note(game)).toBe(
+			"the run is done and auto-retry isn't bought yet. pick an area to go again."
 		);
 	});
 });
