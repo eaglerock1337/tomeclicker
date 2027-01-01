@@ -109,6 +109,37 @@ describe('navbar: AP upgrades and bestiary', () => {
 		expect(goal()!.classList.contains('seen')).toBe(true);
 	});
 
+	it('glows green again when adventure can be unlocked, but not while it waits on a step', async () => {
+		const config = new Config();
+		config.hints = { ...config.hints, adventureSeen: true };
+		const done = { strength: 5, agility: 5, willpower: 5, endurance: 5 };
+		const game = new GameBuilder().withLevel(4).withStats(done).build();
+		const { container } = render(PageHarness, { props: { page: Navbar, game, config } });
+		const goal = () => container.querySelector<HTMLButtonElement>('button.goal');
+		const rerender = async () => {
+			await fireEvent.click(container.querySelector('.track button')!);
+			await tick();
+		};
+		expect(goal()!.classList.contains('seen')).toBe(false);
+
+		game.adventureUnlockAttempted = true;
+		await rerender();
+		expect(goal()).toBeNull();
+		game.nameChanged = true;
+		await rerender();
+		expect(goal()).toBeNull(); // the theme is still to choose
+
+		game.themeSeen = true;
+		await rerender();
+		expect(goal()!.textContent).toContain('adventure');
+		expect(goal()!.classList.contains('seen')).toBe(false);
+		expect(goal()!.classList.contains('pulse')).toBe(true);
+
+		game.adventureModeUnlocked = true;
+		await rerender();
+		expect(goal()).toBeNull();
+	});
+
 	it('shows an unnamed "?" from level 3, and glows green again at the reveal', async () => {
 		const config = new Config();
 		const game = new GameBuilder().withLevel(3).withStats(oneEach).build();

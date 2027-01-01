@@ -171,6 +171,8 @@
 
 	// Next-goal cue (design 0003): one page the game wants you to head for.
 	const nextGoal = $derived(game.nextGoal());
+	// Ready to unlock glows too, always green: it is time to move on (operator, 2027-01-01)
+	const adventureGoal = $derived(nextGoal === 'adventure' || isAdventureReadyToProgress);
 	// The current page as a primitive, so the effects below re-run only when it changes
 	const currentMenu = $derived(game.menu);
 
@@ -207,15 +209,14 @@
 
 	// The ring pulses (3 cycles) on load and when a goal first appears, then settles to
 	// a steady glow. Visiting the target ends the pulse for that goal.
-	let lastGoal: MenuView | null | undefined = undefined; // plain: only the effect below reads them
-	let lastTeaser = false;
+	let lastGoal: string | undefined; // plain: only the effect below reads it
 	let pulsingGoal = $state<MenuView | null>(null);
 	// Depends on primitives, so it runs on a goal, reveal or page change, not every tick
 	$effect.pre(() => {
-		if (nextGoal !== lastGoal || adventureTeaser !== lastTeaser) {
-			lastGoal = nextGoal;
-			lastTeaser = adventureTeaser;
-			pulsingGoal = nextGoal;
+		const goal = `${nextGoal} ${adventureTeaser} ${isAdventureReadyToProgress}`;
+		if (goal !== lastGoal) {
+			lastGoal = goal;
+			pulsingGoal = adventureGoal ? 'adventure' : null;
 		}
 		if (currentMenu === untrack(() => pulsingGoal)) pulsingGoal = null;
 	});
@@ -488,7 +489,7 @@
 			use:navButton={inMenu ? null : 'adventure'}
 			class:current={game.menu === 'adventure'}
 			aria-current={game.menu === 'adventure' ? 'page' : undefined}
-			class:goal={nextGoal === 'adventure' && game.menu !== 'adventure'}
+			class:goal={adventureGoal && game.menu !== 'adventure'}
 			class:seen={goalSeen}
 			class:pulse={pulsingGoal === 'adventure'}
 			onclick={() => goTo('adventure')}
