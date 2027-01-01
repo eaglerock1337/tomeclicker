@@ -77,12 +77,12 @@ _For outside players_
 The operator's half, in any order:
 
 - [ ] **Playtest from a fresh start**, through the first retreat at least, on 0.83.0 or later. Export the save at the end: the [play log](decisions/0036-play-log.md) in it answers most questions.
-- [ ] **Help pages** for act II. The [inbox](inbox/README.md) lists them in a suggested order. The first five are needed (operator, 2026-12-31): introduction, combat, arsenal, adventure points, retreat and knowledge.
+- [ ] **Help pages** for act II. The [inbox](inbox/README.md) lists them in a suggested order. The first six are needed (operator, 2026-12-31, weapons added 2027-01-01): introduction, combat, arsenal, weapons, adventure points, retreat and knowledge.
 - [ ] **The final checklist and judgment calls** on the inbox page's 0.100 stop, such as what to tell players about length and where to share first.
 
 Then the agents:
 
-- [ ] **Put the help pages in the game**, with the trigger the arsenal page needs.
+- [ ] **Put the help pages in the game**, all six in draft PR #208 (operator, 2027-01-01), with triggers for the arsenal and weapons pages.
 - [ ] **[Rebalance](#the-rebalance) round 2**, all of it, and measure the hours again.
 - [ ] **Remove the free back to the books and the open life lessons for older saves** ([ledger #14 and #15](SAVE-MIGRATIONS.md#ledger)), just before the release.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).

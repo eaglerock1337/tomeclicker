@@ -176,6 +176,7 @@ values (operator, 2026-12-20), tuned in the balance pass.
 ## Open questions
 
 - Kind names (operator).
-- Per-tier widening of the kind split and the soft cap curve (gamey-boi).
+- Per-tier widening of the kind split and the soft cap curve. It comes before 0.100.0 (operator, 2027-01-01). The
+  [draft's](../drafts/0023-numbers.md) zone 2 step is only ×1.1, so its size there is still open.
 - Zone 2 gate and enemy curves (balance pass).
 - Upgrade sources, prices and caps for every chance.

@@ -13,7 +13,7 @@
 # Numbers get tuned, so leave them out or write a placeholder in braces, like
 # {holdRate}, and the game will fill in the live value.
 
-# --- 1 to 5: needed before 0.100.0 (operator, 2026-12-31) --------------------
+# --- 1 to 6: needed before 0.100.0 (operator, 2026-12-31) --------------------
 # In the order a new player meets them, with the ones that confuse most kept in.
 
 act_2_intro:
@@ -55,9 +55,25 @@ arsenal:
     - Expertise is training. Wearing an item earns it, and it raises the item's special
       ability. The item's level limits how far it can go.
     - Mastery is per type. The items I'm not wearing make the one I wear stronger. It starts in zone 2.
-    - Main hand, off hand and either hand items. A shield blocks, an off-hand weapon
-      parries and can get in an extra hit.
     - Wearing all five armor pieces gives a set bonus.
+  text: |
+
+
+weapons:
+  title: weapons
+  unlock: I have found something for each hand (needs a new trigger, which I'll add)
+  cover:
+    - I have two hands to fill, a main hand and an offhand. What I hold changes how I
+      fight, not only my stats.
+    - The game's labels are slow main, fast main, switch, offhand and shield.
+    - A slow main hits harder but less often, and its damage swings the most. A fast main is
+      quicker, softer and steadier.
+    - A switch goes in either hand, and sits between the two. In the offhand it gives half
+      its attack.
+    - A shield blocks about half the hits for part of the damage, and sometimes stops one.
+    - An offhand weapon parries now and then, and can get in an extra hit when I'm faster
+      than the enemy. A switch held there does the same.
+    - Only hint at the choice. A shield is safer, a second weapon is quicker.
   text: |
 
 
