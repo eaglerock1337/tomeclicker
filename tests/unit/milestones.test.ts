@@ -11,6 +11,7 @@ import { loadJewelry } from '#lib/config/jewelry.ts';
 import {
 	loadMilestonesFromData,
 	MILESTONES,
+	MILESTONES_PAGE_AT,
 	milestoneEffects,
 	milestoneText,
 	type MilestoneEffects
@@ -60,9 +61,11 @@ describe('milestones.yaml', () => {
 			text: 'x',
 			effect
 		});
-		expect(loadMilestonesFromData({ retreats: [rung(1), rung(2)] })).toHaveLength(2);
-		expect(() => loadMilestonesFromData({ retreats: [rung(2), rung(2)] })).toThrow();
-		expect(() => loadMilestonesFromData({ retreats: [rung(1, { nope: 1 })] })).toThrow();
+		expect(
+			loadMilestonesFromData({ pageAt: 1, retreats: [rung(1), rung(2)] }).retreats
+		).toHaveLength(2);
+		expect(() => loadMilestonesFromData({ pageAt: 1, retreats: [rung(2), rung(2)] })).toThrow();
+		expect(() => loadMilestonesFromData({ pageAt: 1, retreats: [rung(1, { nope: 1 })] })).toThrow();
 	});
 
 	it('fills every number in its text', () => {
@@ -210,16 +213,24 @@ describe('the page', () => {
 			(b) => b.querySelector('span')?.textContent === 'milestones'
 		);
 
-	it('appears with the first milestone, counting what is new', () => {
-		const first = MILESTONES[0].at;
-		expect(navButton(mount(Navbar, first - 1))).toBeUndefined();
+	it('appears with the second retreat, the first milestone already reached and not new', () => {
+		expect(navButton(mount(Navbar, MILESTONES_PAGE_AT - 1))).toBeUndefined();
 		cleanup();
-		expect(navButton(mount(Navbar, first))!.textContent).toContain('1');
+		expect(
+			navButton(mount(Navbar, MILESTONES_PAGE_AT))!.querySelector('.notification-badge')!
+				.textContent
+		).toBe('1');
+		cleanup();
+		const [first, second] = mount(Milestones, MILESTONES_PAGE_AT).querySelectorAll('li');
+		expect(first.textContent).toMatch(/1\s+retreat\s/);
+		expect(first.classList.contains('reached')).toBe(true);
+		expect(first.hasAttribute('data-cue-box')).toBe(false);
+		expect(second.dataset.cueBox).toBe('blue');
 	});
 
 	it('marks what is new once, and clears the count', () => {
 		const config = new Config();
-		const count = MILESTONES[1].at;
+		const count = MILESTONES_PAGE_AT + 1;
 		const fresh = () =>
 			mount(Milestones, count, config).querySelectorAll('[data-cue-box="blue"]').length;
 		expect(fresh()).toBe(2);

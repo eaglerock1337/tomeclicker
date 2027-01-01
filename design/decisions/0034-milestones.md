@@ -87,8 +87,9 @@ They count lifetime retreats and unlock by themselves.
 
 ### 4. The milestones page (operator)
 
-- **Not after the first retreat**: that would be too much at once. The tutorial bar's notice is that retreat's bonus, and it isn't
-  called a milestone.
+- **Not after the first retreat**: that would be too much at once. The tutorial bar's notice is that retreat's bonus.
+- **Once the page opens, that bonus is its first entry, already green** (operator, 2026-12-31), so the ladder shows a slow evolution of what
+  you have earned. It isn't marked as new. Before this it wasn't called a milestone.
 - **From the second retreat** the page appears. It is a ladder like Antimatter Dimensions': each entry is the next one up,
   with the lifetime retreat count shown.
 - **Tabs for later kinds**: it starts with retreats. A higher prestige layer, or earnings, can add tabs. The tab row

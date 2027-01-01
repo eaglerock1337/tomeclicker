@@ -415,7 +415,7 @@
 						</button>
 					</div>
 
-					{#if game.retreatCount > 0}
+					{#if game.showTutorialSetting()}
 						<!-- Not before the first retreat: it is how a new player finds the way (0033) -->
 						<Switch
 							checked={config.tutorialBar}

@@ -30,7 +30,7 @@
 	import type { MenuView } from '#lib/types/index.ts';
 	import CountBadge from '#lib/components/CountBadge.svelte';
 	import { formatValue } from '#lib/utils/format.ts';
-	import { MILESTONES } from '#lib/config/milestones.ts';
+	import { MILESTONES, isNewMilestone } from '#lib/config/milestones.ts';
 	import { countAffordableAp } from '#lib/utils/ap-display.ts';
 	import { countBuyable } from '#lib/utils/knowledge-display.ts';
 	import { pickBadge, pickEdgeCues, type NavCue, type NavSide } from '#lib/utils/nav-cues.ts';
@@ -147,7 +147,7 @@
 	// Milestones reached since the page was last opened: a blue count (0034 §4). The config isn't
 	// reactive; the game read re-runs this every tick
 	const newMilestones = $derived(
-		MILESTONES.filter((m) => m.at <= game.retreatCount && m.at > (config.hints.milestonesSeen ?? 0))
+		MILESTONES.filter((m) => isNewMilestone(m.at, game.retreatCount, config.hints.milestonesSeen))
 			.length
 	);
 
