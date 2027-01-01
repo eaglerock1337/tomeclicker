@@ -269,7 +269,7 @@ describe('Adventure view', () => {
 
 	describe('the quick picker (0029 §5)', () => {
 		// Area 1 costs 10 and area 2 costs 20, whatever the balance says
-		const twoAreas = (exp: number) => {
+		const twoAreas = (exp: number, chances = [1, 1]) => {
 			const game = readyGame();
 			const state = emptyAdventureState();
 			state.areaCompletions['zone-1/area-1'] = 10;
@@ -277,6 +277,9 @@ describe('Adventure view', () => {
 			game.exp = exp;
 			vi.spyOn(game.adventure, 'getEntryCost').mockImplementation((key) =>
 				key === 'zone-1/area-1' ? 10 : 20
+			);
+			vi.spyOn(game.adventure, 'getWinChance').mockImplementation(
+				(key) => chances[key === 'zone-1/area-1' ? 0 : 1]
 			);
 			const { container } = render(AdventureHarness, { props: { game } });
 			const picker = container.querySelector('.picker')!;
@@ -300,6 +303,14 @@ describe('Adventure view', () => {
 			const { select, start } = twoAreas(19);
 			expect(select.value).toBe('zone-1/area-1');
 			expect(start.disabled).toBe(false);
+		});
+
+		it.each([
+			['skips a farther area with poor odds', [0.9, 0.49], 'zone-1/area-1'],
+			['takes the farther one from 50%', [0.9, 0.5], 'zone-1/area-2'],
+			['takes the best odds when none are decent', [0.3, 0.1], 'zone-1/area-1']
+		])('%s', (_, chances, expected) => {
+			expect(twoAreas(20, chances).select.value).toBe(expected);
 		});
 
 		it('waits on the cheapest when nothing can be paid for', () => {

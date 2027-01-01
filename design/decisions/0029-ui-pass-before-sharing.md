@@ -34,6 +34,9 @@ It extends 0003's rule that every stretch has one goal in the nav, with the same
   It goes for good after that win.
 - **One goal line** at the top of the adventure page: win the first run, open the next area, beat the boss, win the
   [marathon](0027-zone-marathons-and-ladder.md). The nav doesn't glow for it, so the glow stays for big moments.
+- **The goal is a small card** (operator, 2027-01-01: the line was bland and should be more directive). It names the area to run and what that
+  opens, with the wins so far and a bar. Wording and look are fronty-boi's, open to change: `win at 7th avenue subway.` `3/10`,
+  `opens midtown bodega.`
 - The words are in §9.
 - **As built**: the marathon goal came with the marathon's screen ([0027](0027-zone-marathons-and-ladder.md#built-so-far)).
   Zone 2 has no marathon yet, so its boss leaves no goal. After a retreat, the first-run
@@ -80,11 +83,14 @@ down today. Measure it again afterwards.
 player the card's line. "Phone" means 600px wide or less.
 
 **Quick picker** (operator, 2026-12-31): getting to the areas is still clunky on a phone, so with no run going, the space where the two
-HP bars go offers the next run. It starts on the farthest area you can pay for. Chosen while building, open to change:
+HP bars go offers the next run. It starts on the farthest area you can pay for with a decent win chance. Chosen while building, open to change:
 
+- Decent is "fair" or "good" on the card, so 50% or more. With none, it offers the best odds.
 - A list picks any other open area, or the waiting marathon. The choice stays until you leave the page.
 - Cost, AP and win chance show as on the area's card. With nothing affordable it shows the cheapest, and start waits.
 - It shows on every screen size. The cards keep their own start buttons.
+
+**The return home warning** sits beside its button, not under it (operator, 2027-01-01).
 
 ### 6. Polish (operator, 2026-12-29)
 
@@ -120,9 +126,9 @@ The `???` page's second line went on 2026-12-31: it said the same as the first (
 - The three `???` lines are in the game. They never say "adventure", so the name stays a surprise (0003). The page's checklist shows that each stat needs one level.
 - **[learn more] is a button, and a tap anywhere on the banner works too** (operator, 2026-12-30).
 - **The banner has a red alert icon**, so that players tap it and read. Red otherwise means an error ([0003](0003-ui-cue-vocabulary.md)): this is his exception.
-- **The goal line is plain for now**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
-  "goal: leave penn station." Names come from the zone data. Until the player has met a boss, the line says
-  "goal: beat the zone 2 boss." instead (operator, 2026-12-30). **Later he adds a remark** in the character's voice under each goal.
+- **The goal line was plain at first**: "goal: win your first run.", "goal: open 7th avenue subway.", "goal: beat the penn station megarat.",
+  "goal: leave penn station." It is a card since (§2). Names come from the zone data. Until the player has met a boss, it says
+  "beat the zone 2 boss." instead (operator, 2026-12-30). **Later he adds a remark** in the character's voice under each goal.
 
 ## Alternatives considered
 

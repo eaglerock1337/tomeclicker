@@ -3,6 +3,7 @@
 	import type { Game } from '#lib/game.ts';
 	import type { Config } from '#lib/config.ts';
 	import OutOfContent from '#lib/components/OutOfContent.svelte';
+	import GoalCard from '#lib/components/GoalCard.svelte';
 	import GatePage from '#lib/components/GatePage.svelte';
 	import StartRow from '#lib/components/StartRow.svelte';
 	import Switch from '#lib/components/Switch.svelte';
@@ -101,14 +102,6 @@
 	// memoized values, so these re-run with the tick signal
 	const zones = $derived(game.adventure.getZones());
 	const goal = $derived(game.getAdventureGoal());
-	// Plain for now; the operator's words (0029 §9). A boss named "the ..." brings its own article
-	const goalLine = $derived.by(() => {
-		if (!goal) return null;
-		if (goal.kind === 'first-run') return 'win your first run.';
-		if (goal.kind === 'open-area') return `open ${goal.name}.`;
-		if (goal.kind === 'marathon') return `${goal.name}.`;
-		return `beat ${goal.name.startsWith('the ') ? '' : 'the '}${goal.name}.`;
-	});
 	const status = $derived(game.adventure.getRunStatus());
 	const sessionRows = $derived.by(() => {
 		const totals = game.getSessionLog();
@@ -321,9 +314,7 @@
 			</GatePage>
 		</div>
 	{:else}
-		{#if goalLine}
-			<p class="goal-line">goal: {goalLine}</p>
-		{/if}
+		{#if goal}<GoalCard {goal} />{/if}
 		<div class="adventure">
 			<div class="side">
 				<FightPane bind:game />
@@ -550,12 +541,6 @@
 		.unlock-button:not(.quiet):hover {
 			background: var(--text);
 		}
-	}
-
-	.goal-line {
-		margin: 0 0 1rem;
-		font: 0.9rem var(--font-data);
-		color: var(--text);
 	}
 
 	.first-win-hint {

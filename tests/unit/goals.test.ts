@@ -153,15 +153,22 @@ describe('adventure goal', () => {
 	it('runs from the first win through each area and boss, then ends', () => {
 		const zones = gameWith({}).adventure.getZones();
 		const [first, second] = zones;
-		expect(gameWith({}).getAdventureGoal()).toEqual({ kind: 'first-run' });
+		expect(gameWith({}).getAdventureGoal()).toEqual({
+			kind: 'first-run',
+			where: first.areas[0].name
+		});
 		expect(gameWith({ 'zone-1/area-1': 1 }).getAdventureGoal()).toEqual({
 			kind: 'open-area',
-			name: first.areas[1].name
+			name: first.areas[1].name,
+			where: first.areas[0].name,
+			have: 1,
+			need: gameWith({}).adventure.getUnlockCompletions()
 		});
 		const beforeBoss = { ...zone(1), 'zone-1/area-5': 0 };
 		expect(gameWith(beforeBoss).getAdventureGoal()).toEqual({
 			kind: 'boss',
-			name: 'zone 1 boss'
+			name: 'zone 1 boss',
+			where: first.areas[4].name
 		});
 		// Lost to it once: met, so named
 		const met = gameWith({});
@@ -170,15 +177,32 @@ describe('adventure goal', () => {
 			areaCompletions: beforeBoss,
 			metEnemies: ['zone-1/boss']
 		});
-		expect(met.getAdventureGoal()).toEqual({ kind: 'boss', name: first.areas[4].boss!.name });
+		expect(met.getAdventureGoal()).toEqual({
+			kind: 'boss',
+			name: first.areas[4].boss!.name,
+			where: first.areas[4].name
+		});
 		expect(gameWith(zone(1), ['zone-1']).getAdventureGoal()).toEqual({
 			kind: 'open-area',
-			name: second.areas[1].name
+			name: second.areas[1].name,
+			where: second.areas[0].name,
+			have: 0,
+			need: gameWith({}).adventure.getUnlockCompletions()
 		});
 		const all = { ...zone(1), ...zone(2) };
+		const marathon = gameWith({}).adventure.getMarathon('zone-2')!.area;
 		expect(gameWith(all, ['zone-1']).getAdventureGoal()).toEqual({
 			kind: 'marathon',
-			name: gameWith({}).adventure.getMarathon('zone-2')!.area.name
+			name: marathon.name,
+			fights: marathon.marathon!.fights
+		});
+		// The boss fell once: its area's other wins come first
+		expect(gameWith({ ...all, 'zone-2/area-5': 1 }, ['zone-1']).getAdventureGoal()).toEqual({
+			kind: 'open-marathon',
+			name: marathon.name,
+			where: second.areas[4].name,
+			have: 1,
+			need: gameWith({}).adventure.getUnlockCompletions()
 		});
 		expect(gameWith(all, ['zone-1', 'zone-2']).getAdventureGoal()).toBeNull();
 	});
@@ -187,8 +211,8 @@ describe('adventure goal', () => {
 		const later = (wins: number) =>
 			gameWith({ ...zone(1), 'zone-1/area-5': wins }, ['zone-1']).getAdventureGoal();
 		const next = gameWith({}).adventure.getZones()[1].areas;
-		expect(later(1)).toEqual({ kind: 'open-area', name: next[0].name });
-		expect(later(100)).toEqual({ kind: 'open-area', name: next[1].name });
+		expect(later(1)).toMatchObject({ kind: 'open-area', name: next[0].name, have: 1 });
+		expect(later(100)).toMatchObject({ kind: 'open-area', name: next[1].name, have: 0 });
 	});
 
 	it('does not ask for a first run again after a retreat', () => {
@@ -207,14 +231,20 @@ describe('adventure goal', () => {
 			return render(AdventureHarness, { props: { game } }).container;
 		};
 		const before = page({});
-		expect(before.querySelector('.goal-line')!.textContent).toContain('goal:');
+		const areas = gameWith({}).adventure.getZones()[0].areas;
+		expect(before.querySelector('.goal')!.textContent).toContain(areas[0].name);
+		expect(before.querySelector('.goal .track')).toBeNull();
 		expect(before.querySelectorAll('.first-win-hint')).toHaveLength(1);
 		cleanup();
 		const after = page({ 'zone-1/area-1': 1 });
 		expect(after.querySelectorAll('.first-win-hint')).toHaveLength(0);
+		const goal = after.querySelector('.goal')!;
+		expect(goal.textContent).toContain(areas[0].name);
+		expect(goal.textContent).toContain(areas[1].name);
+		expect(goal.querySelector('.count')!.textContent).toMatch(/^1\/\d+$/);
 		cleanup();
 		expect(
-			page({ ...zone(1), ...zone(2) }, ['zone-1', 'zone-2']).querySelector('.goal-line')
+			page({ ...zone(1), ...zone(2) }, ['zone-1', 'zone-2']).querySelector('.goal')
 		).toBeNull();
 	});
 });
