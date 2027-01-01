@@ -16,6 +16,8 @@ Ordinary entries keep their existing presentation.
   The new entry can play on older saves without changing the save format.
 - The modal fades in lines in sequence. A tap advances the reveal and
   reduced motion shows all lines immediately. Keep the game running.
+- The button waits out the last line's reading time, like any line before it, so the last line keeps its weight
+  (operator, 2027-01-01). A `...` line is a beat: it holds for the shortest line time.
 - [0021](0021-adventure-playtest.md) keeps Adventure hidden until dismissal.
   Check the header as well as the page for spoilers. A reload after
   acknowledgement should preserve access.

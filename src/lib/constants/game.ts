@@ -188,9 +188,6 @@ export const INTERLUDE_LINE_MIN_MS = 2500;
 /** Longer lines wait longer: this many ms per character, when that beats the floor */
 export const INTERLUDE_LINE_MS_PER_CHAR = 45;
 
-/** After the last line, the dismiss button waits this long (ms), so a tap can't skip it */
-export const INTERLUDE_BUTTON_DELAY_MS = 1000;
-
 // Story pop-ups and their repeats after a retreat (0026)
 export const STORY_BUTTON_DELAY_MS = balance.story.buttonDelay;
 export const STORY_REPEAT_BUTTON_DELAYS_MS = balance.story.repeatButtonDelays;

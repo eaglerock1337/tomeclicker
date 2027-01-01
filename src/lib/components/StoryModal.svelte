@@ -3,7 +3,6 @@
 	import { fade } from 'svelte/transition';
 	import type { StoryEntry } from '#lib/managers/story-manager.ts';
 	import {
-		INTERLUDE_BUTTON_DELAY_MS,
 		INTERLUDE_LINE_MIN_MS,
 		INTERLUDE_LINE_MS_PER_CHAR,
 		STORY_BUTTON_DELAY_MS
@@ -18,7 +17,7 @@
 	 * - Smooth fade-in animations
 	 * - No game pause (modal is non-blocking)
 	 * - Act interludes (0019): the entry's lines fade in one after another, each
-	 *   after a reading time or at once on a tap; the button follows the last line.
+	 *   after a reading time or at once on a tap; the button waits out the last line's.
 	 *   Reduced motion shows every line at once
 	 * - A repeat after a retreat (0026): every line at once, and a shorter delay
 	 * - The retreat scene plays over a blank screen, which fades out to the game
@@ -74,7 +73,7 @@
 			const delay = isRepeat
 				? repeatDelay
 				: playsLines
-					? INTERLUDE_BUTTON_DELAY_MS
+					? readingTime(lines[lines.length - 1])
 					: STORY_BUTTON_DELAY_MS;
 			timer = setTimeout(() => {
 				showButton = true;
