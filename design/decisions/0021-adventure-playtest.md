@@ -260,32 +260,42 @@ for the current curve. The original price rationale follows.
   level 2), and levels 1-3 cost 645 AP for ×1.60, near seasoned (600 for ×1.5).
 - Bounty 100 at 1.6: early income is about 600 AP/h, so +10% pays back in about
   1.7 h, one zone 1 length. Bounty-first costs about 13 min and crowds out nothing.
-- Defeat recovery 25 at 1.5: level 1 saves 0.15 R, about 3.3 s per defeat, and
+- Defeat recovery 25 at 1.5: level 1 saves 0.6 R (0.15 R, about 3.3 s, before 2027-01-01) per defeat, and
   players see 0.3-1.5 defeats/h once AP opens, so it is a cheap teaching buy.
   Five levels total 330 AP.
 
 **Defeat recovery.** For normal return duration R after speed and Light
-pack, a defeat takes `R × (1 + 0.85^n)`. Each level removes 15% of the
+pack, a defeat takes `R × (1 + 4 × 0.85^n)`. Each level removes 15% of the
 remaining extra time. Quick march and Long haul never shorten it.
+
+It was `R × (1 + 0.85^n)`, twice a return, until 2027-01-01. The operator wants
+about 5 times, to teach that coming home alive beats chancing it, and to reward
+the active player. The idle slot stays held throughout, practice still
+works, and the recovery text says why returning early is better. The scaler takes the
+extra time toward zero, so a defeat ends up close to a normal return. In the `playstyles` sim the first
+retreat comes 0.1 h later active and 0.3 h later passive, with about 8 of the 20 to 25
+defeats in the first area.
 
 | Level | Cumulative AP | R = 30 s | R = 15 s |
 | ----: | ------------: | -------: | -------: |
-|     0 |             0 |   60.0 s |   30.0 s |
-|     1 |            25 |   55.5 s |   27.8 s |
-|     3 |           119 |   48.4 s |   24.2 s |
-|     5 |           330 |   43.3 s |   21.7 s |
+|     0 |             0 |  150.0 s |   75.0 s |
+|     1 |            25 |  132.0 s |   66.0 s |
+|     3 |           119 |  103.7 s |   51.8 s |
+|     5 |           330 |   83.2 s |   41.6 s |
+|    10 |         2,834 |   53.6 s |   26.8 s |
+|    20 |       166,213 |   34.7 s |   17.3 s |
 
 ## Alternatives considered
 
-| Choice                               | Benefit              | Trade-off                                                          |
-| ------------------------------------ | -------------------- | ------------------------------------------------------------------ |
-| Immediate end on loss                | Fast re-entry        | Rejected by operator. No recovery to improve.                      |
-| Same duration as a win               | Less early downtime  | Misses the longer defeat penalty.                                  |
-| 1.5× normal duration (first draft)   | Less early downtime  | Operator chose 2× for a stronger incentive to invest.              |
-| Full-column gates at current prices  | Preserves late sinks | Delays the first investment beyond the intended early choice.      |
-| Open all scalers with AP             | Simplest access      | Loses the requested unlock milestones.                             |
-| Use mastery thresholds for intel     | Faster boss profiles | Conflates information with bonuses. Trial 10/100 first.            |
-| Gate the entire entry by story order | Simple sequence      | Hides earned identity and combat intel after an out-of-order kill. |
+| Choice                               | Benefit              | Trade-off                                                                   |
+| ------------------------------------ | -------------------- | --------------------------------------------------------------------------- |
+| Immediate end on loss                | Fast re-entry        | Rejected by operator. No recovery to improve.                               |
+| Same duration as a win               | Less early downtime  | Misses the longer defeat penalty.                                           |
+| 1.5× normal duration (first draft)   | Less early downtime  | Operator chose 2× for a stronger incentive to invest, then 5× (2027-01-01). |
+| Full-column gates at current prices  | Preserves late sinks | Delays the first investment beyond the intended early choice.               |
+| Open all scalers with AP             | Simplest access      | Loses the requested unlock milestones.                                      |
+| Use mastery thresholds for intel     | Faster boss profiles | Conflates information with bonuses. Trial 10/100 first.                     |
+| Gate the entire entry by story order | Simple sequence      | Hides earned identity and combat intel after an out-of-order kill.          |
 
 ## Replay and verification
 
