@@ -71,6 +71,7 @@ import { rollRunLoot } from '#lib/adventure/loot.ts';
 import {
 	COMBAT_RULES,
 	DODGE_RULES,
+	KIND_RULES,
 	REBALANCE_RULES,
 	resolveRun,
 	type Combatant,
@@ -91,6 +92,7 @@ import {
 	type AreaEnemy
 } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type PhysicalStat } from '#lib/adventure/rewards.ts';
+import { preKindRules } from '#lib/adventure/traits.ts';
 import { roamingRunChance } from '#lib/adventure/spawns.ts';
 import { estimateAdventure, type AdventureEstimate } from '#lib/adventure/estimate.ts';
 import {
@@ -489,7 +491,8 @@ export class AdventureManager {
 	/** The zones' marathons (0027): in `byKey`, but not among `areas` */
 	private marathons: Area[] = [];
 	/** The same areas before the rebalance, for replaying runs saved then (0031) */
-	private formerByKey = new Map<string, Area>();
+	/** The areas as runs from before each rules version fight them, oldest first */
+	private former: { before: number; byKey: Map<string, Area> }[] = [];
 	private readonly arsenal: Arsenal;
 	private state: Omit<AdventureState, 'run' | 'metEnemies'> = emptyAdventureState();
 	private met = new Set<string>();
@@ -555,10 +558,14 @@ export class AdventureManager {
 		const rules = { gear: this.gear, adventure };
 		this.areas = worldAreas(world, rules);
 		const all = withMarathons(world, this.areas, rules);
-		const former = preRebalanceWorld(world);
-		this.formerByKey = new Map(
-			withMarathons(former, worldAreas(former, rules), rules).map((a) => [a.key, a])
-		);
+		const formerRules = { gear: this.gear, adventure: preKindRules(adventure) };
+		const former = (before: number, from: ZonesConfig) => ({
+			before,
+			byKey: new Map(
+				withMarathons(from, worldAreas(from, formerRules), formerRules).map((a) => [a.key, a])
+			)
+		});
+		this.former = [former(REBALANCE_RULES, preRebalanceWorld(world)), former(KIND_RULES, world)];
 		this.marathons = all.slice(this.areas.length);
 		this.byKey = new Map(all.map((a) => [a.key, a]));
 		this.estimates.clear();
@@ -1264,8 +1271,8 @@ export class AdventureManager {
 	/** Rebuilds a run from its saved part: the same seed gives the same lineup and fights. */
 	private replay(current: Area, saved: SavedRun): ActiveRun {
 		// A run fights the enemies it was paid to fight
-		const area =
-			(saved.rules ?? 0) < REBALANCE_RULES ? this.formerByKey.get(current.key)! : current;
+		const former = this.former.find(({ before }) => (saved.rules ?? 0) < before);
+		const area = former?.byKey.get(current.key) ?? current;
 		const adventure = this.rulesOf(saved);
 		const rng = createSeededRng(saved.seed);
 		// An older build that re-saved a marathon drops its length

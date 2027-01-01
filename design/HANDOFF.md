@@ -160,7 +160,7 @@ them as skills, read the file when the operator names one and follow it.
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
 **PR #227 (waiting for his merge, 2027-01-01):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
-([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). No game numbers changed. He is near the first retreat, not in zone 2 yet.
+([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). It also doubles the difference between slow and fast weapons in both zones, which brings zone 2's boss 2 to 3.5 h later. He is near the first retreat, not in zone 2 yet.
 
 **Merged on 2027-01-01, from his playtest in zone 1:** mastery counts only the items not worn ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)), a retreat EXP
 requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), life lessons on the AP page ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01)) and a

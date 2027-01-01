@@ -95,7 +95,7 @@ Then the agents:
 | ------------------------------ | ------ | ------- |
 | Zone 1's boss                  | 5.5 h  | 7.5 h   |
 | First retreat                  | 7 h    | 9.5 h   |
-| Zone 2's boss, on journey five | 28.5 h | 35.5 h  |
+| Zone 2's boss, on journey five | 31.5 h | 39 h    |
 
 ### The rebalance
 
@@ -111,7 +111,8 @@ The simulator half ([results](decisions/0031-rebalance.md#round-2-ways-to-play-2
 
 - [x] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item curves stay. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
 - [x] **Pace by playstyle**, through the first retreat: AP order, restart delays, check-ins, odds thresholds and entry costs, with stats, defeats and HP left by area. No numbers changed.
-- [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built.
+- [x] **Bigger difference between slow and fast weapons**, doubled in both zones (operator, 2027-01-01, [results](decisions/0031-rebalance.md#weapon-weights-doubled-2027-01-01)). The follow-up soft cap waits for zone 3.
+- [ ] **Zone 2's boss** comes 2 to 3.5 h later since then. Settle it with the KP upgrades.
 
 ## 4. After sharing
 

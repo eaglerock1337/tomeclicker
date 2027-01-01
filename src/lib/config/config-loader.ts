@@ -198,6 +198,8 @@ const WeaponKindSchema = z
 		speed: z.number().positive(),
 		/** Multiplies the wielder's attack */
 		damage: z.number().positive(),
+		/** `damage` before KIND_RULES, for enemies in a run from before it */
+		retiredDamage: z.number().positive().optional(),
 		/** Half-width of the per-hit damage roll, as a fraction */
 		range: z.number().min(0).lt(1),
 		reach: z.enum(REACH_TAGS)

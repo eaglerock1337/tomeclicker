@@ -62,12 +62,28 @@ combat:
   # range is the half-width of the damage roll. A kind's names are the
   # operator's to write. reach is a tag for the later distance design, no
   # effect yet; every kind is melee as a PLACEHOLDER until the operator says.
+  # The gap between heavy and light was doubled on 2027-01-01 (operator). retiredDamage is
+  # the former damage, which enemies keep in a run from before that.
   weaponKinds:
     heavy:
-      { name: 'TODO(operator): heavy kind', speed: 0.95, damage: 1.08, range: 0.28, reach: melee }
+      {
+        name: 'TODO(operator): heavy kind',
+        speed: 0.9,
+        damage: 1.16,
+        retiredDamage: 1.08,
+        range: 0.28,
+        reach: melee
+      }
     normal: { name: 'TODO(operator): normal kind', speed: 1, damage: 1, range: 0.14, reach: melee }
     light:
-      { name: 'TODO(operator): light kind', speed: 1.05, damage: 0.96, range: 0.07, reach: melee }
+      {
+        name: 'TODO(operator): light kind',
+        speed: 1.1,
+        damage: 0.92,
+        retiredDamage: 0.96,
+        range: 0.07,
+        reach: melee
+      }
   # The kind of an unarmed player and of an enemy whose drop is no weapon
   defaultKind: normal # (0023)
   # Offhand effects (0023 Defenses). PROVISIONAL. Players and enemies share them.

@@ -43,7 +43,7 @@ live settings, and its scripts were never committed. Its numbers are not sized.
 - **Heavy plus shield wins survival** at zone boundaries (operator, 2026-12-20).
 - **Light plus offhand wins farming** on time per clear (operator, 2026-12-20).
   Faster play earns more, and both pairings keep a use.
-- **The kind split widens by tier** (operator, 2026-12-20).
+- **The kind split widens by tier** (operator, 2026-12-20). Zones 1 and 2 share one split, doubled on 2027-01-01 (operator).
 
 ### Weapon kinds
 
@@ -155,9 +155,12 @@ values (operator, 2026-12-20), tuned in the balance pass.
 
 | Kind   | Speed | Range | Damage |
 | ------ | ----: | ----: | -----: |
-| heavy  |   −5% |  ±28% |    +8% |
+| heavy  |  −10% |  ±28% |   +16% |
 | normal |    0% |  ±14% |     0% |
-| light  |   +5% |   ±7% |    −4% |
+| light  |  +10% |   ±7% |    −8% |
+
+The gap between heavy and light was doubled in both zones on 2027-01-01 (operator), from −5/+8% and +5/−4%. Enemies carry the
+damage too. Results are in [0031](0031-rebalance.md#weapon-weights-doubled-2027-01-01).
 
 - **Follow-up**: base 25% offhand-only, 20% either-hand in the off hand, plus
   0.25 per speed-ratio step, soft cap near 60%.
@@ -176,7 +179,7 @@ values (operator, 2026-12-20), tuned in the balance pass.
 ## Open questions
 
 - Kind names (operator).
-- Per-tier widening of the kind split and the soft cap curve. It comes before 0.100.0 (operator, 2027-01-01). The
-  [draft's](../drafts/0023-numbers.md) zone 2 step is only ×1.1, so its size there is still open.
+- Whether the split widens again from zone 3, and the soft cap curve. The [draft](../drafts/0023-numbers.md) stops at double,
+  because past it a heavy weapon with a shield clears slower than empty hands.
 - Zone 2 gate and enemy curves (balance pass).
 - Upgrade sources, prices and caps for every chance.

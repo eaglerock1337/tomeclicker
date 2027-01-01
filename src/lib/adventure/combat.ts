@@ -23,13 +23,16 @@ export const MAX_ACTIONS_PER_ROUND = 3;
  * The combat rules version a run is saved with (0023). Raise it when a change would
  * replay a saved run differently, and give the older version its replay branch. 1 to
  * 3 had theirs until the fresh start (0028), so save 3.0 begins at 4. 5 adds dodging (0030). 6 is
- * the rebalance: stronger enemies at zone 2's entrance (0031).
+ * the rebalance: stronger enemies at zone 2's entrance (0031). 7 doubles the gap between
+ * heavy and light weapons, which enemies carry too (0023).
  */
-export const COMBAT_RULES = 6;
+export const COMBAT_RULES = 7;
 /** The first rules version with dodging; older runs replay without it */
 export const DODGE_RULES = 5;
 /** The first rules version with the rebalanced enemies; older runs replay the retired strengths */
 export const REBALANCE_RULES = 6;
+/** The first rules version with the wider weapon kinds; enemies in older runs keep the retired damage */
+export const KIND_RULES = 7;
 
 /** A fighter's combat stat block. Enemies are given one directly; the player's comes from stats. */
 export interface Combatant {

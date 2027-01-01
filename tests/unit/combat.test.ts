@@ -48,8 +48,9 @@ describe('adventure config (0006 §9a)', () => {
 				weaponKinds: {
 					heavy: {
 						name: 'TODO(operator): heavy kind',
-						speed: 0.95,
-						damage: 1.08,
+						speed: 0.9,
+						damage: 1.16,
+						retiredDamage: 1.08,
 						range: 0.28,
 						reach: 'melee'
 					},
@@ -62,8 +63,9 @@ describe('adventure config (0006 §9a)', () => {
 					},
 					light: {
 						name: 'TODO(operator): light kind',
-						speed: 1.05,
-						damage: 0.96,
+						speed: 1.1,
+						damage: 0.92,
+						retiredDamage: 0.96,
 						range: 0.07,
 						reach: 'melee'
 					}
