@@ -42,6 +42,7 @@ export type TriggerCondition =
 	| { type: 'retreatRevealed' } // The Retreat teaser goals are met and its name shows (0021 §1)
 	| { type: 'bestiaryOpen' } // The Bestiary has opened: the first safe return with a record (0021 §1)
 	| { type: 'apUnlocked' } // The AP page has opened: the first win that pays AP (0021 §1)
+	| { type: 'arsenalOpen' } // The arsenal has opened: the first item found (0004)
 	| { type: 'adventureCompleted'; count: number } // Completed nth adventure
 	| { type: 'chestOpened'; count: number } // Opened nth chest
 	| { type: 'itemDuplicate'; count: number } // Found nth duplicate
@@ -93,6 +94,7 @@ export interface TriggerDependencies {
 	isBestiaryOpen?: () => boolean;
 	isRetreatRevealed?: () => boolean;
 	isApUnlocked?: () => boolean;
+	isArsenalOpen?: () => boolean;
 	getAdventureCount?: () => number;
 	getChestCount?: () => number;
 	getDuplicateCount?: () => number;
@@ -187,6 +189,8 @@ export function evaluateTrigger(
 			return deps.isBestiaryOpen?.() ?? false;
 		case 'apUnlocked':
 			return deps.isApUnlocked?.() ?? false;
+		case 'arsenalOpen':
+			return deps.isArsenalOpen?.() ?? false;
 		case 'adventureCompleted':
 			return (deps.getAdventureCount?.() ?? 0) >= trigger.count;
 		case 'chestOpened':

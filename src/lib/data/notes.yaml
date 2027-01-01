@@ -100,3 +100,32 @@ acts:
           keep going even when I hit max level, but I will eventually need to start over if I am going
           to get past this roadblock. Retreating will increase my max level by one, allowing me to get
           farther every time I try again.
+
+  - id: act-2
+    title: 'act ii'
+    topics:
+      - id: act-2-intro
+        title: 'introduction'
+        trigger: { type: adventureUnlocked }
+        text: >-
+          I head out the front door to be greeted by the streets of Brooklyn in New York City. When I
+          said I was prepared for adventure, I wasn’t quite thinking of this. Regardless, I’ll take on
+          the challenge. Amazon jungle, concrete jungle, who cares at the end of the day? It’s
+          adventure, right?
+
+      - id: combat
+        title: 'combat'
+        trigger: { type: adventureUnlocked }
+        text: >-
+          As soon as I head out the front door, the purpose of my training is starting to become
+          clear. As soon as I head out onto the streets, I am immediately greeted by people looking to
+          get into a fight. Everyone I defeat gives me real-world stat EXP, not just what I can learn
+          from a book, even if I am defeated myself. Once I can make it back home in one piece, though,
+          I’m back on my feet quicker and I can earn adventure points, or AP. Once I’ve been through an
+          area enough, enemies will let me pass through and I can progress further. As to where I should
+          fight, I use intuition to determine my odds and go against Han Solo’s wishes.
+
+      - id: arsenal
+        title: 'arsenal'
+        trigger: { type: arsenalOpen }
+        text: 'TODO(operator): arsenal help page'

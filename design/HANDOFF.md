@@ -165,8 +165,10 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
    save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
    purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
    comes before 0.100.0 (operator, 2026-12-31), and the simulator half can start before his save arrives.
-2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
-   `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
+2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). The help pages are in a draft PR of their own, outside
+   any stack, on `claude/practical-shannon-63j0j6-arsenal`: his introduction and combat pages, and the arsenal page with its trigger, which
+   waits only for his text. Put it in `notes.yaml` in place of the `TODO(operator)`, and he merges. Adventure points, and retreat and
+   knowledge, follow. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
 3. **Then 0.100.0**: remove the code from [ledger #14](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by

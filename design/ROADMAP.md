@@ -81,7 +81,7 @@ The operator's half, in any order:
 
 Then the agents:
 
-- [ ] **Put the help pages in the game**, with the trigger the arsenal page needs.
+- [ ] **Put the help pages in the game.** Introduction and combat are in, and the arsenal page's trigger. The rest wait for his text.
 - [ ] **[Rebalance](#the-rebalance) round 2**, all of it, and measure the hours again.
 - [ ] **Remove the free back to the books for older saves** ([ledger #14](SAVE-MIGRATIONS.md#ledger)), just before the release.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
