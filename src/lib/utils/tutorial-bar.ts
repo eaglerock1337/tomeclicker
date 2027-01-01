@@ -42,7 +42,12 @@ export function tutorialBar(game: Game): TutorialBar | null {
 	}
 	// Not on the page itself, where its button already says so
 	if (unlock === 'green' && game.menu !== 'adventure') {
-		return { kind: 'say', cue: 'green', text: 'go to adventure', menu: 'adventure' };
+		return {
+			kind: 'say',
+			cue: 'green',
+			text: 'adventure awaits...answer its call',
+			menu: 'adventure'
+		};
 	}
 	const goal = game.getStatGoal();
 	const actions = Object.values(game.studyingActions);
