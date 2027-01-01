@@ -286,7 +286,7 @@ export type ApCellStatus =
 	| 'maxed'
 	/** Its next level can be bought once the AP is there */
 	| 'open'
-	/** The cell above it has no level yet */
+	/** The cell before it in its column has no level yet */
 	| 'locked'
 	/** The other side of the active/passive choice was taken this journey */
 	| 'excluded';
@@ -303,6 +303,8 @@ export interface ApCellView {
 	/** AP for the next level; null once maxed */
 	nextCost: number | null;
 	status: ApCellStatus;
+	/** The name of the upgrade whose first level opens this one; null for a column's first */
+	needs: string | null;
 	/** status is 'open' and the unspent AP covers nextCost */
 	affordable: boolean;
 }
@@ -1433,6 +1435,7 @@ export class AdventureManager {
 				const maxLevel = cell.costs.length;
 				const nextCost = level < maxLevel ? cell.costs[level] : null;
 				const status = this.cellStatus(id, cell);
+				const before = this.cellBefore(cell);
 				return {
 					id,
 					name: cell.name,
@@ -1443,6 +1446,7 @@ export class AdventureManager {
 					maxLevel,
 					nextCost,
 					status,
+					needs: before && this.apConfig.cells[before].name,
 					affordable: status === 'open' && nextCost !== null && this.state.ap >= nextCost
 				};
 			});
@@ -1622,16 +1626,21 @@ export class AdventureManager {
 		if (side && side !== cell.column && columns.includes(cell.column) && rows.includes(cell.row)) {
 			return 'excluded';
 		}
-		// The nearest cell above in the column (a column may skip a row) must have a level
-		let above: string | null = null;
-		let aboveRow = 0;
-		for (const [otherId, other] of Object.entries(this.apConfig.cells)) {
-			if (other.column === cell.column && other.row < cell.row && other.row > aboveRow) {
-				above = otherId;
-				aboveRow = other.row;
+		const before = this.cellBefore(cell);
+		return before === null || this.getApUpgradeLevel(before) > 0 ? 'open' : 'locked';
+	}
+
+	/** The nearest earlier cell in the column (a column may skip a row), which must have a level first */
+	private cellBefore(cell: ApCellConfig): string | null {
+		let before: string | null = null;
+		let beforeRow = 0;
+		for (const [id, other] of Object.entries(this.apConfig.cells)) {
+			if (other.column === cell.column && other.row < cell.row && other.row > beforeRow) {
+				before = id;
+				beforeRow = other.row;
 			}
 		}
-		return above === null || this.getApUpgradeLevel(above) > 0 ? 'open' : 'locked';
+		return before;
 	}
 
 	/** Open once its gate has been met, for good (0018 "Life lessons"), or with a level owned */

@@ -14,11 +14,17 @@ export function countAffordableAp(
 	return [...grid, ...scalers].filter((upgrade) => upgrade.affordable).length;
 }
 
-/** What the details panel tells a player about a cell that is not open */
-export function cellStatusNote(status: ApCellView['status'], retreatNamed = false): string | null {
+/**
+ * What a cell that is not open tells a player. It names the upgrade to buy: that one is
+ * above it on a wide screen, but can be beside it on a phone.
+ */
+export function cellStatusNote(
+	{ status, needs }: Pick<ApCellView, 'status' | 'needs'>,
+	retreatNamed = false
+): string | null {
 	switch (status) {
 		case 'locked':
-			return 'locked: buy a level of the cell above it first.';
+			return `locked: buy ${needs} first.`;
 		case 'excluded':
 			// The retreat stays unnamed until its teaser reveals (0021 §1)
 			return `excluded: you took the other side of this choice. it reopens ${retreatNamed ? 'at the retreat' : 'later'}.`;

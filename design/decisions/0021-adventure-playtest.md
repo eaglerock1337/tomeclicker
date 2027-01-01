@@ -212,7 +212,9 @@ Bestiary pickup and the win chest. A spawn rate is not an item drop rate.
 - Keep the AP balance visible, in the bottom bar rather than the page body:
   the bar reads "AP upgrades · **51 AP**", the balance in bold, on this page
   only (operator, 2026-12-25). Show the next AP price even while a
-  cell or scaler is locked, alongside its unlock condition. A new player
+  cell or scaler is locked, alongside its unlock condition. A locked cell
+  names the upgrade to buy first, never where it is: on a phone that one can
+  be beside it (operator, 2027-01-01). A new player
   should see auto-retry costs 600 AP before buying prerequisites. Preserve
   disabled, excluded and maxed states. Read prices from data.
 - Tint **every** column across its full height. Proposed palette uses blue

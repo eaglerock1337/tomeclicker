@@ -28,7 +28,7 @@
 					: 'unaffordable'
 				: cell.status
 	);
-	const note = $derived(cellStatusNote(cell.status, retreatNamed));
+	const note = $derived(cellStatusNote(cell, retreatNamed));
 </script>
 
 <button

@@ -156,8 +156,8 @@
 			{#if side}
 				you took the {side} side of the choice. the other side is excluded and reopens {reopens}.
 			{:else}
-				rows 3 and 4 of active and passive are a choice: taking one side excludes the other, which
-				reopens {reopens}.
+				the last {choice.rows.length} upgrades of active and passive are a choice: taking one side excludes
+				the other, which reopens {reopens}.
 			{/if}
 		</p>
 
