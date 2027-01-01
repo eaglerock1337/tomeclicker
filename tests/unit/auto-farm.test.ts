@@ -500,7 +500,7 @@ describe('the adventure page', () => {
 				removeEventListener() {}
 			}));
 			const { container } = render(AdventureHarness, { props: { game } });
-			const note = container.querySelector('.stop-note')!.textContent!;
+			const note = container.querySelector('.stop-note')?.textContent ?? '';
 			expect(note.includes('research took over')).toBe(level === 1);
 			cleanup();
 		}

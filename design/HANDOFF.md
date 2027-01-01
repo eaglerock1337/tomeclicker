@@ -163,8 +163,10 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 level, new words for `go to adventure`, the green nav glow when adventure is ready ([0033](decisions/0033-tutorial-bar.md),
 [0003](decisions/0003-ui-cue-vocabulary.md)), and a slower end to interludes ([0019](decisions/0019-act-interludes.md)).
 
-**On `claude/nifty-rubin-9mayk1` (no PR yet, 2027-01-01):** mastery (the slot bonus in code) counts only the items not worn, and starts
+**On `claude/nifty-rubin-9mayk1` (PR open, waiting for his merge, 2027-01-01):** mastery (the slot bonus in code) counts only the items not worn, and starts
 with the first item from zone 2 ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)). From his playtest, which was in zone 1, area 3.
+Also a retreat EXP requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md)), the run line's names over their bars, one whole
+bar on the road, and no "the run is done" box ([0029](decisions/0029-ui-pass-before-sharing.md)).
 
 ### Next session starts here
 

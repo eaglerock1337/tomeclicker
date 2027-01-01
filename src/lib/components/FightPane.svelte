@@ -47,14 +47,16 @@
 		return `the run is done. ${name} to run that area again.`;
 	});
 
-	// Auto-retry goes unnamed until it is bought, or after a retreat (0018)
-	const doneNote = $derived(
-		game.adventure.hasAutoRetry()
-			? 'the run is done and auto-retry is off.'
-			: game.retreatCount > 0
-				? "the run is done and auto-retry isn't bought yet."
-				: 'the run is done.'
-	);
+	// Only what the offer under it can't say: a plain finished run needs no note (operator, 2027-01-01)
+	const note = $derived.by(() => {
+		if (!stop) return null;
+		const took = researching ? ' research took over.' : '';
+		if (stop === 'death') return `you were defeated.${took}`;
+		if (stop === 'stopped') return `you made it home. the run paid no AP.${took}`;
+		if (stop === 'unaffordable') return "you couldn't pay the next entry, so research took over.";
+		if (stopNote) return stopNote + took;
+		return researching ? 'the run is done. research took over.' : null;
+	});
 
 	// The quick picker's choice. Kept here, so it outlives a run
 	let picked = $state<string | null>(null);
@@ -133,25 +135,6 @@
 
 <section class="fight-pane" aria-label="live combat">
 	<section class="stage" aria-label="fight stage">
-		{#if stop}
-			<p class="stop-note" class:death={stop === 'death'} role="status">
-				{#if stop === 'death'}
-					{researching
-						? 'you were defeated. research took over.'
-						: 'you were defeated. nothing is running now, so pick an area to go again.'}
-				{:else if stop === 'finished'}
-					{stopNote ?? doneNote}
-					{researching ? 'research took over.' : 'pick an area to go again.'}
-				{:else if stop === 'stopped'}
-					{researching
-						? 'you made it home. the run paid no AP. research took over.'
-						: 'you made it home. the run paid no AP, so pick an area to go again.'}
-				{:else}
-					you couldn't pay the next entry, so research took over.
-				{/if}
-			</p>
-		{/if}
-
 		{#if status}
 			<div class="run" aria-label="run in progress">
 				<h2>{status.area.name}</h2>
@@ -200,7 +183,7 @@
 				{/if}
 			</div>
 		{:else}
-			<AreaPicker bind:game bind:picked />
+			<AreaPicker bind:game bind:picked {note} defeated={stop === 'death'} />
 		{/if}
 	</section>
 
@@ -356,7 +339,6 @@
 	}
 	.run-line,
 	.hint,
-	.stop-note,
 	.kills {
 		font-family: var(--font-data);
 	}
@@ -392,19 +374,6 @@
 		margin: 0.25rem 0 0;
 		font-size: 0.8rem;
 		opacity: 0.8;
-	}
-
-	.stop-note {
-		margin: 0 0 1rem;
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--text);
-		border-radius: 4px;
-		background: var(--alt-bg);
-		font-size: 0.9rem;
-	}
-
-	.stop-note.death {
-		border-color: var(--red);
 	}
 
 	.hit-rows {

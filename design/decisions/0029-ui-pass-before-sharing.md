@@ -52,7 +52,13 @@ than their column. This replaces the single row from tablets up in [0020 §2](00
 - He pictured the name **below** the bar and is fine with either. Build it below, and show him both.
 - **The amounts show only where they fit.** Pick the width by measuring the longest names with six-digit HP. The adventure page always
   shows them.
-- **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change.
+- **The name stays below the bar**: he saw both on 2026-12-30 and asked for no change. _Replaced 2027-01-01:_ the name is **above** its bar, as
+  the EXP row and the Library's line have it (his leaning, left to fronty-boi). The amount sits at the end of the name's row, so amounts
+  now need a wider window: about 1,200px on a desktop, by the longest name with six-digit HP.
+- **One thin line for everything** (operator, 2027-01-01): a run's line looks like training's, with a bar as thin as the EXP bar, flush
+  with the header's bottom edge. On the road (heading out, returning, recovering) it is one bar across the whole width with the area, the
+  step and the percent. In a fight the same strip splits in three with small gaps: a short one for the run, and you and the enemy
+  sharing the rest. The line is the same height in every state, so nothing jumps, and there is no "..." for a missing enemy.
 - Later idea (operator, 2026-12-30): "<name> HP" where there's room.
 - **AP is blue** (`--blue`, so purple on Prussian Blue) in the header's top row, so it stands apart from EXP on a cramped phone (operator, 2026-12-30).
 - **The level is shorter on phones** (operator, 2026-12-30): "lv: 5", and at the cap the same in yellow. He dropped "max lv 5". Wider screens keep
@@ -89,6 +95,9 @@ HP bars go offers the next run. It starts on the farthest area you can pay for w
 - A list picks any other open area, or the waiting marathon. The choice stays until you leave the page.
 - Cost, AP and win chance show as on the area's card. With nothing affordable it shows the cheapest, and start waits.
 - It shows on every screen size. The cards keep their own start buttons.
+
+**The box that said the run was done is gone** (operator, 2027-01-01): the offer under it says as much. A defeat, a run he stopped, a won
+marathon or research taking over still gets one line, inside the offer's own box.
 
 **The return home warning** sits beside its button, not under it (operator, 2027-01-01).
 
