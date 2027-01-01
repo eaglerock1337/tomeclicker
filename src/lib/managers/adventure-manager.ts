@@ -41,7 +41,12 @@ import {
 } from '#lib/config/zones.ts';
 import { loadGear, type GearConfig, type GearItem } from '#lib/config/gear.ts';
 import { isJewelry, type JewelryItem, type WornJewelrySlot } from '#lib/config/jewelry.ts';
-import { buildPlayerCombatant, scaleCombatant, type GearBonuses } from '#lib/adventure/gear.ts';
+import {
+	addRegen,
+	buildPlayerCombatant,
+	scaleCombatant,
+	type GearBonuses
+} from '#lib/adventure/gear.ts';
 import {
 	Arsenal,
 	type ArsenalZone,
@@ -69,6 +74,7 @@ import {
 	REBALANCE_RULES,
 	resolveRun,
 	type Combatant,
+	type Regen,
 	type LogEntry,
 	type PhysicalStats,
 	type RunResult
@@ -259,6 +265,8 @@ export interface AdventureDeps {
 	refundCharacterExp?(amount: number): void;
 	/** Knowledge's AP, combat and unlock effects (0012 §30). Absent: none, as in the sim */
 	getKnowledgeEffects?(): { ap: number; combat: number; unlockWins: number; autoFarm: number };
+	/** Healing from a retreat milestone (0034 §5). Absent: none */
+	getRegen?(): Regen | undefined;
 	/** A bestiary record unlocked: a first defeat is banked, once ever (0007 §1) */
 	onRecordUnlocked?(key: string): void;
 	/** Draws run seeds ('spawns'); a run's own rolls derive from its seed */
@@ -1903,7 +1911,7 @@ export class AdventureManager {
 	/**
 	 * The player's combat block under the current rules: stats, gear, kind and
 	 * offhand (0023), then knowledge on the four stats, as the retreat sim
-	 * measured it (0012 §30)
+	 * measured it (0012 §30), and the healing milestone
 	 */
 	getPlayerCombatant(): Combatant {
 		const player = buildPlayerCombatant(
@@ -1913,6 +1921,8 @@ export class AdventureManager {
 			this.adventure,
 			this.arsenal.wornJewelry().bonuses
 		);
+		const regen = this.deps.getRegen?.();
+		if (regen) addRegen(player, regen);
 		return scaleCombatant(player, this.deps.getKnowledgeEffects?.().combat ?? 1);
 	}
 

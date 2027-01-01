@@ -58,6 +58,7 @@ import { type LoadoutSlot } from '#lib/adventure/arsenal.ts';
 import { loadAdventure } from './config/config-loader';
 import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
 import { loadKnowledge } from './config/knowledge';
+import { MILESTONES, milestoneEffects } from './config/milestones';
 import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
 import {
@@ -97,7 +98,6 @@ import {
 	STATS_UNLOCK_LEVEL,
 	TRAINING_UNLOCK_LEVEL,
 	STORY_REPEAT_BUTTON_DELAYS_MS,
-	STORY_SETTING_RETREATS,
 	VERSION_NOTICE_LEVEL
 } from './constants/game';
 
@@ -350,6 +350,7 @@ export class Game {
 				calculateLevelPowerMultiplier(this.level) * this.getDisciplineMultiplier(),
 			getStatExpMultiplier: () => this.getStatGainBoost(),
 			getKnowledgeEffects: () => this.knowledgeManager.effects(),
+			getRegen: () => milestoneEffects(this.retreatCount).regen,
 			// A boss's KP, like its record, lands on the safe return (0012 §29)
 			onRecordUnlocked: (key) => this.knowledgeManager.awardBoss(key),
 			getDisciplineFactor: () => this.getDisciplineFactor(),
@@ -452,6 +453,14 @@ export class Game {
 			(this.getAutoResearchUpgrade()?.currentLevel ?? 0) > 0 ||
 			this.adventureManager.getAutoFarm().level > 0
 		);
+	}
+
+	/** From its milestone on, every journey starts with it (0034 §3) */
+	private giveAutoResearch(): void {
+		const upgrade = this.getAutoResearchUpgrade();
+		if (upgrade && milestoneEffects(this.retreatCount).autoResearch) {
+			upgrade.currentLevel = upgrade.maxLevel;
+		}
 	}
 
 	/** Auto-farm level 1: research takes an empty idle slot */
@@ -798,7 +807,7 @@ export class Game {
 
 	/** Whether the "story pop-ups" setting shows and applies (0026) */
 	showStorySetting(): boolean {
-		return this.retreatCount >= STORY_SETTING_RETREATS;
+		return milestoneEffects(this.retreatCount).storySetting;
 	}
 
 	/** How long a repeated story's button waits on this journey (0026) */
@@ -1711,6 +1720,11 @@ export class Game {
 		);
 	}
 
+	/** The milestones page appears with the first milestone (0034 §4) */
+	showMilestones(): boolean {
+		return this.retreatCount >= MILESTONES[0].at;
+	}
+
 	/** The knowledge page appears with the first KP (0012 §30) */
 	showKnowledge(): boolean {
 		return this.knowledgeManager.getEarned() > 0;
@@ -2392,6 +2406,8 @@ export class Game {
 		// Before the adventure load: replaying a run reads knowledge, and finishing
 		// one there may award KP
 		this.retreatCount = state.retreatCount;
+		// A save from before the milestone, on a journey it already covers
+		this.giveAutoResearch();
 		this.knowledgeManager.load(state.knowledge);
 		this.earlyCredit = state.earlyCredit;
 
@@ -2656,7 +2672,7 @@ export class Game {
 	private startJourney(): void {
 		this.exp = 0;
 		this.journeyExp = 0;
-		this.level = 1;
+		this.level = milestoneEffects(this.retreatCount).startLevel;
 		this.menu = 'practice';
 		this.critChance = 0;
 		this.critDamage = BASE_CRIT_DAMAGE;
@@ -2675,6 +2691,7 @@ export class Game {
 		this.lastAdventureTickAt = null;
 		this.statsManager = this.createStatsManager();
 		this.upgradeManager = this.createUpgradeManager();
+		this.giveAutoResearch();
 		this.idleActionManager = this.createIdleActionManager();
 		this.recalculateClickMultiplier();
 	}

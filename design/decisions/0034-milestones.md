@@ -1,6 +1,6 @@
 # 0034: Milestones and conveniences
 
-- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is live (0.80.0, moved to level 4 in 0.83.0); the rest waits until after 0.100.0
+- **Status**: Accepted in shape (operator, 2026-12-31). Stage 1 of the automatic actions is live (0.80.0, moved to level 4 in 0.83.0). The page and milestones 2 to 5 are built, ahead of 0.100.0 (operator, 2026-12-31)
 - **Date**: 2026-12-31
 - **Scope**: special upgrades, retreat, a milestones page, `idle-action-manager.ts`
 
@@ -77,10 +77,10 @@ They count lifetime retreats and unlock by themselves.
 | Retreats | Gives                                        | State                                 |
 | -------- | -------------------------------------------- | ------------------------------------- |
 | 1        | Hiding the tutorial bar                      | Built (0033)                          |
-| 2        | Research starts when training ends, for good | §2                                    |
+| 2        | Research starts when training ends, for good | Built                                 |
 | 3        | The story pop-ups setting                    | Built ([0026](0026-story-repeats.md)) |
-| 4        | Healing in every fight                       | Decided, §5                           |
-| 5        | Start at level 2                             | 0012 §5                               |
+| 4        | Healing in every fight                       | Built, §5                             |
+| 5        | Start at level 2                             | Built                                 |
 | 6        | The progress line can expand                 | §7                                    |
 | 10       | Open                                         | See the open questions                |
 | 15       | A second idle slot                           | 0012 §18                              |
@@ -93,6 +93,15 @@ They count lifetime retreats and unlock by themselves.
   with the lifetime retreat count shown.
 - **Tabs for later kinds**: it starts with retreats. A higher prestige layer, or earnings, can add tabs. The tab row
   waits until there are two.
+
+**As built** (chosen while building, open to change):
+
+- The ladder is `milestones.yaml`, and everything derives from the retreat count, so the save doesn't change. A save already past a milestone has it at once.
+- The page shows every rung, reached or not, and marks the next one. The sentences are functional placeholders for the operator to reword.
+- The nav icon, after retreat, carries a blue count of the milestones reached since the page was last opened. That is remembered in the browser, like the other hints.
+- Milestone 2 gives "back to the books" already owned, so its cues never come up again. Its switch in the library stays.
+- The retreat sim plays with the milestones too. With them, journeys 1 to 4 are unchanged, and the fifth and sixth
+  end within half an hour of where they did (8 players a path, from the adventure unlock): 7.3 h against 7.6 h active on the fifth, 10.3 h both ways passive.
 
 ### 5. The fourth milestone
 
@@ -161,7 +170,7 @@ Ideas for later milestones or upgrades, in the spirit of §7. Not designed, and 
 ## Rollout & verification
 
 1. Stage 1: built, for 0.100.0.
-2. Milestones 1 to 6 as data in YAML, derived from the retreat count, and the page.
+2. Milestones 2 to 5 as data in YAML, derived from the retreat count, and the page: built. Then the sixth (§7).
 3. Milestones 10 and 15 with the systems they need.
 
 ## Open questions

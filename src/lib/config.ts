@@ -57,6 +57,8 @@ export interface HintsState {
 	aboutSeen?: boolean;
 	/** The notice that Settings can hide the tutorial bar was dismissed, or Settings opened (0033) */
 	tutorialSettingSeen?: boolean;
+	/** The retreat count at the milestones page's last visit: later ones are new (0034 §4) */
+	milestonesSeen?: number;
 	/** The color theme list has been opened: the theme step before adventure (0035) */
 	themeSeen?: boolean;
 }
@@ -81,6 +83,7 @@ function parseHints(raw: unknown): HintsState {
 		if (r.aboutSeen === true) hints.aboutSeen = true;
 		if (r.tutorialSettingSeen === true) hints.tutorialSettingSeen = true;
 		if (r.themeSeen === true) hints.themeSeen = true;
+		if (typeof r.milestonesSeen === 'number') hints.milestonesSeen = r.milestonesSeen;
 	}
 	return hints;
 }

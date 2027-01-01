@@ -8,11 +8,12 @@
  * are paid at their expected rate, not cycle by cycle.
  *
  * Not modelled: offline or away time (the player always returns to the slot at
- * once), quests, meditation, retreat-count milestones, overflow KP.
+ * once), quests, meditation, overflow KP.
  */
 
 import type { AdventureConfig } from '#lib/config/config-loader.ts';
-import { scaleCombatant } from '#lib/adventure/gear.ts';
+import { addRegen, scaleCombatant } from '#lib/adventure/gear.ts';
+import { milestoneEffects } from '#lib/config/milestones.ts';
 import { ROAMING_BOSS_ID, splitStatExp, type Area } from '#lib/adventure/areas.ts';
 import { PHYSICAL_STATS, type Enemy } from '#lib/adventure/rewards.ts';
 import { AREAS_PER_ZONE, worldAtRetreat } from '#lib/config/zones.ts';
@@ -182,6 +183,10 @@ function playOpening(
 	const key = JSON.stringify([persona.id, cap, kp.charExp, kp.statExp, kp.startUpgrades]);
 	const fresh = (upgrades: Record<string, number>) => {
 		const game = new RetreatGame(cap);
+		// What this many retreats give (0034 §3)
+		const given = milestoneEffects(cap - config.firstLevelCap);
+		game.level = given.startLevel;
+		if (given.autoResearch) game.getAutoResearchUpgrade()!.currentLevel = 1;
 		for (const [id, level] of Object.entries(upgrades)) game.upgrades[id].currentLevel = level;
 		game.applyKp(kp);
 		return game;
@@ -327,7 +332,12 @@ function playRun(
 			return useful / ((lastSeconds.get(i) ?? UNSEEN_RUN_SECONDS) + short / homeRate());
 		},
 		statExpMultiplier: () => calculateStatGainBoost(game.upgrades) * ap.getBestiaryMultiplier(),
-		empower: (player) => scaleCombatant(player, kp.combat),
+		empower(player) {
+			const strong = scaleCombatant(player, kp.combat);
+			const { regen } = milestoneEffects(run - 1);
+			if (regen) addRegen(strong, regen);
+			return strong;
+		},
 		afterRun({ areaIndex, enemies, run: fought, seconds, t }) {
 			lastSeconds.set(areaIndex, seconds);
 			const { zoneId } = areas[areaIndex];
