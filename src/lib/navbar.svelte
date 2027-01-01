@@ -166,6 +166,14 @@
 
 	// A run going is calm, no colour (0003)
 	const adventureNav = $derived(game.adventureNavState());
+	// Areas EXP covers now. It takes the idle ring's corner; the icon stays orange (0003)
+	const affordableAreas = $derived(game.getAffordableAreaCount());
+	const areasBadge = $derived(
+		pickBadge({
+			count: affordableAreas,
+			label: affordableAreas === 1 ? 'area affordable' : 'areas affordable'
+		})
+	);
 
 	// Nothing running and something could start: orange on the pages that can fill the slot
 	const idleSlotEmpty = $derived(game.idleSlotEmpty());
@@ -290,7 +298,7 @@
 			? 'yellow'
 			: adventureIdle
 				? 'red'
-				: isAdventureReadyToProgress
+				: isAdventureReadyToProgress || areasBadge
 					? 'green'
 					: nextGoal === 'adventure' && currentMenu !== 'adventure'
 						? goalSeen
@@ -518,6 +526,9 @@
 				{/if}
 				{#if adventureNav === 'running'}
 					<span class="run-dot" aria-label="adventure run in progress"></span>
+				{:else if areasBadge}
+					{#if adventureIdle}<span class="visually-hidden">idle: nothing running,</span>{/if}
+					<CountBadge id="{prefix}-adventure-badge" badge={areasBadge} />
 				{:else if adventureIdle && !isAdventureWaiting}
 					<span class="idle-ring" role="img" aria-label="idle: nothing running"></span>
 				{/if}

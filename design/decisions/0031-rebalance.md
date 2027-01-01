@@ -80,6 +80,36 @@ added to the police badge's. In a zone 2 set at full level, on 12 fights a playe
   - **Defense** (the conductor's hat): about 3%, because defense is subtracted from each hit.
   - **Follow-up chance** (the foam finger): 0.2%, so close to nothing.
 
+## Playtest 1: a new game to three area wins (operator, 2026-12-31)
+
+His own save, on 0.83.0 and 0.83.1, played in between other things. He calls it realistic for a decent player who checks in. Play time excludes
+time away; the simulator columns are `npm run sim -- act-1`.
+
+| Reached   | Play time | Clock  | Sim, holder | Sim, casual watching | Sim, 10-min check-ins (clock) |
+| --------- | --------- | ------ | ----------- | -------------------- | ----------------------------- |
+| Level 2   | 2 min     | 17 min | 1 min       | 2 min                | 2 min                         |
+| Level 3   | 22 min    | 1 h 24 | 6 min       | 13 min               | 40 min                        |
+| Level 4   | 64 min    | 2 h 43 | 19 min      | 46 min               | 2 h 20                        |
+| Adventure | 79 min    | 3 h 33 | 34 min      | 70 min               | 3 h                           |
+
+He first set out 18 min of play after adventure opened, and won all three runs, at 3.5 to 4.5 min each.
+
+His rulings and impressions:
+
+- **Act I's pace is about right.** No change.
+- **Level 3's restarting** felt like a smaller chore than intended, thanks to the visual guidance. The slot was empty for about 1 of its 42
+  minutes. To be playtested more and rebalanced.
+- **Adventure keeps opening on a fight the player can't win yet.** He trained first because the odds looked bad, which is the point.
+- **Ten wins to open the second area** feels like a while, but appropriate. No change.
+- **An empty slot after a run** is fine this early.
+- **Upgrades get bought to clear their cues**: 137 B EXP went to research upgrades after his last research session, partly for later use. His idea for
+  that is in [0034 §8](0034-milestones.md).
+
+Not covered yet: level 5, areas 2 to 5, both bosses, the marathon and the retreat. So zone 1's pace and KP sizing stay open.
+
+**These saves measure interrupted play** (operator, 2026-12-31): his phone locks its screen quickly, so the game freezes often and he tests it that way
+on purpose. Harder, steady testing comes later. The idle slot was busy in 25 of the 31 gaps of a minute or more, and each gap is paid for at most 90 seconds.
+
 ## Open questions
 
 - **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.

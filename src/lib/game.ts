@@ -1861,6 +1861,18 @@ export class Game {
 	}
 
 	/**
+	 * How many areas of the farthest open zone EXP covers, its waiting marathon
+	 * included: the count on the Adventure icon (0003). 0 while a run holds the slot.
+	 */
+	getAffordableAreaCount(): number {
+		if (!this.adventureRevealed() || this.adventureManager.isRunning()) return 0;
+		const areas = [...this.adventureManager.getAreas(), ...this.adventureManager.getMarathons()];
+		const open = areas.filter((a) => this.adventureManager.isUnlocked(a.key));
+		const farthest = Math.max(...open.map((a) => a.zoneIndex));
+		return open.filter((a) => a.zoneIndex === farthest && this.canStartAdventure(a.key)).length;
+	}
+
+	/**
 	 * What the idle slot is doing, for the header's running-action line (0020 §2):
 	 * the adventure run (area, phase and fight) or the active studying action, with
 	 * progress 0..1. Null when the slot is empty: the orange nav cue (0003) already

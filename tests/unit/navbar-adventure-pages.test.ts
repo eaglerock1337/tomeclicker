@@ -347,3 +347,58 @@ describe('retreat teaser', () => {
 		expect(container.querySelector('.rewards, .soon')).toBeNull();
 	});
 });
+
+describe('navbar: areas you can afford (0003 rule 7)', () => {
+	/** Every area open up to `zones`, with EXP for exactly `affordable` areas of the last one */
+	function saving(zones: number, affordable: number) {
+		const game = new GameBuilder().withLevel(5).build();
+		game.adventureModeUnlocked = true;
+		game.adventureRevealed = () => true;
+		const manager = game.adventure;
+		const areas = manager.getZones()[zones - 1].areas;
+		manager.isUnlocked = (key) => manager.getArea(key)!.zoneIndex < zones && !/marathon/.test(key);
+		const costs = areas.map((a) => manager.getEntryCost(a.key)).sort((a, b) => a - b);
+		game.exp = affordable > 0 ? costs[affordable - 1] : 0;
+		return { game, areas };
+	}
+	const show = (game: ReturnType<typeof saving>['game']) => {
+		cleanup();
+		const { container } = render(PageHarness, { props: { page: Navbar, game } });
+		const button = container.querySelector('svg.lucide-compass')!.closest('button')!;
+		return { button, badge: button.querySelector('.notification-badge') };
+	};
+
+	it('counts only the farthest open zone', () => {
+		for (const zones of [1, 2])
+			for (const n of [0, 1, 3]) expect(saving(zones, n).game.getAffordableAreaCount()).toBe(n);
+	});
+
+	it('shows the count in green, in place of the idle ring, and keeps the icon orange', () => {
+		const { game } = saving(1, 2);
+		game.idleSlotEmpty = () => true;
+		const { button, badge } = show(game);
+		expect(badge!.textContent).toContain('2');
+		expect(badge!.classList.contains('green')).toBe(true);
+		expect(button.querySelector('.idle-ring')).toBeNull();
+		expect(button.querySelector('p')!.classList.contains('red')).toBe(true);
+		expect(button.textContent).toContain('idle');
+
+		game.exp = 0;
+		const broke = show(game).button;
+		expect(broke.querySelector('.notification-badge')).toBeNull();
+		expect(broke.querySelector('.idle-ring')).not.toBeNull();
+	});
+
+	it('hides during a run, and before adventure is revealed', () => {
+		const { game, areas } = saving(1, 3);
+		expect(show(game).badge).not.toBeNull();
+		game.adventureRevealed = () => false;
+		expect(show(game).badge).toBeNull();
+		game.adventureRevealed = () => true;
+		game.exp *= 10;
+		expect(game.startAdventure(areas[0].key)).toBe(true);
+		const { button, badge } = show(game);
+		expect(badge).toBeNull();
+		expect(button.querySelector('.run-dot')).not.toBeNull();
+	});
+});

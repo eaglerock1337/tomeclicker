@@ -165,15 +165,15 @@ level, new words for `go to adventure`, the green nav glow when adventure is rea
 
 ### Next session starts here
 
-1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). Feedback comes as he plays. When he sends his exported
+1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in
+   [0031](decisions/0031-rebalance.md#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31): act I's pace stays. Feedback comes as he plays. When he sends his exported
    save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
    purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
    comes before 0.100.0 (operator, 2026-12-31), and the simulator half can start before his save arrives.
 2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
    `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
-3. **Milestones** ([0034](decisions/0034-milestones.md)) were moved ahead of 0.100.0 (operator, 2026-12-31), so the rebalance measures with them. They are a stack:
-   the page with milestones 2 to 5 on `claude/practical-shannon-63j0j6`, then the bigger progress line on `claude/practical-shannon-63j0j6-line`.
-   After that, the simulator half of the rebalance.
+3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. The simulator half of
+   the rebalance waits for his first adventure feedback (operator, 2026-12-31). Act ii's help pages are in draft PR #208, which needs only the arsenal text.
 4. **Then 0.100.0**: remove the code from [ledger #14](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
