@@ -73,7 +73,11 @@ weapons:
     - A shield blocks about half the hits for part of the damage, and sometimes stops one.
     - An offhand weapon parries now and then, and can get in an extra hit when I'm faster
       than the enemy. A switch held there does the same.
-    - Only hint at the choice. A shield is safer, a second weapon is quicker.
+    - Say clearly what is best (0031 has the measurements).
+    - When an area is hard, a shield. It lets me win with lower stats than any second weapon.
+    - When I win every time, an offhand weapon. Runs are a little shorter.
+    - For the main hand, a slow weapon is the safe default. A fast one is about as safe.
+    - A switch fills a gap. It does better in the offhand than in the main hand.
   text: |
 
 
@@ -85,7 +89,9 @@ ap:
     - AP buys upgrades in four columns. Buying one opens the one below it.
     - Near the bottom, active and passive are a choice. Buying one side locks the other.
       Active rewards clicking, passive rewards leaving it alone.
-    - Finishing a column opens an upgrade under it that never runs out.
+    - Life lessons are the upgrades that never run out. Each is a mystery until I've been
+      through what it helps with, like losing a few fights.
+    - A retreat takes my AP and my upgrades, but a lesson I've learned stays open to buy again.
     - Auto-retry is in here, and it repeats a won run for me.
   text: |
 

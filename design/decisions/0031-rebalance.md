@@ -174,6 +174,18 @@ Median hours from a new game, active / passive, 8 players each:
   journey five, and the retreat after it comes at the same time. Left for the rest of round 2.
 - **A run in progress** finishes against its former enemies: `COMBAT_RULES` rises to 7. The save format doesn't change.
 
+### Which hands are best (2027-01-01)
+
+Measured for the weapons help page, with the doubled weights. Each zone's own items, all at one level, a full armor set and even stats, in
+areas 1, 3 and 5 of both zones (item level and expertise 8 in zone 1, 12 and 60 in zone 2).
+
+- **A shield is safest.** It reaches a 50% win chance 0.5 to 1 stat level before an offhand weapon in zone 1, and 2 to 3 before it in zone 2.
+- **An offhand weapon is 2 to 7% quicker** in an area that is always won. A switch held there is within 1%.
+- **The main hand hardly changes the odds**, by half a stat level at most.
+- **A slow main hand is usually the quickest too**, by up to 7% over a fast one. A fast one won clearly in one area of the six, zone 1's
+  third, by 9 to 13%.
+- **That goes against [0023](0023-damage-and-offhands.md#roles)**, where a light weapon with an offhand one should win at farming. Open, for the operator.
+
 ## Open questions
 
 - **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.

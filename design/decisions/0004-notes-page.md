@@ -71,7 +71,7 @@ Stats and training unlocks once all four stats are trained, because it names the
 (operator, 2026-12-27).
 
 **Weapons** (operator, 2027-01-01): a page of its own, because the arsenal page was getting long. It opens once the player has
-found something for each hand, and only hints at the choice: a shield is safer, a second weapon is quicker.
+found something for each hand, and says clearly which types are best for what: a shield for a hard area, an offhand weapon for an easy one ([measured](0031-rebalance.md#which-hands-are-best-2027-01-01)).
 
 **Next topics** (2026-12-27): an act II introduction, combat, AP, the bestiary and the
 arsenal, then auto-farm and saving. The operator writes them in the
