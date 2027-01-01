@@ -70,9 +70,14 @@ Rules:
    | Bestiary              | Gear to pick up             | Unread stories                |
    | Journal, Notes        |                             | Unread entries                |
    | Settings              | Name can be changed         |                               |
+   | Adventure             | Areas you can afford        |                               |
 
    Yellow "!" (Library, Settings) and the red idle ring (Library, Adventure) use the same corner
-   and come first, but no icon has both one of those and a count today.
+   and come first, with one exception.
+
+   **Adventure's count** (operator, 2026-12-31) is how many areas of the farthest open zone your EXP covers, and its marathon while that waits.
+   When nothing is running, the count takes the idle ring's place and the icon stays orange, so both show. Hidden during a run.
+   A dot for the newest area alone was the other idea: quieter, but silent about the easier areas.
 
 ### Next-goal cue
 
