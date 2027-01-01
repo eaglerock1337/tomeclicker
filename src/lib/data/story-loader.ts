@@ -195,6 +195,8 @@ export function parseTrigger(triggerYaml: TriggerYaml): TriggerCondition {
 			return { type: 'retreatRevealed' };
 		case 'apUnlocked':
 			return { type: 'apUnlocked' };
+		case 'arsenalOpen':
+			return { type: 'arsenalOpen' };
 		case 'adventureCompleted':
 			return { type: 'adventureCompleted', count: triggerYaml.count };
 		case 'chestOpened':

@@ -12,6 +12,7 @@ import {
 } from '#lib/data/notes-loader.ts';
 import { HOLD_CLICK_INTERVAL_MS } from '#lib/constants/game.ts';
 import type { Stats } from '#lib/game.ts';
+import { emptyAdventureState } from '#lib/managers/adventure-manager.ts';
 import { GameBuilder, createGameAtLevel } from '../helpers/gameFactory.ts';
 
 const topic = (over: Record<string, unknown> = {}) => ({
@@ -120,6 +121,40 @@ describe('notes unlocks', () => {
 		const shown = game.getNotesActs().flatMap((a) => a.topics.map((t) => t.id));
 		expect(shown).toContain('max-level');
 		expect(shown).toHaveLength(9);
+	});
+});
+
+describe('act ii notes', () => {
+	const act2 = (game: ReturnType<typeof trainedGame>) =>
+		game
+			.getNotesActs()
+			.filter((a) => a.id === 'act-2')
+			.flatMap((a) => a.topics.map((t) => t.id));
+
+	it('open with adventure, the introduction first, and stay after a retreat', () => {
+		const game = trainedGame(5, 5);
+		expect(act2(game)).toEqual([]);
+		game.adventureModeUnlocked = true;
+		expect(act2(game)).toEqual(['act-2-intro', 'combat']);
+		game.adventureModeUnlocked = false;
+		game.retreatCount = 1;
+		expect(act2(game)).toEqual(['act-2-intro', 'combat']);
+	});
+
+	it('the arsenal page opens with the first item, and stays while a retreat locks it', () => {
+		const game = trainedGame(5, 5);
+		game.adventureModeUnlocked = true;
+		expect(act2(game)).not.toContain('arsenal');
+		const item = { drops: 1, level: 1, itemExp: 0 };
+		const find = (locked?: true) =>
+			game.adventure.load({
+				...emptyAdventureState(),
+				items: { 'zone-1/enemy-1/hand': { ...item, ...(locked && { locked }) } }
+			});
+		find();
+		expect(act2(game)).toContain('arsenal');
+		find(true);
+		expect(act2(game)).toContain('arsenal');
 	});
 });
 

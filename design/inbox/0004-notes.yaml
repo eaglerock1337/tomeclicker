@@ -46,7 +46,7 @@ combat:
 
 arsenal:
   title: arsenal
-  unlock: the first item is found (needs a new trigger, which I'll add)
+  unlock: the first item is found
   cover:
     - Everything I've ever found is here. I wear one item per slot, and changes apply
       on my next run.

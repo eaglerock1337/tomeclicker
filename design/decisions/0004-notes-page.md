@@ -70,6 +70,9 @@ The max-level topic now requires `retreatRevealed` ([0021](0021-adventure-playte
 Stats and training unlocks once all four stats are trained, because it names them all
 (operator, 2026-12-27).
 
+**Act II** (2026-12-31): the introduction and combat open with adventure, and the arsenal with the first item
+found (the `arsenalOpen` trigger). All three stay open after a retreat.
+
 **Next topics** (2026-12-27): an act II introduction, combat, AP, the bestiary and the
 arsenal, then auto-farm and saving. The operator writes them in the
 [inbox](../inbox/0004-notes.yaml), which lists the facts each should cover.

@@ -766,7 +766,8 @@ export class Game {
 			getAdventureDeaths: () => this.adventureManager.getDeaths(),
 			isBestiaryOpen: () => this.showBestiary(),
 			isRetreatRevealed: () => this.showRetreatStats(),
-			isApUnlocked: () => this.showApUpgrades()
+			isApUnlocked: () => this.showApUpgrades(),
+			isArsenalOpen: () => this.showGear()
 		} satisfies TriggerDependencies;
 	}
 
@@ -814,12 +815,13 @@ export class Game {
 
 	/**
 	 * Notes are derived, so a retreat would hide them. It proves last run's level
-	 * cap and stat target were reached: what those opened stays open (0012 §2).
+	 * cap, stat target and adventure were reached: what those opened stays open (0012 §2).
 	 */
 	private noteDeps(): TriggerDependencies {
 		const lastCap = () => this.getLevelCap() - RETREAT_CAP_GAIN;
 		return {
 			...this.triggerDeps(),
+			isAdventureModeUnlocked: () => this.retreatCount > 0 || this.adventureModeUnlocked,
 			getCurrentLevel: () => (this.retreatCount > 0 ? Math.max(this.level, lastCap()) : this.level),
 			getStats: () => {
 				const stats = { ...this.stats };
