@@ -159,7 +159,7 @@ them as skills, read the file when the operator names one and follow it.
 **Players' saves are on 3.5.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
-**On `claude/blissful-curie-8ebax2` (no PR yet, 2027-01-01):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
+**PR #227 (waiting for his merge, 2027-01-01):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
 ([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). No game numbers changed. He is near the first retreat, not in zone 2 yet.
 
 **Merged on 2027-01-01, from his playtest in zone 1:** mastery counts only the items not worn ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)), a retreat EXP
@@ -175,8 +175,8 @@ intuition page ([0037](decisions/0037-intuition.md)) are written down, not built
    purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
    comes before 0.100.0 (operator, 2026-12-31). The simulator half is done: zone 1's pace, KP upgrades and the shield need his save.
 2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
-   `act ii`, with a new trigger for the arsenal page. Five are needed for 0.100.0 (operator, 2026-12-31). On its roadmap tab he marks what matters most to him.
-3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. Act ii's help pages are in draft PR #208, which needs only the arsenal text.
+   `act ii`, with new triggers for the arsenal and weapons pages. Six are needed for 0.100.0, all in PR #208 (operator, 2027-01-01). On its roadmap tab he marks what matters most to him.
+3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. Act ii's help pages are in draft PR #208, which waits for all six texts (operator, 2027-01-01).
 4. **Then 0.100.0**: remove the code from [ledger #14 and #15](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
