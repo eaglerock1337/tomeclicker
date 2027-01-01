@@ -187,97 +187,105 @@
 		{/if}
 	</section>
 
-	<!-- Each log is its own disclosure; the choice lives here, so a tick never resets it -->
-	<section class="log" aria-label="combat log">
-		<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
+	<!-- Only during a run: without one it has nothing to say (operator, 2027-01-01) -->
+	{#if status}
+		<!-- Each log is its own disclosure; the choice lives here, so a tick never resets it -->
+		<section class="log" aria-label="combat log">
+			<!-- Two things only (operator, 2026-12-16, 0006 §17): this fight's blows, then
 	     what the run has beaten. -->
-		<Disclosure title="combat log" id="combat-log-body" bodyClass="log-body" bind:open={combatOpen}>
-			{#if status && (status.hits.length > 0 || status.phase === 'fight')}
-				<!-- One blow a row, newest first, in the column of whoever struck. A defense sits
+			<Disclosure
+				title="combat log"
+				id="combat-log-body"
+				bodyClass="log-body"
+				bind:open={combatOpen}
+			>
+				{#if status.hits.length > 0 || status.phase === 'fight'}
+					<!-- One blow a row, newest first, in the column of whoever struck. A defense sits
 				     in the defender's column on the same row (operator, 2026-12-21). The box keeps
 				     one height and scrolls, holding only the current fight. -->
-				<div class="hits">
-					<div class="hit-heads" aria-hidden="true">
-						<span>{game.name}</span>
-						<span>{enemyName ?? '...'}</span>
+					<div class="hits">
+						<div class="hit-heads" aria-hidden="true">
+							<span>{game.name}</span>
+							<span>{enemyName ?? '...'}</span>
+						</div>
+						<ol class="hit-rows" aria-label="blows this fight">
+							{#each [...status.hits].reverse() as hit, n (n)}
+								{@const mine = hit.actor === 'player'}
+								{@const defended = defenseText(hit)}
+								{@const striker = mine ? game.name : enemyName}
+								{@const defender = mine ? enemyName : game.name}
+								<li
+									class:foe-hit={!mine}
+									class:follow-up={hit.followUp}
+									aria-label={`${hit.healed ? `${game.name} healed ${fine(hit.healed)}, ` : ''}${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${hit.elemental ? `, ${fine(hit.elemental.damage)} of it ${hit.elemental.element}` : ''}${defended ? `, ${defender} ${defended}` : ''}`}
+								>
+									{#snippet blow()}
+										<span class="blow">
+											{@render heal(mine)}
+											{#if hit.followUp}<span class="tag">follow-up</span>{/if}
+											<span class="amount">{fine(hit.damage)} dmg</span>
+											{#if hit.elemental}<span class="tag" data-element={hit.elemental.element}>
+													{fine(hit.elemental.damage)}
+													{hit.elemental.element}
+												</span>{/if}
+										</span>
+									{/snippet}
+									<!-- Regen (0027 §2), in your column: the left one, whoever struck -->
+									{#snippet heal(here: boolean)}
+										{#if here && hit.healed}<span class="tag healed">
+												+{fine(hit.healed)} HP
+											</span>{/if}
+									{/snippet}
+									{#snippet defense()}
+										<span class="defense">
+											{@render heal(!mine)}
+											{#if defended}<span class="tag" data-defense={hit.defense}>
+													{defended}
+												</span>{/if}
+										</span>
+									{/snippet}
+									{#if mine}
+										{@render blow()}
+										{@render defense()}
+									{:else}
+										{@render defense()}
+										{@render blow()}
+									{/if}
+								</li>
+							{/each}
+						</ol>
 					</div>
-					<ol class="hit-rows" aria-label="blows this fight">
-						{#each [...status.hits].reverse() as hit, n (n)}
-							{@const mine = hit.actor === 'player'}
-							{@const defended = defenseText(hit)}
-							{@const striker = mine ? game.name : enemyName}
-							{@const defender = mine ? enemyName : game.name}
-							<li
-								class:foe-hit={!mine}
-								class:follow-up={hit.followUp}
-								aria-label={`${hit.healed ? `${game.name} healed ${fine(hit.healed)}, ` : ''}${striker} ${hit.followUp ? 'followed up for' : 'dealt'} ${fine(hit.damage)} damage${hit.elemental ? `, ${fine(hit.elemental.damage)} of it ${hit.elemental.element}` : ''}${defended ? `, ${defender} ${defended}` : ''}`}
-							>
-								{#snippet blow()}
-									<span class="blow">
-										{@render heal(mine)}
-										{#if hit.followUp}<span class="tag">follow-up</span>{/if}
-										<span class="amount">{fine(hit.damage)} dmg</span>
-										{#if hit.elemental}<span class="tag" data-element={hit.elemental.element}>
-												{fine(hit.elemental.damage)}
-												{hit.elemental.element}
-											</span>{/if}
-									</span>
-								{/snippet}
-								<!-- Regen (0027 §2), in your column: the left one, whoever struck -->
-								{#snippet heal(here: boolean)}
-									{#if here && hit.healed}<span class="tag healed">
-											+{fine(hit.healed)} HP
-										</span>{/if}
-								{/snippet}
-								{#snippet defense()}
-									<span class="defense">
-										{@render heal(!mine)}
-										{#if defended}<span class="tag" data-defense={hit.defense}>
-												{defended}
-											</span>{/if}
-									</span>
-								{/snippet}
-								{#if mine}
-									{@render blow()}
-									{@render defense()}
-								{:else}
-									{@render defense()}
-									{@render blow()}
-								{/if}
-							</li>
-						{/each}
-					</ol>
-				</div>
-			{/if}
+				{/if}
 
-			{#if status && status.kills.length > 0}
-				<!-- A row per enemy (operator, 2026-12-25). A defeat loses the run's drops, so
+				{#if status.kills.length > 0}
+					<!-- A row per enemy (operator, 2026-12-25). A defeat loses the run's drops, so
 				     the column says so rather than showing them as kept. -->
-				<table class="kills" aria-label="enemies beaten this run">
-					<thead>
-						<tr>
-							<th scope="col">enemy</th>
-							<th scope="col" class="figure">beaten</th>
-							<th scope="col" class="figure">{status.defeated ? 'items lost' : 'items'}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each status.kills as kill (kill.key)}
+					<table class="kills" aria-label="enemies beaten this run">
+						<thead>
 							<tr>
-								<th scope="row">{kill.name}</th>
-								<td class="figure">{kill.count}</td>
-								<td class="figure" class:none={kill.items === 0}>{kill.items}</td>
+								<th scope="col">enemy</th>
+								<th scope="col" class="figure">beaten</th>
+								<th scope="col" class="figure">{status.defeated ? 'items lost' : 'items'}</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
-			{/if}
+						</thead>
+						<tbody>
+							{#each status.kills as kill (kill.key)}
+								<tr>
+									<th scope="row">{kill.name}</th>
+									<td class="figure">{kill.count}</td>
+									<td class="figure" class:none={kill.items === 0}>{kill.items}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
 
-			{#if !status || (status.hits.length === 0 && status.kills.length === 0)}
-				<p class="hint">no fights yet.</p>
-			{/if}
-		</Disclosure>
-	</section>
+				{#if status.hits.length === 0 && status.kills.length === 0}
+					<p class="hint">no fights yet.</p>
+				{/if}
+			</Disclosure>
+		</section>
+	{/if}
 </section>
 
 {#if confirmOpen}

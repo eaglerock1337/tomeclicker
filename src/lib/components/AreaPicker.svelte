@@ -50,6 +50,7 @@
 	});
 	// A choice can close: a marathon won, or an area it now holds
 	const area = $derived(runnable.find((a) => a.key === picked) ?? suggested);
+	const short = $derived(game.adventure.getEntryCost(area.key) - game.exp);
 	const format = (n: number) => formatValue(n, { narrow: narrowScreen.value });
 </script>
 
@@ -73,7 +74,11 @@
 			game.adventure.getExpectedRunAp(area.key)
 		)} AP a run
 	</p>
-	<StartRow bind:game area={area.key} />
+	<StartRow bind:game area={area.key} hintId={short > 0 ? 'quick-short' : undefined} />
+	<!-- Under the button, so it doesn't move when the line goes -->
+	{#if short > 0}
+		<p id="quick-short" class="stats">you need {format(short)} more EXP.</p>
+	{/if}
 </div>
 
 <style>
