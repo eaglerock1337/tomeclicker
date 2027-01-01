@@ -19,6 +19,8 @@ shows AP when the full formatted amount fits.
 - Auto-retry costs 600 AP in supplies row 3. Its intended window is 25–50
   wins. Shortcuts follows it. Autobuyers are a future prestige option.
   Auto-resume after refilling the EXP bank moves to training row 4 (below).
+- The note after a won run names auto-retry only once it is bought. Before that it says just that the run is done,
+  and after a retreat that auto-retry isn't bought yet (operator, 2026-12-31).
 - [0021 §6](0021-adventure-playtest.md) gives the four uncapped scalers
   individual gates. Discipline’s echo multiplies adventure stat EXP by
   `DisciplineFactor^share`, where the share approaches 25%.
