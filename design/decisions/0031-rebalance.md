@@ -154,11 +154,31 @@ The steady active player over three journeys, with the item rules changed. Hours
 - **Kept as they are.** Growing faster is safe for the pace if the playtest says items feel flat. That is a question of feel, not balance.
 - The [first draft](../drafts/0024-gear-numbers.md) expected +20 / 20 by the first retreat, at about 12 h. Players retreat long before.
 
+## Weapon weights doubled (2027-01-01)
+
+The operator wanted slow and fast weapons to feel more different before 0.100.0, in both zones ([0023](0023-damage-and-offhands.md)). A slow
+one now hits 16% harder and is 10% slower, a fast one 8% softer and 10% quicker. Enemies that drop them hit by the same rule.
+
+Median hours from a new game, active / passive, 8 players each:
+
+| Reached                     | Before      | Now             |
+| --------------------------- | ----------- | --------------- |
+| Zone 1's boss               | 5.5 / 7.6   | 5.3 / 7.4       |
+| First retreat               | 7.1 / 9.5   | 7.0 / 9.4       |
+| Zone 2's first area, odds   | 6 / 12%     | 4 / 4%          |
+| Zone 2's boss, journey five | 29.3 / 35.6 | **31.3 / 39.0** |
+| Fifth retreat               | 33.0 / 41.9 | 33.0 / 42.0     |
+
+- **Zone 1 doesn't change pace.** Its rat hits a little softer and its influencer harder.
+- **Zone 2's boss comes 2 to 3.5 h later.** The cyclist, a slow weapon enemy, fills its last area. Every simulated player still gets there on
+  journey five, and the retreat after it comes at the same time. Left for the rest of round 2.
+- **A run in progress** finishes against its former enemies: `COMBAT_RULES` rises to 7. The save format doesn't change.
+
 ## Open questions
 
 - **The shield is much safer than the off-hand weapon.** In the table's fights it wins over 99%. The weapon's gain is speed, once both win.
   Worth a look in round 2.
 - **Zone 1 takes an hour longer than its target**, mostly from the droppers and the marathon. Decide after his playtest.
 - **Later journeys get longer**: about 4, 5, 7.5 and 7.5 h active after the first, held back by the stat cap. No target exists for them.
-- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): zone 1's pace, KP upgrades, the shield and the per-tier kinds. All of it
+- Still to do from the [roadmap's list](../ROADMAP.md#the-rebalance): zone 1's pace, KP upgrades, the shield, and zone 2's boss after the weapon change. All of it
   comes before 0.100.0 (operator, 2026-12-31).

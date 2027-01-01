@@ -10,6 +10,21 @@ import type { AdventureConfig } from '#lib/config/config-loader.ts';
 import type { GearItem } from '#lib/config/gear.ts';
 import type { EnemyTraits, StatBlock } from '#lib/config/zones.ts';
 
+/** The rules with the weapon kinds' former damage, for runs from before KIND_RULES. */
+export function preKindRules(adventure: AdventureConfig): AdventureConfig {
+	const { weaponKinds: kinds } = adventure.combat;
+	const former = (kind: typeof kinds.heavy) => ({
+		...kind,
+		damage: kind.retiredDamage ?? kind.damage
+	});
+	const weaponKinds = {
+		heavy: former(kinds.heavy),
+		normal: former(kinds.normal),
+		light: former(kinds.light)
+	};
+	return { ...adventure, combat: { ...adventure.combat, weaponKinds } };
+}
+
 /** What an enemy's traits change on its stat block. */
 export interface EnemyCombatTraits {
 	/** Attack with the kind's damage multiplier applied (speed is authored: no kind changes it) */

@@ -433,6 +433,8 @@ because a single Bodega Cat (5% of spawns) still ends the run there. 0.95^11
 
 ### 6.6 Per-tier widening (proposal, not in data)
 
+_Superseded for zones 1 and 2: the operator doubled the split in both (2027-01-01, [0023](../decisions/0023-damage-and-offhands.md))._
+
 Only the zone 1 tier exists, so this is a shape and a starting curve. It
 needs a small code change, specified for buildy-boi below.
 
