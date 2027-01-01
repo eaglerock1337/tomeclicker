@@ -7,11 +7,11 @@
  * The game's own formulas set every rate. Research and clicks during adventure
  * are paid at their expected rate, not cycle by cycle.
  *
- * Not modelled: offline or away time (the player always returns to the slot at
- * once), quests, meditation, overflow KP.
+ * Not modelled: time with the game closed, quests, meditation, overflow KP. The
+ * player returns to the slot at once unless the policy's `attention` says otherwise.
  */
 
-import type { AdventureConfig } from '#lib/config/config-loader.ts';
+import { loadApUpgrades, type AdventureConfig } from '#lib/config/config-loader.ts';
 import { addRegen, scaleCombatant } from '#lib/adventure/gear.ts';
 import { milestoneEffects } from '#lib/config/milestones.ts';
 import { ROAMING_BOSS_ID, splitStatExp, type Area } from '#lib/adventure/areas.ts';
@@ -29,6 +29,7 @@ import {
 	gearWorld,
 	percentile,
 	runGearProgression,
+	type AreaStats,
 	type Arrival,
 	type GearWorld
 } from '#lib/sim/adventure/gear-progression.ts';
@@ -38,6 +39,7 @@ import {
 	type RetreatConfig,
 	type RetreatVariant
 } from '#lib/sim/adventure/retreat-config.ts';
+import type { ApPurchase } from '#lib/sim/adventure/spending.ts';
 import { formatColumns } from '#lib/sim/adventure/table.ts';
 import {
 	calculateLevelPowerMultiplier,
@@ -55,6 +57,7 @@ const REST_STEP = 60;
 /** How fast the average of what adventuring pays follows the last run */
 const NET_RATE_WEIGHT = 0.2;
 const UNSEEN_RUN_SECONDS = 60;
+const farmDefeatLimit = loadApUpgrades().cells['auto-farm'].effect.farmDefeatLimit!;
 
 /** The game with this run's level cap and the knowledge tree's multipliers. */
 class RetreatGame extends Game {
@@ -110,6 +113,13 @@ export interface RunSummary {
 	/** Hours at home: earning entries, and waiting for the level */
 	refuelHours: number;
 	restHours: number;
+	/** Hours the slot stood empty, waiting for the player (policy.attention) */
+	idleHours: number;
+	areas: Record<string, AreaStats>;
+	/** AP upgrades in the order bought */
+	purchases: ApPurchase[];
+	/** The worn gear when a mark fell: mean item level and expertise */
+	gear: Partial<Record<Mark, { pieces: number; level: number; mastery: number }>>;
 	/** Journey AP and EXP when the level and stats were met */
 	apAtGate: number | null;
 	expAtGate: number | null;
@@ -161,7 +171,7 @@ function runPay(area: Area, fights: number): { statExp: number; charExp: number 
 	return { statExp: all(statExp), charExp: all((e) => e.rewards.charExp) };
 }
 
-type Policy = RetreatConfig['policies'][number];
+export type Policy = RetreatConfig['policies'][number];
 
 /** Where the opening left a game: all that the rest of the run reads. */
 interface Opening {
@@ -263,20 +273,48 @@ function playRun(
 	const hours = Object.fromEntries(MARKS.map((m) => [m, null])) as RunSummary['hours'];
 	const { game, seconds: opening } = playOpening(world, persona, cap, kp);
 	const runSeed = seed * 100 + run;
-	const mark = (id: Mark, t: number) => (hours[id] ??= (opening + t) / 3600);
+	const wornAt: RunSummary['gear'] = {};
+	const mark = (id: Mark, t: number) => {
+		if (hours[id] !== null) return;
+		hours[id] = (opening + t) / 3600;
+		const worn = carried.arsenal.worn();
+		const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
+		wornAt[id] = {
+			pieces: worn.length,
+			level: mean(worn.map((w) => w.level)),
+			mastery: mean(worn.map((w) => w.mastery ?? 0))
+		};
+	};
 	mark('adventure', 0);
 
-	const clicks = persona.input.clicksPerSec(Infinity, game);
+	const clicks = persona.input.clicksPerSec(Infinity, game) * persona.input.presenceFraction(game);
 	let now = 0;
 	let ap: AdventureManager;
 	let levelNow = game.level;
 	let levelSince = 0;
+	let purchases: ApPurchase[] = [];
 	let entry = 0;
 	/** What adventuring pays, before the character EXP multiplier, a second. Starts high: go and see */
 	let netRate = Infinity;
 	const lastSeconds = new Map<number, number>();
 	let refuel = 0;
 	let rest = 0;
+	let idle = 0;
+	const { attention } = policy;
+	const every = attention && 'every' in attention ? attention.every : null;
+	/** Looks so far, when they come at fixed times */
+	let visit = 0;
+	/** Whether the player has looked since the last run ended, and so can buy */
+	let present = true;
+	let defeatsInARow = 0;
+	/** Seconds until the player is there, from a moment that needs them */
+	const untilBack = (t: number) => {
+		if (!attention) return 0;
+		if (every === null) return (attention as { delay: number }).delay;
+		visit = Math.floor(t / every + 1e-9) + 1;
+		return visit * every - t;
+	};
+	const farms = (level: number) => ap.getApUpgradeLevel('auto-farm') >= level;
 	let apAtGate: number | null = null;
 	let expAtGate: number | null = null;
 
@@ -318,7 +356,7 @@ function playRun(
 		game.applyKp(kp);
 	};
 
-	const { arrivals } = runGearProgression(gear, policy.path, runSeed, true, {
+	const { arrivals, areas: areaStats } = runGearProgression(gear, policy.path, runSeed, true, {
 		arsenal: carried.arsenal,
 		levelCap: cap,
 		maxHours: config.maxHours,
@@ -376,7 +414,10 @@ function playRun(
 					return (now - levelSince) / 3600;
 				}
 			},
-			started: (spending) => (ap = spending.manager),
+			started(spending) {
+				ap = spending.manager;
+				purchases = spending.purchases;
+			},
 			// With nothing left to train until the next level, go home if that levels sooner
 			rest(stats) {
 				const { level } = game;
@@ -389,18 +430,21 @@ function playRun(
 						!game.isAtLevelCap() &&
 						homeRate() > netRate * charMultiplier() + clickRate());
 				while (stayHome()) {
-					game.addExp(homeRate() * REST_STEP);
-					waited += REST_STEP;
-					now += REST_STEP;
+					const step = every === null ? REST_STEP : untilBack(now);
+					game.addExp(homeRate() * step);
+					waited += step;
+					now += step;
 					shop();
 				}
 				rest += waited;
 				return waited;
 			},
-			pay(cost) {
+			pay(cost, t) {
 				entry = cost;
 				const price = cost * charMultiplier();
-				const seconds = Math.max(0, price - game.exp) / homeRate();
+				let seconds = Math.max(0, price - game.exp) / homeRate();
+				// Auto-farm's second level sets out by itself once research has paid
+				if (seconds > 0 && !farms(2)) seconds += untilBack(t + seconds);
 				game.addExp(seconds * homeRate());
 				game.exp = Math.max(0, game.exp - price);
 				refuel += seconds;
@@ -411,7 +455,30 @@ function playRun(
 				game.exp += refund * charMultiplier();
 				const net = (charExp + refund - entry) / seconds;
 				netRate = Number.isFinite(netRate) ? netRate + NET_RATE_WEIGHT * (net - netRate) : net;
+				if (present) shop();
+			},
+			// Auto-farm's second level researches until the next entry is paid
+			affords: (cost) => farms(2) || game.exp >= cost * charMultiplier(),
+			looks(t) {
+				if (every === null) return true;
+				const looked = Math.floor(t / every + 1e-9);
+				present = looked > visit;
+				visit = Math.max(visit, looked);
+				return present;
+			},
+			restarts(won) {
+				defeatsInARow = won ? 0 : defeatsInARow + 1;
+				if (!attention) return true;
+				if (farms(2)) return defeatsInARow < farmDefeatLimit;
+				return won && ap.hasAutoRetry();
+			},
+			idle(t, research = farms(1)) {
+				const seconds = untilBack(t);
+				// Auto-farm's first level hands an empty slot to research
+				if (research) game.addExp(estimateIncome(game, 0, ap.getResearchMultiplier()) * seconds);
+				else idle += seconds;
 				shop();
+				return seconds;
 			},
 			isDone(t, stats) {
 				now = t;
@@ -454,6 +521,10 @@ function playRun(
 		hours,
 		refuelHours: refuel / 3600,
 		restHours: rest / 3600,
+		idleHours: idle / 3600,
+		areas: areaStats,
+		purchases,
+		gear: wornAt,
 		apAtGate,
 		expAtGate,
 		discipline: game.upgrades.discipline.currentLevel

@@ -107,11 +107,10 @@ All of round 2 comes before 0.100.0 (operator, 2026-12-31). These wait for the o
 - [ ] **KP upgrades**, sized from the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Shield or off-hand weapon**: the shield is much safer ([0031](decisions/0031-rebalance.md#open-questions)).
 
-These don't need it, so the simulator work can start any time:
+The simulator half ([results](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)):
 
-- [ ] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item curves. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
-- [ ] **Pace by playstyle**: purchase order, restart delays and first boss times, with stat growth, defeats and HP remaining by area.
-- [ ] **Longer persona runs**, through the first retreat: focus thresholds, roaming bosses, boss bonus decay, offline rewards and the cost of sustained entry.
+- [x] **Gear sizing** ([0024](decisions/0024-arsenal-and-item-mastery.md)): zone 1's item curves stay. Zone 2's specials, the pairings and the zone 2 boundary are [checked](decisions/0031-rebalance.md).
+- [x] **Pace by playstyle**, through the first retreat: AP order, restart delays, check-ins, odds thresholds and entry costs, with stats, defeats and HP left by area. No numbers changed.
 - [ ] **Per-tier kind split and follow-up soft cap.** Proposed in [0023 numbers §6](drafts/0023-numbers.md), not built.
 
 ## 4. After sharing
