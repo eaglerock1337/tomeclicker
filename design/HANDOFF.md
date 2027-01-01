@@ -159,7 +159,7 @@ them as skills, read the file when the operator names one and follow it.
 **Players' saves are on 3.4.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
-**On `claude/elegant-hawking-0145j2`, not in a PR yet (2027-01-01):** his playtest notes up to adventure. Stat bars fill toward the next
+**On `claude/elegant-hawking-0145j2` (#212, waiting for his merge, 2027-01-01):** his playtest notes up to adventure. Stat bars fill toward the next
 level, new words for `go to adventure`, the green nav glow when adventure is ready ([0033](decisions/0033-tutorial-bar.md),
 [0003](decisions/0003-ui-cue-vocabulary.md)), and a slower end to interludes ([0019](decisions/0019-act-interludes.md)).
 
