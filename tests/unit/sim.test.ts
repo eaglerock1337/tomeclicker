@@ -41,7 +41,8 @@ describe('balance sim smoke (design 0014)', () => {
 	});
 
 	// Design 0015 decision 6: how much of the time the upgrade cue is lit
-	describe('upgrade availability', () => {
+	// It plays all of act I, which a busy CI runner can take over 5 s for
+	describe('upgrade availability', { timeout: 30_000 }, () => {
 		it('covers the run up to adventure, as a fraction of that window', () => {
 			const r = runPersona(holder, ACT_1);
 			const a = r.upgradeAvailable;
