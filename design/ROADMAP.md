@@ -123,6 +123,7 @@ Things the operator will write or choose are marked _his_.
 - [ ] **[Per-enemy ladder](decisions/0027-zone-marathons-and-ladder.md#4-the-per-enemy-ladder)**, with its special reward.
 - [ ] **[Challenge mode](decisions/0027-zone-marathons-and-ladder.md#5-challenge-mode-operators-idea-not-designed)** — optional runs that bring won marathons back. An idea, not designed.
 - [ ] **Achievements** — keep them in mind while building, because their bonuses matter. Start from the [outline](OUTLINE.md)'s page and the ladder's reward.
+- [ ] **[Expertise and set bonuses that matter](decisions/0038-expertise-and-set-bonuses.md)** (operator, 2027-01-01) — partial sets first, then effects you can feel. Ideas, not designed.
 - [ ] **Items that change combat chances** — dodging, parrying and the like ([0030](decisions/0030-dodging.md)).
 
 **Retreats that give more**
@@ -169,7 +170,7 @@ Ideas and directions, not planned yet.
 
 **Help and information**
 
-- **[Intuition](decisions/0037-intuition.md)** (operator, 2026-12-31) — optional help as the character's internal monologue. It reads your play style from the play log and suggests what to do next, upgrades or a build.
+- **[Intuition](decisions/0037-intuition.md)** (operator, 2026-12-31) — optional help as the character's internal monologue. It reads your play style from the play log and suggests what to do next, upgrades or a build. A page by about level 5, replacing the adventure page's goal card (operator, 2027-01-01).
 - **Speedrun times** (operator, 2026-12-31) — journey times and personal bests on the Statistics page, from the [play log](decisions/0036-play-log.md).
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 

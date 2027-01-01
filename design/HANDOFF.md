@@ -171,6 +171,9 @@ bar on the road, no "the run is done" box, a combat log only during a run, and t
 **On `claude/youthful-allen-dpn0yz` (PR open, waiting for his merge, 2027-01-01):** the AP page's permanent scalers are now "life lessons". Each opens after the
 consequence it helps with, is a mystery until then, and stays open through retreats ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01), save 3.5).
 
+**On `claude/youthful-allen-dpn0yz-ideas` (docs only, stacked on the branch above):** the operator's ideas for gear bonuses ([0038](decisions/0038-expertise-and-set-bonuses.md)) and
+an intuition page that replaces the adventure goal card ([0037](decisions/0037-intuition.md)).
+
 ### Next session starts here
 
 1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in
