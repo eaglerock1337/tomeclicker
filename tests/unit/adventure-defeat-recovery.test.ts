@@ -96,7 +96,7 @@ describe('defeat recovery (0021 §2)', () => {
 		expect(manager.getPastRuns().filter((r) => r.result === 'died')).toHaveLength(1);
 	});
 
-	it('recovers for R × (1 + extraShare) at level 0, twice a return with the 2026-12-19 value', () => {
+	it('recovers for R × (1 + extraShare) at level 0', () => {
 		const { manager } = harness(uniform(5));
 		intoRecovery(manager);
 		const status = manager.getRunStatus()!;

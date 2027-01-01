@@ -166,7 +166,7 @@
 				{#if status.phase === 'recover'}
 					<p class="hint">
 						{status.defeated
-							? 'recovering from defeat. this run pays nothing and the slot stays held.'
+							? 'recovering from defeat. this run pays nothing, and nothing else can start yet. returning home early is quicker and keeps what you found.'
 							: status.returning
 								? 'returning home. this run pays no AP.'
 								: 'returning home.'}

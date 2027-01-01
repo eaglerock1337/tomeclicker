@@ -83,7 +83,7 @@ describe('adventure config (0006 §9a)', () => {
 			time: {
 				prepare: { baseSeconds: 30 },
 				recover: { baseSeconds: 30 },
-				defeatRecover: { extraShare: 1 },
+				defeatRecover: { extraShare: 4 },
 				phaseSpeed: { maxSpeedRatio: 3, minShare: 0.5 },
 				secondsPerRound: 5,
 				roundRamp: { startSpeed: 5, endSpeed: 25, endSeconds: 2.5 },

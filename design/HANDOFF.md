@@ -162,7 +162,7 @@ fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 **Merged on 2027-01-01 (#227):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
 ([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). It also doubles the difference between slow and fast weapons in both zones, which brings zone 2's boss 2 to 3.5 h later. He is near the first retreat, not in zone 2 yet.
 
-**On the branch, no PR yet (2027-01-01):** fast weapons are 20% faster with a weapon in the off hand ([0031](decisions/0031-rebalance.md#fast-weapons-pair-with-an-offhand-weapon-2027-01-01)), and a
+**In PR #228 (2027-01-01):** a defeat now takes 5 times a normal return to recover from, up from 2 ([0021 §6](decisions/0021-adventure-playtest.md#6-balance-trial)). Fast weapons are 20% faster with a weapon in the off hand ([0031](decisions/0031-rebalance.md#fast-weapons-pair-with-an-offhand-weapon-2027-01-01)), and a
 locked AP upgrade names the one to buy first.
 
 **Merged on 2027-01-01, from his playtest in zone 1:** mastery counts only the items not worn ([0024 §4](decisions/0024-arsenal-and-item-mastery.md)), a retreat EXP
