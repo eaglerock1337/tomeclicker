@@ -8,6 +8,8 @@ const share = z.number().gt(0).max(1);
 
 const EffectSchema = z
 	.object({
+		/** The "tutorial bar" setting shows (0033 §3) */
+		tutorialSetting: z.literal(true),
 		/** Research after studying a stat is owned from the start of every journey */
 		autoResearch: z.literal(true),
 		/** The "story pop-ups" setting shows and applies (0026) */
@@ -24,6 +26,8 @@ const EffectSchema = z
 
 const MilestonesSchema = z
 	.object({
+		/** Lifetime retreats that open the page */
+		pageAt: z.number().int().positive(),
 		retreats: z
 			.array(
 				z
@@ -43,9 +47,11 @@ const MilestonesSchema = z
 	})
 	.strict();
 
-export type Milestone = z.infer<typeof MilestonesSchema>['retreats'][number];
+type MilestonesConfig = z.infer<typeof MilestonesSchema>;
+export type Milestone = MilestonesConfig['retreats'][number];
 
 export interface MilestoneEffects {
+	tutorialSetting: boolean;
 	autoResearch: boolean;
 	storySetting: boolean;
 	regen?: Regen;
@@ -54,17 +60,35 @@ export interface MilestoneEffects {
 }
 
 /** @throws {Error} if the data is invalid */
-export function loadMilestonesFromData(data: unknown): Milestone[] {
-	return MilestonesSchema.parse(data).retreats;
+export function loadMilestonesFromData(data: unknown): MilestonesConfig {
+	return MilestonesSchema.parse(data);
 }
 
+const config = loadMilestonesFromData(milestonesYaml);
+
 /** The ladder, in order */
-export const MILESTONES: readonly Milestone[] = loadMilestonesFromData(milestonesYaml);
+export const MILESTONES: readonly Milestone[] = config.retreats;
+export const MILESTONES_PAGE_AT = config.pageAt;
+
+/** Reached since the page was last opened. What came before the page opened isn't new. */
+export function isNewMilestone(
+	at: number,
+	retreats: number,
+	seen = MILESTONES_PAGE_AT - 1
+): boolean {
+	return at <= retreats && at > seen;
+}
 
 /** Everything this many lifetime retreats have unlocked. */
 export function milestoneEffects(retreats: number): MilestoneEffects {
 	const reached = MILESTONES.filter((m) => m.at <= retreats).map((m) => m.effect);
-	const none = { autoResearch: false, storySetting: false, startLevel: 1, bigProgressLine: false };
+	const none = {
+		tutorialSetting: false,
+		autoResearch: false,
+		storySetting: false,
+		startLevel: 1,
+		bigProgressLine: false
+	};
 	return Object.assign(none, ...reached);
 }
 

@@ -4,7 +4,7 @@
 	import type { Config } from '#lib/config.ts';
 	import type { Game } from '#lib/game.ts';
 	import ViewLayout from '#lib/components/ViewLayout.svelte';
-	import { MILESTONES, milestoneText } from '#lib/config/milestones.ts';
+	import { MILESTONES, isNewMilestone, milestoneText } from '#lib/config/milestones.ts';
 
 	interface Props {
 		game: Game;
@@ -18,7 +18,7 @@
 
 	// What is new stays marked for this visit, while the nav's count clears at once.
 	// Read once: a retreat leaves this page, so the count can't change while it is up
-	const seen = config.hints.milestonesSeen ?? 0;
+	const seen = config.hints.milestonesSeen;
 	$effect(() => {
 		if (config.hints.milestonesSeen === retreats) return;
 		config.hints = { ...config.hints, milestonesSeen: retreats };
@@ -34,11 +34,12 @@
 			<li
 				class:reached
 				class:next={milestone.at === nextAt}
-				data-cue-box={reached && milestone.at > seen ? 'blue' : undefined}
+				data-cue-box={isNewMilestone(milestone.at, retreats, seen) ? 'blue' : undefined}
 			>
 				<span class="at">
 					{#if reached}<Check size={16} aria-hidden="true" />{/if}
-					{milestone.at} retreats
+					{milestone.at}
+					{milestone.at === 1 ? 'retreat' : 'retreats'}
 					{#if reached}<span class="visually-hidden">(reached)</span>{/if}
 					{#if milestone.at === nextAt}<span class="tag">next</span>{/if}
 				</span>

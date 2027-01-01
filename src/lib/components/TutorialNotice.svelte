@@ -9,13 +9,15 @@
 	// Opening Settings or dismissing it ends it for good
 	let { game, config, onopen }: { game: Game; config: Config; onopen: () => void } = $props();
 
-	const inSettings = $derived(fromGame(game, (g) => g.retreatCount > 0 && g.menu === 'settings'));
+	const inSettings = $derived(
+		fromGame(game, (g) => g.showTutorialSetting() && g.menu === 'settings')
+	);
 	// The config isn't reactive; the game read re-runs this every tick
 	const show = $derived(
 		fromGame(
 			game,
 			(g) =>
-				g.retreatCount > 0 &&
+				g.showTutorialSetting() &&
 				g.menu !== 'settings' &&
 				config.tutorialBar &&
 				!config.hints.tutorialSettingSeen &&

@@ -58,7 +58,7 @@ import { type LoadoutSlot } from '#lib/adventure/arsenal.ts';
 import { loadAdventure } from './config/config-loader';
 import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
 import { loadKnowledge } from './config/knowledge';
-import { MILESTONES, milestoneEffects } from './config/milestones';
+import { MILESTONES_PAGE_AT, milestoneEffects } from './config/milestones';
 import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
 import {
@@ -1725,9 +1725,14 @@ export class Game {
 		return milestoneEffects(this.retreatCount).bigProgressLine;
 	}
 
-	/** The milestones page appears with the first milestone (0034 §4) */
+	/** Whether Settings can hide the tutorial bar: not on the first journey (0033 §3) */
+	showTutorialSetting(): boolean {
+		return milestoneEffects(this.retreatCount).tutorialSetting;
+	}
+
+	/** The milestones page appears with the second retreat (0034 §4) */
 	showMilestones(): boolean {
-		return this.retreatCount >= MILESTONES[0].at;
+		return this.retreatCount >= MILESTONES_PAGE_AT;
 	}
 
 	/** The knowledge page appears with the first KP (0012 §30) */
