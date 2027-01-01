@@ -257,13 +257,63 @@ describe('Adventure view', () => {
 	])('uses the displayed win chance to choose its label (%s)', (estimate, percent, label) => {
 		const game = readyGame();
 		vi.spyOn(game.adventure, 'getWinChance').mockReturnValue(estimate);
-		const { container, getByRole } = render(AdventureHarness, { props: { game } });
-		const chance = container.querySelector('.win-chance')!;
+		const { container } = render(AdventureHarness, { props: { game } });
+		const card = container.querySelector('.area-card')!;
+		const chance = card.querySelector('.win-chance')!;
 		expect(chance.textContent).toContain(`${percent}%`);
 		expect(chance.querySelector('span')?.textContent).toBe(label);
-		const start = getByRole('button', { name: 'start' }) as HTMLButtonElement;
+		const start = card.querySelector<HTMLButtonElement>('.start-button')!;
 		expect(start.getAttribute('aria-describedby')).toBe(chance.id);
 		expect(start.disabled).toBe(false);
+	});
+
+	describe('the quick picker (0029 §5)', () => {
+		// Area 1 costs 10 and area 2 costs 20, whatever the balance says
+		const twoAreas = (exp: number) => {
+			const game = readyGame();
+			const state = emptyAdventureState();
+			state.areaCompletions['zone-1/area-1'] = 10;
+			game.adventure.load(state);
+			game.exp = exp;
+			vi.spyOn(game.adventure, 'getEntryCost').mockImplementation((key) =>
+				key === 'zone-1/area-1' ? 10 : 20
+			);
+			const { container } = render(AdventureHarness, { props: { game } });
+			const picker = container.querySelector('.picker')!;
+			return {
+				game,
+				container,
+				select: picker.querySelector('select')!,
+				start: picker.querySelector<HTMLButtonElement>('.start-button')!
+			};
+		};
+
+		it('offers the farthest area that can be paid for, and starts it', async () => {
+			const { game, container, select, start } = twoAreas(20);
+			expect(select.value).toBe('zone-1/area-2');
+			await fireEvent.click(start);
+			expect(game.adventure.getRunStatus()!.area.key).toBe('zone-1/area-2');
+			expect(container.querySelector('.picker')).toBeNull();
+		});
+
+		it('offers a nearer area when the farthest costs too much', () => {
+			const { select, start } = twoAreas(19);
+			expect(select.value).toBe('zone-1/area-1');
+			expect(start.disabled).toBe(false);
+		});
+
+		it('waits on the cheapest when nothing can be paid for', () => {
+			const { select, start } = twoAreas(0);
+			expect(select.value).toBe('zone-1/area-1');
+			expect(start.disabled).toBe(true);
+		});
+
+		it('starts the area the player picks instead', async () => {
+			const { game, select, start } = twoAreas(20);
+			await fireEvent.change(select, { target: { value: 'zone-1/area-1' } });
+			await fireEvent.click(start);
+			expect(game.adventure.getRunStatus()!.area.key).toBe('zone-1/area-1');
+		});
 	});
 
 	it('lists every open area of a zone as its own tile', () => {

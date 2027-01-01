@@ -3,6 +3,7 @@
 	import type { Game } from '#lib/game.ts';
 	import { fromGame } from '#lib/game-tick.svelte.ts';
 	import RunBars from '#lib/components/RunBars.svelte';
+	import AreaPicker from '#lib/components/AreaPicker.svelte';
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import { formatValue, formatFine, formatFineRange, type RateUnit } from '#lib/utils/format.ts';
 	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
@@ -54,6 +55,9 @@
 				? "the run is done and auto-retry isn't bought yet."
 				: 'the run is done.'
 	);
+
+	// The quick picker's choice. Kept here, so it outlives a run
+	let picked = $state<string | null>(null);
 
 	function stopRun() {
 		game.stopAdventure();
@@ -194,7 +198,7 @@
 				{/if}
 			</div>
 		{:else}
-			<p class="run-line idle">no run going.</p>
+			<AreaPicker bind:game bind:picked />
 		{/if}
 	</section>
 
