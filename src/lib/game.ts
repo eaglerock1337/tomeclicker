@@ -60,6 +60,7 @@ import { loadAdventure } from './config/config-loader';
 import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
 import { loadKnowledge } from './config/knowledge';
 import { MILESTONES_PAGE_AT, milestoneEffects } from './config/milestones';
+import { finishedJourneys, type JourneyRecord } from './utils/journeys';
 import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
 import {
@@ -1451,6 +1452,11 @@ export class Game {
 			deaths: this.adventureManager.getDeaths(),
 			kills: this.adventureManager.getTotalDefeats()
 		};
+	}
+
+	/** The finished journeys the play log knows, oldest first (0020 §10) */
+	getFinishedJourneys(): JourneyRecord[] {
+		return finishedJourneys(this.playLog.getJourneys(), this.retreatCount);
 	}
 
 	/**

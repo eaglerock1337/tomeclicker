@@ -49,5 +49,5 @@ screen for 30 s counts as not engaged. A save can be edited, so its times prove 
 
 ## Later
 
-- Show journey times and personal bests on the Statistics page.
+- Show times to each level, boss and area on the Statistics page. Journey times are [there](0020-ui-consistency-pass.md#10-statistics-page).
 - Splits to the tenth of a second, if speedrunning needs them.

@@ -138,6 +138,11 @@ export class PlayLog {
 		this.state.journeys.push(this.sample(playMs, totals));
 	}
 
+	/** The running totals at each retreat, oldest first */
+	getJourneys(): number[][] {
+		return this.state.journeys;
+	}
+
 	serialize(): PlayLogState {
 		return structuredClone(this.state);
 	}

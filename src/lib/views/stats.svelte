@@ -50,6 +50,11 @@
 		}));
 	});
 
+	/** Newest first, so the page doesn't grow with every retreat */
+	const JOURNEYS_SHOWN = 10;
+	const journeys = $derived(game.getFinishedJourneys());
+	const fastest = $derived(Math.min(...journeys.map((j) => j.playSeconds)));
+
 	const playTime = (ms: number) => formatDuration(Math.floor(ms / 1000));
 
 	// Define all 4 physical stats with their effects (v0.1.5+ stat system)
@@ -333,6 +338,43 @@
 		</div>
 	{/if}
 
+	{#if game.retreatCount > 0}
+		<div class="section-header">retreats</div>
+		<div class="rates-section">
+			{@render record('retreats', formatValue(game.retreatCount, EXACT_COUNT))}
+			{#if journeys.length > 1}
+				{@render record('fastest journey', formatDuration(fastest))}
+			{/if}
+		</div>
+		{#if journeys.length > 0}
+			<div class="section-header" id="journeys-title">journeys</div>
+			<div class="rates-section">
+				<table aria-labelledby="journeys-title">
+					<thead>
+						<tr>
+							<th scope="col">#</th>
+							<th scope="col">play time</th>
+							<th scope="col">EXP</th>
+							<th scope="col">kills</th>
+							<th scope="col">deaths</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each journeys.slice(-JOURNEYS_SHOWN).toReversed() as journey (journey.number)}
+							<tr>
+								<th scope="row">{journey.number}</th>
+								<td>{formatDuration(journey.playSeconds)}</td>
+								<td>{formatValue(journey.exp)}</td>
+								<td>{formatValue(journey.kills, EXACT_COUNT)}</td>
+								<td>{formatValue(journey.deaths, EXACT_COUNT)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	{/if}
+
 	<!-- Upgrade progress (0020 §10) -->
 	<div class="section-header">upgrades owned</div>
 	<div class="rates-section">
@@ -557,6 +599,37 @@
 		color: var(--text);
 		font-size: 0.95rem;
 		font-weight: 800;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		color: var(--text);
+		font-size: 0.85rem;
+	}
+
+	table th,
+	table td {
+		padding: 0.35rem 0.25rem;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	table th {
+		font-weight: 400;
+		opacity: 0.8;
+	}
+
+	table td {
+		font-weight: 800;
+	}
+
+	table th:first-child {
+		text-align: left;
+	}
+
+	tbody tr {
+		border-top: 1px solid rgba(255, 255, 255, 0.1);
 	}
 
 	/* Upgrades Section - Compact list */

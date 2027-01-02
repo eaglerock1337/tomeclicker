@@ -174,6 +174,9 @@ Adventure page.
   category. Every upgrade counts the same, and Discipline counts toward its full level range, so a
   first run stops short of 100%. AP upgrades show by column, without the side the active/passive
   choice locked out and without the endless scalers.
+- **Retreats** (operator, 2027-01-02: "we need retreat stats"): from the first retreat, the retreat count, the fastest journey
+  (from two on) and the last ten journeys, newest first, with play time, EXP, kills and deaths. They come from the
+  [play log](0036-play-log.md), so a journey from before it isn't listed.
 - **Hard reset asks twice** (operator, 2026-12-27): a second "are you really sure?" dialog, with a
   snarky button.
 
