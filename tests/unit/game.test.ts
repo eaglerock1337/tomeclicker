@@ -8,6 +8,7 @@ import {
 	createRichGame,
 	getExpectedUpgradeCost
 } from '../helpers/gameFactory';
+import { setNumberNotation } from '#lib/utils/format.ts';
 import { LEVEL_CAP, LEVEL_POWER_MULTIPLIER } from '#lib/constants/game.ts';
 
 describe('Game', () => {
@@ -582,6 +583,19 @@ describe('Game', () => {
 					.build();
 
 				expect(game.updateClickText()).toBe('+1 EXP');
+			});
+
+			it('shows what a click pays, in the chosen notation', () => {
+				const game = new GameBuilder().withExp(10).withLifetimeExp(10).build();
+				vi.spyOn(game, 'getClickValue').mockReturnValue(282_009_600_000);
+
+				expect(game.updateClickText()).toBe('+282,009,600,000 EXP');
+				setNumberNotation('engineering');
+				try {
+					expect(game.updateClickText()).toBe('+282.010e9 EXP');
+				} finally {
+					setNumberNotation('suffix');
+				}
 			});
 
 			it('should prioritize level up over upgrades', () => {

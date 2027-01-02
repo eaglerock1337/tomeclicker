@@ -11,6 +11,7 @@
 	} from '#lib/utils/format.ts';
 
 	import { formatShare, ownedShare } from '#lib/utils/upgrade-display.ts';
+	import { narrowScreen } from '#lib/utils/narrow.svelte.ts';
 
 	interface Props {
 		game: Game;
@@ -50,6 +51,8 @@
 		}));
 	});
 
+	// Progress and cost share a row, and two counts past a million collide there on a phone
+	const statCount = $derived(narrowScreen.value ? { narrow: true, exactBelow: 1e6 } : EXACT_COUNT);
 	const playTime = (ms: number) => formatDuration(Math.floor(ms / 1000));
 
 	// Define all 4 physical stats with their effects (v0.1.5+ stat system)
@@ -261,14 +264,14 @@
 								</span>
 							{:else}
 								<span class="progress-text">
-									{formatValue(stat.currentExp, EXACT_COUNT)} / {formatValue(
+									{formatValue(stat.currentExp, statCount)} / {formatValue(
 										stat.requiredExp,
-										EXACT_COUNT
+										statCount
 									)}
 									{statExpLabel(stat.id)}
 								</span>
 								<span class="progress-cost">
-									study cost: {formatValue(stat.trainingCost, EXACT_COUNT)} EXP
+									study cost: {formatValue(stat.trainingCost, statCount)} EXP
 								</span>
 							{/if}
 						</div>
@@ -501,8 +504,10 @@
 
 	.progress-info {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
+		gap: 0 0.75rem;
 		font-size: 0.7rem;
 	}
 

@@ -125,6 +125,8 @@ own 66rem width again as of 0.38.0.
   scaler rows condense to 1 decimal, rounded up so a cost never looks
   affordable early (1.2e12, 1.2 T), with the full value in the pill's title.
   `COST_PILL` in `utils/format.ts`. Gains are never rounded up.
+- **Practice's click amount** (operator report, 2027-01-02) uses the same formatter as the crits above it, and shows what a click pays during an
+  adventure too. On a phone, a stat's progress and study cost on the statistics page condense from a million up, so they fit their row.
 
 ### 7. Settings: grouped cards
 
