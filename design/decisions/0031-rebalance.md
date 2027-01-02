@@ -1,6 +1,6 @@
 # 0031: The rebalance before sharing
 
-- **Status**: Draft. Round 1 is live since 0.76.0, provisional. Round 2's simulator half is done (2027-01-01, no numbers changed). The rest waits for the operator's playtest
+- **Status**: Draft. Round 1 is live since 0.76.0, provisional. Round 2's simulator half is done (2027-01-01, no numbers changed). His playtest reached the first retreat on 2027-01-02; the boss is next
 - **Date**: 2026-12-30
 - **Scope**: zones 1 and 2 with dodging, both marathons and save 3.0; the pace of journeys 1 to 5
 
@@ -206,6 +206,45 @@ A light main hand is 20% faster with a weapon in the off hand, a switch included
 - **Pace is unchanged** in the simulators, which always wear a shield.
 - **Not chosen**: 20 points more follow-up chance alone only ties with slow. With follow-ups at 1.5× damage it is 3 to 17% quicker, but uneven.
 - **No `COMBAT_RULES` bump**: a run in progress keeps the player it started with.
+
+## Playtest 2: to the first retreat (operator, 2027-01-02)
+
+The same game as [playtest 1](#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31), now on 0.93.0, up to the start of the second
+journey. Play time from a new game. The simulated player has the game open all the time.
+
+| Reached                 | Play time | Sim, active / passive |
+| ----------------------- | --------- | --------------------- |
+| Area 3 won              | 3 h 23    |                       |
+| Area 4 won              | 4 h 36    |                       |
+| Zone 1's boss           | 5 h 21    | 5.3 / 7.4 h           |
+| Marathon, pigeon king   | 6 h 02    |                       |
+| First retreat           | 6 h 06    | 7.0 / 9.4 h           |
+| Level 5, second journey | 6 h 17    |                       |
+
+- **The pace holds**: the first retreat came 0.9 h before the active player's, with the slot empty 14% of the time and 7 defeats.
+- **The boss is anti-climactic** (operator). He beat it on his first run of area 5 and never lost there.
+- **That win was closer than it looked.** With his stats then and the items of a save 25 minutes later, a run is won 59% of the time, and a
+  win leaves 6% HP. Two stat levels later it is always won.
+- **The AP and EXP requirements didn't hold him up.** Both were met at about 4 h 25. The last thing he needed was the stats.
+- **Auto-retry came at 5 h 35**, so he started nearly every run by hand.
+- **The first KP is big**: 0.77 Qa EXP in 5 h 23 before he spent it, 36.9 Qa by the retreat 43 minutes later. Level 5 took 2 h 46 on the first
+  journey and 11 minutes on the second.
+
+### A stronger boss (measured, not decided)
+
+The boss's strength (λ) alone, in `zones.yaml`. Win chances are for his save, 400 runs each. Hours are from the adventure unlock, active / passive (`arrivals`).
+
+| λ          | His first try, stats 22 | At stats 23 | At stats 25 | Boss       | First retreat |
+| ---------- | ----------------------- | ----------- | ----------- | ---------- | ------------- |
+| 14.2 (now) | 59%                     | 100%        | 100%        | 4.8 / 6.3  | 6.2 / 7.8     |
+| 15         | 2%                      | 100%        | 100%        | 5.2 / 6.8  | 6.4 / 8.1     |
+| 15.6       | 0%                      | 68%         | 100%        | 5.6 / 7.2  | 6.6 / 8.3     |
+| 16.3       | 0%                      | 10%         | 100%        | 6.2 / 8.5  | 6.7 / 9.2     |
+| 17.8       | 0%                      | 0%          | 42%         | 7.3 / 10.2 | 7.4 / 10.4    |
+
+- **15.6 is the proposal**: a wall for about one stat level, then a real fight, for 0.4 to 0.5 h on the first retreat. Later journeys move by 0.2 h at most.
+- **From 16.3 on** the second journey gets longer too, and at 19.2 the simulated players retreat without ever beating the boss.
+- A change needs a `COMBAT_RULES` bump, so that a run in progress finishes against the former boss.
 
 ## Open questions
 

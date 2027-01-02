@@ -9,7 +9,7 @@
 | [5. The rest of act II](#5-the-rest-of-act-ii)   | Zones 3 to 10, full knowledge, quests                | Planned         |
 | [6. 1.0](#6-10)                                  | The Tomes unlock                                     | Far off         |
 
-**Next up:** the operator's playtest from a fresh start (0.83.0 or later), and the help pages.
+**Next up:** the rest of the rebalance, from the operator's playtest, and the help pages.
 
 **On a phone:** the [inbox page](inbox/README.md) shows what is left, lets the operator mark what matters most, and holds the forms he fills in.
 
@@ -76,7 +76,7 @@ _For outside players_
 
 The operator's half, in any order:
 
-- [ ] **Playtest from a fresh start**, through the first retreat at least, on 0.83.0 or later. Export the save at the end: the [play log](decisions/0036-play-log.md) in it answers most questions.
+- [x] **Playtest from a fresh start**, through the first retreat ([results](decisions/0031-rebalance.md#playtest-2-to-the-first-retreat-operator-2027-01-02)).
 - [ ] **Help pages** for act II. The [inbox](inbox/README.md) lists them in a suggested order. The first six are needed (operator, 2026-12-31, weapons added 2027-01-01): introduction, combat, arsenal, weapons, adventure points, retreat and knowledge.
 - [ ] **The final checklist and judgment calls** on the inbox page's 0.100 stop, such as what to tell players about length and where to share first.
 
@@ -101,8 +101,9 @@ Then the agents:
 
 [Round 1](decisions/0031-rebalance.md) is live (0.76.0): zone 2's entrance is a gate again.
 
-All of round 2 comes before 0.100.0 (operator, 2026-12-31). These wait for the operator's playtest:
+All of round 2 comes before 0.100.0 (operator, 2026-12-31). His playtest is in, so these can start:
 
+- [ ] **Zone 1's boss** is anti-climactic (operator, 2027-01-02). [A stronger one](decisions/0031-rebalance.md#a-stronger-boss-measured-not-decided) is measured and waits for his choice.
 - [ ] **Zone 1 pace.** The new droppers make the first retreat 0.7 h later active and 1.1 h later passive. Kept until the playtest (operator, 2026-12-27). If it changes, retune zone 2 too.
 - [ ] **KP upgrades**, sized from the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Shield or off-hand weapon**: the shield is much safer ([0031](decisions/0031-rebalance.md#open-questions)).
@@ -171,7 +172,7 @@ Ideas and directions, not planned yet.
 **Help and information**
 
 - **[Intuition](decisions/0037-intuition.md)** (operator, 2026-12-31) — optional help as the character's internal monologue. It reads your play style from the play log and suggests what to do next, upgrades or a build. A page by about level 5, replacing the adventure page's goal card (operator, 2027-01-01).
-- **Speedrun times** (operator, 2026-12-31) — journey times and personal bests on the Statistics page, from the [play log](decisions/0036-play-log.md).
+- **Speedrun times** (operator, 2026-12-31) — journey times are on the Statistics page. Splits and more personal bests can follow, from the [play log](decisions/0036-play-log.md).
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 
 **Gameplay**

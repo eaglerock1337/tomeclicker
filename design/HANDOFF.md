@@ -131,7 +131,7 @@ them as skills, read the file when the operator names one and follow it.
   `--onto`**: a plain `git rebase <lower>` replays the old, pre-amend commit and
   conflicts.
 - **Playwright with a test save**: put a fixture from `tests/fixtures/saves/` in localStorage as
-  `tomeclicker_save_v2`. The fixtures predate the `act2-interlude` story, so add it to
+  `tomeclicker_save_v3`. The fixtures predate the `act2-interlude` story, so add it to
   `story.entryStates` as unlocked and acknowledged, or the adventure page stays on its unlock
   screen. Acknowledge the other stories too: each unread one opens a modal over the page.
 - **Screenshots: open the dev server at `/?skip-story`** (operator, 2026-12-29). Story modals cover
@@ -160,7 +160,7 @@ them as skills, read the file when the operator names one and follow it.
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
 **Merged on 2027-01-01 (#227):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
-([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). It also doubles the difference between slow and fast weapons in both zones, which brings zone 2's boss 2 to 3.5 h later. He is near the first retreat, not in zone 2 yet.
+([0031](decisions/0031-rebalance.md#round-2-ways-to-play-2027-01-01)). It also doubles the difference between slow and fast weapons in both zones, which brings zone 2's boss 2 to 3.5 h later.
 
 **In PR #228 (2027-01-01):** a defeat now takes 5 times a normal return to recover from, up from 2 ([0021 §6](decisions/0021-adventure-playtest.md#6-balance-trial)). Fast weapons are 20% faster with a weapon in the off hand ([0031](decisions/0031-rebalance.md#fast-weapons-pair-with-an-offhand-weapon-2027-01-01)), and a
 locked AP upgrade names the one to buy first. The adventure page's card changes its line in four steps as an area is won ([0029 §2](decisions/0029-ui-pass-before-sharing.md)).
@@ -172,11 +172,11 @@ intuition page ([0037](decisions/0037-intuition.md)) are written down, not built
 
 ### Next session starts here
 
-1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in
-   [0031](decisions/0031-rebalance.md#playtest-1-a-new-game-to-three-area-wins-operator-2026-12-31): act I's pace stays. Feedback comes as he plays. When he sends his exported
-   save, read it with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)) before asking him anything about pace, idle time or
-   purchases. Then finish round 2 of the [rebalance](ROADMAP.md#the-rebalance). All of it
-   comes before 0.100.0 (operator, 2026-12-31). The simulator half is done: zone 1's pace, KP upgrades and the shield need his save.
+1. **His playtest reached the first retreat** (2027-01-02), and is read in
+   [0031](decisions/0031-rebalance.md#playtest-2-to-the-first-retreat-operator-2027-01-02). Finish round 2 of the [rebalance](ROADMAP.md#the-rebalance) from it, before
+   0.100.0 (operator, 2026-12-31). First is zone 1's boss, which he finds anti-climactic: he still has to choose its strength, and say whether the
+   fight or its presentation fell flat. Read his later saves with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)).
+   Branch `claude/dazzling-lovelace-245xgk` holds this write-up and the journeys on the Statistics page. No PR yet.
 2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
    `act ii`, with new triggers for the arsenal and weapons pages. Six are needed for 0.100.0, all in PR #208 (operator, 2027-01-01). On its roadmap tab he marks what matters most to him.
 3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. Act ii's help pages are in draft PR #208, which waits for all six texts (operator, 2027-01-01).
