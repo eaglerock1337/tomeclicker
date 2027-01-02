@@ -21,5 +21,8 @@ export const SAMPLE_FIELDS = [
 	'research',
 	'training',
 	'adventure',
-	'nothing'
+	'nothing',
+	// Save 3.6. KP ever earned, and this journey's AP; a retreat's row counts the KP it pays
+	'kp',
+	'ap'
 ] as const;

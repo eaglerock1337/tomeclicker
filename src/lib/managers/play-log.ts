@@ -138,6 +138,20 @@ export class PlayLog {
 		this.state.journeys.push(this.sample(playMs, totals));
 	}
 
+	/**
+	 * Gives a retreat logged before 3.6 its KP, so the next journey's can be told. The KP
+	 * earned by now, which is exact unless a boss has paid since that retreat
+	 */
+	fillKp(earned: number): void {
+		const last = this.state.journeys.at(-1);
+		if (last?.length === SAMPLE_FIELDS.indexOf('kp')) last.push(earned);
+	}
+
+	/** Every event, oldest first */
+	getEvents(): PlayLogState['events'] {
+		return this.state.events;
+	}
+
 	/** The running totals at each retreat, oldest first */
 	getJourneys(): number[][] {
 		return this.state.journeys;
@@ -156,7 +170,9 @@ export class PlayLog {
 			playSeconds: seconds(playMs),
 			wallSeconds: seconds(Date.now() - startedAt)
 		};
-		return SAMPLE_FIELDS.map((field) => (field.endsWith('xp') ? short(all[field]) : all[field]));
+		return SAMPLE_FIELDS.map((field) =>
+			field.endsWith('xp') || field === 'ap' ? short(all[field]) : all[field]
+		);
 	}
 
 	private add(playMs: number, key: string, value: number | string): void {

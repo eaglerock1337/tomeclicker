@@ -63,6 +63,7 @@ without a bump, so update it, the constant and this table together.
 | 3.3     | No new field. Research after studying a stat became an upgrade, `back-to-the-books`: an older 3.x save at level 4 or above loads with it owned ([0034](decisions/0034-milestones.md) §2)                                                                                                                                                                                                                                                     | 0.80.0      |
 | 3.4     | Adds the optional `playLog`: what happened when, and where the time went ([0036](decisions/0036-play-log.md)). An older save's log starts when it loads. A log that can't be read is dropped, and the save still loads                                                                                                                                                                                                                       | 0.82.0      |
 | 3.5     | Adds `adventure.learned`: AP scalers open for good ([0018](decisions/0018-ap-upgrades.md)), and `levelStartMs`: `playTimeMs` when the current level began. An older 3.x save that has retreated loads with all five scalers open. Its time at a level counts from the load                                                                                                                                                                   | 0.91.0      |
+| 3.6     | `playLog` rows end with KP ever earned and the journey's AP ([0036](decisions/0036-play-log.md)). Older rows stay shorter: their journey shows no AP, and the last retreat gets the KP earned by the load (ledger #16)                                                                                                                                                                                                                       | 0.94.0      |
 
 ### Version 1.0 (written as `version: '0.2.0'`)
 
@@ -451,3 +452,10 @@ no 3.0 save needs them. `SavedRun.rules` stays, so the next change to combat can
 - **Workaround**: a 3.0 to 3.4 save that has retreated loads with all five AP scalers open, because they used to open almost at once
   ([0018](decisions/0018-ap-upgrades.md#life-lessons-operator-2027-01-01)). Tested in `tests/unit/ap-upgrades.test.ts`.
 - **Remove by**: the 0.100.0 release, with #14. A save without it earns the lessons again, and nothing else is lost.
+
+### 16. KP of a retreat logged before save 3.6 (2027-01-02)
+
+- **Where**: `fillKp` in `play-log.ts`.
+- **Workaround**: when a 3.4 or 3.5 save loads, its last retreat gets the KP earned so far. Without it, the next journey's KP couldn't be
+  told either. A boss first beaten since that retreat counts toward the wrong journey. Display only. Tested in `tests/unit/journeys.test.ts`.
+- **Remove by**: the 0.100.0 release, with #14 and #15. A save without it shows "-" for that KP.

@@ -53,6 +53,23 @@
 	/** Newest first, so the page doesn't grow with every retreat */
 	const JOURNEYS_SHOWN = 10;
 	const journeys = $derived(game.getFinishedJourneys());
+	const journeySplits = $derived(
+		game
+			.getJourneySplits()
+			.slice(-JOURNEYS_SHOWN - 1)
+			.reverse()
+	);
+
+	/** What a split was, or null for content this build doesn't have */
+	function splitLabel(key: string, value: number | string): string | null {
+		if (key === 'level') return `level ${value}`;
+		const [kind, id] = [key.slice(0, key.indexOf('.')), key.slice(key.indexOf('.') + 1)];
+		if (kind === 'marathon') return game.adventure.getMarathon(id)?.area.name ?? null;
+		const area = game.adventure.getArea(id);
+		// A win in the boss's area is the boss. A marathon has a split of its own
+		return area && !area.marathon ? (area.boss?.name ?? area.name) : null;
+	}
+
 	const fastest = $derived(Math.min(...journeys.map((j) => j.playSeconds)));
 
 	const playTime = (ms: number) => formatDuration(Math.floor(ms / 1000));
@@ -355,8 +372,8 @@
 							<th scope="col">#</th>
 							<th scope="col">play time</th>
 							<th scope="col">EXP</th>
-							<th scope="col">kills</th>
-							<th scope="col">deaths</th>
+							<th scope="col">AP</th>
+							<th scope="col">KP</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -365,14 +382,39 @@
 								<th scope="row">{journey.number}</th>
 								<td>{formatDuration(journey.playSeconds)}</td>
 								<td>{formatValue(journey.exp)}</td>
-								<td>{formatValue(journey.kills, EXACT_COUNT)}</td>
-								<td>{formatValue(journey.deaths, EXACT_COUNT)}</td>
+								<td>
+									{journey.ap === null ? '-' : formatValue(Math.floor(journey.ap), EXACT_COUNT)}
+								</td>
+								<td>{journey.kp ?? '-'}</td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
 		{/if}
+		<div class="section-header">journey times</div>
+		<div class="rates-section">
+			{#each journeySplits as journey, i (journey.number)}
+				{@const totals = journeys.find((j) => j.number === journey.number)}
+				<details open={i === 0}>
+					<summary>
+						journey {journey.number}{journey.number > game.retreatCount ? ' (now)' : ''}
+					</summary>
+					{#if totals}
+						{@render record('enemies defeated', formatValue(totals.kills, EXACT_COUNT))}
+						{@render record('deaths', formatValue(totals.deaths, EXACT_COUNT))}
+					{/if}
+					{#each journey.splits as split (`${split.key} ${split.value}`)}
+						{@const label = splitLabel(split.key, split.value)}
+						{#if label}
+							{@render record(label, formatDuration(split.seconds))}
+						{/if}
+					{:else}
+						<div class="rate-row"><span class="rate-label">nothing yet</span></div>
+					{/each}
+				</details>
+			{/each}
+		</div>
 	{/if}
 
 	<!-- Upgrade progress (0020 §10) -->
@@ -630,6 +672,14 @@
 
 	tbody tr {
 		border-top: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	summary {
+		padding: 0.6rem 0.5rem;
+		color: var(--text);
+		font-size: 0.9rem;
+		font-weight: 700;
+		cursor: pointer;
 	}
 
 	/* Upgrades Section - Compact list */

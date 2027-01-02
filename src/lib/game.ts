@@ -60,7 +60,12 @@ import { loadAdventure } from './config/config-loader';
 import { KnowledgeManager, emptyKnowledgeState } from './managers/knowledge-manager';
 import { loadKnowledge } from './config/knowledge';
 import { MILESTONES_PAGE_AT, milestoneEffects } from './config/milestones';
-import { finishedJourneys, type JourneyRecord } from './utils/journeys';
+import {
+	finishedJourneys,
+	journeySplits,
+	type JourneyRecord,
+	type JourneySplits
+} from './utils/journeys';
 import { retreatGate } from './utils/knowledge';
 import { loadZones } from './config/zones';
 import {
@@ -1450,13 +1455,20 @@ export class Game {
 			taps: this.records.taps,
 			holdClicks: this.records.holdClicks,
 			deaths: this.adventureManager.getDeaths(),
-			kills: this.adventureManager.getTotalDefeats()
+			kills: this.adventureManager.getTotalDefeats(),
+			kp: this.knowledgeManager.getEarned(),
+			ap: this.adventureManager.getJourneyAp()
 		};
 	}
 
 	/** The finished journeys the play log knows, oldest first (0020 §10) */
 	getFinishedJourneys(): JourneyRecord[] {
 		return finishedJourneys(this.playLog.getJourneys(), this.retreatCount);
+	}
+
+	/** When each journey the play log saw begin reached its levels and wins, oldest first */
+	getJourneySplits(): JourneySplits[] {
+		return journeySplits(this.playLog.getEvents(), this.retreatCount);
 	}
 
 	/**
@@ -1762,11 +1774,15 @@ export class Game {
 		if (!this.meetsRetreatGate()) return false;
 		// What happened since the last look belongs to the journey that ends here
 		this.observePlay();
-		this.playLog.endJourney(this.playTimeMs, this.playTotals());
+		const totals = this.playTotals();
 		this.adventureManager.resetJourney();
 		this.retreatCount++;
 		this.adventureManager.setRetreatCount(this.retreatCount);
 		this.knowledgeManager.awardRetreat(this.retreatCount - 1, this.earlyCredit);
+		this.playLog.endJourney(this.playTimeMs, {
+			...totals,
+			kp: this.knowledgeManager.getEarned()
+		});
 		this.earlyCredit = 0;
 		this.knowledgeManager.applyPlanned();
 		this.startJourney();
@@ -2457,6 +2473,7 @@ export class Game {
 		// A save from before the milestone, on a journey it already covers
 		this.giveAutoResearch();
 		this.knowledgeManager.load(state.knowledge);
+		this.playLog.fillKp(this.knowledgeManager.getEarned());
 		this.earlyCredit = state.earlyCredit;
 
 		this.storyManager.loadState(state.story);

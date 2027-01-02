@@ -67,8 +67,8 @@ Exceptions that keep their capitalization:
    descriptions are all lowercase, names included ("arguably better than new york
    pizza. fight me.").
 
-The statistics page doesn't change (operator, 2026-12-26): it shows no zone, enemy
-or item names.
+The statistics page doesn't change (operator, 2026-12-26). Since 2027-01-02 it names areas and bosses, in
+lowercase like everywhere else.
 
 ### Research and study (operator, 2026-12-27)
 

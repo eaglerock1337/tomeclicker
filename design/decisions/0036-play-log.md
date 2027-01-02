@@ -23,7 +23,7 @@ the play time at each level's first reach ([0020 §10](0020-ui-consistency-pass.
   auto-research and preferred area switches. Also the first win in an area each journey, each enemy's first kill, marathons, the name,
   adventure's unlock and each retreat, plus every time the game is opened (with its version) or left for a minute or more.
 - **Samples** of the running totals: once a minute of play. They hold EXP by source, taps, hold clicks, deaths, kills and the time counters below.
-- **Each retreat's totals**, kept for good. Two of them bracket a journey.
+- **Each retreat's totals**, kept for good. Two of them bracket a journey. KP ever earned and the journey's AP are in them since save 3.6.
 
 **Time counters**: clicking (a click in the last 2 s), engaged (any tap or key in the last 30 s), away (closed, or frozen by the device),
 hidden (running in a background tab), and play time by what held the idle slot: research, training, adventure or nothing.
@@ -49,5 +49,5 @@ screen for 30 s counts as not engaged. A save can be edited, so its times prove 
 
 ## Later
 
-- Show times to each level, boss and area on the Statistics page. Journey times are [there](0020-ui-consistency-pass.md#10-statistics-page).
+- Personal bests for each split. Journeys and their times are on the [Statistics page](0020-ui-consistency-pass.md#10-statistics-page).
 - Splits to the tenth of a second, if speedrunning needs them.
