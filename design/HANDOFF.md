@@ -170,6 +170,14 @@ requirement that means something ([0012](decisions/0012-retreat-and-knowledge.md
 goal card in the character's voice ([0029](decisions/0029-ui-pass-before-sharing.md)). His ideas for gear bonuses ([0038](decisions/0038-expertise-and-set-bonuses.md)) and an
 intuition page ([0037](decisions/0037-intuition.md)) are written down, not built.
 
+**On `claude/vigilant-franklin-vde285` (2027-01-02), in its own PR:** Practice's click amount follows the number format and counts adventure
+bonuses, and the stat rows on the statistics page fit a phone ([0020 §6](decisions/0020-ui-consistency-pass.md)).
+
+**Inbox read on 2027-01-02:** all six act ii help texts are finished, so PR #208 can be completed. He approved two corrections (operator,
+2027-01-02): weapons says "Slow weapons do more damage but are less consistent.", and adventure points says "the upgrade before it in its
+category". On zone 1's pace so far: "feels fine", but 25 in each stat seems a long goal, so the game might stress that zones are what to
+stretch for. The 0.100 stop's judgment calls are still blank.
+
 ### Next session starts here
 
 1. **His playtest is under way**, from a hard reset on his phone (2026-12-31). His first save, up to three area wins, is read and his answers are in

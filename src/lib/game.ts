@@ -1,4 +1,5 @@
 import type { Area } from './adventure/areas';
+import { EXACT_COUNT, formatValue } from './utils/format';
 import { emptyRecords, type GameRecords } from './managers/save-schema';
 import {
 	calculateLevelUpCost,
@@ -1278,9 +1279,8 @@ export class Game {
 			return 'click me';
 		}
 
-		// Show the EXP amount (whole number)
-		const expAmount = Math.floor(this.clickMultiplier);
-		return `+${expAmount.toLocaleString()} EXP`;
+		// What a click really pays, in-run bonuses included, written like the crits above it
+		return `+${formatValue(this.getClickValue(), EXACT_COUNT)} EXP`;
 	}
 
 	/**
