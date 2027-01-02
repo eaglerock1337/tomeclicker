@@ -35,6 +35,7 @@ import {
 } from '#lib/config/config-loader.ts';
 import {
 	AREAS_PER_ZONE,
+	preBossWorld,
 	preRebalanceWorld,
 	worldAtRetreat,
 	type ZonesConfig
@@ -70,6 +71,7 @@ import type { BonusType } from '#lib/adventure/slot-bonus.ts';
 import { rollRunLoot } from '#lib/adventure/loot.ts';
 import {
 	COMBAT_RULES,
+	BOSS_RULES,
 	DODGE_RULES,
 	KIND_RULES,
 	REBALANCE_RULES,
@@ -561,13 +563,17 @@ export class AdventureManager {
 		this.areas = worldAreas(world, rules);
 		const all = withMarathons(world, this.areas, rules);
 		const formerRules = { gear: this.gear, adventure: preKindRules(adventure) };
-		const former = (before: number, from: ZonesConfig) => ({
+		const former = (before: number, from: ZonesConfig, by: typeof rules) => ({
 			before,
-			byKey: new Map(
-				withMarathons(from, worldAreas(from, formerRules), formerRules).map((a) => [a.key, a])
-			)
+			byKey: new Map(withMarathons(from, worldAreas(from, by), by).map((a) => [a.key, a]))
 		});
-		this.former = [former(REBALANCE_RULES, preRebalanceWorld(world)), former(KIND_RULES, world)];
+		const preBoss = preBossWorld(world);
+		// Oldest first: a run takes the first one it is older than
+		this.former = [
+			former(REBALANCE_RULES, preRebalanceWorld(preBoss), formerRules),
+			former(KIND_RULES, preBoss, formerRules),
+			former(BOSS_RULES, preBoss, rules)
+		];
 		this.marathons = all.slice(this.areas.length);
 		this.byKey = new Map(all.map((a) => [a.key, a]));
 		this.estimates.clear();

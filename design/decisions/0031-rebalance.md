@@ -1,6 +1,6 @@
 # 0031: The rebalance before sharing
 
-- **Status**: Draft. Round 1 is live since 0.76.0, provisional. Round 2's simulator half is done (2027-01-01, no numbers changed). His playtest reached the first retreat on 2027-01-02; the boss is next
+- **Status**: Draft. Round 1 is live since 0.76.0, provisional. Round 2's simulator half is done (2027-01-01, no numbers changed). His playtest reached the first retreat on 2027-01-02; zone 1's boss is 10% stronger since
 - **Date**: 2026-12-30
 - **Scope**: zones 1 and 2 with dodging, both marathons and save 3.0; the pace of journeys 1 to 5
 
@@ -230,21 +230,23 @@ journey. Play time from a new game. The simulated player has the game open all t
 - **The first KP is big**: 0.77 Qa EXP in 5 h 23 before he spent it, 36.9 Qa by the retreat 43 minutes later. Level 5 took 2 h 46 on the first
   journey and 11 minutes on the second.
 
-### A stronger boss (measured, not decided)
+### A stronger boss (operator, 2027-01-02)
 
 The boss's strength (λ) alone, in `zones.yaml`. Win chances are for his save, 400 runs each. Hours are from the adventure unlock, active / passive (`arrivals`).
 
 | λ          | His first try, stats 22 | At stats 23 | At stats 25 | Boss       | First retreat |
 | ---------- | ----------------------- | ----------- | ----------- | ---------- | ------------- |
-| 14.2 (now) | 59%                     | 100%        | 100%        | 4.8 / 6.3  | 6.2 / 7.8     |
+| 14.2 (was) | 59%                     | 100%        | 100%        | 4.8 / 6.3  | 6.2 / 7.8     |
 | 15         | 2%                      | 100%        | 100%        | 5.2 / 6.8  | 6.4 / 8.1     |
 | 15.6       | 0%                      | 68%         | 100%        | 5.6 / 7.2  | 6.6 / 8.3     |
 | 16.3       | 0%                      | 10%         | 100%        | 6.2 / 8.5  | 6.7 / 9.2     |
 | 17.8       | 0%                      | 0%          | 42%         | 7.3 / 10.2 | 7.4 / 10.4    |
 
-- **15.6 is the proposal**: a wall for about one stat level, then a real fight, for 0.4 to 0.5 h on the first retreat. Later journeys move by 0.2 h at most.
+- **15.6 is his choice**: a wall for about one stat level, then a real fight, for 0.4 to 0.5 h on the first retreat. Later journeys move by 0.2 h at most.
 - **From 16.3 on** the second journey gets longer too, and at 19.2 the simulated players retreat without ever beating the boss.
-- A change needs a `COMBAT_RULES` bump, so that a run in progress finishes against the former boss.
+- **A run in progress** finishes against the former boss (`retiredBossStrength`): `COMBAT_RULES` rises to 8.
+- **Strength is only part of it** (operator). Besides winning too easily: it looked like any other fight, winning it had no moment, and he
+  missed it because he wasn't watching. None of that is designed yet.
 
 ## Open questions
 

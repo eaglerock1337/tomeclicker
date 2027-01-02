@@ -84,7 +84,7 @@ Then the agents:
 
 - [ ] **Put the help pages in the game**, all six in draft PR #208 (operator, 2027-01-01), with triggers for the arsenal and weapons pages.
 - [ ] **[Rebalance](#the-rebalance) round 2**, all of it, and measure the hours again.
-- [ ] **Remove the free back to the books and the open life lessons for older saves** ([ledger #14 and #15](SAVE-MIGRATIONS.md#ledger)), just before the release.
+- [ ] **Remove the free back to the books and the open life lessons for older saves, and the KP fill for old retreats** ([ledger #14 to #16](SAVE-MIGRATIONS.md#ledger)), just before the release.
 - [ ] **Release it as 0.100.0** ([how](HANDOFF.md#tooling-gotchas)). Until then features ship as normal versions (operator, 2026-12-30).
 
 ### How long it lasts
@@ -103,7 +103,8 @@ Then the agents:
 
 All of round 2 comes before 0.100.0 (operator, 2026-12-31). His playtest is in, so these can start:
 
-- [ ] **Zone 1's boss** is anti-climactic (operator, 2027-01-02). [A stronger one](decisions/0031-rebalance.md#a-stronger-boss-measured-not-decided) is measured and waits for his choice.
+- [x] **Zone 1's boss** is [10% stronger](decisions/0031-rebalance.md#a-stronger-boss-operator-2027-01-02) (operator, 2027-01-02).
+- [ ] **Make boss fights an event**: a boss looks like any fight, winning has no moment, and it is easy to miss (operator, 2027-01-02). Not designed.
 - [ ] **Zone 1 pace.** The new droppers make the first retreat 0.7 h later active and 1.1 h later passive. Kept until the playtest (operator, 2026-12-27). If it changes, retune zone 2 too.
 - [ ] **KP upgrades**, sized from the first retreat ([0012 §32](decisions/0012-retreat-and-knowledge.md)).
 - [ ] **Shield or off-hand weapon**: the shield is much safer ([0031](decisions/0031-rebalance.md#open-questions)).
@@ -172,7 +173,7 @@ Ideas and directions, not planned yet.
 **Help and information**
 
 - **[Intuition](decisions/0037-intuition.md)** (operator, 2026-12-31) — optional help as the character's internal monologue. It reads your play style from the play log and suggests what to do next, upgrades or a build. A page by about level 5, replacing the adventure page's goal card (operator, 2027-01-01).
-- **Speedrun times** (operator, 2026-12-31) — journey times are on the Statistics page. Splits and more personal bests can follow, from the [play log](decisions/0036-play-log.md).
+- **Speedrun times** (operator, 2026-12-31) — journeys and their times are on the Statistics page. Personal bests for each split can follow, from the [play log](decisions/0036-play-log.md).
 - **Player tools** — [profiles and backups](decisions/0010-profiles-and-backups.md), cloud saves, rate breakdowns, UI scale and one-level upgrade descriptions.
 
 **Gameplay**

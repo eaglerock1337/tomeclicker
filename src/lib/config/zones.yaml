@@ -128,7 +128,7 @@ zones:
     boss: # 5 × rho(e5)
       name: penn station megarat # (doc) 0005 §3
       story: "Finding a train that will take me out of New York, I head down to platform 13 West and wait for my train to arrive. Since the platform is completely empty, I can't help but feel uneasy as I feel a rumbling of the trains beneath my feet. After a moment, the rumbling gets worse and I start to hear a loud squeaking noise. I turn around and am greeted by a giant sewer rat. The rat towers over me and takes up the width of the platform, staring me down with its red, beety eyes. Now I know why the platform was empty. Trying to gain some courage, I slowly step away hoping to avoid a fight. The rat has other ideas, though, as it eventually bounds forward at me. Well, if I wanted adventure, I sure as hell found it."
-      lambda: 14.2
+      lambda: 15.6 # 0031: was 14.2
       template: boss
       rewards: { statExp: 15200, charExp: 379687.5, ap: 25.3125 }
       jewelry: { name: metrocard pendant, slot: amulet }
@@ -140,6 +140,9 @@ zones:
       rewards: { statExp: 9115, charExp: 227812.5, ap: 15.1875 }
       jewelry: { name: avian signet ring, slot: ring }
     rareJewelry: { name: token ring, slot: ring }
+    # RETIRED, REPLAY ONLY. Do not tune. The boss's strength (λ) before 0031 raised it: a run
+    # saved under combat rules 7 or earlier finishes against this
+    retiredBossStrength: 14.2
     # The marathon (0027 §1-§2): opens when area 5 has its wins, is won once ever,
     # and holds zone 2 and areas 1-4 until then. A kill pays as in any run.
     # PROVISIONAL entry: 0.5 x the expected base character EXP of a won marathon,

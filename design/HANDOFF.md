@@ -156,7 +156,7 @@ them as skills, read the file when the operator names one and follow it.
 **Now (2026-12-31, 0.83.0).** Everything planned for sharing is live except the help pages. What is left is in the
 [roadmap](ROADMAP.md#what-is-left-before-01000), and the operator's half of it is on the [inbox page](inbox/README.md).
 
-**Players' saves are on 3.5.** Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
+**Players' saves are on 3.5**, and 3.6 comes with the branch below. Nothing before 3.0 needs loading, but every later change must keep 3.x saves working, and a change to
 fights must let a run in progress finish under its old rules (`COMBAT_RULES`).
 
 **Merged on 2027-01-01 (#227):** the simulator half of the rebalance. A new sim, `playstyles`, and its results
@@ -174,13 +174,13 @@ intuition page ([0037](decisions/0037-intuition.md)) are written down, not built
 
 1. **His playtest reached the first retreat** (2027-01-02), and is read in
    [0031](decisions/0031-rebalance.md#playtest-2-to-the-first-retreat-operator-2027-01-02). Finish round 2 of the [rebalance](ROADMAP.md#the-rebalance) from it, before
-   0.100.0 (operator, 2026-12-31). First is zone 1's boss, which he finds anti-climactic: he still has to choose its strength, and say whether the
-   fight or its presentation fell flat. Read his later saves with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)).
-   Branch `claude/dazzling-lovelace-245xgk` holds this write-up and the journeys on the Statistics page. No PR yet.
+   0.100.0 (operator, 2026-12-31). Zone 1's boss is 10% stronger by his choice. Next, design
+   how a boss fight becomes an event: it looks like any fight, winning has no moment, and it is easy to miss. Read his later saves with `npm run play:report -- <file>` ([0036](decisions/0036-play-log.md)).
+   Branch `claude/dazzling-lovelace-245xgk` holds this, and retreat stats on the Statistics page (save 3.6). No PR yet.
 2. **Read the inbox page's answers** (how is in the [inbox README](inbox/README.md)). Copy finished help pages to `notes.yaml` as
    `act ii`, with new triggers for the arsenal and weapons pages. Six are needed for 0.100.0, all in PR #208 (operator, 2027-01-01). On its roadmap tab he marks what matters most to him.
 3. **Milestones** ([0034](decisions/0034-milestones.md)) 2 to 6 are merged, ahead of 0.100.0, so the rebalance measures with them. Act ii's help pages are in draft PR #208, which waits for all six texts (operator, 2027-01-01).
-4. **Then 0.100.0**: remove the code from [ledger #14 and #15](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
+4. **Then 0.100.0**: remove the code from [ledger #14 to #16](SAVE-MIGRATIONS.md#ledger) and [release](#tooling-gotchas).
 
 **Watch for in his save**: how long level 3 takes and how often nothing was running there. Level 3 is a minor slog of restarting research by
 hand on purpose, until [back to the books](decisions/0034-milestones.md) at level 4 (operator). In the sim, 30-minute check-ins reach

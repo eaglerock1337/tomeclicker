@@ -7,6 +7,7 @@ import {
 } from '#lib/managers/adventure-manager.ts';
 import { SaveEnvelopeSchema } from '#lib/managers/save-schema.ts';
 import {
+	BOSS_RULES,
 	COMBAT_RULES,
 	DODGE_RULES,
 	KIND_RULES,
@@ -181,6 +182,32 @@ describe('saved runs and the rules field (0023)', () => {
 				heavy.retiredDamage! / heavy.damage
 			);
 		}
+	});
+
+	it('finishes a run from before the stronger boss against the former one (0031)', () => {
+		const manager = harness(uniform(40));
+		const state = manager.serialize();
+		const bossHp = (rules: number) => {
+			const loaded = harness(uniform(40), 99);
+			const player = { maxHp: 1e6, attack: 1e4, defense: 1e4, speed: 50 };
+			const run = {
+				area: 'zone-1/area-5',
+				seed: 7,
+				elapsedSeconds: 0,
+				player,
+				rules,
+				secondsPerRound: 1
+			};
+			loaded.load({ ...state, run } as unknown as typeof state);
+			return fightsOf(loaded).at(-1)!.enemy.maxHp;
+		};
+		const zone = world.zones[0];
+		for (const rules of [REBALANCE_RULES - 1, KIND_RULES - 1, BOSS_RULES - 1]) {
+			expect(bossHp(rules) / bossHp(COMBAT_RULES)).toBeCloseTo(
+				zone.retiredBoss!.maxHp / zone.boss.maxHp
+			);
+		}
+		expect(zone.retiredBoss!.maxHp).toBeLessThan(zone.boss.maxHp);
 	});
 
 	it('round-trips through save and load to an identical replay', () => {

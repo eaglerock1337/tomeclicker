@@ -182,6 +182,8 @@ const ZoneSchema = z
 		rareJewelry: jewelry(z.enum(['amulet', 'ring'])),
 		/** Former λ by regular enemy, only for replaying runs saved before the rebalance (0031) */
 		retiredStrengths: z.record(structuralId('enemy'), positive).optional(),
+		/** The same for the zone boss, before it got stronger (0031) */
+		retiredBossStrength: positive.optional(),
 		marathon: MarathonSchema.optional(),
 		areas: z.array(AreaSchema).length(AREAS_PER_ZONE)
 	})
@@ -309,9 +311,14 @@ export type ZoneEnemy = Resolved<RawZone['enemies'][string]>;
 export type ZoneBoss = Resolved<RawZone['boss']>;
 export type RoamingBoss = Resolved<RawZone['roamingBoss']>;
 export type ZoneArea = RawZone['areas'][number];
-export type Zone = Omit<RawZone, 'enemies' | 'boss' | 'roamingBoss' | 'retiredStrengths'> & {
+export type Zone = Omit<
+	RawZone,
+	'enemies' | 'boss' | 'roamingBoss' | 'retiredStrengths' | 'retiredBossStrength'
+> & {
 	/** Former stat blocks by enemy id (zones.yaml retiredStrengths) */
 	retired?: Record<string, StatBlock>;
+	/** The zone boss's former stat block (zones.yaml retiredBossStrength) */
+	retiredBoss?: StatBlock;
 	enemies: Record<string, ZoneEnemy>;
 	boss: ZoneBoss;
 	roamingBoss: RoamingBoss;
@@ -355,6 +362,14 @@ export function preRebalanceWorld(world: ZonesConfig): ZonesConfig {
 	};
 }
 
+/** The world with its former zone bosses, only for replaying a run saved then (0031). */
+export function preBossWorld(world: ZonesConfig): ZonesConfig {
+	return {
+		...world,
+		zones: world.zones.map((zone) => ({ ...zone, boss: { ...zone.boss, ...zone.retiredBoss } }))
+	};
+}
+
 /**
  * The world after this many retreats: every area level is `perRetreat` higher
  * for each one (0006 §8c). Zones without levels don't change.
@@ -388,8 +403,11 @@ export function loadZonesFromData(data: unknown): ZonesConfig {
 	const raw = result.data;
 	return {
 		rules: raw.rules,
-		zones: raw.zones.map(({ retiredStrengths, ...zone }) => ({
+		zones: raw.zones.map(({ retiredStrengths, retiredBossStrength, ...zone }) => ({
 			...zone,
+			...(retiredBossStrength && {
+				retiredBoss: statsFor(retiredBossStrength, raw.templates.boss)
+			}),
 			...(retiredStrengths && {
 				retired: Object.fromEntries(
 					Object.entries(retiredStrengths).map(([id, lambda]) => [
